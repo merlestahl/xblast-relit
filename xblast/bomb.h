@@ -170,7 +170,7 @@ extern void BombClickClockwise (Explosion *bomb);
 extern void BombClickAnticlockwise (Explosion *bomb);
 extern void BombClickRandomdir (Explosion *bomb);
 extern void BombClickRebound (Explosion *bomb);
-
+extern const char* GetBombName(BMBombType type);
 extern int StopPlayersBombs (BMPlayer *ps);
 
 extern  Explosion *explList;  

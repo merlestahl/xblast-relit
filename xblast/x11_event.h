@@ -30,7 +30,7 @@
  * constants
  */
 #define EVENT_MASK_NORMAL (ExposureMask | StructureNotifyMask | KeyPressMask | KeyReleaseMask)
-#define EVENT_MASK_MOUSE  (EVENT_MASK_NORMAL | ButtonPressMask | PointerMotionMask)
+#define EVENT_MASK_MOUSE  (EVENT_MASK_NORMAL | ButtonPressMask |ButtonReleaseMask| PointerMotionMask)
 
 /*
  * prototypes

@@ -55,6 +55,9 @@ typedef enum {
   XBE_MOUSE_1,      /* Mouse Button 1 has been pressed */
   XBE_MOUSE_2,      /* Mouse Button 2 has been pressed */
   XBE_MOUSE_3,      /* Mouse Button 3 has been pressed */
+  XBE_RMOUSE_1,      /* Mouse Button 1 has been released */
+  XBE_RMOUSE_2,      /* Mouse Button 2 has been released  */
+  XBE_RMOUSE_3,      /* Mouse Button 3 has been released  */
   XBE_MOUSE_MOVE,   /* Mouse has been moved */
   XBE_SERVER,       /* server has send data for next frame */
   NUM_XBE

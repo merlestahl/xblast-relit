@@ -831,7 +831,15 @@ SetMazeBlock (int x, int y, BMMapTile block)
     break;
   }
 } /* SetMazeBlock */
+/* 
+ * 
+ */
+BMMapTile 
+GetMazeBlock (int x, int y){
 
+  return  maze[x][y];
+
+}
 /*
  * get extra on position (x,y)
  */

@@ -326,7 +326,21 @@ static const char *bombDirInfo[MAX_DIR] = {
   "Bombs are going right",
   NULL,
 };
+static char* bmNormalName = "normal";
+ 
+const char* GetBombName(BMBombType type){
 
+  int i;
+  
+  if (type ==BMTnormal )
+    return bmNormalName;
+  for (i = 0; i <NUM_BMT ; ++i)
+    if (bombTypeTable[i].value == type)
+      return bombTypeTable[i].key;
+  return bmNormalName;
+
+
+}
 /*
  * load bombs from level data
  */
@@ -2329,7 +2343,6 @@ SpecialBombDistance (Explosion *ptr)
 static XBBool
 SpecialBombLucky (Explosion *ptr)
 {
-  Dbg_Out("Lucky \n");
   if (ptr->count == -curBombTime) {
     int i, j;
 

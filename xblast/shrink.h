@@ -43,7 +43,45 @@ typedef struct {
 extern ShrinkGeneric *GetShrinkPtr ();
 /* XBCC */
 extern int getShrinkTimes(int p_time);
+/*
+ * type definitions
+ */
+typedef enum {
+  ST_Void,
+  ST_Spiral,
+  ST_SpeedSpiral,
+  ST_SpiralPlus,
+  ST_Spiral3,
+  ST_Spiral23,
+  ST_SpiralLego,
+  ST_EarlySpiral,
+  ST_Compound,
+  ST_CompoundF,
+  ST_Compound2F,
+  ST_LazyCompoundF,
+  ST_CompoundSolid,
+  ST_SavageCompound,
+  ST_CompoundExtra,
+  ST_Down,
+  ST_DownF,
+  ST_Quad,
+  ST_ConstrictWave,
+  ST_OutwardSpiral,
+  /* no new shrink after this line */
+  /* EPFL */
+  ST_Horiz,
+  ST_Circle,
+  ST_Move,
+  ST_IstySpiral3,
+  ST_IstyCompound2F,
+  ST_Diag,
+  ST_OutwardExtra,
+  ST_Spiral5,
+  /* EPFL */
+  NUM_ST
+} XBShrinkType;
 
+extern const char* GetShrinkName(XBShrinkType type);
 #endif
 /*
  * end of file shrink.h

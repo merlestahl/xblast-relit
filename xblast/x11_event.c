@@ -538,6 +538,15 @@ HandleX11Event (XEvent *xev)
     default:      break;
     }
 
+    break;
+  case ButtonRelease:
+    switch (xev->xbutton.button) {
+    case Button1: QueueEventPos (XBE_RMOUSE_1, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
+    case Button2: QueueEventPos (XBE_RMOUSE_3, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
+    case Button3: QueueEventPos (XBE_RMOUSE_2, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
+    default:      break;
+    }
+    break;
     /* the mouse pointer has been moved */
   case MotionNotify:
     QueueEventPos (XBE_MOUSE_MOVE, xev->xmotion.x / BASE_X, xev->xmotion.y / BASE_Y);

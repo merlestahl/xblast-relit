@@ -44,7 +44,8 @@ typedef enum {
   BTRange,           /* range extra */
   BTSick,            /* illness extra */
   BTSpecial,         /* special extra */
-  BTVoid             /* empty space for decoration */
+  BTVoid,            /* empty space for decoration */
+  BTNUM
 } BMMapTile;
 
 /* graphics definition for single tile */
@@ -101,6 +102,7 @@ extern BMMapTile CheckBonuses (int x,int y);
 extern BMMapTile CheckBonuses2 (int x,int y);
 extern int   CheckMazePhantomWall (int x,int y);
 extern int   CheckMazeGhost (int ghost,int x, int y);
+extern BMMapTile GetMazeBlock (int x, int y);
 #endif
 /*
  * end of file map.h

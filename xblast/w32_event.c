@@ -474,11 +474,11 @@ HandlePoll (void)
   struct timeval tv;
   int i=0;
   
-  Dbg_Out ("poll begin %x\n", pollList);
+  // Dbg_Out ("poll begin %x\n", pollList);
   /*Dbg_Out ("poll\n");*/
   gettimeofday (&tv, NULL);
   for (i=0,ptr = pollList; ptr != NULL && pollList!=NULL; ptr = ptr->next,i++) {
-  Dbg_Out ("polling %x %i\n", ptr,i);
+    //  Dbg_Out ("polling %x %i\n", ptr,i);
   
     assert (NULL != ptr->func);
     (*ptr->func) (&tv);
@@ -632,6 +632,21 @@ break;
   case WM_MBUTTONDOWN: 
     if (mouseEnable) {
       QueueEventPos (XBE_MOUSE_3, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y); 
+    }
+    return 0;
+  case WM_LBUTTONUP: 
+    if (mouseEnable) {
+      QueueEventPos (XBE_RMOUSE_1, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y); 
+    }
+    return 0;
+  case WM_RBUTTONUP: 
+    if (mouseEnable) {
+      QueueEventPos (XBE_RMOUSE_2, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y); 
+    }
+    return 0;
+  case WM_MBUTTONUP: 
+    if (mouseEnable) {
+      QueueEventPos (XBE_RMOUSE_3, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y); 
     }
     return 0;
   case WM_MOUSEMOVE:   

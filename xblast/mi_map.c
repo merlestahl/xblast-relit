@@ -130,7 +130,7 @@ MenuAddLargeFrame (int left, int right, int row)
   assert (left  < right);
   assert (left  < MAZE_W);
   assert (right < MAZE_W);
-  assert (row   < MAZE_H);
+  assert (row   < MAZE_H+1);
   /* left side */
   if (map[row][left] == 12) {
     map[row][left] = 17;

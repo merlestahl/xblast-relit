@@ -26,6 +26,7 @@
 #include "menu_game.h"
 #include "menu_layout.h"
 #include "mi_tool.h"
+#include "menu_edit.h"
 
 #include "user.h" // XBCC
 #include "cfg_xblast.h" // XBCC
@@ -535,8 +536,9 @@ CreateExtrasMenu (void *par)
   (void) MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, "Player Statistics", CreatePlayerStatMenu, NULL);
   (void) MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, "Level Statistics",  CreateLevelStatMenu,  NULL);
   (void) MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, "Demo Playback",     CreateDemoMenu,       NULL);
-  (void) MenuAddHButton (MENU_LEFT, MENU_ROW (4), MENU_WIDTH, "Central Statistics",CreateCentralStatMenu,NULL); // XBCC
-  (void) MenuAddHButton (MENU_LEFT, MENU_ROW (5), MENU_WIDTH, "Update Central Statistics",CreateCentralUpdateMenu,NULL); // XBCC
+  (void) MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, "Edit Levels",CreateEditMenu,NULL); // XBCC
+  (void) MenuAddHButton (MENU_LEFT, MENU_ROW (5), MENU_WIDTH, "Central Statistics",CreateCentralStatMenu,NULL); // XBCC
+  (void) MenuAddHButton (MENU_LEFT, MENU_ROW (6), MENU_WIDTH, "Update Central Statistics",CreateCentralUpdateMenu,NULL); // XBCC
   /* leave menu */
   // MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Main Menu", CreateMainMenu, NULL) );
   MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Main Menu", ButtonExitExtras, par) ); // XBCC close central DB

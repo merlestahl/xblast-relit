@@ -39,6 +39,7 @@
 #include "mi_string.h"
 #include "mi_tag.h"
 #include "mi_toggle.h"
+#include "menu_edit.h"
 
 /*
  * local variables
@@ -50,7 +51,9 @@ static XBBool      execFlag        = XBTrue;
 static XBBool      fadeFlag        = XBFalse;
 static XBMenuItem *defaultItem     = NULL;
 static XBMenuItem *abortItem       = NULL;
-static  int         chatMode           = 0;
+static int         chatMode        = 0;
+static int         mapMode         = 0;
+static int         setPressed      = 0;
 static XBComboEntryList yesNoTable[] = {
   { "no",  0, NULL},
   { "yes", 1, NULL},
@@ -84,6 +87,30 @@ DeleteMenuItem (XBMenuItem *item)
   }
   free (item);
 } /* DeleteMenuItem */
+
+
+
+void
+SetPressed(XBBool mode){
+  setPressed=mode;
+}
+
+XBBool
+GetPressed(void){
+  return setPressed;
+}
+
+
+void
+SetXBMapMode(XBBool mode){
+  mapMode=mode;
+}
+
+XBBool
+GetXBMapMode(void){
+  return mapMode;
+}
+
 
 int
 GetChatMode(){
@@ -939,14 +966,33 @@ MenuEventLoop (void)
 	    
 	}
 	break;
+      case XBE_RMOUSE_1:
+      case XBE_RMOUSE_2:
+      case XBE_RMOUSE_3:
+	if(mapMode){
+	  setPressed=0;
+	  fprintf(stderr," Setting to 0 pressed\n");
+	  
+	}
+	break;
       case XBE_MOUSE_1:
       case XBE_MOUSE_2:
       case XBE_MOUSE_3:
-	SetMousePosition (data.pos.x, data.pos.y);
+	if(mapMode){
+	  setPressed=1;
+	  fprintf(stderr," %i %i \n",data.pos.x, data.pos.y);
+	  
+	  SetEditMapBlock(data.pos.x,data.pos.y);
+	}
+   	SetMousePosition (data.pos.x, data.pos.y);
 	MouseItem (event, data.pos.x, data.pos.y);
 	break;
 	/* mouse motion event */
-      case XBE_MOUSE_MOVE:
+      case XBE_MOUSE_MOVE:	
+	if(mapMode){
+	  if(setPressed)
+	  SetEditMapBlock(data.pos.x,data.pos.y);
+	}
 	SetMousePosition (data.pos.x, data.pos.y);
 	break;
       default:
