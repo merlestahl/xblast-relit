@@ -188,16 +188,15 @@ Version_Remove(unsigned char id)
 	memcpy(&jointVersion, hostVersion + h, sizeof(XBVersion));
       }
     }
+    /* now compare with version to be removed, then clear */
     if (Version_Compare(&jointVersion, hostVersion + id) > 0) {
-      Dbg_Version("removing version fo host #%u, joint version update to %s", id, Version_ToString(&jointVersion));
+      Dbg_Version("removing version for host #%u, joint version update to %s", id, Version_ToString(&jointVersion));
       Version_Clear(hostVersion + id);
       return XBTrue;
     } else {
       Dbg_Version("removing version for host #%u\n", id);
       Version_Clear(hostVersion + id);
     }
-  } else {
-    Dbg_Version("version for host #%u is already removed\n", id);
   }
   return XBFalse;
 } /* Version_Remove */
