@@ -303,9 +303,9 @@ StoreAnyGameVersion (DBRoot *db, XBAtom atom, const XBVersion *ver)
   section = DB_CreateSection (db, atom);
   assert (NULL != section);
   /* store version data */
-  DB_CreateEntryInt  (section, atomVersionMajor, ver->major);
-  DB_CreateEntryInt  (section, atomVersionMinor, ver->minor);
-  DB_CreateEntryInt  (section, atomVersionPatch, ver->patch);
+  DB_CreateEntryInt  (section, atomVersionMajor, (int) ver->major);
+  DB_CreateEntryInt  (section, atomVersionMinor, (int) ver->minor);
+  DB_CreateEntryInt  (section, atomVersionPatch, (int) ver->patch);
 } /* StoreAnyGameVersion */
 
 /*
@@ -391,6 +391,10 @@ RetrieveAnyGamePlayers (const DBRoot *db, XBAtom atom, CFGGamePlayers *game)
   if (! DB_GetEntryInt (section, atomNumPlayers, &game->num) ) {
     game->num = 0;
   }
+  /* check player max */
+  if (game->num > MAX_PLAYER) {
+    return XBFalse;
+  }
   /* get players */
   for (i = 0; i < game->num; i ++) {
     if (DB_GetEntryString (section, atomArrayPlayer0[i], &s) ) {
@@ -472,22 +476,27 @@ extern XBBool
 RetrieveAnyGameVersion (const DBRoot *db, XBAtom atom, XBVersion *ver)
 {
   const DBSection *section;
+  int maj, min, pat;
   assert(NULL != ver);
   /* find according db section */
   section = DB_GetSection (db, atom);
   if (NULL == section) {
     return XBFalse;
   }
+  Version_Clear(ver);
   /* now extract version data */
-  if (! DB_GetEntryInt (section, atomVersionMajor, &ver->major) ) {
+  if (! DB_GetEntryInt (section, atomVersionMajor, &maj) ) {
     return XBFalse;
   }
-  if (! DB_GetEntryInt (section, atomVersionMinor, &ver->minor) ) {
+  if (! DB_GetEntryInt (section, atomVersionMinor, &min) ) {
     return XBFalse;
   }
-  if (! DB_GetEntryInt (section, atomVersionPatch, &ver->patch) ) {
+  if (! DB_GetEntryInt (section, atomVersionPatch, &pat) ) {
     return XBFalse;
   }
+  ver->major = maj & 0xFF;
+  ver->minor = min & 0xFF;
+  ver->patch = pat & 0xFF;
   return XBTrue;
 } /* RetrieveAnyGameVersion */
 
