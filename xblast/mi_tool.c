@@ -480,6 +480,15 @@ MenuAddTag (int x, int y, int w, const char **pText)
   return MenuAdd (MenuCreateTag (x, y, w, pText));
 } /* MenuAddTag */
 
+/*
+ * add integer tag (counter)
+ */
+MENU_ID
+MenuAddIntTag (int x, int y, int w, int *pNr)
+{
+  return MenuAdd (MenuCreateIntTag (x, y, w, pNr));
+} /* MenuAddIntTag */
+
 /*******************************************
  * host items for server/client wait menus *
  *******************************************/

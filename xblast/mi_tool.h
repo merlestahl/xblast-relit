@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -97,7 +97,7 @@ extern MENU_ID MenuAddComboData (int x, int y, int w_text, const char *text, int
 extern MENU_ID MenuAddComboAtom (int x, int y, int w_text, const char *text, int w,
 				 XBAtom *value, XBComboEntryList *table);
 extern MENU_ID MenuAddCombo (int x, int y, int w_text, const char *text, int w,
-			     int *value, void **data, XBAtom *atom, 
+			     int *value, void **data, XBAtom *atom,
 			     XBComboEntryList *table);
 extern MENU_ID MenuAddPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg,
 			      int n_anime, BMSpriteAnimation *anime);
@@ -109,6 +109,7 @@ extern MENU_ID MenuAddKeysym (int x, int y, int w, const char *text, XBAtom *pKe
 extern MENU_ID MenuAddCyclic (MIC_cyclic func, void *par);
 extern MENU_ID MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, int min, int max);
 extern MENU_ID MenuAddTag (int x, int y, int w, const char **pText);
+extern MENU_ID MenuAddIntTag (int x, int y, int w, int *pNr);
 
 /* host items for server/client wait menus */
 extern MENU_ID MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocusFunc focusFunc, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc);
