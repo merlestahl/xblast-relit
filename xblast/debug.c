@@ -129,6 +129,35 @@ Dbg_Out (const char *fmt, ...)
  * for gcc: use of variadic macro to define away, use -std=c99 with -pedantic
  * for other: use empty routines which should be optimized away
  */
+
+#if defined(DEBUG_LEVEL) || !defined(__GNUC__)
+void
+Dbg_Level(const char *fmt, ...)
+{
+#ifdef DEBUG_LEVEL
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"LEVEL: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
+#if defined(DEBUG_GAME) || !defined(__GNUC__)
+void
+Dbg_Game(const char *fmt, ...)
+{
+#ifdef DEBUG_GAME
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"GAME: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_NETWORK) || !defined(__GNUC__)
 void
 Dbg_Network(const char *fmt, ...)

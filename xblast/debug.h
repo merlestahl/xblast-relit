@@ -50,6 +50,18 @@ extern void   Dbg_Out (const char *fmt, ...);
  * global prototypes
  */
 
+#if defined(__GNUC__) && !defined(DEBUG_LEVEL)
+#define Dbg_Level(fmt,...)  (void)0
+#else
+extern void   Dbg_Level (const char *fmt, ...);
+#endif
+
+#if defined(__GNUC__) && !defined(DEBUG_GAME)
+#define Dbg_Game(fmt,...)  (void)0
+#else
+extern void   Dbg_Game (const char *fmt, ...);
+#endif
+
 #if defined(__GNUC__) && !defined(DEBUG_NETWORK)
 #define Dbg_Network(fmt,...)  (void)0
 #else
