@@ -45,6 +45,10 @@ extern void C2S_MarkEOF(XBComm *comm, XBBool flag);
 
 /* queue data */
 extern void C2S_SendDgramPort (XBComm *, unsigned short);
+extern void C2S_GameDataNotAvailable(XBComm *comm);
+extern XBBool C2S_SendGameConfig (XBComm *comm, CFGType cfgType, XBAtom atom);
+extern void C2S_PlayerDataNotAvailable(XBComm *comm, unsigned id);
+extern XBBool C2S_SendPlayerConfig (XBComm *comm, CFGType cfgType, XBAtom atom, XBBool how);
 extern void C2S_SendHostState (XBComm *comm, unsigned state);
 extern void C2S_SendHostStateReq (XBComm *comm, unsigned host, unsigned state);
 extern void C2S_SendTeamStateReq (XBComm *comm, unsigned host, unsigned player, unsigned state);

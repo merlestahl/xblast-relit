@@ -358,8 +358,8 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
   atom = Network_ReceiveGameConfig (id, data, &cfg);
   /* check if data is complete */
   if (ATOM_INVALID != atom) {
+    Dbg_Client("received game config for host #%u\n",id);
     if (CheckRemoteVersion(id, atom, &cfg)) {
-      Dbg_Client("received game config for host #%u\n",id);
       Network_ApplyGameConfig(id, atom, &cfg);
       /* changes for server game config */
       if (id == 0) {
@@ -393,8 +393,9 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
 void
 Client_ReceivePlayerConfig (unsigned id, unsigned player, const char *data)
 {
-  (void) Network_ReceivePlayerConfig (CT_Remote, id, player, data);
-  /* TODO: Dbg_Client message when config complete */
+  if (ATOM_INVALID != Network_ReceivePlayerConfig (CT_Remote, id, player, data)) {
+    Dbg_Client("received player config for #%u(%u)\n",id,player);
+  }
 } /* Client_ReceivePlayerConfig */
 
 /*
@@ -414,9 +415,14 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
   /* first check if we are using NAT to get to the server */
   Dbg_Client("receiving dgram port #%u on server\n", port);
   if (id != 0 && id < MAX_HOSTS) {
+    RetrieveGameHost (CT_Remote, atomArrayHost0[0], &cfgHost);
+    Dbg_Client("server ip = %s\n",cfgHost.name);
     RetrieveGameHost (CT_Remote, atomArrayHost0[id], &cfgHost);
+    Dbg_Client("ip for me at server = %s\n",cfgHost.name);
+    Dbg_Client("local ip for stream connection = %s\n", C2S_ClientName(comm));
+    Dbg_Client("peer ip for stream connection = %s\n", C2S_ServerName(comm));
     if (0 == strcmp (cfgHost.name, C2S_ServerName (comm))) {
-      Dbg_Client ("NAT detected!\n");
+      Dbg_Client ("server ip = peer ip -> NAT detected!\n", cfgHost.name, C2S_ServerName(comm));
       usingNat = XBTrue;
     }
   }
@@ -462,7 +468,19 @@ Client_ReceivePingTime (unsigned id, int ping)
 void
 Client_ReceiveGameConfigReq(unsigned id)
 {
-  /* TODO: move from com_to_server.c */
+  CFGGamePlayers cfgPlayers;
+  Dbg_Client("server requests game config\n");
+  /* retrieve players config only */
+  (void) RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers);
+  StoreGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
+  StoreGameVersion (CT_Remote, atomLocal);
+  /* send filtered config from database */
+  if (! C2S_SendGameConfig (comm, CT_Remote, atomLocal) ) {
+    Dbg_Client("failed to queue game config!\n");
+    C2S_GameDataNotAvailable(comm);
+    return;
+  }
+  Dbg_Client("successfully queued game config for %u players\n", cfgPlayers.num);
 } /* Client_ReceiveGameConfigReq */
 
 /*
@@ -471,7 +489,39 @@ Client_ReceiveGameConfigReq(unsigned id)
 void
 Client_ReceivePlayerConfigReq(unsigned id)
 {
-  /* TODO: move from com_to_server.c */
+  CFGGamePlayers cfgPlayers;
+
+  Dbg_Client("server requests player config for player %u(%u)\n", serial, id);
+  /* check player index */
+  if (id >= NUM_LOCAL_PLAYER) {
+    Dbg_Client("invalid player number !\n");
+    C2S_PlayerDataNotAvailable(comm, id);
+    return;
+  }
+  /* get player atom from config */
+  if (! RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers) ) {
+    Dbg_Client("no local players !\n");
+    C2S_PlayerDataNotAvailable(comm, id);
+    return;
+  }
+  /* check player */
+  if (id >= cfgPlayers.num) {
+    Dbg_Client("only %u local players !\n", cfgPlayers.num);
+    C2S_PlayerDataNotAvailable(comm, id);
+    return;
+  }
+  if (ATOM_INVALID == cfgPlayers.player[id]) {
+    Dbg_Client("player config empty !\n");
+    C2S_PlayerDataNotAvailable(comm, id);
+    return;
+  }
+  /* send config from database */
+  if (! C2S_SendPlayerConfig(comm, CT_Local, cfgPlayers.player[id], XBFalse) ) {
+    Dbg_Client("failed to queue !\n");
+    C2S_PlayerDataNotAvailable(comm, id);
+    return;
+  }
+  Dbg_Client("successfully queued player config for %u(%u)\n", serial, id);
 } /* Client_ReceivePlayerConfigReq */
 
 /*
@@ -481,6 +531,7 @@ void
 Client_ReceiveHostState (unsigned id, unsigned state)
 {
   if (Network_ReceiveHostState (id, state) ) {
+    Dbg_Client("received host state #%u = %u\n", id, state);
   } else {
     Dbg_Client("received invalid host state\n");
   }
@@ -493,6 +544,7 @@ void
 Client_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state)
 {
   if (Network_ReceiveHostStateReq (who, id, state) ) {
+    Dbg_Client("received host state request #%u -> %u by %u\n", id, state, who);
   } else {
     Dbg_Client("received invalid host state request\n");
   }
@@ -505,6 +557,7 @@ void
 Client_ReceiveTeamState (unsigned host, unsigned player, unsigned team)
 {
   if (Network_ReceiveTeamState (host, player, team) ) {
+    Dbg_Client("received team state #%u(%u) = %u\n", host, player, team);
   } else {
     Dbg_Client("received invalid team state\n");
   }
@@ -517,6 +570,7 @@ void
 Client_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team)
 {
   if (Network_ReceiveTeamStateReq (who, host, player, team) ) {
+    Dbg_Client("received team state request #%u(%u) -> %u by %u\n", host, player, team, who);
   } else {
     Dbg_Client("received invalid team state request\n");
   }

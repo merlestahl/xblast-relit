@@ -40,80 +40,11 @@ typedef struct {
  ************/
 
 /*
- * queue a DataNotAvailable response, local
- */
-static void
-DataNotAvailable (XBCommStream *stream, const XBTelegram *tele)
-{
-  XBTelegram *reply;
-
-  reply = Net_CreateTelegram (XBT_COT_DataNotAvailable, Net_TeleID (tele), Net_TeleIOB (tele), NULL, 0);
-  assert (reply != NULL);
-  Net_SendTelegram (stream->sndQueue, reply);
-  Dbg_C2S("queued data not available to server\n");
-  /* enable writing */
-  Socket_RegisterWrite (CommSocket (&stream->comm) );
-} /* DataNotAvailable */
-
-/*
- * server requests game config
- */
-static XBBool
-HandleRequestGameConfig (XBSndQueue *sndQueue)
-{
-  CFGGamePlayers cfgPlayers;
-
-  assert (NULL != sndQueue);
-  Dbg_C2S("server requests game config\n");
-  /* retrieve players config only */
-  (void) RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers);
-  StoreGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
-  StoreGameVersion (CT_Remote, atomLocal);
-  /* send filtered config from database */
-  if (! SendGameConfig (CT_Remote, sndQueue, XBT_COT_DataAvailable, 0, atomLocal) ) {
-    Dbg_C2S("failed to queue !\n");
-    return XBFalse;
-  }
-  Dbg_C2S("successfully queued config for %u players\n", cfgPlayers.num);
-  /* that's all */
-  return XBTrue;
-} /* HandleRequestGameConfig */
-
-/*
  * server requests player config
  */
 static XBBool
 HandleRequestPlayerConfig (XBSndQueue *sndQueue, XBTeleIOB iob)
 {
-  CFGGamePlayers cfgPlayers;
-
-  assert (NULL != sndQueue);
-  Dbg_C2S("server requests player config for player %u\n", iob);
-  /* check player index */
-  if (iob >= NUM_LOCAL_PLAYER) {
-    Dbg_C2S("invalid player number !\n");
-    return XBFalse;
-  }
-  /* get player atom from config */
-  if (! RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers) ) {
-    Dbg_C2S("no local players !\n");
-    return XBFalse;
-  }
-  /* check player */
-  if (iob >= cfgPlayers.num) {
-    Dbg_C2S("only %u local players !\n", cfgPlayers.num);
-    return XBFalse;
-  }
-  if (ATOM_INVALID == cfgPlayers.player[iob]) {
-    Dbg_C2S("player config empty !\n");
-    return XBFalse;
-  }
-  /* send config from database */
-  if (! SendPlayerConfig (CT_Local, sndQueue, XBT_COT_DataAvailable, iob, cfgPlayers.player[iob], XBFalse) ) {
-    Dbg_C2S("failed to queue !\n");
-    return XBFalse;
-  }
-  Dbg_C2S("response successfully queued to server !\n");
   /* that's all */
   return XBTrue;
 } /* HandleRequestPlayerConfig */
@@ -124,26 +55,19 @@ HandleRequestPlayerConfig (XBSndQueue *sndQueue, XBTeleIOB iob)
 static XBCommResult
 HandleRequestData (XBCommStream *stream, const XBTelegram *tele)
 {
-  XBBool dataSend = XBFalse;
-
-  /* now retrieve data */
   switch (Net_TeleID (tele)) {
   case XBT_ID_PlayerConfig:
-    dataSend = HandleRequestPlayerConfig (stream->sndQueue, Net_TeleIOB (tele));
+    Dbg_C2S("receiving playe config request from server\n");
+    Client_ReceivePlayerConfigReq(Net_TeleIOB(tele));
     break;
   case XBT_ID_GameConfig:
-    dataSend = HandleRequestGameConfig (stream->sndQueue);
+    Dbg_C2S("receiving game config request from server\n");
+    Client_ReceiveGameConfigReq(Net_TeleIOB(tele));
     break;
   default:
     Dbg_C2S("server sends unrecognized data !!!\n");
     return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
-  if (dataSend) {
-    Socket_RegisterWrite (CommSocket (&stream->comm) );
-  } else {
-    DataNotAvailable (stream, tele);
-  }
-  /* enable writing */
   return XCR_OK;
 } /* HandleRequestData */
 
@@ -457,6 +381,77 @@ C2S_SendDgramPort (XBComm *comm, unsigned short port)
 		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_DgramPort, 0, tmp, strlen (tmp) + 1) );
   Dbg_C2S("queued dgram port to server!\n");
 } /* C2S_SendDgramPort */
+
+/*
+ * queue a DataNotAvailable response, local
+ */
+static void
+DataNotAvailable (XBComm *comm, XBTeleID id, XBTeleIOB iob)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+  Socket_RegisterWrite (CommSocket (&stream->comm));
+  Net_SendTelegram (stream->sndQueue,
+		    Net_CreateTelegram (XBT_COT_DataNotAvailable, id, iob, NULL, 0) );
+  Dbg_C2S("queued data not available to server\n");
+} /* DataNotAvailable */
+
+/*
+ * queue game config not available
+ */
+void
+C2S_GameDataNotAvailable(XBComm *comm)
+{
+  DataNotAvailable(comm, XBT_ID_GameConfig, 0);
+} /* C2S_PlayerDataNotAvailable */
+
+/*
+ * queue game config to client
+ */
+XBBool
+C2S_SendGameConfig (XBComm *comm, CFGType cfgType, XBAtom atom)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+  /* sanity check */
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+  /* send data */
+  if (! SendGameConfig(cfgType, stream->sndQueue, XBT_COT_DataAvailable, 0, atom)) {
+    Dbg_C2S("failed to queue game config!\n");
+    return XBFalse;
+  }
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+  Dbg_C2S("queued game config to server!\n");
+  return XBTrue;
+} /* C2S_SendGameConfig */
+
+/*
+ * queue player config not available
+ */
+void
+C2S_PlayerDataNotAvailable(XBComm *comm, unsigned id)
+{
+  DataNotAvailable(comm, XBT_ID_PlayerConfig, id);
+} /* C2S_PlayerDataNotAvailable */
+
+/*
+ * queue player config to client
+ */
+XBBool
+C2S_SendPlayerConfig (XBComm *comm, CFGType cfgType, XBAtom atom, XBBool how)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+  /* sanity check */
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+  /* send data */
+  if (! SendPlayerConfig(cfgType, stream->sndQueue, XBT_COT_DataAvailable, 0, atom, how)) {
+    Dbg_C2S("failed to queue player config!\n");
+    return XBFalse;
+  }
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+  Dbg_C2S("queued game config to server!\n");
+  return XBTrue;
+} /* C2S_SendPlayerConfig */
 
 /*
  * queue host state to server
