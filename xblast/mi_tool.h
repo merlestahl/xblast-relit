@@ -100,6 +100,8 @@ extern MENU_ID MenuAddCombo (int x, int y, int w_text, const char *text, int w,
 			     XBComboEntryList *table);
 extern MENU_ID MenuAddPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg,
 			      int n_anime, BMSpriteAnimation *anime);
+extern MENU_ID MenuAddConfigPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg,
+			      int n_anime, BMSpriteAnimation *anime, XBRgbValue *pRgb);
 extern MENU_ID MenuAddString (int x, int y, int w_text, const char *text, int w, char *buffer, size_t len);
 extern MENU_ID MenuAddColor (int x, int y, int w, const char *text, XBColor *color, XBRgbValue *pRgb);
 extern MENU_ID MenuAddKeysym (int x, int y, int w, const char *text, XBAtom *pKey);

@@ -289,7 +289,7 @@ CreatePlayerColorsMenu (void *par)
   /* sprite */
   for (i = 0; i < 4; i ++) {
     pGfxPlayer[i] = gfxPlayer;
-    MenuAddPlayer (PLAYER_LEFT(i,4), PLAYER_TOP, PLAYER_WIDTH, i, pGfxPlayer + i, 1, allAnime + i);
+    MenuAddConfigPlayer (PLAYER_LEFT(i,4), PLAYER_TOP, PLAYER_WIDTH, i, pGfxPlayer + i, 1, allAnime + i,&rgb);
   }
   /* ok, cancel or cancel */
   MenuSetAbort   (MenuAddHButton ( 3*CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Cancel", ButtonEditPlayerMenu, atom) );

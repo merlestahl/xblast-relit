@@ -396,6 +396,14 @@ MenuAddPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg, i
 {
   return MenuAdd (MenuCreatePlayer (x, y, w, sprite, cfg, n_anime, anime) );
 } /* MenuAddPlayer */
+/*
+ * add a player graphics to menu
+ */
+MENU_ID
+MenuAddConfigPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg, int n_anime, BMSpriteAnimation *anime, XBRgbValue *pRgb )
+{
+  return MenuAdd (MenuCreateConfigPlayer (x, y, w, sprite, cfg, n_anime, anime, pRgb) );
+} /* MenuAddPlayer */
 
 /*
  * add an item for string input to menu
