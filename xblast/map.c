@@ -603,7 +603,12 @@ CheckMazeWall (int x, int y)
  /* Written by Amilhastre */ {
  /* Written by Amilhastre */   return((maze[x][y]==BTBlock) || (maze[x][y]==BTBlockRise) || (maze[x][y]==BTVoid));
  /* Written by Amilhastre */ }
-
+/* Skywalker go through walls*/
+int   CheckMazePhantomWall2 (int x,
+  		 int y)
+  {
+    return( (maze[x][y]==BTVoid));
+  }
 XBBool 
 CheckMazeSolid (int x, int y)
 {
