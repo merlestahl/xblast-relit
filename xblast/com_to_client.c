@@ -487,14 +487,17 @@ S2C_SendHostState (unsigned id, unsigned hostID, unsigned state)
  * queue team state to client
  */
 void
-S2C_SendTeamState (unsigned id, unsigned host, unsigned player, unsigned team)
+S2C_SendTeamState (unsigned id, unsigned host, unsigned player, XBTeamState team)
 {
   char tmp[16];
   unsigned hpid;
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
-
+  /* version <2_10_2 cannot handle XBTS_Out, send invalid */
+  if (team == XBTS_Out && ! Version_AtLeast(id, &Ver_2_10_2)) {
+    team = XBTS_Invalid;
+  }
   sprintf (tmp, "%hu", team);
   hpid = (host * NUM_LOCAL_PLAYER) + (player & 0xFF);
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
@@ -523,12 +526,16 @@ S2C_SendHostStateReq (unsigned id, unsigned who, unsigned hostID, unsigned state
  * queue team state to client
  */
 void
-S2C_SendTeamStateReq (unsigned id, unsigned who, unsigned hostID, unsigned player, unsigned team)
+S2C_SendTeamStateReq (unsigned id, unsigned who, unsigned hostID, unsigned player, XBTeamState team)
 {
   unsigned char tmp[3];
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
+  /* version < 2_10_2 cannot handle XBTS_Out, send invalid */
+  if (team == XBTS_Out && ! Version_AtLeast(id, &Ver_2_10_2)) {
+    team = XBTS_Invalid;
+  }
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
   tmp[0] = hostID & 0xff;
   tmp[1] = player & 0xff;

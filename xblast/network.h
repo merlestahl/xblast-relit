@@ -95,6 +95,7 @@ typedef enum {
   XBTS_Red,   /* unknown if this is good */
   XBTS_Green,
   XBTS_Blue,
+  XBTS_Out,
   /*---*/
   NUM_XBTS
 } XBTeamState;
