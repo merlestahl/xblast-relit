@@ -8,8 +8,16 @@ AM_INIT_AUTOMAKE([xblast], 2.9.23 )
 dnl AM_CONFIG_HEADER(configure.h)
 if test x$build_cpu = xsparc ; then
 	 CPPFLAGS="$CPPFLAGS -Dsparc"
-	 LDFLAGS="$LDFLAGS -lX11 -lsocket -lnsl"
 fi
+case "${target_os}" in
+  solaris*)
+    echo ===========================================================
+    echo Setting up build environment for ${target_cpu}${target_os}
+    LDFLAGS="$LDFLAGS -lX11 -lsocket -lnsl"
+    ;;
+  esac
+
+
 AC_PROG_INSTALL
 AC_PATH_X
 AC_PATH_XTRA
