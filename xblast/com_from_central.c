@@ -34,6 +34,7 @@
 typedef struct {
   XBCommStream stream;
   unsigned     serial;
+  unsigned     cnt;
 } XBCommFromCentral;
 
 /*
@@ -45,6 +46,9 @@ static XBCommFromCentral *commList[MAX_HOSTS] = {
   /* up to 5 clients can connect */
   NULL, NULL, NULL, NULL, NULL,
 };
+
+/* total user count */
+static unsigned usercount = 0;
 
 /*
  * handle registration request
@@ -234,7 +238,7 @@ EventFromCentral (XBCommStream *comm, const XBStreamEvent ev)
     return XBFalse;
   case XBST_CLOSE:
     /* inform parent layer of close */
-    Central_ConnectionClosed(fromcentral->serial);
+    Central_ConnectionClosed(fromcentral->serial, fromcentral->cnt);
     /* now XBComm memory can be safely freed */
     free (comm);
     return XBFalse;
@@ -254,7 +258,13 @@ C2X_CreateComm (const XBSocket *socket)
   XBSocket       *pSocket;
   XBCommFromCentral *fromcentral;
   assert (socket != NULL);
-  Dbg_C2X("attempted connection\n");
+  Dbg_C2X("attempted connection, accepting\n");
+  /* accept tcp socket first*/
+  pSocket = Net_Accept (socket);
+  if (NULL == pSocket) {
+    Dbg_C2X("failed to accept connection, user disconnected\n");
+    return NULL;
+  }
   /* get free serial */
   for (serial = 1; serial < MAX_HOSTS; serial ++) {
     if (NULL == commList[serial]) {
@@ -264,16 +274,10 @@ C2X_CreateComm (const XBSocket *socket)
   /* check validity of serial */
   if (serial >= MAX_HOSTS) {
     Dbg_C2X("no free serial, disconnecting user\n");
+    Net_Close(pSocket);
     return NULL;
   }
-  Dbg_C2X("free slot found, trying to accept\n");
-  /* accept tcp socket */
-  pSocket = Net_Accept (socket);
-  if (NULL == pSocket) {
-    Dbg_C2X("failed to accept connection, disconnecting user\n");
-    return NULL;
-  }
-  Dbg_C2X("accepted user #%u\n", serial);
+  Dbg_C2X("serial #%u assigned, counter %u\n", serial, usercount);
   /* create communication data structure */
   fromcentral = calloc (1, sizeof (XBCommFromCentral) );
   assert (NULL != fromcentral);
@@ -281,10 +285,11 @@ C2X_CreateComm (const XBSocket *socket)
   Stream_CommInit (&fromcentral->stream, COMM_FromCentral, pSocket, HandleTelegram, EventFromCentral, DeleteFromCentral);
   /* set XBCommFromCentral specific data */
   fromcentral->serial = serial;
+  fromcentral->cnt = usercount;
   /* add to list of current connections */
   commList[serial] = fromcentral;
   /* inform parent layer */
-  Central_Accept (serial, Net_RemoteName (pSocket), Net_RemotePort (pSocket));
+  Central_Accept (serial, usercount++, Net_RemoteName (pSocket), Net_RemotePort (pSocket));
   /* that's all */
   return &fromcentral->stream.comm;
 } /* C2X_CreateComm */

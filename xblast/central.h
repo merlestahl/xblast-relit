@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -52,7 +52,7 @@ extern XBBool Central_StartListen (CFGGameHost *);
 extern void   Central_StopListen (void);
 
 /* accept connection */
-extern void   Central_Accept (unsigned id, const char *host, unsigned port);
+extern void   Central_Accept (unsigned id, unsigned cnt, const char *host, unsigned port);
 
 /* get data */
 extern void Central_GetStatistics (int *nPlayers, int *nGames, int *nGamesPlayed, int *nTotalGames, int *nLogins);
@@ -65,7 +65,7 @@ extern void Central_ReceiveDisconnect (unsigned id);
 extern void Central_ReceiveFinish (unsigned id);
 
 /* receive a close */
-extern void Central_ConnectionClosed(unsigned id);
+extern void Central_ConnectionClosed(unsigned id, unsigned cnt);
 
 /* queue signals */
 extern void Central_QueueDisconnect (unsigned id);

@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -168,13 +168,13 @@ Central_Connected()
  * a user has connected
  */
 void
-Central_Accept (unsigned id, const char *hostName, unsigned port)
+Central_Accept (unsigned id, unsigned cnt, const char *hostName, unsigned port)
 {
   CFGGameHost cfg;
   assert (hostName != NULL);
   assert (id > 0);
   assert (id < MAX_HOSTS);
-  Dbg_Central("client adr=%s:%u id=%u connected\n", hostName, port, id);
+  Dbg_Central("client adr=%s:%u connected\n", hostName, port);
   /* clear host entry in database */
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   /* store in database */
@@ -186,7 +186,7 @@ Central_Accept (unsigned id, const char *hostName, unsigned port)
   Network_QueueEvent (XBNW_Accepted, id);
   cLogins++;
   connected++;
-  Dbg_Central ("Open connections %u\n", connected);
+  Dbg_Central ("User id=%u count=%u added, open connections %u\n", id, cnt, connected);
 } /* Central_ClientAccepted */
 
 /*
@@ -407,7 +407,7 @@ Central_ReceivePlayerConfig (unsigned id, const char *line)
   /* store player for config */
   atom = Network_ReceivePlayerConfig (CT_Central, id, 0, line);
   if (atom == ATOM_INVALID) {
-    return XBPV_Incomplete; 
+    return XBPV_Incomplete;
   }
   Dbg_Central("receiving player data\n");
   RetrievePlayerEx(CT_Central, atom, &tmpPlayer);
@@ -480,10 +480,10 @@ Central_ReceiveDisconnect (unsigned id)
  * a connection has been completely removed
  */
 void
-Central_ConnectionClosed(unsigned id)
+Central_ConnectionClosed(unsigned id, unsigned cnt)
 {
   connected--;
-  Dbg_Central("User id=%u removed, remaining connections %u\n", id, connected);
+  Dbg_Central("User id=%u cnt=%u removed, remaining connections %u\n", id, cnt, connected);
   assert(connected >= 0);
 } /* Central_ConnectionClosed */
 
@@ -492,7 +492,7 @@ Central_ConnectionClosed(unsigned id)
  */
 
 /*
- * disconnect from clients 
+ * disconnect from clients
  */
 void
 Central_QueueDisconnect (unsigned clientID)
@@ -507,7 +507,7 @@ Central_QueueDisconnect (unsigned clientID)
 } /* Central_QueueDisconnect */
 
 /*
- * disconnect from clients 
+ * disconnect from clients
  */
 void
 Central_QueueDisconnectAll (void)
