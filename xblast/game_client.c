@@ -112,7 +112,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	} else if (netEvent == XBNW_Disconnected) {
 	  /* check if any host has disconnected ... */
 	  if (id == 0) {
-	    //  fprintf(stderr," wait event %i netevent %i\n",waitEvent,netEvent);
+	      fprintf(stderr," wait event %i netevent %i\n",waitEvent,netEvent);
 	    /* ... the server, game is over */
 	    Client_Disconnect ();
 	    return 1;
@@ -129,14 +129,14 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	} else if (netEvent == XBNW_Error) {fprintf(stderr," returning 1\n");
 		Dbg_Out ("lost connection in wait for server \n");
 	  return 1; /* lost connection */
-	} else if(netEvent == XBNW_P7){fprintf(stderr," returning 2\n");
+	} else if(netEvent ==  XBNW_ASYNC){fprintf(stderr," returning 2\n");
 		Dbg_Out ("async in wait for server \n");
 	  return 2; /* async */
 
 	}else{
 	  //  fprintf(stderr," wait event %i netevent %i\n",waitEvent,netEvent);
 	  if(waitEvent>=XBNW_P0){
-	    for(j=0;j<8;j++){
+	    for(j=0;j<MAX_PLAYER+1;j++){/* +1 cause draw */
 	      if(XBNW_MAX-j==netEvent)
 		fprintf(stderr," async player won here %i remote %i\n",waitEvent,netEvent);
 	    }
@@ -155,6 +155,7 @@ static int
 SyncWithServer (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
 {
   int result=0;
+  fprintf(stderr,"waiting for others \n");
   if (showMsg) {
     SetMessage ("Waiting for others ...", XBTrue);
   }
@@ -162,11 +163,13 @@ SyncWithServer (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
   
   result = WaitForServerEvent (syncEvent, XBFalse);
   if( result ==1) {
+  fprintf(stderr,"Lost connection to server\n");
     //  fprintf(stderr," wait event %i \n",syncEvent);
     GUI_ErrorMessage ("Lost connection to server ");
     return 1;
   } else if (result==2)
     {
+  fprintf(stderr,"async\n");
     GUI_ErrorMessage ("AAAAAAAAAsync");
     return 2;
     }
@@ -289,7 +292,9 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* update window */
     GameUpdateWindow ();
   } while (1);
+
  Finish:
+   fprintf(stderr,"End of Level \n");
   /* send finish message */
   Client_FinishPlayerAction (gameTime + 1);
   /* wait for server to acknowledge */ 
