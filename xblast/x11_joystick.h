@@ -1,0 +1,44 @@
+/*
+ * file x11_joystick.h - joystick support for linux
+ *
+ * $Id$
+ *
+ * Program XBLAST 
+ * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation; either version 2; or (at your option)
+ * any later version
+ *
+ * This program is distributed in the hope that it will be entertaining,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ * Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
+ */
+#ifndef XBLAST_X11_JOYSTICK_H
+#define XBLAST_X11_JOYSTICK_H
+
+#include "xblast.h"
+
+/*
+ * global macros
+ */
+#define NUM_JOYSTICKS 6
+
+/*
+ * global prototypes
+ */
+extern XBBool InitJoystick (void);
+extern void   FinishJoystick (void);
+extern void   HandleMenuJoystick (int);
+extern void   HandleXBlastJoystick (int);
+
+#endif
+/*
+ * end of file x11_joystick.h
+ */

@@ -1,0 +1,226 @@
+/*
+ * file info.c - display info at level start
+ *
+ * $Id$
+ *
+ * Program XBLAST 
+ * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation; either version 2; or (at your option)
+ * any later version
+ *
+ * This program is distributed in the hope that it will be entertaining,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ * Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
+ */
+#include "info.h"
+
+#include "shrink.h"
+#include "func.h"
+#include "map.h"
+#include "bomb.h"
+
+/*
+ * local constants
+ */
+#define MAX_INFO    7
+#define INFO_LENGTH 256
+
+/*
+ * local variables
+ */
+static int    levelCount;
+static int    extraCount;
+static int    playerCount;
+static char **levelInfo  = NULL;
+static char **extraInfo  = NULL;
+static char **playerInfo = NULL;
+
+/*
+ * local function allocInfo
+ */
+static char **
+AllocInfo (void)
+{
+  char **ptr;
+  int i;
+
+  ptr = (char **) calloc (MAX_INFO, sizeof(char *) );
+  assert (NULL != ptr);
+  for (i=0; i<MAX_INFO; i++) {
+    ptr[i] = calloc (INFO_LENGTH, sizeof(char) );
+    assert (NULL != ptr[i]);
+  } 
+  return ptr;
+} /* AllocInfo */
+
+/*
+ * free info memory
+ */
+static void
+FreeInfo (char **ptr)
+{
+  int i;
+
+  assert (ptr != NULL);
+  for (i=0; i<MAX_INFO; i++) {
+    assert (ptr[i] != NULL);
+    free (ptr[i]);
+  }
+  free (ptr);
+} /* FreeInfo */
+
+/*
+ * clear allo info data
+ */
+void
+ClearInfo (void)
+{
+  if (NULL != extraInfo) {
+    FreeInfo (extraInfo);
+  }
+  if (NULL != levelInfo) {
+    FreeInfo (levelInfo);
+  }
+  if (NULL != playerInfo) {
+    FreeInfo (playerInfo);
+  }
+} /* ClearInfo */
+
+/*
+ * reset info strings
+ */
+void
+ResetInfo (void)
+{
+  int i;
+
+  /* alloc data if needed */
+  if (NULL == extraInfo) {
+    extraInfo = AllocInfo ();
+    assert (NULL != extraInfo);
+  }
+  if (NULL == levelInfo) {
+    levelInfo = AllocInfo ();
+    assert (NULL != levelInfo);
+  }
+  if (NULL == playerInfo) {
+    playerInfo = AllocInfo ();
+    assert (NULL != playerInfo);
+  }
+  /* set first strings to zero length ones */
+  for (i=0; i<MAX_INFO; i++) {
+    levelInfo[i][0]  = '\0';
+    extraInfo[i][0]  = '\0';
+    playerInfo[i][0] = '\0';
+  }
+  levelCount  = 0;
+  extraCount  = 0;
+  playerCount = 0;
+} /* ResetInfo */
+
+/*
+ * add a generic info line
+ */
+static void
+AddInfo (char **info, int *count, const char *fmt, va_list argList)
+{
+  /* sanity check */
+  assert (count != NULL);
+  assert (info  != NULL);
+  /* do we have any space left */
+  /* BUGFIX1 */
+  if (*count >= MAX_INFO) {
+    return;
+  }
+  /* 1BUGFIX */
+  assert (info[*count] != NULL);
+  assert (fmt != NULL);
+  /* add text */
+  (void) vsprintf (info[*count], fmt, argList);
+  /* next line */
+  *count = *count + 1;
+} /* AddInfo */
+
+/*
+ * add player info
+ */
+void
+AddPlayerInfo (const char *fmt, ...)
+{
+  va_list argList;
+  
+  va_start (argList, fmt);
+  AddInfo (playerInfo, &playerCount, fmt, argList);
+  va_end (argList);
+} /* AddPlayerInfo */
+
+/*
+ * add level info
+ */
+void
+AddLevelInfo (const char *fmt, ...)
+{
+  va_list argList;
+  
+  va_start (argList, fmt);
+  AddInfo (levelInfo, &levelCount, fmt, argList);
+  va_end (argList);
+} /* AddLevelInfo */
+
+/*
+ * add extra info
+ */
+void
+AddExtraInfo (const char *fmt, ...)
+{
+  va_list argList;
+  
+  va_start (argList, fmt);
+  AddInfo (extraInfo, &extraCount, fmt, argList);
+  va_end (argList);
+} /* AddExtraInfo */
+
+/*
+ *
+ */
+const char **
+GetPlayerInfo (int *pNum)
+{
+  assert (pNum != NULL);
+  *pNum = playerCount;
+  return (const char **) playerInfo;
+} /* GetPlayerInfo */
+
+/*
+ *
+ */
+const char **
+GetLevelInfo (int *pNum)
+{
+  assert (pNum != NULL);
+  *pNum = levelCount;
+  return (const char **) levelInfo;
+} /* GetLevelInfo */
+
+/*
+ *
+ */
+const char **
+GetExtraInfo (int *pNum)
+{
+  assert (pNum != NULL);
+  *pNum = extraCount;
+  return (const char **) extraInfo;
+} /* GetExtraInfo */
+
+/*
+ * end of file info.c
+ */

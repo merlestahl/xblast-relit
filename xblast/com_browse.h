@@ -1,0 +1,55 @@
+/*
+ * file com_browse.h - base communication to browse for network games
+ *
+ * $Id$
+ *
+ * Program XBLAST 
+ * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation; either version 2; or (at your option)
+ * any later version
+ *
+ * This program is distributed in the hope that it will be entertaining,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ * Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
+ */
+#ifndef XBLAST_COM_BROWSE_H
+#define XBLAST_COM_BROWSE_H
+
+#include "com_base.h"
+
+#include "browse.h"
+
+/*
+ * type definitions
+ */
+typedef struct _xb_comm_browse XBCommBrowse;
+typedef struct _xb_browse_data XBBrowseData;
+
+typedef void (*BrowseReceiveFunc) (XBCommBrowse *, const XBBrowseTele *tele, const char *, unsigned short);
+
+struct _xb_comm_browse {
+  XBComm             comm;
+  XBBrowseData      *sndFirst;
+  XBBrowseData      *sndLast;
+  BrowseReceiveFunc  receiveFunc;
+};
+
+/*
+ * global prototypes
+ */
+extern XBComm *Browse_CommInit (XBCommBrowse *, XBCommType, XBSocket *, BrowseReceiveFunc, XBCommFunc);
+extern void Browse_Send (XBCommBrowse *bComm, const char *hostname, unsigned port, XBBool broadcast, const XBBrowseTeleAny *tele);
+extern void Browse_Finish (XBCommBrowse *);
+
+#endif
+/*
+ * end of file com_browse.h
+ */

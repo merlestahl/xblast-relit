@@ -1,0 +1,43 @@
+/*
+ * file com_newgame.h - client newGamees for local network game
+ *
+ * $Id$
+ *
+ * Program XBLAST 
+ * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
+ * Added by Koen De Raedt for central support
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation; either version 2; or (at your option)
+ * any later version
+ *
+ * This program is distributed in the hope that it will be entertaining,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ * Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
+ */
+#ifndef XBLAST_COM_NEWGAME_H
+#define XBLAST_COM_NEWGAME_H
+
+#include "com.h"
+
+#include "common.h"
+#include "cfg_game.h"
+
+/*
+ * global prototypes
+ */
+extern XBComm *NewGame_CreateComm (const char *deviceAddress, unsigned short port, const char *broadcastAddress, const CFGGameHost *cfg, const CFGGameSetup *setup);
+/* GAMEONFIX */
+extern void    NewGame_Send (XBComm *qComm, const struct timeval *tv, int busy);
+/* GAMEONFIX */
+extern void    NewGame_Close (XBComm *comm, const struct timeval *tv);
+#endif
+/*
+ * end of file com_newGame.h
+ */

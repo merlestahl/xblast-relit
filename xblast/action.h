@@ -1,0 +1,62 @@
+/*
+ * file action.h - converting player actions to bytes and back
+ *
+ * $Id$
+ *
+ * Program XBLAST 
+ * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation; either version 2; or (at your option)
+ * any later version
+ *
+ * This program is distributed in the hope that it will be entertaining,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ * Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
+ */
+#ifndef XBLAST_ACTION_H
+#define XBLAST_ACTION_H
+
+#include "xblast.h" 
+
+/*
+ * type definitions
+ */
+
+/* status of player abort */
+typedef enum {
+  ABORT_NONE = 0,
+  ABORT_TRUE,
+  ABORT_CANCEL
+} PlayerAbort;
+
+/* player action(s) at last turn */
+typedef struct {
+  int         player;
+  BMDirection dir;
+  XBBool      bomb;
+  XBBool      special;
+  XBBool      pause;
+  PlayerAbort abort;
+    /* Skywalker */
+  XBBool      laola;
+  XBBool      looser;
+    /* */
+} PlayerAction;
+
+/*
+ * global prototypes
+ */
+extern unsigned char PlayerActionToByte (const PlayerAction *);
+extern void PlayerActionFromByte (PlayerAction *, unsigned char);
+
+#endif
+/*
+ * end of file action.h
+ */

@@ -1,0 +1,170 @@
+/*
+ * file scramble.c - scrambling blocks
+ *
+ * $Id$
+ *
+ * Program XBLAST 
+ * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation; either version 2; or (at your option)
+ * any later version
+ *
+ * This program is distributed in the hope that it will be entertaining,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ * Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
+ */
+#include "scramble.h"
+
+#include "atom.h"
+#include "map.h"
+#include "player.h"
+
+#include "snd.h"
+
+/*
+ * local macros
+ */
+#define SCRAMBLE_RAISE 4
+
+/*
+ * local types
+ */
+typedef struct {
+  int      time;
+  unsigned row[MAZE_H];
+} XBScrambleData;
+
+/*
+ * local variables
+ */
+static XBScrambleData scrambleDraw;
+static XBScrambleData scrambleDel;
+
+int
+getScrambleTimes(int p_time)
+{
+  static int i;
+  if(p_time < 0) {
+    i=0;
+  }
+  switch(i++) {
+  case 0: return -scrambleDel.time; // first delete in case they are on the same time 
+  case 1: return scrambleDraw.time;
+  default: return 0;
+  }
+}
+
+/*
+ * set scramble data
+ */
+static XBBool
+SetScrambleData (XBScrambleData *scramble, const DBSection *section)
+{
+  double     fTime;
+  int        i, numBlocks;
+  BMPosition pos;
+
+  assert (scramble != NULL);
+  /* set default values */
+  scramble->time = GAME_TIME + SCRAMBLE_RAISE + 1;
+  memset (scramble->row, 0, sizeof (scramble->row));
+  /* check if any scramble is defined */
+  if (NULL == section) {
+    return XBTrue;
+  }
+  /* time for scramble */
+  if (! DB_GetEntryFloat (section, atomTime, &fTime) ) {
+    return XBTrue;
+  }
+  scramble->time = fTime * GAME_TIME;
+  /* number of blocks */
+  if (! DB_GetEntryInt (section, atomNumBlocks, &numBlocks) ) {
+    return XBFalse;
+  }
+  for (i = 0; i < numBlocks; i ++) {
+    if (! DB_GetEntryPos (section, atomArrayPos000[i], &pos) ) {
+      fprintf (stderr, "entry %s not found", GUI_AtomToString (atomArrayPos000[i]));
+      return XBFalse;
+    }
+    if (pos.x < 0 || pos.x >= MAZE_W ||
+	pos.y < 0 || pos.y >= MAZE_H) {
+      fprintf (stderr, "invalid pos x=%hd y=%hd\n", pos.x, pos.y);
+      return XBFalse;
+    } 
+    scramble->row[pos.y] |= (1 << pos.x);
+  }
+  return XBTrue;
+} /* SetScrambleData */
+
+/*
+ * setup level shrinking 
+ */
+XBBool
+ConfigLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel)
+{
+  if (! SetScrambleData (&scrambleDraw, sectionDraw)) {
+    return XBFalse;
+  }
+  if (! SetScrambleData (&scrambleDel, sectionDel)) {
+    return XBFalse;
+  }
+  return XBTrue;
+} /* ConfigLevelScramble */
+
+/*
+ * work a single scramble pattern
+ */
+static void
+DoSingleScramble (const XBScrambleData *scramble, BMMapTile block)
+{
+  int x, y;
+  unsigned mask;
+
+  assert (NULL != scramble);
+  /* --- */
+  for (y = 0; y < MAZE_H; y ++) {
+    if (0 != scramble->row[y]) {
+      for (x = 0, mask = 1; x < MAZE_W; x ++, mask <<= 1) {
+	if (mask & scramble->row[y]) {
+	  SetMazeBlock (x, y, block);
+	  if (block != BTFree) {
+	    KillPlayerAt (x, y);
+	  } 
+	  if (block == BTBlockRise) {
+	    SND_Play (SND_SPIRAL, x);
+	  }
+	}
+      }
+    }
+  }
+} /* DoSingleScramble */
+
+/*
+ * ingame polling function
+ */
+void
+DoScramble (int gameTime)
+{
+  /* check for raising blocks */
+  if (gameTime == (scrambleDraw.time - 4) ) {
+    DoSingleScramble (&scrambleDraw, BTBlockRise);
+  /* check for drawing blocks */
+  } else if (gameTime == scrambleDraw.time ) {
+    DoSingleScramble (&scrambleDraw, BTBlock);
+  }
+  /* check for deleting blocks */
+  if (gameTime == scrambleDel.time ) {
+    DoSingleScramble (&scrambleDel, BTFree);
+  }
+} /* DoScramble */
+
+/*
+ * end of scramble.c
+ */
