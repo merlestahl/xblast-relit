@@ -240,11 +240,11 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	    /* unlink if disconnected */
 	    switch (netEvent) {
 	    case XBNW_Error:
-	      Dbg_Game("unlinked player %i, network error\n");
+	      Dbg_Game("unlinked player at host %i, network error\n");
 	      playerLinked[i] = XBFalse;
 	      break;
 	    case XBNW_Disconnected: break;
-	      Dbg_Game("unlinked player %i, disconnected\n");
+	      Dbg_Game("unlinked player at host %i, disconnected\n");
 	      playerLinked[i] = XBFalse;
 	      break;
 	    default: break;
@@ -524,6 +524,7 @@ RunServerGame (void)
   InitPlayerLink ();
   /* wait for clients to initialize game */
   SyncWithClients (XBNW_SyncEndOfInit, XBFalse, XBFalse);
+  UpdatePlayerLink();
   /* game loop */
   maxNumWins = 0;
   winner = -1;
