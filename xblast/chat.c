@@ -27,6 +27,19 @@
 #include "server.h"
 #include "client.h"
 
+/* max size for names */
+#define MAX_CHAT_NAME_DISP 4
+/* chat description size, at least 5 */
+#define CHAT_DESCR_SIZE 5
+
+#if CHAT_DESCR_SIZE<=MAX_CHAT_NAME_SIZE
+#error "CHAT_DESCR_SIZE must be at least as large as MAX_CHAT_NAME_SIZE!"
+#endif
+
+#if CHAT_DESCR_SIZE<5
+#error "CHAT_DESCR_SIZE must be at least 5!"
+#endif
+
 /* chat structure */
 struct _xb_chat {
   XBChat     *next;
@@ -159,52 +172,69 @@ Chat_Set (XBChat *chat, unsigned char fh, unsigned char fp, unsigned char th, un
 void
 Chat_Receive(XBChat *chat)
 {
-  static char buf[CHAT_LINE_SIZE+20];
+  static char buf[CHAT_LINE_SIZE + 2* CHAT_DESCR_SIZE + 6];
+  static char snd[20];
+  static char snd0[CHAT_DESCR_SIZE+1];
+  static char sep[3];
+  static char trg[20];
   XBBool own;
   XBBool any;
-  XBAtom from = ATOM_INVALID;
+  XBAtom from;
   XBAtom to;
   assert(NULL != chat);
+  /* clear strings */
+  memset(snd, 0, sizeof(snd));
+  memset(snd0, 0, sizeof(snd0));
+  memset(trg, 0, sizeof(trg));
+  /* chat originated on local machine? */
   own = (Network_LocalHostId() == chat->fh);
+  /* chat didn't come from a specific player? */
   any = (chat->fp == NUM_LOCAL_PLAYER);
-  if (!any) {
-    from = Network_GetPlayer2(chat->fh, chat->fp);
+  /* get name atom from sending player */
+  from = any ? ATOM_INVALID : Network_GetPlayer2(chat->fh, chat->fp);
+  /* determine sender string */
+  if (from == ATOM_INVALID) {
+    /* sender is host */
+    sprintf(snd, "#%u", chat->fh);  /* length<=5 */
+  } else {
+    /* sender is player, truncate full name if necessary */
+    strncpy(snd, GUI_AtomToString(from), sizeof(snd)-1);
   }
+  /* truncate sender for display */
+  strncpy(snd0, snd, MAX_CHAT_NAME_DISP);
+  /* set separator */
+  sprintf(sep, "->");
+  /* now check mode for target string */
   switch (chat->how) {
   case XBCM_Public:
-    if (own || !any) {
-      fprintf(stdout, "%s%s%s\n", any ? "local" : GUI_AtomToString(from), "->all:", chat->txt);
-      sprintf(buf,"%s%s%s", any ? "local" : GUI_AtomToString(from), ":", chat->txt);
-    } else {
-      fprintf(stdout, "#%u%s%s\n", chat->fh, "->all:", chat->txt);
-      sprintf(buf, "#%u%s%s", chat->fh, ":", chat->txt);
-    }
+    sprintf(trg, "%s", "all"); /* length<=5 */
     break;
   case XBCM_Team:
-    if (own || !any) {
-      fprintf(stdout, "%s%s%s\n", any ? "local" : GUI_AtomToString(from), "->team:", chat->txt);
-      sprintf(buf,"%s%s%s", any ? "local" : GUI_AtomToString(from), ":", chat->txt);
-    } else {
-      fprintf(stdout, "#%u%s%s\n", chat->fh, "->team:", chat->txt);
-      sprintf(buf, "#%u%s%s", chat->fh, ":", chat->txt);
-    }
+    sprintf(trg, "%s", "team"); /* length<=5 */
     break;
   case XBCM_Private:
     to = Network_GetPlayer2(chat->th, chat->tp);
-    if (own || !any) {
-      fprintf(stdout, "%s%s%s%s%s\n", any ? "local" : GUI_AtomToString(from), "->", GUI_AtomToString(to), ":", chat->txt);
-      sprintf(buf,"%s%s%s", any ? "local" : GUI_AtomToString(from), ":", chat->txt);
+    if (to == ATOM_INVALID) {
+      /* target is host */
+      sprintf(trg, "#%u", chat->th); /* length<=5 */
     } else {
-      fprintf(stdout, "#%u%s%s%s%s\n", chat->fh, "->", GUI_AtomToString(to), ":", chat->txt);
-      sprintf(buf, "#%u%s%s", chat->fh, ":", chat->txt);
+      /* target is player */
+      strncpy(trg, GUI_AtomToString(to), sizeof(trg)-1);
     }
     break;
   case XBCM_System:
-    fprintf(stdout,"SYSTEM msg from %u:%s\n", chat->fh, chat->txt);
-    sprintf(buf,"***%u:%s***", chat->fh, chat->txt);
+    sprintf(snd, "SYS");
+    sprintf(sep, "-");
+    sprintf(trg, "#%u", chat->fh);
+    break;
   }
-  chat->status = XBCS_Received;
+  /* full print to stdout */
+  fprintf(stdout, "CHAT %s%s%s: %s\n", snd, sep, trg, chat->txt);
+  /* truncated display in GUI */
+  sprintf(buf,"%s:%s", snd0, chat->txt);
   SetChat(buf, XBTrue);
+  /* mark as received */
+  chat->status = XBCS_Received;
 } /* Chat_Receive */
 
 /*
@@ -596,7 +626,6 @@ Chat_Event(XBEventCode event, XBEventData data)
     return Chat_Event(event, data);
     /* ascii character for current input, if any */
   case XBE_ASCII:
-    fprintf(stderr, "getting chat ascii = %c\n", data.value);
     Chat_AddAscii((char) data.value);
     break;
     /* control characters */
