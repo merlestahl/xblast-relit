@@ -112,9 +112,13 @@ GetXBEditMapMode(void){
   return mapMode;
 }
 
+void
+SetChatMode(int mode){
+  chatMode=mode;
+}
 
 int
-GetChatMode(){
+GetChatMode(void){
   return chatMode;
 }
 /*

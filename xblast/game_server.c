@@ -562,6 +562,7 @@ RunServerGame (void)
   /* play levels */
   do {
     /* negotiate next level */
+    SetChatMode(0);
     if (SendLevelToClients(&level) == -1) {
       GUI_ErrorMessage("Level negotiations failed!");
       goto Exit;

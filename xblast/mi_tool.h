@@ -136,6 +136,7 @@ extern XBBool GetPressed(void);
 extern void SetXBEditMapMode(XBBool mode);
 extern XBBool GetXBEditMapMode(void);
 extern int GetChatMode();
+extern void SetChatMode(int mode);
 
 #endif
 /*
