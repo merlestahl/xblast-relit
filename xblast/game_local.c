@@ -150,12 +150,10 @@ LocalRunLevel (int numActive, const DBRoot *level)
 	DemoRecordFrame (gameTime, localAction);
       }
       /* evaluate player actions */
-      fprintf(stderr,"away %i \n",away);
       if(PlayerActionToByte(&localAction[0])!=oldaction){
 	oldaction=PlayerActionToByte(&localAction[0]);
-away=0;
-      fprintf(stderr,"action %i \n",(PlayerActionToByte(&localAction[0])));
-      ps->bot=XBFalse;}
+	away=0;
+	ps->bot=XBFalse;}
       if (-1 != (pauseStatus = GameEvalAction (localGame.players.num, localAction) ) ) {
 	/* pause was activated */
 	assert (pauseStatus < localGame.players.num);
