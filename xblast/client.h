@@ -108,6 +108,7 @@ extern XBBool Client_LevelAsynced(void);
 /* setting local data */
 extern void Client_LevelRejection(XBBool);
 extern void Client_LevelFix(XBBool);
+extern void Client_ClearPlayerAction (void);
 extern void Client_ResetPlayerAction (void);
 extern void Client_ActivateLevel (unsigned);
 extern void Client_SetLevelAsync(XBBool);

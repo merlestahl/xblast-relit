@@ -293,7 +293,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   Client_SetLevelAsync(XBFalse);
   /* clear actions */
   Client_ResetPlayerAction ();
-  ClearPlayerAction (clientAction);
+  Client_ClearPlayerAction ();
   InitBotData();
   /* show level info */
   if (! LevelIntro (clientGame.players.num, level, bot.ps->bot ? -1 : clientGame.setup.infoTime)) {

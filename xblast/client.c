@@ -833,6 +833,28 @@ Client_SetLevelAsync(XBBool as)
 } /* Client_SetLevelAsync */
 
 /*
+ * clear all action data
+ */
+void
+Client_ClearPlayerAction ()
+{
+  unsigned gt;
+  int      player;
+  for (gt = 0; gt < GAME_TIME+1; gt++) {
+    for (player = 0; player < MAX_PLAYER; player ++) {
+      playerAction[gt][player].player  = player;
+      playerAction[gt][player].dir     = GoDefault;
+      playerAction[gt][player].bomb    = XBFalse;
+      playerAction[gt][player].special = XBFalse;
+      playerAction[gt][player].pause   = XBFalse;
+      playerAction[gt][player].suicide = XBFalse;
+      playerAction[gt][player].abort   = ABORT_NONE;
+    }
+  }
+  /* Dbg_Client("cleared action for all hosts\n"); */
+} /* Client_ClearPlayerAction */
+
+/*
  * reset datagram connection
  */
 void
