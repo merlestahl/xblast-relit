@@ -198,7 +198,7 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   memset (&cfg, 0, sizeof (cfg));
   cfg.name = hostName;
   cfg.port = port;
-  StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
+  StoreGameHost (CT_Remote, Network_GetGameConfig(id), &cfg);
   /* attempt to start dgram */
   if (NULL == D2C_CreateComm (id, S2C_LocalName (id), cfgGame.host.fixedUdpPort) ) {
     Dbg_Server("failed to create udp socket for host #%u, disconnecting !!\n", id);
@@ -384,70 +384,78 @@ Server_DgramEvent (unsigned clientID, XBServerConstants code)
  ******************/
 
 /*
- * check version of connecting client, local
- */
-static XBBool
-CheckRemoteVersionServer(unsigned id, XBAtom atom) {
-  XBVersion ver;
-  if (! RetrieveGameVersion( CT_Remote, atom, &ver ) ) {
-    Dbg_Server("host #%u sent no version, is < 2.10\n", id);
-    return XBFalse;
-  }
-  Dbg_Server("host #%u version = %s\n", id, Version_ToString(&ver));
-  if (Version_Join(id & 0xFF, &ver)) {
-    Version_Get(VERSION_JOINT, &ver);
-    Dbg_Server("joint version updated to %s\n", Version_ToString(&ver));
-  }
-  return XBTrue;
-} /* CheckRemoteVersion */
-
-/*
- * game config received from client
+ * game config received from host
  */
 XBBool
 Server_ReceiveGameConfig (unsigned id, const char *line)
 {
   XBVersion ver;
   XBAtom   atom;
-  CFGGamePlayers cfg;
+  unsigned num;
   if (id == 0) {
     Dbg_Server("local game config transfer\n");
-    /* receive game config from database Local/Server */
+    /* "receive" game config from database Local/Server */
     if (!RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
       Dbg_Server("failed to get local game config!\n");
       return XBFalse;
     }
-    StoreGame (CT_Remote, atomArrayHost0[0], &cfgGame);
-    /* add version */
+    /* manually store in network database */
+    atom = Network_GetGameConfig(0);
+    StoreGame (CT_Remote, atom, &cfgGame);
     Version_Get(VERSION_LOCAL, &ver);
-    StoreGameVersion(CT_Remote, atomArrayHost0[0], &ver);
+    StoreGameVersion(CT_Remote, atom, &ver);
     /* game config complete */
     line = NULL;
   }
-  /* */
-  atom = Network_ReceiveGameConfig (id, line, &cfg);
-  /* check if data is complete */
-  if (ATOM_INVALID != atom) {
-    Dbg_Server("game config for host #%u received\n",id);
-      /* check versions first */
-    if (CheckRemoteVersionServer(id, atom)) {
-      /* try to prepare player databases */
-      if (Network_ApplyGameConfig(id, atom, &cfg)) {
-	/* send game config of id to other clients */
-	Server_SendGameConfig(id);
-	/* query player configs according to received game config */
-	Server_QueryPlayerConfigs(id, cfg.num);
-	return XBTrue;
-      } else {
-	Dbg_Server("failed to apply game config for host %u, disconnecting\n", id);
-	Server_SendDisconnect(id);
-	return XBFalse;
-      }
-    } else {
-      Dbg_Server("failed version check for host %u, disconnecting\n", id);
+  /* receive the data */
+  switch (Network_ReceiveGameConfig (id, line)) {
+  case XBGC_Unfinished:
+    return XBFalse;
+  case XBGC_Empty:
+    Dbg_Server("host #%u sent empty game config, disconnect\n", id);
+    Server_SendDisconnect(id);
+    return XBFalse;
+  case XBGC_NoVersion:
+    Dbg_Server("host #%u sent no version, disconnect\n", id);
+    Server_SendDisconnect(id);
+    return XBFalse;
+  case XBGC_Local:
+    Dbg_Server("host #%u sent local game config\n", id);
+    num = Network_CreateLocalPlayers(id);
+    if (num >= NUM_LOCAL_PLAYER) {
+      Dbg_Server("failed to create local players, disconnect\n", id);
       Server_SendDisconnect(id);
       return XBFalse;
     }
+    Dbg_Server("created %u players at host #%u\n", num, id);
+    Server_SendGameConfig(id);
+    Server_QueryPlayerConfigs(id, num);
+    Server_ReceiveHostStateReq(0, id, XBHS_Wait);
+    Network_QueueEvent (XBNW_GameConfig, id);
+    return XBTrue;
+    break;
+  case XBGC_Global:
+    Dbg_Server("host #%u sent global game config\n", id);
+    if (id > 0) {
+      Dbg_Server("ignoring global game config from client\n");
+      DeleteGameConfig(CT_Remote, Network_GetGameConfig(id));
+      return XBFalse;
+    }
+    num = Network_CreateGlobalPlayers(id);
+    if (num >= MAX_PLAYER) {
+      Dbg_Server("failed to create global players, disconnect\n", id);
+      Server_SendDisconnect(id);
+      return XBFalse;
+    }
+    Dbg_Server("created %u global players from game config #%u\n", num, id);
+    Network_QueueEvent (XBNW_GameConfig, id);
+    return XBTrue;
+  case XBGC_Error:
+    Dbg_Server("host #%u sent invalid game config, disconnect\n", id);
+    Server_SendDisconnect(id);
+    return XBFalse;
+  default:
+    break;
   }
   return XBFalse;
 } /* Server_ReceiveGameConfig */
@@ -458,27 +466,32 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
 XBBool
 Server_ReceivePlayerConfig (unsigned id, int player, const char *line)
 {
-  XBAtom   atom;
+  XBAtom   atom, name, full;
   CFGPlayer cfgPlayer;
   if (id == 0) {
     Dbg_Server("local player config transfer #%u\n", player);
-    atom = Network_GetPlayer(0, player);
-    if (atom == ATOM_INVALID) {
+    full = Network_GetPlayer(0, player);
+    if (full == ATOM_INVALID) {
       Dbg_Server("local player #%u not registered\n", player);
       return XBFalse;
     }
-    if (!RetrievePlayer (CT_Local, atom, cfgGame.players.teamColor[player], &cfgPlayer)) {
-      Dbg_Server("incomplete data for player #%u", player);
+    name = Network_GetPlayer2(0, player);
+    if (name == ATOM_INVALID) {
+      Dbg_Server("local player name #%u not registered\n", player);
       return XBFalse;
     }
-    StorePlayer (CT_Remote, atom, &cfgPlayer);
+    if (!RetrievePlayer (CT_Local, name, cfgGame.players.teamColor[player], &cfgPlayer)) {
+      Dbg_Server("incomplete data for player #%u\n", player);
+      return XBFalse;
+    }
+    StorePlayer (CT_Remote, full, &cfgPlayer);
     line = NULL;
   }
   /* store player for config */
   atom = Network_ReceivePlayerConfig (CT_Remote, id, player, line);
   /* if atom is valid, data is complete */
   if (ATOM_INVALID != atom) {
-    Dbg_Server("player config for host #%u:%u received\n",id,player);
+    Dbg_Server("player config for host #%u(%u) received\n",id,player);
     /* send player config of id to other clients */
     Server_SendPlayerConfig(id, player);
     /* initial team state */
@@ -1009,7 +1022,7 @@ Server_SendAllConfigs (unsigned id)
   for (client = 0; client < MAX_HOSTS; client ++) {
     if (client == 0 || S2C_Connected (client) ) {
       /* send game configs to client */
-      S2C_SendGameConfig (id, client, atomArrayHost0[client]);
+      S2C_SendGameConfig (id, client, Network_GetGameConfig(client));
       S2C_SendHostState(id, client, Network_GetHostState(client));
       hReq = Network_GetHostStateReq(client);
       for (rclient=0; rclient<MAX_HOSTS; rclient++) {
@@ -1070,7 +1083,7 @@ Server_SendGameConfig (unsigned id) {
   assert(id < MAX_HOSTS);
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
-      S2C_SendGameConfig (client, id, atomArrayHost0[id]);
+      S2C_SendGameConfig (client, id, Network_GetGameConfig(id));
     }
   }
   Dbg_Server("queueing game config #%u to clients\n", id);
@@ -1241,7 +1254,7 @@ void
 Server_SendStart (unsigned id)
 {
   /* send game config to client */
-  S2C_SendGameConfig (id, 0, atomArrayHost0[0]);
+  S2C_SendGameConfig (id, 0, Network_GetGameConfig(0));
   Dbg_Server("queued final game config to host #%u\n",id);
   /* send start signal to client */
   S2C_StartGame (id);

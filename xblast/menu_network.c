@@ -729,7 +729,8 @@ HandleGameConfig (unsigned clientID)
     free (hostName[clientID]);
   }
   /* set host name from Remote Database */
-  hostName[clientID]     = DupString (GetHostName (CT_Remote, atomArrayHost0[clientID]));
+  hostName[clientID]     = DupString (GetHostName (CT_Remote, Network_GetGameConfig(clientID)));
+  fprintf(stderr,"hostname %u= %s\n", clientID, hostName[clientID]);
   /* retrieve config data */
   if (RetrieveGamePlayers (CT_Remote, atomArrayHost0[clientID], &cfgPlayers) ) {
     Dbg_Out("expecting %u players at host #%u\n", cfgPlayers.num, clientID);
@@ -879,7 +880,7 @@ PollServerWaitMenu (void *par)
   }
   /* retransmit newgame with current player number */
   if (cfgServer.central && (skip++ ==0)) {
-    Dbg_Network("players=%u\n",CountPlayers());
+    Dbg_Out("players=%u\n",CountPlayers());
     Server_RestartNewGame(CountPlayers() & 0xFF,"");
   }
 } /* PollNetwork */

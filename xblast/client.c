@@ -148,10 +148,10 @@ Client_StreamDisconnect ()
 void
 Client_Disconnect ()
 {
-  Client_StreamDisconnect();
-  Client_DgramDisconnect();
   Network_Clear();
   Network_ClearEvents();
+  Client_StreamDisconnect();
+  Client_DgramDisconnect();
 } /* Client_Disconnect */
 
 /***************************
@@ -207,7 +207,7 @@ Client_StreamEvent (XBClientConstants code)
     Dbg_Client("unexpected server disconnect\n");
     break;
   case XBCC_StreamWaiting:
-    Dbg_Client("all queued data sent to server\n");
+    /* Dbg_Client("all queued data sent to server\n"); */
     return XBFalse;
   case XBCC_StreamBusy:
     /* Dbg_Client("data remains to be sent to server\n"); */
@@ -263,83 +263,108 @@ Client_DgramEvent (XBClientConstants code)
  ******************/
 
 /*
- * check version of remote host from game config - local
+ * override game config with local options
  */
-static XBBool
-CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
-  XBVersion ver;
-  /* check if initial game config from server - no version info here */
-  if (cfg->num == 0) {
-    Dbg_Client("Initial game config, ignoring version\n");
-    return XBTrue;
-  }
-  /* otherwise check for existing version */
-  if (! RetrieveGameVersion(CT_Remote, atom, &ver) ) {
-    Dbg_Client("host %u sent no version, is < 2.10\n", id);
-    return XBFalse;
-  }
-  Dbg_Client("host %u version = %s\n", id, Version_ToString(&ver));
-  if (Version_Join(id & 0xFF, &ver)) {
-    Version_Get(VERSION_JOINT, &ver);
-    Dbg_Client("joint version updated to %s\n", Version_ToString(&ver));
-  }
-  return XBTrue;
-} /* CheckRemoteVersion */
-
-/*
- * receive game config from server
- */
-void
-Client_ReceiveGameConfig (unsigned id, const char *data)
+static void
+OverrideGameConfig()
 {
   CFGGameHost    cfgHost;
   CFGGameSetup   cfgLocal;
   CFGGameSetup   cfgRemote;
-  CFGGamePlayers cfg;
-  XBAtom         atom;
+  XBAtom atom = Network_GetGameConfig(0);
+  /* set correct server name */
+  if (RetrieveGameHost (CT_Remote, atom, &cfgHost) ) {
+    cfgHost.name = C2S_ServerName (comm);
+    StoreGameHost (CT_Remote, atom, &cfgHost);
+  }
+  /* set local overrides to game setup */
+  if (RetrieveGameSetup (CT_Remote, atom,       &cfgRemote) &&
+      RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
+    cfgRemote.recordDemo = cfgLocal.recordDemo;
+    cfgRemote.bot = cfgLocal.bot;
+    cfgRemote.beep = cfgLocal.beep;
+    cfgRemote.Music = cfgLocal.Music;
+    StoreGameSetup (CT_Remote, atom, &cfgRemote);
+  }
+} /* OverrideGameConfig */
+
+/*
+ * receive game config from server
+ */
+XBBool
+Client_ReceiveGameConfig (unsigned id, const char *line)
+{
+  unsigned num;
   /* disconnect on range check error */
   if (id >= MAX_HOSTS) {
     Client_Disconnect();
     Network_QueueEvent (XBNW_Error, 0);
+    Dbg_Client("game config for too large host id #%u received, disconnect\n", id);
     GUI_ErrorMessage("host id=%u too large, probably SMPF-server\n", id);
-    return;
+    return XBFalse;
   }
-  /* try to get complete game config */
-  atom = Network_ReceiveGameConfig (id, data, &cfg);
-  /* check if data is complete */
-  if (ATOM_INVALID != atom) {
-    Dbg_Client("received game config for host #%u\n",id);
-    if (CheckRemoteVersion(id, atom, &cfg)) {
-      /* try to apply */
-      if (Network_ApplyGameConfig(id, atom, &cfg)) {
-	/* server game config */
-	if (id == 0) {
-	  /* set correct hostname for server */
-	  if (RetrieveGameHost (CT_Remote, atom, &cfgHost) ) {
-	    cfgHost.name = C2S_ServerName (comm);
-	    StoreGameHost (CT_Remote, atom, &cfgHost);
-	  }
-	  /* set local overrides to game setup */
-	  if (RetrieveGameSetup (CT_Remote, atom,       &cfgRemote) &&
-	      RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
-	    cfgRemote.recordDemo = cfgLocal.recordDemo;
-	    cfgRemote.bot = cfgLocal.bot;
-	    cfgRemote.beep = cfgLocal.beep;
-	    cfgRemote.Music = cfgLocal.Music;
-	    StoreGameSetup (CT_Remote, atom, &cfgRemote);
-	  }
-	}
-      } else {
-	Dbg_Client("failed to apply game config for host %u\n", id);
-	Client_Disconnect();
-	Network_QueueEvent (XBNW_Error, 0);
-      }
-    } else {
-      Dbg_Client("version check for #%u failed\n",id);
+  /* receive the data */
+  switch (Network_ReceiveGameConfig (id, line)) {
+  case XBGC_Unfinished:
+    return XBFalse;
+  case XBGC_Empty:
+    Dbg_Client("server sent empty game config for host #%u\n", id);
+    num = Network_CreateLocalPlayers(id);
+    if (num != 0) {
+      Dbg_Client("failed to initialize local game config, disconnect\n");
       Client_Disconnect();
       Network_QueueEvent (XBNW_Error, 0);
+      return XBFalse;
     }
+    return XBTrue;
+  case XBGC_NoVersion:
+    Dbg_Server("server sent no version, disconnect\n");
+    Client_Disconnect();
+    Network_QueueEvent (XBNW_Error, 0);
+    return XBFalse;
+  case XBGC_Local:
+    Dbg_Server("server sent local game config for host #%u\n", id);
+    num = Network_CreateLocalPlayers(id);
+    if (num >= NUM_LOCAL_PLAYER) {
+      Dbg_Server("failed to create local players, disconnect\n", id);
+      Client_Disconnect();
+      Network_QueueEvent (XBNW_Error, 0);
+      return XBFalse;
+    }
+    if (id == 0) {
+      Dbg_Client("adding local options to server game config\n");
+      OverrideGameConfig();
+    }
+    Dbg_Client("created %u players at host #%u\n", num, id);
+    Network_QueueEvent (XBNW_GameConfig, id);
+    return XBTrue;
+    break;
+  case XBGC_Global:
+    Dbg_Server("server sent global game config for host #%u\n", id);
+    if (id > 0) {
+      Dbg_Server("ignoring global game config from client\n");
+      DeleteGameConfig(CT_Remote, Network_GetGameConfig(id));
+      return XBFalse;
+    }
+    num = Network_CreateGlobalPlayers(id);
+    if (num >= MAX_PLAYER) {
+      Dbg_Server("failed to create global players, disconnect\n", id);
+      Client_Disconnect();
+      Network_QueueEvent (XBNW_Error, 0);
+      return XBFalse;
+    }
+    Dbg_Server("created %u global players from game config #%u\n", num, id);
+    Network_QueueEvent (XBNW_GameConfig, id);
+    return XBTrue;
+  case XBGC_Error:
+    Dbg_Server("server sent invalid game config for host #%u, disconnect\n", id);
+    Client_Disconnect();
+    Network_QueueEvent (XBNW_Error, 0);
+    return XBFalse;
+  default:
+    break;
   }
+  return XBFalse;
 } /* Client_ReceiveGameConfig */
 
 /*
@@ -349,10 +374,11 @@ void
 Client_ReceivePlayerConfig (unsigned id, unsigned player, const char *data)
 {
   /* disconnect on range check error */
-  if (player >= NUM_LOCAL_PLAYER) {
+  if (id >= MAX_HOSTS || player >= NUM_LOCAL_PLAYER) {
+    Dbg_Client("receiving player config for out of range player #%u(%u), disconnect\n", id, player);
     Client_Disconnect();
     Network_QueueEvent (XBNW_Error, 0);
-    GUI_ErrorMessage("player id=%u too large\n", id);
+    GUI_ErrorMessage("cannot handle player id %u(%u)\n", id, player);
   }
   if (ATOM_INVALID != Network_ReceivePlayerConfig (CT_Remote, id, player, data)) {
     Dbg_Client("received player config for #%u(%u)\n",id,player);
@@ -446,7 +472,7 @@ Client_ReceivePlayerConfigReq(unsigned player)
 {
   CFGGamePlayers cfgPlayers;
 
-  Dbg_Client("server requests player config for player %u(%u)\n", Network_GetLocalId(), player);
+  Dbg_Client("server requests player config for player %u(%u)\n", Network_LocalHostId(), player);
   /* check player index */
   if (player >= NUM_LOCAL_PLAYER) {
     Dbg_Client("invalid player number !\n");
@@ -476,7 +502,7 @@ Client_ReceivePlayerConfigReq(unsigned player)
     C2S_PlayerDataNotAvailable(comm, player);
     return;
   }
-  Dbg_Client("successfully queued player config for %u(%u)\n", Network_GetLocalId(), player);
+  Dbg_Client("successfully queued player config for %u(%u)\n", Network_LocalHostId(), player);
 } /* Client_ReceivePlayerConfigReq */
 
 /*
@@ -557,6 +583,7 @@ Client_ReceiveDisconnect (unsigned id)
     Dbg_Client("server disconnected, cleaning up!\n");
     Client_Disconnect();
     /* gui event for game loop */
+    Network_QueueEvent (XBNW_Disconnected, 0);
     GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   } else if (id < MAX_HOSTS) {
     Dbg_Client("host #%u disconnected\n",id);

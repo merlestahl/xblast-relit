@@ -71,7 +71,7 @@ extern XBBool Client_StreamEvent (XBClientConstants);
 extern XBBool Client_DgramEvent (XBClientConstants);
 
 /* receiving data */
-extern void Client_ReceiveGameConfig (unsigned, const char *data);
+extern XBBool Client_ReceiveGameConfig (unsigned, const char *data);
 extern void Client_ReceivePlayerConfig (unsigned, unsigned, const char *data);
 extern void Client_ReceiveDgramPort (unsigned id, unsigned short);
 extern void Client_ReceivePingTime (unsigned clientID, int ping);

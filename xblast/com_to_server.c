@@ -51,7 +51,7 @@ HandleRequestData (XBCommStream *stream, const XBTelegram *tele)
     break;
   case XBT_ID_GameConfig:
     Dbg_C2S("receiving game config request from server\n");
-    Client_ReceiveGameConfigReq(Net_TeleIOB(tele));
+    (void) Client_ReceiveGameConfigReq(Net_TeleIOB(tele));
     break;
   default:
     Dbg_C2S("server sends unrecognized data !!!\n");

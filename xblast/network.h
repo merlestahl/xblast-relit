@@ -94,6 +94,16 @@ typedef enum {
   NUM_XBTS
 } XBTeamState;
 
+/* results of game config receive */
+typedef enum {
+  XBGC_Unfinished,       /* still waiting for data */
+  XBGC_Empty,            /* game config with no players received */
+  XBGC_NoVersion,        /* no version found */
+  XBGC_Local,            /* local game config received */
+  XBGC_Global,           /* global game config with all players received */
+  XBGC_Error,            /* game config received is invalid */
+} XBGameConfigResult;
+
 /*
  * global prototypes
  */
@@ -128,8 +138,10 @@ extern XBBool Network_GetFirstOtherPlayer(unsigned char id, unsigned char pl, un
 extern XBBool Network_GetNextOtherPlayer(unsigned char id, unsigned char pl, unsigned char *host, unsigned char *player);
 
 /* game configs */
-extern XBAtom Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg);
-extern XBBool Network_ApplyGameConfig (unsigned id, XBAtom atom, CFGGamePlayers *cfg);
+extern XBAtom Network_GetGameConfig(unsigned id);
+extern XBGameConfigResult Network_ReceiveGameConfig (unsigned id, const char *data);
+extern unsigned Network_CreateLocalPlayers(unsigned);
+extern unsigned Network_CreateGlobalPlayers(unsigned);
 
 /* player configs */
 extern XBAtom Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const char *line);
