@@ -1,0 +1,104 @@
+; Level created by Storch 2.21
+; Written by Tobias Johansson (d97tj@efd.lth.se)
+; Co-writer Tor Andr? (d97tan@efd.lth.se)
+; http://storch.sourceforge.net/
+
+; XBlast TNT level
+
+[info]
+name=Snipe and Run
+author=Bielefeld:Skywalker
+hint=Run for your life
+gameMode=R23456STDL
+
+[shrink]
+type=speedSpiral
+
+[scrambleDraw]
+time=0.33
+numBlocks=16
+pos000=3 4
+pos001=3 5
+pos002=3 6
+pos003=3 7
+pos004=3 8
+pos005=6 3
+pos006=6 9
+pos007=7 3
+pos008=7 9
+pos009=8 3
+pos010=8 9
+pos011=11 4
+pos012=11 5
+pos013=11 6
+pos014=11 7
+pos015=11 8
+
+[scrambleDel]
+time=0.34
+numBlocks=15
+pos000=4 6
+pos001=5 4
+pos002=5 5
+pos003=5 6
+pos004=5 7
+pos005=5 8
+pos006=6 6
+pos007=7 6
+pos008=8 6
+pos009=9 4
+pos010=9 5
+pos011=9 6
+pos012=9 7
+pos013=9 8
+pos014=10 6
+
+[func]
+extra=invincible
+key=snipe
+
+[player]
+bombs=13
+range=13
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+reviveVirus=run
+initExtra= snipe
+reviveExtra= snipe
+
+[bombs]
+bombClick=contact
+default=trianglebombs
+haunt=fast
+
+[graphics]
+block00=dark_way		#000000 #008000 #808080
+block01=dark_way_X		#000000 #008000 #808080
+block02=r_i_p		#000000 #808080 #008000
+block03=r_i_p_R		#000000 #808080 #008000
+block04=pumpkin		#000000 #DAA520 #008000
+block05=pumpkin_O		#000000 #DAA520 #008000
+block06=bomb
+block07=range
+block08=trap
+block09=morph		#0000FF #0000FF #0000FF
+block10=score_floor		
+
+[map]
+row00=BBBBBBBBBBBBBBB
+row01=B____B___B____B
+row02=B_____X_X_____B
+row03=B__BB__B__BB__B
+row04=BX___B__BB___XB
+row05=B____B___B____B
+row06=BBqBBBBBBBBBqBB
+row07=B____B___B____B
+row08=BX___BB__B___XB
+row09=B__BB__B__BB__B
+row10=B_____X_X_____B
+row11=B____B___B____B
+row12=BBBBBBBBBBBBBBB

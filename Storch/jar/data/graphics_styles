@@ -1,0 +1,122 @@
+/** Graphics Styles for use with Storch **/
+20
+
+Judgement Day
+iron_floor, Black, BlueViolet, SpringGreen
+dark_block, Black, SpringGreen, Aquamarine
+extra, Black, Gold, OrangeRed
+score_floor, Black, White, Gray
+
+Running Man
+chess_floor, Black, PapayaWhip, Black
+book_shelf, Black, LimeGreen, Chocolate
+chess_sphere, Black, PapayaWhip, CornflowerBlue
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+Halloween
+dark_way, Black, Green, Gray
+r_i_p, Black, Gray, Green
+pumpkin, Black, Goldenrod, Green
+score_floor, Black, Black, RoyalBlue
+
+Full Power
+iron_floor, Black, LightSteelBlue, SpringGreen
+dark_block, Black, LightCoral, IndianRed
+extra, Black, Sienna, Black
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+Paradise City
+city_free, Black, Gray, Tan
+dark_house, Black, FireBrick, Sienna
+light_house, Black, LimeGreen, SandyBrown
+score_floor, Black, Black, RoyalBlue
+
+Legoland
+lego_floor, Black, ForestGreen, ForestGreen
+lego_white, Black, Blue, ForestGreen
+lego_black, Red, Black, ForestGreen
+lego_floor, Black, ForestGreen, Gray
+
+Hexagon
+hex, Black, SeaGreen, BlueViolet
+hex_wall, Black, SeaGreen, Navy
+hex_extra, Black, SeaGreen, SpringGreen
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+Indiana Jones
+karo_light, Black, Orchid, DarkOrchid
+pyramid, Black, SlateBlue, Black
+extra, Black, Gold, Yellow
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+Temple Of Doom
+karo_light, Black, White, Gray
+temple, Black, White, Gray
+extra,Black, White, Gray
+score_floor, Black, White, Gray
+
+Treasure Hunt
+karo_dark, Black, SeaGreen, DarkSeaGreen
+wall, Black, FireBrick, Black
+chest, Black, SaddleBrown, Gold
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+XBlast 2000
+sphere_half, Black, Coral, SteelBlue
+sphere_dark, Black, SteelBlue, Black
+sphere_light, Black, SteelBlue, Black
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+Shrinking World
+button_floor, Black, Gray, Black
+dark_block, Black, LightBlue, SpringGreen
+box, Black, LightBlue, Red
+score_floor, Red, Red, RoyalBlue
+
+Gravity
+check, Black, Yellow, Gray
+downarrow, Black, Red, Blue
+chess_sphere, Black, White, Gray
+check, Black, Cyan, Gray
+
+Anti-Gravity
+check, Black, Blue, Gray
+uparrow,Black, Cyan, Yellow
+chess_sphere, Black, White, Gray
+check, Black, Red, Gray
+
+Hole Floor
+hole_floor, Black, BlueViolet, Gold
+jizz, Black, BlueViolet, Gold
+extra, Black, Yellow, White
+score_floor, Black, Gray, White
+
+Mr Beam
+mr_beam_free, Black, LemonChiffon, Black
+mr_beam_tv, Black, LemonChiffon, Tan
+mr_beam_bear, Black, LemonChiffon, Peru
+score_floor, Black, Orchid, White
+
+BrickLayer
+iron_floor, Black, IndianRed, Yellow
+bricks, Black, SlateBlue, Cyan
+bricks, Black, SaddleBrown, Black
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+Eraser
+city_free, Black, Coral, SteelBlue
+city_rip, Black, SteelBlue, Coral
+light_house, Black, SteelBlue, Black
+score_floor, RoyalBlue, RoyalBlue, RoyalBlue
+
+Ghost
+ghost, Black, ForestGreen, Black
+ghost_sq, Black, ForestGreen, FireBrick
+ghost_ci, Black, ForestGreen, RoyalBlue
+score_floor, Black, Black, Black
+
+Garden Of Truth
+rock_floor, Black, LimeGreen, ForestGreen
+dark_block, Black, Blue, Blue
+dark_block, Black, Blue, Blue
+score_floor, SteelBlue, SteelBlue, RoyalBlue

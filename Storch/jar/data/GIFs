@@ -1,0 +1,205 @@
+/* Block images used by Storch */
+17
+17
+12
+43
+Bomb floor
+bomb_floor
+bomb_floor
+bomb_floor_X
+Buttons
+button_floor
+button_floor_S
+button_floor_X
+Check
+check
+check
+check_X
+Chess
+chess_floor
+chess_floor_S
+chess_floor_X
+City
+city_free
+city_free_S
+city_free_X
+Dark way
+dark_way
+dark_way_S
+dark_way_X
+Ghost
+ghost
+ghost
+ghost_X
+Half sphere
+sphere_half
+sphere_half_S
+sphere_half_X
+Hexagon floor
+hex
+hex
+hex_X
+Hexagon holes
+hole_floor
+hole_floor
+hole_floor_X
+Iron floor
+iron_floor
+iron_floor_S
+iron_floor_X
+Karo dark
+karo_dark
+karo_dark_S
+karo_dark_X
+Karo light
+karo_light
+karo_light_S
+karo_light_X
+Lego floor
+lego_floor
+lego_floor_S
+lego_floor_X
+Mr Beam
+mr_beam_free
+mr_beam_free
+mr_beam_free_X
+Rock floor
+rock_floor
+rock_floor_S
+rock_floor_X
+Score floor
+score_floor
+score_floor
+score_floor
+Arrow down
+downarrow
+downarrow
+Arrow up
+uparrow
+uparrow
+Book shelf
+book_shelf
+book_shelf
+City - R.I.P.
+city_rip
+city_rip_R
+Dark hexagon
+hex_wall
+hex_wall
+Dark Sphere
+sphere_dark
+sphere_dark
+Ghost square
+ghost_sq
+ghost_sq_R
+House
+dark_house
+dark_house_R
+Jizz
+jizz
+hole_floor
+Lego wall
+lego_white
+lego_white
+Mr Beam - TV
+mr_beam_tv
+mr_beam_tv
+Pyramid
+pyramid
+pyramid_R
+R.I.P
+r_i_p
+r_i_p_R
+Dark block
+dark_block
+dark_block_R
+Temple
+temple
+temple
+Wall
+wall
+wall_R
+Weight
+weight
+weight_R
+Box
+box
+box
+Bricks
+bricks
+brick_O
+Chess sphere
+chess_sphere
+chess_sphere_O
+Chest
+chest
+chest_O
+Ghost circle
+ghost_ci
+ghost_ci_R
+House
+light_house
+light_house_O
+Lego block
+lego_black
+lego_black_O
+Light hexagon
+hex_extra
+hex_extra_O
+Light sphere 
+sphere_light
+sphere_light_O
+Mr Beam - bear
+mr_beam_bear
+mr_beam_bear_O
+Pumpkin
+pumpkin
+pumpkin_O
+Question mark
+extra
+extra_O
+void
+void
+invincible
+kick_bomb
+q3a_beam
+remote_control
+ignite
+air_pump
+bomb
+triangle_bomb
+construction
+firecracker
+search
+mines
+napalm
+syringe
+poison
+pow
+speed
+slow
+mayhem
+holygrail
+life       
+cloak
+multiple
+cloak
+pow
+morph
+stop
+electrify
+frogger
+snipe
+phantom
+ghost
+through
+steal
+swapposition
+swapcolor
+daleif
+choice
+evilgrail
+jump
+fart
+speed2
+
