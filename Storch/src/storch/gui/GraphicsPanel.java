@@ -379,6 +379,7 @@ public class GraphicsPanel extends JPanel implements MouseListener, ItemListener
         extraImg.setImage(i4); 
         
         save();
+	System.out.println(" exiting update images");
     }
 
 

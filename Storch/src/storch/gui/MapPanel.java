@@ -50,12 +50,12 @@ class MapPanel extends JPanel implements ActionListener {
         slider = new TimeSliderPanel();
         theMap = new Map(chooser, scrambleShrinkPanel, slider);
         clearButton = new JButton("Clear map");
+System.out.println("    news created ");
 
         GridBagLayout gridbag = new GridBagLayout();
         GridBagConstraints gbc = new GridBagConstraints();
         setLayout(gridbag);
         gbc.fill = GridBagConstraints.HORIZONTAL;
-
         gbc.anchor = GridBagConstraints.CENTER;
         gbc.gridx = 0;
         gbc.gridheight = 2;

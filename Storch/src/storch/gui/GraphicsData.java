@@ -81,7 +81,9 @@ public class GraphicsData {
             nbrOfBlast = Integer.parseInt(in.readLine());
             nbrOfSpecialExtras = Integer.parseInt(in.readLine());
             nbrOfBlocks = nbrOfFree + nbrOfSolid + nbrOfBlast;
+          //  System.out.println("nbrOfBlocks "+nbrOfBlocks+" nbrOfFree "+nbrOfFree+" nbrOfFree "+nbrOfFree+" nbrOfBlast "+nbrOfBlast);
             nbrOfBE = nbrOfBlocks +  nbrOfSpecialExtras ;
+            //System.out.println("      nbrOfBE"+nbrOfBE+"  nbrOfBlocks "+nbrOfBlocks+"  nbrOfSpecialExtras "+nbrOfSpecialExtras) ;        
             free = new String[4][nbrOfFree];
             solid = new String[3][nbrOfSolid];
             blast = new String[3][nbrOfBlast];
@@ -131,7 +133,7 @@ public class GraphicsData {
             for(int i =0; i<nbrOfSpecialExtras ;i++){
                     String s = in.readLine();
                             allBE[i+nbrOfBlast +nbrOfFree + nbrOfSolid]=s;
-            //System.out.println(" nbr "+i+" "+s );
+       //     System.out.println(" nbr "+i+" "+s );
                 imageData.add(loadImageData("extra_"+s));
 		//	System.out.println(" printing "+s);
                             
@@ -229,7 +231,7 @@ public class GraphicsData {
     public byte[] getImageData(String filename) {
         byte[] result = null;
         int i = 0;
-	//	System.out.println(" get imagedata "+filename);
+	System.out.println(" get imagedata "+filename+" numogBlocks "+nbrOfBlocks);
         while(i < nbrOfBlocks && !allBlocks[1][i].equals(filename)) {
             i++;
         }
@@ -245,7 +247,7 @@ public class GraphicsData {
             }
            while(i < nbrOfBE && 
            !allBE[i].equals( fileName1 ) ) { 
-	       //     System.out.println("get imagedata"+i+" |"+fileName1+"|"+allBE[i]+"|");
+	           // System.out.println("get imagedata"+i+" |"+fileName1+"|"+allBE[i]+"|");
                i++;
            }
             if(i < nbrOfBE) {

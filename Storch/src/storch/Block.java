@@ -239,7 +239,11 @@ String fileName2 = "extra_"+fileName+".gif";
 				
 				in.close();
 				out.close();
-			}
+			}else{
+ System.out.println("didnt work "+fileName2+" to load");
+                            
+                        }
+                           
 			}
 			}
 

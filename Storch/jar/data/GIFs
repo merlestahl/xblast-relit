@@ -1,8 +1,8 @@
 /* Block images used by Storch */
 17
 17
-12
-43
+13
+44
 Bomb floor
 bomb_floor
 bomb_floor
@@ -158,6 +158,9 @@ pumpkin_O
 Question mark
 extra
 extra_O
+Zoso extra
+zoso_extra
+zoso_extra_O
 void
 void
 invincible
