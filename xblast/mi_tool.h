@@ -71,7 +71,10 @@ typedef enum {
 } XBHostState;
 /* team state */
 typedef enum {
-  XBTS_None,
+#ifdef STATES
+  XBTS_Invalid,  /* invalid team tag */
+#endif
+  XBTS_None,  /* no team tag */
   XBTS_Red,   /* unknown if this is good */
   XBTS_Green,
   XBTS_Blue,
