@@ -567,7 +567,12 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
     BMPlayer     *ps = player_stat + player;
     PlayerAction *pa = playerAction + player;
     /* if player lives */
-    if (ps->lives > 0) {    
+    if (ps->lives > 0) {
+      /* suicide */
+      if (pa->suicide) {
+	ps->dying = DEAD_TIME;
+	ps->lives = 1;
+      }
       /* toggle pause mode */
       if (pa->pause) {
 	result = player;
@@ -586,10 +591,10 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
 	SetMsgLaola(player);
 	//SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
       }
-      if(pa->bot){
+      if (pa->bot){
 	ps->bot=XBTrue;
       }
-      if(pa->looser){
+      if (pa->looser){
 	SetMsgLoser(player);
 	//SetMessage("Hooo NOOoo !!",XBFalse);
 	ps->looser=10;

@@ -721,6 +721,9 @@ Server_ReceivePlayerAction (unsigned id, int gameTime, const PlayerAction *keys)
     if (keys[i].abort != ABORT_NONE) {
       playerAction[id][i].abort   = keys[i].abort;
     }
+    if (keys[i].suicide) {
+      playerAction[id][i].suicide = XBTrue;
+    }
     /* Skywalker */
     if (keys[i].laola) {
       playerAction[id][i].laola  = XBTrue;
@@ -935,6 +938,7 @@ Server_ClearPlayerAction (void)
       playerAction[id][player].bomb    = XBFalse;
       playerAction[id][player].special = XBFalse;
       playerAction[id][player].pause   = XBFalse;
+      playerAction[id][player].suicide = XBFalse;
       playerAction[id][player].abort   = ABORT_NONE;
     }
   }
