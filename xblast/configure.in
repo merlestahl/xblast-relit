@@ -4,7 +4,7 @@ AC_INIT(action.c)
 dnl Checks for programs.
 AC_CANONICAL_SYSTEM
 AC_PROG_CC
-AM_INIT_AUTOMAKE([xblast], 2.10.0 )
+AM_INIT_AUTOMAKE([xblast], 2.10.1 )
 AC_CONFIG_HEADER(config.h)
 if test x$build_cpu = xsparc ; then
 	 CPPFLAGS="$CPPFLAGS -Dsparc"
