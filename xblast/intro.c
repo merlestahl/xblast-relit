@@ -127,6 +127,7 @@ DoFade (XBFadeMode fadeMode, int maxLine)
 static XBBool
 DoWait (int sec, XBBool countdown, PFV func) 
 {
+  XBEventCode code;
   XBEventData data;
   int    count = sec * 20;
 
@@ -135,7 +136,8 @@ DoWait (int sec, XBBool countdown, PFV func)
   GUI_SetTimer (50, XBTrue);
   /* wait for events */
   for (;;) {
-    switch (GUI_WaitEvent (&data)) {
+    code = GUI_WaitEvent (&data);
+    switch (code) {
       /* timeout and countdown handling */
     case XBE_TIMER:
       /* exec user function */
@@ -180,6 +182,8 @@ DoWait (int sec, XBBool countdown, PFV func)
     case XBE_MOUSE_3:
       return XBTrue;
     default:
+      /* check for chatting */
+      Chat_Event(code, data);
       break;
     }
   }
