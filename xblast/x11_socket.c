@@ -53,8 +53,8 @@ typedef struct _xb_socket_address {
   struct sockaddr *addr;
 } XBSocketAddress;
 
-/* fix for sparc */
-#ifdef sparc
+/* fix for suns */
+#ifdef sun
 typedef uint32_t u_int32_t;
 #endif
 

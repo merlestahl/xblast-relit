@@ -135,8 +135,8 @@ NewGame_CreateComm (const char *addrDevice, unsigned short port, const char *add
     Dbg_Newgame("failed to open udp socket on device %s\n", (addrDevice==NULL) ? "(auto)" : addrDevice);
     return NULL;
   }
-#ifndef sparc
-  /* some sparc's don't like connected udp sockets and sendto */
+#ifndef sun
+  /* some sun's don't like connected udp sockets and sendto */
   if (!Net_ConnectUdp(pSocket,addrBroadcast, port)) {
     Socket_Close(pSocket);
     Dbg_Newgame("failed to connect UDP socket to central %s:%u\n", addrBroadcast, port);
