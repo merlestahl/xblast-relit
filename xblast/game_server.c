@@ -55,7 +55,7 @@ static XBBool       playerLinked[MAX_PLAYER];
 static int          pa[MAX_PLAYER];
 static int          numActive;
 static int          teamActive;
-static BotData      bot;
+static XBBool       away;
 
 /*
  * mark all external hosts
@@ -139,41 +139,6 @@ UpdateCentralGame()
   Dbg_Game("updating central game entry, current result %s\n", res);
   Server_RestartNewGame(0,res);
 } /* UpdateCentralGame */
-
-/*
- * determine local player
- */
-static void
-InitBotData ()
-{
-  for (bot.ps = player_stat, bot.cnt = 0; bot.ps < player_stat + serverGame.players.num; bot.ps ++, bot.cnt++) {
-    if (bot.ps->local) {
-      return;
-    }
-  }
-  bot.cnt = -1;
-} /* InitBotData */
-
-/*
- * get action for server bot, if necessary
- */
-static void
-PlayBot(int *away)
-{
-  /* check if we have a local player at all */
-  if (bot.cnt < 0) {
-    return;
-  }
-  /* clear away flag and deactivate bot, if player pressed a key */
-  if (! serverAction[bot.cnt].away) {
-    *away = 0;
-    bot.ps->bot=XBFalse;
-  }
-  /* determine bot action if requested */
-  if (serverGame.setup.bot || bot.ps->bot == XBTrue) {
-    gestionBot (player_stat,serverAction, bot.cnt, serverGame.players.num);
-  }
-} /* PlayBot */
 
 /*
  * check connections
@@ -345,7 +310,6 @@ ServerRunLevel (int numActive, const DBRoot *level)
   BMPlayer     *ps;
   XBBool       async;
   const char   *msg;
-  int          away = 1;
   XBEventData  eData;
 
   /* sanity check */
@@ -367,13 +331,11 @@ ServerRunLevel (int numActive, const DBRoot *level)
   }
   /* prepare async check at end of level*/
   Server_ClearLevelWinners();
-  /* init bot data */
-  InitBotData();
   /* clean up player actions */
   Server_ClearPlayerAction ();
   Server_ResetPlayerAction ();
   /* level intro */
-  if (! LevelIntro (serverGame.players.num, level, bot.ps->bot ? -1 : serverGame.setup.infoTime)) {
+  if (! LevelIntro (serverGame.players.num, level, away ? -1 : serverGame.setup.infoTime)) {
     Dbg_Game("abort in level intro\n");
     goto Exit;
   }
@@ -415,11 +377,11 @@ ServerRunLevel (int numActive, const DBRoot *level)
     /* increment game clock */
     gameTime ++;
     /* update game entry occasionally */
-    if ( (gameTime % 1024) == 0) {
+    if ( serverGame.host.central && (gameTime % 1024) == 0) {
       UpdateCentralGame();
     }
     /* server bot */
-    PlayBot(&away);
+    Player_BotAction(serverAction);
     /* handle game turn */
     GameTurn (gameTime, serverGame.players.num, &numActive);
     /* insert any data received from clients */
@@ -441,10 +403,10 @@ ServerRunLevel (int numActive, const DBRoot *level)
 	   (numActive > 1 || NumberOfExplosions () != 0) );
   /* tell client game is over */
   Server_FinishPlayerAction (gameTime + 1);
-  /* enable bot if server appears to be away */
-  if (away == 1) {
-    bot.ps->bot=XBTrue;
-  }
+  /* check/reset away flags, make away bots */
+  Player_CheckLocalAway();
+  /* now update away flag for local players */
+  away = Player_CheckLocalBot();
   /* calc last team for async check, do not store yet */
   LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBFalse);
   /* count number of players in winner team */
@@ -480,7 +442,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
     Server_SendLevelSync();
     /* now store the level result */
     msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
-    if (! LevelEnd (serverGame.players.num, lastTeam, msg, bot.ps->bot ? -1 : 1)) {
+    if (! LevelEnd (serverGame.players.num, lastTeam, msg, away ? -1 : 1)) {
       lastTeam = -1;
     }
   }
@@ -562,6 +524,7 @@ RunServerGame (void)
   winner = -1;
   numActive  = 0;
   teamActive = 0;
+  away = Player_CheckLocalBot();
   Dbg_Game("server game initialized\n");
   /* mark external hosts */
   InitPlayerLink ();
@@ -643,7 +606,7 @@ RunServerGame (void)
       }
     }
     /* show scores */
-    if (! ShowScoreBoard (lastTeam, maxNumWins, serverGame.players.num, player_stat, bot.ps->bot ? -1 : 1)) {
+    if (! ShowScoreBoard (lastTeam, maxNumWins, serverGame.players.num, player_stat, away ? -1 : 1)) {
       Dbg_Game("game exit during Scoreboard\n");
       goto Exit;
     }
