@@ -86,6 +86,7 @@ static char mazeSaveChar[MAZE_H+1][MAZE_W+1];
 static XBBool mazeScrambleDraw[MAZE_H][MAZE_W];
 static XBBool mazeScrambleDelete[MAZE_H][MAZE_W];
 static   int numShDrBlocks=0;
+static   int numShDeBlocks=0;
 static int tempBlock;
 static int gameTime;
 static XBDir *dirBlockName;
@@ -146,9 +147,6 @@ XBBool SaveLevel(void *par) {
   // if(recreate){
   ReturnFromMap(NULL);
   section = DB_CreateSection(level,atomGraphics);
-  /*for (i =MAX_BLOCK-1 ; i >= 0; --i)
-     DB_CreateEntryString((DBSection *)section,atomArrayBlock00[i], graphics[i]);
-  */
   SaveGraphics(NULL);
   SetBombs(NULL);
   SetExtras(NULL);
@@ -163,8 +161,6 @@ XBBool SaveLevel(void *par) {
   DB_CreateEntryString((DBSection *)section,atomHint, hint);
   DB_CreateEntryString((DBSection *)section,atomGameMode, "R23456STDL");
 
-  // }
-  //else{
   recreate=XBFalse;
   if (fileName[0] == '\0')
     return CreateSaveAsMenu(par);
@@ -570,7 +566,7 @@ XBBool SetShrink(void *par) {
     DB_CreateEntryString((DBSection *)section,atomType, shrinkType );
   
   }
-  fprintf(stderr," use draw %i\n",shrinkUseDraw);
+  fprintf(stderr," use draw %i\n",numShDrBlocks);
   if(shrinkUseDraw){
     if(numShDrBlocks>-1){
       section = DB_GetSection(level,atomScrambleDraw);
@@ -578,14 +574,11 @@ XBBool SetShrink(void *par) {
       if(section ==NULL)section = DB_CreateSection(level,atomScrambleDraw);
       /* time for scramble */
       section = DB_GetSection(level,atomScrambleDraw);
-
-      /* for (y = MAZE_H-1; y >=0; y--) {
-	 for (x = MAZE_W-1; x >=0; x--) {*/
       numTemp=numShDrBlocks;
       for (y = 0; y < MAZE_H; y++) {
 	for (x = 0; x < MAZE_W; x++) {
 	
-	  if(mazeScrambleDraw[x][y]){
+	  if(mazeScrambleDraw[y][x]){
 	    pValue.x=x;
 	    pValue.y=y;
 	    numShDrBlocks--;
@@ -601,7 +594,7 @@ XBBool SetShrink(void *par) {
       DB_CreateEntryInt ((DBSection *)section, atomNumBlocks, numTemp);
       numShDrBlocks=numTemp;
       DB_CreateEntryFloat((DBSection *)section,atomTime,
-			  (float)scrambleDrawTime/100 );
+			  1-(float)scrambleDrawTime/100 );
     }
     else{
       if(numShDrBlocks<0)DB_GetEntryInt ((DBSection *)section, atomNumBlocks, &numShDrBlocks);
@@ -609,12 +602,43 @@ XBBool SetShrink(void *par) {
       for (y = 0; y < MAZE_H; y++) {
 	for (x = 0; x < MAZE_W; x++) {
 	
-	  if(mazeScrambleDraw[x][y]){
+	  if(mazeScrambleDraw[y][x]){
 	    pValue.x=x;
 	    pValue.y=y;
 	    numShDrBlocks--;
 	    if(numShDrBlocks>-1)
-	      DB_CreateEntryPos ((DBSection *)section,atomArrayPos000[numShDrBlocks],
+	      DB_CreateEntryPos ((DBSection *)section,
+				 atomArrayPos000[numShDrBlocks],
+				 &pValue );
+
+	  }
+	}
+      }
+
+      DB_CreateEntryInt ((DBSection *)section, atomNumBlocks, numTemp);
+      DB_CreateEntryFloat((DBSection *)section,atomTime,
+			  1-(float)scrambleDrawTime/100 );
+  
+    }
+  }
+  if(shrinkUseDelete){
+    fprintf(stderr,"1 num %i %i \n",numShDeBlocks,numTemp);
+    if(numShDeBlocks>-1){
+      section = DB_GetSection(level,atomScrambleDel);
+  
+      if(section ==NULL)section = DB_CreateSection(level,atomScrambleDel);
+      /* time for scramble */
+      section = DB_GetSection(level,atomScrambleDel);
+      numTemp=numShDeBlocks;
+      for (y = 0; y < MAZE_H; y++) {
+	for (x = 0; x < MAZE_W; x++) {
+	
+	  if(mazeScrambleDelete[y][x]){
+	    pValue.x=x;
+	    pValue.y=y;
+	    numShDeBlocks--;
+	    if(numShDeBlocks>-1)
+	      DB_CreateEntryPos ((DBSection *)section,atomArrayPos000[numShDeBlocks],
 				 &pValue );
 
 	  
@@ -622,9 +646,34 @@ XBBool SetShrink(void *par) {
 	}
       }
 
+      fprintf(stderr,"2 num %i %i \n",numShDeBlocks,numTemp);
+      DB_CreateEntryInt ((DBSection *)section, atomNumBlocks, numTemp);
+      numShDeBlocks=numTemp;
+      DB_CreateEntryFloat((DBSection *)section,atomTime,
+			  1-(float)scrambleDeleteTime/100 );
+    }
+    else{
+      if(numShDeBlocks<0)DB_GetEntryInt ((DBSection *)section, atomNumBlocks, &numShDeBlocks);
+      numTemp=numShDeBlocks;
+      for (y = 0; y < MAZE_H; y++) {
+	for (x = 0; x < MAZE_W; x++) {
+	
+	  if(mazeScrambleDelete[y][x]){
+	    pValue.x=x;
+	    pValue.y=y;
+	    numShDeBlocks--;
+	    if(numShDeBlocks>-1)
+	      DB_CreateEntryPos ((DBSection *)section,
+				 atomArrayPos000[numShDeBlocks],
+				 &pValue );
+
+	  }
+	}
+      }
+
       DB_CreateEntryInt ((DBSection *)section, atomNumBlocks, numTemp);
       DB_CreateEntryFloat((DBSection *)section,atomTime,
-			  (float)scrambleDrawTime/100 );
+			  1-(float)scrambleDeleteTime/100 );
   
     }
   }
@@ -653,7 +702,6 @@ XBBool CreateShrinkMenu(void *par) {
   if (currentShrink == NULL)
     currentShrink = GetShrinkName(ST_Void);
   
-  // printf("current_shrink = %s", currentShrink);
   fflush(stdout);
   
 
@@ -677,9 +725,6 @@ XBBool CreateShrinkMenu(void *par) {
 		(void *) xbcel);
   
    
-
-  //  ci->push(new ComboItem("Shrink Type", 4*CELL_W, &shrink_combo_value, NULL,
-  //		 NULL, NULL, xbcel));
 
   MenuAddComboBool (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "Use Scramble Draw",   
 		    2*CELL_W, &shrinkUseDraw);
@@ -714,16 +759,6 @@ XBBool ReturnFromMap(void *par) {
   //  section = DB_GetSection(level,atomMap);
 
   section = DB_CreateSection(level,atomMap);
-  /*  if(section ==NULL){
-      section = DB_CreateSection(level,atomMap);
-
-      for (y = 0; y < MAZE_H-1; y++) {
-      DB_CreateEntryString((DBSection *)section,atomArrayRow00[y],mazeSaveChar[y] );
-      fprintf(stderr,"%s\n",mazeSaveChar[y]);
-      }
-      DB_CreateEntryString((DBSection *)section,atomArrayRow00[MAZE_H - 1], "BBBBBBBBBBBBBBB");
-
-      }else{*/
   if(!recreate){
     for (y = 0; y < MAZE_H-1; y++) {
       for (x = 0; x < MAZE_W; x++) {
@@ -879,19 +914,19 @@ XBBool BlockGraphicToolClicked(void *par) {
 } /* ButtonMapTool */
 XBBool ApplyGraphics(void *par){
   
-    if(dirBlockName!=NULL){
-      ChangeBlock(dirBlockName->name);
-      if(blockName[blockSelected]==NULL){
-	blockName[blockSelected]=malloc(strlen(dirBlockName->name)+1);
-	strcpy( blockName[blockSelected],dirBlockName->name);
-      }
-      else{
-	free( blockName[blockSelected]);
-	blockName[blockSelected]=malloc(strlen(dirBlockName->name)+1);
-	strcpy( blockName[blockSelected],dirBlockName->name);
-      }
+  if(dirBlockName!=NULL){
+    ChangeBlock(dirBlockName->name);
+    if(blockName[blockSelected]==NULL){
+      blockName[blockSelected]=malloc(strlen(dirBlockName->name)+1);
+      strcpy( blockName[blockSelected],dirBlockName->name);
     }
-    return XBTrue;
+    else{
+      free( blockName[blockSelected]);
+      blockName[blockSelected]=malloc(strlen(dirBlockName->name)+1);
+      strcpy( blockName[blockSelected],dirBlockName->name);
+    }
+  }
+  return XBTrue;
     
 
 }
@@ -911,12 +946,48 @@ XBBool RedrawMapMaze(void){
     for (i = 0; i < MAZE_H-1; i++) {
       for (j = 0; j < MAZE_W; j++) {
 
-
 	SetMazeBlock(j,i,mazeSave[i][j]);
+
       }
     }
   UpdateMaze ();
 
+
+}
+static
+void
+RedMapEditMaze(void){
+
+  int x,y,draw=0;
+  static int oldTime=0;
+  if(oldTime==0)oldTime=gameTime;
+  // fprintf(stderr,"updating maz time %i %i\n",gameTime,oldTime);
+  if(oldTime!=gameTime){
+    for (y = 1; y < MAZE_H-1; y++) {
+      for (x = 1; x < MAZE_W-1; x++) {
+	draw=0;
+	//	mazeSave[y][x]=GetMazeBlock(x,y); 
+	if(gameTime<=scrambleDeleteTime){
+	  
+	  if(mazeScrambleDelete[y][x]){
+	    draw=1;
+	    GUI_DrawBlock ( x,y,1);
+	  }
+	}
+	if(gameTime<=scrambleDrawTime){
+	  if(mazeScrambleDraw[y][x]){
+
+	    draw=1;
+	    GUI_DrawBlock ( x,y,5);
+	  }
+	}
+	if(!draw)
+	SetMazeBlock(x,y,mazeSave[y][x]);
+      }
+    }
+    oldTime=gameTime;
+  UpdateMaze ();
+  }
 
 }
 /*
@@ -933,7 +1004,6 @@ void  SetEditMapBlock(int x, int y){
     if(blockSelected==1){
       sprintf(timeString,"%2i",scrambleDeleteTime);
       timeString[2]=0;
-      mazeScrambleDelete[x/CELL_W][y/CELL_H]=XBTrue;
       GUI_DrawBlock ((BTNUM+2), 13,2 );
       GUI_DrawBlock ( x/CELL_W,y/CELL_H,blockSelected);
       mazeSave[y/CELL_H][x/CELL_W]=BTFree ;
@@ -947,7 +1017,14 @@ void  SetEditMapBlock(int x, int y){
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
       GUI_DrawTextbox(timeString,FF_Medium |FF_Black,&get_box);
       gameTime=scrambleDeleteTime;
-      RedrawMapMaze();
+      shrinkUseDelete=XBTrue;
+
+      if(!mazeScrambleDelete[y/CELL_H][x/CELL_W]){
+	mazeScrambleDelete[y/CELL_H][x/CELL_W]=XBTrue;
+	numShDeBlocks++;
+      }
+      //    RedrawMapMaze();
+      RedMapEditMaze();
       DoShrinkMapEdit((GAME_TIME)-(GAME_TIME*scrambleDeleteTime)/100);
       UpdateMaze ();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
@@ -968,13 +1045,14 @@ void  SetEditMapBlock(int x, int y){
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
       GUI_DrawTextbox(timeString,FF_Small |FF_White,&get_box);
       
-      if(!mazeScrambleDraw[x/CELL_W][y/CELL_H]){
-	mazeScrambleDraw[x/CELL_W][y/CELL_H]=XBTrue;
+      if(!mazeScrambleDraw[y/CELL_H][x/CELL_W]){
+	mazeScrambleDraw[y/CELL_H][x/CELL_W]=XBTrue;
 	numShDrBlocks++;
       }
       shrinkUseDraw=XBTrue;
       gameTime=scrambleDrawTime;
-      RedrawMapMaze();
+      // RedrawMapMaze();
+      RedMapEditMaze();
       DoShrinkMapEdit((GAME_TIME)-(GAME_TIME*scrambleDrawTime)/100);
       UpdateMaze ();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
@@ -986,11 +1064,14 @@ void  SetEditMapBlock(int x, int y){
 	  fprintf(stderr,"seeting evil %i %i \n",y/CELL_H,x/CELL_W);
 	  mazeSaveEvil[y/CELL_H][x/CELL_W]=XBTrue;
 	}
-      if(mazeScrambleDraw[x/CELL_W][y/CELL_H]){
-	mazeScrambleDraw[x/CELL_W][y/CELL_H]=XBFalse;
+      if(mazeScrambleDraw[y/CELL_H][x/CELL_W]){
+	mazeScrambleDraw[y/CELL_H][x/CELL_W]=XBFalse;
 	numShDrBlocks--;
       }
-      mazeScrambleDelete[x/CELL_W][y/CELL_H]=XBFalse;
+      if(mazeScrambleDelete[y/CELL_H][x/CELL_W]){
+	mazeScrambleDelete[y/CELL_H][x/CELL_W]=XBFalse;
+	numShDeBlocks--;
+      }
       mazeSave[y/CELL_H][x/CELL_W]= blockSelected;
       SetMazeBlock(x/CELL_W,y/CELL_H,blockSelected);
     }
@@ -1007,7 +1088,8 @@ void  SetEditMapBlock(int x, int y){
       gameTime=x/2;
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
-      RedrawMapMaze();
+      //  RedrawMapMaze();
+      RedMapEditMaze();
       DoShrinkMapEdit((GAME_TIME)-((GAME_TIME*gameTime)/(4*MAZE_W)));
       UpdateMaze ();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
@@ -1055,26 +1137,26 @@ static XBBool SaveGraphics(void *par){
   if(section==NULL)
     section = DB_CreateSection(level,atomGraphics);
   for(blockSelected=0;blockSelected<BTNUM;blockSelected++){
-  if(blockName[blockSelected]){
-    if(useFg[blockSelected]){
-    sprintf (tempString, "%s\t #%02x%02x%02x #%02x%02x%02x #%02x%02x%02x",
-	     blockName[blockSelected],
-	     rgbs[blockSelected][0].red, rgbs[blockSelected][0].green, 
-	     rgbs[blockSelected][0].blue,
-	     rgbs[blockSelected][1].red, rgbs[blockSelected][1].green, 
-	     rgbs[blockSelected][1].blue,
-	     rgbs[blockSelected][2].red, rgbs[blockSelected][2].green, 
-	     rgbs[blockSelected][2].blue
+    if(blockName[blockSelected]){
+      if(useFg[blockSelected]){
+	sprintf (tempString, "%s\t #%02x%02x%02x #%02x%02x%02x #%02x%02x%02x",
+		 blockName[blockSelected],
+		 rgbs[blockSelected][0].red, rgbs[blockSelected][0].green, 
+		 rgbs[blockSelected][0].blue,
+		 rgbs[blockSelected][1].red, rgbs[blockSelected][1].green, 
+		 rgbs[blockSelected][1].blue,
+		 rgbs[blockSelected][2].red, rgbs[blockSelected][2].green, 
+		 rgbs[blockSelected][2].blue
 
-	     );
+		 );
+      }
+      else{
+	sprintf (tempString, "%s",
+		 blockName[blockSelected]);
+      }
+      DB_DeleteEntry((DBSection *)section,atomArrayBlock00[blockSelected]);
+      DB_CreateEntryString ((DBSection *)section, atomArrayBlock00[blockSelected],(char *) &tempString);
     }
-    else{
-      sprintf (tempString, "%s",
-	       blockName[blockSelected]);
-    }
-    DB_DeleteEntry((DBSection *)section,atomArrayBlock00[blockSelected]);
-    DB_CreateEntryString ((DBSection *)section, atomArrayBlock00[blockSelected],(char *) &tempString);
-  }
   }blockSelected=temp;
 
   if(recreate){
@@ -1245,35 +1327,23 @@ static XBBool CreateGraphicsMenu(void *par) {
 		   ShawdowedBlockMenu,par  ); 
   MenuAddHButton ( 2*CELL_W, MENU_ROW (1), 4*CELL_W, "Solid Block", 
 		   SolidBlockMenu,par  );
- MenuAddHButton ( 9*CELL_W, MENU_ROW (1), 4*CELL_W, "Rising Block", 
-		  RisingBlockMenu,par  );
+  MenuAddHButton ( 9*CELL_W, MENU_ROW (1), 4*CELL_W, "Rising Block", 
+		   RisingBlockMenu,par  );
   MenuAddHButton ( 2*CELL_W, MENU_ROW (2), 4*CELL_W, "Blastable Block", 
 		   BlastableBlockMenu,par  );
- MenuAddHButton ( 9*CELL_W, MENU_ROW (2), 4*CELL_W, "Blasted Block", 
-		  BlastedBlockMenu,par  );
+  MenuAddHButton ( 9*CELL_W, MENU_ROW (2), 4*CELL_W, "Blasted Block", 
+		   BlastedBlockMenu,par  );
   MenuAddHButton ( 2*CELL_W, MENU_ROW (3), 4*CELL_W, "Extra Bomb", 
 		   ExtraBlockBombMenu,par  );
- MenuAddHButton ( 9*CELL_W, MENU_ROW (3), 4*CELL_W, "Extra Range", 
-		  ExtraBlockRangeMenu,par  );
+  MenuAddHButton ( 9*CELL_W, MENU_ROW (3), 4*CELL_W, "Extra Range", 
+		   ExtraBlockRangeMenu,par  );
   MenuAddHButton ( 2*CELL_W, MENU_ROW (4), 4*CELL_W, "Trap", 
 		   BlockTrapMenu,par  );
- MenuAddHButton ( 9*CELL_W, MENU_ROW (4), 4*CELL_W, "Special Extra", 
-		  ExtraBlockSpecialMenu,par  );
+  MenuAddHButton ( 9*CELL_W, MENU_ROW (4), 4*CELL_W, "Special Extra", 
+		   ExtraBlockSpecialMenu,par  );
   MenuAddHButton ( 2*CELL_W, MENU_ROW (5), 4*CELL_W, "Void Block", 
 		   VoidBlockMenu,par  );
-  /* MenuAddComboInt ( 7*CELL_W, MENU_ROW (1), 3*CELL_W, "Solid Wall", 3*CELL_W/2, &rgbfg.green, colorValueList);
-     MenuAddComboInt (3*CELL_W, MENU_ROW (2), 9*CELL_W, "Rising Wall",  3*CELL_W/2, &rgbfg.blue,  colorValueList);
-     MenuAddComboInt ( 7*CELL_W, MENU_ROW (2), 8*CELL_W, "Blastable Block",   3*CELL_W/2, &rgbbg.red,   colorValueList);
-     MenuAddComboInt ( 3*CELL_W, MENU_ROW (3), 7*CELL_W, "Blasted Block", 3*CELL_W/2, &rgbbg.green, colorValueList);
-     MenuAddComboInt ( 7*CELL_W, MENU_ROW (3), 6*CELL_W, "Extra Bomb",  3*CELL_W/2, &rgbbg.blue,  colorValueList);
-     MenuAddComboInt ( 3*CELL_W, MENU_ROW (4), 6*CELL_W, "Extra Range",   3*CELL_W/2, &rgbadd.red,   colorValueList);
-     MenuAddComboInt ( 7*CELL_W, MENU_ROW (4), 6*CELL_W, "Trap", 3*CELL_W/2, &rgbadd.green, colorValueList);
-     MenuAddComboInt ( 3*CELL_W, MENU_ROW (5), 6*CELL_W, "Special Extra",  3*CELL_W/2, &rgbadd.blue,  colorValueList);
-     MenuAddHButton ( 7 * CELL_W,MENU_ROW(5 ), CELL_W*6,"Void Block",  
-     BlockGraphicToolClicked   ,(void*)block ) ;*/
-  /* ppmList=CreateFileList(GAME_DATADIR"/image/block/","ppm");
-     GUI_DrawBlock (10,6,2 );
-  */
+ 
   MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Abort", ExitGraphicsMenu    , par) );
   MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Apply", ApplyGraphics        , par)  ; 
   MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Save", SaveGraphics,     par) );
@@ -1390,7 +1460,7 @@ XBBool CreateMapMenu(void *par) {
   GUI_DrawBlock (13, 13,2 );
   GUI_DrawBlock (12, 13,2 );
   if(init){
-    for (i = 0; i < MAZE_H-1; i++) {
+    for (i = 0; i < MAZE_H; i++) {
       for (j = 0; j < MAZE_W; j++) {
 	mazeSave[i][j]=GetMazeBlock(j,i);
 	mazeSaveEvil[i][j]=XBFalse;
@@ -1418,11 +1488,11 @@ XBBool CreateMapMenu(void *par) {
   for (i =BTNUM+1 ; i <= 14; ++i)
     SetMazeBlock(i, 13,(BMMapTile)2);
   SetMazeBlock(0, 13,(BMMapTile)2);
-   for (i=0; i < (4*MAZE_W); i ++) {
-      GUI_DrawTimeLed (i, 1);
+  for (i=0; i < (4*MAZE_W); i ++) {
+    GUI_DrawTimeLed (i, 1);
   }
-      	GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
-      	GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
+  GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
+  GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
   GUI_DrawTextbox(msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
   MarkMaze(0, MAZE_H+STAT_H-1, 20, MAZE_H+STAT_H);
   //   for (i =0 ; i <= 14; ++i)
@@ -1538,6 +1608,9 @@ XBBool CreateLevel(void *par) {
   DB_CreateEntryString((DBSection *)section,atomAuthor, "My name");
   DB_CreateEntryString((DBSection *)section,atomName, "My new level");
   DB_Store(level);
+  memset(mazeSave,0,MAZE_H*MAZE_W);
+  memset(mazeScrambleDraw,0,MAZE_H*MAZE_W);
+  memset(mazeScrambleDelete,0,MAZE_H*MAZE_W);
   if(recreate){
     return XBTrue;
   }else{
