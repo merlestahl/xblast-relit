@@ -52,6 +52,9 @@ typedef enum {
   XBCC_DataInvalid,     /* invalid data received */
   XBCC_ExpectedEOF,     /* expected close on stream */
   XBCC_UnexpectedEOF,   /* unexpected server disconnect */
+  XBCC_StreamWaiting,   /* complete send of queued data  */
+  XBCC_StreamBusy,      /* partial send of queued data */
+  XBCC_StreamClosed,    /* stream closed */
 } XBClientConstants;
 /*
  * global prototypes
@@ -63,7 +66,7 @@ extern void Client_Disconnect (void);
 extern void Client_SetDisconnected (XBBool);
 
 /* error handling */
-extern XBBool Client_StreamError (XBClientConstants);
+extern XBBool Client_StreamEvent (XBClientConstants);
 extern XBBool Client_DgramError (XBClientConstants);
 extern void Client_NotifyError (void);
 

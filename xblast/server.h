@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -41,7 +41,10 @@ typedef enum {
   XBSC_DataInvalid,     /* invalid data received */
   XBSC_MissingData,     /* client has not requested data */
   XBSC_UnexpectedEOF,   /* client shut down unexpectedly */
-  XBSC_ExpectedEOF      /* expected eof, possibly due to i/o or parse error */
+  XBSC_ExpectedEOF      /* expected eof, possibly due to i/o or parse error */,
+  XBSC_StreamWaiting,   /* all queued data sent on stream */
+  XBSC_StreamBusy,      /* queued data on stream partially sent */
+  XBSC_StreamClosed,    /* stream has been removed */
 } XBServerConstants;
 /*
  * global prototypes
@@ -50,7 +53,7 @@ typedef enum {
 /* starting/closing server */
 extern XBBool Server_StartListen (CFGGameHost *);
 extern void   Server_StopListen (void);
-extern void   Server_ReceiveListenClose();
+extern void   Server_ReceiveListenClose(XBBool);
 
 /* connecting/disconnecting */
 extern void   Server_Accept (unsigned id, const char *host, unsigned port);
@@ -60,7 +63,7 @@ extern void   Server_SendDisconnect (unsigned id);
 extern void   Server_SendDisconnectAll (void);
 
 /* error handling */
-extern XBBool   Server_StreamError (unsigned id, XBServerConstants code);
+extern XBBool   Server_StreamEvent (unsigned id, XBServerConstants code);
 extern XBBool   Server_DgramError (unsigned id, XBServerConstants code);
 
 /* receiving data */

@@ -155,7 +155,6 @@ Client_StreamDisconnect ()
 {
   if (comm != NULL) {
     Dbg_Client("disconnecting Stream to server\n");
-    C2S_MarkEOF(comm, XBTrue);
     CommDelete (comm);
     comm = NULL;
   }
@@ -202,45 +201,10 @@ PollDatagram (const struct timeval *tv)
  ******************/
 
 /*
- * possible close paths:
- *
- * ACTIVE: call Client_Disconnect
- * - remove dgram if necessary
- * - if stream connected
- *   : mark as expecteof
- *   : delete handler, goto EOF
- * SERVER disconnect info: calls Client_Disconnect, goto ACTIVE
- * SERVER request: never occurs, since the info already removes stream
- * I/O ERROR: in com_stream.c, triggers error handler in com_to_server.c
- * - informs client via Client_StreamError
- * - mark stream disconnected, do not free
- * - mark as expecteof
- * - remove dgram if necessary
- * - trigger delete handler, goto EOF
- * PARSE ERROR: in com_to_server.c, triggers Client_StreamError
- * - mark stream disconnected, do not free
- * - mark as expecteof
- * - remove dgram if necessary
- * - trigger delete handler, goto EOF
- * DGRAM ERROR: in com_dg_server.c, triggers Client_DgramError
- * - clear dgram, do not free
- * - remove stream if necessary
- * - com_dgram delete handler frees
- * EOF:
- * - remove stream
- * - unexpected eof
- *   : mark disconnected
- *   : remove dgram if necessary
- * - expected eof
- *   : just inform client
- */
-
-/*
- * stream error occurred
- * only for use as notification before shutdown by com_to_server.c!
+ * stream event occurred
  */
 XBBool
-Client_StreamError (XBClientConstants code)
+Client_StreamEvent (XBClientConstants code)
 {
   switch (code) {
   case XBCC_IDInvalid:
@@ -255,17 +219,25 @@ Client_StreamError (XBClientConstants code)
   case XBCC_IOError:
     Dbg_Client("i/o error on stream to server, disconnecting\n");
     break;
-  case XBCC_ExpectedEOF: /* stream closed already! */
-    Dbg_Client("expected eof on stream - fully disconnected now\n");
-    return XBFalse;
-  case XBCC_UnexpectedEOF: /* stream closed already! */
+  case XBCC_ExpectedEOF:
+    Dbg_Client("server requests disconnect\n");
+    break;
+  case XBCC_UnexpectedEOF:
     Dbg_Client("unexpected server disconnect\n");
     break;
+  case XBCC_StreamWaiting:
+    Dbg_Client("all queued data sent to server\n");
+    return XBFalse;
+  case XBCC_StreamBusy:
+    Dbg_Client("queued data partially sent to server\n");
+    return XBFalse;
+  case XBCC_StreamClosed:
+    Dbg_Client("connection to server closed\n");
+    return XBFalse;
   default:
     Dbg_Client("unknown error (%u) on stream to server, disconnecting\n",code);
   }
-  C2S_MarkEOF(comm, XBTrue);
-  comm = NULL; /* freeing is done in com_to_server */
+  comm = NULL;
   serial = 0xff;
   Client_DgramDisconnect();
   Network_Clear();
