@@ -40,11 +40,13 @@ ReceivePing (XBCommDgram *dComm, unsigned clientID, unsigned short pingTime)
 {
   if (0 == clientID) {
     /* server wants a reply */
-    Dgram_SendPing (dComm); 
+    Dbg_D2S("server requests ping, queueing ping\n");
+    Dgram_SendPing (dComm);
   } else {
     /* we have received the ping time of a client */
     if (pingTime < 0xFFFF) {
       Client_ReceivePingTime (clientID, (int) ((unsigned) pingTime) );
+    Dbg_D2S("server sends pingtime for client %u (%u)\n", clientID, pingTime);
     } else {
       Client_ReceivePingTime (clientID, -1);
     }
@@ -53,13 +55,43 @@ ReceivePing (XBCommDgram *dComm, unsigned clientID, unsigned short pingTime)
 } /* ReceivePing */
 
 /*
- * client received finish action from server
+ * client encountered some event while parsing
+ * return XBTrue will trigger delete handler, i.e. free the allocated mem
  */
-static void
-ReceiveFinish (XBCommDgram *dComm)
+static XBBool
+ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
 {
-  Client_ReceiveFinish ();
-} /* ReceiveFinish */
+  assert (dgram != NULL);
+  switch (info) {
+  case XBDI_LOSS:
+    /* client received future frames - data loss */
+    /* TODO: inform client */
+    Dbg_D2S("data loss from server!\n");
+    return XBFalse;
+  case XBDI_FINISH:
+    /* client received finish */
+    Dbg_D2S("receive FINISH from server!\n");
+    Client_ReceiveFinish ();
+    return XBFalse;
+  case XBDI_WRITEERR:
+    /* client failed to write */
+    Dbg_D2S("write error to server!\n");
+    /* TODO: inform client to disconnect tcp connection and why */
+    /* TODO: inform client to clear udp connection */
+    return XBTrue;
+  case XBDI_CONFAIL:
+    /* server failed to establish connection */
+    Dbg_D2S("failed to connect to server!\n");
+    /* TODO: inform server to disconnect tcp connection and why */
+    /* TODO: inform client to clear udp connection */
+    return XBTrue;
+  case XBDI_PARSED:
+    dgram->queue = dgram->rcvfirst;
+    return XBFalse;
+  default:
+    return XBFalse;
+  }
+} /* ReceiveInfo */
 
 /*
  * client received player actions from server
@@ -67,11 +99,12 @@ ReceiveFinish (XBCommDgram *dComm)
 static void
 ReceivePlayerAction (XBCommDgram *dComm, int gameTime, const PlayerAction *playerAction)
 {
+  Dbg_D2S("actions for gt=%u received from server\n", gameTime);
   Client_ReceivePlayerAction (gameTime, playerAction);
 } /* ReceivePlayerAction */
 
 /*
- * create datagramm connection server
+ * create datagram connection server
  */
 XBComm *
 D2S_CreateComm (const char *localname, const char *hostname, unsigned short port)
@@ -82,19 +115,24 @@ D2S_CreateComm (const char *localname, const char *hostname, unsigned short port
   /* create socket */
   pSocket = Net_BindUdp (localname, 0);
   if (NULL == pSocket) {
+    Dbg_D2S("failed to create socket to server\n");
     return NULL;
   }
+  Dbg_D2S("created udp to server\n");
   /* connect it */
   if (! Net_ConnectUdp (pSocket, hostname, port)) {
     Net_Close (pSocket);
+    Dbg_D2S("failed to connect to server %s:%u\n",hostname,port);
     return NULL;
   }
+  Dbg_D2S("connected to server %s:%u\n",hostname,port);
   /* create communication data structure */
   dComm = calloc (1, sizeof (*dComm) );
   assert (NULL != dComm);
   /* set values */
-  Dgram_CommInit (&dComm->dgram, COMM_DgServer, pSocket, XBFalse, ReceivePing, ReceiveFinish, ReceivePlayerAction);
+  Dgram_CommInit (&dComm->dgram, COMM_DgServer, pSocket, ReceivePing, ReceiveInfo, ReceivePlayerAction);
   /* that's all */
+  Dbg_D2S("established handlers !\n");
   return &dComm->dgram.comm;
 } /* D2C_CreateComm */
 
@@ -113,6 +151,7 @@ D2S_Port (const XBComm *comm)
 void
 D2S_Reset (XBComm *comm)
 {
+  Dbg_D2S("resetting frames for server\n");
   Dgram_Reset((XBCommDgram *) comm);
 } /* D2S_Reset */
 
@@ -122,25 +161,34 @@ D2S_Reset (XBComm *comm)
 void
 D2S_SendPlayerAction (XBComm  *comm, int gameTime, const PlayerAction *playerAction)
 {
+  Dbg_D2S("sending action for gt=%u to server\n", gameTime);
   Dgram_SendPlayerAction ((XBCommDgram *) comm, gameTime, playerAction);
 } /* D2C_SendPlayerAction */
 
 /*
- * acknowledge level finish 
+ * acknowledge level finish
  */
 void
 D2S_SendFinish (XBComm *comm, int gameTime)
 {
+  Dbg_D2S("FINISH for server\n");
   Dgram_SendFinish ((XBCommDgram *) comm, gameTime);
 } /* D2S_SendFinish */
 
 /*
- * flush remaing data
+ * flush data - resend last send unless acknowledged by remote
  */
 XBBool
 D2S_Flush (XBComm *comm)
 {
-  return Dgram_Flush ((XBCommDgram *) comm);
+  XBCommDgram *dgram = (XBCommDgram *) comm;
+  assert(NULL != dgram);
+  /* for client, last send acknowledged if last receive larger than last sent */
+  if (dgram->rcvnext > dgram->sndnext) {
+    return XBFalse;
+  }
+  Dbg_D2S("resending frames to server\n");
+  return Dgram_Flush (dgram);
 } /* D2S_Flush */
 
 /*
@@ -153,9 +201,8 @@ D2S_Timeout (const XBComm *comm, const struct timeval *tv)
 
   assert (NULL != dgram);
   assert (NULL != tv);
-  
-  return (0 != dgram->lastSnd.tv_sec && 
-	  tv->tv_sec - dgram->lastSnd.tv_sec > LINK_LOST);
+
+  return (0 != dgram->lastSnd.tv_sec && tv->tv_sec - dgram->lastSnd.tv_sec > LINK_LOST);
 } /* D2S_Timeout */
 
 /*

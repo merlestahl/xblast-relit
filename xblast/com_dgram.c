@@ -37,7 +37,7 @@ static unsigned char buffer[MAX_DGRAM_SIZE];
 /*
  * pack player action
  */
-static size_t 
+static size_t
 PackPlayerAction (PackedPlayerAction *dst, const PlayerAction *src)
 {
   size_t        i, j;
@@ -78,12 +78,25 @@ UnpackPlayerAction (PlayerAction *dst, const unsigned char *buf)
     } else {
       PlayerActionFromByte (dst + i, 0x00);
     }
-  }  
+  }
   return j;
 } /* UnpackPlayerAction */
 
 /*
- * Datagram with ping times has arrived
+ * show current status
+ */
+void
+CurrentStatus(XBCommDgram *dComm) {
+  assert(NULL != dComm);
+  Dbg_Dgram ("rcv=(%u,%u), buf=(%u,%u), snd=(%u,%u), exp=%u, queue=%u\n",
+	     dComm->rcvfirst, dComm->rcvfirst ? dComm->rcvnext-1 : 0,
+	     dComm->buffirst, dComm->buffirst ? dComm->bufnext-1 : 0,
+	     dComm->sndfirst, dComm->sndfirst ? dComm->sndnext-1 : 0,
+	     dComm->expect, dComm->queue);
+} /* CurrentStatus */
+
+/*
+ * handle a received ping time
  */
 static void
 HandlePing (XBCommDgram *dComm, const unsigned char *data, size_t len)
@@ -91,20 +104,20 @@ HandlePing (XBCommDgram *dComm, const unsigned char *data, size_t len)
   size_t i, j;
 
   assert (NULL != dComm);
+  /* call pingFunc once for each received time */
   if (len > 0) {
     assert (NULL != data);
     for (i = 1, j = 0; i < MAX_HOSTS && j < len; i ++, j += 2) {
       (*dComm->pingFunc) (dComm, i, (data[j+1] << 8) + data[j]);
     }
   }
+  /* call pingFunc for empty ping */
   (*dComm->pingFunc) (dComm, 0, 0);
-#ifdef DEBUG_TELE
-  Dbg_Out ("dgram: handle ping (%u)\n", len);
-#endif
+  Dbg_Dgram ("handle pings, len=%u\n", len);
 } /* HandlePing */
 
 /*
- * datagram with frame data has arrived
+ * handle received frames data
  */
 static void
 HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, size_t len)
@@ -114,57 +127,58 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
   static PlayerAction playerAction[MAX_PLAYER];
 
   /* this frame is in the future ... */
-  if (gameTime > dComm->nextFrame) {
-    Dbg_Out ("dgram: handle frames %d-%d lost\n", dComm->nextFrame, gameTime-1);
-    /* TODO: inform application about stall/out of sync */
+  if (gameTime > dComm->expect) {
+    Dbg_Out ("DGRAM: handle frames %d-%d lost\n", dComm->expect, gameTime-1);
+    assert (NULL != dComm->actionFunc);
+    if ((*dComm->infoFunc) (dComm, XBDI_LOSS)) {
+      return;
+    }
   }
-  /* now set first frame for server */
+  /* set first frame to send for client */
+  /* TODO: why is that needed? if needed, move to com_dg_server.c!
   if (! dComm->primary) {
-    dComm->first = gameTime;
+    dComm->queue = gameTime;
   }
+  */
+  dComm->rcvfirst = gameTime;
   i = 0;
   while (i < len) {
     ignored = XBFalse;
     if (PLAYER_MASK_FINISH == data[i]) {
-      assert (NULL != dComm->finishFunc);
-      (*dComm->finishFunc) (dComm);
-      Dbg_Out ("dgram: handle frames FINISH received\n");
+      Dbg_Dgram("FINISH received for gt=%u\n",gameTime);
+      assert (NULL != dComm->infoFunc);
+      (void) ( (*dComm->infoFunc) (dComm,XBDI_FINISH) );
       i ++;
     } else {
       i += UnpackPlayerAction (playerAction, data + i);
-      if (gameTime != dComm->nextFrame) {
+      if (gameTime != dComm->expect) {
+	Dbg_Dgram ("ignoring action for gt=%u, expected gt=%u\n",gameTime, dComm->expect);
 	ignored = XBTrue;
-#ifdef DEBUG_TELE
-	Dbg_Out ("dgram: handle frames %d != %d ignored\n", gameTime, dComm->nextFrame);
-#endif
       } else {
-	/* inform application: this is the frame we expect */
+	Dbg_Dgram ("accepting action for gt=%u\n",gameTime);
 	assert (dComm->actionFunc != NULL);
 	(*dComm->actionFunc) (dComm, gameTime, playerAction);
-#ifdef DEBUG_TELE
-	Dbg_Out ("dgram: handle frames %d used\n", gameTime);
-#endif
       }
     }
     /* adjust datagrams to send */
     if (! ignored) {
-      dComm->nextFrame ++;
+      dComm->expect ++;
     }
     /* ready for next frame */
     gameTime ++;
   }
-  /* now set first frame for server */
+  dComm->rcvnext = gameTime;
+  assert (NULL != dComm->actionFunc);
+  (void) ((*dComm->infoFunc) (dComm, XBDI_PARSED));
+  /*
   if (dComm->primary) {
-    dComm->first = gameTime;
+    dComm->queue = gameTime;
   }
-#ifdef DEBUG_TELE
-  Dbg_Out ("dgram: handle frames first=%4u next=%4u nextFrame=%4u\n",
-	   dComm->first, dComm->next, dComm->nextFrame);
-#endif
+  */
 } /* HandleFrames */
 
 /*
- *
+ * receive datagram from readable socket
  */
 static XBCommResult
 ReadDgram (XBComm *comm)
@@ -178,44 +192,63 @@ ReadDgram (XBComm *comm)
   XBCommDgram         *dComm = (XBCommDgram *) comm;
 
   assert (NULL != dComm);
-
   if (NULL == dComm->host) {
+    /* get datagram for connected socket */
     rcv = Net_ReceiveDatagram (comm->socket);
+    Dbg_Dgram("rcv datagram on connected socket\n");
   } else {
+    /* get datagram plus sender for unconnected socket */
     rcv = Net_ReceiveDatagramFrom (comm->socket, &host, &port);
+    Dbg_Dgram("rcv datagram from %s:%u\n",host,port);
+    /* match hosts */
     if (0 == strcmp (host, dComm->host)) {
-      /* we expected connect datagram from this host => connect socket ti host and port */
       dComm->connected  = Net_ConnectUdp (comm->socket, host, port);
       dComm->host       = NULL;
-      return dComm->connected ? XCR_OK : XCR_Error;
+      if (dComm->connected) {
+	Dbg_Dgram("successfully connected!\n");
+	return XCR_OK;
+      } else {
+	Dbg_Dgram("failed to connect!\n");
+	assert(NULL != dComm->infoFunc);
+	if ( (*dComm->infoFunc) (dComm, XBDI_CONFAIL)) {
+	  return XCR_Error;
+	}
+      }
+    } else {
+      Dbg_Dgram("unexpected host!\n");
+      return XCR_OK;
     }
   }
   if (NULL != rcv) {
+    /* save reception time for ping calculation */
     gettimeofday (&dComm->lastRcv, NULL);
-    /* send data to application */
+    /* copy data for application */
     data = Net_DgramData (rcv, &len);
     if (len == 0) {
-      /* just a ping without data */
+      /* no data -> empty ping */
       HandlePing (dComm, data, 0);
     } else if (len >= 2) {
+      /* first two bytes determine type otherwise */
       gameTime = (data[1] << 8) + data[0];
       if (GAME_TIME_PING == gameTime) {
-	/* ping with oing time of peers */
+	/* list of ping times */
 	HandlePing (dComm, data + 2, len - 2);
       } else if (GAME_TIME_RESERVED == gameTime) {
-	/* ignore, for later extensions */
+	/* reserved type for future extensions */
       } else {
-	/* ingame data (keys or finish) */
-	HandleFrames (dComm, gameTime, data + 2, len - 2); 
+	/* frame data for given gametime */
+	HandleFrames (dComm, gameTime, data + 2, len - 2);
       }
     }
+    /* received datagram is parsed now */
     Net_DeleteDatagram (rcv);
   }
+  CurrentStatus(dComm);
   return XCR_OK;
 } /* ReadDgram */
 
 /*
- * send current datagram to server
+ * write current datagram to writeable socket
  */
 static XBCommResult
 WriteDgram (XBComm *comm)
@@ -223,20 +256,41 @@ WriteDgram (XBComm *comm)
   XBCommDgram *dComm = (XBCommDgram *) comm;
 
   assert (NULL != comm);
+  /* unregister for next socket loop */
   Socket_UnregisterWrite (CommSocket (comm));
+  /* buffer should be non-NULL */
+  assert(NULL != dComm->snd);
   if (NULL != dComm->snd) {
+    /* try to send */
     if (! Net_SendDatagram (dComm->snd, comm->socket) ) {
-      return XCR_Error;
+      Dbg_Dgram("failed to send datagram!\n");
+      assert(NULL != dComm->infoFunc);
+      if ( (*dComm->infoFunc) (dComm, XBDI_WRITEERR)) {
+	return XCR_Error;
+      }
     }
+    /* success, update send info for frames */
+    dComm->sndfirst = dComm->buffirst;
+    dComm->sndnext = dComm->bufnext;
+    /* clear buffer */
     Net_DeleteDatagram (dComm->snd);
     dComm->snd = NULL;
+    dComm->buffirst = 0;
+    dComm->bufnext = 0;
+    /* store send time for ping calculations */
     gettimeofday (&dComm->lastSnd, NULL);
+    if (dComm->sndfirst<dComm->sndnext) {
+      Dbg_Dgram("sent frames [%u,%u]\n", dComm->sndfirst, dComm->sndnext-1);
+    } else {
+      Dbg_Dgram("sent pings\n");
+    }
   }
+  CurrentStatus(dComm);
   return XCR_OK;
-} /* ReadDgServer */
+} /* WriteDgram */
 
 /*
- *
+ * free the XBComm structure
  */
 static XBCommResult
 DeleteDgram (XBComm *comm)
@@ -244,35 +298,44 @@ DeleteDgram (XBComm *comm)
   XBCommDgram *dgram = (XBCommDgram *) comm;
 
   assert (dgram != NULL);
+  CurrentStatus(dgram);
   if (NULL != dgram->snd) {
     Net_DeleteDatagram (dgram->snd);
   }
   CommFinish (&dgram->comm);
   free (dgram);
+  Dbg_Dgram("instance removed\n");
   return XCR_OK;
 } /* DeleteDgram */
 
 /*
- * create datagramm connection server
+ * create datagram communication structure
  */
 XBComm *
-Dgram_CommInit (XBCommDgram *dComm, XBCommType commType, XBSocket *pSocket, XBBool primary, 
-		DgramPingFunc pingFunc, DgramFinishFunc finishFunc,
+Dgram_CommInit (XBCommDgram *dComm, XBCommType commType, XBSocket *pSocket,
+		DgramPingFunc pingFunc, DgramInfoFunc infoFunc,
 		DgramActionFunc actionFunc)
 {
   assert (NULL != dComm);
-  assert (NULL != finishFunc);
+  assert (NULL != pingFunc);
+  assert (NULL != infoFunc);
   assert (NULL != actionFunc);
   /* set values */
   CommInit (&dComm->comm, commType, pSocket, ReadDgram, WriteDgram, DeleteDgram);
   dComm->snd        	 = NULL;
   dComm->port       	 = Net_LocalPort (pSocket);
-  dComm->primary         = primary;
-  dComm->first  	 = 0;
-  dComm->next   	 = 0;
-  dComm->nextFrame  	 = 0;
+  dComm->host            = NULL;
+  dComm->connected       = XBFalse;
+  dComm->rcvfirst  	 = 0;
+  dComm->rcvnext   	 = 0;
+  dComm->buffirst  	 = 0;
+  dComm->bufnext   	 = 0;
+  dComm->sndfirst  	 = 0;
+  dComm->sndnext   	 = 0;
+  dComm->queue           = 0;
+  dComm->expect  	 = 0;
   dComm->pingFunc 	 = pingFunc;
-  dComm->finishFunc 	 = finishFunc;
+  dComm->infoFunc 	 = infoFunc;
   dComm->actionFunc      = actionFunc;
   dComm->lastSnd.tv_sec  = 0;
   dComm->lastSnd.tv_usec = 0;
@@ -280,6 +343,8 @@ Dgram_CommInit (XBCommDgram *dComm, XBCommType commType, XBSocket *pSocket, XBBo
   dComm->lastRcv.tv_usec = 0;
   memset (dComm->ppa, 0, sizeof (dComm->ppa));
   /* that's all */
+  Dbg_Dgram("created at local port %u\n",dComm->port);
+  CurrentStatus(dComm);
   return &dComm->comm;
 } /* D2C_CreateComm */
 
@@ -296,21 +361,30 @@ Dgram_Port (const XBCommDgram *dComm)
 } /* D2C_Port */
 
 /*
- * reset datagram connection
+ * reset read/write parameters
  */
 void
 Dgram_Reset (XBCommDgram *dComm)
 {
   assert (dComm != NULL);
-
-  dComm->next      = 1;
-  dComm->first     = 1;
-  dComm->nextFrame = 1;
+  Dbg_Dgram("resetting\n");
+  /* clear any old datagrams */
+  if (NULL != dComm->snd) {
+    Dbg_Dgram ("clear buffer [%u:%u]\n", dComm->buffirst, dComm->bufnext - 1);
+    Net_DeleteDatagram (dComm->snd);
+    dComm->snd = NULL;
+  }
+  dComm->buffirst     = 0;
+  dComm->bufnext      = 0;
+  dComm->rcvfirst     = 0;
+  dComm->rcvnext      = 0;
+  dComm->expect       = 1;
+  dComm->queue        = 1;
   memset (dComm->ppa, 0, sizeof (dComm->ppa));
 } /* Dgram_Reset */
 
 /*
- * just send a ping
+ * write a ping to buffer unless buffer is occupied
  */
 void
 Dgram_SendPing (XBCommDgram *dComm)
@@ -318,11 +392,14 @@ Dgram_SendPing (XBCommDgram *dComm)
   if (NULL == dComm->snd) {
     dComm->snd = Net_CreateDatagram (NULL, 0);
     Socket_RegisterWrite (CommSocket (&dComm->comm));
+    Dbg_Dgram("Queueing ping\n");
+  } else {
+    Dbg_Dgram("Buffer occupied, discarding ping\n");
   }
 } /* Dgram_SendPing */
 
 /*
- * just send a ping
+ * write ping data to buffer unless buffer is occupied
  */
 void
 Dgram_SendPingData (XBCommDgram *dComm, const int pingTime[])
@@ -341,14 +418,17 @@ Dgram_SendPingData (XBCommDgram *dComm, const int pingTime[])
     }
     dComm->snd = Net_CreateDatagram (pingData, 2*MAX_HOSTS);
     Socket_RegisterWrite (dComm->comm.socket);
+    Dbg_Dgram("Queued ping times\n");
+  } else {
+    Dbg_Dgram("Buffer occupied, discarding ping times\n");
   }
-} /* Dgram_SendPing */
+} /* Dgram_SendPingData */
 
 /*
- * send player action to client
+ * queue player actions or finish to buffer
  */
 static void
-SendBuffer (XBCommDgram  *dComm)
+CreateBuffer (XBCommDgram  *dComm, int first, int next)
 {
   int i;
   size_t len;
@@ -357,18 +437,18 @@ SendBuffer (XBCommDgram  *dComm)
   assert (dComm != NULL);
   /* clear any old datagrams */
   if (NULL != dComm->snd) {
-    Dbg_Out ("dgram: send buffer %u resend\n", dComm->next - 1);
+    Dbg_Dgram ("clear buffer [%u:%u]\n", dComm->buffirst, dComm->bufnext - 1);
     Net_DeleteDatagram (dComm->snd);
     dComm->snd = NULL;
   }
   /* set time stamp */
   memset (buffer, 0, sizeof (buffer));
-  buffer[0] = 0xFF &  dComm->first;
-  buffer[1] = 0xFF & (dComm->first >> 8);
-  /* now send data from first frame to current game time */
+  buffer[0] = 0xFF &  first;
+  buffer[1] = 0xFF & (first >> 8);
+  /* fill buffer */
   len = 2;
-  for (i = dComm->first; i < dComm->next; i ++) {
-    /* check if any space is left in datagram buffer */
+  for (i = first; i < next; i ++) {
+    /* check for space in datagram buffer */
     if (dComm->ppa[i].numBytes + len > sizeof (buffer) ) {
       break;
     }
@@ -376,10 +456,14 @@ SendBuffer (XBCommDgram  *dComm)
     memcpy (buffer + len, &dComm->ppa[i].mask, dComm->ppa[i].numBytes);
     len += dComm->ppa[i].numBytes;
   }
+  /* store current buffer parameters */
+  dComm->buffirst = first;
+  dComm->bufnext = i;
   /* prepare sending */
   Socket_RegisterWrite (dComm->comm.socket);
   assert(dComm->snd == NULL);
   dComm->snd =  Net_CreateDatagram (buffer, len);
+  CurrentStatus(dComm);
 } /* Dgram_SendPlayerAction */
 
 /*
@@ -394,13 +478,12 @@ Dgram_SendPlayerAction (XBCommDgram  *dComm, int gameTime, const PlayerAction *p
   assert (playerAction != NULL);
   /* pack data */
   PackPlayerAction (dComm->ppa + gameTime, playerAction);
-  dComm->next = gameTime + 1;
   /* try to send it */
-  SendBuffer (dComm);
+  CreateBuffer (dComm, dComm->queue, gameTime+1);
 } /* Dgram_SendPlayerAction */
 
 /*
- * acknowledge level finish 
+ * acknowledge level finish
  */
 void
 Dgram_SendFinish (XBCommDgram *dComm, int gameTime)
@@ -411,29 +494,18 @@ Dgram_SendFinish (XBCommDgram *dComm, int gameTime)
   /* pack data */
   dComm->ppa[gameTime].numBytes = 1;
   dComm->ppa[gameTime].mask     = PLAYER_MASK_FINISH;
-  dComm->next = gameTime + 1;
   /* try to send it */
-  SendBuffer (dComm);
+  CreateBuffer (dComm, dComm->queue, gameTime+1);
 } /* Dgram_SendFinish */
 
 /*
- * flush last remain data
+ * flush - resend last batch of data
  */
 XBBool
 Dgram_Flush (XBCommDgram *dComm)
 {
-  /* check if finished has already arrived */
-  if (dComm->primary) {
-    if (dComm->first > dComm->next) {
-      return XBFalse;
-    }
-  } else {
-    if (dComm->first >= dComm->next) {
-      return XBFalse;
-    }
-  }
-  /* try to send it */
-  SendBuffer (dComm);
+  /* requeue last send */
+  CreateBuffer (dComm, dComm->sndfirst,dComm->sndnext);
   return XBTrue;
 } /* Dgram_Flush */
 

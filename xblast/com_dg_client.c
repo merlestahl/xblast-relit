@@ -45,7 +45,7 @@ typedef struct {
  */
 static XBCommDgramClient *commList[MAX_HOSTS] = {
   /* this entry is never used (server) */
-  NULL, 
+  NULL,
   /* up to 5 clients can connect */
   NULL, NULL, NULL, NULL, NULL,
 };
@@ -60,7 +60,7 @@ DiffTimeVal (struct timeval *diff, const struct timeval *a, const struct timeval
   assert (NULL != diff);
   assert (NULL != a);
   assert (NULL != b);
-  
+
   diff->tv_sec = a->tv_sec - b->tv_sec;
   if (a->tv_usec < b->tv_usec) {
     diff->tv_usec = 1000000 + a->tv_usec - b->tv_usec;
@@ -71,7 +71,7 @@ DiffTimeVal (struct timeval *diff, const struct timeval *a, const struct timeval
 } /* DiffTimeVal */
 
 /*
- * polling for datagram connections 
+ * polling for datagram connections
  */
 static void
 PollDatagram (const struct timeval *tv)
@@ -84,8 +84,7 @@ PollDatagram (const struct timeval *tv)
 
   assert (NULL != tv);
   for (i = 1; i < MAX_HOSTS; i ++) {
-    if (NULL != commList[i] &&
-	commList[i]->dgram.connected) {
+    if (NULL != commList[i] && commList[i]->dgram.connected) {
       /* when was last datagram send */
       DiffTimeVal (&dtSnd, tv, &commList[i]->dgram.lastSnd);
       DiffTimeVal (&dtRcv, tv, &commList[i]->dgram.lastRcv);
@@ -104,11 +103,29 @@ PollDatagram (const struct timeval *tv)
       if ( ( 0 != commList[i]->dgram.lastSnd.tv_sec && dtSnd.tv_sec > LINK_LOST ) ||
 	   ( 0 != commList[i]->dgram.lastRcv.tv_sec && dtRcv.tv_sec > LINK_LOST ) ) {
 	/* inform application */
+	Dbg_D2C("client %u timed out\n", i);
 	Server_NotifyError (i);
       }
     }
   }
 } /* PollDatagram */
+
+/*
+ * clear connection data = disconnect without freeing memory
+ */
+void
+ClearConnection (unsigned id) {
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+  commList[id] = NULL;
+  /* disable polling */
+  commCount --;
+  if (0 == commCount) {
+    GUI_SubtractPollFunction (PollDatagram);
+  }
+  Dbg_D2C("Cleared connection to client %u\n",id);
+} /* ClearConnection */
 
 /*
  * server received ping or times from client (times are ignored)
@@ -119,30 +136,55 @@ ReceivePing (XBCommDgram *dgram, unsigned clientID, unsigned short pingTime)
   struct timeval tvPing;
   XBCommDgramClient *dComm = (XBCommDgramClient *) dgram;
 
-  /* we do no evaluate pings with data */
+  /* server reacts to empty pings only */
   if (0 == clientID) {
     assert (dComm != NULL);
     DiffTimeVal (&tvPing, &dgram->lastRcv, &dgram->lastSnd);
     dComm->ping = 1000L * tvPing.tv_sec + (tvPing.tv_usec) / 1000L;
-#ifdef DEBUG
-    fprintf (stderr, "ping (%u) = %lu ms\n", dComm->id, dComm->ping);
-#endif
+    Dbg_D2C("ping from client %u = %lu ms\n", dComm->id, dComm->ping);
     /* inform application */
     Server_ReceivePing (dComm->id);
   }
 } /* ReceivePing */
 
 /*
- * server received finish action from client
+ * server encountered some event while parsing
+ * return XBTrue will trigger delete handler, i.e. free the allocated mem
  */
-static void
-ReceiveFinish (XBCommDgram *dgram)
+static XBBool
+ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
 {
   XBCommDgramClient *dComm = (XBCommDgramClient *) dgram;
-
   assert (dComm != NULL);
-  Server_ReceiveFinish (dComm->id);
-} /* ReceiveFinish */
+  switch (info) {
+  case XBDI_LOSS:
+    /* server received future frames - async */
+    Dbg_D2C("future frames from client %u\n",dComm->id);
+    return XBFalse;
+  case XBDI_FINISH:
+    /* server received finish */
+    Dbg_D2C("Receiving FINISH from client %u\n",dComm->id);
+    Server_ReceiveFinish (dComm->id);
+    return XBFalse;
+  case XBDI_WRITEERR:
+    /* server failed to write */
+    Dbg_D2C("write error to client %u\n",dComm->id);
+    /* TODO: inform server to disconnect tcp connection and why */
+    ClearConnection(dComm->id);
+    return XBTrue;
+  case XBDI_CONFAIL:
+    /* server failed to establish connection */
+    Dbg_D2C("failed to connect to client %u\n",dComm->id);
+    /* TODO: inform server to disconnect tcp connection and why */
+    ClearConnection(dComm->id);
+    return XBTrue;
+  case XBDI_PARSED:
+    dgram->queue = dgram->rcvnext;
+    return XBFalse;
+  default:
+    return XBFalse;
+  }
+} /* ReceiveInfo */
 
 /*
  * server received action from client
@@ -153,11 +195,12 @@ ReceivePlayerAction (XBCommDgram *dgram, int gameTime, const PlayerAction *playe
   XBCommDgramClient *dComm = (XBCommDgramClient *) dgram;
 
   assert (dComm != NULL);
+  Dbg_D2C("Receiving action from client %u at gt=%u\n", dComm->id, gameTime);
   Server_ReceivePlayerAction (dComm->id, gameTime, playerAction);
 } /* ReceivePlayerAction */
 
 /*
- * create datagramm connection client
+ * create datagram connection to a game client
  */
 XBComm *
 D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort)
@@ -171,13 +214,15 @@ D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort)
   /* create socket */
   pSocket = Net_BindUdp (localname, fixedPort ? CLIENT_UDP_PORT (id) :0);
   if (NULL == pSocket) {
+    Dbg_D2C("failed to create socket to client %u\n",id);
     return NULL;
   }
+  Dbg_D2C("created socket to client %u on port %u\n",id, fixedPort ? CLIENT_UDP_PORT (id) :0);
   /* create communication data structure */
   commList[id] = calloc (1, sizeof (*commList[id]) );
   assert (NULL != commList[id]);
   /* set values */
-  Dgram_CommInit (&commList[id]->dgram, COMM_DgClient, pSocket, XBTrue, ReceivePing, ReceiveFinish, ReceivePlayerAction);
+  Dgram_CommInit (&commList[id]->dgram, COMM_DgClient, pSocket, ReceivePing, ReceiveInfo, ReceivePlayerAction);
   commList[id]->id = id;
   /* setup polling */
   if (0 == commCount) {
@@ -185,11 +230,12 @@ D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort)
   }
   commCount ++;
   /* that's all */
+  Dbg_D2C("established handlers for client %u (poll #%u)\n",id, commCount);
   return &commList[id]->dgram.comm;
 } /* D2C_CreateComm */
 
 /*
- * connect to server
+ * connect to game client port
  */
 XBBool
 D2C_Connect (unsigned id, const char *host, unsigned short port)
@@ -203,16 +249,18 @@ D2C_Connect (unsigned id, const char *host, unsigned short port)
   if (port != 0) {
     /* connect to client address and port */
     commList[id]->dgram.connected = Net_ConnectUdp (commList[id]->dgram.comm.socket, host, port);
+    Dbg_D2C("connecting to client %u (%s:%u) : %s\n",id, host, port, commList[id]->dgram.connected ? "ok" : "failed");
     return commList[id]->dgram.connected;
   } else {
     /* client uses NAT we wait for his first datagram */
+    Dbg_D2C("(NAT) setting expected host for client %u to %s\n",id, host);
     commList[id]->dgram.host = host;
     return XBTrue;
   }
 } /* D2C_Connect */
 
 /*
- * get port for client
+ * get port for game client
  */
 unsigned short
 D2C_Port (unsigned id)
@@ -221,7 +269,7 @@ D2C_Port (unsigned id)
 } /* D2C_Port */
 
 /*
- * is client connected ? 
+ * is client connected ?
  */
 XBBool
 D2C_Connected (unsigned id)
@@ -232,7 +280,7 @@ D2C_Connected (unsigned id)
 } /* D2C_Connected */
 
 /*
- * last ping time  
+ * last ping time
  */
 long
 D2C_LastPing (unsigned id)
@@ -253,13 +301,9 @@ D2C_Disconnect (unsigned id)
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
   /* we only need to shutdown the socket */
+  Dbg_D2C("disconnecting client %u\n",id);
   CommDelete (&commList[id]->dgram.comm);
-  commList[id] = NULL;
-  /* disable polling */
-  commCount --;
-  if (0 == commCount) {
-    GUI_SubtractPollFunction (PollDatagram);
-  }
+  ClearConnection(id);
 } /* D2C_Disconnect */
 
 /*
@@ -271,11 +315,12 @@ D2C_Reset (unsigned id)
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
+  Dbg_D2C("resetting frames for client %u\n",id);
   Dgram_Reset (&commList[id]->dgram);
 } /* D2C_Reset */
 
 /*
- * send player action to client
+ * send player action to game client
  */
 void
 D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction *playerAction)
@@ -284,11 +329,12 @@ D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction *playerActio
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
 
+  Dbg_D2C("queueing actions for client %u at gt=%u\n",id, gameTime);
   Dgram_SendPlayerAction (&commList[id]->dgram, gameTime, playerAction);
 } /* D2C_SendPlayerAction */
 
 /*
- * send finish level to client
+ * send finish level to game client
  */
 void
 D2C_SendFinish (unsigned id, int gameTime)
@@ -297,11 +343,12 @@ D2C_SendFinish (unsigned id, int gameTime)
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
 
+  Dbg_D2C("queueing FINISH to client %u at gt=%u\n",id, gameTime);
   Dgram_SendFinish (&commList[id]->dgram, gameTime);
 } /* D2C_SendFinish */
 
 /*
- * flush remaining datgrams
+ * flush remaining datagrams
  */
 XBBool
 D2C_Flush (unsigned id)
@@ -310,6 +357,11 @@ D2C_Flush (unsigned id)
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
 
+  /* for server, last send acknowledged if last receive equals last sent */
+  if (commList[id]->dgram.rcvnext == commList[id]->dgram.sndnext) {
+    return XBFalse;
+  }
+  Dbg_D2C("resending frames to client %u\n",id);
   return Dgram_Flush (&commList[id]->dgram);
 } /* D2C_Flush */
 

@@ -38,10 +38,18 @@
  * type definitions
  */
 typedef struct _xb_comm_dgram  XBCommDgram;
+typedef enum {
+  XBDI_LOSS,        /* dataloss occurred */
+  XBDI_CONFAIL,     /* connection failure */
+  XBDI_PARSED,      /* data is completely parsed */
+  XBDI_FINISH,      /* FINISH received */
+  XBDI_WRITEERR,    /* write error */
+} XBDgramInfo;
 
 typedef void (*DgramPingFunc)   (XBCommDgram *, unsigned, unsigned short);
 typedef void (*DgramFinishFunc) (XBCommDgram *);
 typedef void (*DgramActionFunc) (XBCommDgram *, int, const PlayerAction *);
+typedef XBBool (*DgramInfoFunc) (XBCommDgram *, XBDgramInfo);
 
 /*
  * local types
@@ -55,26 +63,36 @@ typedef struct packed {
 
 struct _xb_comm_dgram {
   XBComm             comm;
-  unsigned           port;
-  const char *       host;
-  XBBool             connected;
-  XBBool             primary;
-  size_t             first;
-  size_t             next;
-  unsigned           nextFrame;
-  XBDatagram        *snd;
-  struct timeval     lastSnd;
-  struct timeval     lastRcv;
-  DgramPingFunc      pingFunc;
-  DgramFinishFunc    finishFunc;
-  DgramActionFunc    actionFunc;
+  unsigned           port;                      /* target port for connect */
+  const char *       host;                      /* expected host name for unconnected */
+  XBBool             connected;                 /* connect called or not */
+  /* extra data for frames */
+  size_t             rcvfirst;                  /* first game time for last rcv */
+  size_t             rcvnext;                   /* next game time for last rcv */
+  size_t             buffirst;                  /* first game time in buffer */
+  size_t             bufnext;                   /* next game time to add in buffer */
+  size_t             sndfirst;                  /* first game time for last send */
+  size_t             sndnext;                   /* next game time for last send */
+  /* why unsigned ? */
+  unsigned           queue;                     /* first  game time for next queuing */
+  unsigned           expect;                    /* expected game time for next receive */
+  /* datagram to send on next writeability */
+  XBDatagram        *snd;                       /* queued datagram for next send */
+  /* ping data */
+  struct timeval     lastSnd;                   /* time of last send */
+  struct timeval     lastRcv;                   /* time of last receive */
+  /* handlers */
+  DgramPingFunc      pingFunc;                  /* ping handling */
+  DgramActionFunc    actionFunc;                /* action handling */
+  DgramInfoFunc      infoFunc;                  /* info handling */
+  /* received player actions per game time */
   PackedPlayerAction ppa[NUM_PLAYER_ACTION];
 };
 
 /*
  * global prototypes
  */
-extern XBComm *Dgram_CommInit (XBCommDgram *, XBCommType, XBSocket *, XBBool primary, DgramPingFunc, DgramFinishFunc, DgramActionFunc);
+extern XBComm *Dgram_CommInit (XBCommDgram *, XBCommType, XBSocket *, DgramPingFunc, DgramInfoFunc, DgramActionFunc);
 extern unsigned short Dgram_Port (const XBCommDgram *);
 extern void Dgram_Reset (XBCommDgram *);
 extern void Dgram_SendPing (XBCommDgram *);
