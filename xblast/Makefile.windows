@@ -10,25 +10,31 @@
 # any later version
 #
 # This program is distributed in the hope that it will be entertaining,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of 
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
 # Public License for more details.
 #
 # You should have received a copy of the GNU General Public License along
 # with this program; if not, write to the Free Software Foundation, Inc.
-# 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+# 675 Mass Ave, Cambridge, MA 02139, USA.
 #
+
+# extra cygwin options
+# remove comments for exe independent of cygwin1.dll
+CYGWINOPT=#-mno-cygwin
+CYGWINLIB=#-lmingw32
+
+DEBUGFLAGS=-DDEBUG_NAT -DDEBUG_GAME -DDEBUG_NETWORK #-DDEBUG_CLIENT -DDEBUG_SERVER
+GCCWARN=-Wall -Wno-comment
+GCCOPTS=-g -O2 $(CYGWINOPT) #-std=c99 -pedantic
+XBLAST=-DW32 -DXBLAST_SOUND -DMINI_XBLAST -DHAVECONFIG_H #-DREQUESTS
+XBLASTDIRS=-DXBLASTDIR=\".\" -DGAME_DATADIR=\".\"
+
 CC=gcc.exe #/lib/gcc-lib/i686-pc-mingw32/3.2/cc1.exe
-#CFLAGS=-ggdb3 -O2  -DW32 -mno-cygwin -idirafter "E:\linux\cygwin\usr\include"  -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\"   -DXBLAST_SOUND#-DWMS -DMINI_XBLAST -DSMPF
-#LOADLIBES=-L/cygdrive/e/linux/cygwin/lib/mingw/  -L/cygdrive/e/linux/cygwin/lib/w32api  -lwinmm -luser32 -lgdi32 -lwsock32 -lws2_32 -lmingw32 -lmsvcrt 
-#LDFLAGS=-g -mno-cygwin -v  
+CFLAGS=$(GCCOPTS) $(GCCWARN) $(XBLASTDIRS) $(XBLAST) $(DEBUGFLAGS)
 
-CFLAGS=-g -O2  -DW32 -I/usr/include/w32api -idirafter "E:\linux\cygwin\usr\include"  -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\"  -DMINI_XBLAST -DXBLAST_SOUND  #-DSMPF#-DDEBUG_XBEVENT#-mno-cygwin # -DDEBUG -DMINI_XBLAST -DDEBUG_SOCKET 
-#For cygwin without cygwin1.dll use this
-#CFLAGS=-g -O2  -DW32 -I/usr/include/w32api -idirafter "E:\linux\cygwin\usr\include"  -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\" -DCYG -mno-cygwin # -DDEBUG -DMINI_XBLAST -DDEBUG_SOCKET 
-LOADLIBES=  -L/cygdrive/e/linux/cygwin/lib/w32api  -lwinmm -luser32 -lgdi32 -lwsock32 -lws2_32  #-lmsvcrt  -lmingw32 -L/usr/lib/mingw -L/cygdrive/e/linux/cygwin/lib/mingw/
-LDFLAGS=-g  -v  
-
+LOADLIBES=-lwinmm -luser32 -lgdi32 -lwsock32 -lws2_32 $(CYGWINLIB)
+LDFLAGS=-g -v $(CYGWINOPT)
 
 OBJS_W32= xblast.o util.o str_util.o intro.o introdat.o map.o sprite.o \
 	color.o status.o player.o bomb.o action.o event.o image.o shrink.o \
@@ -47,15 +53,15 @@ OBJS_W32= xblast.o util.o str_util.o intro.o introdat.o map.o sprite.o \
 	cfg_xblast.o \
 	w32_init.o w32_event.o w32_common.o w32_pixmap.o w32_image.o \
 	w32_text.o w32_tile.o w32_sprite.o w32_atom.o w32_config.o \
-	w32_keysym.o w32_sound.o w32_sndsrv.o w32_msgbox.o w32_joystick.o w32_socket.o bot.o time.o\
-	xblast.coff chat.o menu_edit.o
+	w32_keysym.o w32_sound.o w32_sndsrv.o w32_msgbox.o w32_joystick.o w32_socket.o \
+	bot.o time.o chat.o menu_edit.o version.o
 
-xblast:	$(OBJS_W32)
+xblast:	$(OBJS_W32) xblast.coff
 
 xblast.coff: xblast.rc
 	windres -i xblast.rc -o xblast.coff
 
-clean: 
+clean:
 	rm -f $(OBJS_W32)
 #
 # end of file makefile
