@@ -14,6 +14,8 @@ gameMode=R23456STDL
 [func]
 key=air
 
+[shrink]
+
 [player]
 bombs=3
 range=10
