@@ -42,6 +42,10 @@ struct _shape_list {
  */
 
 /* search paths */
+#ifdef WMS
+#define GAME_DATADIR "."
+#endif
+
 const char *imgPathBlock  = GAME_DATADIR"/image/block";
 const char *imgPathExpl   = GAME_DATADIR"/image/explosion";
 const char *imgPathMisc   = GAME_DATADIR"/image/misc";

@@ -23,6 +23,10 @@
 #include "action.h"
 #include "net_dgram.h"
 
+#ifdef WMS
+#include "timeval.h"
+#endif
+
 /*
  * macros
  */
