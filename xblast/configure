@@ -854,16 +854,16 @@ if test -n "$ac_init_help"; then
 Optional Features:
   --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
- --enable-admin, data will be installed (and can be only started from) $prefix/share/XBlast-TNT/
+  --enable-admin, data will be installed (and can be only started from) $prefix/share/XBlast-TNT/
  --enable-sound, enable compilation of xbsndsrv!
- --enable-mini, enable compilation with -DMINI!
- --enable-SMPF, enable compilation with -DSMPF (for 16 players)!
+  --enable-mini, enable compilation with -DMINI!
+  --enable-SMPF, enable compilation with -DSMPF (for 16 players)!
 
 Optional Packages:
   --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
   --without-PACKAGE       do not use PACKAGE (same as --with-PACKAGE=no)
   --with-x                use the X Window System
-  --with-otherdatadir=OTHERDATADIR            If you dont want the that the data go to: $prefix/share/XBlast-TNT/
+  --with-otherdatadir=OTHERDATADIR            If you dont want that the data go to: $prefix/share/XBlast-TNT/
 
 Some influential environment variables:
   CC          C compiler command
@@ -5642,6 +5642,8 @@ fi;
 cat >>confdefs.h <<_ACEOF
 #define GAME_DATADIR  "$game_datadir"
 _ACEOF
+
+datadir=$game_datadir;
 
 
 echo "$as_me:$LINENO: result: \"datadir is $game_datadir\"" >&5

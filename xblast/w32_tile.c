@@ -45,7 +45,7 @@ static HBITMAP pixScore[MAX_SCORE_TILES];
 static HBITMAP pixExplBlock[MAX_EXPLOSION];
 
 static RECT voidList[MAZE_W*(MAZE_H+2)];
-static RECT blockList[MAX_BLOCK][MAZE_W*(MAZE_H+2)];
+static RECT blockList[MAX_TILE][MAZE_W*(MAZE_H+2)];
 static RECT explList[MAX_EXPLOSION][MAZE_W*(MAZE_H+2)];
 
 static RECT *voidLast = voidList;

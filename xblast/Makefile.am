@@ -76,9 +76,9 @@ install-data-local:
 	  $(mkinstalldirs) $(game_datadir)/ ; \
 	  $(mkinstalldirs) $(game_datadir)//level; \
 	  cp -r $(srcdir)/level/* $(game_datadir)//level;\
-	fi \
+	fi; \
 	if test -d $(srcdir)/sounds; then \
 	  $(mkinstalldirs) $(game_datadir)/ ; \
 	  $(mkinstalldirs) $(game_datadir)//sounds; \
 	  cp -r $(srcdir)/sounds/* $(game_datadir)//sounds;\
-	fi \
+	fi; \
