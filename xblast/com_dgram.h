@@ -32,7 +32,7 @@
  */
 #define MAX_DGRAM_BUFFER   32
 #define LINK_LOST          10L
-#define NUM_PLAYER_ACTION (GAME_TIME+2)
+#define NUM_PLAYER_ACTION (GAME_TIME+3)
 
 /*
  * type definitions
