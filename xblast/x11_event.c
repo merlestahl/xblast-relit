@@ -402,7 +402,7 @@ HandleAsciiKey (XKeyEvent *xkey)
   int len;
   
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
-  //  Dbg_Out("especial key %i %c %i %i %i %i %i\n",buf[0],xkey->keycode,sizeof (buf),len,keySym,XK_End,XK_BackSpace);
+  // Dbg_Out("especial key b %i xk %c s %i l %i ks %i ip %i en %i back %i\n",buf[0],xkey->keycode,sizeof (buf),len,keySym,isprint(buf[0]),XK_End,XK_BackSpace);
   if (len == 1) {
     if (isprint (buf[0])) {
       /* printable character */
@@ -417,6 +417,9 @@ HandleAsciiKey (XKeyEvent *xkey)
 	QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
       case XK_Return: 
 	QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
+      case XK_Delete:
+	QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
+	
 	/*    case 71: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
       case 79: QueueEventValue (XBE_CTRL, XBCK_END);    break;
       case 127: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
