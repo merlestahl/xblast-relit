@@ -683,6 +683,14 @@ CheckBonuses (int x,int y )
 	   //  || (maze[x][y]==BTExtra)
 	   );
  }
+BMMapTile
+CheckBonuses2 (int x,int y )
+ {
+   return(  (maze[x][y]==BTSpecial)
+	   //  || (maze[x][y]==BTExtra)
+	   );
+ }
+
 /* 
  * 
  */

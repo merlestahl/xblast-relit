@@ -374,7 +374,10 @@ def_score_extra (BMPlayer *ps)
     bonus_extra = -5 * BONUS_SIMPLE;
   /* La mort immédiate */
   if ( specialExtraFunc == SpecialExtraPoison)
-    bonus_extra = -10 * BONUS_SIMPLE;
+    {
+      bonus_extra = -10 * BONUS_SIMPLE;
+    }
+
 }
 
 /* Un bonus sur la case ? */
@@ -384,10 +387,19 @@ score_bonus (int x, int y)
   int bonus;
 
   bonus = GetBlockExtra (x, y);
+ 
   if (bonus == BTBomb || bonus == BTRange)
     bonus = BONUS_SIMPLE;
   else if (bonus == BTSpecial||bonus == BTExtra )
-    bonus = bonus_extra;
+    {
+      if(specialExtraFunc !=SpecialExtraPoison){
+	bonus = bonus_extra;
+      }
+      else{
+	bonus = -BONUS_SIMPLE;
+      }
+	
+    }
   else/* if (bonus == BTSwapper)
     bonus = BONUS_EXTRA;
     else */
@@ -695,7 +707,6 @@ calc_laby_perf()
 	continue;
       }
       conversion_direction (p->dir, &dx, &dy);
-      
       /* Si on cogne une bombe */
       if (p->dx * dx >= 0 && p->dy * dy >= 0 && bombe_trouvee_tmp (p->x + dx, p->y + dy)) {
 	if ( doBombClick == BombClickNone) {
@@ -991,7 +1002,8 @@ parcours_par_niveau (BMPlayer *ps)
     conversion_direction (dir, &dx, &dy);
     init_laby_visit (x, y);
     /* Eviter mur et shrink immédiat */
-    if (!CheckMaze (x + dx, y + dy) && score_shrink (x + dx, y + dy, ps->stunned) > MALUS_MORT)
+    if (!CheckMaze (x + dx, y + dy) && score_shrink (x + dx, y + dy, ps->stunned) > MALUS_MORT
+&&  (dirige_vers_bonus (x + dx, y + dy)!=-1))
       if (!CheckBomb (x + dx, y + dy) )
       {
 	malus = MIN (0, score_bonus (x + dx, y + dy));
@@ -1054,7 +1066,15 @@ dirige_vers_bonus (int x, int y, int dir)
   int dx, dy;
   
   conversion_direction (dir, &dx, &dy);
+  if((CheckBonuses2 (x + dx, y + dy)) && (specialExtraFunc ==SpecialExtraPoison))
+    { //fprintf(stderr," field  poisoned\n");
+      return -1;// POISON!!! 
+    }
+  else{
+
   return CheckBonuses (x + dx, y + dy);  
+  }
+
 }
 
 
@@ -1113,7 +1133,7 @@ static int old_dir;
   old_dir=*choix_dir;
  if (init){
    while(old_dir==0){
-     old_dir=(int)((float)rand()/(RAND_MAX+1))*6;//GameRandomNumber1 (5);
+     old_dir=1;//(int)((float)random()/(RAND_MAX+1.0))*6;//GameRandomNumber1 (5);
    }
    init=0;
  }
@@ -1251,6 +1271,7 @@ actions (BMPlayer *ps)
       /* Remarque : méthode provisoire à améliorer... */
       if (dirige_vers_bonus (x, y, choix_dir)) {
 	//	fprintf(stderr, " go for bonus!\n");
+       
 	vote_poser = XBFalse;
 	//	choix_dir = prec_choix_dir;
       }
