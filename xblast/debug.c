@@ -58,9 +58,11 @@ static struct timeval timeStart;
 #define USETABLE
 #undef USETABLE
 static int count           = 0;
-static FILE *fout          = stderr;
-static const char *outFile = "alloc.txt";
+static FILE *fout          = NULL;
+static const char *outFile = NULL;
+#ifdef USETABLE
 static AllocData *table    = NULL;
+#endif
 static size_t currentAlloc = 0;
 static size_t maxAlloc     = 0;
 #endif
@@ -585,7 +587,7 @@ Dbg_Malloc (const char *file, int line, size_t nBytes)
   }
   /* log it */
   if (NULL == fout) {
-    fout = fopen (outFile, "w");
+    fout = (outFile == NULL) ? stderr : fopen (outFile, "w");
   }
   fprintf (fout, "[%d] 0x%08lX = malloc (%u); %s:%d\n", count, (unsigned long) result, nBytes, file, line);
   count ++;
@@ -617,7 +619,7 @@ Dbg_Calloc (const char *file, int line, size_t nElem, size_t sElem)
   }
   /* log it */
   if (NULL == fout) {
-    fout = fopen (outFile, "w");
+    fout = (outFile == NULL) ? stderr : fopen (outFile, "w");
   }
   /* hook in clean up function */
   fprintf (fout, "[%d] 0x%08lX = calloc (%u,%u); %s:%d\n", count, (unsigned long) result, nElem, sElem, file, line);
@@ -631,8 +633,8 @@ Dbg_Calloc (const char *file, int line, size_t nElem, size_t sElem)
 void
 Dbg_Free (const char *file, int line, void *ptr)
 {
+  int index = 0;
 #ifdef USETABLE
-  int index;
   for (index = 0; index < count; index ++) {
     if (table[index].ptr == ptr) {
       break;
@@ -641,14 +643,14 @@ Dbg_Free (const char *file, int line, void *ptr)
   table[index].ptr = NULL;
   /* statistics */
   currentAlloc -= table[index].bytes;
-#endif
   /* log it */
   if (index == count) {
     fprintf (stderr, "[?] free (0x%08lX); %s:%d\n", (unsigned long) ptr, file, line);
     return;
   }
+#endif
   if (NULL == fout) {
-    fout = fopen (outFile, "w");
+    fout = (outFile == NULL) ? stderr : fopen (outFile, "w");
   }
   fprintf (fout, "[%d] free (0x%08lX); %s:%d\n", index, (unsigned long) ptr, file, line);
   free (ptr);
@@ -660,8 +662,8 @@ Dbg_Free (const char *file, int line, void *ptr)
 void
 Dbg_Vfree (const char *file, int line, void *ptr)
 {
+  int index = 0;
 #ifdef USETABLE
-  int index;
   for (index = 0; index < count; index ++) {
     if (table[index].ptr == ptr) {
       break;
@@ -670,14 +672,14 @@ Dbg_Vfree (const char *file, int line, void *ptr)
   table[index].ptr = NULL;
   /* statistics */
   currentAlloc -= table[index].bytes;
-#endif
   /* log it */
   if (index == count) {
     fprintf (stderr, "[?] unlock (0x%08lX); %s:%d\n", (unsigned long) ptr, file, line);
     return;
   }
+#endif
   if (NULL == fout) {
-    fout = fopen (outFile, "w");
+    fout = (outFile == NULL) ? stderr : fopen (outFile, "w");
   }
   fprintf (fout, "[%d] unlock (0x%08lX); %s:%d\n", index, (unsigned long) ptr, file, line);
 } /* Free */
