@@ -150,8 +150,8 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 		fprintf(stderr,"(not equal) waitEvent %i netEvent %i %i %i\n",waitEvent,netEvent,j,XBNW_MAX-j);
 		if(XBNW_MAX-j==netEvent){
 		  fprintf(stderr," async player won here %i remote %i\n",waitEvent,netEvent);
-		async=XBTrue; 
-  return async;
+		  async=XBTrue; 
+		  return async;
 		}
 	      }
 	    }
@@ -173,7 +173,7 @@ SyncWithClients (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
   }
   if(WaitForClientEvent (syncEvent, needFlush))
     {
-	fprintf(stderr," sending level ERROR ASYNC\n");
+      fprintf(stderr," sending level ERROR ASYNC\n");
       Server_SendSync ( XBNW_ASYNC);
       return XBFalse;
     }else{
@@ -277,11 +277,11 @@ ServerRunLevel (int numActive, const DBRoot *level)
     }
     /* increment game clock */
     gameTime ++;
-/* GAMEONFIX */
+    /* GAMEONFIX */
     if((gameTime % 1024)==0) {
       Server_RestartNewGame(1);
     }
-/* GAMEONFIX */
+    /* GAMEONFIX */
     /* handle game turn */
     GameTurn (gameTime, serverGame.players.num, &numActive);
     /* insert any data received from clients */
@@ -304,29 +304,29 @@ ServerRunLevel (int numActive, const DBRoot *level)
   /* calc result etc */
   LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBFalse);
   event=XBNW_P0;
-   if (lastTeam <= MAX_PLAYER) {
-	for (ps = player_stat,counter=1; ps < player_stat +serverGame.players.num; ps ++,counter++) {
-	  if (ps->team == lastTeam) {
-	    event=XBNW_P0+counter;
-	    winner=counter;
-	  }
-	}
-      } 
-/* finisg demo file if needed */
+  if (lastTeam <= MAX_PLAYER) {
+    for (ps = player_stat,counter=1; ps < player_stat +serverGame.players.num; ps ++,counter++) {
+      if (ps->team == lastTeam) {
+	event=XBNW_P0+counter;
+	winner=counter;
+      }
+    }
+  } 
+  /* finisg demo file if needed */
   if (serverGame.setup.recordDemo) {
     DemoFinishLevel (gameTime,winner);
   }
   /* wait for clients to acknowledge */
   // SyncWithClients (XBNW_SyncLevelResult, XBTrue, XBFalse);
- 
-   fprintf(stderr,"Level End  wainting event %i \n",event);
-   if(SyncWithClients (event, XBTrue, XBFalse)){
- msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
-  /* show message and winner Animation */
-  if (! LevelEnd (serverGame.players.num, lastTeam, msg, XBTrue) ) {
-    lastTeam = -1;
+  
+  fprintf(stderr,"Level End  wainting event %i \n",event);
+  if(SyncWithClients (event, XBTrue, XBFalse)){
+    msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
+    /* show message and winner Animation */
+    if (! LevelEnd (serverGame.players.num, lastTeam, msg, XBTrue) ) {
+      lastTeam = -1;
+    }
   }
-   }
   /* clean up */
  Exit:
   FinishLevel ();
