@@ -34,14 +34,15 @@
 
 #define Dbg_Out (void)
 #define Dbg_Client (void)
+#define Dbg_Server (void)
 #define Dbg_Dgram (void)
 #define Dbg_D2C (void)
 #define Dbg_D2S (void)
 
 #ifdef DEBUG_ALLOC
-#define malloc(a)   Dbg_Malloc (__FILE__,__LINE__,a) 
-#define calloc(a,b) Dbg_Calloc (__FILE__,__LINE__,a,b) 
-#define free(a)     Dbg_Free   (__FILE__,__LINE__,a) 
+#define malloc(a)   Dbg_Malloc (__FILE__,__LINE__,a)
+#define calloc(a,b) Dbg_Calloc (__FILE__,__LINE__,a,b)
+#define free(a)     Dbg_Free   (__FILE__,__LINE__,a)
 #endif
 
 /*
@@ -56,6 +57,11 @@ extern void   Dbg_Out (const char *fmt, ...);
 #ifdef DEBUG_CLIENT
 #undef Dbg_Client
 extern void   Dbg_Client (const char *fmt, ...);
+#endif
+
+#ifdef DEBUG_SERVER
+#undef Dbg_Server
+extern void   Dbg_Server (const char *fmt, ...);
 #endif
 
 #ifdef DEBUG_DGRAM

@@ -31,7 +31,7 @@
 #endif
 
 /*
- * local macros 
+ * local macros
  */
 /* size of alloc tracking table */
 #define TABLE_SIZE 20000
@@ -67,7 +67,7 @@ static size_t maxAlloc     = 0;
 /*
  * global function: Dbg_StartClock
  * description:     start millisec for profiling
- */ 
+ */
 void
 Dbg_StartClock (void)
 {
@@ -77,7 +77,7 @@ Dbg_StartClock (void)
 /*
  * global function: Dbg_FinishClock
  * description:     stop millisec for profiling
- */ 
+ */
 time_t
 Dbg_FinishClock (void)
 {
@@ -96,7 +96,7 @@ Dbg_FinishClock (void)
 void
 Dbg_Out (const char *fmt, ...)
 {
-  va_list argList; 
+  va_list argList;
 #ifdef W32
   static int init=1;
   static FILE *fp;
@@ -125,6 +125,18 @@ Dbg_Client(const char *fmt, ...)
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"CLIENT: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
+#ifdef DEBUG_SERVER
+void
+Dbg_Server(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"SERVER: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
 }
