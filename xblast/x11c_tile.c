@@ -124,7 +124,11 @@ GUI_DrawBlock (int x, int y, int block)
   assert (x >= 0);
   assert (x < MAZE_W);
   assert (y >= 0);
+#ifdef SMPF
+  assert (y < MAZE_H+3);
+#else
   assert (y < MAZE_H+2);
+#endif
   assert (block >= -1);
   assert (block < MAX_TILE);
 
