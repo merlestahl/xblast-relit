@@ -507,9 +507,10 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->dying          = 0;
     ps->stunned        = 0;
     if (ifRecLives && recLives) {
-      maxLives=recLives;
+      ps->lives = ps->in_active ? 0 : recLives;
+    } else {
+      ps->lives = ps->in_active ? 0 : maxLives;
     }
-    ps->lives          = ps->in_active ? 0 : maxLives;
     ps->range          = minRange;
     ps->bombs          = minBombs;
     ps->special_bombs  = specialBombs;
