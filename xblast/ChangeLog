@@ -1,3 +1,109 @@
+2005-02-17 15:59  lodott
+
+	* client.c, network.c, network.h, server.c, version.c, version.h:
+	  moving version control for hosts from network.c to version.c
+
+2005-02-17 13:52  lodott
+
+	* mi_tool.c: removing unneeded routine
+
+2005-02-17 13:50  lodott
+
+	* game.c: removing unnecessary warning flood and variables
+
+2005-02-16 15:49  alfie
+
+	* xbsndsrv.c: Incorporated patch for 16 bit solaris stereo support,
+	  sent in by <paul@infoeng.flinders.edu.au>
+
+2005-02-15 20:12  lodott
+
+	* game.c: assigning input events to default players, remove
+	  unneeded vars
+
+2005-02-15 17:41  lodott
+
+	* menu_network.c: server sends local players in final game config
+	  again
+
+2005-02-15 16:06  lodott
+
+	* client.c: fixing compile error with DEBUG_CLIENT
+
+2005-02-15 16:04  lodott
+
+	* server.c: fixing previous checkin
+
+2005-02-14 14:49  lodott
+
+	* server.c, server.h: using receive mechanism for local server init
+
+2005-02-12 14:08  lodott
+
+	* chat.c, chat.h, client.c, client.h, com_to_client.c,
+	  com_to_server.c, game.c, mi_tool.c, network.c, network.h,
+	  player.c, server.c: reworking chat, moving chat code to chat.c
+
+2005-02-12 13:49  lodott
+
+	* debug.c, debug.h: debugging out for chat
+
+2005-02-10 19:50  lodott
+
+	* Makefile.windows: setting no-cygwin compile as default
+	  (cygwin-compile currently broken). removing mini as default
+
+2005-02-10 18:27  lodott
+
+	* com_dgram.c, com_dgram.h: adding support for extensible action
+	  mask size
+
+2005-02-10 14:01  iskywalker
+
+	* com_dgram.c, com_dgram.h: fixed mask problem, hopefully
+
+2005-02-08 22:02  lodott
+
+	* menu_network.c, client.c: immediate disconnect from server on
+	  error, no delay
+
+2005-02-08 21:57  lodott
+
+	* mi_host.c: adding reset for local request
+
+2005-02-08 21:27  lodott
+
+	* menu_network.c: getting back OLDMENU, instead removing the old
+	  menu code
+
+2005-02-08 21:09  lodott
+
+	* server.c, client.c, network.c, network.h: adding checks for
+	  MAX_PLAYER when receiving game configs
+
+2005-02-07 16:09  iskywalker
+
+	* game_client.c, game_server.c, mi_tool.c, mi_tool.h: fixed chat
+	  bug
+
+2005-02-03 17:21  lodott
+
+	* com_newgame.c, x11_socket.c: use sun macro instead of sparc macro
+
+2005-02-02 15:33  lodott
+
+	* cfg_game.h, menu_network.c, mi_host.c, network.c, network.h:
+	  removing OLDMENUS switch
+
+2005-02-02 15:21  lodott
+
+	* client.c, server.c, version.c, version.h: minor rearrangement of
+	  version tools, added comments
+
+2005-02-02 15:20  lodott
+
+	* debug.h: deactivating implicit DEBUG macro
+
 2005-02-02 10:52  alfie
 
 	* configure: Update generated configure, too.
