@@ -735,35 +735,19 @@ CreateTeamItems ()
 } /* CreateTeamItems */
 
 /*
- * handle ping updates requested by host item
- */
-static XBBool
-PingUpdate (unsigned id, int *ping) {
-  int newping;
-  assert (id < MAX_HOSTS);
-  if (GetIsServer()) {
-    newping = (id == 0) ? 0 : Server_GetPingTime(id);
-  } else {
-    newping = (id == 0) ? 0 : Client_GetPingTime(id);
-  }
-  if (newping != *ping) {
-    *ping = newping;
-    Dbg_Out("ping change host #%u\n", id);
-    return XBTrue;
-  }
-  return XBFalse;
-} /* PingUpdate */
-
-/*
  * handle host state changes
  */
 static XBBool
 HostChangeLocal (unsigned id, XBHostState *cur) {
   assert (id < MAX_HOSTS);
   if (GetIsServer()) {
+    *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
+    Server_SendHostState(id,*cur);
   } else {
+    *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
+    Client_SendHostStateReq(id,*cur);
   }
-  return XBFalse;
+  return XBTrue;
 } /* HostChangeLocal */
 
 /*
@@ -771,11 +755,36 @@ HostChangeLocal (unsigned id, XBHostState *cur) {
  */
 static XBBool
 HostStateUpdate (unsigned id, XBHostState *cur, XBHostState *req, int *ping) {
+  XBHostState newstate;
+  XBHostState *newreq;
+  int newping;
+  unsigned i;
+  XBBool chg = XBFalse;
   assert (id < MAX_HOSTS);
   if (GetIsServer()) {
+    newstate = Server_GetHostState(id);
+    newreq = Server_GetHostStateReq(id);
+    newping = Server_GetPingTime(id);
   } else {
+    newstate = Client_GetHostState(id);
+    newreq = Client_GetHostStateReq(id);
+    newping = Client_GetPingTime(id);
   }
-  return XBFalse;
+  if (*cur != newstate) {
+    *cur = newstate;
+    chg = XBTrue;
+  }
+  if (newping != *ping) {
+    *ping = newping;
+    chg = XBTrue;
+  }
+  for (i=0; i<MAX_HOSTS; i++) {
+    if (req[i] != newreq[i]) {
+      req[i] = newreq[i];
+      chg = XBTrue;
+    }
+  }
+  return chg;
 } /* HostChangeLocal */
 
 /*
@@ -838,7 +847,7 @@ CreateHostItems (XBBool server)
   int x,y;
   int player;
   int client = 0;
-  int i, c, r      = MENU_TOP;
+  int c, r      = MENU_TOP;
 
 
   Dbg_Out("====================\n");

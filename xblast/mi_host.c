@@ -215,6 +215,7 @@ MenuHostSelect (XBMenuItem *ptr)
   assert (NULL != host->chgFunc);
   assert (host->id < MAX_HOSTS);
   if ((*host->chgFunc) (host->id, &host->rState) ) {
+    Dbg_Out("changing request for %u to %u\n", host->id, host->rState);
     /* update the request sprite */
     SetSpriteText(host->srSprite, stateText[host->rState]);
   }
@@ -226,6 +227,9 @@ MenuHostSelect (XBMenuItem *ptr)
 static void
 MenuHostMouse (XBMenuItem *ptr, XBEventCode code)
 {
+  if (code == XBE_MOUSE_1) {
+    MenuHostSelect (ptr);
+  }
 } /* MenuHostMouse */
 
 /*
@@ -241,6 +245,7 @@ MenuHostPoll (XBMenuItem *ptr)
   assert (NULL != host->sSprite);
   if ( (*host->upFunc) (host->id, &host->cState, &host->cStateReq[0], &host->cPing) ) {
     assert (host->cState < NUM_XBHS);
+    Dbg_Out("updating host display, data changed\n");
     /* update state sprite */
     SetSpriteText (host->sSprite, stateText[host->cState]);
     /* update requests text and sprite */
