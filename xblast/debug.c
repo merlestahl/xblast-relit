@@ -202,7 +202,7 @@ Dbg_Client(const char *fmt, ...)
 void
 Dbg_User(const char *fmt, ...)
 {
-#ifdef DEBUG_CLIENT
+#ifdef DEBUG_USER
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"USER: ");
