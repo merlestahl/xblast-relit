@@ -471,9 +471,9 @@ MenuAddPeer (int x, int y, int w, const char **pText, XBHostState *pState, const
  * team button (generic)
  */
 MENU_ID
-MenuAddTeam (int x, int y, int w, unsigned id, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
+MenuAddTeam (int x, int y, int w, unsigned id, unsigned player, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
 {
-  return MenuAdd (MenuCreateTeam (x, y, w, id, chgFunc, upFunc) );
+  return MenuAdd (MenuCreateTeam (x, y, w, id, player, chgFunc, upFunc) );
 } /* MenuAddTeam */
 
 /*

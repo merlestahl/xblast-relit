@@ -73,7 +73,8 @@ typedef struct {
   XBTeamState   cTeam;                 /* displayed team state */
   Sprite       *sSprite;               /* team state text sprite */
   /* team state requests, for -DSTATES */
-  unsigned id;
+  unsigned id;                         /* host id */
+  unsigned player;                     /* player id */
   XBTSChangeFunc chgFunc;              /* handler for local team changes */
   XBTSUpdateFunc upFunc;               /* handler for team updates */
   /* locally requested team */
@@ -99,7 +100,11 @@ static const char *stateText[NUM_XBHS] = {
 };
 
 static const char *teamText[NUM_XBTS] = {
+#ifdef STATES
+  "None",    /* XBHS_None */
+#else
   "",    /* XBHS_None */
+#endif
   "Red", /* "Team: Red" */
   "Green", /* "Team: Green" */
   "Blue", /* "Team: Blue" */
@@ -245,7 +250,7 @@ MenuHostPoll (XBMenuItem *ptr)
   assert (NULL != host->sSprite);
   if ( (*host->upFunc) (host->id, &host->cState, &host->cStateReq[0], &host->cPing) ) {
     assert (host->cState < NUM_XBHS);
-    Dbg_Out("updating host display, data changed\n");
+    Dbg_Out("updating host display %u, data changed\n", host->id);
     /* update state sprite */
     SetSpriteText (host->sSprite, stateText[host->cState]);
     /* update requests text and sprite */
@@ -558,9 +563,8 @@ MenuTeamSelect (XBMenuItem *ptr)
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
 
   assert (NULL != team);
-  if ( (*team->chgFunc) (team->id, &team->rTeam) ) {
-    assert (team->cTeam < NUM_XBTS);
-    SetSpriteText(team->sSprite, teamText[team->cTeam]);
+  if ( (*team->chgFunc) (team->id, team->player, &team->rTeam) ) {
+    Dbg_Out("changing requested team for %u(%u) to %u\n", team->id, team->player, team->rTeam);
     assert (team->rTeam < NUM_XBTS);
     SetSpriteText(team->srSprite, teamText[team->rTeam]);
   }
@@ -584,14 +588,21 @@ static void
 MenuTeamPoll (XBMenuItem *ptr)
 {
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
+  unsigned i;
   assert (NULL != team);
   assert (NULL != team->upFunc);
-  if ( (*team->upFunc) ( team->id, &team->cTeam, team->cTeamReq) ) {
+  if ( (*team->upFunc) ( team->id, team->player, &team->cTeam, team->cTeamReq) ) {
+    Dbg_Out("Updating team state of %u(%u), data changed\n", team->id, team->player);
     /* update state */
     assert (team->cTeam < NUM_XBTS);
     SetSpriteText (team->sSprite, teamText[team->cTeam]);
-    sprintf(team->tRequests, "change");
-    SetSpriteText (team->srSprite, team->tRequests);
+    /* update requests */
+    for (i=0; i<MAX_HOSTS; i++) {
+      team->tRequests[i] = *teamText[team->cTeamReq[i]];
+    }
+    team->tRequests[MAX_HOSTS] = (char) 0;
+    Dbg_Out("requests = %s\n", team->tRequests);
+    SetSpriteText (team->rSprite, team->tRequests);
     /* update requests */
   }
 } /* MenuTeamPoll */
@@ -600,26 +611,27 @@ MenuTeamPoll (XBMenuItem *ptr)
  * create team item
  */
 XBMenuItem *
-MenuCreateTeam (int x, int y, int w, unsigned id, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
+MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
 {
   /* create item */
   XBMenuTeamItem *team = calloc (1, sizeof (*team));
   assert (team != NULL);
   MenuSetItem (&team->item, MIT_Team, x, y, w, CELL_H, MenuTeamFocus, MenuTeamSelect, MenuTeamMouse, MenuTeamPoll);
-  /* store id */
+  /* store id, player */
   team->id = id;
+  team->player = player;
   /* set handler */
   team->chgFunc = chgFunc;
   team->upFunc = upFunc;
   /* team state */
-  team->cTeam = XBTS_Red;
+  team->cTeam = XBTS_None;
   team->sSprite = CreateTextSprite (teamText[team->cTeam], (x + 1) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* team state request */
-  team->rTeam = XBTS_Blue;
+  team->rTeam = XBTS_None;
   team->srSprite = CreateTextSprite (teamText[team->rTeam], (x + w/4) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* team requests */
   memset(team->cTeamReq, 0, sizeof(team->cTeamReq));
-  sprintf(team->tRequests, "reqsts");
+  sprintf(team->tRequests, "");
   team->rSprite = CreateTextSprite (team->tRequests, (x + w/2) * BASE_X, y * BASE_Y, (w/2 - 1) * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* graphics */
   MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);

@@ -82,8 +82,8 @@ typedef enum {
 typedef XBBool (* XBHSChangeFunc) (unsigned, XBHostState *);
 typedef XBBool (* XBHSUpdateFunc) (unsigned, XBHostState *, XBHostState *, int *);
 
-typedef XBBool (* XBTSChangeFunc) (unsigned, XBTeamState *);
-typedef XBBool (* XBTSUpdateFunc) (unsigned, XBTeamState *, XBTeamState *);
+typedef XBBool (* XBTSChangeFunc) (unsigned, unsigned, XBTeamState *);
+typedef XBBool (* XBTSUpdateFunc) (unsigned, unsigned, XBTeamState *, XBTeamState *);
 
 /*
  * global prototypes
@@ -132,7 +132,7 @@ extern MENU_ID MenuAddClient (int x, int y, int w, const char **pText, XBHostSta
 extern MENU_ID MenuAddPeer   (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing);
 
 /* team items for server/client wait menus */
-extern MENU_ID MenuAddTeam (int x, int y, int w, unsigned id, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc);
+extern MENU_ID MenuAddTeam (int x, int y, int w, unsigned id, unsigned player, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc);
 extern MENU_ID MenuAddServerTeam (int x, int y, int w, XBTeamState *pTeam);
 extern MENU_ID MenuAddPeerTeam (int x, int y, int w, XBTeamState *pTeam);
 
