@@ -788,14 +788,16 @@ MenuEventLoop (void)
 	  SelectItem (defaultItem);          
 	  break;
 	  case XBMK_STARTCHAT:
+	    GUI_SetKeyboardMode (KB_ASCII);
 	    chatMode=1;
 	    chatLen=0;
 	    memset(temp,0,CHAT_LEN-1);
 	    temp[CHAT_LEN-1]=(char)0;
-	    Dbg_Out("chat %i\n",chatMode);
+	    //	    Dbg_Out("chat %i\n",chatMode);
 	    SetGet("Start Chatting",XBTrue);
 	    break;
 	  case XBMK_SENDCHAT:
+	    GUI_SetKeyboardMode (KB_MENU);
 	    chatMode=2;  
 	    GetPlayerNames(&local,&localNumber);
 	    if(localNumber)
@@ -809,18 +811,19 @@ MenuEventLoop (void)
 		      sendMsg);
 	    SetChat(sendMsg,XBTrue);
 	    chatMode=0;
-	    Dbg_Out("chat %i to %s\n",chatMode);
+	    //	    Dbg_Out("chat %i to %s\n",chatMode);
 	    break;
 	  case XBMK_CANCELCHAT:
+	    GUI_SetKeyboardMode (KB_MENU);
 	    SetGet("Canceling Chat",XBTrue);
 	   
 	    chatMode=0;
-	    Dbg_Out("chat %i\n",chatMode);
+	    //	    Dbg_Out("chat %i\n",chatMode);
 	    break; 
 	case XBMK_CHANGECHATMODE:
 	  recr++;
 	  SetGet("Changing to blA",XBTrue);
-	    Dbg_Out("chat %i\n",recr++); 
+	  //	    Dbg_Out("chat %i\n",recr++); 
 	    break; 
 	  
 	default:
@@ -831,6 +834,8 @@ MenuEventLoop (void)
       case XBE_CTRL:
 	switch(data.value) {
 	case XBCK_BACKSPACE:
+	  temp[--chatLen]=0;
+	      SetGet(temp,XBTrue);
 	  break;
 	case XBCK_ESCAPE :
 	  SelectItem (abortItem);          
@@ -838,14 +843,16 @@ MenuEventLoop (void)
 	case XBCK_RETURN:
 	  break;
 	case XBCK_INSERT :
+	    GUI_SetKeyboardMode (KB_ASCII);
 	    chatMode=1;
 	    chatLen=0;
 	    memset(temp,0,CHAT_LEN-1);
 	    temp[CHAT_LEN-1]=(char)0;
-	    Dbg_Out("chat %i\n",chatMode);
+	    //	    Dbg_Out("chat %i\n",chatMode);
 	    SetGet("Start Chatting",XBTrue);
 	  break;
 	case XBCK_END:
+  GUI_SetKeyboardMode (KB_MENU);
 	    chatMode=2; 
 	    GetPlayerNames(&local,&localNumber);
 	    //	    temp[chatLen]=;
@@ -861,21 +868,23 @@ MenuEventLoop (void)
 		      sendMsg);
 	    SetChat(sendMsg,XBTrue);
 	    chatMode=0;
-	    Dbg_Out("chat %i %s\n",chatMode,temp);
+	    //	    Dbg_Out("chat %i %s\n",chatMode,temp);
 	  break;
 	case XBCK_DELETE:
+  GUI_SetKeyboardMode (KB_MENU);
 	    SetGet("Canceling Chat",XBTrue);
 	    chatMode=0;
-	    Dbg_Out("chat %i\n",chatMode);
+	    //	    Dbg_Out("chat %i\n",chatMode);
 	  break;
 	case XBCK_HOME:	 
 	  recr++;
-	    Dbg_Out("chat %i\n",recr++);
+	  //	    Dbg_Out("chat %i\n",recr++);
 	  SetGet("Changing to blA",XBTrue); 
 	  break;
 	}
 	break;
       case XBE_ASCII:
+	//	    Dbg_Out("chat ascii %c\n",data.value);
 	if(chatMode==1){
 	    if(chatLen<CHAT_LEN-strlen(playerName[localNumber][0])-2){
 	      temp[chatLen++]=data.value;

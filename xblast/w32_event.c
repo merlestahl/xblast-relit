@@ -391,31 +391,30 @@ HandleXBlastKey (UINT message, WPARAM wParam, LPARAM lParam)
  * Normal ASCII-Input
  */
 static void 
-HandleAsciiKey (UINT message, WPARAM wParam, LPARAM lParam)
+HandleAsciiKey (XBBool print,UINT message, WPARAM wParam, LPARAM lParam)
 {
   char key = wParam;
   static int capslock=0;
-    
+  //  Dbg_Out("handle ascii key %u %c %i %i %i\n",key,key,isdigit (key),isprint (key),GetChatMode());
+ 
   if (isprint (key)&&
       key!=VK_INSERT &&
       key!=VK_END  &&
-      key!=VK_DELETE ) {
-    if(capslock){
+      key!=VK_DELETE &&print) {
     QueueEventValue (XBE_ASCII, key);
-    }else{
-    QueueEventValue (XBE_ASCII, tolower(key));      
-    }
   } else {
     switch (key) {
-    case VK_CAPITAL: capslock=++capslock%2;break;
-    case  VK_BACK: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
+    
+    case VK_CAPITAL: capslock=!capslock;break;
+    case  VK_BACK:   QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
     case  VK_ESCAPE: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
     case  VK_RETURN: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
     case  VK_INSERT: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
-    case  VK_END: QueueEventValue (XBE_CTRL, XBCK_END);    break;
+    case  VK_END:    QueueEventValue (XBE_CTRL, XBCK_END);    break;
     case  VK_DELETE: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
     }
   }
+  
 } /* HandleAsciiKey */
 
 /*
@@ -424,6 +423,7 @@ HandleAsciiKey (UINT message, WPARAM wParam, LPARAM lParam)
 static void
 HandleKeysymKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
+  Dbg_Out(" key sym key\n");
   if (VK_ESCAPE == wParam) {
     QueueEventAtom (XBE_KEYSYM, ATOM_INVALID);
   } else {
@@ -522,12 +522,17 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
     /* handle keypress events */
   case WM_KEYDOWN:
     switch (keyboardMode) {
-    case KB_MENU:   
-      if(GetChatMode()>0)
-	HandleAsciiKey (message, wParam, lParam); 
-      else
+    case KB_MENU:
+      //  Dbg_Out(" KB_MENU %c \n",wParam );   
+    if(GetChatMode()>0)
+	HandleAsciiKey (XBFalse,message, wParam, lParam); 
+	else
 	HandleMenuKey   (message, wParam, lParam); 
-      break;
+      break; 
+      case KB_ASCII:
+	//  Dbg_Out(" KB_CHAR ascii\n");
+  HandleAsciiKey (XBFalse,message, wParam, lParam); break;
+    
     case KB_XBLAST: 
       numofplayers=GetNumOfPlayers();
       for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
@@ -537,7 +542,7 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 	}
       //      Dbg_Out(" Chatmode %i \n",ps->chatmode);
       if(ps->chatmode==1){
-	HandleAsciiKey (message, wParam, lParam); 
+	HandleAsciiKey (XBFalse,message, wParam, lParam); 
       }
       // else 
 	HandleXBlastKey (message, wParam, lParam); 
@@ -554,11 +559,13 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
     }
     return 0;
     /* text input */
-  case WM_CHAR:
-    switch (keyboardMode) {
-    case KB_ASCII:  HandleAsciiKey (message, wParam, lParam); break;
+  case WM_CHAR: 
+    /*if(GetChatMode()==0)
+	 switch (keyboardMode) {
+	 case KB_ASCII:*/
+  HandleAsciiKey (XBTrue,message, wParam, lParam); /*break;
     default:        break;
-    }
+    }*/
     return 0;
     /* joystick */
   case MM_JOY1BUTTONDOWN:
@@ -631,6 +638,8 @@ GUI_WaitEvent (XBEventData *data)
       exit (msg.wParam);
     }
   }
+  /*if(data->value>0)
+    Dbg_Out(" event data %c %i \n",data->value,data->value);*/
   return ecode;
 } /* GUI_WaitEvent */
 

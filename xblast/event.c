@@ -145,6 +145,10 @@ QueueEventValue (XBEventCode code, int value)
 {
   XBEventData data;
   data.value = value;
+#ifdef DEBUG_XBEVENT
+  if(code!=XBE_NONE&code!=XBE_TIMER)
+  Dbg_Out ("queue event value %s %c,\n", EventName (code),data.value);
+#endif
   return QueueEvent (code, data);
 } /* QueueEventValue */
 
@@ -156,6 +160,10 @@ QueueEventPointer (XBEventCode code, void *ptr)
 {
   XBEventData data;
   data.ptr = ptr;
+#ifdef DEBUG_XBEVENT
+  if(code!=XBE_NONE&code!=XBE_TIMER)
+  Dbg_Out ("queue event pointer %s %c,\n", EventName (code),data.value);
+#endif
   return QueueEvent (code, data);
 } /* QueueEventPointer */
 
@@ -179,6 +187,10 @@ QueueEventAtom (XBEventCode code, XBAtom atom)
 {
   XBEventData data;
   data.atom = atom;
+#ifdef DEBUG_XBEVENT
+  if(code!=XBE_NONE&code!=XBE_TIMER)
+  Dbg_Out ("queue event atom %s %c,\n", EventName (code),data.value);
+#endif
   return QueueEvent (code, data);
 } /* QueueEventValue */
 

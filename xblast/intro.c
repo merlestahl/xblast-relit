@@ -296,7 +296,6 @@ DoIntro (void)
   SND_Unload (SND_EXPL);
   SND_Unload (SND_INTRO);
   /* fade out screen */
-  fprintf(stderr," maxlines  %i \n",PIXH + SCOREH);
   DoFade (XBFM_BLACK_OUT, PIXH+SCOREH);
 } /* DoIntro */
 

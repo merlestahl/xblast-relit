@@ -106,6 +106,7 @@ StringEventLoop (XBMenuItem *ptr)
     /* get event from gui */
     while (XBE_TIMER != (event = GUI_WaitEvent (&data) ) ) {
       if (event == XBE_ASCII) {
+	//	Dbg_Out(" mi_string %c \n",data.value);
 	/* add a character */
 	if (string->pos < string->len-1) {
 	  string->work[string->pos ++] = (char) data.value;
