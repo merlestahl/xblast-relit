@@ -77,4 +77,4 @@ install-data-local:
 	  $(mkinstalldirs) $(game_datadir)/ ; \
 	  $(mkinstalldirs) $(game_datadir)//sounds; \
 	  cp -r $(srcdir)/sounds/* $(game_datadir)//sounds;\
-	fi; \
+	fi;
