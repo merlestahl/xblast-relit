@@ -77,12 +77,24 @@ Chat_Clear() {
 void
 Chat_Listen(XBBool flag)
 {
-  listening = flag;
-  if (listening & !initialized) {
+  if (!initialized) {
     Chat_Clear();
   }
+  listening = flag;
   Dbg_Chat("%s\n", listening ? "active" : "inactive");
 } /* Chat_Listen */
+
+/*
+ * return if listening
+ */
+XBBool
+Chat_isListening()
+{
+  if (! initialized) {
+    return XBFalse;
+  }
+  return listening;
+} /* Chat_isListening */
 
 /*
  * create a chat structure
@@ -393,6 +405,7 @@ Chat_CancelInput(unsigned int local)
   case XBCS_Input:
     Dbg_Chat("canceling chat input #%u\n", local);
     memset(input[local]->txt, 0, sizeof(input[local]->txt));
+    input[local]->len = 0;
     SetGet("Chat canceled", XBTrue);
     input[local]->status = XBCS_Inactive;
     active = -1;
@@ -467,22 +480,23 @@ Chat_Backspace()
 {
   int p;
   assert (initialized);
-  /* find active input */
-  for (p = 0; p<= NUM_LOCAL_PLAYER; p++) {
-    if (input[p] != NULL && input[p]->status == XBCS_Input) {
-      size_t len = input[p]->len;
-      if (len > 0) {
-	input[p]->txt[--len] = (char) 0;
-	input[p]->len = len;
-	Dbg_Chat("backspacing chat input #%u\n", p);
-	SetGet(input[p]->txt, XBTrue);
-      } else {
-	Dbg_Chat("chat input #%u empty, backspace failed\n", p);
-      }
-      return;
-    }
+  if (active < 0) {
+    Dbg_Chat("no active input, backspace failed\n");
+    return;
   }
-  Dbg_Chat("no active input, backspace failed\n");
+  assert(active <= NUM_LOCAL_PLAYER);
+  if (input[p] != NULL && input[p]->status == XBCS_Input) {
+    size_t len = input[p]->len;
+    if (len > 0) {
+      input[p]->txt[--len] = (char) 0;
+      input[p]->len = len;
+      Dbg_Chat("backspacing chat input #%u\n", p);
+      SetGet(input[p]->txt, XBTrue);
+    } else {
+      Dbg_Chat("chat input #%u empty, backspace failed\n", p);
+    }
+    return;
+  }
 } /* Chat_Backspace*/
 
 /*
@@ -493,24 +507,24 @@ Chat_AddAscii(char ascii)
 {
   int p;
   assert (initialized);
-  /* find active input */
-  for (p = 0; p<= NUM_LOCAL_PLAYER; p++) {
-    if (input[p] != NULL && input[p]->status == XBCS_Input) {
-      size_t len = input[p]->len;
-      if (len < CHAT_LINE_SIZE-1) {
-	input[p]->txt[len++] = ascii;
-	input[p]->txt[len] = (char) 0;
-	input[p]->len = len;
-	SetGet(input[p]->txt, XBTrue);
-	Dbg_Chat("adding character to chat input #%u\n", p);
-	return XBTrue;
-      } else {
-	return XBFalse;
-      }
-    }
+  if (active < 0) {
+    Dbg_Chat("no active input, failed to add char\n");
+    return XBFalse;
   }
-  Dbg_Chat("no active input, failed to add ascii\n");
-  return XBFalse;
+  assert(active <= NUM_LOCAL_PLAYER);
+  /* find active input */
+  size_t len = input[active]->len;
+  if (len < CHAT_LINE_SIZE-1) {
+    input[active]->txt[len++] = ascii;
+    input[active]->txt[len] = (char) 0;
+    input[active]->len = len;
+    SetGet(input[active]->txt, XBTrue);
+    Dbg_Chat("adding character to chat input #%u, length %u = %s\n", active, strlen(input[active]->txt), input[active]->txt);
+    return XBTrue;
+  } else {
+    Dbg_Chat("ignoring character, line for display #%u too long\n", active);
+    return XBFalse;
+  }
 } /* Chat_AddAscii */
 
 /****************************
@@ -564,39 +578,64 @@ Chat_GetCurrentCode() {
 XBBool
 Chat_Event(XBEventCode event, XBEventData data)
 {
-  unsigned local;
+  unsigned int local;
   /* check if chat mode active */
   if (! listening) {
     return XBFalse;
   }
-  local = Chat_FindCode(event);
-  if (local > NUM_LOCAL_PLAYER) {
-    return XBFalse;
-  }
-  Dbg_Chat("event for local display %u\n", local);
   /* if so, grab the chat events */
-  switch (data.value) {
-  case XBCE_START:
-    Chat_StartInput(local);
+  switch (event) {
+    /* a fixed chat key has been entered */
+  case XBE_CHAT:
+    /* redefine event to currently active */
+    event = Chat_GetCurrentCode();
+    /* restart event routine */
+    assert(event != XBE_CHAT);
+    return Chat_Event(event, data);
+    /* ascii character for current input, if any */
+  case XBE_ASCII:
+    fprintf(stderr, "getting chat ascii = %c\n", data.value);
+    Chat_AddAscii((char) data.value);
     break;
-  case XBCE_CANCEL:
-    Chat_CancelInput(local);
-    break;
-  case XBCE_CHANGE:
-    Chat_NextTarget(local);
-    break;
-  case XBCE_SEND:
-    Chat_SendInput(local);
-    break;
-  case XBCE_BACK:
-    Chat_Backspace(local);
-    break;
-  default:
+    /* control characters */
+  case XBE_CTRL:
     return XBFalse;
+    /* chat keys */
+  default:
+    /* TODO: find better solution than +-1000*/
+    if (data.value < 1000) {
+      return XBFalse;
+    }
+    local = Chat_FindCode(event);
+    if (local > NUM_LOCAL_PLAYER) {
+      return XBFalse;
+    }
+    Dbg_Chat("chat event %u for display %u\n", data.value, local);
+    switch (data.value - 1000) {
+    case XBCE_START:
+      Chat_StartInput(local);
+      break;
+    case XBCE_ESCAPE:
+    case XBCE_CANCEL:
+      Chat_CancelInput(local);
+      break;
+    case XBCE_CHANGE:
+      Chat_NextTarget(local);
+      break;
+    case XBCE_SEND:
+      Chat_SendInput(local);
+      break;
+    case XBCE_BACK:
+      Chat_Backspace(local);
+      break;
+    default:
+      return XBFalse;
+    }
+    break;
   }
   return XBTrue;
 }
 
 /*
- * end of file com.c
+ * end of file chat.c
  */

@@ -58,6 +58,7 @@ extern void Chat_Clear();
 
 /* start/stop chat handling */
 extern void Chat_Listen(XBBool);
+extern XBBool Chat_isListening();
 
 /* create */
 extern XBChat * Chat_Create();
