@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -32,11 +32,11 @@
 /* forward declaration */
 typedef struct _xb_comm_stream XBCommStream;
 
-/*callback for handling incoming telegrams */
+/* callback for handling incoming telegrams */
 typedef XBCommResult (*HandleFunc) (XBCommStream *, const XBTelegram *tele);
-typedef void         (*ErrorFunc)  (XBCommStream *); 
+typedef void         (*ErrorFunc)  (XBCommStream *);
 
-/* base structure for all stream bases communications */
+/* base structure for all stream based communications */
 struct _xb_comm_stream {
   XBComm      comm;
   XBBool      prepFinish;
@@ -49,7 +49,11 @@ struct _xb_comm_stream {
 /*
  * global prototypes
  */
+
+/* constructor */
 extern void Stream_CommInit (XBCommStream *, XBCommType, XBSocket *, HandleFunc, ErrorFunc, XBCommFunc);
+
+/* destructor */
 extern void Stream_CommFinish (XBCommStream *stream);
 
 #endif

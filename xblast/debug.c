@@ -142,6 +142,18 @@ Dbg_Server(const char *fmt, ...)
 }
 #endif
 
+#ifdef DEBUG_STREAM
+void
+Dbg_Stream(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"STREAM: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
 #ifdef DEBUG_DGRAM
 void
 Dbg_D2C(const char *fmt, ...)

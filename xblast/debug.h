@@ -64,6 +64,11 @@ extern void   Dbg_Client (const char *fmt, ...);
 extern void   Dbg_Server (const char *fmt, ...);
 #endif
 
+#ifdef DEBUG_STREAM
+#undef Dbg_Stream
+extern void   Dbg_Stream (const char *fmt, ...);
+#endif
+
 #ifdef DEBUG_DGRAM
 #undef Dbg_Dgram
 extern void   Dbg_Dgram (const char *fmt, ...);

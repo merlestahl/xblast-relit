@@ -22,91 +22,87 @@
  */
 #include "com_stream.h"
 
+/************
+ * handlers *
+ ************/
+
 /*
- * try to read telegrams from server
+ * receiving data on stream
  */
-static XBCommResult 
+static XBCommResult
 ReadStream (XBComm *comm)
 {
   XBTeleResult  result;
   XBTelegram   *tele;
   XBCommResult  cResult;
   XBCommStream *stream = (XBCommStream *) comm;
+  unsigned cnt = 0;
+  unsigned fd;
 
   assert (NULL != stream);
+  fd = Socket_Fd (stream->comm.socket);
   result = Net_Receive (stream->rcvQueue, stream->comm.socket);
   if (result == XBT_R_IOError) {
-    /* break down in communivation */
-    Dbg_Out ("i/o-error write to fd=%d\n", Socket_Fd (stream->comm.socket));
+    Dbg_Stream ("read-error on fd=%u, shutting down\n", fd);
     assert (stream->errorFunc != NULL);
     (*stream->errorFunc) (stream);
     return XCR_Error;
   } else if (result == XBT_R_EndOfFile) {
-    Dbg_Out ("end of file for fd=%d\n", Socket_Fd (stream->comm.socket));
+    Dbg_Stream ("end of file on fd=%u, shutting down\n", fd);
     return XCR_Finished;
   }
   assert (stream->handleFunc != NULL);
   while (NULL != (tele = Net_ReceiveTelegram (stream->rcvQueue) ) ) {
     cResult = (*stream->handleFunc) (stream, tele);
     Net_DeleteTelegram (tele);
+    cnt += 1;
     if (cResult != XCR_OK) {
+      Dbg_Stream("parse error on message #%u on %u, shutting down\n", cnt, fd);
       return cResult;
     }
   }
+  Dbg_Stream("successfully parsed %u messages on %u\n", cnt, fd);
   return XCR_OK;
 } /* ReadStream */
 
 /*
  * write telegram to server
  */
-static XBCommResult 
+static XBCommResult
 WriteStream (XBComm *comm)
-{ 
+{
   XBTeleResult result;
   XBCommStream *stream = (XBCommStream *) comm;
-
+  unsigned fd;
   assert (NULL != stream);
-
+  fd = Socket_Fd (stream->comm.socket);
   result = Net_Send (stream->sndQueue, stream->comm.socket);
-  /* no telegrams left, we do need to know when socket becomes writable */
   switch (result) {
-    /* telegram has been send completely */
   case XBT_R_Complete:
     Socket_UnregisterWrite (CommSocket (&stream->comm));
-    /* check if communication shutdown is wanted */
+    Dbg_Stream("sent telegram on fd=%u\n", fd);
     if (stream->prepFinish) {
       Socket_ShutdownWrite (CommSocket (&stream->comm));
+      Dbg_Stream("socket shutdown for writing\n");
     }
     return XCR_OK;
-    /* error while sending telegram */
   case XBT_R_IOError:
-    Dbg_Out ("i/o-error write to fd=%d\n", Socket_Fd (stream->comm.socket));
+    Dbg_Stream ("i/o-error write to fd=%u, shutting down\n", fd);
     assert (stream->errorFunc != NULL);
     (*stream->errorFunc) (stream);
     return XCR_Error;
     /* anything else */
   default:
+    Dbg_Stream("partial send on fd=%u\n", fd);
     return XCR_OK;
   }
 } /* WriteStream */
 
 /*
- *
+ * constructor for a XBCommStream
  */
 void
-Stream_CommFinish (XBCommStream *stream)
-{
-  CommFinish (&stream->comm);
-  Net_DeleteSndQueue (stream->sndQueue);
-  Net_DeleteRcvQueue (stream->rcvQueue);
-} /* Stream_CommFinish */
-
-/*
- * 
- */
-void
-Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, HandleFunc handleFunc, 
-		 ErrorFunc errorFunc, XBCommFunc deleteFunc)
+Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, HandleFunc handleFunc, ErrorFunc errorFunc, XBCommFunc deleteFunc)
 {
   assert (stream != NULL);
   /* set values */
@@ -118,7 +114,21 @@ Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, H
   stream->rcvQueue = Net_CreateRcvQueue (commType == COMM_ToClient);
   assert (NULL != stream->sndQueue);
   assert (NULL != stream->rcvQueue);
+  Dbg_Stream("created stream on fd=%u\n", Socket_Fd (stream->comm.socket));
 } /* CommCreateToServer */
+
+/*
+ * remove allocate memory
+ */
+void
+Stream_CommFinish (XBCommStream *stream)
+{
+  unsigned fd = Socket_Fd (stream->comm.socket);
+  CommFinish (&stream->comm);
+  Net_DeleteSndQueue (stream->sndQueue);
+  Net_DeleteRcvQueue (stream->rcvQueue);
+  Dbg_Stream("removed stream on fd=%u\n", fd);
+} /* Stream_CommFinish */
 
 /*
  * end of file com_stream.c
