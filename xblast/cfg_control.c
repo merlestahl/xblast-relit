@@ -66,6 +66,7 @@ static CFGKeyTable xblastKeyTable[] = {
 static CFGKeyTable chatKeyTable[] = {
   { "Escape",    XBE_CHAT,   XBCE_ESCAPE,  },
   { "BackSpace", XBE_CHAT,   XBCE_BACK },
+  { "Return",     XBE_CHAT,   XBCE_ENTER },
   { NULL,        XBE_NONE,   XBCE_NONE  },
 };
 

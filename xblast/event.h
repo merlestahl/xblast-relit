@@ -138,6 +138,7 @@ typedef enum {
   XBCE_CHANGE,      /* change target */
   XBCE_BACK,        /* backspace a character */
   XBCE_ESCAPE,      /* escape pressed in chat */
+  XBCE_ENTER,       /* enter pressed in chat */
   NUM_XBCE
 } XBChatEvent;
 

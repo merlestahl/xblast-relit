@@ -392,7 +392,10 @@ HandleChatKey (UINT message, WPARAM wParam, LPARAM lParam)
   if (Chat_isListening()) {
     if (LookupKeyTable (wParam, numKeyMenu, keyChatTable, &key)) {
       /* check input activity for escape key */
-      if (key.value == XBCE_ESCAPE && Chat_GetCurrentCode() == XBE_NONE) {
+      if ((key.value == XBCE_ESCAPE ||
+	   key.value == XBCE_BACK ||
+	   key.value == XBCE_ENTER) 
+	  && Chat_GetCurrentCode() == XBE_NONE) {
 	return XBFalse;
       }
       fprintf(stderr, "chat event %u:%u\n", key.code, key.value);

@@ -429,12 +429,15 @@ HandleChatKey (XKeyEvent *xkey)
   key = bsearch (&keyCode, keyChatTable, numKeyChat, sizeof (GameKeyEvent), CompareKeyCode);
  if (key != NULL && Chat_isListening()) {
 
-      if (key->value == XBCE_ESCAPE && Chat_GetCurrentCode() == XBE_NONE) {
+      fprintf(stderr, "chat event %u:%u\n", key->code, key->value);
+      if ((key->value == XBCE_ESCAPE ||
+	   key->value == XBCE_BACK ||
+	   key->value == XBCE_ENTER)
+	  && Chat_GetCurrentCode() == XBE_NONE) {
 	return XBFalse;
       }
-      fprintf(stderr, "chat event %u:%u\n", key->code, key->value);
-      QueueEventValue(key->code, key->value + 1000);
-      return XBTrue;
+	QueueEventValue(key->code, key->value + 1000);
+	return XBTrue;
     }
     /* if chat input is active, expect character event */
     if (Chat_GetCurrentCode() != XBE_NONE) {
@@ -456,6 +459,7 @@ HandleAsciiKey (XKeyEvent *xkey)
 
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
   if (len == 1) {
+      fprintf(stderr, "ascii event %u:%i\n", buf[0],buf[0]);
     if (isprint (buf[0])) {
       /* printable character */
       QueueEventValue (XBE_ASCII, buf[0]);
@@ -467,8 +471,8 @@ HandleAsciiKey (XKeyEvent *xkey)
 	QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
       case XK_Escape:
 	QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
-      case XK_Return:
-	QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
+      case XK_Return: 
+	  QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
       case XK_Delete:
 	QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
 

@@ -625,6 +625,7 @@ Chat_Event(XBEventCode event, XBEventData data)
       Chat_NextTarget(local);
       break;
     case XBCE_SEND:
+    case XBCE_ENTER:
       Chat_SendInput(local);
       break;
     case XBCE_BACK:
