@@ -540,8 +540,8 @@ Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
     /* reprocess host's request */
     req = Network_GetHostStateReq(host);
     if (Server_GrantsHostRequest(host,host,req[host])) {
-      Dbg_Server("granting host request #%u->%u from #%u\n", host, req[host], host);
-      Server_ReceiveHostState(host, state);
+      Dbg_Server("granting reprocessed host request #%u->%u from #%u\n", host, req[host], host);
+      Server_ReceiveHostState(host, req[host]);
     }
     /* clients agree on a host state */
     if (Network_HostReqClientsAgree(host,state)) {

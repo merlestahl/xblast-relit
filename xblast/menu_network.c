@@ -777,10 +777,10 @@ HandlePlayerConfig (unsigned clientID, int player)
  */
 static void
 HandlePing (unsigned clientID) {
-  hostComplete[clientID] &= ~ (1 << 0);
-  if (0 == hostComplete[clientID]) {
+  if (1 == hostComplete[clientID]) {
     SendHostStateReq(clientID, XBHS_In);
   }
+  hostComplete[clientID] &= ~ (1 << 0);
 } /* HandlePing */
 
 /*
