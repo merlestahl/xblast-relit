@@ -42,7 +42,6 @@ extern XBBool User_EventToCentral(const XBEventToCentral);
 extern XBBool User_Connected();
 extern int    User_GetPID();
 extern int    User_Received();
-extern XBBool User_Complete();
 extern void   User_NoMorePlayers();
 
 /* receive data */

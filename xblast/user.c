@@ -40,7 +40,6 @@
 static XBComm  *comm  = NULL;
 static int PID = PID_NONE;
 static int received = 0;
-static XBBool complete = XBFalse;
 
 /**********************
  * connect/disconnect *
@@ -65,7 +64,6 @@ User_Connect (CFGCentralSetup *cfg)
   /* init data */
   PID = PID_NONE;
   received = 0;
-  complete = XBFalse;
   /* is that needed ? */
   j = sprintf(tmp,"tmpPlayer");
   tmp[j+1] = 0;
@@ -96,18 +94,22 @@ User_EventToCentral (const XBEventToCentral ev)
   switch (ev) {
   case XBE2C_IORead:
     Dbg_User("read error to central, shutdown!\n");
+    Network_QueueEvent(XBNW_Error, 2);
     return XBTrue;
   case XBE2C_IOWrite:
     Dbg_User("write error to central, shutdown!\n");
+    Network_QueueEvent(XBNW_Error, 3);
     return XBTrue;
   case XBE2C_InvalidCot:
     Dbg_User("invalid telegram CoT from central, shutdown!\n");
+    Network_QueueEvent(XBNW_Error, 4);
     return XBTrue;
   case XBE2C_InvalidID:
     Dbg_User("invalid telegram id central, ignoring!\n");
     return XBTrue;
   case XBE2C_UnexpectedEOF:
     Dbg_User("unexpected eof to central, shutdown!\n");
+    Network_QueueEvent(XBNW_Error, 1);
     return XBTrue;
   case XBE2C_StreamWaiting:
     Dbg_User("all queued data sent to central\n");
@@ -138,17 +140,16 @@ User_ReceivePlayerConfig (const char *data)
   XBAtom atom,atomID;
   CFGPlayerEx tmpPlayer;
   int         i;
-
-  atom=Network_ReceivePlayerConfig (CT_Central, 0,0, data);
+  atom = Network_ReceivePlayerConfig (CT_Central, 0,0, data);
   /* if atom is valid, data is complete */
   if (ATOM_INVALID != atom) {
     Dbg_User("Got player from central\n");
     RetrievePlayerEx(CT_Central, atom, &tmpPlayer);
-    i=tmpPlayer.id.PID;
+    i = tmpPlayer.id.PID;
     if (i>=0) {
       /* store player under valid pid */
       received++;
-      atomID=GUI_IntToAtom(i);
+      atomID = GUI_IntToAtom(i);
       StorePlayerEx(CT_Central, atomID, &tmpPlayer);
     }
     /* remove the received database */
@@ -162,8 +163,8 @@ User_ReceivePlayerConfig (const char *data)
 void
 User_NoMorePlayers() {
   Dbg_User("received %u players\n", received);
-  complete = XBTrue;
   User_SendDisconnect();
+  Network_QueueEvent(XBNW_Disconnected, 0);
 } /* User_NoMorePlayers */
 
 /*
@@ -216,15 +217,6 @@ User_Received() {
   return received;
 } /* User_Received */
 
-/*
- * return if players completely received
- */
-XBBool
-User_Complete()
-{
-  return complete;
-} /* User_Complete */
-
 /**************
  * queue data *
  **************/
@@ -262,7 +254,6 @@ User_SendUnregisterPlayer (XBAtom atom)
 void
 User_RequestUpdate()
 {
-  complete = XBFalse;
   received = 0;
   RemoveAllPlayers(CT_Central);
   X2C_QueryPlayerConfig(comm);
@@ -280,29 +271,30 @@ User_SendGameStat (int numPlayers, BMPlayer *playerStat, int *pa)
   BMPlayer *ps,*ps2;
   int i,j,t=0,k;
 
-  if(numPlayers>0) {
-    for (i=0,j=0, ps = playerStat; i < numPlayers; ps ++, i++) {
-      if(pa[i]) {
-	PID[j]=ps->PID;
-	Score[j]=0;
+  if (numPlayers > 0 ) {
+    for (i=0, j=0, ps = playerStat; i < numPlayers; ps ++, i++) {
+      if (pa[i]) {
+	PID[j] = ps->PID;
+	Score[j] = 0;
 	for (k=0, ps2 = playerStat; k < numPlayers; ps2 ++, k++) {
-	  if((ps->team==ps2->team) && (ps2->lives>0)) Score[j]=1;
+	  if ( (ps->team == ps2->team) && (ps2->lives > 0) ) {
+	    Score[j] = 1;
+	  }
 	}
-	t+=Score[j];
+	t += Score[j];
 	j++;
       }
     }
-    if(t==0) { // draw
-      for(i=0;i<j;i++) {
+    if (t==0) {
+      for (i=0; i<j; i++) {
 	Score[i]=1;
       }
     }
-  } else { // game stat
+  } else {
     j=-numPlayers;
     for (i=0, ps = playerStat; i < j; ps ++, i++) {
-      PID[i]=ps->PID;
-      Score[i]=ps->lives;
-      Dbg_Out("send %d %d\n",PID[i],Score[i]);
+      PID[i] = ps->PID;
+      Score[i] = ps->lives;
     }
   }
 
