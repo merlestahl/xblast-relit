@@ -1335,11 +1335,19 @@ DoExplosions (void)
 	DeleteSprite (ptr->sprite);
 	ptr->sprite = NULL;
       }
+    }else{
+    if(doSpecialBombFunction[ptr->type]==SpecialBombDestruction||
+       doSpecialBombFunction[ptr->type]==SpecialBombConstruction){
+      ptr=NULL;
     }
-    if(ptr!=NULL)
+    }
+    
+    if(ptr!=NULL){
     ptr=ptr->next;
-    else
+    }
+    else{
        ptr = nextPtr;
+    }
   }
 } /* DoExplosions */
 
@@ -1455,7 +1463,7 @@ SpecialBombConstruction (Explosion *ptr)
   if (ptr->count == 1) {
     x = ptr->x;
     y = ptr->y;
-     DelExplosion(ptr);
+    DelExplosion(ptr);
     if (! CheckPlayerNear (x,y) ) {
       SetMazeBlock (x, y, BTExtra);
       SetBlockExtra (x, y, BTFree);
@@ -1551,7 +1559,7 @@ SpecialBombDestruction (Explosion *ptr)
   x = ptr->x;
   y = ptr->y;
   if (ptr->count == 1) {
-       DelExplosion(ptr);
+    DelExplosion(ptr);
     for (i = -1; i<=1; i++) {
       if ( (x+i < (MAZE_W-1)) && 
 	   CheckMaze(x+i,y) && 
@@ -1563,7 +1571,7 @@ SpecialBombDestruction (Explosion *ptr)
 	   (y+i > 0) ) {
 	SetMazeBlock(x,y+i,BTFree);
       }
-    }
+    }    
     return XBFalse;
   }
   return XBTrue;
