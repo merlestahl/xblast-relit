@@ -377,6 +377,7 @@ Server_DgramEvent (unsigned clientID, XBServerConstants code)
     break;
   case XBSC_Timeout:
     Dbg_Server("dgram to host #%u timed out, disconnecting\n", clientID);
+    Server_DgramDisconnect(clientID);
     break;
   case XBSC_DgramClosed:
     Dbg_Server("dgram to host #%u removed\n", clientID);
