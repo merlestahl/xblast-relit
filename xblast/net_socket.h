@@ -22,9 +22,9 @@
  */
 #ifndef XBLAST_NET_SOCKET_H
 #define XBLAST_NET_SOCKET_H
-#ifdef W32
+/*#ifdef W32
 #include <winsock2.h>
-#endif
+#endif*/
 #include "socket.h"
 
 /*

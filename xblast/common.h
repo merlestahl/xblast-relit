@@ -26,13 +26,16 @@
 #ifdef HAVE_CONFIG
 #include "config.h"
 #endif
-
 #ifndef __USE_W32_SOCKETS
 #include <sys/types.h>
 #endif
 #include <assert.h>
 #include <ctype.h>
+#ifdef WMS
+#include "timeval.h"
+#else
 #include <dirent.h>
+#endif
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -40,8 +43,12 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
+
+//#ifndef W32
 #ifndef __USE_W32_SOCKETS
+#ifndef WMS
 #include <sys/time.h>
+#endif
 #ifndef W32
 #include <sys/socket.h>
 #endif

@@ -21,7 +21,9 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "debug.h"
-
+#ifdef WMS
+#include "timeval.h"
+#endif
 #ifdef DEBUG_ALLOC
 #undef malloc
 #undef calloc

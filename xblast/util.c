@@ -21,7 +21,11 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "util.h"
-
+#ifdef W32
+#include <windows.h>
+#include <direct.h>
+#include <math.h>
+#endif
 #include "str_util.h"
 #include "xblast.h"
 
@@ -179,6 +183,18 @@ CreateFileList (const char *path, const char *ext)
 {
   int            i;
   XBDir         *list = NULL;
+#ifdef W32
+  WIN32_FIND_DATA find_data;
+  HANDLE         dp = NULL;
+  size_t         lenExt;
+  size_t         lenName;
+  struct _stat   buf;
+  char          *pFile;
+  static char    dirName[1024];
+  static char    fileName[1024];
+      char dirToOpen[256];
+      XBBool testFile = XBTrue;
+#else
   DIR           *dp;
   struct dirent *dirp;
   size_t         lenExt;
@@ -187,6 +203,7 @@ CreateFileList (const char *path, const char *ext)
   char          *pFile;
   static char    dirName[1024];
   static char    fileName[1024];
+#endif
 
   /* sanity check */
   assert (NULL != path);
@@ -211,6 +228,47 @@ CreateFileList (const char *path, const char *ext)
       strcat (fileName, "/"); 
       pFile = fileName + strlen (fileName);
       /* open directory to read */
+#ifdef W32
+	  strcpy(dirToOpen, dirName);
+      strcat(dirToOpen, "/*");
+      if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirToOpen, &find_data))) {
+	    continue;
+      }
+	  while (testFile)
+      {
+	    /* hidden file ? */
+	    if (find_data.cFileName[0] == '.') {
+            testFile = FindNextFile(dp, &find_data);
+	        continue;
+	    }
+	    
+        /* Check file extension */
+	    lenName = strlen (find_data.cFileName);
+	    if (lenName <= lenExt || 0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
+            testFile = FindNextFile(dp, &find_data);
+	        continue;
+	    }
+	
+        /* Determine file modification time */
+	    strcpy (pFile, find_data.cFileName);
+
+	    if (0 != _stat (fileName, &buf) ) {
+           testFile = FindNextFile(dp, &find_data);
+	        continue;
+ 	    }
+	
+        AddToFileList (&list, find_data.cFileName, lenName - lenExt -1, buf.st_mtime);
+
+        testFile = FindNextFile(dp, &find_data);
+      }
+
+      /* close directory */
+      FindClose(dp);
+    }
+  }
+  return list;
+
+#else
       if (NULL == (dp = opendir (dirName) ) ) {
 	continue;
       }
@@ -237,6 +295,8 @@ CreateFileList (const char *path, const char *ext)
     }
   }
   return list;
+  
+#endif
 } /* CreateFileList */
 
 /*

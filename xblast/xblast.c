@@ -20,6 +20,7 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
+
 #include "atom.h"
 #include "cfg_main.h"
 #include "demo.h"
@@ -65,8 +66,17 @@ Finish (void)
 /*
  * main routine
  */
+#ifdef WMS
+int WINAPI WinMain(
+  HINSTANCE hInstance,      // handle to current instance
+  HINSTANCE hPrevInstance,  // handle to previous instance
+  LPSTR lpCmdLine,          // pointer to command line
+  int nCmdShow              // show state of window
+)
+#else
 int
 main (int argc, char *argv[])
+#endif
 {
 #if defined(XBLAST_SOUND)
   CFGSoundSetup  soundSetup;
@@ -74,9 +84,10 @@ main (int argc, char *argv[])
   XBPlayerHost   hostType;
   XBBool         autoCentral;
   XBBool   nsound;
-  int i;
   autoCentral = XBFalse;
   nsound = XBFalse;
+#ifndef WMS
+  int i;
   if(argc>1){
     i=1;
     while(i<argc){
@@ -101,6 +112,7 @@ main (int argc, char *argv[])
     }
     
  }
+#endif
   /* init new configuration */
   InitConfig ();
   /* initialize network */
@@ -118,7 +130,11 @@ main (int argc, char *argv[])
   } 
  
   /* Initiliaze graphics engine */
+#ifdef WMS
+  if (! GUI_Init (0, NULL) ) {
+#else
   if (! GUI_Init (argc, argv) ) {
+#endif
     Finish ();
     return -1;
   }

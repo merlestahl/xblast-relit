@@ -10,6 +10,8 @@
 #ifndef _TIMEVAL_H
 #define _TIMEVAL_H
 
+#ifndef _WINSOCKAPI_
+#ifndef _WINSOCK2API_
 #ifdef _WIN32
 
 #define WIN32_LEAN_AND_MEAN
@@ -70,5 +72,9 @@ __inline int gettimeofday(struct timeval *tv, struct timezone *tz)
 #include <sys/time.h>
 
 #endif /* _WIN32 */
+
+#endif // winsock2
+
+#endif // winsock
 
 #endif /* _TIMEVAL_H */

@@ -31,6 +31,9 @@
 #include "str_util.h"
 #include "random.h"
 
+#ifdef WMS
+#include "timeval.h"
+#endif
 #include "cfg_xblast.h"
 
 /*

@@ -26,7 +26,9 @@
 #include "com_browse.h"
 #include "version.h"
 #include "str_util.h"
-
+#ifdef WMS
+#include "timeval.h"
+#endif
 #include "ini_file.h"
 
 /*
