@@ -361,7 +361,7 @@ Client_ReceivePingTime (unsigned clientID, int _pingTime)
     /* inform application */
     Network_QueueEvent (XBNW_PingReceived, clientID);
   }
-  /* D2S_SendChat(dgram,0,0,"receive ping"); */
+   D2S_SendChat(dgram,0,0,"receive ping"); 
 } /* Client_ReceivePingTime */
 
 /*
@@ -370,8 +370,17 @@ Client_ReceivePingTime (unsigned clientID, int _pingTime)
 void
 Client_ReceiveChat (unsigned from, unsigned how, const char *chat)
 {
+  BMPlayer         *ps;
+  int counter=0;
+  char temp[40];
   Dbg_Out("+++CHAT+++ %s from %i: %s\n", how? "public":"private", from, chat);
+  for (ps = player_stat,counter=0; ps < player_stat + GetNumOfPlayers(); ps ++,counter++) {
+    if( counter==from)break;}
   Chat_Push(chat); /* TODO: add from/how info */
+  ps->chatmode=2;
+  sprintf(temp,"Pr %s:%s",p_string[counter].name,chat);
+  SetChat(temp);
+  ps->chatmode=0;
 } /* Client_ReceiveChat */
 
 /*

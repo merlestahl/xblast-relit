@@ -395,7 +395,7 @@ if(ps->chatmode!=1)
       break;
    case XBGK_CHAT_CHANGE_RECEIVER:
      target++;
-     sprintf(temp,"Sendind msg to %s",name[target%numofplayers]);
+     sprintf(temp,"Sendind msg to %s",p_string[target%numofplayers].name);
       SetGet(temp,XBTrue);
 	   
 	   break;
@@ -409,7 +409,7 @@ if(ps->chatmode!=1)
       	  }
 	}
 	if(ps->chatmode==1){
-	  if(ps->chatlen<CHAT_LEN){
+	  if(ps->chatlen<CHAT_LEN-strlen(p_string[counter].name+4)){
 	    ps->chatstring[ps->chatlen++]=data->value;
       SetGet(ps->chatstring,XBTrue);
 	  }else{

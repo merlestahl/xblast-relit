@@ -80,13 +80,13 @@ SetDefaultLeftKeyboard (CFGControlKeyboard *cfg)
   cfg->keyAbort       = GUI_StringToAtom ("A");
   cfg->keyAbortCancel = GUI_StringToAtom ("Z");
     /* Skywalker */
-  cfg->keyLaola       = GUI_StringToAtom ("F1");
-  cfg->keyLooser      = GUI_StringToAtom ("F2");
-  cfg->keyBot         = GUI_StringToAtom ("F5");
-  cfg->keyChatSend    = GUI_StringToAtom ("F6");
-  cfg->keyChatStart   = GUI_StringToAtom ("F7");
-  cfg->keyChatCancel  = GUI_StringToAtom ("F8");
-  cfg->keyChatChangeReceiver  = GUI_StringToAtom ("F9");
+  cfg->keyLaola       = GUI_StringToAtom ("1");
+  cfg->keyLooser      = GUI_StringToAtom ("2");
+  cfg->keyBot         = GUI_StringToAtom ("3");
+  cfg->keyChatStart   = GUI_StringToAtom ("4");
+  cfg->keyChatSend    = GUI_StringToAtom ("5");
+  cfg->keyChatCancel  = GUI_StringToAtom ("6");
+  cfg->keyChatChangeReceiver  = GUI_StringToAtom ("7");
     /* */
 } /* SetDefaultLeftKeyboard */
 
@@ -111,7 +111,11 @@ SetDefaultRightKeyboard (CFGControlKeyboard *cfg)
     /* Skywalker */
   cfg->keyLaola       = GUI_StringToAtom ("F3");
   cfg->keyLooser      = GUI_StringToAtom ("F4");
-  cfg->keyBot      = GUI_StringToAtom ("F6");
+  cfg->keyBot      = GUI_StringToAtom ("F5");
+  cfg->keyChatStart   = GUI_StringToAtom ("F6");
+  cfg->keyChatSend   = GUI_StringToAtom ("F7");
+  cfg->keyChatCancel  = GUI_StringToAtom ("F8");
+  cfg->keyChatChangeReceiver  = GUI_StringToAtom ("F9");
     /* */
 } /* SetDefaultLeftKeyboard */
 
@@ -172,7 +176,7 @@ StoreControlKeyboard (XBEventCode type, const CFGControlKeyboard *cfg)
     /* Skywalker */
   StoreEntry (section, atomKeyLaola,  	   cfg->keyLaola);
   StoreEntry (section, atomKeyLooser,  	   cfg->keyLooser);
-  StoreEntry (section, atomKeyBot,  	   cfg->keyBot);
+  StoreEntry (section, atomKeyBot,  	   cfg->keyBot); 
   StoreEntry (section, atomKeyChatSend,  	   cfg->keyChatSend);
   StoreEntry (section, atomKeyChatStart,  	   cfg->keyChatStart);
   StoreEntry (section, atomKeyChatCancel,  	   cfg->keyChatCancel);
@@ -252,7 +256,7 @@ LoadControlConfig (void)
     return;
   }
   /* set default values */
-  SetDefaultRightKeyboard (&cfgKeyboard);
+  SetDefaultRightKeyboard (&cfgKeyboard); 
   StoreControlKeyboard (XBE_KEYB_1, &cfgKeyboard);
   SetDefaultLeftKeyboard (&cfgKeyboard);
   StoreControlKeyboard (XBE_KEYB_2, &cfgKeyboard);
