@@ -97,7 +97,7 @@ UpdatePlayerLink (void)
 } /* UpdatePlayerLink */
 
 /*
- * determine active players and counts
+ * determine number of potentially available players/teams
  */
 static void
 GetActivePlayers (int *pa, int *pl, int *tm)
@@ -148,16 +148,18 @@ CheckConnections()
 {
   int pl, id;
   for (pl = 0; pl < serverGame.players.num; pl ++) {
+    /* get host id of player */
     id = serverGame.players.host[pl] + 1 - XBPH_Client1;
-    if (serverGame.players.host[pl] != XBPH_Server &&
-	serverGame.players.host[pl] != XBPH_Local  &&
-	playerLinked[pl] &&
-	! player_stat[pl].in_active &&
-	Network_GetHostState(id) == XBHS_None) {
-      /* override player action as suicide */
-      playerLinked[pl] = XBFalse;
-      serverAction[pl].suicide = XBTrue;
-      Dbg_Game("player %u at host %u disconnected, suiciding\n",pl,id);
+    /* only check remote host players */
+    if (serverGame.players.host[pl] != XBPH_Server && serverGame.players.host[pl] != XBPH_Local) {
+      /* check if host disconnect has to be registered */
+      if (playerLinked[pl] && Network_GetHostState(id) == XBHS_None) {
+	/* unlink disconnected players */
+	playerLinked[pl] = XBFalse;
+	Dbg_Game("player %u at host %u disconnected\n",pl,id);
+      }
+      /* override player action as suicide, if unlinked */
+      serverAction[pl].suicide = ! playerLinked[pl];
     }
   }
 } /* CheckConnections */
