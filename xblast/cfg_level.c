@@ -940,36 +940,14 @@ CheckRemoteLevelConfig() {
 } /* CheckRemoteLevelConfig */
 
 /*
- * check if received level config matches game version
- # major, minor and patch are required in Info section
- * major and minor must coincide
+ * check if received level is okay
+ * accept all levels without warnings
+ * warnings:
+ * - unknown features
+ * - incompatible server/client versions for some feature
  */
 XBBool
 CheckAnyLevelConfig(const DBRoot *level) {
-  int maj, min, pat;
-
-  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomVersionMajor, &maj) ) {
-    return(XBFalse);
-  }
-  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomVersionMinor, &min) ) {
-    return(XBFalse);
-  }
-  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomVersionPatch, &pat) ) {
-    return(XBFalse);
-  }
-  if (maj != VERSION_MAJOR ) {
-    return(XBFalse);
-  }
-  if (min != VERSION_MINOR ) {
-    return(XBFalse);
-  }
-  if (pat > VERSION_PATCH) {
-    return(XBFalse);
-  }
-  if (! ParseLevel(level) ) {
-    return XBFalse;
-  }
-  DB_Dump(level);
   if (GetWarningCount() > 0) {
     return XBFalse;
   }
