@@ -127,7 +127,6 @@ Client_Connect (CFGGameHost *cfg)
     return XBFalse;
   }
   Dbg_Client("Connected!\n");
-  Network_Clear();
   Network_SetType(XBNT_Client);
   return XBTrue;
 } /* Client_Connect */
@@ -901,7 +900,7 @@ void
 Client_SendChat(XBChat *chat)
 {
   if (NULL != comm) {
-    Dbg_Client("queueing chat line +%s+\n",chat->txt);
+    Dbg_Client("queueing chat line\n");
     C2S_SendChat(comm, chat);
   }
 } /* Client_SendChat */
