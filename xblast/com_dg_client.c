@@ -309,7 +309,6 @@ D2C_Port (unsigned id)
 XBBool
 D2C_Connected (unsigned id)
 {
-  assert (id > 0);
   assert (id < MAX_HOSTS);
   return (commList[id] != NULL);
 } /* D2C_Connected */
