@@ -14,8 +14,16 @@
 				<Directory Id="MainDir" Name="XBlast" LongName="XBlast TNT">
 					<Component Id="MainComponent" Guid="A6EDDA1C-E832-4D91-818A-E3BB393FA8DC" DiskId="1">
 						<CreateFolder/>
-						<!-- Add some files here... -->
-						<File Id="xblast.exe" Name="xblast.exe" LongName="xblast.exe" src="xblast.exe"/>
+						<!-- Add some files here... -->              
+	    <Shortcut Id="startmenuFoobar10" Directory="ProgramMenuDir" Name="XBlast"
+                LongName="XBlast TNT" Target="MainFeature" WorkingDirectory="MainDir"
+                Icon="xblast.exe" IconIndex="0" />
+              <Shortcut Id="desktopFoobar10" Directory="DesktopFolder" Name="XBlast"
+                LongName="XBlast TNT" Target="MainFeature" WorkingDirectory="MainDir"
+                Icon="xblast.exe" IconIndex="0" />
+						<File Id="xblast.exe" Name="xblast.exe" LongName="xblast.exe" src="xblast.exe"/>	
+						<File Id="xblast.ico" Name="xblast.ico" LongName="xblast.ico" src="xblast.ico"/>	
+    <File Id="README" Name="README"  src="README"/>
                         </Component>
 					<Directory Id="level" Name="level">
                         <Component Guid="D43DBE90-ED72-4850-A136-E22E608BF966" Id="level" DiskId="1">
@@ -1222,7 +1230,6 @@
 						<CreateFolder/>
 
 
-
 <File Id="bomb_0.pbm" Name="bomb_0~1.pbm" LongName="bomb_0.pbm" src="image\explosion\bomb_0.pbm"/>
 <File Id="bomb_0.ppm" Name="bomb_0~1.ppm" LongName="bomb_0.ppm" src="image\explosion\bomb_0.ppm"/>
 <File Id="bomb_1.pbm" Name="bomb_1~1.pbm" LongName="bomb_1.pbm" src="image\explosion\bomb_1.pbm"/>
@@ -1350,7 +1357,6 @@
                         <Directory Id="sprite" Name="sprite">
                             <Component Guid="4BE81B9C-4C79-46FF-9AE7-F21DD648BA22" Id="sprite" DiskId="1">
 						<CreateFolder/>
-
 
 <File Id="cowboy_B.epm" Name="cowboy~1.epm" LongName="cowboy_B.epm" src="image\sprite\cowboy_B.epm"/>
 <File Id="cowboy_B.pbm" Name="cowboy~1.pbm" LongName="cowboy_B.pbm" src="image\sprite\cowboy_B.pbm"/>
@@ -2613,7 +2619,6 @@
 						<CreateFolder/>
 
 <File Id="EPFL_stop.ppm" Name="EPFL_s~1.ppm" LongName="EPFL_stop.ppm" src="image\block\EPFL_stop.ppm"/>
-
 <File Id="air_pump.ppm" Name="air_pu~1.ppm" LongName="air_pump.ppm" src="image\block\air_pump.ppm"/>
 <File Id="bomb.ppm" Name="bomb.ppm" LongName="bomb.ppm" src="image\block\bomb.ppm"/>
 <File Id="bomb_floor.ppm" Name="bomb_f~1.ppm" LongName="bomb_floor.ppm" src="image\block\bomb_floor.ppm"/>
@@ -2819,7 +2824,6 @@
                             <Component Guid="C0597AA7-C8F9-4B0B-9942-E0B8AF9E1013" Id="score" DiskId="1">
 						<CreateFolder/>
 
-
 <File Id="led_off.ppm" Name="led_of~1.ppm" LongName="led_off.ppm" src="image\score\led_off.ppm"/>
 <File Id="led_on.ppm" Name="led_on~1.ppm" LongName="led_on.ppm" src="image\score\led_on.ppm"/>
 <File Id="player.epm" Name="player~1.epm" LongName="player.epm" src="image\score\player.epm"/>
@@ -2837,7 +2841,6 @@
                         <Directory Id="misc" Name="misc">
                             <Component Guid="AEF21DB4-B34B-4645-95C7-BEC682DA628E" Id="misc" DiskId="1">
 						<CreateFolder/>
-
 
 <File Id="color.ppm" Name="color.~1.ppm" LongName="color.ppm" src="image\misc\color.ppm"/>
 <File Id="icon_abort.pbm" Name="icon_a~1.pbm" LongName="icon_abort.pbm" src="image\misc\icon_abort.pbm"/>
@@ -2860,7 +2863,6 @@
                     <Directory Id="sounds" Name="sounds">
                         <Component Guid="AE978A35-513E-4EB9-A6E7-0892373D1405" Id="sounds" DiskId="1">
 						<CreateFolder/>
-
 
 
 <File Id="xb_app2.raw" Name="xb_app~1.raw" LongName="xb_app2.raw" src="sounds\xb_app2.raw"/>
@@ -2924,6 +2926,12 @@
                     </Directory>
 				</Directory>
 			</Directory>
+<Directory Id="ProgramMenuFolder" Name="PMenu" LongName="Programs">
+        <Directory Id="ProgramMenuDir" Name='XBlast' LongName="XBlast TNT" />
+      </Directory>
+
+
+	<Directory Id="DesktopFolder" Name="Desktop" />
 		</Directory>
 		<Feature Id="MainFeature" Title="Noname" Level="1">
 			<ComponentRef Id="MainComponent"/>
@@ -2935,5 +2943,7 @@
 			<ComponentRef Id="misc"/>
 			<ComponentRef Id="explosion"/>
 		</Feature>
+    <Icon Id="xblast.exe" src="xblast.exe" />
+
 	</Product>
 </Wix>
