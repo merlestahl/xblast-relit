@@ -146,13 +146,17 @@ LoadStatConfig (void)
   StatEntry        stat;
   StatEntry        sumStat;
 
-  /* create and load level statistics */
+  /* create empty database for level statistics */
   dbLevel = DB_Create (DT_Config, atomLevelStat);
-  assert (dbLevel != NULL); 
-  (void) DB_Load (dbLevel);
-  /* create player statitics */
+  assert (dbLevel != NULL);
+  /* load from file*/
+  Dbg_Config("loading level statistics\n");
+  if (!DB_Load (dbLevel)) {
+    Dbg_Config("no level statistics found!\n");
+  }
+  /* create empty database  for player statistics */
   dbPlayer = DB_Create (DT_Config, atomPlayerStat);
-  assert (dbLevel != NULL); 
+  assert (dbLevel != NULL);
   /* calculate player statistics from level statistics */
   i = 0;
   while (ATOM_INVALID != (level = DB_IndexSection (dbLevel, i ++) ) ) {
@@ -180,22 +184,24 @@ LoadStatConfig (void)
       }
     }
     CreateStatEntry (dbPlayer, player, atomTotal, &sumStat);
-  }  
+  }
 } /* LoadStatConfig */
 
 /*
  * save data to disk
  */
 void
-SaveStatConfig (void) 
+SaveStatConfig (void)
 {
   assert (dbLevel != NULL);
   if (DB_Changed (dbLevel)) {
     DB_Store (dbLevel);
+    Dbg_Config("storing level statistics\n");
   }
 #ifdef DEBUG
   assert (dbPlayer != NULL);
   DB_Store (dbPlayer);
+  Dbg_Config("storing player statistics\n");
 #endif
 } /* SaveStatConfig */
 
@@ -211,6 +217,7 @@ FinishStatConfig (void)
   if (NULL != dbPlayer) {
     DB_Delete (dbPlayer);
   }
+  Dbg_Config("statistics cleared\n");
 } /* FinishStatConfig */
 
 /*

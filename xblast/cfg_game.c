@@ -682,12 +682,14 @@ LoadGameConfig (void)
   /* remote database */
   dbRemote = DB_Create (DT_Config, atomRemoteGame);
   assert (dbRemote != NULL);
-  /* local daatabase */
+  /* local database */
   dbLocal = DB_Create (DT_Config, atomGame);
   assert (dbLocal != NULL);
+  Dbg_Config("loading local game config\n");
   if (DB_Load (dbLocal) ) {
     return;
   }
+  Dbg_Config("failed to load local game config, setting defaults\n");
   /* set default values */
   DefaultPlayerData();
   StoreGame (CT_Local, atomLocal,  &defaultGame);
@@ -698,18 +700,20 @@ LoadGameConfig (void)
 } /* LoadGameConfig */
 
 /*
- *
+ * save game config to file
  */
 void
 SaveGameConfig (void)
 {
   assert (dbLocal != NULL);
   if (DB_Changed (dbLocal) ) {
+    Dbg_Config("saving local game config\n");
     DB_Store (dbLocal);
   }
 #ifdef DEBUG
   assert (dbRemote != NULL);
   if (DB_Changed (dbRemote) ) {
+    Dbg_Config("saving remote game config\n");
     DB_Store (dbRemote);
   }
 #endif
@@ -729,6 +733,7 @@ FinishGameConfig (void)
     DB_Delete (dbRemote);
     dbRemote = NULL;
   }
+  Dbg_Config("game config cleared!");
 } /* FinishGameConfig */
 
 /*

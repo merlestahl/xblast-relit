@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -28,10 +28,15 @@
 /*
  * local variables
  */
+
+/* config database */
 static DBRoot *db = NULL;
+
+/* default sound */
 static const CFGSoundSetup defaultSoundSetup = {
   XBSM_None, XBTrue,
 };
+
 /* conversion tables for sound mode (alphanumeric sort by key) */
 static DBToInt convSoundModeTable[NUM_XBSM+1] = {
   { "Beep",    XBSM_Beep },
@@ -39,40 +44,47 @@ static DBToInt convSoundModeTable[NUM_XBSM+1] = {
   { "Waveout", XBSM_Waveout },
   { NULL,      NUM_XBSM },
 };
+
+/* default central address */
 static const CFGCentralSetup defaultCentralSetup = {
   "xblast.debian.net", 16160,
 };
 
 /*
- * load config database
+ * load xblast config database
  */
 void
 LoadXBlastConfig (void)
 {
+  /* create empty database */
   db = DB_Create (DT_Config, atomXblast);
   assert (db != NULL);
+  /* load it */
+  Dbg_Config("loading xblast config\n");
   if (DB_Load (db)) {
     return;
   }
-  /* set defaults */
+  Dbg_Config("failed to load xblast config, setting defaults\n");
+  /* set defaults if load failed */
   StoreSoundSetup (&defaultSoundSetup);
   DB_Store (db);
 } /* LoadXBlastConfig */
 
 /*
- * save config database
+ * save xblast config database to disk
  */
 void
 SaveXBlastConfig (void)
 {
   assert (NULL != db);
   if (DB_Changed (db)) {
+    Dbg_Config("saving xblast config\n");
     DB_Store (db);
   }
 } /* SaveXBlastConfig */
 
 /*
- * clean up
+ * clear xblast config database
  */
 void
 FinishXBlastConfig (void)
@@ -81,17 +93,17 @@ FinishXBlastConfig (void)
     DB_Delete (db);
     db = NULL;
   }
+  Dbg_Config("xblast config cleared\n");
 } /* FinishXBlastConfig */
 
 /*
- * store steup for sound
+ * store setup for sound
  */
 void
 StoreSoundSetup (const CFGSoundSetup *sound)
 {
   DBSection  *section;
   const char *key;
-
   assert (NULL != sound);
   assert (NULL != db);
   /* create section for sound */
@@ -113,7 +125,6 @@ XBBool
 RetrieveSoundSetup (CFGSoundSetup *sound)
 {
   const DBSection *section;
-
   assert (NULL != db);
   assert (NULL != sound);
   /* set default value */

@@ -623,13 +623,16 @@ LoadLevelConfig (void)
 #ifdef DEBUG
   Dbg_StartClock ();
 #endif
-  /* create and load level database */
+  /* create empty level database */
   dbLevel = DB_Create (DT_Config, atomLevel);
   assert (dbLevel != NULL);
-  if (DB_LoadDir (dbLevel, GAME_DATADIR"/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel)) {
-    DB_Store (dbLevel);
+  /* scan search paths */
+  Dbg_Config("loading list of levels\n");
+  if (! DB_LoadDir (dbLevel, GAME_DATADIR"/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel) ) {
+    Dbg_Config("no levels found!\n");
   }
-  Dbg_Level ("init levels: %lu msec\n", Dbg_FinishClock ());
+  SaveLevelConfig();
+  Dbg_Out("init levels: %lu msec\n", Dbg_FinishClock ());
 } /* LoadLevelConfig */
 
 /*
@@ -640,6 +643,7 @@ SaveLevelConfig (void)
 {
   assert (dbLevel != NULL);
   if (DB_Changed (dbLevel) ) {
+    Dbg_Config("saving level list!\n");
     DB_Store (dbLevel);
   }
 } /* SaveLevelConfig */
@@ -671,6 +675,7 @@ FinishLevelConfig (void)
     DB_Delete (levelLocal);
     levelLocal = NULL;
   }
+  Dbg_Config("level config clear!\n");
 } /* FinishLevelConfig */
 
 /*

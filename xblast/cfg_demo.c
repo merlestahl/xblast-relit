@@ -57,9 +57,9 @@ LoadDemoConfig (void)
   /* load list of recorded demos */
   dbList = DB_Create (DT_Config, atomDemo);
   assert (NULL != dbDemo);
-  if (DB_LoadDir (dbList, "demo", "dem", DT_Demo, atomTime, atomInfo, NULL) ) {
-    DB_Store (dbList);
-  }
+  Dbg_Config("loading list of demos\n");
+  DB_LoadDir (dbList, "demo", "dem", DT_Demo, atomTime, atomInfo, NULL);
+  SaveDemoConfig();
 } /* LoadDemoConfig */
 
 /*
@@ -71,6 +71,7 @@ SaveDemoConfig (void)
   /* list of demos database */
   assert (dbList != NULL);
   if (DB_Changed (dbList) ) {
+    Dbg_Config("saving list of demos\n");
     DB_Store (dbList);
   }
 } /* SaveDemoConfig */
@@ -81,17 +82,15 @@ SaveDemoConfig (void)
 void
 FinishDemoConfig (void)
 {
-  /* single demo database */
+  /* remove single demo database */
   assert (dbDemo != NULL);
   DB_Delete (dbDemo);
   dbDemo = NULL;
-  /* list of demos database */
-  assert (dbList != NULL);
-  if (DB_Changed (dbList) ) {
-    DB_Store (dbList);
-  }
+  /* save and remove list of demos database */
+  SaveDemoConfig();
   DB_Delete (dbList);
   dbList = NULL;
+  Dbg_Config("demo config cleared\n");
 } /* FinishDemoConfig */
 
 /*

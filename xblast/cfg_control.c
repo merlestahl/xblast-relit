@@ -253,19 +253,22 @@ RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard *cfg)
 
 /*
  * int and load controls config
- */ 
+ */
 void
 LoadControlConfig (void)
 {
   CFGControlKeyboard cfgKeyboard;
-
+  /* create empty database */
   dbControl = DB_Create (DT_Config, atomControl);
   assert (dbControl != NULL);
+  /* load from file */
+  Dbg_Config("loading control configs\n");
   if (DB_Load (dbControl) ) {
     return;
   }
+  Dbg_Config("failed to load control configs, settting defaults\n");
   /* set default values */
-  SetDefaultRightKeyboard (&cfgKeyboard); 
+  SetDefaultRightKeyboard (&cfgKeyboard);
   StoreControlKeyboard (XBE_KEYB_1, &cfgKeyboard);
   SetDefaultLeftKeyboard (&cfgKeyboard);
   StoreControlKeyboard (XBE_KEYB_2, &cfgKeyboard);
@@ -281,6 +284,7 @@ SaveControlConfig (void)
 {
   assert (dbControl != NULL);
   if (DB_Changed (dbControl) ) {
+    Dbg_Config("storing control configs\n");
     DB_Store (dbControl);
   }
 } /* SaveControlConfig  */
@@ -292,6 +296,8 @@ void
 FinishControlConfig (void)
 {
   DB_Delete (dbControl);
+  dbControl = NULL;
+  Dbg_Config("control config cleared\n");
 } /* FinishControlConfig  */
 
 /*

@@ -524,9 +524,11 @@ LoadPlayerConfig (void)
   /* initialiaze config database */
   dbLocal = DB_Create (DT_Config, atomPlayer);
   assert (dbLocal != NULL);
+  Dbg_Config("loading local player configs\n");
   if (DB_Load (dbLocal)) {
     return;
   }
+  Dbg_Config("failed to load player config, setting defaults\n");
   /* set some useful default values */
   for (i = 0; i < NUM_DEFAULT_PLAYERS; i ++) {
     atom = GUI_StringToAtom (defaultName[i]);
@@ -547,11 +549,13 @@ SavePlayerConfig (void)
 {
   assert (dbLocal != NULL);
   if (DB_Changed (dbLocal) ) {
+    Dbg_Config("saving local player configs\n");
     DB_Store (dbLocal);
   }
 #ifdef DEBUG
   assert (dbRemote != NULL);
   if (DB_Changed (dbRemote) ) {
+    Dbg_Config("saving remote player configs\n");
     DB_Store (dbRemote);
   }
 #endif
@@ -571,6 +575,7 @@ FinishPlayerConfig (void)
     DB_Delete (dbRemote);
     dbRemote = NULL;
   }
+  Dbg_Config("player configs cleared\n");
 } /* FinishPlayerConfig */
 
 /*
