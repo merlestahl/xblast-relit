@@ -1504,37 +1504,32 @@ DoExplosions (void)
       }
     }
     if ((*doSpecialBombFunction[ptr->type])(ptr)) {
-      if(slowMotionBurst){
+      if (slowMotionBurst) {
 	if( ptr->count>0){
-
-	ptr->count+= ptr->countslower2%slowMotionBurst==0;
-	}
-	else{
-	ptr->count++;
+	  ptr->count += ptr->countslower2 % slowMotionBurst==0;
+	} else {
+	  ptr->count++;
 	}
 	ptr->countslower+= ptr->countslower2%slowMotionBurst==0;
 	ptr->countslower2++;
-      }else{
+      } else {
 	ptr->count++;
       }
-
       if ( 2 == ptr->count && 
 	   NULL != ptr->sprite ) {
 	DeleteSprite (ptr->sprite);
 	ptr->sprite = NULL;
       }
-    }else{
+    } else {
       /* bomb deleted you must set explicitly to NULL (dont ask me why) */
-   /* if(doSpecialBombFunction[ptr->type]==SpecialBombDestruction||
-       doSpecialBombFunction[ptr->type]==SpecialBombConstruction){
-      
-    }*/ptr=NULL;
+      /* if (doSpecialBombFunction[ptr->type]==SpecialBombDestruction||
+         doSpecialBombFunction[ptr->type]==SpecialBombConstruction){	 
+    }*/
+      ptr=NULL;
     }
-    
-    if(ptr!=NULL){
-    ptr=ptr->next;
-    }
-    else{
+    if (ptr!=NULL) {
+      ptr=ptr->next;
+    } else {
        ptr = nextPtr;
     }
   }

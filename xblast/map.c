@@ -320,14 +320,17 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
     Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbHidden));
     extraProb.evil = extraProb.invinc;
   }
-  /* ProbHidden has default */
+  /* SlowFlame has default */
   if (DB_GetEntryInt (section,atomSlowFlame , &prob) ) {
     slowFlame =prob;
   } else {
-    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbHidden));
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomSlowFlame));
     slowFlame = 1;
   }
+  /* remove #if..#endif to reactivate SlowMotionBursts */
+#if 0
   SetSlowMotionBurst(slowFlame);
+#endif
   /* the layout */
   for (y = 0; y < MAZE_H; y ++) {
     if (! DB_GetEntryString (section, atomArrayRow00[y], &s) ) {
