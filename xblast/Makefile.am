@@ -54,7 +54,8 @@ xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	common.h menu_layout.h
 
 EXTRA_DIST =  xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
-	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile
+	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
+	image level sounds
 
 LDADD =
 
@@ -75,4 +76,9 @@ install-data-local:
 	  $(mkinstalldirs) $(game_datadir)/ ; \
 	  $(mkinstalldirs) $(game_datadir)//level; \
 	  cp -r $(srcdir)/level/* $(game_datadir)//level;\
+	fi \
+	if test -d $(srcdir)/sounds; then \
+	  $(mkinstalldirs) $(game_datadir)/ ; \
+	  $(mkinstalldirs) $(game_datadir)//sounds; \
+	  cp -r $(srcdir)/sounds/* $(game_datadir)//sounds;\
 	fi \
