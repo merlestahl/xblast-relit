@@ -104,6 +104,8 @@ InitServerData(CFGGame *cfgGame)
 
 /*
  * start listening for clients
+ *
+ * should always be start for server!
  */
 XBBool
 Server_StartListen (CFGGameHost *cfg)
@@ -136,7 +138,7 @@ Server_StartListen (CFGGameHost *cfg)
     }
   }
   Dbg_Server("listening for LAN queries on UDP port %u\n", 16168);
-  /* TODO: clean query sockets cleanly, so this is not needed */
+  /* force stop on old query sockets - unlikely that they are still active, but not impossible */
   if (query!=NULL) {
     Dbg_Server("removing old query sockets\n");
     Server_StopNewGame();
@@ -156,6 +158,7 @@ Server_StartListen (CFGGameHost *cfg)
 
 /*
  * remove listen ports
+ *
  */
 void
 Server_StopListen (void)
@@ -170,10 +173,6 @@ Server_StopListen (void)
     CommDelete (replyComm);
     replyComm = NULL;
     Dbg_Server("stopped listening for LAN queries\n");
-  }
-  if (query!=NULL) {
-    Dbg_Server("leaving central queries open to ensure sending\n");
-    /* TODO: force send on query sockets before cleaning, see above TODO */
   }
 } /* Server_StopListen */
 
@@ -278,9 +277,14 @@ Server_SendDisconnectAll (void)
     Server_DgramDisconnect (clientID);
   }
   Network_Clear();
+  if (NULL != query) {
+    Dbg_Server("queuing close to central, mark for shutdown after send\n");
+    Server_CloseNewGame();
+  }
   if (listenComm == NULL) {
     Network_SetType(XBNT_None);
   }
+  Dbg_Server("*** all data completely cleared ***\n");
 } /* Server_SendDisconnectAll */
 
 /******************
@@ -1472,7 +1476,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
   query = calloc (1 + numInter, sizeof (XBComm *));
   assert (NULL != query);
   Dbg_Server("connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
-  /* start query on one device */
+  /* start query on at most one device */
   /* FIXXX used to be i=1 worked on linux */
 #ifdef W32
   Dbg_Server("W32\n");
@@ -1490,6 +1494,9 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
       j ++;
     }
   }
+  /* make sure not more than one device is used, would clash with close routines */
+  assert(j==1);
+  /* queue initial data to central */
   Server_RestartNewGame(1,"");
 } /* Server_StartCentralNewGame */
 
@@ -1530,25 +1537,32 @@ Server_CloseNewGame (void)
 } /* Server_CloseNewGame */
 
 /*
- * delete connection to central
+ * delete open connection to central
  */
 void
 Server_StopNewGame (void)
 {
   size_t i;
-
   /* delete communications */
-  if (NULL == query) {
-    return;
-  }
+  assert (NULL != query);
   for (i = 0; query[i] != NULL; i ++) {
+    assert(i==0);
+    Dbg_Server("forcing stop of previous newgame\n");
     CommDelete (query[i]);
   }
+} /* Server_StopQuery */
+
+/*
+ * receive close event from query
+ */
+void
+Server_ReceiveNewGameClose (void)
+{
+  assert (NULL != query);
   free (query);
   query = NULL;
   Dbg_Server ("removed newgame sockets to central\n");
-} /* Server_StopQuery */
-
+} /**/
 
 /*
  * end of file server.c

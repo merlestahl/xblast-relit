@@ -129,6 +129,7 @@ extern void Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSet
 extern void Server_RestartNewGame (int num, const char *score);
 extern void Server_CloseNewGame (void);
 extern void Server_StopNewGame (void);
+extern void Server_ReceiveNewGameClose (void);
 
 #endif
 /*
