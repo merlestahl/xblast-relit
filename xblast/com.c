@@ -21,22 +21,24 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "com.h"
-
 #include "com_base.h"
 #include "net_socket.h"
 
 /*
- * communication prt becomes writeable
+ * file descriptor becomes writeable
  */
 void
 CommWriteable (int fd)
 {
+  /* find associated XBComm */
   XBComm *comm = CommFind (fd);
   if (NULL != comm) {
+    /* call write handler */
     assert (NULL != comm->writeFunc);
     switch ((*comm->writeFunc) (comm)) {
     case XCR_Finished:
     case XCR_Error:
+      /* remove on error or finish */
       assert (NULL != comm->deleteFunc);
       (void) (*comm->deleteFunc) (comm);
       break;
@@ -44,20 +46,23 @@ CommWriteable (int fd)
       break;
     }
   }
-} /* CommWrite */
+} /* CommWriteable */
 
 /*
- * communication prt becomes readable
+ * file descriptor becomes readable
  */
 void
 CommReadable (int fd)
 {
+  /* find associated XBComm */
   XBComm *comm = CommFind (fd);
   if (NULL != comm) {
+    /* call read handler */
     assert (NULL != comm->readFunc);
     switch ((*comm->readFunc) (comm)) {
     case XCR_Finished:
     case XCR_Error:
+      /* remove on error or finish */
       assert (NULL != comm->deleteFunc);
       (void) (*comm->deleteFunc) (comm);
       break;
@@ -65,7 +70,7 @@ CommReadable (int fd)
       break;
     }
   }
-} /* CommRead */
+} /* CommReadable */
 
 /*
  * delete given communication

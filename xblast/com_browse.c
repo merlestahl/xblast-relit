@@ -44,7 +44,6 @@ CreateBrowseData (const char *hostname, unsigned port, XBBool broadcast, const X
   XBBrowseData  *ptr;
   size_t         len;
   unsigned char  data[MAX_DGRAM_SIZE];
-
   /* write telegram */
   assert (NULL != tele);
   len = BrowseTele_Write (tele, data);
@@ -84,7 +83,6 @@ static XBCommResult
 WriteBrowse (XBComm *comm)
 {
   XBBrowseData *next;
-
   /* get communication */
   XBCommBrowse *bComm = (XBCommBrowse *) comm;
   assert (NULL != bComm);
@@ -186,7 +184,6 @@ void
 Browse_Send (XBCommBrowse *bComm, const char *hostname, unsigned port, XBBool broadcast, const XBBrowseTeleAny *tele)
 {
   XBBrowseData *ptr;
-
   assert (NULL != bComm);
   /* append data to queue */
   ptr = CreateBrowseData (hostname, port, broadcast, tele);
@@ -209,7 +206,6 @@ void
 Browse_Finish (XBCommBrowse *bComm)
 {
   XBBrowseData *next;
-
   /* clean up send queue */
   while (NULL != bComm->sndFirst) {
     next = bComm->sndFirst->next;
