@@ -630,8 +630,12 @@ MenuTeamPoll (XBMenuItem *ptr)
   assert (NULL != team);
   assert (NULL != team->upFunc);
   if ( (*team->upFunc) ( team->id, team->player, &team->cTeam, team->cTeamReq) ) {
-    /* update state */
     assert (team->cTeam < NUM_XBTS);
+    /* reset local request if state invalid */
+    if (team->cTeam == XBTS_Invalid) {
+      team->lTeam = XBTS_Invalid;
+    }
+    /* update state */
     SetSpriteText (team->sSprite, teamText[team->cTeam]);
     /* check if local request needs to be cleared */
     if (team->cTeam == team->lTeam) {
