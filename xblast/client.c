@@ -112,6 +112,9 @@ InitClient ()
   Dbg_Client("Initializing data\n");
   memset (pingTime, 0xFF, sizeof (pingTime));
   memset (hostState, 0xFF, sizeof (hostState));
+  memset (teamState, 0xFF, sizeof (teamState));
+  memset (hostStateReq, 0xFF, sizeof (hostState));
+  memset (teamStateReq, 0xFF, sizeof (teamState));
   serial = 0xFF;
 } /* InitClient */
 
@@ -132,6 +135,7 @@ Client_Connect (CFGGameHost *cfg)
   assert (comm == NULL);
   comm = C2S_CreateComm (cfg);
   if (NULL == comm) {
+    Dbg_Client("failed to connect!\n");
     return XBFalse;
   }
   return XBTrue;
@@ -144,13 +148,13 @@ Client_Connect (CFGGameHost *cfg)
 void
 Client_DgramDisconnect ()
 {
-  Dbg_Client("disconnecting Dgram to server\n");
   if (dgram != NULL) {
+    Dbg_Client("disconnecting Dgram to server\n");
     /* stop polling */
     GUI_SubtractPollFunction (PollDatagram);
     /* delete connection */
     CommDelete (dgram);
-    dgram = NULL; /* TODO: CommDgServer should call Client_SetDisconnected after freeing*/
+    dgram = NULL;
   }
 } /* Client_DgramDisconnect */
 
@@ -160,10 +164,10 @@ Client_DgramDisconnect ()
 void
 Client_StreamDisconnect ()
 {
-  Dbg_Client("disconnecting Stream to server\n");
   if (comm != NULL) {
+    Dbg_Client("disconnecting Stream to server\n");
     CommDelete (comm);
-    assert(comm == NULL);
+    comm = NULL;
   }
 } /* Client_StreamDisconnect */
 
@@ -179,6 +183,7 @@ Client_Disconnect ()
 
 /*
  * XBComm communicates successful disconnect
+ * should be part of StreamError
  */
 void
 Client_SetDisconnected (XBBool tcp)
@@ -193,41 +198,82 @@ Client_SetDisconnected (XBBool tcp)
   serial = 0xFF;
 } /* Client_SetDisconnected */
 
+/***************************
+ * poll function for dgram *
+ ***************************/
+
+/*
+ * polling for datagram connections: send pings, disconnect on timeout
+ */
+static void
+PollDatagram (const struct timeval *tv)
+{
+  if (! D2S_Connected (dgram)) {
+    Dbg_Client("sending connection ping to server\n");
+    D2S_SendConnect (dgram);
+  }
+  if (NULL != dgram && D2S_Timeout (dgram, tv)) {
+    /* disconnect from server */
+    Dbg_Client("dgram to server timed out\n");
+    Client_Disconnect ();
+    Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
+    GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
+  }
+} /* PollDatagram */
+
 /******************
  * error handling *
  ******************/
 
 /*
- * i/o error occurred
+ * stream error occurred
+ * only for use as notification before shutdown by com_to_server.c!
  */
 void
-Client_IOError (XBBool tcp)
+Client_StreamError (XBClientConstants code)
 {
-  Dbg_Client("I/O error on %s to server\n", tcp ? "Stream" : "Dgram");
-  /* shutdown dgram only, shutdown of stream is done by delete handler */
+  switch (code) {
+  case XBCC_WriteError:
+    Dbg_Client("write error on stream to server, disconnecting\n");
+    break;
+  default:
+    Dbg_Client("unknown error (%u) on stream to server, disconnecting\n",code);
+  }
+  comm = NULL; /* freeing is done in oom_to_server */
+  serial = 0xff;
   Client_DgramDisconnect();
-  /* inform application */
-  Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
+  /* queue event for GUI display */
+  Network_QueueEvent (XBNW_Error, code);
   GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
-} /* Client_IOError */
+} /* Client_StreamError */
 
 /*
- * timeout occurred on dgram
+ * error occurred on dgram
+ * only for use as notification before shutdown by com_dg_server!
  */
 void
-Client_DgramTimeOut ()
+Client_DgramError (XBClientConstants code)
 {
-  Dbg_Client("dgram to server timed out\n");
-  /* shutdown dgram, stream is needed, too?! */
-  Client_DgramDisconnect();
-  /* inform application */
-  Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
+  switch (code) {
+  case XBCC_WriteError:
+    Dbg_Client("write error on dgram to server, disconnecting\n");
+    break;
+  case XBCC_ConnFailed:
+    Dbg_Client("dgram failed to connect to server, disconnecting\n");
+    break;
+  default:
+    Dbg_Client("unknown error (%u) on dgram to server, disconnecting\n",code);
+  }
+  dgram = NULL; /* freeing is done in oom_dg_server */
+  serial = 0xff;
+  Client_StreamDisconnect();
+  /* queue event for GUI display */
+  Network_QueueEvent (XBNW_Error, code);  /* TODO: put in more info here for GUI */
   GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
 } /* Client_DgramTimeOut */
 
 /*
- * TODO: replace with above!
- * tcp i/o error or udp timeout 
+ * TODO: replace with Client_StreamError!
  */
 void
 Client_NotifyError ()
@@ -339,7 +385,12 @@ Client_ReceiveLevelConfig (unsigned iob, const char *data)
 void
 Client_ReceiveDisconnect (unsigned id)
 {
-  Dbg_Client("host #%u disconnected\n",id);
+  if (id == 0) {
+    Dbg_Client("server disconnected, cleaning up!\n");
+    Client_Disconnect();
+  } else {
+    Dbg_Client("host #%u disconnected\n",id);
+  }
   Network_QueueEvent (XBNW_Disconnected, id);
 } /* Client_ReceiveDisconnect */
 
@@ -847,25 +898,6 @@ Client_SendWinner(unsigned team)
   }
 } /* Client_SendWinner */
 
-/***************************
- * poll function for dgram *
- ***************************/
-
-/*
- * polling for datagram connections: send pings, disconnect on timeout
- */
-static void
-PollDatagram (const struct timeval *tv)
-{
-  if (! D2S_Connected (dgram)) {
-    D2S_SendConnect (dgram);
-  }
-  if (NULL != dgram && D2S_Timeout (dgram, tv)) {
-    /* disconnect from server */
-    Client_NotifyError ();
-  }
-} /* PollDatagram */
-
 
 /*------------------------------------------------------------------------*
  *
@@ -1034,7 +1066,7 @@ Client_ReceiveReply (const char *host, unsigned short port, int ping, const char
   ptr->game.numLives  = numLives;
   ptr->game.numWins   = numWins;
   ptr->game.frameRate = frameRate;
-  
+ 
   /* append to list */
   if (NULL == lastGame) {
     firstGame = lastGame = nextGame = ptr;

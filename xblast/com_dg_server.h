@@ -30,18 +30,22 @@
 /*
  * global prototypes
  */
+
+/* constructor */
 extern XBComm *D2S_CreateComm (const char *local, const char *host, unsigned short port);
+
+/* get local data */
 extern unsigned short D2S_Port (const XBComm *);
 extern XBBool D2S_Timeout (const XBComm *, const struct timeval *tv);
 extern XBBool D2S_Connected (const XBComm *);
 
-extern void D2S_Disconnect (XBComm *);
-
+/* set local data */
 extern void   D2S_Reset (XBComm *comm);
+
+/* queue data */
 extern void   D2S_SendConnect (XBComm *comm);
 extern void   D2S_SendPlayerAction (XBComm *comm, int gameTime, const PlayerAction *data);
 extern void   D2S_SendFinish (XBComm *comm, int gameTime);
-extern void   D2S_SendChat (XBComm *comm, unsigned to, unsigned how, const char *chat);
 extern XBBool D2S_Flush (XBComm *comm);
 
 #endif

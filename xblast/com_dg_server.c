@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -31,6 +31,10 @@
 typedef struct {
   XBCommDgram dgram;
 } XBCommDgramServer;
+
+/***********
+ * handler *
+ ***********/
 
 /*
  * client received ping or times from server
@@ -65,7 +69,7 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   switch (info) {
   case XBDI_LOSS:
     /* client received future frames - data loss */
-    /* TODO: inform client */
+    Client_DgramError(XBCC_Loss);
     Dbg_D2S("data loss from server!\n");
     return XBFalse;
   case XBDI_FINISH:
@@ -76,19 +80,19 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   case XBDI_WRITEERR:
     /* client failed to write */
     Dbg_D2S("write error to server!\n");
-    /* TODO: inform client to disconnect tcp connection and why */
-    /* TODO: inform client to clear udp connection */
+    Client_DgramError(XBCC_WriteError);
     return XBTrue;
   case XBDI_CONFAIL:
-    /* server failed to establish connection */
+    /* failed to establish connection */
     Dbg_D2S("failed to connect to server!\n");
-    /* TODO: inform server to disconnect tcp connection and why */
-    /* TODO: inform client to clear udp connection */
+    Client_DgramError(XBCC_ConnFailed);
     return XBTrue;
   case XBDI_PARSED:
+    /* data from server is parsed */
     dgram->queue = dgram->rcvfirst;
     return XBFalse;
   default:
+    Dbg_D2S("unrecognized dgram info!\n");
     return XBFalse;
   }
 } /* ReceiveInfo */
@@ -102,6 +106,10 @@ ReceivePlayerAction (XBCommDgram *dComm, int gameTime, const PlayerAction *playe
   Dbg_D2S("actions for gt=%u received from server\n", gameTime);
   Client_ReceivePlayerAction (gameTime, playerAction);
 } /* ReceivePlayerAction */
+
+/***************
+ * constructor *
+ ***************/
 
 /*
  * create datagram connection server
@@ -136,6 +144,10 @@ D2S_CreateComm (const char *localname, const char *hostname, unsigned short port
   return &dComm->dgram.comm;
 } /* D2C_CreateComm */
 
+/******************
+ * get local data *
+ ******************/
+
 /*
  * get port for client
  */
@@ -144,6 +156,10 @@ D2S_Port (const XBComm *comm)
 {
   return Dgram_Port ((XBCommDgram *) comm);
 } /* D2C_Port */
+
+/******************
+ * set local data *
+ ******************/
 
 /*
  * reset datagram connection
@@ -156,12 +172,48 @@ D2S_Reset (XBComm *comm)
 } /* D2S_Reset */
 
 /*
+ * check for datagram timeout
+ */
+XBBool
+D2S_Timeout (const XBComm *comm, const struct timeval *tv)
+{
+  XBCommDgram *dgram = (XBCommDgram *) comm;
+  assert (NULL != dgram);
+  assert (NULL != tv);
+  return (0 != dgram->lastSnd.tv_sec && tv->tv_sec - dgram->lastSnd.tv_sec > LINK_LOST);
+} /* D2S_Timeout */
+
+/*
+ * check if server is already connected (i.e. has send a datagram)
+ */
+XBBool
+D2S_Connected (const XBComm *comm)
+{
+  XBCommDgram *dgram = (XBCommDgram *) comm;
+  assert (NULL != dgram);
+  return dgram->connected;
+} /* D2S_Connected */
+
+/**************
+ * queue data *
+ **************/
+
+/*
+ * send connect datagram to server
+ */
+void
+D2S_SendConnect (XBComm *comm)
+{
+  Dgram_SendPing ((XBCommDgram *) comm);
+} /* D2S_SendConnect */
+
+/*
  * send player action to client
  */
 void
 D2S_SendPlayerAction (XBComm  *comm, int gameTime, const PlayerAction *playerAction)
 {
-  Dbg_D2S("sending action for gt=%u to server\n", gameTime);
+  Dbg_D2S("queueing action for gt=%u to server\n", gameTime);
   Dgram_SendPlayerAction ((XBCommDgram *) comm, gameTime, playerAction);
 } /* D2C_SendPlayerAction */
 
@@ -171,7 +223,7 @@ D2S_SendPlayerAction (XBComm  *comm, int gameTime, const PlayerAction *playerAct
 void
 D2S_SendFinish (XBComm *comm, int gameTime)
 {
-  Dbg_D2S("FINISH for server\n");
+  Dbg_D2S("queueing FINISH for server\n");
   Dgram_SendFinish ((XBCommDgram *) comm, gameTime);
 } /* D2S_SendFinish */
 
@@ -190,41 +242,6 @@ D2S_Flush (XBComm *comm)
   Dbg_D2S("resending frames to server\n");
   return Dgram_Flush (dgram);
 } /* D2S_Flush */
-
-/*
- * check for datagram timeout
- */
-XBBool
-D2S_Timeout (const XBComm *comm, const struct timeval *tv)
-{
-  XBCommDgram *dgram = (XBCommDgram *) comm;
-
-  assert (NULL != dgram);
-  assert (NULL != tv);
-
-  return (0 != dgram->lastSnd.tv_sec && tv->tv_sec - dgram->lastSnd.tv_sec > LINK_LOST);
-} /* D2S_Timeout */
-
-/*
- * check if server is already connected (i.e. has send a datagram)
- */
-XBBool
-D2S_Connected (const XBComm *comm)
-{
-  XBCommDgram *dgram = (XBCommDgram *) comm;
-
-  assert (NULL != dgram);
-  return dgram->connected;
-} /* D2S_Connected */
-
-/*
- * send connect datagram to server
- */
-void
-D2S_SendConnect (XBComm *comm)
-{
-  Dgram_SendPing ((XBCommDgram *) comm);
-} /* D2S_SendConnect */
 
 /*
  * end of file com_dg_server.c

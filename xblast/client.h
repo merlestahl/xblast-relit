@@ -41,66 +41,77 @@ typedef struct _xb_network_game {
   int             frameRate; /* frame per second */
 } XBNetworkGame;
 
+typedef enum {
+  XBCC_Loss,            /* data loss on dgram */
+  XBCC_WriteError,      /* write error on dgram/stream */
+  XBCC_ConnFailed,      /* connection failed on dgram */
+} XBClientConstants;
 /*
  * global prototypes
  */
 
+/* connecting/disconnecting */
 extern XBBool Client_Connect (CFGGameHost *);
-
 extern void Client_Disconnect (void);
 extern void Client_SetDisconnected (XBBool);
 
-extern unsigned Client_ID();
-extern void Client_SendSync (XBNetworkEvent);
+/* error handling */
+extern void Client_StreamError (XBClientConstants);
+extern void Client_DgramError (XBClientConstants);
 extern void Client_NotifyError (void);
 
+/* receiving data */
 extern void Client_ReceiveGameConfig (unsigned, const char *data);
 extern void Client_ReceivePlayerConfig (unsigned, unsigned, const char *data);
-extern void Client_ReceiveLevelConfig (unsigned, const char *data);
-extern void Client_ReceiveDisconnect (unsigned);
 extern void Client_ReceiveDgramPort (unsigned id, unsigned short);
-extern void Client_ReceiveStart (unsigned);
-extern void Client_ReceiveRandomSeed (unsigned);
-extern void Client_ReceiveSync (XBNetworkEvent);
 extern void Client_ReceiveHostState (unsigned, XBBool);
-extern unsigned Client_GetHostState (unsigned id);
 extern void Client_ReceiveTeamState (unsigned, unsigned);
 extern void Client_ReceiveChat(XBChat *);
-
+extern void Client_ReceivePingTime (unsigned clientID, int pingTime);
+extern void Client_ReceiveStart (unsigned);
+extern void Client_ReceiveSync (XBNetworkEvent);
+extern void Client_ReceiveLevelConfig (unsigned, const char *data);
+extern void Client_ReceiveRandomSeed (unsigned);
 extern void Client_ReceivePlayerAction (int, const PlayerAction *);
 extern void Client_ReceiveFinish (void);
-extern void Client_ReceivePingTime (unsigned clientID, int pingTime);
-extern void Client_GetPlayerAction (int, PlayerAction *);
+extern void Client_ReceiveAsync(XBBool as);
+extern void Client_ReceiveDisconnect (unsigned);
+
+/* retrieving local data */
+extern unsigned Client_ID();
+extern unsigned Client_GetHostState (unsigned id);
 extern int  Client_GetPingTime (unsigned clientID);
+extern XBBool Client_RejectsLevel(void);
+extern XBBool Client_FixedLevel(void);
+extern void Client_GetPlayerAction (int, PlayerAction *);
+extern XBBool Client_LevelAsynced(void);
 
-extern void   Client_ResetPlayerAction (void);
-extern void   Client_SendPlayerAction (int, const PlayerAction *);
-extern void   Client_FinishPlayerAction (int gameTime);
+/* setting local data */
+extern void Client_LevelRejection(XBBool);
+extern void Client_LevelFix(XBBool);
+extern void Client_ResetPlayerAction (void);
+extern void Client_ActivateLevel (unsigned);
+extern void Client_SetLevelAsync(XBBool);
+
+/* queueing data */
+extern void Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *chat);
+extern void Client_SendSync (XBNetworkEvent);
+extern void Client_SendLevelCheck ();
+extern void Client_SendPlayerAction (int, const PlayerAction *);
+extern void Client_FinishPlayerAction (int gameTime);
 extern XBBool Client_FlushPlayerAction (void);
+extern void Client_SendWinner(unsigned team);
 
-extern void   Client_StartQuery (void);
-extern void   Client_StartCentralQuery (void); // XBCC
-extern void   Client_RestartQuery (void);
-extern void   Client_StopQuery (void);
-extern void   Client_ReceiveReply (const char *host, unsigned short port, int ping, const char *version, 
+/* central queries */
+extern void Client_StartQuery (void);
+extern void Client_StartCentralQuery (void); // XBCC
+extern void Client_RestartQuery (void);
+extern void Client_StopQuery (void);
+extern void Client_ReceiveReply (const char *host, unsigned short port, int ping, const char *version,
 				   const char *game, int numLives , int numWins , int frameRate);
 extern const XBNetworkGame * Client_NextNetworkGame (void);
 
-
-extern void Client_LevelRejection(XBBool);
-extern void Client_LevelFix(XBBool);
-extern XBBool Client_RejectsLevel(void);
-extern XBBool Client_FixedLevel(void);
-extern void Client_ActivateLevel (unsigned);
-extern void Client_SendLevelCheck ();
-
-extern void Client_SetLevelAsync(XBBool);
-extern XBBool Client_LevelAsynced(void);
-extern void Client_SendWinner(unsigned team);
-extern void Client_ReceiveAsync(XBBool as);
-
-extern void Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *chat);
-#endif 
+#endif
 /*
  * end of file client.h
  */
