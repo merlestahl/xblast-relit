@@ -448,11 +448,11 @@ static void
 HandleAsciiKey(UINT message, WPARAM wParam, LPARAM lParam)
 {
   char key = wParam;
+  static int capslock = 0;
   /* generate only if requested or chat input is active */
   if (keyboardMode != KB_ASCII && Chat_GetCurrentCode() == XBE_NONE) {
     return;
   }
-  static int capslock = 0;
   /* generate ascii event if printable */
   if (isprint (key)) {
     QueueEventValue (XBE_ASCII, key);
