@@ -158,8 +158,6 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	  }
 	}
     }
-    if(num>1000);
-    usleep(100000);
   } while (num > 0); 
   return async;
 } /* WaitForClientEvent */
