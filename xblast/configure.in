@@ -6,13 +6,6 @@ AC_CANONICAL_SYSTEM
 AC_PROG_CC
 AM_INIT_AUTOMAKE([xblast], 2.10.1 )
 AC_CONFIG_HEADER(config.h)
-if test x$build_cpu = xsparc ; then
-	 CPPFLAGS="$CPPFLAGS -Dsparc"
-fi
-case "${target_os}" in
-  solaris*)
-    LDFLAGS="$LDFLAGS -lX11 -lsocket -lnsl"
-  esac
 
 
 AC_PROG_INSTALL
@@ -22,6 +15,17 @@ if test x$have_x = xyes ; then
     CPPFLAGS="$CPPFLAGS $X_CFLAGS"
     LDFLAGS="$LDFLAGS $X_LIBS"
 fi
+if test x$build_cpu = xsparc ; then
+	 CPPFLAGS="$CPPFLAGS -Dsparc"
+fi
+case "${target_os}" in
+  solaris*)
+    LDFLAGS="$LDFLAGS -lX11 -lsocket -lnsl"
+    ;;
+esac
+AC_TYPE_PID_T
+AC_TYPE_SIZE_T
+AC_C_CONST
 dnl AC_DEFINE_UNQUOTED(DATADIR, "$datadir")
 dnl Checks for libraries.
 dnl Replace `main' with a function in -lICE:
@@ -35,8 +39,9 @@ dnl Checks for header files.
 AC_HEADER_DIRENT
 AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS(fcntl.h limits.h sys/ioctl.h sys/time.h unistd.h)
-AH_TEMPLATE([GAME_DATADIR], [for packed])
+AC_CHECK_HEADERS(fcntl.h limits.h sys/ioctl.h sys/time.h unistd.h sys/audio.h)
+
+dnl AH_TEMPLATE([GAME_DATADIR], [for packed])
 AC_ARG_ENABLE([admin],[  --enable-admin, data will be installed (and can be only started from) $prefix/share/XBlast-TNT/], MY_EXPAND_DIR(game_datadir, "$datadir"))
  AC_ARG_WITH([otherdatadir],[  --with-otherdatadir=OTHERDATADIR            If you dont want that the data go to: $prefix/share/XBlast-TNT/],
 game_datadir="$with_otherdatadir",
@@ -80,9 +85,6 @@ dnl AC_DEFINE_UNQUOTED(XBSNDSRV, "$xbsndsrv")
 dnl CFLAGS="$(CFLAGS)" -DDATADIR="$(datadir)"
 dnl Checks for typedefs, structures, and compiler characteristics.
 
-AC_C_CONST
-AC_TYPE_PID_T
-AC_TYPE_SIZE_T
 AC_HEADER_TIME
 AC_STRUCT_TM
 

@@ -44,9 +44,12 @@
 #include <sys/ioctl.h>
 #include <sys/time.h>
 #ifdef __sun__
+#ifdef HAVE_SYS_AUDIO_H
 #include <sys/audio.h>
+#else
 #include <sys/audioio.h>
 #include <sys/stropts.h>
+#endif
 #else
 #ifdef __FreeBSD__
 #include <machine/soundcard.h>
