@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -24,11 +24,11 @@
 #include "common.h"
 
 #include <math.h>
-//#define fabs(x) (x>0 ? x : -x)
 
-/* 
+/*
  * local Variables
  */
+
 /* seeds for both random generators */
 static unsigned gRand;
 static unsigned oRand;
@@ -66,8 +66,8 @@ static unsigned oRand;
    Then display the next six random numbers generated multiplied by 4096*4096
    If the random number generator is working properly, the random numbers
    should be:
-           6533892.0  14220222.0  7275067.0
-           6172232.0  8354498.0   10633180.0
+	   6533892.0  14220222.0  7275067.0
+	   6172232.0  8354498.0   10633180.0
 */
 
 /* Globals */
@@ -78,7 +78,7 @@ int test = 0;
 /*
    This is the initialization routine for the random number generator.
    NOTE: The seed variables can have values between:    0 <= IJ <= 31328
-                                                        0 <= KL <= 30081
+							0 <= KL <= 30081
    The random number sequences created by these two seeds are of sufficient
    length to complete an entire calculation with. For example, if sveral
    different groups are working on different parts of the same calculation,
@@ -94,8 +94,8 @@ void RandomInitialise(int ij,int kl)
 
    /*
       Handle the seed range errors
-         First random number seed must be between 0 and 31328
-         Second seed must have a value between 0 and 30081
+	 First random number seed must be between 0 and 31328
+	 Second seed must have a value between 0 and 30081
    */
    if (ij < 0 || ij > 31328) {
      ij = 1802;
@@ -113,14 +113,14 @@ void RandomInitialise(int ij,int kl)
       s = 0.0;
       t = 0.5;
       for (jj=0; jj<24; jj++) {
-         m = (((i * j) % 179) * k) % 179;
-         i = j;
-         j = k;
-         k = m;
-         l = (53 * l + 1) % 169;
-         if (((l * m % 64)) >= 32)
-            s += t;
-         t *= 0.5;
+	 m = (((i * j) % 179) * k) % 179;
+	 i = j;
+	 j = k;
+	 k = m;
+	 l = (53 * l + 1) % 169;
+	 if (((l * m % 64)) >= 32)
+	    s += t;
+	 t *= 0.5;
       }
       u[ii] = s;
    }
@@ -131,9 +131,9 @@ void RandomInitialise(int ij,int kl)
    i97  = 97;
    j97  = 33;
    test = 1;
-}
+} /* RandomInitialize */
 
-/* 
+/*
    This is the random number generator proposed by George Marsaglia in
    Florida State University Report: FSU-SCRI-87-50
 */
@@ -142,8 +142,8 @@ double RandomUniform(void)
    double uni;
 
    /* Make sure the initialisation routine has been called */
-   if (!test) 
-   	RandomInitialise(1802,9373);
+   if (!test)
+	RandomInitialise(1802,9373);
 
    uni = u[i97-1] - u[j97-1];
    if (uni <= 0.0)
@@ -163,7 +163,7 @@ double RandomUniform(void)
       uni++;
 
    return(uni);
-}
+} /* RandomUniform */
 
 /*
   ALGORITHM 712, COLLECTED ALGORITHMS FROM ACM.
@@ -180,18 +180,18 @@ double RandomGaussian(double mean,double stddev)
 {
    double  q,u,v,x,y;
 
-	/*  
-		Generate P = (u,v) uniform in rect. enclosing acceptance region 
+	/*
+		Generate P = (u,v) uniform in rect. enclosing acceptance region
       Make sure that any random numbers <= 0 are rejected, since
       gaussian() requires uniforms > 0, but RandomUniform() delivers >= 0.
 	*/
    do {
       u = RandomUniform();
       v = RandomUniform();
-   	if (u <= 0.0 || v <= 0.0) {
-       	u = 1.0;
-       	v = 1.0;
-   	}
+	if (u <= 0.0 || v <= 0.0) {
+	u = 1.0;
+	v = 1.0;
+	}
       v = 1.7156 * (v - 0.5);
 
       /*  Evaluate the quadratic form */
@@ -208,7 +208,7 @@ double RandomGaussian(double mean,double stddev)
 
     /*  Return ratio of P's coordinates as the normal deviate */
     return (mean + stddev * v / u);
-}
+} /* RandomGaussian */
 
 /*
    Return random integer within a range, lower -> upper INCLUSIVE
@@ -216,7 +216,7 @@ double RandomGaussian(double mean,double stddev)
 int RandomInt(int lower,int upper)
 {
    return((int)(RandomUniform() * (upper - lower + 1)) + lower);
-}
+} /* RandomInt */
 
 /*
    Return random float within a range, lower -> upper
@@ -224,9 +224,7 @@ int RandomInt(int lower,int upper)
 double RandomDouble(double lower,double upper)
 {
    return((upper - lower) * RandomUniform() + lower);
-}
-
-
+} /* RandomDouble */
 
 /*
  * seeds both random number generators
@@ -251,21 +249,21 @@ GetRandomSeed (void)
   return gRand;
 } /* GetRandomSeed */
 
-/* 
+/*
  * creates a 32 Bit pseudo random number
  */
-static unsigned  
+static unsigned
 GameRandom (void)
 {
   gRand = 1664525L * gRand + 1013904223L;
   return gRand;
-} /* MyRandom */
+} /* GameRandom */
 
-/* 
+/*
  * creates a 32 Bit pseudo random number
  */
 /*
-static unsigned 
+static unsigned
 OtherRandom (void)
 {
   oRand = 1664525L * oRand + 1013904223L;
@@ -278,18 +276,18 @@ OtherRandom (void)
 /*
  * creates an integer random number between 0 and maxVal-1;
  */
-int 
+int
 GameRandomNumber1 (int maxVal)
 {
-  //return (int)(GameRandom () % maxVal);
-  //  printf("new gamerandom\n");
+  /* return (int)(GameRandom () % maxVal); */
+  /* fprintf(stderr,"new gamerandom\n"); */
   return RandomInt(0,maxVal-1);
 } /* RandomNumber */
 
 /*
  * creates an integer random number between 0 and maxVal-1;
  */
-int 
+int
 GameRandomNumber2 (int maxVal, const char *file, int line)
 {
   int result = (int) (GameRandom () % maxVal);
@@ -300,11 +298,11 @@ GameRandomNumber2 (int maxVal, const char *file, int line)
 /*
  * creates an integer random number between 0 and maxVal-1;
  */
-int 
+int
 OtherRandomNumber (int maxVal)
 {
-  //  return (int) (OtherRandom () % maxVal);
-  //  printf("new otherrandom\n");
+  /*  return (int) (OtherRandom () % maxVal); */
+  /*  printf("new otherrandom\n"); */
   return RandomInt(0,maxVal-1);
 } /* RandomNumber */
 
