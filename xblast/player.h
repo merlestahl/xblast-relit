@@ -100,7 +100,7 @@ typedef struct _bmplayer {
   int num_morph;
   XBBool in_active;
   int jump_button; /* EPFL */
-    /* Skywalker */
+  /* Skywalker */
   int revive;
   int frogger;
   int laola;
@@ -109,10 +109,11 @@ typedef struct _bmplayer {
   int num_snipe;
   int sniping;int daleif; /* Player will daleif (galatius,sky)*/
   int daleifing; /* Player has daleifed (galatius,sky)*/
-/* farter (galatius) */
- int farted; /* player has been farted on */
- int farter; /* player has the farter */
- int bfarter; /* player can fart bombs and others */
+
+  /* farter (galatius) */
+  int farted; /* player has been farted on */
+  int farter; /* player has the farter */
+  int bfarter; /* player can fart bombs and others */
   int smelly;/* Just farted others */
   int electrify;
   int phantom;
