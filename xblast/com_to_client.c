@@ -33,7 +33,6 @@
 typedef struct {
   XBCommStream stream;
   unsigned     serial;
-  XBBool       waitingeof;
 } XBCommToClient;
 
 /*
@@ -75,10 +74,7 @@ HandleDataAvailable (XBCommToClient *toClient, const XBTelegram *tele)
     break;
   default:
     Dbg_S2C("received game config line\n");
-    if (Server_StreamError(toClient->serial, XBSC_IDInvalid)) {
-      toClient->waitingeof = XBTrue;
-      return XCR_Error;
-    }
+    return Server_StreamEvent(toClient->serial, XBSC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleDataAvailable */
@@ -92,16 +88,10 @@ HandleDataNotAvailable (XBCommToClient *toClient, const XBTelegram *tele)
   switch (Net_TeleID (tele)) {
   case XBT_ID_GameConfig:
     Dbg_S2C("host #%u has no game config data!\n", toClient->serial);
-    if (Server_StreamError(toClient->serial, XBSC_MissingData) ) {
-      toClient->waitingeof = XBTrue;
-      return XCR_Error;
-    }
+    return Server_StreamEvent(toClient->serial, XBSC_MissingData) ? XCR_Error : XCR_OK;
   default:
     Dbg_S2C("host #%u has no data of unrecognized type!\n", toClient->serial);
-    if (Server_StreamError(toClient->serial, XBSC_IDInvalid)) {
-      toClient->waitingeof = XBTrue;
-      return XCR_Error;
-    }
+    return Server_StreamEvent(toClient->serial, XBSC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleDataAvailable */
@@ -130,10 +120,7 @@ HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
       Dbg_S2C("received dgram port ftrom host #%u\n",toClient->serial);
     } else {
       Dbg_S2C("host #%u has no data of unrecognized type!\n", toClient->serial);
-      if (Server_StreamError(toClient->serial, XBSC_DataInvalid) ) {
-	toClient->waitingeof = XBTrue;
-	return XCR_Error;
-      }
+      return Server_StreamEvent(toClient->serial, XBSC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     return XCR_OK;
   case XBT_ID_LevelConfig:
@@ -150,10 +137,7 @@ HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
       Server_ReceiveHostStateReq(toClient->serial, data[0], data[1] );
     } else {
       Dbg_S2C("host #%u sends invalid host request data!\n", toClient->serial);
-      if (Server_StreamError(toClient->serial, XBSC_DataInvalid) ) {
-	toClient->waitingeof = XBTrue;
-	return XCR_Error;
-      }
+      return Server_StreamEvent(toClient->serial, XBSC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     return XCR_OK;
   case XBT_ID_TeamChangeReq:
@@ -162,18 +146,12 @@ HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
       Server_ReceiveTeamStateReq(toClient->serial, data[0], data[1], data[2] );
     } else {
       Dbg_S2C("host #%u sends invalid team request data!\n", toClient->serial);
-      if (Server_StreamError(toClient->serial, XBSC_DataInvalid) ) {
-	toClient->waitingeof = XBTrue;
-	return XCR_Error;
-      }
+      return Server_StreamEvent(toClient->serial, XBSC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     return XCR_OK;
   default:
     Dbg_S2C("unrecognized request from host #%u!\n", toClient->serial);
-    if (Server_StreamError(toClient->serial, XBSC_IDInvalid) ) {
-      toClient->waitingeof = XBTrue;
-      return XCR_Error;
-    }
+    return Server_StreamEvent(toClient->serial, XBSC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleActivate */
@@ -212,18 +190,12 @@ HandleSpontaneous (XBCommToClient *toClient, const XBTelegram *tele)
       Server_ReceiveChat(chat);
     } else {
       Dbg_S2C("invalid chat received from host #%u", toClient->serial);
-      if (Server_StreamError(toClient->serial, XBSC_DataInvalid) ) {
-	toClient->waitingeof = XBTrue;
-	return XCR_Error;
-      }
+      return Server_StreamEvent(toClient->serial, XBSC_IDInvalid) ? XCR_Error : XCR_OK;
     }
     return XCR_OK;
   default:
     Dbg_S2C("invalid info received from host #%u", toClient->serial);
-    if (Server_StreamError(toClient->serial, XBSC_IDInvalid) ) {
-      toClient->waitingeof = XBTrue;
-      return XCR_Error;
-    }
+    return Server_StreamEvent(toClient->serial, XBSC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleSpontaneous */
@@ -237,10 +209,6 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
   XBCommToClient *toClient = (XBCommToClient *) stream;
 
   assert (toClient != NULL);
-  if (toClient->waitingeof) {
-    Dbg_S2C("ignoring message from host #%u, expecting eof\n");
-    return XCR_OK;
-  }
   switch (Net_TeleCOT (tele)) {
     /* client sends requested data */
   case XBT_COT_DataAvailable:
@@ -256,10 +224,7 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
     return HandleSpontaneous (toClient, tele);
   default:
     Dbg_S2C("invalid cot received from host #%u", toClient->serial);
-    if (Server_StreamError(toClient->serial, XBSC_COTInvalid) ) {
-      toClient->waitingeof = XBTrue;
-      return XCR_Error;
-    }
+    return Server_StreamEvent(toClient->serial, XBSC_COTInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleTelegram */
@@ -273,37 +238,34 @@ DeleteToClient (XBComm *comm)
 {
   XBCommToClient *toClient = (XBCommToClient *) comm;
   assert (comm != NULL);
-  assert (toClient == commList[toClient->serial]);
   /* unmark client */
   commList[toClient->serial] = NULL;
   /* clean up */
   Stream_CommFinish (&toClient->stream);
-  /* waiting eof */
-  if (!toClient->waitingeof) {
-    /* unexpected eof - inform server to allow clean up */
-    (void) Server_StreamError (toClient->serial, XBSC_UnexpectedEOF);
-  } else {
-    /* expected eof, clean up already done */
-    (void) Server_StreamError (toClient->serial, XBSC_ExpectedEOF);
-  }
-  /* free memory */
   free (comm);
   return XCR_OK;
 } /* DeleteToClient */
 
 /*
- * error handler: triggered by i/o error on socket
- * DeleteToClient will immediately follow
- * always called from com_base.c
+ * handle stream events
  */
-static void
-ErrorToClient (XBCommStream *comm)
+static XBBool
+EventToClient (XBCommStream *comm, const XBStreamEvent ev)
 {
   XBCommToClient *toClient = (XBCommToClient *) comm;
+  XBServerConstants code;
   assert (toClient != NULL);
-  (void) Server_StreamError(toClient->serial,XBSC_IOError);
-  toClient->waitingeof = XBTrue; /* simulate expected shutdown, clean up assumed done */
-} /* ErrorToClient */
+  switch (ev) {
+  case XBST_IOREAD: code = XBSC_IOError; break;
+  case XBST_IOWRITE: code = XBSC_IOError; break;
+  case XBST_EOF: code = XBSC_UnexpectedEOF; break;
+  case XBST_WAIT: code = XBSC_StreamWaiting; break;
+  case XBST_BUSY: code = XBSC_StreamBusy; break;
+  case XBST_CLOSE: code = XBSC_StreamClosed; break;
+  default: return XBFalse;
+  }
+  return Server_StreamEvent(toClient->serial, code);
+} /* EventToClient */
 
 /***************
  * constructor *
@@ -342,9 +304,8 @@ S2C_CreateComm (const XBSocket *socket)
   toClient = calloc (1, sizeof (XBCommToClient) );
   assert (NULL != toClient);
   /* set values */
-  Stream_CommInit (&toClient->stream, COMM_ToClient, pSocket, HandleTelegram, ErrorToClient, DeleteToClient);
+  Stream_CommInit (&toClient->stream, COMM_ToClient, pSocket, HandleTelegram, EventToClient, DeleteToClient);
   toClient->serial = serial;
-  toClient->waitingeof =XBFalse;
   /* add to internal list */
   commList[serial] = toClient;
   Dbg_S2C("stream to host #%u accepted\n",serial);
@@ -366,7 +327,7 @@ S2C_Connected (unsigned id)
 {
   assert (id > 0);
   assert (id < MAX_HOSTS);
-  return (commList[id] != NULL && !commList[id]->waitingeof);
+  return (commList[id] != NULL);
 } /* S2C_Connected */
 
 /*
@@ -539,7 +500,6 @@ S2C_SendTeamState (unsigned id, unsigned host, unsigned player, unsigned team)
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
   Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChange, (XBTeleIOB) hpid, tmp, strlen (tmp) + 1) );
   Dbg_S2C("queued team state to host #%u\n", id);
-
 } /* S2C_SendTeamState */
 
 /*
@@ -630,9 +590,10 @@ S2C_Disconnect (unsigned id)
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
   Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostDisconnected, 0, NULL, 0) );
   Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_RequestDisconnect, 0, NULL, 0) );
-  /* mark as disconnected to server */
-  commList[id]->waitingeof = XBTrue;
   Dbg_S2C("queued disconnect sequence to host #%u\n", id);
+  /* free slot, prepare to finish  */
+  commList[id]->stream.prepFinish = XBTrue;
+  commList[id] = NULL;
 } /* S2C_Disconnect */
 
 /*
