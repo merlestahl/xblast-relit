@@ -33,14 +33,20 @@
 /*
  * global prototypes
  */
+
+/* constructor */
 extern XBComm *C2X_CreateComm (const XBSocket *socket);
+
+/* local data */
 extern XBBool C2X_Connected (unsigned id);
 extern const char *C2X_HostName (unsigned id);
 extern const char *C2X_LocalName (unsigned id);
 
+/* queue data */
 extern void C2X_SendPlayerConfig (unsigned id, unsigned hostId, int player, XBAtom);
 extern void C2X_Disconnect (unsigned id);
 extern void C2X_SendUserPID (unsigned id, int PID);
+
 #endif
 /*
  * end of file com_to_central.h
