@@ -51,7 +51,7 @@ I will put in my buglist :)
 
 Atm there is no webpage to check central games...
 but if you want to play a central game:
-1. step:
+1. step(optinal):
 Register your player!
 In options, player, your player!
 Your registration number is saved under 
@@ -63,6 +63,6 @@ Maybe you should open your firewall to play central games.
 
 To host a game:
 open your firewall, if you got one.
-create network game, rated game option (yes), then click continue,
+create network game, rated game option (yes)(optional), then click continue,
 then visible in central (server options). and then in the next
 step wait for people(bots) to join your server.
