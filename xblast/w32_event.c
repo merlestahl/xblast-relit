@@ -636,7 +636,7 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
   case WM_KEYUP:
     switch (keyboardMode) {
     case KB_XBLAST:
-      HandleXBlastKey (message, wParam, lParam));
+      HandleXBlastKey (message, wParam, lParam);
       break;
     default:
       break;
