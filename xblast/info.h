@@ -23,10 +23,14 @@
 #ifndef _INFO_H
 #define _INFO_H
 
+#include "xblast.h"
+#include "ini_file.h"
+
 /*
  * prototypes
  */ 
 extern void ResetInfo (void);
+extern XBBool ParseLevelInfo (const DBSection *section, unsigned *gameMode);
 extern void ClearInfo (void);
 extern void AddPlayerInfo (const char *fmt, ...);
 extern void AddLevelInfo (const char *fmt, ...);

@@ -28,7 +28,7 @@
 /*
  * global prototypes
  */
-extern XBBool ConfigLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel);
+extern XBBool ParseLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel);
 extern void DoScramble (int gameTime);
  
 extern int getScrambleTimes(int p_time); // XBCC

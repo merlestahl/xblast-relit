@@ -144,16 +144,37 @@ PlayerStrings p_string[2*MAX_PLAYER];
 extern void (*special_extra_function)();
 
 /*
- * local variables
+ * local variables - retrieved from level data
  */
-static int      minRange, minBombs;
-static BMHealth reviveHealth;
+static int         minRange;
+static int         minBombs;
+static int         recLives;
+static int         specialBombs;
+static BMHealth    reviveHealth;
+static BMHealth    initHealth;
+static unsigned    initFlags;
+static unsigned    revFlags;
+static BMPosition  pos0[MAX_PLAYER];
+static int         pos0Shuffle[MAX_PLAYER];
+static int         pos0Cnt;
+static int         playersAllowed;
+
+/*
+ * local variables - defined by game data
+ */
 static XBBool   randomPlayerPos;
 static XBBool   ifRecLives;
 static int      maxLives;
-static int      recLives;
 static int      numPlayer;
-static int      specialBombs;
+
+/*
+ * local variables - for final setup
+ */
+static BMPosition  pos[MAX_PLAYER];
+static unsigned    iniplayerflags;
+static unsigned    revplayerflags;
+
+
 #if 0
 static int game_mode;
 #endif
@@ -254,164 +275,167 @@ static const char *reviveHealthInfo[MAX_ILL] = {
 
 
 /*
- * evaluate level data 
+ * parse player section in level data
  */
 XBBool
-ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned gameMode) // 0307
+ParseLevelPlayers (const DBSection *section, unsigned gameMode)
 {
-  BMPlayer   *ps;
-  int         i, j, k, m, numShuffle;
-  BMPosition  pos0[MAX_PLAYER];
-  BMPosition  pos[MAX_PLAYER];
-  int         l[MAX_PLAYER];
-  int         l2[MAX_PLAYER];
-  const char *s;
-  BMHealth    initHealth;
-  unsigned    initFlags,revFlags, flags,iniplayerflags,revplayerflags;
-
-  assert (section != NULL);
-  revFlags=0;
-  revplayerflags=0;
-  iniplayerflags=0;
-
+  int i,k;
+  assert (NULL != section);
   if (! DB_GetEntryInt (section, atomBombs, &minBombs) ) {
+    Dbg_Out("+++LEVEL+++ entry %s missing!\n", GUI_AtomToString(atomBombs));
     return XBFalse;
   }
   if (! DB_GetEntryInt (section, atomRange, &minRange) ) {
+    Dbg_Out("+++LEVEL+++ entry %s missing!\n", GUI_AtomToString(atomRange));
     return XBFalse;
-  } 
-   if (! DB_GetEntryInt (section, atomRecLives, &recLives) ) {
-    // return XBFalse;
-    }
-    Dbg_Out("reclives = %d\n",recLives); 
-  
+  }
+  if (! DB_GetEntryInt (section, atomRecLives, &recLives) ) {
+    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomRecLives));
+    recLives = 0;
+  }
   if (! DB_GetEntryInt (section, atomSpecialBombs, &specialBombs) ) {
+    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomSpecialBombs));
     specialBombs = 0;
   }
   if (! DB_ConvertEntryInt (section, atomReviveVirus, (int *) &reviveHealth, healthTable) ) {
+    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomReviveVirus));
     reviveHealth = Healthy;
   }
   if (! DB_ConvertEntryInt (section, atomInitVirus, (int *) &initHealth, healthTable) ) {
+    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomInitVirus));
     initHealth = Healthy;
   }
-  /* init flags */
-  initFlags = 0;
-  if (DB_ConvertEntryFlags (section, atomInitExtra, &flags, initFlagsTable) ) {
-    initFlags = flags; 
-    Dbg_Out("initFlags = %d\n",initFlags);    
+  if (! DB_ConvertEntryFlags (section, atomInitExtra, &initFlags, initFlagsTable) ) {
+    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomInitExtra));
+    initFlags = 0;
   }
-  if (DB_ConvertEntryFlags (section, atomReviveExtra, &flags, reviveFlagsTable) ) {
-    revFlags = flags; 
-    Dbg_Out("revFlags = %d\n",revFlags);
+  if (! DB_ConvertEntryFlags (section, atomReviveExtra, &revFlags, reviveFlagsTable) ) {
+    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomReviveExtra));
+    revFlags = 0;
   }
-  /* retrieve all player positions */
+  /* retrieve all player positions, count them */
   k=0;
-  j=0;
   for (i = 0; i < MAX_PLAYER; i ++) {
-    /* get position */
-    if (DB_GetEntryPos (section, atomArrayPos0[j+1], pos0 + j) ) {
-      //fprintf(stderr," player %i %i posx %i posy %i \n",i,j,pos0[j].x,pos0[j].y);
-      if((pos0[j].x>0) && (pos0[j].y>0) && (pos0[j].x<=MAZE_W) && (pos0[j].y<=MAZE_H)) {
-	l2[j]=j;
-	j++;
-	k=j;
+    if (DB_GetEntryPos (section, atomArrayPos0[k+1], pos0 + k) ) {
+      if ( (pos0[k].x>0) && (pos0[k].y>0) &&
+	   (pos0[k].x<=MAZE_W) && (pos0[k].y<=MAZE_H) ) {
+	pos0Shuffle[k]=k;
+	k++;
       }
     }
-  }  
-  j=0;
-  for(i=5;i>0;i--) {
-    if((gameMode & (1<<i)) != 0) { // GM_6_Player   	(1<<5) cfg_level.h
-      j=MAX(j,i+1); 
-    }
   }
-  Dbg_Out("gamemode = %i\n",gameMode);
-  Dbg_Out("%i positions defined, level is for %i players\n",k,j);
-  k=MIN(k,j);
-  if(k==0) {
+  pos0Cnt = k;
+  /* check if there are player positions */
+  if (pos0Cnt==0) {
+    Dbg_Out("+++LEVEL+++ no player positions found!\n");
     return XBFalse;
   }
-  /* shuffle player positions if needed */
-  //  if (allowRandomPos && randomPlayerPos) {
-  /* determine number of positions to shuffle */
-  numShuffle = 0;
+  /* retrieve number of allowed players from gameMode */
+  k=0;
+  for(i=5;(i>0) && (k==0);i--) {
+    if((gameMode & (1<<i)) != 0) {
+      k=i+1;
+    }
+  }
+  playersAllowed = k;
+  /* check if players are allowed at all */
+  if (playersAllowed==0) {
+    Dbg_Out("+++LEVEL+++ players not allowed!\n");
+    return XBFalse;
+  }
+  return XBTrue;
+} /* ParseLevelPlayers */
+
+/*
+ * configure players for game
+ */
+void
+ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned gameMode)
+{
+  BMPlayer   *ps;
+  int         i, j, k, m;
+  int         pl[MAX_PLAYER];
+  int         numActive;
+  const char *s;
+
+  assert (section != NULL);
+  revplayerflags=0;
+  iniplayerflags=0;
+
+  if (! ParseLevelPlayers(section, gameMode) ) {
+    return;
+  }
+  /* min of allowed players and defined positions */
+  k=MIN(pos0Cnt,playersAllowed);
+  assert (k>0);
+  /* determine number of active players and shuffle list */
+  numActive = 0;
   for (i = 0; i < numPlayer; i ++) {
     if (! player_stat[i].in_active) {
-      l[numShuffle]=i;
-      numShuffle++;
-    }   
-  } 
-  /* shuffle them */
-  for (i = numShuffle-1; i > 0; i--) {
+      pl[numActive]=i;
+      numActive++;
+    }
+  }
+  Dbg_Out("+++LEVEL+++ %u of %u players are active, %u defined positions - assigning positions...\n",
+	  numActive, numPlayer, pos0Cnt);
+  /* shuffle active players */
+  for (i = numActive-1; i > 0; i--) {
     j = GameRandomNumber(i+1);
     j=(j >= 0) ? j : 0;
     j=(j >= i+1) ? i : j;
-    m = l[j];
-    l[j]=l[i];
-    l[i]=m;
+    m = pl[j];
+    pl[j]=pl[i];
+    pl[i]=m;
   }
+  /* shuffle retrieved positions */
   for (i = k-1; i > 0; i--) {
     j = GameRandomNumber(i+1);
     j=(j >= 0) ? j : 0;
     j=(j >= i+1) ? i : j;
-    m = l2[j];
-    l2[j]=l2[i];
-    l2[i]=m;
+    m = pos0Shuffle[j];
+    pos0Shuffle[j]=pos0Shuffle[i];
+    pos0Shuffle[i]=m;
   }
- 
-  Dbg_Out("%i positions specified\n", k);
-  Dbg_Out("%i players active of %i players\n", numShuffle, numPlayer);
-  for(i=0; i<numShuffle; i++) {
-    Dbg_Out("%i ", l[i]);
-  }
-  Dbg_Out("\n");
-  for(i=0; i<k; i++) {
-    Dbg_Out("%i ", l2[i]);
-  }
-  Dbg_Out("\n");
-
- 
-  for(i=0; i<numShuffle; i++) {
+  /* setup shuffled player positions */
+  for(i=0; i<numActive; i++) {
     if(i<k) {
-      pos[l[i]]=pos0[l2[i]];
-      Dbg_Out("Player %i on defined position %i (%i, %i)\n", l[i],l2[i],pos[l[i]].x,pos[l[i]].y);
-
+      pos[pl[i]]=pos0[pos0Shuffle[i]];
+      Dbg_Out("+++LEVEL+++ active player %i on defined position %i (%i, %i)\n",
+	      pl[i],pos0Shuffle[i],pos[pl[i]].x,pos[pl[i]].y);
     } else {
       j=GameRandomNumber(k);
       j=(j >= 0) ? j : 0;
       j=(j >= k) ? k-1 : j;
-      pos[l[i]]=pos0[j];
-      Dbg_Out("Player %i on random position %i (%i, %i)\n", l[i],j,pos[l[i]].x,pos[l[i]].y);
+      pos[pl[i]]=pos0[j];
+      Dbg_Out("+++LEVEL+++ active player %i on random position %i (%i, %i)\n",
+	      pl[i],j,pos[pl[i]].x,pos[pl[i]].y);
 
     }
   }
-  // }
-  /* set player positions */
-
+  /* store positions in player stats */
   j = 0;
   for (i = 0; i < MAX_PLAYER; i ++) {
-    ps = player_stat + i;	
+    ps = player_stat + i;
     if (ps->in_active) {
       ps->x = 0;
       ps->y = i * BLOCK_HEIGHT;
       SetSpriteMode (ps->sprite, SPM_UNMAPPED);
-
     } else {
       ps->x =  pos[i].x    * BLOCK_WIDTH;
       ps->y = (pos[i].y-1) * BLOCK_HEIGHT;
 
       j++;
     }
-   
   }
-  /* setup other player attribtes */
+  /* setup other player attributes */
   for (i = 0; i < numPlayer; i ++) {
     ps = player_stat + i;
-    /* --- */
-/* Added by VVL (Chat) 12/11/99 : Begin */
+    /* Added by VVL (Chat) 12/11/99 : Begin */
     ps->chatmode = 0;
     ps->chatstring[0] = '\0';
     ps->chatlen = 0;
-/* Added by VVL (Chat) 12/11/99 : End */
+    /* Added by VVL (Chat) 12/11/99 : End */
     ps->iniextra_flags    = initFlags;
     ps->revextra_flags    = revFlags;
     iniplayerflags        = (ps->iniextra_flags&((0xffffff)>>2));
@@ -425,8 +449,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->ghost          = 0;
     ps->dying          = 0;
     ps->stunned        = 0;
-    if(ifRecLives) {
-      if(recLives!=0)
+    if (ifRecLives && recLives) {
       maxLives=recLives;
     }
     ps->lives          = ps->in_active ? 0 : maxLives;
@@ -443,7 +466,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->electrify      = (LF_Electrify == iniplayerflags) ?  ps->electrify = EXTRA_ELECTRIFY_COUNT : XBFalse;
     ps->revive         = (LF_Revive    == iniplayerflags) ? XBTrue : XBFalse;
     ps->suck_button    = (LF_Suck      == iniplayerflags) ? XBTrue : XBFalse;
-    ps->num_extras     = (LF_Snipe     == iniplayerflags) ? 1000:((LF_Morph  ==iniplayerflags) ? 1000 :0);  
+    ps->num_extras     = (LF_Snipe     == iniplayerflags) ? 1000:((LF_Morph  ==iniplayerflags) ? 1000 :0);
     ps->speed=0;
     ps->daleif         = (LF_Daleif    == iniplayerflags) ? XBTrue:XBFalse; /* Daleif illness (galatius) */
     ps->farted         = (LF_Fart      == iniplayerflags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
@@ -456,7 +479,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->d_soll	       = GoStop;
     ps->d_look	       = GoDown;
     ps->morphed        = XBFalse;
-    ps->evilill = 0; 
+    ps->evilill = 0;
     /** Skywalker **/
     ps->sniping= 0;
     ps->frogger=(LF_Frogger     ==iniplayerflags) ? XBTrue : XBFalse;
@@ -464,18 +487,17 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     if (LF_Choice ==iniplayerflags) {
       char tutu[40]; int h;
       for(h = ChoiceDefaultBomb ;bomb_name_choice[h]==NULL;h=((h+1) % NUM_BMT)) ;
-      //       fprintf(stderr," bomb typ %i\n",h); 
-      ps->choice_bomb_type = h; 
+      /*       fprintf(stderr," bomb typ %i\n",h); */
+      ps->choice_bomb_type = h;
       if(ps->local){
 	sprintf(tutu,"%s : ", p_string[ps->id].name );
-	strcat(tutu,bomb_name_choice[(ps->choice_bomb_type)]); 
+	strcat(tutu,bomb_name_choice[(ps->choice_bomb_type)]);
 	SetMessage(tutu,XBTrue);
       }
     } else {
       ps->choice_bomb_type = NUM_BMT;
-      //fprintf(stderr," bomb typ1 %i\n", ps->choice_bomb_type); 
+      /* fprintf(stderr," bomb typ1 %i\n", ps->choice_bomb_type); */
     }
-    
   }
   /* set text for info screen */
   switch (minBombs) {
@@ -500,104 +522,78 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
       AddPlayerInfo (s);
     }
   }
-  if (iniplayerflags ==LF_Daleif){    
+  if (iniplayerflags ==LF_Daleif){
     if(revplayerflags ==RF_Daleif){
       AddPlayerInfo ("Daleif as default");
+    } else {
+      AddPlayerInfo ("Initital Daleif");
     }
-    else{
-      AddPlayerInfo ("Initital Daleif"); 
-    }
-
-    
   }else if( (revplayerflags ==RF_Daleif)) {
     AddPlayerInfo ("Revived with Daleif");
   }
-  
-  if (iniplayerflags ==LF_RC){    
-    if(revplayerflags ==RF_RC){
+  if (iniplayerflags ==LF_RC) {
+    if(revplayerflags ==RF_RC) {
       AddPlayerInfo ("Remote control as default");
+    } else {
+      AddPlayerInfo ("Initital remote control");
     }
-    else{
-      AddPlayerInfo ("Initital remote control"); 
-    }
-    
-  }else if( (revplayerflags ==RF_RC)) {
+  } else if( (revplayerflags ==RF_RC)) {
     AddPlayerInfo ("Revived with remote control");
   }
-   
-  if (iniplayerflags ==LF_Jump){    
-    if(revplayerflags ==RF_Jump){
+  if (iniplayerflags ==LF_Jump){
+    if(revplayerflags ==RF_Jump) {
       AddPlayerInfo ("Jump as default");
+    } else {
+      AddPlayerInfo ("Initital Jump");
     }
-    else{
-      AddPlayerInfo ("Initital Jump"); 
-    }
-    
-  }else if( (revplayerflags ==RF_Jump)) {
+  } else if( (revplayerflags ==RF_Jump)) {
     AddPlayerInfo ("Revived with Jump");
   }
-
-  if (iniplayerflags ==LF_Airpump){
-
-    if(revplayerflags ==RF_Airpump){ 
+  if (iniplayerflags ==LF_Airpump) {
+    if(revplayerflags ==RF_Airpump) {
       AddPlayerInfo ("Airpump as default");
-    }
-    else{
-
-      AddPlayerInfo ("Initital airpump"); 
+    } else {
+      AddPlayerInfo ("Initital airpump");
     }
   } else if(revplayerflags ==RF_Airpump) {
-    AddPlayerInfo ("Revived with airpump"); 
+    AddPlayerInfo ("Revived with airpump");
   }
-  
-  if (iniplayerflags ==LF_Cloak){
-    if(revplayerflags ==RF_Cloak){
+  if (iniplayerflags ==LF_Cloak) {
+    if (revplayerflags ==RF_Cloak) {
       AddPlayerInfo ("Cloak as default");
-    }
-    else{
-      AddPlayerInfo ("Initital cloak"); 
+    } else {
+      AddPlayerInfo ("Initital cloak");
     }
   } else if (revplayerflags ==RF_Cloak) {
-    
     AddPlayerInfo ("Revived with cloak");
   }
-  
-  if (iniplayerflags &LF_Kick){
-    if(revplayerflags ==RF_Kick){
+  if (iniplayerflags &LF_Kick) {
+    if(revplayerflags ==RF_Kick) {
+      AddPlayerInfo ("Initital kick");
+    } else {
       AddPlayerInfo ("Initital kick");
     }
-    else{
-      AddPlayerInfo ("Initital kick"); 
-
-    }
+  } else if (revplayerflags ==RF_Kick) {
+    AddPlayerInfo ("Revived with kick");
   }
-  else if (revplayerflags ==RF_Kick) {
-    AddPlayerInfo ("Revived with kick"); 
-  }
-  if(iniplayerflags ==LF_Morph){
+  if(iniplayerflags ==LF_Morph) {
     if(revplayerflags ==RF_Morph) {
       AddPlayerInfo ("Morphing as default");
-    }
-    else{
+    } else {
       AddPlayerInfo ("Initital morphing");
-
     }
+  } else if (revplayerflags ==RF_Morph) {
+    AddPlayerInfo ("Revived with morphing");
   }
-  else if (revplayerflags ==RF_Morph) {
-    AddPlayerInfo ("Revived with morphing"); 
-  }
-  // fprintf(stderr," suck %i %i %i %i %i %i %i %i %i %i\n",iniplayerflags,LF_Suck,revplayerflags,RF_Suck, ps->iniextra_flags,initFlags,(!((1<<29)|(1<<30))), IF_Kick, (1<<29),(!(1<<29)));
+  /* fprintf(stderr," suck %i %i %i %i %i %i %i %i %i %i\n",iniplayerflags,LF_Suck,revplayerflags,RF_Suck, ps->iniextra_flags,initFlags,(!((1<<29)|(1<<30))), IF_Kick, (1<<29),(!(1<<29))); */
   if (iniplayerflags ==LF_Suck){
     if(revplayerflags ==RF_Suck) {
-      AddPlayerInfo ("Sucker as default"); 
+      AddPlayerInfo ("Sucker as default");
+    } else {
+      AddPlayerInfo ("Initital sucker");
     }
-    else{
-      AddPlayerInfo ("Initital sucker"); 
-
-    }
-
-  }else if (revplayerflags ==RF_Suck) {
-    AddPlayerInfo ("Revived with sucker"); 
+  } else if (revplayerflags ==RF_Suck) {
+    AddPlayerInfo ("Revived with sucker");
   }
   /** Skywalker 
       switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Snipe) {
@@ -644,7 +640,6 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
       default:         break;
       }*/
   /* that's all folks */
-  return XBTrue;
 } /* ConfigLevelPlayers */
 
 /*
@@ -749,11 +744,11 @@ InitPlayerMessages (PlayerStrings *str, const CFGPlayer *cfgPlayer)
   assert (NULL != str->wingame);
   /* request abort */
   sprintf (tmp, "Abort requested by %s", str->tag);
-  str->abort = DupString (tmp); 
+  str->abort = DupString (tmp);
   assert (NULL != str->abort);
   /* cancel abort */
   sprintf (tmp, "%s cancels abort", str->tag);
-  str->abortcancel = DupString (tmp); 
+  str->abortcancel = DupString (tmp);
   assert (str->abortcancel != NULL);
   /* loosing a life */
   if (NULL != cfgPlayer->messages.msgLoseLife) {
@@ -804,7 +799,7 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
 
   assert (NULL != cfgGame);
   assert (NULL != cfgPlayer);
-  
+
   /* global settings */
   numPlayer       = cfgGame->players.num;
   maxLives        = cfgGame->setup.numLives;
@@ -813,7 +808,7 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
 #if 0
   game_mode  = g_mode;
 #endif
-  
+
   /* player settings */
   for (i = 0; i < cfgGame->players.num; i ++) {
     assert (ATOM_INVALID != cfgGame->players.player[i]);
@@ -842,7 +837,7 @@ FinishPlayers (void)
   PlayerStrings *str;
 
   for (i = 0; i < numPlayer; i ++) {
-    str = p_string + i; 
+    str = p_string + i;
     if (NULL != str->name) {
       free (str->name);
     }
@@ -899,10 +894,10 @@ DeletePlayerSprites (void)
   }
 } /* DeletePlayerSprites */
 
-/* 
+/*
  *
  */
-void 
+void
 DropBomb (BMPlayer *ps, int type)
 {
   if ( (ps->bombs !=0) && (ps->sniping != 1) && /* skywalker / koen */
@@ -935,10 +930,10 @@ DropBomb (BMPlayer *ps, int type)
   }
 } /* DropBomb */
 
-/* 
+/*
  *
  */
-static void 
+static void
 WalkStop (BMPlayer *ps, int flag, int mazex, int mazey)
 {
   if (ps->illness != IllReverse) {

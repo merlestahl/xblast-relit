@@ -29,74 +29,75 @@
 #include "scramble.h"
 #include "shrink.h"
 
-static const char    *gameModeString  = "R23456STDL"; //0307
-
 /*
  * Configure new level
  */
 XBBool
 ConfigLevel (const DBRoot *level)
 {
-  const char      *s;
-  unsigned         i,gameMode = 0;
+  unsigned gameMode;
 
 #ifdef DEBUG
   Dbg_StartClock ();
+  Dbg_Out("+++LEVEL+++ start parsing\n");
 #endif
   /* sanity check */
   assert (level != NULL);
-  /* reset level info data */
-  ResetInfo ();
   /* TODO: disallow random positions in some levels */
+
+  /* setup info */
+  Dbg_Out("+++LEVEL+++ parsing section [%s]\n", GUI_AtomToString(atomInfo));
+  if (! ParseLevelInfo (DB_GetSection (level, atomInfo), &gameMode) ) {
+    Dbg_Out("+++LEVEL+++ sections invalid!\n");
+    return XBFalse;
+  }
   /* setup players */
-
-  if (! DB_GetEntryString (DB_GetSection (level, atomInfo), atomGameMode, &s) ) {
+  Dbg_Out("+++LEVEL+++ parsing section [%s]\n", GUI_AtomToString(atomPlayer));
+  if (! ParseLevelPlayers (DB_GetSection (level, atomPlayer), gameMode) ) {
+    Dbg_Out("+++LEVEL+++ section invalid!\n");
     return XBFalse;
   }
-
-  for (i = 0; s[i] != 0 && gameModeString[i] != 0; i ++) {
-    if (s[i] == gameModeString[i]) {
-      gameMode |= (1 << i);
-    } 
-  }
-  
-  if (! ConfigLevelPlayers (DB_GetSection (level, atomPlayer), XBTrue, gameMode) ) { // 0307
-    fprintf (stderr, "error in player");
-    return XBFalse;
-  }
+  ConfigLevelPlayers (DB_GetSection (level, atomPlayer), XBTrue, gameMode);
   /* setup shrink pattern */
+  Dbg_Out("+++LEVEL+++ parsing section [%s]\n", GUI_AtomToString(atomShrink));
   if (! ConfigLevelShrink (DB_GetSection (level, atomShrink) ) ) {
-    fprintf (stderr, "error in shrink");
+    Dbg_Out("+++LEVEL+++ sections invalid!\n");
     return XBFalse;
   }
   /* setup scrambling blocks */
-  if (! ConfigLevelScramble (DB_GetSection (level, atomScrambleDraw),
+  Dbg_Out("+++LEVEL+++ parsing sections [%s] and [%s]\n", GUI_AtomToString(atomScrambleDraw),
+	  GUI_AtomToString(atomScrambleDel) );
+  if (! ParseLevelScramble (DB_GetSection (level, atomScrambleDraw),
 			     DB_GetSection (level, atomScrambleDel) ) ) {
-    fprintf (stderr, "error in scramble");
+    Dbg_Out("+++LEVEL+++ sections invalid!\n");
     return XBFalse;
   }
   /* setup function pointers */
+  Dbg_Out("+++LEVEL+++ parsing section [%s]\n", GUI_AtomToString(atomFunc));
   if (! ConfigLevelFunc (DB_GetSection (level, atomFunc) ) ) {
-    fprintf (stderr, "error in func");
+    Dbg_Out("+++LEVEL+++ sections invalid!\n");
     return XBFalse;
   }
   /* setup bombs */
+  Dbg_Out("+++LEVEL+++ parsing section [%s]\n", GUI_AtomToString(atomBombs));
   if (! ConfigLevelBombs (DB_GetSection (level, atomBombs) ) ) {
-    fprintf (stderr, "error in bombs");
+    Dbg_Out("+++LEVEL+++ sections invalid!\n");
     return XBFalse;
   }
   /* setup graphics */
+  Dbg_Out("+++LEVEL+++ parsing section [%s]\n", GUI_AtomToString(atomGraphics));
   if (! ConfigLevelGraphics (DB_GetSection (level, atomGraphics) ) ) {
-    fprintf (stderr, "error in graphics");
+    Dbg_Out("+++LEVEL+++ sections invalid!\n");
     return XBFalse;
   }
   /* setup map layout */
+  Dbg_Out("+++LEVEL+++ parsing section [%s]\n", GUI_AtomToString(atomMap));
   if (! ConfigLevelMap (DB_GetSection (level, atomMap) ) ) {
-    fprintf (stderr, "error in map");
+    Dbg_Out("+++LEVEL+++ sections invalid!\n");
     return XBFalse;
   }
 #ifdef DEBUG
-  fprintf (stderr, "parse level: %lu msec\n", Dbg_FinishClock ());
+  Dbg_Out("+++LEVEL+++ parsed in %lu msec\n", Dbg_FinishClock ());
 #endif
   return XBTrue;
 } /* ConfigLevel */

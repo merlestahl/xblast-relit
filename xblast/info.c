@@ -21,7 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "info.h"
-
+#include "atom.h"
 #include "shrink.h"
 #include "func.h"
 #include "map.h"
@@ -125,6 +125,36 @@ ResetInfo (void)
   extraCount  = 0;
   playerCount = 0;
 } /* ResetInfo */
+
+/*
+ * parse level info section
+ */
+XBBool
+ParseLevelInfo (const DBSection *section, unsigned *gameMode)
+{
+  const char *g;
+  unsigned i;
+  static const char    *gameModeString  = "R23456STDL";
+
+  /* reseting */
+  ResetInfo ();
+  /* extract gameMode */
+  *gameMode = 0;
+  if (! DB_GetEntryString (section, atomGameMode, &g) ) {
+    Dbg_Out("+++LEVEL+++ %s entry is required and missing!\n", GUI_AtomToString(atomGameMode) );
+    return XBFalse;
+  }
+  /* convert to unsigned */
+  for (i = 0; g[i] != 0 && gameModeString[i] != 0; i ++) {
+    if (g[i] == gameModeString[i]) {
+      (*gameMode) |= (1 << i);
+    }
+  }
+  Dbg_Out("+++LEVEL+++ gameMode = %s -> %u\n", g, *gameMode);
+  return XBTrue;
+
+} /* ConfigLevelInfo */
+
 
 /*
  * add a generic info line

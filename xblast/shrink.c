@@ -111,7 +111,12 @@ typedef enum {
 } XBShrinkType;
 
 /*
- * local variables
+ * local variables - retrieved from level data
+ */
+static XBShrinkType shrinkType;
+
+/*
+ * other local variables
  */
 static SND_Id shrinkSound     	     	= SND_SPIRAL;
 static XBBool soundFlipflop    	     	= XBTrue;
@@ -477,22 +482,28 @@ CreateFancyVerticalShrink (int startlevel, int endlevel, int inc, int starttime,
 
 /* Now the actual shrink functions */
 
+
 /*
- * 
+ * parse shrink data in level data
+ */
+XBBool
+ParseLevelShrink (const DBSection *section) {
+  assert (section != NULL);
+  if (! DB_ConvertEntryInt (section, atomType, (int *) &shrinkType, shrinkTable) ) {
+    shrinkType = ST_Void;
+    Dbg_Out("+++SHRINK+++ using default for entry %s!\n", GUI_AtomToString(atomType) );
+  }
+} /* ParseLevelShrink */
+
+/*
+ * configure selected shrink
  */
 XBBool
 ConfigLevelShrink (const DBSection *section)
 {
-  XBShrinkType shrinkType;
   const char *s;
 
   assert (section != NULL);
-
-  if (! DB_ConvertEntryInt (section, atomType, (int *) &shrinkType, shrinkTable) ) {
-    shrinkType = ST_Void;
-  fprintf(stderr,"UNKNOWN SHRINK\n");
-  }
-  fprintf(stderr,"SHRINK = %d\n",shrinkType);
   switch (shrinkType) {
   case ST_Void:           shrink_ptr = shrink_data_none;                                             	     break;
   case ST_Spiral:         CreateSpiralShrink (1, 2,  GAME_TIME/2, 4, &style_rise_2);     	 	     break;

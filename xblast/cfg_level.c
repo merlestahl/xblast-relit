@@ -84,6 +84,7 @@ static int            indexTime       = 0;
 
 static DBRoot        *levelRemote;
 static DBRoot        *levelLocal;
+static DBRoot        *levelUnknown;
 
 /*
  * additional info for new levels files
@@ -1027,22 +1028,15 @@ CheckAllLevelConfigs()
   do {
     Dbg_Out("-------- %i ---------\n", indexSorted);
     atom = GetNextLevelFromTable (sortedTable,   &indexSorted,   atomLevelSorted,   ResortLevels);
-    Dbg_Out("Level is chosen = %s !\n", GUI_AtomToString(atom) );
+    Dbg_Out("+++LEVEL+++ current = %s(%s)!\n", GUI_AtomToString(atom), GetLevelNameByAtom(atom) );
     lvl = LoadLevelFile(atom);
-    Dbg_Out("Load successful!\n");
-    if (indexSorted == 43) {
-      Dbg_Out("xxxx");
-    }
     if (! ConfigLevel(lvl) ) {
-      Dbg_Out("Config failed!\n");
+      Dbg_Out("+++LEVEL+++ Config failed!\n");
       DebugLevelConfig(lvl);
       FinishLevel();
-      Dbg_Out("Cleanup successful!\n");
       return XBFalse;
     }
-    Dbg_Out("Config successful!\n");
     FinishLevel();
-    Dbg_Out("Cleanup successful!\n");
   } while (indexSorted > 0);
   return XBTrue;
 } /* CheckAllLevelConfigs */

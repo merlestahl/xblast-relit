@@ -36,8 +36,9 @@
 /*
  * local types
  */
+
 /*
- * local variables
+ * local variables - retrieved from level config
  */
  XBScrambleData scrambleDraw;
  XBScrambleData scrambleDel;
@@ -100,21 +101,20 @@ SetScrambleData (XBScrambleData *scramble, const DBSection *section)
 
 XBScrambleData *
 GetScrDel ()
-
 {
   return & scrambleDel;
 }
+
 XBScrambleData *
 GetScrDraw ()
-
 {
   return & scrambleDraw;
 }
 /*
- * setup level shrinking 
+ * parse level data
  */
 XBBool
-ConfigLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel)
+ParseLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel)
 {
   if (! SetScrambleData (&scrambleDraw, sectionDraw)) {
     return XBFalse;
@@ -123,7 +123,7 @@ ConfigLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel)
     return XBFalse;
   }
   return XBTrue;
-} /* ConfigLevelScramble */
+} /* ParseLevelScramble */
 
 /*
  * work a single scramble pattern
