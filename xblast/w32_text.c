@@ -235,7 +235,7 @@ GUI_DrawSimpleTextbox (const char *text, unsigned flags, const BMRectangle *rect
     SetTextAlign (hdcLight, TA_CENTER | TA_TOP);
     SetTextAlign (hdcDark, TA_CENTER | TA_TOP);
     SelectObject (hdc, hfont[flags & FM_Size]);
-    TextOut (hdc, xpos, ypos, text, len);
+    ExtTextOut (hdc, xpos, ypos,ETO_OPAQUE, NULL, text, len,NULL);
   }
   /* clean up */
   SelectObject (hdc, old);
@@ -298,7 +298,7 @@ DrawAlignedText (const char *text, int len, unsigned flags, int x, int y, int w,
     for (dx = -step; dx <= step; dx += step) {
       for (dy = -step; dy <= step; dy += step) {
 	if (dx || dy) {
-	  TextOut (hdc_bg, xpos + dx , y + dy, text, len);
+	  ExtTextOut (hdc_bg, xpos + dx , y + dy,ETO_OPAQUE, NULL, text, len,NULL);
 	}
       }
     }
@@ -306,7 +306,7 @@ DrawAlignedText (const char *text, int len, unsigned flags, int x, int y, int w,
     *pOld = SelectObject (hdc_fg, pix);
   }
   /* text output */
-  TextOut (hdc_fg, xpos, y, text, len);
+  ExtTextOut (hdc_fg, xpos, y,ETO_OPAQUE, NULL, text, len,NULL);
   /* that's all */
   return right;
 } /* DrawAlignedText */

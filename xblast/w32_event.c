@@ -24,6 +24,7 @@
 #include "gui.h"
 
 //#include "w32_mm.h"
+#include "SDL_vkeys.h"
 
 #include "w32_pixmap.h"
 #include "w32_keysym.h"
@@ -34,6 +35,7 @@
 #include "geom.h"
 #include "cfg_control.h"
 #include "player.h"
+#include "stdlib.h"
 
 /*
  * local constants
@@ -352,7 +354,7 @@ GUI_SetMouseMode (XBBool _enable)
  * lookup key table
  */
 static void
-LookupKeyTable (UINT wParam, int numKey, const GameKeyEvent *keyTable)
+LookupKeyTable (WPARAM wParam, int numKey, const GameKeyEvent *keyTable)
 {
   GameKeyEvent *key;
 
@@ -366,7 +368,7 @@ LookupKeyTable (UINT wParam, int numKey, const GameKeyEvent *keyTable)
  * Handle Menu Key Events
  */
 static void
-HandleMenuKey (UINT message, UINT wParam, LONG lParam)
+HandleMenuKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
   LookupKeyTable (wParam, numKeyMenu, keyMenuTable);
 } /* HandleMenuKey */
@@ -375,7 +377,7 @@ HandleMenuKey (UINT message, UINT wParam, LONG lParam)
  * Game key managment
  */
 static void 
-HandleXBlastKey (UINT message, UINT wParam, LONG lParam)
+HandleXBlastKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
   if (message == WM_KEYDOWN) {
     LookupKeyTable (wParam, numKeyPress, keyPressTable);
@@ -389,18 +391,23 @@ HandleXBlastKey (UINT message, UINT wParam, LONG lParam)
  * Normal ASCII-Input
  */
 static void 
-HandleAsciiKey (UINT message, UINT wParam, LONG lParam)
+HandleAsciiKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
   char key = wParam;
-
-    fprintf(stderr," %i %c \n",key);
+  static int capslock=0;
+    
   if (isprint (key)&&
       key!=VK_INSERT &&
       key!=VK_END  &&
       key!=VK_DELETE ) {
+    if(capslock){
     QueueEventValue (XBE_ASCII, key);
+    }else{
+    QueueEventValue (XBE_ASCII, tolower(key));      
+    }
   } else {
     switch (key) {
+    case VK_CAPITAL: capslock=++capslock%2;break;
     case  VK_BACK: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
     case  VK_ESCAPE: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
     case  VK_RETURN: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
@@ -415,7 +422,7 @@ HandleAsciiKey (UINT message, UINT wParam, LONG lParam)
  * Get Keysmbolname
  */
 static void
-HandleKeysymKey (UINT message, UINT wParam, LONG lParam)
+HandleKeysymKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
   if (VK_ESCAPE == wParam) {
     QueueEventAtom (XBE_KEYSYM, ATOM_INVALID);
@@ -487,7 +494,7 @@ HandleNewPalette (void)
  *
  */
 long PASCAL _export
-WindowProc (HWND window, UINT message, UINT wParam, LONG lParam)
+WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
   BMPlayer         *ps;
   int counter=0,numofplayers;

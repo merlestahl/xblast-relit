@@ -321,6 +321,7 @@ FinishPixmap (void)
 void
 GUI_InitFade (XBFadeMode mode, int maxLines)
 {
+  fprintf(stderr," maxlines %i %i \n",maxLines,PIXH + SCOREH);
   assert (maxLines <= PIXH + SCOREH);
   fadeMax  = maxLines;
   fadeStep = FADE_STEP;
