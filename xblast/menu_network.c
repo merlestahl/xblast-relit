@@ -76,9 +76,6 @@ static const XBNetworkGame *networkGame[NUM_SEARCH_ROWS];
 static XBNetworkGame **networkGamehis;
 static MENU_ID              networkItem[NUM_SEARCH_ROWS];
 static XBAtom               networkAtom;
-/* focus data */
-static MENU_ID  lastFocus = 0;
-static unsigned lastHost  = MAX_HOSTS;
 /* data for central */
 char title[256];
 char stat0[256];
@@ -111,27 +108,27 @@ ClearHostNames (void)
  * send a host state request, client or server
  */
 static void
-SendHostStateRequest (unsigned id, XBHostState state)
+SendHostStateReq (unsigned id, unsigned state)
 {
-  if (GetIsServer()) {
-    Server_SendHostStateReq(0, id, state);
-  } else {
-    Client_SendHostStateReq(id, state);
+  switch (Network_GetType()) {
+  case XBNT_Server: Server_SendHostStateReq(0, id, state); break;
+  case XBNT_Client: Client_SendHostStateReq(id, state); break;
+  default: Dbg_Out("failed to queue host state request, unsupported network type\n");
   }
-} /* SendHostStateRequest */
+} /* SendHostStateReq */
 
 /*
  * send a team state request, client or server
  */
 static void
-SendTeamStateRequest (unsigned id, unsigned player, XBTeamState team)
+SendTeamStateReq (unsigned id, unsigned player, unsigned team)
 {
-  if (GetIsServer()) {
-    Server_SendTeamState(id, player, team);
-  } else {
-    Client_SendTeamStateReq(id, player, team);
+  switch (Network_GetType()) {
+  case XBNT_Server: Server_SendTeamStateReq(0, id, player, team); break;
+  case XBNT_Client: Client_SendTeamStateReq(id, player, team); break;
+  default: Dbg_Out("failed to queue team state request, unsupported network type\n");
   }
-} /* SendTeamStateRequest */
+} /* SendTeamStateReq */
 
 /*******************************************************************************
  * new code for -DSTATES
@@ -391,10 +388,10 @@ HandleGameConfig (unsigned clientID)
       }
       hostComplete[clientID] |= (1 << i);
     }
-    SendHostStateRequest(clientID, XBHS_Wait);
+    SendHostStateReq(clientID, XBHS_Wait);
   } else {
     Dbg_Out("game config error for host %u\n", clientID);
-    SendHostStateRequest(clientID, XBHS_None);
+    SendHostStateReq(clientID, XBHS_None);
   }
 } /* HandleGameConfig */
 
@@ -418,12 +415,12 @@ HandlePlayerConfig (unsigned clientID, int player)
   RetrievePlayerGraphics (CT_Remote, playerAtom, COLOR_INVALID, &playerGfx[clientID][player]);
   /* setup teams if necessary */
   team = teamMode ? XBTS_Red : XBTS_None;
-  SendTeamStateRequest(clientID, player, team);
+  SendTeamStateReq(clientID, player, team);
   MenuSetActive (teamItem[clientID][player], XBTrue);
   /* check completeness */
   hostComplete[clientID] &= ~ (1 << player);
   if (0 == hostComplete[clientID]) {
-    SendHostStateRequest(clientID, XBHS_In);
+    SendHostStateReq(clientID, XBHS_In);
   }
 } /* HandlePlayerConfig */
 
@@ -765,6 +762,10 @@ static int          hostPing[MAX_HOSTS];
 
 /* team data */
 static XBTeamState  teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
+
+/* focus data */
+static MENU_ID  lastFocus = 0;
+static unsigned lastHost  = MAX_HOSTS;
 
 /* network games */
 static const XBNetworkGame *networkGame[NUM_SEARCH_ROWS];

@@ -37,10 +37,53 @@ typedef struct _network_event {
 /*
  * local variables
  */
+
+/* events */
 static XBNetworkEventQueue *queueFirst = NULL;
 static XBNetworkEventQueue *queueLast  = NULL;
+
+/* network type */
+static XBNetworkType nettype = XBNT_None;
+
+/* player atoms */
 static XBAtom hostPlayer[MAX_HOSTS][MAX_PLAYER];
 static XBAtom hostPlayer2[MAX_HOSTS][MAX_PLAYER];
+
+/* host/team states per host */
+static unsigned   hostState[MAX_HOSTS];
+static unsigned   teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
+
+/* requested raw host/team states received for each host */
+static unsigned   hostStateReq[MAX_HOSTS][MAX_HOSTS];
+static unsigned   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
+
+/******************
+ * initialization *
+ ******************/
+
+/*
+ * clear data
+ */
+void
+Network_Clear()
+{
+  unsigned id = 0;
+  /* clear events */
+  while (NULL != queueFirst) {
+    (void) Network_GetEvent(&id);
+  }
+  /* clear data */
+  memset(hostPlayer, 0, sizeof(hostPlayer));
+  memset(hostPlayer2, 0, sizeof(hostPlayer2));
+  memset(hostState, 0, sizeof(hostState));
+  memset(hostStateReq, 0, sizeof(hostStateReq));
+  memset(teamState, 0, sizeof(teamState));
+  memset(teamStateReq, 0, sizeof(teamStateReq));
+} /* Network_Clear */
+
+/************************************
+ * network events for client/server *
+ ************************************/
 
 #ifdef DEBUG_NETWORK
 /*
@@ -131,6 +174,32 @@ Network_GetEvent (unsigned *pId)
   return msg;
 } /* Network_GetEvent */
 
+/*******************
+ * type of network *
+ *******************/
+
+/*
+ * get network type
+ */
+XBNetworkType
+Network_GetType ()
+{
+  return nettype;
+} /* Network_GetType */
+
+/*
+ * set network type
+ */
+void
+Network_SetType (XBNetworkType type)
+{
+  nettype = type;
+} /* Network_SetType */
+
+/****************
+ * player atoms *
+ ****************/
+
 /*
  * get player atom
  */
@@ -139,7 +208,6 @@ Network_GetPlayer (unsigned id, int player)
 {
   assert (id < MAX_HOSTS);
   assert (player < MAX_PLAYER);
-  
   return hostPlayer[id][player];
 } /* Network_GetPlayer */
 
@@ -151,9 +219,8 @@ Network_GetPlayer2 (unsigned id, int player)
 {
   assert (id < MAX_HOSTS);
   assert (player < MAX_PLAYER);
-  
   return hostPlayer2[id][player];
-} /* Network_GetPlayer */
+} /* Network_GetPlayer2 */
 
 /*
  * set player atom
@@ -163,9 +230,8 @@ Network_SetPlayer (unsigned id, int player, XBAtom atom)
 {
   assert (id < MAX_HOSTS);
   assert (player < MAX_PLAYER);
-  
   hostPlayer[id][player] = atom;
-} /* Network_GetPlayer */
+} /* Network_SetPlayer */
 
 /*
  * set player atom
@@ -175,9 +241,12 @@ Network_SetPlayer2 (unsigned id, int player, XBAtom atom)
 {
   assert (id < MAX_HOSTS);
   assert (player < MAX_PLAYER);
-  
   hostPlayer2[id][player] = atom;
-} /* Network_GetPlayer */
+} /* Network_SetPlayer2 */
+
+/***************
+ * game config *
+ ***************/
 
 /*
  * store game config from server or client in database
@@ -231,8 +300,13 @@ Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
   /* inform user interface */
   Network_QueueEvent (XBNW_GameConfig, id);
   /* that's all */
-  return atom;
+  return;
 } /* Network_ReceiveGameConfig */
+
+
+/*****************
+ * player config *
+ *****************/
 
 /*
  * player config received from client
@@ -272,6 +346,109 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
   }
   return atom;
 } /* Network_ReceivePlayerConfig */
+
+/******************
+ * state requests *
+ ******************/
+
+/*
+ * receive host state for a host
+ */
+XBBool
+Network_ReceiveHostState (unsigned id, unsigned state)
+{
+  if (id < MAX_HOSTS) {
+    hostState[id] = state;
+    /* TODO: get rid of these events, not needed for -DSTATES */
+    Network_QueueEvent (XBNW_HostChange, id);
+    return XBTrue;
+  }
+  return XBFalse;
+} /* Network_ReceiveHostState */
+
+/*
+ * receive host state request for a host
+ */
+XBBool
+Network_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state)
+{
+  if (who < MAX_HOSTS && id < MAX_HOSTS) {
+    hostStateReq[id][who] = state;
+    return XBTrue;
+  }
+  return XBFalse;
+} /* Network_ReceiveHostStateReq */
+
+/*
+ * receive team state for a host/player
+ */
+XBBool
+Network_ReceiveTeamState (unsigned host, unsigned player, unsigned team)
+{
+  if (host < MAX_HOSTS && player < MAX_PLAYER) {
+    teamState[host][player] = team;
+    /* TODO: get rid of these events, not needed for -DSTATES */
+    Network_QueueEvent (XBNW_TeamChange, host * NUM_LOCAL_PLAYER + player);
+    Network_QueueEvent (XBNW_TeamChangeData, team);
+    return XBTrue;
+  }
+  return XBFalse;
+} /* Network_ReceiveTeamState */
+
+/*
+ * receive team state for a host/player
+ */
+XBBool
+Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team)
+{
+  if (who < MAX_HOSTS && host < MAX_HOSTS && player < MAX_PLAYER) {
+    teamStateReq[host][player][who] = team;
+    return XBTrue;
+  }
+  return XBFalse;
+} /* Network_ReceiveTeamStateReq */
+
+/*
+ * return host state
+ */
+unsigned
+Network_GetHostState (unsigned id)
+{
+  assert(id < MAX_HOSTS);
+  return hostState[id];
+} /* Network_GetHostState */
+
+/*
+ * return team state
+ */
+unsigned
+Network_GetTeamState (unsigned id, unsigned player )
+{
+  assert(id < MAX_HOSTS);
+  assert(player < NUM_LOCAL_PLAYER);
+  return teamState[id][player];
+} /* Network_GetTeamState */
+
+/*
+ * return host state requests
+ */
+unsigned *
+Network_GetHostStateReq (unsigned id)
+{
+  assert(id < MAX_HOSTS);
+  return &hostStateReq[id][0];
+} /* Network_GetHostStateReq */
+
+/*
+ * return team state requests
+ */
+unsigned *
+Network_GetTeamStateReq (unsigned id, unsigned player)
+{
+  assert(id < MAX_HOSTS);
+  assert(player < NUM_LOCAL_PLAYER);
+  return &teamStateReq[id][player][0];
+} /* Network_GetTeamStateReq */
 
 /*
  * end of file network.c

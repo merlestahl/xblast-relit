@@ -28,7 +28,7 @@
 #include "cfg_game.h"
 
 /*
- * type definition
+ * type definition for network events
  */
 typedef enum {
   XBNW_None = 0,
@@ -60,16 +60,50 @@ typedef enum {
 } XBNetworkEvent;
 
 /*
+ * type definition for network events
+ */
+typedef enum {
+  XBNT_None = 0,          /* no networking going on */
+  XBNT_Server,            /* acting as server */
+  XBNT_Client,            /* acting as client */
+  XBNT_MAX
+} XBNetworkType;
+
+/*
  * global prototypes
  */
+
+/* init */
+extern void Network_Clear();
+
+/* events */
 extern XBNetworkEvent Network_GetEvent (unsigned *pId);
 extern void Network_QueueEvent (XBNetworkEvent msg, unsigned id);
+
+/* type of network */
+extern XBNetworkType Network_GetType ();
+extern void Network_SetType (XBNetworkType type);
+
+/* player atoms */
 extern XBAtom Network_GetPlayer (unsigned id, int player);
 extern void Network_SetPlayer (unsigned id, int player, XBAtom atom);
 
+/* game configs */
 extern XBAtom Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg);
 extern void Network_ApplyGameConfig (unsigned id, XBAtom atom, CFGGamePlayers *cfg);
+
+/* player configs */
 extern XBAtom Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const char *line);
+
+/* state requests */
+extern XBBool Network_ReceiveHostState (unsigned id, unsigned state);
+extern XBBool Network_ReceiveTeamState (unsigned host, unsigned player, unsigned team);
+extern XBBool Network_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state);
+extern XBBool Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team);
+extern unsigned Network_GetHostState (unsigned id);
+extern unsigned * Network_GetHostStateReq (unsigned id);
+extern unsigned Network_GetTeamState (unsigned id, unsigned pl);
+extern unsigned * Network_GetTeamStateReq (unsigned id, unsigned pl);
 
 #endif
 /*

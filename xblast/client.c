@@ -72,14 +72,6 @@ static unsigned           numGames  = 0;
 /* server assigned client id, 0xFF for none */
 static unsigned           serial;
 
-/* raw host/team states received for each host */
-static unsigned           hostState[MAX_HOSTS];
-static unsigned           teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
-
-/* requested raw host/team states received for each host */
-static unsigned           hostStateReq[MAX_HOSTS][MAX_HOSTS];
-static unsigned           teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
-
 /* ping times received for each host, -1 for none */
 static int                pingTime[MAX_HOSTS];
 
@@ -106,15 +98,10 @@ static void PollDatagram (const struct timeval *tv);
 /*
  * init client data - local
  */
-void
-InitClient ()
+static void
+InitLocalData ()
 {
-  Dbg_Client("Initializing data\n");
-  memset (pingTime, 0x00, sizeof (pingTime));
-  memset (hostState, 0x00, sizeof (hostState));
-  memset (teamState, 0x00, sizeof (teamState));
-  memset (hostStateReq, 0x00, sizeof (hostState));
-  memset (teamStateReq, 0x00, sizeof (teamState));
+  Dbg_Client("Initializing client data\n");
   serial = 0xFF;
 } /* InitClient */
 
@@ -129,15 +116,19 @@ XBBool
 Client_Connect (CFGGameHost *cfg)
 {
   /* inits */
-  InitClient();
+  InitLocalData();
+  /* clear network data */
+  /* assert (XBNT_None == Network_GetType()); */
+  Network_Clear();
   /* create communication */
-  Dbg_Client("trying to join game at %u:%u\n", cfg->name,cfg->port);
+  Dbg_Client("trying to join game at %s:%u\n", cfg->name,cfg->port);
   assert (comm == NULL);
   comm = C2S_CreateComm (cfg);
   if (NULL == comm) {
     Dbg_Client("failed to connect!\n");
     return XBFalse;
   }
+  Network_SetType(XBNT_Client);
   return XBTrue;
 } /* Client_Connect */
 
@@ -504,6 +495,54 @@ Client_ReceivePlayerConfigReq(unsigned id)
 } /* Client_ReceivePlayerConfigReq */
 
 /*
+ * receive host state for a host
+ */
+void
+Client_ReceiveHostState (unsigned id, unsigned state)
+{
+  if (Network_ReceiveHostState (id, state) ) {
+  } else {
+    Dbg_Client("received invalid host state\n");
+  }
+} /* Client_ReceiveHostState */
+
+/*
+ * receive host state request for a host
+ */
+void
+Client_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state)
+{
+  if (Network_ReceiveHostStateReq (who, id, state) ) {
+  } else {
+    Dbg_Client("received invalid host state request\n");
+  }
+} /* Client_ReceiveHostStateReq */
+
+/*
+ * receive team state for a host/player
+ */
+void
+Client_ReceiveTeamState (unsigned host, unsigned player, unsigned team)
+{
+  if (Network_ReceiveTeamState (host, player, team) ) {
+  } else {
+    Dbg_Client("received invalid team state\n");
+  }
+} /* Client_ReceiveTeamState */
+
+/*
+ * receive team state for a host/player
+ */
+void
+Client_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team)
+{
+  if (Network_ReceiveTeamStateReq (who, host, player, team) ) {
+  } else {
+    Dbg_Client("received invalid team state request\n");
+  }
+} /* Client_ReceiveTeamStateReq */
+
+/*
  * receive level config from server
  */
 void
@@ -533,67 +572,6 @@ Client_ReceiveDisconnect (unsigned id)
   }
   Network_QueueEvent (XBNW_Disconnected, id);
 } /* Client_ReceiveDisconnect */
-
-/*
- * receive host state for a host
- */
-void
-Client_ReceiveHostState (unsigned id, unsigned state)
-{
-  if (id < MAX_HOSTS) {
-    hostState[id] = state;
-    /* TODO: get rid of these events, not needed for -DSTATES */
-    Network_QueueEvent (XBNW_HostChange, id);
-  } else {
-    Dbg_Client("received invalid host state\n");
-    /* TODO: Client_StreamError ? */
-  }
-} /* Client_ReceiveHostState */
-
-/*
- * receive host state request for a host
- */
-void
-Client_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state)
-{
-  if (who < MAX_HOSTS && id < MAX_HOSTS) {
-    hostStateReq[id][who] = state;
-  } else {
-    Dbg_Client("received invalid host state request\n");
-    /* TODO: Client_StreamError ? */
-  }
-} /* Client_ReceiveHostState */
-
-/*
- * receive team state for a host/player
- */
-void
-Client_ReceiveTeamState (unsigned host, unsigned player, unsigned team)
-{
-  if (host < MAX_HOSTS && player < MAX_PLAYER) {
-    teamState[host][player] = team;
-    /* TODO: get rid of these events, not needed for -DSTATES */
-    Network_QueueEvent (XBNW_TeamChange, host * NUM_LOCAL_PLAYER + player);
-    Network_QueueEvent (XBNW_TeamChangeData, team);
-  } else {
-    Dbg_Client("received invalid team state\n");
-    /* TODO: Client_StreamError ? */
-  }
-} /* Client_ReceiveTeamState */
-
-/*
- * receive team state for a host/player
- */
-void
-Client_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team)
-{
-  if (who < MAX_HOSTS && host < MAX_HOSTS && player < MAX_PLAYER) {
-    teamStateReq[host][player][who] = team;
-  } else {
-    Dbg_Client("received invalid team state request\n");
-    /* TODO: Client_StreamError ? */
-  }
-} /* Client_ReceiveTeamStateReq */
 
 /*
  * receive chat line, TODO: move handling to chat.c
@@ -729,8 +707,7 @@ Client_ID ()
 unsigned
 Client_GetHostState (unsigned id)
 {
-  assert( id < MAX_HOSTS);
-  return hostState[id];
+  return Network_GetHostState (id);
 } /* Client_GetHostState */
 
 /*
@@ -739,8 +716,7 @@ Client_GetHostState (unsigned id)
 unsigned *
 Client_GetHostStateReq (unsigned id)
 {
-  assert( id < MAX_HOSTS);
-  return &hostStateReq[id][0];
+  return Network_GetHostStateReq (id);
 } /* Client_GetHostStateReq */
 
 /*
@@ -749,9 +725,7 @@ Client_GetHostStateReq (unsigned id)
 unsigned
 Client_GetTeamState (unsigned id, unsigned pl)
 {
-  assert( id < MAX_HOSTS);
-  assert( pl < MAX_PLAYER);
-  return teamState[id][pl];
+  return Network_GetTeamState(id,pl);
 } /* Client_GetHostState */
 
 /*
@@ -760,9 +734,7 @@ Client_GetTeamState (unsigned id, unsigned pl)
 unsigned *
 Client_GetTeamStateReq (unsigned id, unsigned pl)
 {
-  assert( id < MAX_HOSTS);
-  assert( pl < NUM_LOCAL_PLAYER);
-  return &teamStateReq[id][pl][0];
+  return Network_GetTeamStateReq(id,pl);
 } /* Client_GetTeamStateReq */
 
 /*
@@ -860,7 +832,7 @@ Client_ActivateLevel (unsigned how)
 void
 Client_SetLevelAsync(XBBool as)
 {
-  Dbg_Out("+++RESULT+++ setting async to %u\n",as);
+  Dbg_Client("setting async to %u\n",as);
   async = as;
 } /* Client_SetLevelAsync */
 

@@ -41,7 +41,7 @@
  * local variables
  */
 
-/* Server connections*/
+/* Server connections */
 static XBComm *listenComm   = NULL;  /* XBCommListen - TCP listen for clients */
 static XBComm *replyComm    = NULL;  /* XBCommReply - UDP LAN reply */
 static XBComm **query       = NULL;  /* XBCommNewGame - UDP connection to central */
@@ -50,15 +50,6 @@ static XBComm **query       = NULL;  /* XBCommNewGame - UDP connection to centra
 static XBBool  fixedUdpPort = XBFalse;  /* UDP range in 16168+ ? */
 static XBBool  allowNat     = XBFalse;  /* allow clients with NAT ?*/
 static XBBool  beep         = XBFalse;  /* beep on connect ? */
-
-/* host/team states per host */
-/* TODO: NUM_LOCAL_PLAYER or MAX_PLAYER ?? */
-static unsigned   hostState[MAX_HOSTS];
-static unsigned   teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
-
-/* requested raw host/team states received for each host */
-static unsigned   hostStateReq[MAX_HOSTS][MAX_HOSTS];
-static unsigned   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
 
 /* player actions received for expected gametime */
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
@@ -79,14 +70,10 @@ static XBBool     isServer   = XBFalse;
 /*
  * init local server data
  */
-void
-InitServer()
+static void
+InitLocalData()
 {
-  Dbg_Server("initializing data\n");
-  memset (hostState, 0x00, sizeof (hostState));
-  memset (teamState, 0x00, sizeof (teamState));
-  memset (hostStateReq, 0x00, sizeof (hostStateReq));
-  memset (teamStateReq, 0x00, sizeof (teamStateReq));
+  Dbg_Server("initializing server data\n");
   isServer = XBTrue;
 } /* InitServer */
 
@@ -104,8 +91,11 @@ Server_StartListen (CFGGameHost *cfg)
   CFGPlayer cfgPlayer;
   int               i;
   /* init */
-  InitServer();
-  /* copying game setup */
+  InitLocalData();
+  /* clear shared network data */
+  /* assert( XBNT_None == Network_GetType() ); */
+  Network_Clear();
+  /* copying game setup from Local/Server database */
   if (RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
     StoreGame (CT_Remote, atomLocal, &cfgGame);
   }
@@ -156,6 +146,7 @@ Server_StartListen (CFGGameHost *cfg)
   allowNat     = cfg->allowNat;
   beep         = cfg->beep;
   /* that's all */
+  Network_SetType(XBNT_Server);
   return XBTrue;
 } /* Server_StartListen */
 
@@ -517,9 +508,10 @@ Server_ReceiveDgramPort (unsigned id, unsigned short port)
 void
 Server_ReceiveHostState (unsigned id, unsigned state)
 {
-  assert(id < MAX_HOSTS);
-  hostState[id] = state;
-  Network_QueueEvent (XBNW_HostChange, id);
+  if (Network_ReceiveHostState (id, state) ) {
+  } else {
+    Dbg_Server("received invalid host state\n");
+  }
 } /* Server_ReceiveHostState */
 
 /*
@@ -528,10 +520,10 @@ Server_ReceiveHostState (unsigned id, unsigned state)
 void
 Server_ReceiveHostStateReq (unsigned id, unsigned host, unsigned state)
 {
-  assert(id < MAX_HOSTS);
-  assert(host < MAX_HOSTS);
-  hostStateReq[host][id] = state;
-  Network_QueueEvent (XBNW_HostChange, id);
+  if (Network_ReceiveHostStateReq (id, host, state) ) {
+  } else {
+    Dbg_Server("received invalid host state request\n");
+  }
 } /* Server_ReceiveHostStateReq */
 
 /*
@@ -540,11 +532,10 @@ Server_ReceiveHostStateReq (unsigned id, unsigned host, unsigned state)
 void
 Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned state)
 {
-  assert(id < MAX_HOSTS);
-  assert(host < MAX_HOSTS);
-  assert(player < NUM_LOCAL_PLAYER);
-  teamStateReq[host][player][id] = state;
-  Network_QueueEvent (XBNW_TeamChange, id);
+  if (Network_ReceiveTeamStateReq (id, host, player, state) ) {
+  } else {
+    Dbg_Server("received invalid team state request\n");
+  }
 } /* Server_ReceiveTeamStateReq */
 
 /*
@@ -739,8 +730,7 @@ void SetIsServer(XBBool value){
 unsigned
 Server_GetHostState (unsigned id)
 {
-  assert(id < MAX_HOSTS);
-  return hostState[id];
+  return Network_GetHostState(id);
 } /* Server_GetHostState */
 
 /*
@@ -749,8 +739,7 @@ Server_GetHostState (unsigned id)
 unsigned *
 Server_GetHostStateReq (unsigned id)
 {
-  assert(id < MAX_HOSTS);
-  return &hostStateReq[id][0];
+  return Network_GetHostStateReq(id);
 } /* Server_GetHostStateReq */
 
 /*
@@ -759,10 +748,8 @@ Server_GetHostStateReq (unsigned id)
 unsigned
 Server_GetTeamState (unsigned id, unsigned player)
 {
-  assert(id < MAX_HOSTS);
-  assert(player < NUM_LOCAL_PLAYER);
-  return teamState[id][player];
-} /* Server_GetHostState */
+  return Network_GetTeamState(id,player);
+} /* Server_GetTeamState */
 
 /*
  * retrieve host state requests from client
@@ -770,10 +757,8 @@ Server_GetTeamState (unsigned id, unsigned player)
 unsigned *
 Server_GetTeamStateReq (unsigned id, unsigned player)
 {
-  assert(id < MAX_HOSTS);
-  assert(player < NUM_LOCAL_PLAYER);
-  return &teamStateReq[id][player][0];
-} /* Server_GetHostStateReq */
+  return Network_GetTeamStateReq(id,player);
+} /* Server_GetTeamStateReq */
 
 /*
  * last ping time of client
@@ -1077,7 +1062,7 @@ Server_SendHostState (unsigned id, unsigned state)
 {
   unsigned clientID;
   assert(id < MAX_HOSTS);
-  hostState[id] = state & 0xFF;
+  Network_ReceiveHostState(id, state);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendHostState (clientID, id, state);
@@ -1095,7 +1080,7 @@ Server_SendTeamState (unsigned id, unsigned player, unsigned team)
   unsigned clientID;
   assert(id < MAX_HOSTS);
   assert(player < MAX_HOSTS);
-  teamState[id][player] = team & 0xFF;
+  Network_ReceiveTeamState(id, player, team);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendTeamState (clientID, id, player, team);
@@ -1113,7 +1098,7 @@ Server_SendHostStateReq (unsigned id, unsigned host, unsigned state)
   unsigned clientID;
   assert(id < MAX_HOSTS);
   assert(host < MAX_HOSTS);
-  hostStateReq[host][id] = state & 0xFF;
+  Network_ReceiveHostStateReq(id, host, state);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendHostStateReq (clientID, id, host, state);
@@ -1132,7 +1117,7 @@ Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned t
   assert(id < MAX_HOSTS);
   assert(host < MAX_HOSTS);
   assert(player < MAX_HOSTS);
-  teamStateReq[host][player][id] = team & 0xFF;
+  Network_ReceiveTeamStateReq(id, host, player, team);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendTeamStateReq (clientID, id, host, player, team);
