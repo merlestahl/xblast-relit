@@ -120,7 +120,7 @@ extern void Client_SendPlayerConfigs();
 extern void Client_SendHostState (unsigned state);
 extern void Client_SendHostStateReq (unsigned id, unsigned state);
 extern void Client_SendTeamStateReq (unsigned id, unsigned player, unsigned team);
-extern void Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *chat);
+extern void Client_SendChat(XBChat *chat);
 extern void Client_SendSync (XBNetworkEvent);
 extern void Client_SendLevelCheck ();
 extern void Client_SendPlayerAction (int, const PlayerAction *);

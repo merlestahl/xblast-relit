@@ -360,65 +360,32 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  }
 	  break;
 	case XBGK_CHAT_START:
-	  ps->chatmode = 1;
-	  ps->chatlen = 0;
-	  memset(ps->chatstring,0,CHAT_LEN-1);
-	  ps->chatstring[CHAT_LEN-1]=(char)0;
-	  SetGet("Start Chatting",XBTrue);
+	  Chat_StartInput(ps->localDisplay);
 	  break;
 	case XBGK_CHAT_SEND:
-	  if (ps->chatmode==1) {
-	    Dbg_Out("Chat Send!(action) %s\n",ps->chatstring);
-	    ps->chatmode = 2;
-	    Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages, ps->chatstring);
-	    Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages, ps->chatstring);
-	    SetChat(ps->chatstring,XBTrue);
-	    memset(ps->chatstring,0,CHAT_LEN-1);
-	    ps->chatstring[CHAT_LEN-1]=(char)0;
-	    ps->chatmode=0;
-	  }
+	  Chat_SendInput(ps->localDisplay);
 	  break;
 	case XBGK_CHAT_CANCEL:
-	  ps->chatmode=3;
-	  SetGet("Canceling Chat",XBTrue);
-	  ps->chatmode=0;
+	  Chat_CancelInput(ps->localDisplay);
 	  break;
 	case XBGK_CHAT_CHANGE_RECEIVER:
-	  target++;
-	  Dbg_Out(temp,"Sending msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
-	  sprintf(temp,"Sending msg to %s",chatNames[target%(numOfMessages)]);
-	  SetGet(temp,XBTrue);
+	  Chat_NextTarget(ps->localDisplay);
 	  break;
 	}
       } else {
 	/* player in chat mode */
 	switch (data->value) {
 	case XBGK_CHAT_START:
-	  ps->chatmode = 1;
-	  SetGet("Start Chatting",XBTrue);
+	  Chat_StartInput(ps->localDisplay);
 	  break;
 	case XBGK_CHAT_SEND:
-	  if (ps->chatmode == 1) {
-	    ps->chatmode = 2;
-	    sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
-	    Dbg_Out("Chat Send!(else) %s %i\n",temp,counter);
-	    Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages, temp);
-	    Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages, temp);
-	    SetChat(temp,XBTrue);
-	    memset(ps->chatstring,0,CHAT_LEN-1);
-	    ps->chatmode=0;
-	  }
+	  Chat_SendInput(ps->localDisplay);
 	  break;
 	case XBGK_CHAT_CANCEL:
-	  ps->chatmode=3;
-	  SetGet("Canceling Chat",XBTrue);
-	  ps->chatmode=0;
+	  Chat_CancelInput(ps->localDisplay);
 	  break;
 	case XBGK_CHAT_CHANGE_RECEIVER:
-	  target++;
-	  Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
-	  sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
-	  SetGet(temp,XBTrue);
+	  Chat_NextTarget(ps->localDisplay);
 	  break;
 	}
       }
@@ -432,42 +399,20 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	return XBTrue;
 	break;
       case XBCK_BACKSPACE:
-	ps->chatstring[--ps->chatlen] = 0;
-	SetGet(ps->chatstring,XBTrue);
+	Chat_Backspace();
 	break;
       case XBCK_RETURN:
-	if (ps->chatmode == 1) {
-	  ps->chatmode = 2;
-	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
-	  Dbg_Out("Chat Send! %s \n",temp);
-	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,temp);
-	  Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,temp);
-	  SetChat(temp,XBTrue);
-	  memset(ps->chatstring,0,CHAT_LEN-1);
-	  ps->chatmode=0;
-	}
+	Chat_SendInput(ps->localDisplay);
 	break;
       }
     }
     /* an ascii key has been pressed */
     if (code == XBE_ASCII) {
       assert (ps != NULL);
-      if (ps->chatmode == 1) {
-	if (ps->chatlen < CHAT_LEN-strlen(p_string[counter].name+4)) {
-	  ps->chatstring[ps->chatlen++] = data->value;
-	  SetGet(ps->chatstring,XBTrue);
-	} else {
-	  ps->chatmode = 2;
-	  ps->chatstring[CHAT_LEN-1] = (char)0;
-	  SetChat(ps->chatstring,XBTrue);
-	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,temp);
-	  Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,temp);
-	  ps->chatlen = 0;
-	  memset(ps->chatstring,0,CHAT_LEN-1);
-	  ps->chatstring[CHAT_LEN-1] = (char)0;
-	  ps->chatmode = 1;
-	  ps->chatstring[ps->chatlen++] = data->value;
-	}
+      if (!Chat_AddAscii(data->value)) {
+	Chat_SendInput(ps->localDisplay);
+	Chat_StartInput(ps->localDisplay);
+	Chat_AddAscii(data->value);
       }
     }
   }

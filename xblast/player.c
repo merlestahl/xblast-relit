@@ -868,7 +868,7 @@ InitPlayerMessages (PlayerStrings *str, const CFGPlayer *cfgPlayer)
 void
 InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlayer)
 {
-  int  i, j;
+  int  i, j, cnt;
   XBBool local;
   BMPlayer         *ps;
 
@@ -880,12 +880,14 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
   maxLives        = cfgGame->setup.numLives;
   ifRecLives      = cfgGame->setup.ifRecLives;
   randomPlayerPos = cfgGame->setup.randomPlayers;
+  cnt = 0;
   /* player settings */
   for (ps=player_stat,i = 0; i < cfgGame->players.num;ps++, i ++) {
     assert (ATOM_INVALID != cfgGame->players.player[i]);
     local = (host == cfgGame->players.host[i]);
     if (local) {
-      ps->localDisplay = i;
+      ps->localDisplay = cnt;
+      cnt++;
       ps->bot = cfgGame->setup.bot;
     } else {
       ps->localDisplay = -1;

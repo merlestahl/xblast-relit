@@ -87,10 +87,10 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
     Client_ReceiveLevelConfig (iob, data);
     break;
   case XBT_ID_Chat:
-    if (len > 2) {
-      chat = Chat_Create(data[0] >> 4, data[0] & 0x0F, data[1] >> 4, data[1] & 0x0F, iob, data+2);
-      Client_ReceiveChat(chat);
+    chat = Chat_UnpackData(data, len, iob);
+    if (NULL != chat) {
       Dbg_C2S("receiving chat from server\n");
+      Client_ReceiveChat(chat);
     } else {
       Dbg_C2S("receiving invalid chat data\n");
       return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
@@ -491,20 +491,19 @@ void
 C2S_SendChat (XBComm *comm, XBChat *chat)
 {
   XBCommStream *stream = (XBCommStream *) comm;
-  static char data[CHAT_LINE_SIZE+2];
+  unsigned iob;
+  char *data;
+  size_t len;
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
   assert (chat != NULL);
-  /* build chat package */
-  data[0] = 0xFF & ( (chat->fh << 4) + (chat->fp & 0x0F) );
-  data[1] = 0xFF & ( (chat->th << 4) + (chat->tp & 0x0F) );
-  memcpy(data+2, chat->txt, chat->len);
-  data[chat->len+2]=(char)'\0';
+  /* pack chat data */
+  len = Chat_PackData(chat, &data, &iob);
   /* prepare for writing */
   Socket_RegisterWrite (CommSocket (&stream->comm) );
-  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+3) );
-  Dbg_C2S("queueing chat -%s- (%u,%u)->(%u,%u), how=%u\n",data+2,chat->fh,chat->fp,chat->th,chat->tp,chat->how);
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, iob, data, len) );
+  Dbg_C2S("queued chat to server\n");
 } /* C2S_SendChat */
 
 /*

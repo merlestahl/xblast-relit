@@ -22,26 +22,165 @@
  */
 
 #include "chat.h"
+#include "network.h"
 
+/* chat structure */
+struct _xb_chat {
+  XBChat     *next;
+  unsigned char  fh;    /* sending host */
+  unsigned char  fp;    /* sending local player */
+  unsigned char  th;    /* receiving host */
+  unsigned char  tp;    /* receiving local player */
+  XBChatMode     how;   /* 0..numofplayers-1 (private), public, team */
+  char           txt[CHAT_LINE_SIZE];
+  size_t         len;
+  XBChatStatus   status;
+};
+
+/* input lines for local players */
+static XBChat *input[NUM_LOCAL_PLAYER+1];
+static XBBool initialized = XBFalse;
+
+/* list of all chats */
 static XBChat *listFirst = NULL;
 static XBChat *listLast = NULL;
 
+/****************************
+ * initialization, creation *
+ ****************************/
+
 /*
- * clear all stored lines
+ * clear all chat data
  */
 void
 Chat_Clear() {
   XBChat *next;
-  Dbg_Out("+++CHAT+++ Clearing");
+  memset(input, 0, sizeof(input));
+  Dbg_Chat("clearing\n");
   while (listFirst != NULL) {
-    Dbg_Out("*");
     next = listFirst->next;
     free(listFirst);
     listFirst = next;
   }
-  Dbg_Out("\n");
   listLast = NULL;
+  initialized = XBTrue;
 } /* Chat_Clear*/
+
+/*
+ * initialize
+ */
+void
+Chat_Init()
+{
+} /* Chat_Init */
+
+/*
+ * create a chat structure
+ */
+XBChat *
+Chat_Create()
+{
+  XBChat *dat;
+  Dbg_Chat("creating\n");
+  /* get memory */
+  dat = calloc(1,sizeof(XBChat));
+  assert (dat != NULL);
+  /* append to list */
+  if (listLast == NULL) {
+    listFirst = dat;
+  } else {
+    assert (listLast->next == NULL);
+    listLast->next = dat;
+  }
+  listLast = dat;
+  /* set successor */
+  dat->next = NULL;
+  /* mark as created */
+  dat->status = XBCS_Created;
+  return dat;
+} /* Chat_Create */
+
+/*
+ * set chat parameters
+ */
+void
+Chat_Set (XBChat *chat, unsigned char fh, unsigned char fp, unsigned char th, unsigned char tp, unsigned char how, const char *txt)
+{
+  assert (chat != NULL);
+  /* store sender */
+  chat->fh = fh;
+  chat->fp = fp;
+  /* store target */
+  chat->th = th;
+  chat->tp = tp;
+  /* store mode */
+  chat->how = how;
+  /* store length of message, truncate if necessary */
+  chat->len = strlen(txt);
+  if (chat->len > CHAT_LINE_SIZE-1) {
+    chat->len = CHAT_LINE_SIZE-1;
+  }
+  /* copy message */
+  memcpy(chat->txt, txt, chat->len);
+  chat->txt[chat->len] = (char)'\0';
+  assert (chat != NULL);
+  /* mark as set */
+  chat->status = XBCS_Set;
+} /* Chat_Set */
+
+/*
+ * make a chat line visible
+ */
+void
+Chat_Receive(XBChat *chat)
+{
+  static char buf[CHAT_LINE_SIZE+20];
+  XBBool own;
+  XBBool any;
+  XBAtom from = ATOM_INVALID;
+  XBAtom to;
+  assert(NULL != chat);
+  own = (Network_LocalHostId() == chat->fh);
+  any = (chat->fp == NUM_LOCAL_PLAYER);
+  if (!any) {
+    from = Network_GetPlayer2(chat->fh, chat->fp);
+  }
+  switch (chat->how) {
+  case XBCM_Public:
+    if (own || !any) {
+      fprintf(stdout, "%s%s%s\n", any ? "local" : GUI_AtomToString(from), "->all:", chat->txt);
+      sprintf(buf,"%s%s%s\n", any ? "local" : GUI_AtomToString(from), ":", chat->txt);
+    } else {
+      fprintf(stdout, "#%u%s%s\n", chat->fh, "->all:", chat->txt);
+      sprintf(buf, "#%u%s%s\n", chat->fh, ":", chat->txt);
+    }
+    break;
+  case XBCM_Team:
+    if (own || !any) {
+      fprintf(stdout, "%s%s%s\n", any ? "local" : GUI_AtomToString(from), "->team:", chat->txt);
+      sprintf(buf,"%s%s%s\n", any ? "local" : GUI_AtomToString(from), ":", chat->txt);
+    } else {
+      fprintf(stdout, "#%u%s%s\n", chat->fh, "->team:", chat->txt);
+      sprintf(buf, "#%u%s%s\n", chat->fh, ":", chat->txt);
+    }
+    break;
+  case XBCM_Private:
+    to = Network_GetPlayer2(chat->th, chat->tp);
+    if (own || !any) {
+      fprintf(stdout, "%s%s%s%s%s\n", any ? "local" : GUI_AtomToString(from), "->", GUI_AtomToString(to), ":", chat->txt);
+      sprintf(buf,"%s%s%s\n", any ? "local" : GUI_AtomToString(from), ":", chat->txt);
+    } else {
+      fprintf(stdout, "#%u%s%s%s%s\n", chat->fh, "->", GUI_AtomToString(to), ":", chat->txt);
+      sprintf(buf, "#%u%s%s\n", chat->fh, ":", chat->txt);
+    }
+    break;
+  case XBCM_System:
+    fprintf(stdout,"SYSTEM msg from %u:%s\n", chat->fh, chat->txt);
+    sprintf(buf,"***%u:%s***", chat->fh, chat->txt);
+  }
+  chat->status = XBCS_Received;
+  SetChat(buf, XBTrue);
+} /* Chat_Receive */
 
 /*
  * flush out all messages with status 0
@@ -79,50 +218,280 @@ Chat_Pop() {
   return(ret);
 } /* Chat_Pop */
 
-/*
- * create a chat structure
- */
-XBChat *
-Chat_Create(unsigned fh, unsigned fp, unsigned th, unsigned tp, unsigned how, const char *chat)
-{
-  XBChat *dat;
-  Dbg_Out("+++CHAT+++ creating a chat\n");
-  dat = calloc(1,sizeof(XBChat));
-  assert (dat != NULL);
-  dat->fh = fh;
-  dat->fp = fp;
-  dat->th = th;
-  dat->tp = tp;
-  dat->how = how;
-  dat->status = 0;
-  dat->len = strlen(chat);
-  dat->next = NULL;
-  if (dat->len > CHAT_LINE_SIZE-1) {
-    dat->len = CHAT_LINE_SIZE-1;
-  }
-  memcpy(dat->txt, chat, dat->len);
-  dat->txt[dat->len]=(char)'\0';// memset(dat->txt + dat->len-1, 0, 1);
-  if (listLast == NULL) {
-    listFirst = dat;
-  } else {
-    assert (listLast->next == NULL);
-    listLast->next = dat;
-  }
-  listLast = dat;
-  return dat;
-} /* Chat_Create */
+/*********************
+ * packing/unpacking *
+ *********************/
 
 /*
- * make a chat line visible
+ * pack chat data for transmission
+ */
+size_t
+Chat_PackData (XBChat *chat, char **data, unsigned *iob) {
+  static char buf[CHAT_LINE_SIZE+2];
+  unsigned char from;
+  assert (chat != NULL);
+  Dbg_Chat("packing (%u,%u)->(%u,%u)-%u-%s(%u)\n", chat->fh, chat->fp, chat->th, chat->tp, chat->how, chat->txt, chat->len);
+  /* redefine local sender */
+  from = (chat->fp == NUM_LOCAL_PLAYER) ? 0xFF : chat->fp;
+  /* build buffer */
+  buf[0] = 0xFF & ( (chat->fh << 4) + (from & 0x0F) );
+  buf[1] = 0xFF & ( (chat->th << 4) + (chat->tp & 0x0F) );
+  memcpy(buf+2, chat->txt, chat->len);
+  buf[chat->len+2] = (char)'\0';
+  /* return data */
+  *data = buf;
+  *iob = chat->how & 0xFF;
+  return(chat->len+3);
+} /* Chat_PackData */
+
+/*
+ * unpack chat data
+ */
+XBChat *
+Chat_UnpackData (const char* data, size_t len, unsigned iob) {
+  XBChat *chat = NULL;
+  unsigned char from;
+  if (len>2) {
+    chat = Chat_Create();
+    from = data[0] & 0x0F;
+    if (from == 0x0F) {
+      from = NUM_LOCAL_PLAYER;
+    }
+    Chat_Set(chat, data[0] >> 4, from, data[1] >> 4, data[1] & 0x0F, iob, data+2);
+    Dbg_Chat("unpacking (%u,%u)->(%u,%u)-%u-%s(%u)\n", chat->fh, chat->fp, chat->th, chat->tp, chat->how, chat->txt, chat->len);
+  }
+  return chat;
+} /* Chat_UnpackData */
+
+/*********
+ * input *
+ *********/
+
+/*
+ * activate chat input for a player
  */
 void
-Chat_Receive(XBChat *chat)
+Chat_ActivateInput(unsigned int local)
 {
-  assert(NULL != chat);
-  Dbg_Out("+++CHAT+++ received a chat from %i:%i to %i:%i, mode %i: %s (len=%i)\n",
-	  chat->fh,chat->fp,chat->th,chat->tp,chat->how,chat->txt,chat->len);
-  chat->status = 1;
-} /* Chat_Receive */
+  int p;
+  assert (local >= 0);
+  assert (local <= NUM_LOCAL_PLAYER);
+  assert (initialized);
+  assert (input[local] != NULL);
+  /* deactivating all input */
+  for (p = 0; p <= NUM_LOCAL_PLAYER; p++) {
+    if (input[local] != NULL) {
+      input[local]->status = XBCS_Inactive;
+    }
+  }
+  /* activate */
+  input[local]->status = XBCS_Input;
+} /* Chat_Activate */
+
+/*
+ * start chat input for a local player
+ */
+void
+Chat_StartInput(unsigned int local)
+{
+  unsigned char id = Network_LocalHostId();
+  if (id == MAX_HOSTS) {
+    Dbg_Chat("cannot start input, no host id\n");
+    return;
+  }
+  assert (local >= 0);
+  assert (local <= NUM_LOCAL_PLAYER);
+  assert (initialized);
+  /* activating input for local */
+  if (input[local] == NULL) {
+    input[local] = Chat_Create();
+    Chat_Set(input[local], id, local, 0, 0, XBCM_Public, "");
+    Dbg_Chat("initializing chat input for player %u\n", local);
+  } else {
+    Chat_Set(input[local], id, local, 0, 0, XBCM_Public, "");
+    Dbg_Chat("resetting chat input for player %u\n", local);
+  }
+  SetGet("Start Chatting",XBTrue);
+  Chat_ActivateInput(local);
+} /* Chat_StartInput */
+
+/*
+ * send input for a local player
+ */
+void
+Chat_SendInput(unsigned int local)
+{
+  assert (local >= 0);
+  assert (local <= NUM_LOCAL_PLAYER);
+  assert (initialized);
+  if (input[local] == NULL) {
+    Dbg_Chat("no chat input for player %u, cannot send\n", local);
+    return;
+  }
+  switch (input[local]->status) {
+  case XBCS_Inactive:
+    Dbg_Chat("activating chat input for player %u before send\n", local);
+    SetGet(input[local]->txt, XBTrue);
+    Chat_ActivateInput(local);
+    break;
+  case XBCS_Input:
+    Dbg_Chat("sending chat input #%u\n", local);
+    switch (Network_GetType()) {
+    case XBNT_Server: Server_ReceiveChat(input[local]); break;
+    case XBNT_Client: Client_SendChat(input[local]); break;
+    default:
+      Dbg_Chat("failed to send, invalid net type\n");
+      return;
+    }
+    input[local]->status = XBCS_Sent;
+    SetGet("", XBTrue);
+    input[local] = NULL;
+    break;
+  default:
+    Dbg_Chat("failed to send chat input #%u, invalid status %u\n", local, input[local]->status);
+    break;
+  }
+} /* Chat_SendInput */
+
+/*
+ * cancel input for local player
+ */
+void
+Chat_CancelInput(unsigned int local)
+{
+  assert (local >= 0);
+  assert (local <= NUM_LOCAL_PLAYER);
+  assert (initialized);
+  if (input[local] == NULL) {
+    Dbg_Chat("no chat input for player %u, cannot cancel\n", local);
+    return;
+  }
+  switch (input[local]->status) {
+  case XBCS_Inactive:
+    Dbg_Chat("activating chat input for player %u before cancel\n", local);
+    SetGet(input[local]->txt, XBTrue);
+    Chat_ActivateInput(local);
+    break;
+  case XBCS_Input:
+    Dbg_Chat("canceling chat input #%u\n", local);
+    memset(input[local]->txt, 0, sizeof(input[local]->txt));
+    SetGet("Chat canceled", XBTrue);
+    input[local]->status = XBCS_Inactive;
+    break;
+  default:
+    Dbg_Chat("failed to send chat input #%u, invalid status %u\n", local, input[local]->status);
+    break;
+  }
+} /* Chat_CancelInput */
+
+/*
+ * choose next target
+ */
+void Chat_NextTarget(unsigned int local) {
+  XBAtom atom;
+  XBChat *chat;
+  assert (local >= 0);
+  assert (local <= NUM_LOCAL_PLAYER);
+  assert (initialized);
+  if (input[local] == NULL) {
+    Chat_StartInput(local);
+  }
+  chat = input[local];
+  switch (chat->status) {
+  case XBCS_Inactive:
+    Dbg_Chat("activating chat input #%u\n", local);
+    Chat_ActivateInput(local);
+  case XBCS_Input:
+    switch (chat->how) {
+    case XBCM_Public:
+      chat->how = XBCM_Team;
+      SetGet("Team message", XBTrue);
+      break;
+    case XBCM_Team:
+      chat->how = XBCM_Private;
+      if (Network_GetFirstOtherPlayer(chat->fh, local, &chat->th, &chat->tp)) {
+	atom = Network_GetPlayer2(chat->th, chat->tp);
+	SetGet(GUI_AtomToString(atom), XBTrue);
+	Dbg_Chat("first other player = %s (%u,%u)\n", GUI_AtomToString(atom), chat->th, chat->tp);
+      } else {
+	Dbg_Chat("no other players found, skipping private target\n");
+	Chat_NextTarget(local);
+      }
+      break;
+    case XBCM_Private:
+      if (Network_GetNextOtherPlayer(chat->fh, local, &chat->th, &chat->tp)) {
+	atom = Network_GetPlayer2(chat->th, chat->tp);
+	SetGet(GUI_AtomToString(atom), XBTrue);
+	Dbg_Chat("next other player = %s (%u,%u)\n", GUI_AtomToString(atom), chat->th, chat->tp);
+      } else {
+	chat->how = XBCM_Public;
+	SetGet("Public message", XBTrue);
+      }
+      break;
+    default:
+      break;
+    }
+    Dbg_Chat("how = %u\n", chat->how);
+    break;
+  default:
+    Dbg_Chat("failed to change target for input #%u, invalid status %u\n", local, input[local]->status);
+    break;
+  }
+} /* Chat_NextTarget */
+
+/*
+ * handle backspace for active input
+ */
+void
+Chat_Backspace()
+{
+  int p;
+  assert (initialized);
+  /* find active input */
+  for (p = 0; p<= NUM_LOCAL_PLAYER; p++) {
+    if (input[p] != NULL && input[p]->status == XBCS_Input) {
+      size_t len = input[p]->len;
+      if (len > 0) {
+	input[p]->txt[--len] = (char) 0;
+	input[p]->len = len;
+	Dbg_Chat("backspacing chat input #%u\n", p);
+	SetGet(input[p]->txt, XBTrue);
+      } else {
+	Dbg_Chat("chat input #%u empty, backspace failed\n", p);
+      }
+      return;
+    }
+  }
+  Dbg_Chat("no active input, backspace failed\n");
+} /* Chat_Backspace*/
+
+/*
+ * add a character for active input, return if overflow
+ */
+XBBool
+Chat_AddAscii(char ascii)
+{
+  int p;
+  assert (initialized);
+  /* find active input */
+  for (p = 0; p<= NUM_LOCAL_PLAYER; p++) {
+    if (input[p] != NULL && input[p]->status == XBCS_Input) {
+      size_t len = input[p]->len;
+      if (len < CHAT_LINE_SIZE-1) {
+	input[p]->txt[len++] = ascii;
+	input[p]->txt[len] = (char) 0;
+	input[p]->len = len;
+	SetGet(input[p]->txt, XBTrue);
+	Dbg_Chat("adding character to chat input #%u\n", p);
+	return XBTrue;
+      } else {
+	return XBFalse;
+      }
+    }
+  }
+  Dbg_Chat("no active input, failed to add ascii\n");
+  return XBTrue;
+} /* Chat_AddAscii */
 
 /*
  * end of file com.c

@@ -275,6 +275,23 @@ Network_SetType (XBNetworkType type)
 #endif
 } /* Network_SetType */
 
+/************
+ * local id *
+ ************/
+
+/*
+ * get local host id
+ */
+unsigned char
+Network_LocalHostId()
+{
+  switch (nettype) {
+  case XBNT_Server: return 0;
+  case XBNT_Client: return Client_ID();
+  default: return MAX_HOSTS;
+  }
+} /* Network_LocalHostId*/
+
 /**************
  * ping times *
  **************/
@@ -352,6 +369,44 @@ Network_SetPlayer2 (unsigned id, int player, XBAtom atom)
   assert (player < MAX_PLAYER);
   hostPlayer2[id][player] = atom;
 } /* Network_SetPlayer2 */
+
+/*
+ * get first player different from given one
+ */
+XBBool Network_GetFirstOtherPlayer(unsigned char id, unsigned char pl, unsigned char *h, unsigned char *p)
+{
+  *h = 0;
+  *p = 0;
+  if (hostPlayer2[0][0] != ATOM_INVALID) {
+    if (id != 0 || pl < NUM_LOCAL_PLAYER) {
+      return XBTrue;
+    }
+  }
+  return Network_GetNextOtherPlayer(id, pl, h, p);
+} /* Network_GetFirstOtherPlayer */
+
+/*
+ * get next player different from given one
+ */
+XBBool
+Network_GetNextOtherPlayer(unsigned char id, unsigned char pl, unsigned char *h, unsigned char *p)
+{
+  *p += 1;
+  while (*h < MAX_HOSTS) {
+    if (id != *h || pl < NUM_LOCAL_PLAYER) {
+      while (*p < NUM_LOCAL_PLAYER) {
+	if ((hostPlayer2[*h][*p] != ATOM_INVALID) && (*h != id || *p != pl)) {
+	  Dbg_Chat("next = %s (%u,%u)\n", GUI_AtomToString(hostPlayer2[*h][*p]), *h, *p);
+	  return XBTrue;
+	}
+	*p += 1;
+      }
+    }
+    *h += 1;
+    *p = 0;
+  }
+  return XBFalse;
+} /* Network_ GetNextOtherPlayer */
 
 /***************
  * game config *

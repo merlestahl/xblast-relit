@@ -111,6 +111,9 @@ extern void Network_QueueEvent (XBNetworkEvent msg, unsigned id);
 extern XBNetworkType Network_GetType ();
 extern void Network_SetType (XBNetworkType type);
 
+/* local host id */
+extern unsigned char Network_LocalHostId();
+
 /* ping times */
 extern int Network_GetPingTime (unsigned id);
 extern void Network_ReceivePing (unsigned id, int ping);
@@ -120,6 +123,8 @@ extern XBAtom Network_GetPlayer (unsigned id, int player);
 extern XBAtom Network_GetPlayer2 (unsigned id, int player);
 extern void Network_SetPlayer (unsigned id, int player, XBAtom atom);
 extern void Network_SetPlayer2 (unsigned id, int player, XBAtom atom);
+extern XBBool Network_GetFirstOtherPlayer(unsigned char id, unsigned char pl, unsigned char *host, unsigned char *player);
+extern XBBool Network_GetNextOtherPlayer(unsigned char id, unsigned char pl, unsigned char *host, unsigned char *player);
 
 /* game configs */
 extern XBAtom Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg);

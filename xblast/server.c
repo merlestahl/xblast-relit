@@ -79,6 +79,7 @@ InitServerData(CFGGame *cfgGame)
   Dbg_Server("clearing all network data\n");
   Network_Clear();
   Network_ClearEvents();
+  Chat_Clear();
   Dbg_Server("setting up server game config\n");
   /* store local version */
   Version_Get(XBV_Local, &ver);
@@ -653,44 +654,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
  */
 void
 Server_ReceiveChat(XBChat *chat) {
-  BMPlayer *ps;
-  int numOfPlayers = 0;
-  int counter = 0,team = 0;
-  numOfPlayers = GetNumOfPlayers();
-  Dbg_Server("receiving chat mode %u\n",chat->how);
-  if (chat->how != numOfPlayers && chat->how < 255) {
-    if (chat->how > numOfPlayers) {
-      /*team msg */
-      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
-	if(chat->fh==counter) {
-	  team=ps->team;
-	  for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
-	    if (ps->team==team && ps->local) {
-	      Dbg_Server("seetin  ting chat2\n");
-	      SetChat(chat->txt,XBTrue);
-	      Chat_Receive(chat);
-	      break;
-	    }
-	  }
-	  break;
-	}
-      }
-    } else {
-      /*private */
-      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++)  {
-	if (chat->how == ps->localDisplay) {
-	  Dbg_Server("seetin  ting chat1 how %i localdisplay %i\n",chat->how,ps->localDisplay); 
-	  SetChat(chat->txt,XBTrue);
-	  Chat_Receive(chat);
-	}
-      }
-    }
-  } else {
-    /* public */
-    SetChat(chat->txt,XBTrue);
-    Chat_Receive(chat);
-    Dbg_Server("seetin  ting chat0\n"); 
-  }
+  Chat_Receive(chat);
   Server_ReSendChat(chat);
 } /* Server_ReceiveChat */
 

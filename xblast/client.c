@@ -99,6 +99,7 @@ static void
 InitLocalData ()
 {
   Dbg_Client("Initializing client data\n");
+  Chat_Clear();
   serial = 0xFF;
 } /* InitClient */
 
@@ -599,51 +600,11 @@ Client_ReceiveDisconnect (unsigned id)
 } /* Client_ReceiveDisconnect */
 
 /*
- * receive chat line, TODO: move handling to chat.c
+ * receive chat line
  */
 void Client_ReceiveChat(XBChat *chat)
 {
-  /* TODO: move to chat.c !! */
-  BMPlayer         *ps;
-  int numOfPlayers=0;
-  int counter=0,team=0;
-  numOfPlayers=  GetNumOfPlayers();
-  Dbg_Client("seetin  ting chat mode %u\n",chat->how);
-  if(chat->how!=numOfPlayers&& chat->how<255) {
-    if(chat->how>numOfPlayers){
-      /*team msg */
-      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++)
-	{
-	  if(chat->fh==counter){
-	    team=ps->team;
-	    for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
-	      if(ps->team==team&&ps->local){
-		Dbg_Client("seetin  ting chat2\n");
-		SetChat(chat->txt,XBTrue);
-		Chat_Receive(chat);
-		break;
-	      }
-	    }
-	    break;
-	  }
-	}
-    }else
-      {
-	/*private */
-	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++)  {
-	  if(chat->how==ps->localDisplay) {
-	    Dbg_Client("seetin  ting chat1 how %i localdisplay %i\n",chat->how,ps->localDisplay);
-	    SetChat(chat->txt,XBTrue);
-	    Chat_Receive(chat);
-	  }
-	}
-      }
-  } else {
-    /* public */
-    Dbg_Client("seetin  ting chat0\n");
-    SetChat(chat->txt,XBTrue);
-    Chat_Receive(chat);
-  }
+  Chat_Receive(chat);
 } /* Client_ReceiveChat */
 
 /*
@@ -937,11 +898,9 @@ Client_SendPlayerConfigs()
  * queue a chat to server
  */
 void
-Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
+Client_SendChat(XBChat *chat)
 {
-  XBChat *chat;
   if (NULL != comm) {
-    chat = Chat_Create(0x00,fp,th,tp,how,txt);
     Dbg_Client("queueing chat line +%s+\n",chat->txt);
     C2S_SendChat(comm, chat);
   }
