@@ -142,7 +142,6 @@ static XBComboEntryList frameRateList[] = {
   { "32",  32, NULL, ATOM_INVALID, },
   { "34",  35, NULL, ATOM_INVALID, },
   { "36",  36, NULL, ATOM_INVALID, },
-#ifdef DEBUG
   { "40",  40, NULL, ATOM_INVALID, },
   { "45",  45, NULL, ATOM_INVALID, },
   { "50",  50, NULL, ATOM_INVALID, },
@@ -150,7 +149,6 @@ static XBComboEntryList frameRateList[] = {
   { "72",  72, NULL, ATOM_INVALID, },
   { "85",  85, NULL, ATOM_INVALID, },
   { "100",100, NULL, ATOM_INVALID, },
-#endif
   { NULL,   0, NULL, ATOM_INVALID, },
 };
 #ifdef DEBUG_TEAM
