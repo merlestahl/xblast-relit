@@ -389,20 +389,24 @@ HandleXBlastKey (UINT message, UINT wParam, LONG lParam)
  * Normal ASCII-Input
  */
 static void 
-HandleAsciiKey (UINT message, UINT wParam, UINT lParam)
+HandleAsciiKey (UINT message, UINT wParam, LONG lParam)
 {
   char key = wParam;
 
-  if (isprint (key)) {
+    fprintf(stderr," %i %c \n",key);
+  if (isprint (key)&&
+      key!=VK_INSERT &&
+      key!=VK_END  &&
+      key!=VK_DELETE ) {
     QueueEventValue (XBE_ASCII, key);
   } else {
     switch (key) {
-    case  8: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
-    case 27: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
-    case 13: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
-    case 71: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
-    case 79: QueueEventValue (XBE_CTRL, XBCK_END);    break;
-    case 83: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
+    case  VK_BACK: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
+    case  VK_ESCAPE: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
+    case  VK_RETURN: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
+    case  VK_INSERT: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
+    case  VK_END: QueueEventValue (XBE_CTRL, XBCK_END);    break;
+    case  VK_DELETE: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
     }
   }
 } /* HandleAsciiKey */
@@ -411,7 +415,7 @@ HandleAsciiKey (UINT message, UINT wParam, UINT lParam)
  * Get Keysmbolname
  */
 static void
-HandleKeysymKey (UINT message, UINT wParam, UINT lParam)
+HandleKeysymKey (UINT message, UINT wParam, LONG lParam)
 {
   if (VK_ESCAPE == wParam) {
     QueueEventAtom (XBE_KEYSYM, ATOM_INVALID);
@@ -515,7 +519,7 @@ WindowProc (HWND window, UINT message, UINT wParam, LONG lParam)
       if(GetChatMode()>0)
 	HandleAsciiKey (message, wParam, lParam); 
       else
-      HandleMenuKey   (message, wParam, lParam); 
+	HandleMenuKey   (message, wParam, lParam); 
       break;
     case KB_XBLAST: 
       numofplayers=GetNumOfPlayers();
