@@ -489,10 +489,13 @@ CreateFancyVerticalShrink (int startlevel, int endlevel, int inc, int starttime,
 XBBool
 ParseLevelShrink (const DBSection *section) {
   assert (section != NULL);
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomType) );
   if (! DB_ConvertEntryInt (section, atomType, (int *) &shrinkType, shrinkTable) ) {
+    Dbg_Out("defaulting...");
     shrinkType = ST_Void;
-    Dbg_Out("+++SHRINK+++ using default for entry %s!\n", GUI_AtomToString(atomType) );
   }
+  Dbg_Out("okay!\n");
+  return XBTrue;
 } /* ParseLevelShrink */
 
 /*

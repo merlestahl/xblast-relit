@@ -326,13 +326,12 @@ static const char *bombDirInfo[MAX_DIR] = {
 };
 
 /*
- * load bombs from level
+ * load bombs from level data
  */
 XBBool
-ConfigLevelBombs (const DBSection *section)
+ParseLevelBombs (const DBSection *section)
 {
   void *ptr;
-  const char *s;
 
   assert (section != NULL);
 
@@ -344,47 +343,83 @@ ConfigLevelBombs (const DBSection *section)
   ptr = NULL;
   /* clear lookup table */
   memset (bombMaze, 0, sizeof (bombMaze) );
+
   /* set bomb click behavior */
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomBombClick));
   if (DB_ConvertEntryData (section, atomBombClick, &ptr, bombClickTable) ) {
     doBombClick = (XBBombClickFunc) ptr;
   } else {
     doBombClick = BombClickNone;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomWallClick));
   if (DB_ConvertEntryData (section, atomWallClick, &ptr, bombClickTable) ) {
     doWallClick = (XBBombClickFunc) ptr;
   } else {
     doWallClick = BombClickNone;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomPlayerClick));
   if (DB_ConvertEntryData (section, atomPlayerClick, &ptr, bombClickTable) ) {
     doPlayerClick = (XBBombClickFunc) ptr;
   } else {
     doPlayerClick = BombClickNone;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
+
   /* general behavior */
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomDirection));
   if (! DB_ConvertEntryInt (section, atomDirection, (int *) &initialBombDir, bombDirTable) ) {
     initialBombDir = GoStop;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomFuseTime));
   if (! DB_ConvertEntryInt (section, atomFuseTime, &curBombTime, fuseTimeTable) ) {
     curBombTime = BOMB_TIME;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomHaunt));
   if (! DB_ConvertEntryInt (section, atomHaunt, &hauntFactor, hauntFactorTable) ) {
     hauntFactor = HAUNT_NONE;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
+
   /* bomb types */
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomDefault));
   if (! DB_ConvertEntryInt (section, atomDefault, (int *) &defaultBMT, bombTypeTable) ) {
-    fprintf(stderr,"*** UNKONWN DEFAULT BOMB ***");
+    Dbg_Out("defaulting...");
     defaultBMT = BMTnormal;
   }
-  fprintf(stderr,"DEFAULT BOMB = %d\n",defaultBMT);
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomSpecial));
   if (! DB_ConvertEntryInt (section, atomSpecial, (int *) &specialBMT, bombTypeTable) ) {
-    fprintf(stderr,"*** UNKONWN SPECIAL BOMB ***");
+    Dbg_Out("defaulting...");
     specialBMT = BMTnormal;
   }
-  fprintf(stderr,"SPECIAL BOMB = %d\n",specialBMT);
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomHidden));
   if (! DB_ConvertEntryInt (section, atomHidden, (int *) &evilBMT, bombTypeTable) ) {
+    Dbg_Out("defaulting...");
     evilBMT = BMTnormal;
   }
+  Dbg_Out("ok\n");
+
   /* nasty walls .. */
+  Dbg_Out("+++LEVEL+++ entry %s...",
+	  GUI_AtomToString(atomNastyGentle),
+	  GUI_AtomToString(atomNastyRange));
   if (DB_GetEntryInt (section, atomNastyGentle, &gentleNasty) &&
       DB_GetEntryInt (section, atomNastyRange, &rangeNasty) ) {
     /* ... activated */
@@ -392,13 +427,23 @@ ConfigLevelBombs (const DBSection *section)
     gentleNasty *= GAME_TIME;
   }  else {
     /* ... deactivated */
+    Dbg_Out("defaulting...");
     nextNasty   = GAME_TIME + NASTY_INC + 1;
     gentleNasty = 0;
     rangeNasty  = 0;
   }
-  /* 
-   * set level info text 
-   */
+  Dbg_Out("ok\n");
+  return XBTrue;
+}
+
+/* 
+ * set level info text 
+ */
+void
+ConfigLevelBombs (const DBSection *section)
+{
+  const char *s;
+
   /* bomb types */
   if (NULL != bombName[defaultBMT]) {
     AddLevelInfo ("%s as default", bombName[defaultBMT]);
@@ -479,7 +524,6 @@ ConfigLevelBombs (const DBSection *section)
   }
   ChoiceDefaultBomb = defaultBMT;
   /* that's all */
-  return XBTrue;
 } /* ConfigBombs */
 
 /*

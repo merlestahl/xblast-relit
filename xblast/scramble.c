@@ -86,12 +86,12 @@ SetScrambleData (XBScrambleData *scramble, const DBSection *section)
   }
   for (i = 0; i < numBlocks; i ++) {
     if (! DB_GetEntryPos (section, atomArrayPos000[i], &pos) ) {
-      fprintf (stderr, "entry %s not found", GUI_AtomToString (atomArrayPos000[i]));
+      Dbg_Out("+++LEVEL+++ entry %s not found", GUI_AtomToString (atomArrayPos000[i]));
       return XBFalse;
     }
     if (pos.x < 0 || pos.x >= MAZE_W ||
 	pos.y < 0 || pos.y >= MAZE_H) {
-      fprintf (stderr, "invalid pos x=%hd y=%hd\n", pos.x, pos.y);
+      Dbg_Out("+++LEVEL+++ invalid block pos x=%hd y=%hd\n", pos.x, pos.y);
       return XBFalse;
     } 
     scramble->row[pos.y] |= (1 << pos.x);
@@ -117,9 +117,11 @@ XBBool
 ParseLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel)
 {
   if (! SetScrambleData (&scrambleDraw, sectionDraw)) {
+    Dbg_Out("+++LEVEL+++ scramble draw section invalid!\n");
     return XBFalse;
   }
   if (! SetScrambleData (&scrambleDel, sectionDel)) {
+    Dbg_Out("+++LEVEL+++ scramble del section invalid!\n");
     return XBFalse;
   }
   return XBTrue;

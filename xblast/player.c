@@ -282,38 +282,47 @@ ParseLevelPlayers (const DBSection *section, unsigned gameMode)
 {
   int i,k;
   assert (NULL != section);
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomBombs));
   if (! DB_GetEntryInt (section, atomBombs, &minBombs) ) {
-    Dbg_Out("+++LEVEL+++ entry %s missing!\n", GUI_AtomToString(atomBombs));
+    Dbg_Out("missing!\n");
     return XBFalse;
   }
+  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomRange));
   if (! DB_GetEntryInt (section, atomRange, &minRange) ) {
-    Dbg_Out("+++LEVEL+++ entry %s missing!\n", GUI_AtomToString(atomRange));
+    Dbg_Out("missing!\n");
     return XBFalse;
   }
+  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomRecLives));
   if (! DB_GetEntryInt (section, atomRecLives, &recLives) ) {
-    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomRecLives));
+    Dbg_Out("defaulting...");
     recLives = 0;
   }
+  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomSpecialBombs));
   if (! DB_GetEntryInt (section, atomSpecialBombs, &specialBombs) ) {
-    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomSpecialBombs));
+    Dbg_Out("defaulting...");
     specialBombs = 0;
   }
+  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomReviveVirus));
   if (! DB_ConvertEntryInt (section, atomReviveVirus, (int *) &reviveHealth, healthTable) ) {
-    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomReviveVirus));
+    Dbg_Out("defaulting...");
     reviveHealth = Healthy;
   }
+  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomInitVirus));
   if (! DB_ConvertEntryInt (section, atomInitVirus, (int *) &initHealth, healthTable) ) {
-    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomInitVirus));
+    Dbg_Out("defaulting...");
     initHealth = Healthy;
   }
+  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomInitExtra));
   if (! DB_ConvertEntryFlags (section, atomInitExtra, &initFlags, initFlagsTable) ) {
-    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomInitExtra));
+    Dbg_Out("defaulting...");
     initFlags = 0;
   }
+  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomReviveExtra));
   if (! DB_ConvertEntryFlags (section, atomReviveExtra, &revFlags, reviveFlagsTable) ) {
-    Dbg_Out("+++LEVEL+++ using default for entry %s!\n", GUI_AtomToString(atomReviveExtra));
+    Dbg_Out("defaulting...");
     revFlags = 0;
   }
+  Dbg_Out("ok\n+++LEVEL+++ default player positions...");
   /* retrieve all player positions, count them */
   k=0;
   for (i = 0; i < MAX_PLAYER; i ++) {
@@ -326,22 +335,22 @@ ParseLevelPlayers (const DBSection *section, unsigned gameMode)
     }
   }
   pos0Cnt = k;
+  Dbg_Out("%i positions found!\n", pos0Cnt);
   /* check if there are player positions */
   if (pos0Cnt==0) {
-    Dbg_Out("+++LEVEL+++ no player positions found!\n");
     return XBFalse;
   }
   /* retrieve number of allowed players from gameMode */
   k=0;
-  for(i=5;(i>0) && (k==0);i--) {
-    if((gameMode & (1<<i)) != 0) {
+  for (i=5; (i>0) && (k==0); i--) {
+    if ( (gameMode & (1<<i)) != 0) {
       k=i+1;
     }
   }
   playersAllowed = k;
+  Dbg_Out("+++LEVEL+++ %i players allowed!\n", playersAllowed);
   /* check if players are allowed at all */
   if (playersAllowed==0) {
-    Dbg_Out("+++LEVEL+++ players not allowed!\n");
     return XBFalse;
   }
   return XBTrue;
@@ -363,9 +372,6 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   revplayerflags=0;
   iniplayerflags=0;
 
-  if (! ParseLevelPlayers(section, gameMode) ) {
-    return;
-  }
   /* min of allowed players and defined positions */
   k=MIN(pos0Cnt,playersAllowed);
   assert (k>0);

@@ -64,8 +64,10 @@ typedef BMMapTile XBScoreMap[MAZE_W][MAZE_H];
 /*
  * prototypes
  */
-extern XBBool ConfigLevelGraphics (const DBSection *section);
-extern XBBool ConfigLevelMap (const DBSection *section);
+extern XBBool ParseLevelGraphics (const DBSection *section);
+extern void   ConfigLevelGraphics (const DBSection *section);
+extern XBBool ParseLevelMap (const DBSection *section);
+extern void   ConfigLevelMap (const DBSection *section);
 extern void   ConfigScoreGraphics (const XBScoreGraphics data);
 extern void   ConfigScoreMap (const XBScoreMap data);
 extern void   FinishLevelGraphics (void);

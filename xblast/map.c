@@ -74,6 +74,8 @@ static unsigned redrawStat[STAT_H];
 
 static BMMapTile maze[MAZE_W][MAZE_H];
 static BMMapTile extra[MAZE_W][MAZE_H];
+
+static BMBlockTile tile[MAX_BLOCK];
 /* Added by VVL (Chat) 12/11/99 */
 static unsigned redrawChat;
 
@@ -104,22 +106,22 @@ CompareTile (const BMBlockTile *a, const BMBlockTile *b)
 } /* CompareTile */
 
 /*
- * public function: ConfigLevelGraphics 
+ * parse level data for graphics
  */
-XBBool 
-ConfigLevelGraphics (const DBSection *section)
+XBBool
+ParseLevelGraphics (const DBSection *section)
 {
   int         i;
   const char *s;
   char      **argv[MAX_BLOCK];
   int         argc;
-  BMBlockTile tile[MAX_BLOCK];
+  XBBool      ret = XBFalse;
 
   assert (section != NULL);
   /* parse each entry */
   for (i=0; i< MAX_BLOCK; i++) {
     if (! DB_GetEntryString (section, atomArrayBlock00[i], &s) ) {
-      return XBFalse;
+      goto Clean;
     }
     argv[i] = SplitString (s, &argc);
     assert (NULL != argv[i]);
@@ -136,12 +138,29 @@ ConfigLevelGraphics (const DBSection *section)
       if (COLOR_INVALID == (tile[i].fg  = StringToColor (argv[i][1]) ) ||
 	  COLOR_INVALID == (tile[i].bg  = StringToColor (argv[i][2]) ) ||
 	  COLOR_INVALID == (tile[i].add = StringToColor (argv[i][3]) ) ) {
-	return XBFalse;
+	goto Clean;
       }
     } else {
-      return XBFalse;
+      goto Clean;
     }
-  }  
+  }
+  ret = XBTrue;
+ Clean:
+  /* clean up */
+  for (i=0; i< MAX_BLOCK; i++) {
+    free ((char *) argv[i]);
+  }
+  return ret;
+}
+
+/*
+ * configure after parsing
+ */
+void
+ConfigLevelGraphics (const DBSection *section)
+{
+  int i;
+  assert (section != NULL);
   /* load blocks */
   for (i=0; i< MAX_BLOCK; i++) {
     if (tile[i].fg != COLOR_INVALID) {
@@ -149,11 +168,11 @@ ConfigLevelGraphics (const DBSection *section)
     } else {
       GUI_LoadBlockRgb (i, tile[i].name);
     }
-  }  
+  }
   GUI_InitExplosionBlocks ();
   /* set level info */
   if (CompareTile (tile + BTFree, tile + BTBlock) ) {
-    AddLevelInfo ("Walls are invisble");
+    AddLevelInfo ("Walls are invisible");
   }
   if (CompareTile (tile + BTBomb, tile + BTRange) &&
       CompareTile (tile + BTBomb, tile + BTSick) &&
@@ -163,12 +182,7 @@ ConfigLevelGraphics (const DBSection *section)
   if (CompareTile (tile + BTExtra, tile + BTBlock) ) {
     AddLevelInfo ("Some walls are blastable");
   }
-  /* clean up */
-  for (i=0; i< MAX_BLOCK; i++) {
-    free ((char *) argv[i]);
-  }
   /* that's all */
-  return XBTrue;
 } /* ConfigLevelGraphics */
 
 /*
@@ -207,51 +221,75 @@ FinishLevelGraphics (void)
 } /* UnloadBlocks */
 
 /*
- * configure level map layout
+ * parse level data
  */
 XBBool
-ConfigLevelMap (const DBSection *section)
+ParseLevelMap (const DBSection *section)
 {
+  int prob;
   int x, y;
   const char *s;
-  int prob;
 
   assert (section != NULL);
-
   /* extra distribution */
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomExtraDistribution) );
   if (! DB_ConvertEntryInt (section, atomExtraDistribution, (int *) &distribExtras, distribExtraTable) ) {
+    Dbg_Out("defaulting...");
     distribExtras = DEnone;
   }
-  /* extra probalities */
+  Dbg_Out("ok\n");
+
+  /* extra probabilities */
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbBomb) );
   if (DB_GetEntryInt (section, atomProbBomb, &prob) ) {
     extraProb.bomb = 64 * prob / 100;
   } else {
+    Dbg_Out("defaulting...");
     extraProb.bomb = 0;
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbRange) );
   if (DB_GetEntryInt (section, atomProbRange, &prob) ) {
     extraProb.range = extraProb.bomb + 64 * prob / 100;
   } else {
+    Dbg_Out("defaulting...");
     extraProb.range = extraProb.bomb;
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbVirus) );
   if (DB_GetEntryInt (section, atomProbVirus, &prob) ) {
     extraProb.ill = extraProb.range + 64 * prob / 100;
   } else {
+    Dbg_Out("defaulting...");
     extraProb.ill = extraProb.range;
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbSpecial) );
   if (DB_GetEntryInt (section, atomProbSpecial, &prob) ) {
     extraProb.invinc = extraProb.ill + 64 * prob / 100;
   } else {
+    Dbg_Out("defaulting...");
     extraProb.invinc = extraProb.ill;
   }
+  Dbg_Out("ok\n");
+
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbHidden) );
   if (DB_GetEntryInt (section, atomProbHidden, &prob) ) {
     extraProb.evil = extraProb.invinc + 64 * prob / 100;
   } else {
+    Dbg_Out("defaulting...");
     extraProb.evil = extraProb.invinc;
   }
+  Dbg_Out("ok\n");
 
   /* the layout */
+  Dbg_Out("+++LEVEL+++ layout...");
   for (y = 0; y < MAZE_H; y ++) {
     if (! DB_GetEntryString (section, atomArrayRow00[y], &s) ) {
+      Dbg_Out("missing row %u!\n",y);
       return XBFalse;
     }
     for (x = 0; x < MAZE_W; x ++) {
@@ -267,7 +305,8 @@ ConfigLevelMap (const DBSection *section)
       case 'v': SetMazeBlock (x, y, BTVoid);       break;
       case 'e': SetMazeBlock (x, y, BTEvil);       break;
       case 'V': SetMazeBlock (x, y, BTBackground); break;
-      default:  
+      default:
+	Dbg_Out("unknown block %s !\n",s[x]);
 	return XBFalse;
       }
       explMaze[x][y]      = 0;
@@ -275,6 +314,19 @@ ConfigLevelMap (const DBSection *section)
       redrawMaze[y]      &= ~(1<<x);
     }
   }
+  Dbg_Out("ok\n");
+  return XBTrue;
+}
+
+/*
+ * configure level map layout
+ */
+void
+ConfigLevelMap (const DBSection *section)
+{
+  const char *s;
+
+  assert (section != NULL);
   /* set level info */
   if (NULL != (s = ExtraProbString (extraProb.bomb) ) ) {
     AddExtraInfo ("Bomb extras are %s", s);
@@ -292,7 +344,6 @@ ConfigLevelMap (const DBSection *section)
     AddExtraInfo ("Hidden bombs are %s", s);
   }
   /* that's all */
-  return XBTrue;
 } /* ConfigLevelMap */
 
 /*

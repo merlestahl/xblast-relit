@@ -418,26 +418,27 @@ SpecialExtraMultiple (BMPlayer *ps)
 
 /*Skywalker epfl */
 
-  /* Written by VVL */ /**/
+/* Written by VVL */
 /* Electrify */
-/* Written by VVL */ void
-/* Written by VVL */ SpecialExtraElectrify (BMPlayer *ps)
-     /* Written by VVL */ {
-  /* Written by VVL */   ps->electrify=EXTRA_ELECTRIFY_COUNT;
-  /* Written by VVL */ }
-/* Written by VVL */ void
-/* Written by VVL */ SpecialKeyElectrify (BMPlayer *ps)
-     /* Written by VVL */ {
-  /* Written by VVL */   if ((ps->lives > 0) && (ps->electrify)) {
-    /* Written by VVL */      if (ElectrifyOtherPlayers(ps->id)) {
-      /* Written by VVL */        /* Success ... another player is hit! :-) */
-      /* Written by VVL */        ps->electrify=0;
-      /* Written by VVL */      } else {
-	/* Written by VVL */        /* Failure ... just try again! :-( */
-	/* Written by VVL */        ps->electrify--;
-	/* Written by VVL */      }
-    /* Written by VVL */   }
- /* Written by VVL */ }
+void
+SpecialExtraElectrify (BMPlayer *ps)
+{
+  ps->electrify=EXTRA_ELECTRIFY_COUNT;
+}
+void
+SpecialKeyElectrify (BMPlayer *ps)
+{
+  if ((ps->lives > 0) && (ps->electrify)) {
+    if (ElectrifyOtherPlayers(ps->id)) {
+      /* Success ... another player is hit! :-) */
+      ps->electrify=0;
+    } else {
+      /* Failure ... just try again! :-( */
+      ps->electrify--;
+    }
+  }
+}
+
 static void
 SpecialExtraFarter (BMPlayer *ps)
 {
@@ -496,7 +497,7 @@ SpecialExtraSwapPosition (BMPlayer *ps)
 /* */
 
 /*
- * cloakung device
+ * cloaking device
  */
 static void
 SpecialExtraCloak (BMPlayer *ps)
@@ -554,7 +555,6 @@ SpecialKeyMorph (BMPlayer *ps)
   }
 } /* SpecialKeyMorph */
 
-
 void 
 SpecialExtraStop (BMPlayer *ps)
 {
@@ -571,37 +571,31 @@ SpecialKeyStop (BMPlayer *ps)
   }
 }
 
-/* Written by Amilhastre */ static   void
-/* Written by Amilhastre */ SpecialExtraEvilGrail (BMPlayer *ps)
-     /* Written by Amilhastre */ {
-  /* Written by Amilhastre */     ps->evilill = ILLDEATHTIME;
-  /* Written by Amilhastre */ }
+/* Written by Amilhastre */
+static   void
+SpecialExtraEvilGrail (BMPlayer *ps)
+{
+  ps->evilill = ILLDEATHTIME;
+}
 
-/* Written by Amilhastre */ /* phantom extra */
-/* Written by Amilhastre */ /**/ static
-/* Written by Amilhastre */ void
-/* Written by Amilhastre */ SpecialExtraPhantom (BMPlayer *ps)
-     /* Written by Amilhastre */ {
-  /* Written by Amilhastre */   if (!ps->phantom)
-    /* Written by Amilhastre */     ps->phantom = 3*EXTRA_INVISIBLE;
-  /* Written by Amilhastre */   else
-    /* Written by Amilhastre */     ps->phantom += EXTRA_INVISIBLE;
-  /* Written by Amilhastre */ }
-/* Written by Amilhastre */ 
-/* Written by Amilhastre */ 
-/* Written by Amilhastre */ 
-/* Written by Amilhastre */ /**/
-/* Written by Amilhastre */ /* revive extra */
-/* Written by Amilhastre */ /**/  static
-/* Written by Amilhastre */ void
-/* Written by Amilhastre */ 
+/* phantom extra */
+/* Written by Amilhastre */
+static void
+SpecialExtraPhantom (BMPlayer *ps)
+{
+  if (!ps->phantom)
+         ps->phantom = 3*EXTRA_INVISIBLE;
+  else
+    ps->phantom += EXTRA_INVISIBLE;
+}
+ 
+/* revive extra */
+/* Written by Amilhastre */
+static void
 SpecialExtraRevive (BMPlayer *ps)
-     /* Written by Amilhastre */ {
-  /* Written by Amilhastre */     ps->revive++;
-  /* Written by Amilhastre */ }
-/* Written by Amilhastre */ 
-/* Written by Amilhastre */ 
-
+{
+  ps->revive++;
+}
 
 /* ** Skywalker **
  * sniping extra (player moves the bomb)
@@ -630,7 +624,6 @@ SpecialKeySnipe (BMPlayer *ps)
       }
     }
   }
- 
   
 } /* SpecialKeySnipe */
 
@@ -716,27 +709,41 @@ static DBToData keyTable[] = {
 };
 
 /*
- * parse section [FUNC]
+ * parse func section of level data
  */
 XBBool
-ConfigLevelFunc (const DBSection *section)
+ParseLevelFunc (const DBSection *section)
 {
   void *ptr;
 
   /* special extra func */
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomExtra));
   if (DB_ConvertEntryData (section, atomExtra, &ptr, extraTable) ) {
     assert (ptr !=  NULL);
     specialExtraFunc = (SpecialExtraFunc) ptr;
   } else {
     specialExtraFunc = SpecialExtraVoid;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
   /* special key func */
+  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomKey));
   if (DB_ConvertEntryData (section, atomKey, &ptr, keyTable) ) {
     assert (ptr !=  NULL);
     specialKeyFunc = (SpecialKeyFunc) ptr;
   } else {
     specialKeyFunc = SpecialKeyVoid;
+    Dbg_Out("defaulting...");
   }
+  Dbg_Out("ok\n");
+  return XBTrue;
+}
+/*
+ * config section [FUNC]
+ */
+void
+ConfigLevelFunc (const DBSection *section)
+{
   /* set extra info */
   if (specialExtraFunc == SpecialExtraAir) {
     AddExtraInfo ("Airpump as an extra");
@@ -809,7 +816,6 @@ ConfigLevelFunc (const DBSection *section)
   } else if (specialExtraFunc == SpecialExtraTeleport) {
     AddExtraInfo ("Teleporter as an extra");
   }
-  return XBTrue;
 } /* ConfigLevelFunc */
 
 /*
