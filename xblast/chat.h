@@ -27,6 +27,7 @@
 
 #include "common.h"
 #include "xblast.h"
+#include "event.h"
 
 /*
  * type declarations
@@ -42,7 +43,6 @@ typedef enum {
 
 typedef enum {
   XBCS_Created,
-  XBCS_Set,
   XBCS_Input,
   XBCS_Inactive,
   XBCS_Sent,
@@ -56,6 +56,9 @@ typedef enum {
 /* init */
 extern void Chat_Clear();
 
+/* start/stop chat handling */
+extern void Chat_Listen(XBBool);
+
 /* create */
 extern XBChat * Chat_Create();
 
@@ -67,17 +70,24 @@ extern void Chat_Receive(XBChat *);
 extern XBChat * Chat_Pop();
 
 /* packing/unpacking */
-size_t Chat_PackData (XBChat *chat, char **data, unsigned *iob);
-XBChat * Chat_UnpackData (const char* data, size_t len, unsigned iob);
+extern size_t Chat_PackData (XBChat *chat, char **data, unsigned *iob);
+extern XBChat * Chat_UnpackData (const char* data, size_t len, unsigned iob);
 
 /* chat input */
-void Chat_Activate(unsigned int local);
-void Chat_StartInput(unsigned int local);
-void Chat_SendInput(unsigned int local);
-void Chat_CancelInput(unsigned  int local);
-void Chat_Backspace();
-XBBool Chat_AddAscii(char ascii);
-void Chat_NextTarget(unsigned int local);
+extern void Chat_Deactivate();
+extern void Chat_ActivateInput(unsigned int local);
+extern void Chat_StartInput(unsigned int local);
+extern void Chat_SendInput(unsigned int local);
+extern void Chat_CancelInput(unsigned  int local);
+extern void Chat_Backspace();
+extern XBBool Chat_AddAscii(char ascii);
+extern void Chat_NextTarget(unsigned int local);
+
+/* chat events */
+extern void Chat_AddEventCode(unsigned local, XBEventCode ev);
+extern XBEventCode Chat_GetCurrentCode();
+extern unsigned char Chat_FindCode(XBEventCode);
+extern XBBool Chat_Event(XBEventCode, XBEventData);
 
 #endif
 /*
