@@ -20,17 +20,15 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "SDL_common.h"
+#include "sdl_common.h"
 
 
 /*
  * global variables
  */
-SDL_Surface *screen;
+SDL_Surface *screen = NULL;
+SDL_Surface *pix    = NULL;
 
-/* HWND     window   = NULL; */
-/* HBITMAP  pix      = NULL; */
-/* HPALETTE palette  = NULL; */
 
 const char *xblastClass = "XBlast";
 

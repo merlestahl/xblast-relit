@@ -23,7 +23,7 @@
 #ifndef _SDL_IMAGE_H
 #define _SDL_IMAGE_H
 
-#include "SDL_common.h"
+#include "sdl_common.h"
 #include <SDL/SDL.h>
 
 #include "xblast.h"
