@@ -75,6 +75,7 @@ static unsigned redrawStat[STAT_H];
 static BMMapTile maze[MAZE_W][MAZE_H];
 static BMMapTile extra[MAZE_W][MAZE_H];
 
+static XBBool tilesInitialized = XBFalse;
 static BMBlockTile tile[MAX_BLOCK];
 /* Added by VVL (Chat) 12/11/99 */
 static unsigned redrawChat;
@@ -115,42 +116,47 @@ ParseLevelGraphics (const DBSection *section)
   const char *s;
   char      **argv[MAX_BLOCK];
   int         argc;
-  XBBool      ret = XBFalse;
 
   assert (section != NULL);
+  /* set tile names to NULL if called for first time */
+  if (! tilesInitialized) {
+    for (i=0; i< MAX_BLOCK; i++) {
+      tile[i].name = NULL;
+    }
+    tilesInitialized = XBTrue;
+  }
   /* parse each entry */
   for (i=0; i< MAX_BLOCK; i++) {
     if (! DB_GetEntryString (section, atomArrayBlock00[i], &s) ) {
-      goto Clean;
+      return XBFalse;
     }
     argv[i] = SplitString (s, &argc);
     assert (NULL != argv[i]);
+    if (NULL != tile[i].name) {
+      free((void *) tile[i].name);
+    }
     /* check block type */
     if (1 == argc) {
       /* simple rgb pixmap */
-      tile[i].name = argv[i][0];
+      tile[i].name = DupString(argv[i][0]);
       tile[i].fg   = COLOR_INVALID;
       tile[i].bg   = COLOR_INVALID;
       tile[i].add  = COLOR_INVALID;
     } else if (4 == argc) {
       /* layered ppm pixmap */
-      tile[i].name = argv[i][0];
+      tile[i].name = DupString(argv[i][0]);
       if (COLOR_INVALID == (tile[i].fg  = StringToColor (argv[i][1]) ) ||
 	  COLOR_INVALID == (tile[i].bg  = StringToColor (argv[i][2]) ) ||
 	  COLOR_INVALID == (tile[i].add = StringToColor (argv[i][3]) ) ) {
-	goto Clean;
+	free ((char *) argv[i]);
+	return XBFalse;
       }
     } else {
-      goto Clean;
+      free ((char *) argv[i]);
+      return XBFalse;
     }
   }
-  ret = XBTrue;
- Clean:
-  /* clean up */
-  for (i=0; i< MAX_BLOCK; i++) {
-    free ((char *) argv[i]);
-  }
-  return ret;
+  return XBTrue;
 }
 
 /*
