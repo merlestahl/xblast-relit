@@ -460,10 +460,10 @@ HandleAsciiKey (XKeyEvent *xkey)
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
   if (len == 1) {
       fprintf(stderr, "ascii event %u:%i\n", buf[0],buf[0]);
-    if (isprint (buf[0])) {
+    if (isprint ( (unsigned char) buf[0])) {
       /* printable character */
       QueueEventValue (XBE_ASCII, buf[0]);
-    } else if (iscntrl (buf[0]) ) {
+    } else if (iscntrl ( (unsigned char) buf[0]) ) {
       /* control key */
 
       switch (keySym) {
