@@ -220,6 +220,21 @@ InsertClientAction (const CFGGamePlayers *cfgPlayers, PlayerAction *serverAction
   Server_ClearPlayerAction ();
 } /* InsertClientAction */
 
+
+/* 
+ * Game Result 
+ */
+char *
+CurrentResult ()
+{
+  int i;
+  static char res[20];
+  for (i = 0; i < serverGame.players.num; i ++) {      
+    sprintf(&res[i],"%i",player_stat[i].victories);
+  }
+  return(&res[0]);
+}
+
 /*
  *
  */
@@ -265,7 +280,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
   GUI_SetMouseMode (XBFalse);
   /* now start */
   /* GAMEONFIX */
-  Server_RestartNewGame(1);
+  Server_RestartNewGame(CurrentResult());
   /* GAMEONFIX */
   do {
     /*
@@ -281,7 +296,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
     gameTime ++;
     /* GAMEONFIX */
     if((gameTime % 1024)==0) {
-      Server_RestartNewGame(1);
+      Server_RestartNewGame(CurrentResult());
     }
     /* GAMEONFIX */
     /* bot */

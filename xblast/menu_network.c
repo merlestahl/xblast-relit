@@ -577,7 +577,7 @@ PollNetwork (void *par)
   }
   if(cfgServer.central && (i++ ==0)) { // XBCC retransmit game up
 /* GAMEONFIX */
-    Server_RestartNewGame(0);
+    Server_RestartNewGame("");
 /* GAMEONFIX */
   }
 } /* PollNetwork */

@@ -609,7 +609,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
  */
 /* GAMEONFIX */
 void
-Server_RestartNewGame (int busy)
+Server_RestartNewGame (const char *busy)
 {
   if (NULL != query) {
     struct timeval tv;

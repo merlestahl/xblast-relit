@@ -55,12 +55,13 @@ typedef struct {
  */
 /* GAMEONFIX */
 void
-NewGame_Send (XBComm *comm, const struct timeval *tv, int busy)
+NewGame_Send (XBComm *comm, const struct timeval *tv, const char *busy)
 /* GAMEONFIX */
 {
   XBBrowseTeleNewGame tele;
   XBCommNewGame *qComm = (XBCommNewGame *) comm;
   char *msgString = " PLAYING";
+  char tempString[48];
   assert (NULL != qComm);
   assert (NULL != tv);
   /* send cyclic datagram */
@@ -76,9 +77,11 @@ NewGame_Send (XBComm *comm, const struct timeval *tv, int busy)
   tele.frameRate  = qComm->frameRate;
   strncpy (tele.game, qComm->game, sizeof (tele.game));  
   /* GAMEBUSY */
-  if(busy) {
-    if(strlen(tele.game)+strlen(msgString)<48){
-    strcpy((tele.game+strlen(tele.game)),msgString); 
+  if(strlen(busy)>0) {
+    if(strlen(busy)<48){
+      strcpy (tempString,busy);
+      strncpy(tempString+strlen(busy),tele.game,48-strlen(busy));
+      strncpy(tele.game,tempString,48);
     }
     tele.frameRate = 0;
   }

@@ -19,7 +19,7 @@
 # 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 CC=gcc.exe #/lib/gcc-lib/i686-pc-mingw32/3.2/cc1.exe
-CFLAGS=-g -O2  -DW32 -mno-cygwin -idirafter "E:\linux\cygwin\usr\include"  -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\"  #-DMINI_XBLAST 
+CFLAGS=-g -O2  -DW32 -mno-cygwin -idirafter "E:\linux\cygwin\usr\include"  -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\"  -DDEBUG -DMINI_XBLAST 
 LOADLIBES=-L/cygdrive/e/linux/cygwin/lib/mingw/  -L/cygdrive/e/linux/cygwin/lib/w32api  -lwinmm -luser32 -lgdi32 -lwsock32 -lws2_32 -lmingw32 -lmsvcrt 
 LDFLAGS=-g -mno-cygwin -v  
 
