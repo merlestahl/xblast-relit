@@ -124,6 +124,8 @@ Client_Connect (CFGGameHost *cfg)
     Dbg_Client("failed to connect!\n");
     return XBFalse;
   }
+  Dbg_Client("Connected!\n");
+  Network_Clear();
   Network_SetType(XBNT_Client);
   return XBTrue;
 } /* Client_Connect */
@@ -167,24 +169,10 @@ Client_Disconnect ()
 {
   Client_StreamDisconnect();
   Client_DgramDisconnect();
-} /* Client_Disconnect */
-
-/*
- * XBComm communicates successful disconnect
- * TODO: remove when all streams have unified in error handling
- */
-void
-Client_SetDisconnected (XBBool tcp)
-{
-  Dbg_Client("%s to server closed\n", tcp ? "Stream" : "Dgram");
-
-  if (tcp) {
-    comm = NULL;
-  } else {
-    dgram = NULL;
-  }
+  Network_Clear();
+  Network_ClearEvents();
   serial = 0xFF;
-} /* Client_SetDisconnected */
+} /* Client_Disconnect */
 
 /***************************
  * poll function for dgram *
@@ -280,8 +268,9 @@ Client_StreamError (XBClientConstants code)
   comm = NULL; /* freeing is done in com_to_server */
   serial = 0xff;
   Client_DgramDisconnect();
+  Network_Clear();
   /* queue event for GUI display */
-  Network_QueueEvent (XBNW_Error, code);
+  Network_QueueEvent (XBNW_Error, 0);
   GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   return XBTrue;
 } /* Client_StreamError */
@@ -308,6 +297,7 @@ Client_DgramError (XBClientConstants code)
   }
   dgram = NULL; /* freeing is done in oom_dg_server */
   serial = 0xff;
+  Network_Clear();
   Client_StreamDisconnect();
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
@@ -335,7 +325,7 @@ Client_NotifyError ()
 /*
  * check version of remote host from game config - local
  */
-XBBool
+static XBBool
 CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
   int maj, min, pat;
 
@@ -559,7 +549,9 @@ Client_ReceiveDisconnect (unsigned id)
     Client_Disconnect();
   } else {
     Dbg_Client("host #%u disconnected\n",id);
+    Network_ClearHost(id);
   }
+  GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   Network_QueueEvent (XBNW_Disconnected, id);
 } /* Client_ReceiveDisconnect */
 
