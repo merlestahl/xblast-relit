@@ -160,58 +160,6 @@ CountPlayers()
 } /* CountPlayers */
 
 /*
- * show player sprites depending on focus
- */
-static void
-UpdatePlayerSprites (void)
-{
-  MENU_ID  newFocus;
-  unsigned newHost;
-  int      player,j;
-
-  newFocus = MenuGetFocus ();
-  if (lastFocus != newFocus) {
-    if (0 != newFocus) {
-      /* which host */
-      for (newHost = 0; newHost < MAX_HOSTS; newHost ++) {
-	if (hostItem[newHost] == newFocus) {
-	  if (newHost != lastHost) {
-	    for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
-	      if (playerValid[newHost][player]) {
-		pPlayerGfx[player] = &playerGfx[newHost][player];
-	      } else {
-		pPlayerGfx[player] = NULL;
-	      }
-	    }
-	    lastHost = newHost;
-	  }
-	  break;
-	}
-	/* Added by KOEN team focus: does not work don't know why not! I Fixed IT!! */
-	for (j=0; j< NUM_LOCAL_PLAYER; j++) {
-	  if (teamItem[newHost][j] == newFocus) {
-	    if (newHost != lastHost) {
-	      for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
-		if (playerValid[newHost][player]) {
-		  pPlayerGfx[player] = &playerGfx[newHost][player];
-		} else {
-		  pPlayerGfx[player] = NULL;
-		}
-	      }
-	      lastHost = newHost;
-	    }
-	    j=-1;
-	    break;
-	  }
-	}
-	if (j<0) { break; }
-      }
-    }
-    lastFocus = newFocus;
-  }
-} /* UpdatePlayerSprites */
-
-/*
  * create player graphics in menu for client and server
  */
 static void
@@ -274,6 +222,23 @@ TeamStateUpdate (unsigned id, unsigned player, XBTeamState *cur, XBTeamState *re
 } /* TeamStateUpdate */
 
 /*
+ * team focus handler - focus changed to id(player)
+ */
+static void
+TeamFocus (unsigned id, unsigned player) {
+  assert (id < MAX_HOSTS);
+  assert (player < NUM_LOCAL_PLAYER);
+  /* show player sprite */
+  memset(pPlayerGfx, 0, sizeof(pPlayerGfx));
+  if (playerValid[id][player]) {
+    pPlayerGfx[player] = &playerGfx[id][player];
+  } else {
+    Dbg_Out("focus on team item %u(%u), no entry!!\n",id,player);
+    pPlayerGfx[player] = NULL;
+  }
+} /* TeamFocus */
+
+/*
  * create team items in menu
  */
 static void
@@ -286,12 +251,10 @@ CreateTeamItems ()
     c = 3 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
       /* host */
-      if (teamMode) {
-	for (p=0; p<2; p++) {
-	  teamItem[client][p] = MenuAddTeam (c+2*CELL_W, r+(2+p)*CELL_H/2, 3*CELL_W, client, p, TeamChangeLocal, TeamStateUpdate);
-	  if (!playerValid[client][p]) {
-	    MenuSetActive (teamItem[client][p], XBFalse);
-	  }
+      for (p=0; p<2; p++) {
+	teamItem[client][p] = MenuAddTeam (c+2*CELL_W, r+(2+p)*CELL_H/2, 3*CELL_W, client, p, TeamFocus, TeamChangeLocal, TeamStateUpdate);
+	if (!playerValid[client][p]) {
+	  MenuSetActive (teamItem[client][p], XBFalse);
 	}
       }
       client ++;
@@ -356,6 +319,29 @@ HostStateUpdate (unsigned id, XBHostState *cur, XBHostState *req, int *ping) {
 } /* HostChangeLocal */
 
 /*
+ * focus changed to host item
+ */
+static void
+HostFocus(unsigned id)
+{
+  /* show players on host */
+  unsigned player;
+  unsigned cnt = 0;
+  assert (id < MAX_HOSTS);
+  for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
+    if (playerValid[id][player]) {
+      pPlayerGfx[player] = &playerGfx[id][player];
+      cnt ++;
+    } else {
+      pPlayerGfx[player] = NULL;
+    }
+  }
+  if (cnt == 0) {
+    Dbg_Out("focus on host item %u, %u players!\n", id, cnt);
+  }
+} /* HostFocus */
+
+/*
  * create host items in menu
  */
 static void
@@ -367,7 +353,7 @@ CreateHostItems (XBBool server)
   for (y = 0; y < MAX_PLAYER / 2; y ++) {
     c = 3 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
-      hostItem[client] = MenuAddHost(c+1*CELL_W,r, 4*CELL_W, client, (const char **) hostName, HostChangeLocal, HostStateUpdate);
+      hostItem[client] = MenuAddHost(c+1*CELL_W,r, 4*CELL_W, client, (const char **) hostName, HostFocus, HostChangeLocal, HostStateUpdate);
       MenuAddTag (c, r + 2*CELL_H/2, 2*CELL_W, &playerName[client][0]);
       MenuAddTag (c, r + 3*CELL_H/2, 2*CELL_W, &playerName[client][1]);
       client ++;
@@ -536,8 +522,6 @@ PollServerWaitMenu (void *par)
       break;
     }
   }
-  /* show players according to selected host */
-  UpdatePlayerSprites ();
   /* retransmit newgame with current player number */
   if (cfgServer.central && (skip++ ==0)) {
     fprintf(stderr,"players=%u\n",CountPlayers());
@@ -568,14 +552,17 @@ ServerInit()
   /* determine local player */
   if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGame) ) {
     Dbg_Out("found %u local players\n",cfgGame.num);
+    assert(cfgGame.num < NUM_LOCAL_PLAYER);
     for (player = 0; player < cfgGame.num; player ++) {
-      playerValid[0][player] = XBTrue;
+      assert(ATOM_INVALID != cfgGame.player[player]);
       RetrievePlayerGraphics (CT_Local, cfgGame.player[player], COLOR_INVALID, &playerGfx[0][player]);
+      playerValid[0][player] = XBTrue;
       playerName[0][player] = GetPlayerName (CT_Local, cfgGame.player[player]);
     }
   } else {
     Dbg_Out("no local players on server!\n");
   }
+  Dbg_Out("found %u local players\n",cfgGame.num);
   /* determine initial teammode */
   RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup);
   teamMode = (XBPT_None != cfgSetup.teamMode);
@@ -699,8 +686,6 @@ PollClientWaitMenu (void *par)
       break;
     }
   }
-  /* show players according to selected host */
-  UpdatePlayerSprites ();
   /* retransmit newgame with current player number */
   if (cfgServer.central && (skip++ ==0)) {
     fprintf(stderr,"players=%u\n",CountPlayers());

@@ -55,6 +55,7 @@ typedef struct {
 
   /* host state requests, for -DSTATES */
   unsigned id;                         /* host id */
+  XBHSFocusFunc focusFunc;             /* handler for state focus changes */
   XBHSChangeFunc chgFunc;              /* handler for local state changes */
   XBHSUpdateFunc upFunc;               /* handler for ping/state updates */
   /* locally requested state */
@@ -75,6 +76,7 @@ typedef struct {
   /* team state requests, for -DSTATES */
   unsigned id;                         /* host id */
   unsigned player;                     /* player id */
+  XBTSFocusFunc focusFunc;             /* handler for team focus changes */
   XBTSChangeFunc chgFunc;              /* handler for local team changes */
   XBTSUpdateFunc upFunc;               /* handler for team updates */
   /* locally requested team */
@@ -206,6 +208,9 @@ MenuTeamPollShared (XBMenuItem *ptr)
 static void
 MenuHostFocus (XBMenuItem *ptr, XBBool flag)
 {
+  XBMenuHostItem *host = (XBMenuHostItem *) ptr;
+  assert(NULL != host->focusFunc);
+  (*host->focusFunc) (host->id);
   MenuHostFocusShared(ptr,flag);
 } /* MenuHostFocus */
 
@@ -278,7 +283,7 @@ MenuHostPoll (XBMenuItem *ptr)
  * create generic host button
  */
 XBMenuItem *
-MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
+MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocusFunc focusFunc, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
 {
   /* create item */
   XBMenuHostItem *host = calloc (1, sizeof (*host));
@@ -287,6 +292,7 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSCh
   /* remember host id */
   host->id = client;
   /* set handlers */
+  host->focusFunc = focusFunc;
   host->chgFunc = chgFunc;
   host->upFunc = upFunc;
   /* set initial state info */
@@ -551,6 +557,9 @@ MenuCreatePeer (int x, int y, int w, const char **pText, XBHostState *pState, co
 static void
 MenuTeamFocus (XBMenuItem *ptr, XBBool flag)
 {
+  XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
+  assert(NULL != team->focusFunc);
+  (*team->focusFunc) (team->id, team->player);
   MenuTeamFocusShared(ptr, flag);
 } /* MenuTeamFocus */
 
@@ -611,7 +620,7 @@ MenuTeamPoll (XBMenuItem *ptr)
  * create team item
  */
 XBMenuItem *
-MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
+MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc focusFunc, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
 {
   /* create item */
   XBMenuTeamItem *team = calloc (1, sizeof (*team));
@@ -621,6 +630,7 @@ MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSChangeFun
   team->id = id;
   team->player = player;
   /* set handler */
+  team->focusFunc = focusFunc;
   team->chgFunc = chgFunc;
   team->upFunc = upFunc;
   /* team state */

@@ -431,9 +431,9 @@ MenuAddTag (int x, int y, int w, const char **pText)
  */
 
 MENU_ID
-MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
+MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocusFunc focusFunc, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
 {
-  return MenuAdd (MenuCreateHost (x, y, w, client, pText, chgFunc, upFunc) );
+  return MenuAdd (MenuCreateHost (x, y, w, client, pText, focusFunc, chgFunc, upFunc) );
 } /* MenuAddHost */
 
 /*
@@ -471,9 +471,9 @@ MenuAddPeer (int x, int y, int w, const char **pText, XBHostState *pState, const
  * team button (generic)
  */
 MENU_ID
-MenuAddTeam (int x, int y, int w, unsigned id, unsigned player, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
+MenuAddTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc focusFunc, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
 {
-  return MenuAdd (MenuCreateTeam (x, y, w, id, player, chgFunc, upFunc) );
+  return MenuAdd (MenuCreateTeam (x, y, w, id, player, focusFunc, chgFunc, upFunc) );
 } /* MenuAddTeam */
 
 /*
