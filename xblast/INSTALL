@@ -41,6 +41,8 @@ COMPILING THE BINARY
  o run 'configure' with appropriate options
 
     o for public installation (requires root)
+	(will install binaries in /usr/games/bin and 
+	 data into /usr/share/games/XBlast-TNT)
 
       --prefix=/usr/games --enable-admin
 
