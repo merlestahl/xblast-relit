@@ -119,8 +119,8 @@
 //#define IF_Suck  45
 
 /* revive extra */
-#define LF_Revive    (1<<27)
-#define RF_Revive    (1<<28)
+#define LF_Revive    46
+#define RF_Revive   47
 //#define IF_Revive    (RF_Revive|LF_Revive)
 
 /** **/
@@ -293,10 +293,11 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   for (i = 0; i < MAX_PLAYER; i ++) {
     /* get position */
     if (DB_GetEntryPos (section, atomArrayPos0[j+1], pos0 + j) ) {
+      fprintf(stderr," player %i %i posx %i posy %i \n",i,j,pos0[j].x,pos0[j].y);
       if((pos0[j].x>0) && (pos0[j].y>0) && (pos0[j].x<=MAZE_W) && (pos0[j].y<=MAZE_H)) {
 	l2[j]=j;
-	k=j+1;
 	j++;
+	k=j;
       }
     }
   }  
@@ -339,6 +340,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
       l2[j]=l2[i];
       l2[i]=m;
     }
+ 
     Dbg_Out("%i positions specified\n", k);
     Dbg_Out("%i players active of %i players\n", numShuffle, numPlayer);
     for(i=0; i<numShuffle; i++) {
@@ -349,32 +351,40 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
       Dbg_Out("%i ", l2[i]);
     }
     Dbg_Out("\n");
+
+ 
     for(i=0; i<numShuffle; i++) {
       if(i<k) {
 	pos[l[i]]=pos0[l2[i]];
 	Dbg_Out("Player %i on defined position %i (%i, %i)\n", l[i],l2[i],pos[l[i]].x,pos[l[i]].y);
+
       } else {
 	j=GameRandomNumber(k);
 	j=(j >= 0) ? j : 0;
 	j=(j >= k) ? k-1 : j;
 	pos[l[i]]=pos0[j];
 	Dbg_Out("Player %i on random position %i (%i, %i)\n", l[i],j,pos[l[i]].x,pos[l[i]].y);
+
       }
     }
     // }
   /* set player positions */
+
   j = 0;
   for (i = 0; i < MAX_PLAYER; i ++) {
-    ps = player_stat + i;
+    ps = player_stat + i;	
     if (ps->in_active) {
       ps->x = 0;
       ps->y = i * BLOCK_HEIGHT;
       SetSpriteMode (ps->sprite, SPM_UNMAPPED);
+
     } else {
-      ps->x =  pos[j].x    * BLOCK_WIDTH;
-      ps->y = (pos[j].y-1) * BLOCK_HEIGHT;
-      j ++;
+      ps->x =  pos[i].x    * BLOCK_WIDTH;
+      ps->y = (pos[i].y-1) * BLOCK_HEIGHT;
+
+    j++;
     }
+   
   }
   /* setup other player attribtes */
   for (i = 0; i < numPlayer; i ++) {
@@ -461,20 +471,25 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
       AddPlayerInfo (s);
     }
   }
-  if (iniplayerflags ==LF_Daleif){
-    AddPlayerInfo ("Initital Daleif");     
+  if (iniplayerflags ==LF_Daleif){    
     if(revplayerflags ==RF_Daleif){
       AddPlayerInfo ("Daleif as default");
     }
+    else{
+    AddPlayerInfo ("Initital Daleif"); 
+    }
+
     
   }else if( (revplayerflags ==RF_Daleif)) {
     AddPlayerInfo ("Revived with Daleif");
   }
   
-  if (iniplayerflags ==LF_RC){
-    AddPlayerInfo ("Initital remote control");     
+  if (iniplayerflags ==LF_RC){    
     if(revplayerflags ==RF_RC){
       AddPlayerInfo ("Remote control as default");
+    }
+    else{
+    AddPlayerInfo ("Initital remote control"); 
     }
     
   }else if( (revplayerflags ==RF_RC)) {
@@ -482,19 +497,24 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   }
   
   if (iniplayerflags ==LF_Airpump){
-      AddPlayerInfo ("Initital airpump"); 
 
     if(revplayerflags ==RF_Airpump){ 
       AddPlayerInfo ("Airpump as default");
+    }
+    else{
+
+      AddPlayerInfo ("Initital airpump"); 
     }
 } else if(revplayerflags ==RF_Airpump) {
  AddPlayerInfo ("Revived with airpump"); 
   }
   
   if (iniplayerflags ==LF_Cloak){
-AddPlayerInfo ("Initital cloak"); 
     if(revplayerflags ==RF_Cloak){
  AddPlayerInfo ("Cloak as default");
+    }
+    else{
+AddPlayerInfo ("Initital cloak"); 
     }
 } else if (revplayerflags ==RF_Cloak) {
   
@@ -502,29 +522,38 @@ AddPlayerInfo ("Initital cloak");
 }
   
   if (iniplayerflags &LF_Kick){
-    AddPlayerInfo ("Initital kick"); 
     if(revplayerflags ==RF_Kick){
       AddPlayerInfo ("Initital kick");
+    }
+    else{
+    AddPlayerInfo ("Initital kick"); 
+
     }
   }
   else if (revplayerflags ==RF_Kick) {
   AddPlayerInfo ("Revived with kick"); 
 }
 if(iniplayerflags ==LF_Morph){
-  AddPlayerInfo ("Initital morphing");
   if(revplayerflags ==RF_Morph) {
     AddPlayerInfo ("Morphing as default");
   }
+    else{
+  AddPlayerInfo ("Initital morphing");
+
+    }
 }
 else if (revplayerflags ==RF_Morph) {
   AddPlayerInfo ("Revived with morphing"); 
 }
 // fprintf(stderr," suck %i %i %i %i %i %i %i %i %i %i\n",iniplayerflags,LF_Suck,revplayerflags,RF_Suck, ps->iniextra_flags,initFlags,(!((1<<29)|(1<<30))), IF_Kick, (1<<29),(!(1<<29)));
 if (iniplayerflags ==LF_Suck){
-AddPlayerInfo ("Initital sucker"); 
   if(revplayerflags ==RF_Suck) {
     AddPlayerInfo ("Sucker as default"); 
   }
+    else{
+AddPlayerInfo ("Initital sucker"); 
+
+    }
 
 }else if (revplayerflags ==RF_Suck) {
   AddPlayerInfo ("Revived with sucker"); 
