@@ -344,7 +344,7 @@ DB_GetSection (const DBRoot *db, XBAtom atom)
   /* find section */
   for (ptr = db->section; ptr != NULL; ptr = ptr->next) {
 
-    Dbg_Out(" %s %s \n",GUI_AtomToString(ptr->atom),GUI_AtomToString(atom));
+    // Dbg_Out(" %s %s \n",GUI_AtomToString(ptr->atom),GUI_AtomToString(atom));
     if (ptr->atom == atom) {
       return ptr;
     }

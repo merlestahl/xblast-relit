@@ -741,6 +741,7 @@ GetPlayerNames(int *players,int *localNumber){
      *localNumber=GetHostType ()-XBPH_Client1+1;
     for (player = 0,i=0; player < MAX_HOSTS; player ++) {
       if(ATOM_INVALID!=Network_GetPlayer(player,0)){
+	if(GUI_AtomToString (Network_GetPlayer2(player,0)))
 	strcpy(playerName[i++][0], GUI_AtomToString (Network_GetPlayer2(player,0)));
       Dbg_Out(" player Client %i %i  %i  #%s# \n",i,*localNumber,GetHostType (),playerName[i-1][0]);
       }
