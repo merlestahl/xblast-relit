@@ -23,7 +23,6 @@
  */
 #include "user.h"
 #include "atom.h"
-#include "com_to_central.h"
 #include "cfg_player.h"
 #include "util.h"
 #include "str_util.h"
@@ -32,16 +31,20 @@
  */
 #define TIME_POLL_QUERY 5
 
+#define PID_NONE -1001
+#define PID_INVALID -3
+
 /*
  * local variables
  */
 static XBComm  *comm  = NULL;
-int PID=-1001;
-int AllDone=0;
+static int PID = PID_NONE;
+static int received = 0;
+static XBBool complete = XBFalse;
 
-/*
- * local prototypes
- */
+/**********************
+ * connect/disconnect *
+ **********************/
 
 /*
  * try to connect to server
@@ -55,59 +58,79 @@ User_Connect (CFGCentralSetup *cfg)
   assert (comm == NULL);
   comm = X2C_CreateComm (cfg);
   if (NULL == comm) {
+    Dbg_User("failed to establish tcp connection to central\n");
     return XBFalse;
   }
-  PID=-1001;
-  AllDone=0;
-  j=sprintf(tmp,"tmpPlayer");
-  tmp[j+1]=0;
+  Dbg_User("successfully established tcp to central\n");
+  /* init data */
+  PID = PID_NONE;
+  received = 0;
+  complete = XBFalse;
+  /* is that needed ? */
+  j = sprintf(tmp,"tmpPlayer");
+  tmp[j+1] = 0;
   Network_SetPlayer (0, 0, GUI_StringToAtom (tmp)) ;
-
   return XBTrue;
 } /* User_Connect */
 
 /*
- * disconnect from server
+ * disconnect from server by shutting down
  */
 void
 User_Disconnect ()
 {
   if (comm != NULL) {
+    Dbg_User("disconnecting from central\n");
     CommDelete (comm);
-    comm = NULL;
+  } else {
+    Dbg_User("already disconnected from central\n");
   }
-  PID=-1001;
-  AllDone=0;
 } /* User_Disconnect */
 
 /*
- *
+ * handle stream events
  */
-void
-User_SetDisconnected ()
+XBBool
+User_EventToCentral (const XBEventToCentral ev)
 {
-  comm = NULL;
-} /* User_SetDisonnected */
+  switch (ev) {
+  case XBE2C_IORead:
+    Dbg_User("read error to central, shutdown!\n");
+    return XBTrue;
+  case XBE2C_IOWrite:
+    Dbg_User("write error to central, shutdown!\n");
+    return XBTrue;
+  case XBE2C_InvalidCot:
+    Dbg_User("invalid telegram CoT from central, shutdown!\n");
+    return XBTrue;
+  case XBE2C_InvalidID:
+    Dbg_User("invalid telegram id central, ignoring!\n");
+    return XBTrue;
+  case XBE2C_UnexpectedEOF:
+    Dbg_User("unexpected eof to central, shutdown!\n");
+    return XBTrue;
+  case XBE2C_StreamWaiting:
+    Dbg_User("all queued data sent to central\n");
+    return XBFalse;
+  case XBE2C_StreamBusy:
+    /* Dbg_User("data waits to be sent to central\n"); */
+    return XBFalse;
+  case XBE2C_StreamClosed:
+    Dbg_User("connection to central has been removed\n");
+    comm = NULL;
+    received = 0;
+    complete = XBFalse;
+    PID = PID_NONE;
+    return XBFalse;
+  default:
+    Dbg_User("unknown event on stream, ignoring\n");
+    return XBFalse;
+  }
+} /* User_EventToCentral */
 
-/*
- * disconnect from central
- */
-void
-User_SendDisconnect() {
-  X2C_SendDisconnect(comm);
-}
-
-/*
- *
- */
-void
-User_NotifyError (void)
-{
-  /* shutdown datagram connection */
-  /* inform application */
-  Network_QueueEvent (XBNW_Error, 0);
-  GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
-} /* User_NotifyError */
+/****************
+ * receive data *
+ ****************/
 
 /*
  * receive player config from server
@@ -119,32 +142,65 @@ User_ReceivePlayerConfig (const char *data)
   CFGPlayerEx tmpPlayer;
   int         i;
 
-  atom=Network_ReceivePlayerConfig (CT_Central, 0,0, data); // XBCC
+  atom=Network_ReceivePlayerConfig (CT_Central, 0,0, data);
   /* if atom is valid, data is complete */
   if (ATOM_INVALID != atom) {
-    // Dbg_Out("Got player from central\n");
+    Dbg_User("Got player from central\n");
     RetrievePlayerEx(CT_Central, atom, &tmpPlayer);
     i=tmpPlayer.id.PID;
-    // Dbg_Out("Player PID = %i\n",i);
-    if(i>=0) { // udpate
-      AllDone++;
+    if (i>=0) {
+      /* store player under valid pid */
+      received++;
       atomID=GUI_IntToAtom(i);
       StorePlayerEx(CT_Central, atomID, &tmpPlayer);
     }
+    /* remove the received database */
     DeletePlayerConfig(CT_Central, atom);
   }
 } /* User_ReceivePlayerConfig */
 
 /*
- * receive player config from server
+ * received last player
+ */
+void
+User_NoMorePlayers() {
+  Dbg_User("received %u players\n", received);
+  complete = XBTrue;
+  User_SendDisconnect();
+} /* User_NoMorePlayers */
+
+/*
+ * receive player pid from server
  */
 void
 User_ReceivePlayerPID (const char *data)
 {
-  if (!sscanf(data,"%i",&PID)) {
-    PID=-3;
+  if ( !sscanf(data, "%i", &PID) ) {
+    PID = PID_INVALID;
   }
-} /* User_ReceivePlayerConfig */
+} /* User_ReceivePlayerPID */
+
+/*
+ * central has disconnected
+ */
+void
+User_ReceiveDisconnect (unsigned id)
+{
+  Network_QueueEvent (XBNW_Disconnected, id);
+} /* User_ReceiveDisconnect */
+
+/******************
+ * get local data *
+ ******************/
+
+/*
+ * return if connection is up
+ */
+XBBool
+User_Connected()
+{
+  return ( comm != NULL );
+} /* User_Connected */
 
 /*
  * return PID
@@ -155,27 +211,35 @@ User_GetPID()
   return PID;
 } /* User_GetPID */
 
-void
-User_NoMorePlayers() {
-  AllDone=-(AllDone+1);
-}
-
 /*
- * return activity status
+ * return number of players received
  */
 int
-User_AllDone() {
-  return AllDone;
-} /* User_AllDone */
+User_Received() {
+  return received;
+} /* User_Received */
 
 /*
- * another peer has diconnected
+ * return if players completely received
+ */
+XBBool
+User_Complete()
+{
+  return complete;
+} /* User_Complete */
+
+/**************
+ * queue data *
+ **************/
+
+/*
+ * send disconnect sequence, will shutdown after send
  */
 void
-User_ReceiveDisconnect (unsigned id)
-{
-  Network_QueueEvent (XBNW_Disconnected, id);
-} /* User_ReceiveDisconnect */
+User_SendDisconnect() {
+  Dbg_User("queueing disconnect sequence to central\n");
+  X2C_SendDisconnect(comm);
+} /* User_SendDisconnect */
 
 /*
  * queue registration data
@@ -183,7 +247,7 @@ User_ReceiveDisconnect (unsigned id)
 void
 User_SendRegisterPlayer (XBAtom atom)
 {
-  PID=-1001;
+  PID = PID_NONE;
   X2C_SendPlayerConfig(comm, atom);
 } /* Use_SendRegisterPlayer */
 
@@ -201,15 +265,15 @@ User_SendUnregisterPlayer (XBAtom atom)
 void
 User_RequestUpdate()
 {
-  AllDone=XBFalse;
-  /* perhaps delete DB first if 'update' can not work */
+  complete = XBFalse;
+  received = 0;
   RemoveAllPlayers(CT_Central);
   X2C_QueryPlayerConfig(comm);
+  Dbg_User("queueing update request, old rankings deleted\n");
 } /* User_RequestUpdate */
 
-
 /*
- * send current score
+ * queue current score
  */
 void
 User_SendGameStat (int numPlayers, BMPlayer *playerStat, int *pa)

@@ -27,24 +27,31 @@
 #include "player.h"
 #include "network.h"
 #include "cfg_xblast.h"
-
+#include "com_to_central.h"
 
 /*
  * global prototypes
  */
+
+/* connect/disconnect */
 extern XBBool User_Connect (CFGCentralSetup *);
 extern void User_Disconnect (void);
-extern void User_SetDisconnected (void);
-extern void User_SendDisconnect(void);
-extern void User_NotifyError (void);
+extern XBBool User_EventToCentral(const XBEventToCentral);
 
+/* get data */
+extern XBBool User_Connected();
+extern int    User_GetPID();
+extern int    User_Received();
+extern XBBool User_Complete();
+extern void   User_NoMorePlayers();
+
+/* receive data */
 extern void User_ReceivePlayerPID (const char *data);
-extern int  User_GetPID();
-extern void User_RequestUpdate();
-
-extern int  User_AllDone();
-extern void User_NoMorePlayers();
 extern void User_ReceivePlayerConfig (const char *data);
+
+/* queue data */
+extern void User_SendDisconnect(void);
+extern void User_RequestUpdate();
 extern void User_SendRegisterPlayer (XBAtom);
 extern void User_SendUnregisterPlayer (XBAtom);
 extern void User_SendGameStat (int numPlayers, BMPlayer *playerStat, int *pa);
