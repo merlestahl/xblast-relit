@@ -45,7 +45,6 @@ typedef struct {
   int cnt;        /* player stat index */
 } BotData;
 
-
 static CFGGame      serverGame;
 static PlayerAction serverAction[MAX_PLAYER];
 static XBBool       playerLinked[MAX_PLAYER];
@@ -181,10 +180,11 @@ CheckConnections()
 	serverGame.players.host[pl] != XBPH_Local  &&
 	playerLinked[pl] &&
 	! player_stat[pl].in_active &&
-	! player_stat[pl].disconnect &&
 	Network_GetHostState(id) == XBHS_None) {
-      player_stat[pl].disconnect = XBTrue;
-      Dbg_Game("player %u at host %u disconnected\n",pl,id);
+      /* override player action as suicide */
+      playerLinked[pl] = XBFalse;
+      serverAction[pl].suicide = XBTrue;
+      Dbg_Game("player %u at host %u disconnected, suiciding\n",pl,id);
     }
   }
 } /* CheckConnections */
@@ -383,12 +383,12 @@ ServerRunLevel (int numActive, const DBRoot *level)
     }
     /* server bot */
     PlayBot(&away);
-    /* check disconnects */
-    CheckConnections();
     /* handle game turn */
     GameTurn (gameTime, serverGame.players.num, &numActive);
     /* insert any data received from clients */
     InsertClientAction (&serverGame.players, serverAction);
+    /* trigger suicides for disconnected clients */
+    CheckConnections();
     /* send all data on player actions to clients */
     Server_SendPlayerAction (gameTime, serverAction);
     /* record demo data if requested */
@@ -502,17 +502,17 @@ RunServerGame (void)
   /* get setup */
   if (! RetrieveGame (CT_Remote, atomArrayHost0[0], &serverGame) ) {
     Dbg_Game("failed to get game setup!\n");
-    return;
+    goto Disconnect;
   }
   /* select levels to play */
   if (! InitLevels (&serverGame) ) {
     Dbg_Game("failed to initialize levels!\n");
-    return;
+    goto Disconnect;
   }
   /* common inits */
   if (! InitGame (XBPH_Server, CT_Remote, &serverGame, serverAction)) {
     Dbg_Game("failed to initialize game!\n");
-    return;
+    goto Disconnect;
   }
   Dbg_Game("server game initialized\n");
   /* mark external hosts */
@@ -623,10 +623,10 @@ RunServerGame (void)
   FinishGame (&serverGame);
   return;
 
-  /*
-   * fast exit via Escape key ...
-   */
  Exit:
+  FinishGame (&serverGame);
+
+ Disconnect:
   Dbg_Game("disconnecting all clients\n");
   Server_SendDisconnectAll ();
   if (centralConnect) {
@@ -637,7 +637,6 @@ RunServerGame (void)
   }
   Dbg_Game("closing game entry in central\n");
   Server_CloseNewGame();
-  FinishGame (&serverGame);
   return;
 } /* StartServerGame */
 
