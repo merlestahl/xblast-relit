@@ -1,3 +1,65 @@
+2004-09-16 14:27  lodott
+
+	* simatom.c: Crude atom simulation without X11
+
+2004-09-15 21:21  iskywalker
+
+	* mi_tool.c, sdl_pixmap.c, sdl_text.c, sdl_tile.c: show fonts and
+	  blocks
+
+2004-09-15 19:59  iskywalker
+
+	* sdl_pixmap.c, sdl_tile.c: blocks are shown now, but not good
+
+2004-09-15 13:12  iskywalker
+
+	* sdl_init.c, sdl_pixmap.c, sdl_text.c, sdl_tile.c: corrected
+	  sdl_tile blocks declaration
+
+2004-09-15 06:23  tenderflake
+
+	* sdl_init.c: Commited changes sent by iskywalker and set default
+	  pixel format to be the same as the screen.
+
+2004-09-15 06:21  tenderflake
+
+	* sdl_pixmap.c: Commited changes sent by iskywalker in
+	  GUI_ClearPixmap
+
+2004-09-15 06:19  tenderflake
+
+	* sdl_event.c: Added support for a few sdl events.
+
+2004-09-14 21:06  iskywalker
+
+	* Makefile.am, Makefile.in, aclocal.m4, action.h, atom.c, atom.h,
+	  bomb.c, bomb.h, cfg_game.c, cfg_game.h, cfg_player.c,
+	  cfg_player.h, configure, configure.in, func.c, func.h, gui.h,
+	  info.c, info.h, level.c, map.c, map.h, player.c, player.h,
+	  scramble.c, sdl_event.c, sdl_image.c, sdl_image.h, sdl_init.c,
+	  sdl_msgbox.c, sdl_pixmap.c, sdl_socket.c, sdl_sprite.c,
+	  sdl_text.c, sdl_tile.c, shrink.c, shrink.h, sprite.c, status.c,
+	  x11_sound.c: sdl xblast, window works
+
+2004-09-14 17:19  tenderflake
+
+	* sdl_atom.c, sdl_common.c, sdl_common.h, sdl_config.c,
+	  sdl_config.h, sdl_event.c, sdl_event.h, sdl_image.c, sdl_image.h,
+	  sdl_init.c, sdl_joystick.c, sdl_joystick.h, sdl_keysym.c,
+	  sdl_keysym.h, sdl_msgbox.c, sdl_pixmap.c, sdl_pixmap.h,
+	  sdl_ppm.c, sdl_socket.c, sdl_socket.h, sdl_sprite.c,
+	  sdl_sprite.h, sdl_text.c, sdl_text.h, sdl_tile.c, sdl_tile.h:
+	  Added sdl files to sdl branch.
+
+2004-09-14 00:33  tenderflake
+
+	* sdl_common.c, sdl_image.h: Changed #include sdl files to
+	  lowercase.
+
+2004-09-14 00:32  tenderflake
+
+	* sdl_image.c: Set transparent background for epm files
+
 2004-09-13 12:15  alfie
 
 	* Makefile.in: Synced Makefile.in with Makefile.am
