@@ -110,11 +110,11 @@ void
 InitClient ()
 {
   Dbg_Client("Initializing data\n");
-  memset (pingTime, 0xFF, sizeof (pingTime));
-  memset (hostState, 0xFF, sizeof (hostState));
-  memset (teamState, 0xFF, sizeof (teamState));
-  memset (hostStateReq, 0xFF, sizeof (hostState));
-  memset (teamStateReq, 0xFF, sizeof (teamState));
+  memset (pingTime, 0x00, sizeof (pingTime));
+  memset (hostState, 0x00, sizeof (hostState));
+  memset (teamState, 0x00, sizeof (teamState));
+  memset (hostStateReq, 0x00, sizeof (hostState));
+  memset (teamStateReq, 0x00, sizeof (teamState));
   serial = 0xFF;
 } /* InitClient */
 
@@ -736,11 +736,11 @@ Client_GetHostState (unsigned id)
 /*
  * retrieve host state requests for a host
  */
-unsigned
-Client_GetHostStateReq (unsigned id, unsigned who)
+unsigned *
+Client_GetHostStateReq (unsigned id)
 {
   assert( id < MAX_HOSTS);
-  return hostStateReq[id][who];
+  return &hostStateReq[id][0];
 } /* Client_GetHostStateReq */
 
 /*
@@ -757,13 +757,12 @@ Client_GetTeamState (unsigned id, unsigned pl)
 /*
  * retrieve team state requests for a host/player
  */
-unsigned
-Client_GetTeamStateReq (unsigned id, unsigned pl, unsigned who)
+unsigned *
+Client_GetTeamStateReq (unsigned id, unsigned pl)
 {
   assert( id < MAX_HOSTS);
-  assert( pl < MAX_PLAYER);
-  assert( who < MAX_HOSTS);
-  return teamStateReq[id][pl][who];
+  assert( pl < NUM_LOCAL_PLAYER);
+  return &teamStateReq[id][pl][0];
 } /* Client_GetTeamStateReq */
 
 /*
@@ -944,6 +943,7 @@ Client_SendSync (XBNetworkEvent event)
 
 /*
  * queue local host state
+ * TODO: remove, only temporarily needed for client toggle button
  */
 void
 Client_SendHostState (unsigned state)
@@ -953,6 +953,30 @@ Client_SendHostState (unsigned state)
     C2S_SendHostState (comm, state);
   }
 } /* Client_SendHostState */
+
+/*
+ * queue local host state request
+ */
+void
+Client_SendHostStateReq (unsigned id, unsigned state)
+{
+  if (NULL != comm) {
+    Dbg_Client("queueing local host state request #%u->%u on stream\n",id,state);
+    C2S_SendHostStateReq (comm, id, state);
+  }
+} /* Client_SendHostStateReq */
+
+/*
+ * queue local team state request
+ */
+void
+Client_SendTeamStateReq (unsigned id, unsigned player, unsigned team)
+{
+  if (NULL != comm) {
+    Dbg_Client("queueing team state request #%u(%u)->%u on stream\n",id,player,team);
+    C2S_SendTeamStateReq (comm, id, player, team);
+  }
+} /* Client_SendTeamStateReq */
 
 /*
  * queue level negotiation status to server
