@@ -566,7 +566,6 @@ CheckChat()
   chat = Chat_Pop();
   if ( chat != NULL ) {
     Dbg_Out("+++GUI+++ %s\n",chat->txt);
-    free(chat);
   }
 } /* CheckChat */
 
