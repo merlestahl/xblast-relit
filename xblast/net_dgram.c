@@ -209,7 +209,7 @@ Net_ReceiveDatagram (const XBSocket *pSocket)
 #ifdef W32
   long len;
 #else
-ssize_t len;
+  ssize_t len;
 #endif
 
   len = Socket_Receive (pSocket, buffer, sizeof (buffer) );
@@ -225,7 +225,7 @@ Net_ReceiveDatagramFrom (XBSocket *pSocket, const char **host, unsigned short *p
 #ifdef W32
   long len;
 #else
-ssize_t len;
+  ssize_t len;
 #endif
   len = Socket_ReceiveFrom (pSocket, buffer, sizeof (buffer), host, port);
   return ParseDatagram (len);
