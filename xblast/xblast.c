@@ -59,6 +59,7 @@ Finish (void)
   /* save and delete current configuration */
   SaveConfig ();
   FinishConfig ();
+  DB_Finish ();
 #ifdef DEBUG_ALLOC
   Dbg_FinishAlloc ();
 #endif

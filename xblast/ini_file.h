@@ -138,6 +138,9 @@ extern XBBool DB_Dump (const DBRoot *db);
 extern XBBool DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom mtime, XBAtom section, DBLoadDirFunc func);
 extern int ReadMessageOfTheDay(int m,char *s,int *l);
 
+/* clear all data */
+extern void DB_Finish();
+
 #endif
 /*
  * end of file ini_file.h

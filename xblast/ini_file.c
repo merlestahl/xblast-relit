@@ -1482,5 +1482,21 @@ ReadMessageOfTheDay(int m,char *s,int *l)
 } /* ReadmessageOfTheDay */
 
 /*
+ * clean up databases
+ */
+void
+DB_Finish()
+{
+  DBType t;
+  for (t = DT_Config; t<NUM_DT; t++) {
+    while (NULL != db_list[t]) {
+      DB_Delete(db_list[t]);
+    }
+    db_list[t] = NULL;
+  }
+} /* FinishControl */
+
+
+/*
  * end of file ini_file.c
  */
