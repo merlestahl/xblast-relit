@@ -111,7 +111,7 @@ static void
 SendHostStateReq (unsigned id, unsigned state)
 {
   switch (Network_GetType()) {
-  case XBNT_Server: Server_SendHostStateReq(0, id, state); break;
+  case XBNT_Server: Server_ReceiveHostStateReq(0, id, state); break;
   case XBNT_Client: Client_SendHostStateReq(id, state); break;
   default: Dbg_Out("failed to queue host state request, unsupported network type\n");
   }
@@ -124,7 +124,7 @@ static void
 SendTeamStateReq (unsigned id, unsigned player, unsigned team)
 {
   switch (Network_GetType()) {
-  case XBNT_Server: Server_SendTeamStateReq(0, id, player, team); break;
+  case XBNT_Server: Server_ReceiveTeamStateReq(0, id, player, team); break;
   case XBNT_Client: Client_SendTeamStateReq(id, player, team); break;
   default: Dbg_Out("failed to queue team state request, unsupported network type\n");
   }
@@ -169,6 +169,55 @@ CountPlayers()
 } /* CountPlayers */
 
 /*
+ * return if host is in
+ */
+static XBBool
+HostIsIn(unsigned id)
+{
+  switch ( Network_GetHostState(id) ) {
+  case XBHS_In:
+  case XBHS_Ready: return XBTrue;
+  default: return XBFalse;
+  }
+} /* HostIsIn */
+
+/*
+ * update team mask for team counting
+ */
+static void
+TeamMaskUpdate(unsigned *mask, unsigned *pl, unsigned *tm, XBTeamState team)
+{
+  if (team == XBTS_None) {
+    *pl = *pl +1;
+    return;
+  }
+  if ( ! (*mask & (1<<team)) ) {
+    /* count new team if team color, not in mask */
+    *tm = *tm + 1;
+    *mask = *mask | (1<<team);
+  }
+} /* TeamMaskupdate */
+
+/*
+ * count accepted teams by state only
+ */
+static unsigned
+CountTeamsByState()
+{
+  unsigned id, pl, p, t, mask;
+  mask = 0x00;
+  for (id = 0; id < MAX_HOSTS; id ++) {
+    if (HostIsIn(id)) {
+      for (pl = 0; pl < NUM_LOCAL_PLAYER; pl ++) {
+	TeamMaskUpdate(&mask, &p, &t, Network_GetTeamState(id,pl));
+      }
+    }
+  }
+  assert( t==0 || p==0);
+  return(t+p);
+} /* CountTeamsByState*/
+
+/*
  * create player graphics in menu for client and server
  */
 static void
@@ -191,7 +240,7 @@ TeamChangeLocal (unsigned id, unsigned player, XBTeamState *cur) {
   switch (Network_GetType()) {
   case XBNT_Server:
     *cur = (*cur == NUM_XBTS-1) ? XBTS_None : *cur+1;
-    Server_SendTeamStateReq(id,id,player,*cur);
+    Server_ReceiveTeamStateReq(0,id,player,*cur);
     return XBTrue;
   case XBNT_Client:
     *cur = (*cur == NUM_XBTS-1) ? XBTS_None : *cur+1;
@@ -281,7 +330,7 @@ HostChangeLocal (unsigned id, XBHostState *cur) {
   switch (Network_GetType()) {
   case XBNT_Server:
     *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
-    Server_SendHostStateReq(id,id,*cur);
+    Server_ReceiveHostStateReq(id,id,*cur);
     return XBTrue;
   case XBNT_Client:
     *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
@@ -428,9 +477,11 @@ HandlePlayerConfig (unsigned clientID, int player)
   playerName[clientID][player]  = GetPlayerName (CT_Remote, playerAtom);
   playerValid[clientID][player] = XBTrue;
   RetrievePlayerGraphics (CT_Remote, playerAtom, COLOR_INVALID, &playerGfx[clientID][player]);
-  /* setup teams if necessary */
-  team = teamMode ? XBTS_Red : XBTS_None;
-  SendTeamStateReq(clientID, player, team);
+  /* setup teams as server */
+  if (Network_GetType() == XBNT_Server) {
+    team = teamMode ? XBTS_Red : XBTS_None;
+    Server_ReceiveTeamStateReq(0, clientID, player, team);
+  }
   MenuSetActive (teamItem[clientID][player], XBTrue);
   /* check completeness */
   hostComplete[clientID] &= ~ (1 << player);
@@ -467,6 +518,29 @@ HandleShutdown (unsigned clientID)
 } /* HandleShutdown */
 
 /*
+ * start network game as client
+ */
+static XBBool
+ButtonClientStart (void *par)
+{
+  ClearHostNames ();
+  /* clean up */
+  MenuClear ();
+  return XBTrue;
+} /* ButtonClientStart */
+
+/*
+ * Handle network event "start game"
+ */
+static void
+HandleStartGame (unsigned clientID)
+{
+  assert (clientID < MAX_HOSTS);
+  SetHostType (XBPH_Client1 + clientID - 1);
+  MenuExecFunc (ButtonClientStart, NULL);
+} /* HandleStartGame */
+
+/*
  * Handle any networks events
  */
 static void
@@ -489,9 +563,7 @@ HandleNetworkEvents (XBBool isServer)
       /* error in connection to host */
     case XBNW_Error:             HandleShutdown (clientID);         	  break;
       /* start game received */
-      /*
     case XBNW_StartGame:         HandleStartGame (clientID);              break;
-      */
       /* anything else */
     default:
       break;
@@ -518,19 +590,25 @@ PollServerWaitMenu (void *par)
   /* check network events */
   while (XBNW_None != (msg = Network_GetEvent (&clientID) ) ) {
     switch (msg) {
-      /* game config received */
+    case XBNW_Accepted:
+      /* client has connected */
+      break;
     case XBNW_GameConfig:        HandleGameConfig (clientID);      	  break;
-      /* player data received */
+      /* game config received */
     case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0); 	  break;
+      /* player data received */
     case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); 	  break;
+      /* player data received */
     case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); 	  break;
+      /* player data received */
     case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); 	  break;
-      /* one host has disconnected */
+      /* player data received */
     case XBNW_Disconnected:      HandleShutdown (clientID);        	  break;
-      /* error in connection to host */
+      /* one host has disconnected */
     case XBNW_Error:             HandleShutdown (clientID);         	  break;
-      /* anything else */
+      /* error in connection to host */
     default:
+      /* anything else */
       break;
     }
   }
@@ -548,11 +626,8 @@ static void
 ServerInit()
 {
   unsigned player;
-  unsigned i;
   CFGGamePlayers cfgGame;
   CFGGameSetup   cfgSetup;
-  CFGGamePlayers cfgPlayers;
-  XBTeamState    team;
   /* clear all data */
   memset (hostName,     0, sizeof (hostName));
   memset (hostComplete, 0, sizeof (hostComplete));
@@ -577,16 +652,6 @@ ServerInit()
   Dbg_Out("found %u local players\n",cfgGame.num);
   /* determine initial teammode */
   RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup);
-  teamMode = (XBPT_None != cfgSetup.teamMode);
-  Dbg_Out("Initial teams: %s\n", teamMode ? "yes" : "no");
-  /* initial host state request */
-  Server_SendHostStateReq(0, 0, XBHS_Server);
-  /* initial team requests */
-  team = teamMode ? XBTS_Red : XBTS_None;
-  RetrieveGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
-  for (i = 0; i < cfgPlayers.num && i < NUM_LOCAL_PLAYER; i ++) {
-    Server_SendTeamStateReq(0, 0, i, XBTS_Red);
-  }
 } /* ServerInit */
 
 /*
@@ -595,7 +660,74 @@ ServerInit()
 static XBBool
 ButtonServerStart (void *par)
 {
-  return XBFalse;
+  unsigned       id, pl, p, s, t, mask;
+  XBPlayerHost   host;
+  XBAtom         gameAtom;
+  CFGGamePlayers cfgAllPlayers, cfgHostPlayers;
+  CFGGameSetup   cfgSetup;
+  XBTeamState    team;
+
+  /* count by player configs */
+  p = 0;
+  s = 0;
+  t = 0;
+  mask = 0x00;
+  for (id = 0, host = XBPH_Server; id < MAX_HOSTS; id ++, host ++) {
+    /* get game config atom */
+    if (id == 0) {
+      gameAtom = atomLocal;
+    } else if (HostIsIn(id)) {
+      gameAtom = atomArrayHost0[id];
+    } else {
+      continue;
+    }
+    /* now get player data for host */
+    if (! RetrieveGamePlayers (CT_Remote, gameAtom, &cfgHostPlayers) ) {
+      Server_ReceiveHostStateReq(0,id,XBHS_Out);
+      continue;
+    }
+    /* add each player */
+    for (pl = 0; pl < cfgHostPlayers.num; pl ++) {
+      team = Network_GetTeamState(id,pl);
+      cfgAllPlayers.player[p] = Network_GetPlayer (id, pl);
+      cfgAllPlayers.control[p] = cfgHostPlayers.control[pl];
+      cfgAllPlayers.playerID[p]= cfgHostPlayers.playerID[pl];
+      cfgAllPlayers.host[p]    = host;
+      cfgAllPlayers.team[p]    = team;
+      TeamMaskUpdate(&mask, &s, &t, team);
+      if (cfgAllPlayers.player[p]==ATOM_INVALID) {
+	Dbg_Out("invalid atom for %u(%u), total %u\n",id,pl,p);
+      }
+      p++;
+    }
+  }
+  Dbg_Out("%u players, %u chaos, %u teams\n",p, s, t);
+  assert (s==0 || t==0);
+  if (s+t <= 1) {
+    GUI_ErrorMessage ("Need at least two teams/players!");
+    return XBFalse;
+  }
+  cfgAllPlayers.num = p;
+  /* store players in Remote/host0 database */
+  StoreGamePlayers (CT_Remote, atomArrayHost0[0], &cfgAllPlayers);
+  /* store server game setup in Remote/host0 database */
+  if (RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup)) {
+    StoreGameSetup (CT_Remote, atomArrayHost0[0], &cfgSetup);
+  }
+  /* close port for listening */
+  Server_StopListen ();
+  /* start/disconnect hosts */
+  for (id = 1; id < MAX_HOSTS; id ++) {
+    if (HostIsIn(id)) {
+      Server_SendStart (id);
+    } else {
+      Server_SendDisconnect (id);
+    }
+  }
+  /* clean up */
+  ClearHostNames ();
+  MenuClear ();
+  return XBTrue;
 } /* ButtonServerStart */
 
 /*
@@ -682,19 +814,24 @@ PollClientWaitMenu (void *par)
   /* check network events */
   while (XBNW_None != (msg = Network_GetEvent (&clientID) ) ) {
     switch (msg) {
-      /* game config received */
     case XBNW_GameConfig:        HandleGameConfig (clientID);      	  break;
-      /* player data received */
+      /* game config received */
     case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0); 	  break;
+      /* player data received */
     case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); 	  break;
+      /* player data received */
     case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); 	  break;
+      /* player data received */
     case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); 	  break;
-      /* one host has disconnected */
+      /* player data received */
     case XBNW_Disconnected:      HandleShutdown (clientID);        	  break;
-      /* error in connection to host */
+      /* one host has disconnected */
     case XBNW_Error:             HandleShutdown (clientID);         	  break;
-      /* anything else */
+      /* received start game */
+    case XBNW_StartGame:         HandleStartGame (clientID);         	  break;
+      /* error in connection to host */
     default:
+      /* anything else */
       break;
     }
   }
@@ -1576,7 +1713,6 @@ ButtonServerDisconnect (void *par)
   int i;
   /* close port for listening */
   Server_StopListen ();
-  SetIsServer(XBFalse);
   /* finish communication with clients */
   Server_SendDisconnectAll ();
   /* clean up */
