@@ -236,8 +236,9 @@ ClearStatusBar (int tile1, int tile2)
   for (x = 0; x < MAZE_W; x ++) {
     GUI_DrawBlock (x, MAZE_H,   tile1);
     GUI_DrawBlock (x, MAZE_H+1, tile2);
-#ifdef SMPF
     GUI_DrawBlock (x, MAZE_H+2, tile2);
+#ifdef SMPF
+    GUI_DrawBlock (x, MAZE_H+3, tile2);
 #endif
   }
   MarkMazeRect (0, PIXH, PIXW, SCOREH);
@@ -246,21 +247,21 @@ ClearStatusBar (int tile1, int tile2)
 /*
  *
  */
-#ifdef SMPF
+//#ifdef SMPF
 static void
 SetScoreBlock (int x, int y, int block)
 {
   GUI_DrawScoreBlock (x, y, block);
   MarkMazeTile (x, MAZE_H+y);
 } /* SetScoreBlock */
-#else
+/*#else
 static void
 SetScoreBlock (int x, int block)
 {
   GUI_DrawScoreBlock (x, block);
   MarkMazeTile (x, MAZE_H);
-} /* SetScoreBlock */
-#endif
+  } *//* SetScoreBlock */
+//#endif
 /*
  *
  */
@@ -357,8 +358,12 @@ InitStatusBar (int numPlayers)
 #ifdef SMPF
     SetScoreBlock (p, 0, SBVoid); // SMPF - 2D shit here see above..
     SetScoreBlock (p, 1, SBVoid); // SMPF - 2D shit here see above..
+    SetScoreBlock (p, 2, SBVoid); // SMPF - 2D shit here see above..
+    SetScoreBlock (p, 3, SBVoid); // SMPF - 2D shit here see above..
 #else
-    SetScoreBlock (p, SBVoid);
+    SetScoreBlock (p,0, SBVoid);
+    SetScoreBlock (p,1, SBVoid);
+    SetScoreBlock (p,2, SBVoid);
 #endif
   }
 
@@ -374,8 +379,8 @@ InitStatusBar (int numPlayers)
     SetScoreBlock   (facePos[p]+1, (p < 6 ? 0 : 1),  SBTextRight);
     SetStatusNumber (numPos[p], (p < 6 ? 0 : 1),  numUsed[p]);
 #else
-    SetScoreBlock   (facePos[p], faceUsed[p]);
-    SetScoreBlock   (numPos[p],  SBTextRight);
+    SetScoreBlock   (facePos[p],0, faceUsed[p]);
+    SetScoreBlock   (numPos[p],0,  SBTextRight);
     SetStatusNumber (numPos[p],  numUsed[p]);
 #endif
   }
@@ -387,11 +392,11 @@ InitStatusBar (int numPlayers)
   }
   SetScoreBlock (textRight, 0, SBTextRight);
 #else
-  SetScoreBlock (textLeft,  SBTextLeft);
+  SetScoreBlock (textLeft,0,  SBTextLeft);
   for (p = textLeft + 1; p < textRight; p ++) {
-    SetScoreBlock (p, SBTextMid);
+    SetScoreBlock (p,0, SBTextMid);
   }
-  SetScoreBlock (textRight, SBTextRight);
+  SetScoreBlock (textRight,0, SBTextRight);
 #endif
   /* set queue to default message */
   defaultMessage = "";
@@ -424,7 +429,7 @@ ResetStatusBar (const BMPlayer *ps, const char *msg, XBBool flag)
     SetStatusNumber (numPos[p], (p < 6 ? 0 : 1),  numUsed[p]);
     SetStatusNumber2 (numPos[p], (p < 6 ? 0 : 1), ps[p].victories);
 #else
-    SetScoreBlock   (facePos[p], faceUsed[p]);
+    SetScoreBlock   (facePos[p],0, faceUsed[p]);
     SetStatusNumber (numPos[p],  numUsed[p]);
     SetStatusNumber2 (numPos[p], ps[p].victories);
 #endif
@@ -511,7 +516,7 @@ UpdateStatusBar (const BMPlayer *ps, int game_time)
 #ifdef SMPF
       SetScoreBlock (facePos[p], (p < 6 ? 0 : 1), faceUsed[p]);
 #else
-      SetScoreBlock (facePos[p], faceUsed[p]);
+      SetScoreBlock (facePos[p],0, faceUsed[p]);
 #endif
     }
     /* check player lives */

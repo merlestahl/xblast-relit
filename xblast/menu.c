@@ -274,13 +274,13 @@ DoMenu (XBBool autoCentral)
 {
   int result;
 
-  GUI_ClearPixmap ();
+   GUI_ClearPixmap ();
   /* create main menu */
   setAutoCentral(autoCentral);
   if(autoCentral) {
     (void) ButtonStartCentral (NULL);
   } else {
-    (void) CreateMainMenu (NULL);
+     (void) CreateMainMenu (NULL);
   }
   /* run menu */
   result = MenuEventLoop ();

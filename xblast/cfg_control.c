@@ -86,6 +86,7 @@ SetDefaultLeftKeyboard (CFGControlKeyboard *cfg)
   cfg->keyChatSend    = GUI_StringToAtom ("F6");
   cfg->keyChatStart   = GUI_StringToAtom ("F7");
   cfg->keyChatCancel  = GUI_StringToAtom ("F8");
+  cfg->keyChatChangeReceiver  = GUI_StringToAtom ("F9");
     /* */
 } /* SetDefaultLeftKeyboard */
 
@@ -175,6 +176,7 @@ StoreControlKeyboard (XBEventCode type, const CFGControlKeyboard *cfg)
   StoreEntry (section, atomKeyChatSend,  	   cfg->keyChatSend);
   StoreEntry (section, atomKeyChatStart,  	   cfg->keyChatStart);
   StoreEntry (section, atomKeyChatCancel,  	   cfg->keyChatCancel);
+  StoreEntry (section, atomKeyChatChangeReceiver,  	   cfg->keyChatChangeReceiver);
     /* */
 } /* StoreControlKeyboard */
 
@@ -231,6 +233,7 @@ RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard *cfg)
   RetrieveEntry (section, atomKeyChatSend,  	   &cfg->keyChatSend);
   RetrieveEntry (section, atomKeyChatStart,  	   &cfg->keyChatStart);
   RetrieveEntry (section, atomKeyChatCancel,  	   &cfg->keyChatCancel);
+  RetrieveEntry (section, atomKeyChatChangeReceiver,  	   &cfg->keyChatChangeReceiver);
     /* */
   return XBTrue;
 } /* RetrieveControlKeyboard */
@@ -333,6 +336,7 @@ GetGameKeyPressTable (void)
       num += PutEntry (keyTable + num, type, XBGK_CHAT_SEND,        section, atomKeyChatSend); 
       num += PutEntry (keyTable + num, type, XBGK_CHAT_START,        section, atomKeyChatStart); 
       num += PutEntry (keyTable + num, type, XBGK_CHAT_CANCEL,        section, atomKeyChatCancel); 
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_CHANGE_RECEIVER,        section, atomKeyChatChangeReceiver); 
     /* */
     }
   }

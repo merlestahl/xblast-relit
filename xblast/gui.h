@@ -125,11 +125,11 @@ extern void GUI_LoadBlockCch (int id, const char *name, XBColor fg, XBColor bg, 
 extern void GUI_FreeBlock (int block);
 extern void GUI_FreeExplosionBlocks (void);
 extern void GUI_LoadPlayerScoreTiles (int player, const CFGPlayerGraphics *config);
-#ifdef SMPF
+//#ifdef SMPF
 extern void GUI_DrawScoreBlock (int x, int y, int block);
-#else
+/*#else
 extern void GUI_DrawScoreBlock (int x, int block);
-#endif
+#endif*/
 extern void GUI_DrawTimeLed (int x, int block);
 /* atoms */
 extern XBBool GUI_InitAtoms (void);

@@ -51,6 +51,8 @@ static const char *joystickString[4] = {
   "Joystick 4", 
 };
 
+static XBBool
+CreateConfigKeyboardMenu1 (void *par);
 /* controls code */
 static XBEventCode ctrl[NUM_LOCAL_PLAYER] = {
   XBE_KEYB_1, XBE_KEYB_2, XBE_JOYST_1, XBE_JOYST_2, XBE_JOYST_3, XBE_JOYST_4,
@@ -118,14 +120,45 @@ CreateConfigKeyboardMenu (void *par)
   MenuAddKeysym (2*CELL_W, row, 5*CELL_W, "Chat Start:",  &cfgKeyboard.keyChatStart); 
   MenuAddKeysym (8*CELL_W, row, 5*CELL_W, "Chat Cancel:",  &cfgKeyboard.keyChatCancel);
   /* ok and cancel */
-  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Cancel", CreateConfigControlMenu, NULL) );
-  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Ok",     ButtonSaveKeyboard,      par) );
+  MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Cancel", CreateConfigControlMenu, NULL) );
+  MenuAddHButton (11 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Next",CreateConfigKeyboardMenu1 , par);
+  MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Ok",     ButtonSaveKeyboard,      par) );
   /* --- */
   MenuSetLinks ();
   /* that's all*/
   return XBFalse;
 } /* CreateConfigKeyboardMenu */
 
+/*
+ * menu to configure keyboard
+ */ 
+static XBBool
+CreateConfigKeyboardMenu1 (void *par)
+{
+  XBEventCode *pCtrl = par;
+  int row;
+
+  assert (pCtrl != NULL);
+  /* retrieve controls */
+  if (! RetrieveControlKeyboard (*pCtrl, &cfgKeyboard) ) {
+    memset (&cfgKeyboard, 0, sizeof (cfgKeyboard) ); 
+  }
+  MenuClear ();
+  /* title */
+  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Configure Keyboard");
+  /* Buttons */				   
+  row = MENU_TOP;
+  /* ok and cancel */
+  MenuAddKeysym (2*CELL_W, row, 5*CELL_W, "Chatmsg Rec.:",  &cfgKeyboard.keyChatChangeReceiver); 
+
+  MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Cancel", CreateConfigControlMenu, NULL) );
+  MenuAddHButton (11 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Last",CreateConfigKeyboardMenu , par);
+  MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Ok",     ButtonSaveKeyboard,      par) );
+  /* --- */
+  MenuSetLinks ();
+  /* that's all*/
+  return XBFalse;
+} /* CreateConfigKeyboardMenu */
 /*
  * menu to select input device to configure
  */

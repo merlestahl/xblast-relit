@@ -201,6 +201,7 @@ extern XBAtom atomKeyBot	  ;
 extern XBAtom atomKeyChatStart;
 extern XBAtom atomKeyChatSend;
 extern XBAtom atomKeyChatCancel;
+extern XBAtom atomKeyChatChangeReceiver;
     /* */
 extern XBAtom atomArrayBlock00[MAX_BLOCK];
 extern XBAtom atomArrayControl0[MAX_PLAYER+1];

@@ -117,6 +117,7 @@ typedef enum {
   XBGK_CHAT_START,  /* chat start */
   XBGK_CHAT_SEND,   /* send chat msg */
   XBGK_CHAT_CANCEL, /* cancel chat */
+  XBGK_CHAT_CHANGE_RECEIVER, /* cancel chat */
   NUM_XBGK
     /* */
 } XBGameKey;

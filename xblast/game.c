@@ -252,6 +252,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
   XBEventCode code;
   BMPlayer         *ps;
   int counter=0;
+  static unsigned int target=0;
   char temp[40];
 
   assert (data != NULL);
@@ -392,6 +393,12 @@ if(ps->chatmode!=1)
       SetGet("Canceling Chat",XBTrue);
       // actionTable[code]->chatmode=XBFalse;
       break;
+   case XBGK_CHAT_CHANGE_RECEIVER:
+     target++;
+     sprintf(temp,"Sendind msg to %s",name[target%numofplayers]);
+      SetGet(temp,XBTrue);
+	   
+	   break;
       }
 }
     }
@@ -898,7 +905,7 @@ InitGame (XBPlayerHost hostType, CFGType cfgType, const CFGGame *cfgGame, Player
   /* init players sprites and status icons */
   InitPlayers (hostType, cfgGame, cfgPlayer);
   /* init status bar at bottom of screen */
-  InitStatusBar (cfgGame->players.num);
+    InitStatusBar (cfgGame->players.num);
   /* setup scorboard (between levels ) */
   InitScoreBoard (cfgGame->players.num, cfgGame->setup.numWins);
   /* setup key mappings */

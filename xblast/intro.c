@@ -230,8 +230,8 @@ DoIntro (void)
     w = (int) (0.5 + pfactor *  9.0 * BLOCK_WIDTH);
     h = (int) (0.5 + pfactor * 12.0 * BLOCK_HEIGHT);
     lw = (int) (0.5 + pfactor * 8);
-    GUI_DrawPolygon (x, y, w, h, lw, pointx, SIZE_OF_X, XBTrue);
-    MarkMazeRect (x-lw/2, y-lw/2, w+lw, h+lw);
+       GUI_DrawPolygon (x, y, w, h, lw, pointx, SIZE_OF_X, XBTrue);
+           MarkMazeRect (x-lw/2, y-lw/2, w+lw, h+lw);
 
     if (count < CHAR_ANIME) {
       CopyExplBlock ( 0, 5, blockB[count]);
@@ -270,7 +270,7 @@ DoIntro (void)
     /* update window from pixmap */
     GUI_FlushPixmap (XBTrue);
     /* clear the redraw map */
-    ClearRedrawMap ();
+      ClearRedrawMap ();
 
     /* check event */
     while (XBE_TIMER != (event = GUI_WaitEvent (&data) ) ) {

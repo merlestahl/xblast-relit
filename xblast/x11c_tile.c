@@ -125,9 +125,9 @@ GUI_DrawBlock (int x, int y, int block)
   assert (x < MAZE_W);
   assert (y >= 0);
 #ifdef SMPF
-  assert (y < MAZE_H+3);
+  assert (y < MAZE_H+4);
 #else
-  assert (y < MAZE_H+2);
+  assert (y < MAZE_H+3);
 #endif
   assert (block >= -1);
   assert (block < MAX_TILE);
@@ -314,23 +314,23 @@ GUI_LoadPlayerScoreTiles (int player, const CFGPlayerGraphics *config)
 /*
  *
  */
-#ifdef SMPF
+//#ifdef SMPF
 void 
 GUI_DrawScoreBlock (int x, int y, int block) // SMPF
-#else
+     /*#else
 void 
 GUI_DrawScoreBlock (int x, int block)
-#endif
+#endif*/
 {
   assert (block < MAX_SCORE_TILES);
   assert (pixScore[block] != None);
 
   XSetTile (dpy, gcDrawBlock, pixScore[block]);
-#ifdef SMPF
+  //#ifdef SMPF
   XFillRectangle (dpy, pix, gcDrawBlock, x*STAT_WIDTH, MAZE_H*BLOCK_HEIGHT+y*STAT_HEIGHT, STAT_WIDTH, STAT_HEIGHT);
-#else
+  /*#else
   XFillRectangle (dpy, pix, gcDrawBlock, x*STAT_WIDTH, MAZE_H*BLOCK_HEIGHT, STAT_WIDTH, STAT_HEIGHT);
-#endif
+  #endif*/
 } /* GUI_DrawScoreBlock */
 
 /* 

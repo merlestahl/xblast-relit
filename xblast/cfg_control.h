@@ -49,6 +49,7 @@ typedef struct {
   XBAtom keyChatStart;
   XBAtom keyChatSend;
   XBAtom keyChatCancel;
+  XBAtom keyChatChangeReceiver;
     /* */
 } CFGControlKeyboard;
 
