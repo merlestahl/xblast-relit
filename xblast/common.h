@@ -25,10 +25,18 @@
 
 #ifdef HAVE_CONFIG
 #include "config.h"
-#endif
+#endif/*
 #ifndef __USE_W32_SOCKETS
 #include <sys/types.h>
 #endif
+#ifndef W32
+#include <sys/types.h>
+#endif*/
+#ifdef W32
+#include <windows.h>
+#include <winsock2.h>
+#endif
+
 #include <assert.h>
 #include <ctype.h>
 #ifdef WMS
@@ -53,7 +61,10 @@
 #include <sys/socket.h>
 #endif
 #endif
-
+/*#ifdef CYG
+#include <cygwin/socket.h>
+#endif
+*/
 #include "debug.h"
 
 #endif

@@ -21,7 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "util.h"
-#ifdef W32
+#ifdef WINMS32
 #include <windows.h>
 #include <direct.h>
 #include <math.h>
@@ -67,7 +67,7 @@ InitPaths (void)
   } else {
     sprintf (userPath, "%s/.xblast_tnt", home);
   }
-#ifdef W32
+#ifdef WINMS32
 
   mkdir (userPath);
   /* config subdirs */
@@ -183,7 +183,7 @@ CreateFileList (const char *path, const char *ext)
 {
   int            i;
   XBDir         *list = NULL;
-#ifdef W32
+#ifdef WINMS32
   WIN32_FIND_DATA find_data;
   HANDLE         dp = NULL;
   size_t         lenExt;
@@ -228,7 +228,7 @@ CreateFileList (const char *path, const char *ext)
       strcat (fileName, "/"); 
       pFile = fileName + strlen (fileName);
       /* open directory to read */
-#ifdef W32
+#ifdef WINMS32
 	  strcpy(dirToOpen, dirName);
       strcat(dirToOpen, "/*");
       if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirToOpen, &find_data))) {
