@@ -223,6 +223,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
   XBBool       async;
   BMPlayer         *ps;
   const char  *msg;
+  int  away=1;
   XBEventData  eData;
 
   /* sanity check */
@@ -282,17 +283,20 @@ ServerRunLevel (int numActive, const DBRoot *level)
     }
     /* GAMEONFIX */
     /* bot */
-    counter=0;
-	for (ps = player_stat,counter=1; ps < player_stat + serverGame.players.num; ps ++,counter++) {
+	for (ps = player_stat,counter=0; ps < player_stat + serverGame.players.num; ps ++,counter++) {
 	  if (ps->local) {
 	    break;
 
 	  }
 	}
 
+
+      if(!serverAction[counter].away){
+	away=0;
+	ps->bot=XBFalse;
+      }
       if(serverGame.setup.bot||ps->bot==XBTrue){
-	fprintf(stderr," bot in server \n");
-	gestionBot (player_stat,serverAction,counter-1,serverGame.players.num);
+	gestionBot (player_stat,serverAction,counter,serverGame.players.num);
       }
     /* handle game turn */
     GameTurn (gameTime, serverGame.players.num, &numActive);
@@ -315,6 +319,10 @@ ServerRunLevel (int numActive, const DBRoot *level)
   Server_FinishPlayerAction (gameTime + 1);
    /* calc result for async check, XBFalse to not store the game and not cause draws 
       or false wins */
+ if(away==1)
+    {
+    ps->bot=XBTrue;
+  }
   LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBFalse);
   if (lastTeam <= MAX_PLAYER) {
     for (ps = player_stat,counter=1; ps < player_stat +serverGame.players.num; ps ++,counter++) {

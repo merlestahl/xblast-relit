@@ -61,6 +61,7 @@ typedef struct {
   XBBool      laola;
   XBBool      looser;
   XBBool      bot;
+  XBBool      away;
     /* */
 } PlayerAction;
 

@@ -231,6 +231,7 @@ ClearPlayerAction (PlayerAction *playerAction)
     /* Skywalker */
     playerAction[player].laola = XBFalse;
     playerAction[player].looser = XBFalse;
+    playerAction[player].away = XBTrue;
     /* */
   }
 } /* ClearPlayerAction */
@@ -289,28 +290,50 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	
 	 
       if(ps->chatmode!=1)
-	{  
+	{   
 	  switch (data->value) {
       
  
 	    /* simple ones */
-	  case XBGK_GO_UP:        actionTable[code]->dir     = GoUp;       	 break;
-	  case XBGK_GO_DOWN:      actionTable[code]->dir     = GoDown;     	 break;
-	  case XBGK_GO_LEFT:      actionTable[code]->dir     = GoLeft;     	 break;
-	  case XBGK_GO_RIGHT:     actionTable[code]->dir     = GoRight;    	 break;
-	  case XBGK_BOMB:         actionTable[code]->bomb    = XBTrue;     	 break;
-	  case XBGK_SPECIAL:      actionTable[code]->special = XBTrue;     	 break;
-	  case XBGK_PAUSE:        actionTable[code]->pause   = XBTrue;       break; 
-	  case XBGK_ABORT:        actionTable[code]->abort   = ABORT_TRUE; 	 break;
-	  case XBGK_ABORT_CANCEL: actionTable[code]->abort   = ABORT_CANCEL; break;
+	  case XBGK_GO_UP:     
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->dir     = GoUp;       	 break;
+	  case XBGK_GO_DOWN:    
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->dir     = GoDown;     	 break;
+	  case XBGK_GO_LEFT:   
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->dir     = GoLeft;     	 break;
+	  case XBGK_GO_RIGHT:  
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->dir     = GoRight;    	 break;
+	  case XBGK_BOMB:      
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->bomb    = XBTrue;     	 break;
+	  case XBGK_SPECIAL:     
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->special = XBTrue;     	 break;
+	  case XBGK_PAUSE:       
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->pause   = XBTrue;       break; 
+	  case XBGK_ABORT:      
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->abort   = ABORT_TRUE; 	 break;
+	  case XBGK_ABORT_CANCEL:  
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->abort   = ABORT_CANCEL; break;
 	    /* more complex ones */ 
 	    /* Skywalker */
-	  case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
+	  case XBGK_LAOLA:  
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->laola = XBTrue;     	 
 	    for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
 	    SetMsgLaola(counter);
 	    //SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
 	    break;
-	  case XBGK_LOOSER:actionTable[code]->looser = XBTrue; 
+	  case XBGK_LOOSER:  
+	  actionTable[code]->away=XBFalse;
+	  actionTable[code]->looser = XBTrue; 
 	 	 
 	    SetMsgLoser(counter);
 	    //SetMessage("Hooo NOOoo !!",XBFalse);
@@ -329,15 +352,19 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	    }
 	    break;
 	    /* */
-	  case XBGK_STOP_ALL: 
-	    if (useStopKey[code]) {
-	      actionTable[code]->dir = GoStop;  
-	    }
-	    break;
+	  case XBGK_STOP_ALL:   
+	  actionTable[code]->away=XBFalse;
+	  
+	  if (useStopKey[code]) {
+	    actionTable[code]->dir = GoStop;  
+	  }
+	  break;
 	  case XBGK_STOP_UP: 
 	  case XBGK_STOP_DOWN: 
 	  case XBGK_STOP_LEFT: 
-	  case XBGK_STOP_RIGHT: 
+	  case XBGK_STOP_RIGHT:   
+	  actionTable[code]->away=XBFalse;
+	  
 	    if (! useStopKey[code]) {
 	      actionTable[code]->dir = GoStop;  
 	    }

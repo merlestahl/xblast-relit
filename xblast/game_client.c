@@ -198,6 +198,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   int          lastTeam, counter,winner;
   BMPlayer         *ps;
   const char  *msg;
+  int  away=1;
   XBEventData  data;
 
   /* sanity check */
@@ -236,6 +237,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   SND_Load (SND_SNG1);
   SND_Play (SND_SNG1, SOUND_MIDDLE_POSITION);
   }
+  ClearPlayerAction (clientAction);
   /* now start */
   do {
     /*
@@ -267,17 +269,19 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* increment game clock */
     gameTime ++;
     /* bot */
-    counter=0;
-	for (ps = player_stat,counter=1; ps < player_stat + clientGame.players.num; ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-
-	  }
-	}
-
-      if(clientGame.setup.bot||ps->bot==XBTrue){
-	gestionBot (player_stat,clientAction,counter-1,clientGame.players.num);
+    for (ps = player_stat,counter=0; ps < player_stat + clientGame.players.num; ps ++,counter++) {
+      if (ps->local) {
+	break;
+	
       }
+    }
+      if(!clientAction[counter].away){
+	away=0;
+	ps->bot=XBFalse;
+      }
+    if(clientGame.setup.bot||ps->bot==XBTrue){
+      gestionBot (player_stat,clientAction,counter,clientGame.players.num);
+    }
     /* handle game turn */
     GameTurn (gameTime, clientGame.players.num, &numActive);
     /* send own keys to server */
@@ -293,11 +297,14 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* update window */
     GameUpdateWindow ();
   } while (1);
-
  Finish:
   Dbg_Out("End of Level \n");
   if(clientGame.setup.Music){
   SND_Stop(SND_SNG1);
+  }
+ if(away==1)
+    {
+    ps->bot=XBTrue;
   }
   /* send finish message */
   Client_FinishPlayerAction (gameTime + 1);

@@ -52,9 +52,11 @@ LocalRunLevel (int numActive, const DBRoot *level)
   int 	       pauseStatus;
   int 	       lastTeam;
   int 	       frameTime;
+  int          oldaction;
   int          winner,counter;
   BMPlayer         *ps;
   const char  *msg;
+  int  away=1;
   XBEventData  eData;
 
   /* sanity check */
@@ -88,6 +90,8 @@ LocalRunLevel (int numActive, const DBRoot *level)
   SND_Load (SND_SNG1);
   SND_Play (SND_SNG1,SOUND_MIDDLE_POSITION);
   }
+  ClearPlayerAction (localAction);
+  oldaction=PlayerActionToByte(&localAction[0]);
   /* now start */
   do {
     if (pauseStatus != -1) {
@@ -118,6 +122,7 @@ LocalRunLevel (int numActive, const DBRoot *level)
        * INGAME mode
        */
       /* check input */
+      // fprintf(stderr,"action1 %i \n",localAction[0]);
       ClearPlayerAction (localAction);
       if (! GameEventLoop (XBE_TIMER, &eData)) {
 	goto Exit;
@@ -145,6 +150,12 @@ LocalRunLevel (int numActive, const DBRoot *level)
 	DemoRecordFrame (gameTime, localAction);
       }
       /* evaluate player actions */
+      fprintf(stderr,"away %i \n",away);
+      if(PlayerActionToByte(&localAction[0])!=oldaction){
+	oldaction=PlayerActionToByte(&localAction[0]);
+away=0;
+      fprintf(stderr,"action %i \n",(PlayerActionToByte(&localAction[0])));
+      ps->bot=XBFalse;}
       if (-1 != (pauseStatus = GameEvalAction (localGame.players.num, localAction) ) ) {
 	/* pause was activated */
 	assert (pauseStatus < localGame.players.num);
@@ -156,7 +167,10 @@ LocalRunLevel (int numActive, const DBRoot *level)
   } while ( gameTime < GAME_TIME && 
 	    numActive > 0 && 
 	    ( numActive > 1 || NumberOfExplosions () != 0) );
- 
+  if(away==1)
+    {
+    ps->bot=XBTrue;
+  }
   LevelResult (gameTime, &lastTeam, localGame.players.num, level, XBFalse);
  if (lastTeam <= MAX_PLAYER) {
 	for (ps = player_stat,counter=1; ps < player_stat +localGame.players.num; ps ++,counter++) {
