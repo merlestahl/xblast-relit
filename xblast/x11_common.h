@@ -36,7 +36,11 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/wait.h>
+#ifdef HAVE_FCNTL_H
+#include <fcntl.h>
+#else
 #include <sys/fcntl.h>
+#endif
 #include <netdb.h>
 #include <netinet/in.h>
 #include <signal.h>
