@@ -74,6 +74,7 @@ Server_StartListen (CFGGameHost *cfg)
   if (RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
     StoreGame (CT_Remote, atomLocal, &cfgGame);
   }
+  StoreGameVersion(CT_Remote, atomLocal);
   /* Step 2: player data */
   for (i = 0; i < cfgGame.players.num; i ++) {
     Network_SetPlayer (0, i, cfgGame.players.player[i]);
