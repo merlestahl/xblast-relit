@@ -15,9 +15,7 @@ minor=9
 patch=23
 
 [shrink]
-type=
-
-
+type=void
 
 [func]
 extra=rc
