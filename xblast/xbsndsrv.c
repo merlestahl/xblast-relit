@@ -955,7 +955,6 @@ char **argv;
 	int command_buff[1024];
 	int *cmd;
 	int n;
-	int ret;
 	struct timeval tv;
 	fd_set rs;
 
