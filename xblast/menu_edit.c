@@ -87,6 +87,7 @@ static XBBool mazeScrambleDraw[MAZE_H][MAZE_W];
 static XBBool mazeScrambleDelete[MAZE_H][MAZE_W];
 static   int numShDrBlocks=0;
 static   int numShDeBlocks=0;
+static int  init =1;
 static int tempBlock;
 static int gameTime;
 static XBDir *dirBlockName;
@@ -956,38 +957,55 @@ XBBool RedrawMapMaze(void){
 }
 static
 void
-RedMapEditMaze(void){
+RedMapEditMaze0(void){
 
-  int x,y,draw=0;
+  int x,y;
   static int oldTime=0;
   if(oldTime==0)oldTime=gameTime;
   // fprintf(stderr,"updating maz time %i %i\n",gameTime,oldTime);
   if(oldTime!=gameTime){
     for (y = 1; y < MAZE_H-1; y++) {
       for (x = 1; x < MAZE_W-1; x++) {
-	draw=0;
-	//	mazeSave[y][x]=GetMazeBlock(x,y); 
-	if(gameTime<=scrambleDeleteTime){
-	  
-	  if(mazeScrambleDelete[y][x]){
-	    draw=1;
-	    GUI_DrawBlock ( x,y,1);
-	  }
-	}
-	if(gameTime<=scrambleDrawTime){
-	  if(mazeScrambleDraw[y][x]){
-
-	    draw=1;
-	    GUI_DrawBlock ( x,y,5);
-	  }
-	}
-	if(!draw)
 	SetMazeBlock(x,y,mazeSave[y][x]);
       }
     }
     oldTime=gameTime;
-  UpdateMaze ();
   }
+
+}
+static
+void
+RedMapEditMaze1(void){
+
+  int x,y;
+  static int oldTime=0;
+  if(oldTime==0)oldTime=gameTime;
+  fprintf(stderr,"updating maz time %i %i\n",gameTime,oldTime);
+  // if(oldTime==gameTime){
+    for (y = 1; y < MAZE_H-1; y++) {
+      for (x = 1; x < MAZE_W-1; x++) {
+	//	mazeSave[y][x]=GetMazeBlock(x,y); 
+      fprintf(stderr,"deletetime %i %i \n",scrambleDeleteTime,gameTime); 
+	if(gameTime<=scrambleDeleteTime){
+	  
+      fprintf(stderr,"block1 %i  \n",mazeScrambleDelete[y][x]); 
+	  if(mazeScrambleDelete[y][x]){
+	    SetMazeBlock(x,y,0);
+	    SetMazeBlock(x,y,1);
+	    GUI_DrawBlock ( x,y,0);
+	    GUI_DrawBlock ( x,y,1);
+      fprintf(stderr,"block %i \n",GetMazeBlock(x,y)); 
+	  }
+	}
+	if(gameTime<=scrambleDrawTime){
+	  if(mazeScrambleDraw[y][x]){
+	    GUI_DrawBlock ( x,y,5);
+	  }
+	}
+      }
+    }
+    oldTime=gameTime;
+    // }
 
 }
 /*
@@ -1024,8 +1042,9 @@ void  SetEditMapBlock(int x, int y){
 	numShDeBlocks++;
       }
       //    RedrawMapMaze();
-      RedMapEditMaze();
+      RedMapEditMaze0();
       DoShrinkMapEdit((GAME_TIME)-(GAME_TIME*scrambleDeleteTime)/100);
+      RedMapEditMaze1();
       UpdateMaze ();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
       GUI_FlushPixmap(XBFalse);
@@ -1051,10 +1070,10 @@ void  SetEditMapBlock(int x, int y){
       }
       shrinkUseDraw=XBTrue;
       gameTime=scrambleDrawTime;
-      // RedrawMapMaze();
-      RedMapEditMaze();
+      RedMapEditMaze0();
       DoShrinkMapEdit((GAME_TIME)-(GAME_TIME*scrambleDrawTime)/100);
       UpdateMaze ();
+      RedMapEditMaze1();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
       //GUI_FlushBlocks ();
       GUI_FlushPixmap(XBFalse);
@@ -1087,10 +1106,10 @@ void  SetEditMapBlock(int x, int y){
       fprintf(stderr,"seeting led %i %i %i \n",y,x,gameTime); 
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
-      //  RedrawMapMaze();
-      RedMapEditMaze();
-      
+      // RedrawMapMaze0();
+      RedMapEditMaze0();
       DoShrinkMapEdit((GAME_TIME)-((GAME_TIME*gameTime)/(100)));
+      
 
       p=-1;
       while (p!=0) {
@@ -1103,6 +1122,7 @@ void  SetEditMapBlock(int x, int y){
 	}
       }
       UpdateMaze ();
+      RedMapEditMaze1();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
       GUI_FlushPixmap(XBFalse); 
     } 
@@ -1409,7 +1429,6 @@ BuildColorsMenu(void *par){
  */
 XBBool CreateMapMenu(void *par) {
   int i,j,p;
-  static int  init =1;
   BMRectangle get_box = {
     2*STAT_WIDTH/12, 
 #ifdef SMPF
@@ -1631,6 +1650,7 @@ XBBool CreateLevel(void *par) {
   DB_CreateEntryString((DBSection *)section,atomName, "My new level");
   DB_Store(level);
   memset(mazeSave,0,MAZE_H*MAZE_W);
+  init=1;
   memset(mazeScrambleDraw,0,MAZE_H*MAZE_W);
   memset(mazeScrambleDelete,0,MAZE_H*MAZE_W);
   if(recreate){

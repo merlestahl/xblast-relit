@@ -244,29 +244,13 @@ DoShrink (int g_time)
 void
 DoShrinkMapEdit (int g_time)
 {
+  shrink_ptr=shrink_ptr1;
   if (g_time == shrink_ptr->time - SHRINK_WARN_OFFSET) {
     SND_Play (SND_WARN, SOUND_MIDDLE_POSITION);
   }
-  shrink_ptr=shrink_ptr1;
   while ( (g_time) != shrink_ptr->time && shrink_ptr->time!=0&& shrink_ptr->time<g_time  ) {
        /* set block */
     SetMazeBlock(shrink_ptr->x, shrink_ptr->y, shrink_ptr->block);
-
-    if (playShrink) {
-      if (soundFlipflop) {
-	SND_Play (shrinkSound, (shrink_ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
-	soundFlipflop = XBFalse;
-	playShrink    = XBFalse;
-      } else {
-	soundFlipflop = XBTrue;
-      }
-    }
-    
-    /* for solid blocks kill players and delete bombs */
-    if ( (shrink_ptr->block == BTVoid) ||(shrink_ptr->block == BTBlock) || (shrink_ptr->block == BTExtra) ) {
-      KillPlayerAtGhost(shrink_ptr->block,shrink_ptr->x, shrink_ptr->y);
-      DeleteBombAt(shrink_ptr->x,shrink_ptr->y);
-    }
     shrink_ptr ++;
   }
   playShrink = XBTrue;
@@ -543,6 +527,7 @@ ConfigLevelShrink (const DBSection *section)
   if (NULL != (s = shrinkName[shrinkType]) ) {
     AddLevelInfo (s);
   }
+  shrink_ptr1 = shrink_ptr;
   return XBTrue;
 } /* ConfigLevelShrink */
 
