@@ -471,6 +471,16 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     AddPlayerInfo ("Revived with Daleif");
   }
   
+  if (iniplayerflags ==LF_RC){
+    AddPlayerInfo ("Initital remote control");     
+    if(revplayerflags ==RF_RC){
+      AddPlayerInfo ("Remote control as default");
+    }
+    
+  }else if( (revplayerflags ==RF_RC)) {
+    AddPlayerInfo ("Revived with remote control");
+  }
+  
   if (iniplayerflags ==LF_Airpump){
       AddPlayerInfo ("Initital airpump"); 
 
@@ -1865,7 +1875,7 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   }
   HaveAGloat (ps->id);
   /* reset values */
-    playerflags=(ps->revextra_flags&&(!((1<<29)|(1<<30))));
+  playerflags=(ps->revextra_flags&((0xffffff)>>2));
   ps->invincible = NEW_INVINCIBLE;
   ps->dying      = 0;
   ps->stunned    = 0;
