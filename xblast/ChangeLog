@@ -1,3 +1,97 @@
+2005-01-25 13:59  iskywalker
+
+	* makewxs.sh, xblast.wxs: initial import, files for .msi
+
+2005-01-23 18:28  lodott
+
+	* cfg_player.c: whitespace cleanup, set default PID to invalid
+
+2005-01-23 17:55  lodott
+
+	* central.c: fix player registration for client in slot #0
+
+2005-01-23 17:54  lodott
+
+	* menu_player.c: general cleanup, comments
+
+2005-01-23 17:13  lodott
+
+	* debug.c: typo fix
+
+2005-01-23 17:12  lodott
+
+	* menu_extras.c, menu_extras.h, user.c: fixing bug when updating
+	  central scores
+
+2005-01-23 16:02  lodott
+
+	* menu_extras.c: comments, general cleanup
+
+2005-01-23 15:30  lodott
+
+	* com_query.c: corrected output
+
+2005-01-23 15:29  lodott
+
+	* menu_game.c: removing team mode in server config (default none)
+
+2005-01-23 15:26  lodott
+
+	* net_dgram.c: some minor correction in comments/output
+
+2005-01-23 15:24  lodott
+
+	* browse.c: removing superfluous output
+
+2005-01-23 15:23  lodott
+
+	* menu_network.c: fixing update bug in central menu
+
+2005-01-23 15:21  lodott
+
+	* central.c, central.h: general cleanup, debugging output
+
+2005-01-23 15:19  lodott
+
+	* com_central.c, com_central.h: some renaming, more debugging and
+	  general cleanup
+
+2005-01-23 15:18  lodott
+
+	* debug.c, debug.h: adding debugging for C2B (central udp socket)
+
+2005-01-23 13:07  lodott
+
+	* debug.c, debug.h: whitespace-cleanup
+
+2005-01-23 13:05  lodott
+
+	* debug.c, debug.h: central debug output
+
+2005-01-21 23:22  lodott
+
+	* client.c, com_query.c, com_query.h: central queries only on
+	  default device, no broadcast previous behaviour if
+	  FULL_CENTRAL_QUERY set
+
+2005-01-21 23:19  lodott
+
+	* net_dgram.c: extra check for failure to set broadcast flag
+
+2005-01-20 14:17  lodott
+
+	* Makefile.windows, INSTALL: Updated windows/cygwin Makefile, more
+	  detailed INSTALL instructions
+
+2005-01-18 16:36  lodott
+
+	* game_client.c, game_server.c: more frequent updating of player
+	  link status plus bugfix (missing break in switch)
+
+2005-01-18 16:33  lodott
+
+	* game.c, server.c, version.c: some debug corrections
+
 2005-01-17 17:21  lodott
 
 	* com_dg_client.c: server bases udp timeout for clients only on
