@@ -71,7 +71,7 @@ typedef struct {
 static DBRoot        *dbLevel         = NULL;
 static LevelTable    *sortedTable     = NULL;
 static LevelTable    *shuffledTable   = NULL;
-static LevelTable    *timeTable       = NULL; // Better level randomness
+static LevelTable    *timeTable       = NULL; /* Better level randomness */
 static const char    *gameModeString  = "R23456STDL";
 static unsigned       gameMode        = 0;
 static XBBool         randomOrder     = XBFalse;
@@ -97,7 +97,7 @@ InsertLevel (DBSection *section)
 } /* InsertLevel */
 
 /*
- *
+ * load level files into database
  */
 void
 LoadLevelConfig (void)
@@ -117,7 +117,7 @@ LoadLevelConfig (void)
 } /* LoadLevelConfig */
 
 /*
- *
+ * save level database to files
  */
 void
 SaveLevelConfig (void)
@@ -129,7 +129,7 @@ SaveLevelConfig (void)
 } /* SaveLevelConfig */
 
 /*
- *
+ * clear local level databases
  */
 void
 FinishLevelConfig (void)
@@ -168,7 +168,7 @@ GetLevelAtom (int index)
 } /* GetLevelAtom */
 
 /*
- * get string of level
+ * get string of level config
  */
 static const char *
 GetLevelStringByAtom (XBAtom level, XBAtom atom)
@@ -279,7 +279,7 @@ static XBBool
 GetLevelTime (XBAtom level, time_t *lpTime)
 {
   const DBSection *section;
-  
+
   /* sanity checks */
   assert (lpTime != NULL);
   assert (dbLevel  != NULL);
@@ -311,9 +311,9 @@ StoreLevelTime (XBAtom atom, int lpTime)
 } /* StoreLevelTime */
 
 /*
- *
+ * get game mode string from level atom
  */
-unsigned 
+unsigned
 GetLevelGameMode (XBAtom atom)
 {
   const DBSection *section;
@@ -391,7 +391,7 @@ LoadLevelFile (XBAtom atom)
 } /* LoadLevelFile */
 
 /*
- * comprare shuffles by key
+ * compare shuffles by name
  */
 static int
 CompareSorted (const void *a, const void *b)
@@ -400,7 +400,7 @@ CompareSorted (const void *a, const void *b)
 } /* CompareSorted */
 
 /*
- * comprare shuffles by key
+ * compare shuffles by key
  */
 static int
 CompareShuffle (const void *a, const void *b)
@@ -409,16 +409,16 @@ CompareShuffle (const void *a, const void *b)
 } /* CompareShuffle */
 
 /*
- * comprare shuffles by time
+ * compare shuffles by time
  */
 static int
 CompareTime (const void *a, const void *b)
 {
   return ( (LevelTable *) a)->key.lastplayed - ( (LevelTable *) b)->key.lastplayed;
-} /* CompareShuffle */
+} /* CompareTime */
 
 /*
- *
+ * return last level after sorting by name
  */
 static int
 GetLastIndexSorted (void) 
@@ -446,10 +446,10 @@ GetLastIndexSorted (void)
     }
   }
   return numLevels;
-} /* GetLastLevelIndex */
+} /* GetLastIndexSorted */
 
 /*
- *
+ * return last level after sorting by key
  */
 static int
 GetLastIndexShuffled (void) 
@@ -504,9 +504,10 @@ GetLastIndexShuffled (void)
     }
   }
   return numLevels;
-} /* GetLastLevelIndexShuffled */
+} /* GetLastIndexShuffled */
+
 /*
- *
+ * return last level after sorting by time
  */
 static int
 GetLastIndexTime (void) 
@@ -538,10 +539,10 @@ GetLastIndexTime (void)
     } while(i < numLevels);  */
 
   return numLevels;
-} /* GetLastLevelIndexTime */
+} /* GetLastIndexTime */
 
 /*
- *
+ * store level setup locally
  */
 XBBool
 InitLevels (const CFGGame *cfgGame) 
@@ -615,7 +616,7 @@ ResortLevels (void)
 } /* ResortLevels */
 
 /*
- * reset sorted level
+ * reset level time
  */
 static void
 ReTimeLevels (void)
@@ -649,7 +650,7 @@ ReshuffleLevels (void)
   SaveLevelConfig();
   qsort (shuffledTable, numLevels,  sizeof (LevelTable), CompareShuffle);
   indexShuffled = 0;
-} /* ShuffleLevels */
+} /* ReshuffleLevels */
 
 /*
  * get next level from table
@@ -659,7 +660,7 @@ GetNextLevelFromTable (const LevelTable *table, int *pIndex, XBAtom entry, void 
 {
   int    numLevels;
   XBAtom atom;
-  
+
   assert (pIndex != NULL);
   assert (pFunc  != NULL);
   numLevels = GetNumLevels ();
@@ -689,6 +690,9 @@ GetNextLevelFromTable (const LevelTable *table, int *pIndex, XBAtom entry, void 
   return atom;
 } /* GetNextLevelFromTable */
 
+/*
+ * get next level from table, variant
+ */
 static XBAtom
 GetNextLevelFromTable2 (LevelTable *table, int *pIndex, XBAtom entry, void (*pFunc) (void))
 {
@@ -766,10 +770,10 @@ GetNextLevelFromTable2 (LevelTable *table, int *pIndex, XBAtom entry, void (*pFu
 
   /* that's all */
   return atom;
-} /* GetNextLevelFromTable */
+} /* GetNextLevelFromTable2 */
 
 /*
- * get next level to plays
+ * get next level to play
  */
 XBAtom
 GetNextLevel (void)
@@ -790,13 +794,13 @@ GetNextLevel (void)
     return GetNextLevelFromTable (sortedTable,   &indexSorted,   atomLevelSorted,   ResortLevels);
   } else {
     Dbg_Out ("get next level: time based\n");
-    return GetNextLevelFromTable2 (timeTable,   &indexTime,   atomLastPlayed,  ReTimeLevels);    
+    return GetNextLevelFromTable2 (timeTable,   &indexTime,   atomLastPlayed,  ReTimeLevels);
   }
 } /* GetNextLevel */
 
 #if 0
 /*
- * convert level section to iob 
+ * convert level section to iob
  */
 static XBTeleIOB
 SectionToIOB (XBAtom atom)
@@ -886,7 +890,7 @@ SendLevelConfig (XBSndQueue *queue, XBTeleCOT cot, const DBRoot *level)
 } /* SendLevelConfig */
 
 /*
- * send level data to host
+ * print level config to debug
  */
 void
 DebugLevelConfig (const DBRoot *level)
@@ -960,21 +964,38 @@ AddToRemoteLevelConfig (unsigned iob, const char *data)
 } /* AddToRemoteLevelConfig */
 
 /*
+ * check local level for version (server)
+ */
+XBBool
+CheckLocalLevelConfig() {
+  assert (levelLocal != NULL);
+  return CheckAnyLevelConfig(levelLocal);
+} /* CheckLocalLevelConfig */
+
+/*
+ * check remote level for version (client)
+ */
+XBBool
+CheckRemoteLevelConfig() {
+  assert (levelRemote != NULL);
+  return CheckAnyLevelConfig(levelRemote);
+} /* CheckRemoteLevelConfig */
+
+/*
  * check if received level config matches game version
  # major, minor and patch are required in Info section
  * major and minor must coincide
  */
 XBBool
-CheckRemoteLevelConfig() {
+CheckAnyLevelConfig(DBRoot *level) {
   int maj, min, pat;
-  assert (levelRemote != NULL);
-  if (! DB_GetEntryInt (DB_GetSection (levelRemote, atomInfo), atomLevelMajor, &maj) ) {
+  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomLevelMajor, &maj) ) {
     return(XBFalse);
   }
-  if (! DB_GetEntryInt (DB_GetSection (levelRemote, atomInfo), atomLevelMinor, &min) ) {
+  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomLevelMinor, &min) ) {
     return(XBFalse);
   }
-  if (! DB_GetEntryInt (DB_GetSection (levelRemote, atomInfo), atomLevelPatch, &pat) ) {
+  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomLevelPatch, &pat) ) {
     return(XBFalse);
   }
   if (maj != VERSION_MAJOR ) {
@@ -987,7 +1008,7 @@ CheckRemoteLevelConfig() {
     return(XBFalse);
   }
   return(XBTrue);
-}
+} /* CheckAnyLevelConfig */
 
 /*
  * retrieve remote level config
