@@ -244,7 +244,7 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
     /* send "any port" to notify use of n.a.t.  */
     C2S_SendDgramPort (comm, 0);
   }
-  Dbg_Out(" client id is %i\n",id);
+  Dbg_Out(" client id is %u\n",id);
   SetHostType (XBPH_Client1 + id - 1);
   /* poll connection */
   GUI_AddPollFunction (PollDatagram);
@@ -322,7 +322,7 @@ void Client_ReceiveChat(XBChat *chat)
   int numOfPlayers=0;
   int counter=0,team=0;
   numOfPlayers=  GetNumOfPlayers();
-  Dbg_Out("seetin  ting chat mode %i\n",chat->how); 
+  Dbg_Out("seetin  ting chat mode %u\n",chat->how); 
   if(chat->how!=numOfPlayers&& chat->how<255) {
     if(chat->how>numOfPlayers){
       /*team msg */
@@ -536,7 +536,7 @@ Client_StartQuery (void)
   for (i = 0, j = 0; i < numInter; i ++) {
     if (NULL != inter[i].addrBroadcast &&
 	NULL != (query[j] = Query_CreateComm (inter[i].addrDevice, 16168, inter[i].addrBroadcast) ) ) {
-      Dbg_Out ("query %i, %s\n", i, inter[i].addrBroadcast);
+      Dbg_Out ("query %u, %s\n", i, inter[i].addrBroadcast);
       j ++;
     }
   }
@@ -566,8 +566,8 @@ Client_StartCentralQuery (void)
   /* alloc 1 pointer (to central) */
   query = calloc (1 + numInter, sizeof (XBComm *));
   assert (NULL != query);
-  Dbg_Out("Connecting to central %s:%i\n", centralSetup.name, centralSetup.port);
-  /*  Dbg_Out("Connecting to central %s:%i\n", centralSetup.name, 16168); */
+  Dbg_Out("Connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
+  /*  Dbg_Out("Connecting to central %s:%u\n", centralSetup.name, 16168); */
   /* start query on one device */
 #ifdef W32
   Dbg_Out("W32\n");
@@ -577,7 +577,7 @@ Client_StartCentralQuery (void)
   for (i = 1, j = 0; i < numInter; i ++) {
 #endif
     if (NULL != (query[j] = Query_CreateComm (inter[i].addrDevice, centralSetup.port, centralSetup.name) ) ) {
-      Dbg_Out ("query %i, %s\n", i, centralSetup.name);
+      Dbg_Out ("query %u, %s\n", i, centralSetup.name);
       j ++;
     }
   }
@@ -703,7 +703,7 @@ Client_NextNetworkGame (void)
 void
 Client_LevelRejection(XBBool rej)
 {
-  Dbg_Out("+++LEVEL+++ setting level rejection to %i\n", rej);
+  Dbg_Out("+++LEVEL+++ setting level rejection to %u\n", rej);
   rejected = rej;
 } /* Client_LevelRejection */
 
@@ -713,7 +713,7 @@ Client_LevelRejection(XBBool rej)
 void
 Client_LevelFix(XBBool fx)
 {
-  Dbg_Out("+++LEVEL+++ setting level fix to %i\n", fx);
+  Dbg_Out("+++LEVEL+++ setting level fix to %u\n", fx);
   fixed = fx;
 } /* Client_LevelFix */
 
@@ -723,7 +723,7 @@ Client_LevelFix(XBBool fx)
 XBBool
 Client_RejectsLevel(void)
 {
-  Dbg_Out("+++LEVEL+++ querying level rejection = %i\n", rejected);
+  Dbg_Out("+++LEVEL+++ querying level rejection = %u\n", rejected);
   return rejected;
 } /* Client_RejectsLevel */
 
@@ -733,7 +733,7 @@ Client_RejectsLevel(void)
 XBBool
 Client_FixedLevel(void)
 {
-  Dbg_Out("+++LEVEL+++ querying level fix = %i\n", fixed);
+  Dbg_Out("+++LEVEL+++ querying level fix = %u\n", fixed);
   return fixed;
 } /* Client_Fixed level */
 
@@ -761,7 +761,7 @@ void
 Client_SendLevelCheck ()
 {
   if (NULL != comm) {
-    Dbg_Out("+++LEVEL+++ sending LevelCheck(%i)\n",rejected);
+    Dbg_Out("+++LEVEL+++ sending LevelCheck(%u)\n",rejected);
     C2S_LevelCheck (comm, rejected);
   }
 } /* Client_SendLevelCheck */
@@ -772,7 +772,7 @@ Client_SendLevelCheck ()
 void
 Client_SetLevelAsync(XBBool as)
 {
-  Dbg_Out("+++RESULT+++ setting async to %i\n",as);
+  Dbg_Out("+++RESULT+++ setting async to %u\n",as);
   async = as;
 } /* Client_SetLevelAsync */
 
@@ -782,7 +782,7 @@ Client_SetLevelAsync(XBBool as)
 XBBool
 Client_LevelAsynced(void)
 {
-  Dbg_Out("+++RESULT+++ querying async=%i\n",async);
+  Dbg_Out("+++RESULT+++ querying async=%u\n",async);
   return async;
 } /* Client_LevelAsynced */
 
@@ -793,7 +793,7 @@ void
 Client_SendWinner(unsigned team)
 {
   if (NULL != comm) {
-    Dbg_Out("+++RESULT+++ sending winner team =%i\n",team);
+    Dbg_Out("+++RESULT+++ sending winner team = %u\n",team);
     C2S_SendWinner (comm, team);
   }
 } /* Client_SendWinner */
@@ -805,7 +805,7 @@ void
 Client_ReceiveAsync(unsigned ev)
 {
   /* ev always equal to XBNW_SyncLevelResult */
-  Dbg_Out("+++RESULT+++ receiving level result async\n",ev);
+  Dbg_Out("+++RESULT+++ receiving level result async\n");
   async = XBTrue;
   Network_QueueEvent(ev,XBTrue);
 } /* Client_ReceiveAsync */

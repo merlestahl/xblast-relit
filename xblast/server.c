@@ -387,7 +387,7 @@ Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
   Dbg_Out("+++CHAT+++ sending line to clients %s",chat->txt);
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
-      Dbg_Out("%i ",client);
+      Dbg_Out("%u ",client);
       S2C_SendChat (client, chat);
     }
   }
@@ -400,7 +400,7 @@ Server_ReSendChat (XBChat *chat)
 Dbg_Out("+++CHAT+++ sending line to clients ");
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
-      Dbg_Out("%i ",client);
+      Dbg_Out("%u ",client);
       S2C_SendChat (client, chat);
     }
   }
@@ -633,7 +633,7 @@ void Server_ReceiveChat(XBChat *chat){
   int numOfPlayers=0;
   int counter=0,team=0;
   numOfPlayers=  GetNumOfPlayers();
-  Dbg_Out("seetin  ting chat mode %i\n",chat->how); 
+  Dbg_Out("seetin  ting chat mode %u\n",chat->how); 
     if(chat->how!=numOfPlayers && chat->how<255) {
     if(chat->how>numOfPlayers){
       /*team msg */
@@ -697,7 +697,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
   /* alloc 1 pointer (to central) */
   query = calloc (1 + numInter, sizeof (XBComm *));
   assert (NULL != query);
-  Dbg_Out("Connecting to central %s:%i\n", centralSetup.name, centralSetup.port);
+  Dbg_Out("Connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
   /* start query on one device */
   Dbg_Out("numInter = %d\n",numInter);
 
@@ -714,7 +714,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
   for (i = 1, j = 0; (j == 0) && (i < numInter); i ++) {
 #endif
     if (NULL != (query[j] = NewGame_CreateComm (inter[i].addrDevice, centralSetup.port, centralSetup.name, cfg, setup) ) ) {
-      Dbg_Out ("query %i, %s\n", i, centralSetup.name);
+      Dbg_Out ("query %u, %s\n", i, centralSetup.name);
       j ++;
     }
   }
@@ -802,7 +802,7 @@ Server_SetLevelStatus (unsigned id, XBBool val)
     levelStatus[id] = 0;
     Dbg_Out("rejected");
   }
-  Dbg_Out(" by %i\n",id);
+  Dbg_Out(" by %u\n",id);
 } /* Server_SetLevelStatus */
 
 /*
@@ -866,7 +866,7 @@ Server_SendLevelReset()
 void
 Server_ReceiveLevelCheck(unsigned id, unsigned stat)
 {
-  Dbg_Out("+++LEVEL+++ receiving level status at %i = %i\n",id,stat);
+  Dbg_Out("+++LEVEL+++ receiving level status at %u = %u\n",id,stat);
   levelStatus[id] = stat;
   Network_QueueEvent (XBNW_LevelConfig, id);
 } /* Server_ReceiveLevelCheck */
@@ -889,7 +889,7 @@ void
 Server_SetLevelWinners (unsigned id, unsigned team)
 {
   assert(id < MAX_HOSTS);
-  Dbg_Out("+++RESULT+++ set winner at %i to %i\n", id, team);
+  Dbg_Out("+++RESULT+++ set winner at %u to %u\n", id, team);
   levelWinner[id] = team;
 } /* Server_SetLevelWinners */
 
@@ -901,7 +901,7 @@ Server_ReceiveWinnerTeam(unsigned id, unsigned team)
 {
   assert(id > 0);
   assert(id < MAX_HOSTS);
-  Dbg_Out("+++RESULT+++ receiving winner at %i = %i\n", id, team);
+  Dbg_Out("+++RESULT+++ receiving winner at %u = %u\n", id, team);
   levelWinner[id] = team;
   Network_QueueEvent (XBNW_SyncLevelResult, id);
 } /* Server_ReceiveWinnerTeam */
