@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST
+ * Program XBLAST 
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -39,18 +39,18 @@ typedef enum {
   XBST_EOF,
   XBST_BUSY,
   XBST_WAIT,
-  XBST_CLOSE,
+  XBST_CLOSE
 } XBStreamEvent;
+                                                                
 
 /* callback for handling incoming telegrams */
 typedef XBCommResult (*StreamHandleFunc) (XBCommStream *, const XBTelegram *tele);
 typedef XBBool       (*StreamEventFunc)  (XBCommStream *, const XBStreamEvent);
 
-/* base structure for all stream based communications */
+/* base structure for all stream bases communications */
 struct _xb_comm_stream {
   XBComm      comm;
   XBBool      prepFinish;
-  XBBool      waitingeof;
   XBSndQueue *sndQueue;
   XBRcvQueue *rcvQueue;
   StreamHandleFunc  handleFunc;
@@ -60,11 +60,7 @@ struct _xb_comm_stream {
 /*
  * global prototypes
  */
-
-/* constructor */
 extern void Stream_CommInit (XBCommStream *, XBCommType, XBSocket *, StreamHandleFunc, StreamEventFunc, XBCommFunc);
-
-/* destructor */
 extern void Stream_CommFinish (XBCommStream *stream);
 
 #endif
