@@ -15,7 +15,7 @@ hint=The Curtain Closes On You
 gameMode=R23456STDL
 
 [shrink]
-type=
+type=diag
 
 
 
@@ -34,19 +34,19 @@ pos5=7 6
 pos6=7 6
 
 [bombs]
-special=diagthreebombs
+special=diagional
 
 [graphics]
 block00=ghost		#000000 #FFDAB9 #191970
-block01=ghost		#000000 #FFDAB9 #191970
-block02=karo_light		#000000 #000000 #000000
-block03=ghost_sq_R		#000000 #000000 #000000
+block01=ghost_X		#000000 #FFDAB9 #191970
+block02=karo_light		#000000 #00FF00 #FF0000
+block03=ghost_sq_R		#000000 #00FF00 #FF0000
 block04=bricks		#000000 #1E90FF #000000
 block05=brick_O		#000000 #1E90FF #000000
 block06=bomb
 block07=range
 block08=trap
-block09=bomb
+block09=triangle_bomb
 block10=ghost		#000000 #FFDAB9 #191970
 
 [map]
