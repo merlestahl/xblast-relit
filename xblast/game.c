@@ -103,7 +103,14 @@ static SND_Id levelSounds[] = {
   SND_NEWCLOAK,
   SND_BOMBMORPH,
   SND_APPL,
+  SND_APPL2,
   SND_WON,
+  SND_STEP1,
+  SND_STEP2,
+  SND_STEP3,
+  SND_STEP4,
+  SND_STEP5,
+  SND_STEP6,
   SND_MAX
 };
 
@@ -456,6 +463,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	
       }
     }
+   
     if(code== XBE_ASCII){
        for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
       if(ps->chatmode==1){
