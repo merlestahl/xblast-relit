@@ -164,6 +164,7 @@ CheckConnections()
   }
 } /* CheckConnections */
 
+#ifdef DEBUG_GAME
 /*
  * output flag array (obsolete)
  */
@@ -178,6 +179,7 @@ ShowPlayerFlags(XBBool *arr)
   }
   return tmp;
 } /* ShowPlayerFlags */
+#endif
 
 /*
  * server waits until all clients sent given event
