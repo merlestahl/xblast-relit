@@ -65,14 +65,17 @@ PlayerActionToByte (const PlayerAction *playerAction)
   unsigned char result;
   assert (playerAction != NULL);
   /* direction 0-2 */
-  switch (playerAction->dir) {
-  case GoStop: result = PA_GO_STOP;    break;
-  case GoUp:   result = PA_GO_UP;      break;
-  case GoLeft: result = PA_GO_LEFT;    break;
-  case GoDown: result = PA_GO_DOWN;    break;
-  case GoRight:result = PA_GO_RIGHT;   break;
-  case GoAll:  result = PA_GO_ALL;     break;
-  default:     result = PA_GO_DEFAULT; break;
+  if (playerAction->suicide) {
+    result = PA_GO_ALL;
+  } else {
+    switch (playerAction->dir) {
+    case GoStop: result = PA_GO_STOP;    break;
+    case GoUp:   result = PA_GO_UP;      break;
+    case GoLeft: result = PA_GO_LEFT;    break;
+    case GoDown: result = PA_GO_DOWN;    break;
+    case GoRight:result = PA_GO_RIGHT;   break;
+    default:     result = PA_GO_DEFAULT; break;
+    }
   }
   /* drop bomb 3 */
   if (playerAction->bomb) {
@@ -118,7 +121,7 @@ PlayerActionFromByte (PlayerAction *playerAction, unsigned char value)
   case PA_GO_LEFT:  playerAction->dir = GoLeft;     break;
   case PA_GO_DOWN:  playerAction->dir = GoDown;     break;
   case PA_GO_RIGHT: playerAction->dir = GoRight;    break;
-  case PA_DIR_MASK: playerAction->suicide = XBTrue; break;
+  case PA_GO_ALL:   playerAction->suicide = XBTrue; break;
   default:          playerAction->dir = GoDefault;  break;
   }
   /* drop bomb */

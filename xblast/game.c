@@ -568,8 +568,8 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
     PlayerAction *pa = playerAction + player;
     /* if player lives */
     if (ps->lives > 0) {
-      /* suicide */
-      if (pa->suicide) {
+      /* suicide, unless already dying */
+      if (pa->suicide && ! ps->dying) {
 	ps->dying = DEAD_TIME;
 	ps->lives = 1;
       }
