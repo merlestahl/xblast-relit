@@ -239,8 +239,8 @@ SetIcon (void)
   assert (NULL != wmh);
   /* set icon pixmap and mask */
   wmh->flags       = IconPixmapHint | IconMaskHint;
-  wmh->icon_pixmap = ReadRgbPixmap (imgPathMisc, "xblast");
-  wmh->icon_mask   = ReadPbmBitmap (imgPathMisc, "xblast");
+  wmh->icon_pixmap = ReadRgbPixmap (imgPathExpl, "expl00");
+  wmh->icon_mask   = ReadPbmBitmap (imgPathExpl, "expl00");
   XSetWMHints (dpy, win, wmh);
   /* clean up */
   XFree (wmh);
