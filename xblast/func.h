@@ -39,7 +39,7 @@ extern  void SpecialExtraSlow (BMPlayer *ps);
 extern  void SpecialExtraStunOthers (BMPlayer *ps);
 extern  void SpecialExtraPoison (BMPlayer *ps);
 extern  void SpecialExtraGhost (BMPlayer *ps);
-extern XBBool ParseLevelFunc (const DBSection *section);
+extern XBBool ParseLevelFunc (const DBSection *section, DBSection *);
 extern void ConfigLevelFunc (const DBSection *section);
 extern XBBool HasSpecialBombs (void);
 extern const char *GetKeyNameFunc(void *type);

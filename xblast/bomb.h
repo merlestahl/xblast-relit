@@ -132,7 +132,7 @@ typedef struct explosion {
 /* pointer to function when bomb hits player, wall or other bomb */
 typedef void (*XBBombClickFunc) (Explosion *);
 
-extern XBBool ParseLevelBombs (const DBSection *section);
+extern XBBool ParseLevelBombs (const DBSection *section, DBSection *warn);
 extern void ConfigLevelBombs (const DBSection *section);
 extern void DeleteAllExplosions (void);
 //extern void DoBombs (void);  old

@@ -185,6 +185,7 @@ static int game_mode;
 static DBToInt healthTable[] = {
   { "bomb",        (int) IllBomb },
   { "empty",       (int) IllEmpty },
+  { "healthy",     (int) Healthy },
   { "invisible",   (int) IllInvisible },
   { "malfunction", (int) IllMalfunction },
   { "mini",        (int) IllMini },
@@ -193,7 +194,7 @@ static DBToInt healthTable[] = {
   { "run",         (int) IllRun },
   { "slow",        (int) IllSlow },
   { "teleport",    (int) IllTeleport },
-  { NULL, Healthy },
+  { NULL, -1 },
 };
 static DBToInt initFlagsTable[] = {
   { "airpump",         LF_Airpump },  
@@ -207,6 +208,7 @@ static DBToInt initFlagsTable[] = {
   { "jump",            LF_Jump    },          /* skywalker */
   { "kick",            LF_Kick },
   { "morph",           LF_Morph },
+  { "none",            0 },
   { "phantom",         LF_Phantom},
   { "rc",              LF_RC },
   { "snipe",           LF_Snipe },  /** Skywalker **/
@@ -214,7 +216,7 @@ static DBToInt initFlagsTable[] = {
   { "sucker",          LF_Suck },
   { "teleport",        LF_Teleport },
   { "through",         LF_Through },
-  { NULL, 0 },
+  { NULL, -1 },
 };
 static DBToInt reviveFlagsTable[] = {
   { "airpump",         RF_Airpump },
@@ -228,6 +230,7 @@ static DBToInt reviveFlagsTable[] = {
   { "jump",            RF_Jump    },          /* skywalker */
   { "kick",            RF_Kick },
   { "morph",           RF_Morph },
+  { "none",            0 },
   { "phantom",         RF_Phantom},
   { "rc",              RF_RC },
   { "snipe",           RF_Snipe }, /** Skywalker **/
@@ -235,7 +238,7 @@ static DBToInt reviveFlagsTable[] = {
   { "sucker",          RF_Suck },
   { "teleport",        RF_Teleport },
   { "through",         RF_Through },
-  { NULL, 0 },
+  { NULL, -1 },
 };
 
 /* info text data */
@@ -284,51 +287,88 @@ static const char *reviveHealthInfo[MAX_ILL] = {
  * parse player section in level data
  */
 XBBool
-ParseLevelPlayers (const DBSection *section, unsigned gameMode)
+ParseLevelPlayers (const DBSection *section, unsigned gameMode, DBSection *warn)
 {
   int i,k;
   assert (NULL != section);
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomBombs));
+  /* Bombs entry is required */
   if (! DB_GetEntryInt (section, atomBombs, &minBombs) ) {
-    Dbg_Out("missing!\n");
+    Dbg_Out("LEVEL: critical failure, %s\n", DB_SectionEntryString(section, atomBombs));
+    DB_CreateEntryString(warn,atomBombs,"missing!");
     return XBFalse;
   }
-  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomRange));
+  /* Range entry is required */
   if (! DB_GetEntryInt (section, atomRange, &minRange) ) {
-    Dbg_Out("missing!\n");
+    Dbg_Out("LEVEL:  critical failure, %s\n", DB_SectionEntryString(section, atomRange));
+    DB_CreateEntryString(warn,atomRange,"missing!");
     return XBFalse;
   }
-  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomRecLives));
+  /* RecLives has default */
   if (! DB_GetEntryInt (section, atomRecLives, &recLives) ) {
-    Dbg_Out("defaulting...");
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section, atomRecLives));
     recLives = 0;
   }
-  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomSpecialBombs));
+  /* SpecialBombs has default */
   if (! DB_GetEntryInt (section, atomSpecialBombs, &specialBombs) ) {
-    Dbg_Out("defaulting...");
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section, atomSpecialBombs));
     specialBombs = 0;
   }
-  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomReviveVirus));
-  if (! DB_ConvertEntryInt (section, atomReviveVirus, (int *) &reviveHealth, healthTable) ) {
-    Dbg_Out("defaulting...");
+  /* ReviveVirus has default */
+  switch (DB_ConvertEntryInt (section, atomReviveVirus, (int *) &reviveHealth, healthTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomReviveVirus));
     reviveHealth = Healthy;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomReviveVirus));
+    reviveHealth = Healthy;
+    DB_CreateEntryString(warn,atomReviveVirus,DB_IntToString(healthTable,reviveHealth));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomInitVirus));
-  if (! DB_ConvertEntryInt (section, atomInitVirus, (int *) &initHealth, healthTable) ) {
-    Dbg_Out("defaulting...");
+  /* InitVirus has default */
+  switch (DB_ConvertEntryInt (section, atomInitVirus, (int *) &initHealth, healthTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomInitVirus));
     initHealth = Healthy;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning %s\n", DB_SectionEntryString(section, atomInitVirus));
+    initHealth = Healthy;
+    DB_CreateEntryString(warn,atomInitVirus,DB_IntToString(healthTable,initHealth));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomInitExtra));
-  if (! DB_ConvertEntryFlags (section, atomInitExtra, &initFlags, initFlagsTable) ) {
-    Dbg_Out("defaulting...");
+  /* InitExtra has default */
+  switch (DB_ConvertEntryFlags (section, atomInitExtra, &initFlags, initFlagsTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomInitExtra));
     initFlags = 0;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomInitExtra));
+    initFlags = 0;
+    DB_CreateEntryString(warn,atomInitExtra,DB_IntToString(initFlagsTable,initFlags));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n+++LEVEL+++ entry %s...", GUI_AtomToString(atomReviveExtra));
-  if (! DB_ConvertEntryFlags (section, atomReviveExtra, &revFlags, reviveFlagsTable) ) {
-    Dbg_Out("defaulting...");
+  /* ReviveExtra has default */
+  switch (DB_ConvertEntryFlags (section, atomReviveExtra, &revFlags, reviveFlagsTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section, atomReviveExtra));
     revFlags = 0;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomReviveExtra));
+    revFlags = 0;
+    DB_CreateEntryString(warn,atomReviveExtra,DB_IntToString(reviveFlagsTable,revFlags));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n+++LEVEL+++ default player positions...");
   /* retrieve all player positions, count them */
   k=0;
   for (i = 0; i < MAX_PLAYER; i ++) {
@@ -341,11 +381,13 @@ ParseLevelPlayers (const DBSection *section, unsigned gameMode)
     }
   }
   pos0Cnt = k;
-  Dbg_Out("%i positions found!\n", pos0Cnt);
   /* check if there are player positions */
   if (pos0Cnt==0) {
+    Dbg_Out("LEVEL: critical failure, no player positions found!\n");
+    DB_CreateEntryString(warn,atomArrayPos0[0],"missing!");
     return XBFalse;
   }
+  Dbg_Level("%u player positions found\n", pos0Cnt);
   /* retrieve number of allowed players from gameMode */
   k=0;
   for (i=5; (i>0) && (k==0); i--) {
@@ -354,11 +396,12 @@ ParseLevelPlayers (const DBSection *section, unsigned gameMode)
     }
   }
   playersAllowed = k;
-  Dbg_Out("+++LEVEL+++ %i players allowed!\n", playersAllowed);
   /* check if players are allowed at all */
   if (playersAllowed==0) {
+    Dbg_Out("LEVEL: critical failure, no players allowed!\n");
     return XBFalse;
   }
+  Dbg_Level("%u players allowed\n", playersAllowed);
   return XBTrue;
 } /* ParseLevelPlayers */
 
@@ -389,7 +432,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
       numActive++;
     }
   }
-  Dbg_Out("+++LEVEL+++ %u of %u players are active, %u defined positions - assigning positions...\n",
+  Dbg_Level("%u of %u players are active, %u defined positions - assigning positions...\n",
 	  numActive, numPlayer, pos0Cnt);
   /* shuffle active players */
   for (i = numActive-1; i > 0; i--) {
@@ -413,14 +456,14 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   for(i=0; i<numActive; i++) {
     if(i<k) {
       pos[pl[i]]=pos0[pos0Shuffle[i]];
-      Dbg_Out("+++LEVEL+++ active player %i on defined position %i (%i, %i)\n",
+      Dbg_Level("active player %i on defined position %i (%i, %i)\n",
 	      pl[i],pos0Shuffle[i],pos[pl[i]].x,pos[pl[i]].y);
     } else {
       j=GameRandomNumber(k);
       j=(j >= 0) ? j : 0;
       j=(j >= k) ? k-1 : j;
       pos[pl[i]]=pos0[j];
-      Dbg_Out("+++LEVEL+++ active player %i on random position %i (%i, %i)\n",
+      Dbg_Level("active player %i on random position %i (%i, %i)\n",
 	      pl[i],j,pos[pl[i]].x,pos[pl[i]].y);
 
     }

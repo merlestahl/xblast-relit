@@ -712,6 +712,7 @@ static DBToData extraTable[] = {
   { "swapposition",       (void *) SpecialExtraSwapPosition },      /* skywalker */
   { "teleport",           (void *) SpecialExtraTeleport }, 
   { "through",            (void *) SpecialExtraThrough },    
+  { "void",	          (void *) SpecialExtraVoid },    
   { NULL, NULL }
 };
 /* extra key functions */
@@ -740,30 +741,41 @@ static DBToData keyTable[] = {
  * parse func section of level data
  */
 XBBool
-ParseLevelFunc (const DBSection *section)
+ParseLevelFunc (const DBSection *section, DBSection *warn)
 {
   void *ptr;
-
-  /* special extra func */
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomExtra));
-  if (DB_ConvertEntryData (section, atomExtra, &ptr, extraTable) ) {
-    assert (ptr !=  NULL);
-    specialExtraFunc = (SpecialExtraFunc) ptr;
-  } else {
+  /* Extra has default */
+  switch (DB_ConvertEntryData (section, atomExtra, &ptr, extraTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomExtra));
     specialExtraFunc = SpecialExtraVoid;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomExtra));
+    specialExtraFunc = SpecialExtraVoid;
+    DB_CreateEntryString(warn,atomExtra, DB_DataToString(extraTable, specialExtraFunc));
+    break;
+  default:
+    assert (ptr != NULL);
+    specialExtraFunc = (SpecialExtraFunc) ptr;
+    break;
   }
-  Dbg_Out("ok\n");
-  /* special key func */
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomKey));
-  if (DB_ConvertEntryData (section, atomKey, &ptr, keyTable) ) {
-    assert (ptr !=  NULL);
-    specialKeyFunc = (SpecialKeyFunc) ptr;
-  } else {
+  /* Key has default */
+  switch (DB_ConvertEntryData (section, atomKey, &ptr, keyTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomKey));
     specialKeyFunc = SpecialKeyVoid;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomKey));
+    specialKeyFunc = SpecialKeyVoid;
+    DB_CreateEntryString(warn,atomExtra, DB_DataToString(keyTable, specialKeyFunc));
+    break;
+  default:
+    assert (ptr != NULL);
+    specialKeyFunc = (SpecialKeyFunc) ptr;
+    break;
   }
-  Dbg_Out("ok\n");
   return XBTrue;
 }
 /*

@@ -125,7 +125,7 @@ GetXBMapMode(void){
  * parse level data for graphics
  */
 XBBool
-ParseLevelGraphics (const DBSection *section)
+ParseLevelGraphics (const DBSection *section, DBSection *warn)
 {
   int         i;
   const char *s;
@@ -143,6 +143,8 @@ ParseLevelGraphics (const DBSection *section)
   /* parse each entry */
   for (i=0; i< MAX_BLOCK; i++) {
     if (! DB_GetEntryString (section, atomArrayBlock00[i], &s) ) {
+      Dbg_Out("LEVEL: critical failure, %s is missing\n", GUI_AtomToString(atomArrayBlock00[i]));
+      DB_CreateEntryString(warn,atomArrayBlock00[i],"missing");
       return XBFalse;
     }
     argv[i] = SplitString (s, &argc);
@@ -164,10 +166,14 @@ ParseLevelGraphics (const DBSection *section)
 	  COLOR_INVALID == (tile[i].bg  = StringToColor (argv[i][2]) ) ||
 	  COLOR_INVALID == (tile[i].add = StringToColor (argv[i][3]) ) ) {
 	free ((char *) argv[i]);
+	Dbg_Out("LEVEL: critical failure, invalid value for %s\n", GUI_AtomToString(atomArrayBlock00[i]));
+	DB_CreateEntryString(warn,atomArrayBlock00[i],"invalid");
 	return XBFalse;
       }
     } else {
       free ((char *) argv[i]);
+      Dbg_Out("LEVEL: critical failure, invalid value for %s\n", GUI_AtomToString(atomArrayBlock00[i]));
+      DB_CreateEntryString(warn,atomArrayBlock00[i],"invalid");
       return XBFalse;
     }
   }
@@ -245,72 +251,67 @@ FinishLevelGraphics (void)
  * parse level data
  */
 XBBool
-ParseLevelMap (const DBSection *section)
+ParseLevelMap (const DBSection *section, DBSection *warn)
 {
   int prob;
   int x, y;
   const char *s;
 
   assert (section != NULL);
-  /* extra distribution */
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomExtraDistribution) );
-  if (! DB_ConvertEntryInt (section, atomExtraDistribution, (int *)&(distribExtras), distribExtraTable) ) {
-    Dbg_Out("defaulting...");
+  /* ExtraDistribution has default */
+  switch (DB_ConvertEntryInt (section, atomExtraDistribution, (int *) &distribExtras, distribExtraTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomExtraDistribution));
     distribExtras = DEnone;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomExtraDistribution));
+    distribExtras = DEnone;
+    DB_CreateEntryString(warn,atomExtraDistribution,DB_IntToString(distribExtraTable,distribExtras));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n");
-
-  /* extra probabilities */
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbBomb) );
+  /* ProbBomb has default */
   if (DB_GetEntryInt (section, atomProbBomb, &prob) ) {
     extraProb.bomb = 64 * prob / 100;
   } else {
-    Dbg_Out("defaulting...");
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbBomb));
     extraProb.bomb = 0;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbRange) );
+  /* ProbRange has default */
   if (DB_GetEntryInt (section, atomProbRange, &prob) ) {
-    extraProb.range = extraProb.bomb + 64 * prob / 100;
+    extraProb.range = 64 * prob / 100;
   } else {
-    Dbg_Out("defaulting...");
-    extraProb.range = extraProb.bomb;
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbRange));
+    extraProb.range = 0;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbVirus) );
+  /* ProbVirus has default */
   if (DB_GetEntryInt (section, atomProbVirus, &prob) ) {
-    extraProb.ill = extraProb.range + 64 * prob / 100;
+    extraProb.ill = 64 * prob / 100;
   } else {
-    Dbg_Out("defaulting...");
-    extraProb.ill = extraProb.range;
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbVirus));
+    extraProb.ill = 0;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbSpecial) );
+  /* ProbSpecial has default */
   if (DB_GetEntryInt (section, atomProbSpecial, &prob) ) {
-    extraProb.invinc = extraProb.ill + 64 * prob / 100;
+    extraProb.invinc = 64 * prob / 100;
   } else {
-    Dbg_Out("defaulting...");
-    extraProb.invinc = extraProb.ill;
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbSpecial));
+    extraProb.invinc = 0;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomProbHidden) );
+  /* ProbHidden has default */
   if (DB_GetEntryInt (section, atomProbHidden, &prob) ) {
-    extraProb.evil = extraProb.invinc + 64 * prob / 100;
+    extraProb.evil = 64 * prob / 100;
   } else {
-    Dbg_Out("defaulting...");
-    extraProb.evil = extraProb.invinc;
+    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbHidden));
+    extraProb.evil = 0;
   }
-  Dbg_Out("ok\n");
-
   /* the layout */
-  Dbg_Out("+++LEVEL+++ layout...");
   for (y = 0; y < MAZE_H; y ++) {
     if (! DB_GetEntryString (section, atomArrayRow00[y], &s) ) {
-      Dbg_Out("missing row %u!\n",y);
+      Dbg_Out("LEVEL: critical failure, missing %s!\n", DB_SectionEntryString(section,atomArrayRow00[y]));
+      DB_CreateEntryString(warn,atomArrayRow00[y],"missing");
       return XBFalse;
     }
     for (x = 0; x < MAZE_W; x ++) {
@@ -327,7 +328,8 @@ ParseLevelMap (const DBSection *section)
       case 'e': SetMazeBlock (x, y, BTEvil);       break;
       case 'V': SetMazeBlock (x, y, BTBackground); break;
       default:
-	Dbg_Out("unknown block %s !\n",s[x]);
+	Dbg_Out("LEVEL: critical failure, invalid entry %s!\n", DB_SectionEntryString(section,atomArrayRow00[y]));
+	DB_CreateEntryString(warn,atomArrayRow00[y],"invalid");
 	return XBFalse;
       }
       explMaze[x][y]      = 0;
@@ -335,7 +337,6 @@ ParseLevelMap (const DBSection *section)
       redrawMaze[y]      &= ~(1<<x);
     }
   }
-  Dbg_Out("ok\n");
   return XBTrue;
 }
 

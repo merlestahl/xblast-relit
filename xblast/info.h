@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -28,9 +28,9 @@
 
 /*
  * prototypes
- */ 
+ */
 extern void ResetInfo (void);
-extern XBBool ParseLevelInfo (const DBSection *section, unsigned *gameMode);
+extern XBBool ParseLevelInfo (const DBSection *section, unsigned *gameMode, DBSection *warn);
 extern void ClearInfo (void);
 extern void AddPlayerInfo (const char *fmt, ...);
 extern void AddLevelInfo (const char *fmt, ...);

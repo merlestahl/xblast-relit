@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -44,7 +44,7 @@ static char **extraInfo  = NULL;
 static char **playerInfo = NULL;
 
 /*
- * local function allocInfo
+ * allocate space for info entries
  */
 static char **
 AllocInfo (void)
@@ -57,7 +57,7 @@ AllocInfo (void)
   for (i=0; i<MAX_INFO; i++) {
     ptr[i] = calloc (INFO_LENGTH, sizeof(char) );
     assert (NULL != ptr[i]);
-  } 
+  }
   return ptr;
 } /* AllocInfo */
 
@@ -78,19 +78,22 @@ FreeInfo (char **ptr)
 } /* FreeInfo */
 
 /*
- * clear allo info data
+ * clear alloc info data
  */
 void
 ClearInfo (void)
 {
   if (NULL != extraInfo) {
     FreeInfo (extraInfo);
+    extraInfo = NULL;
   }
   if (NULL != levelInfo) {
     FreeInfo (levelInfo);
+    levelInfo = NULL;
   }
   if (NULL != playerInfo) {
     FreeInfo (playerInfo);
+    playerInfo = NULL;
   }
 } /* ClearInfo */
 
@@ -130,18 +133,19 @@ ResetInfo (void)
  * parse level info section
  */
 XBBool
-ParseLevelInfo (const DBSection *section, unsigned *gameMode)
+ParseLevelInfo (const DBSection *section, unsigned *gameMode, DBSection *warn)
 {
   const char *g;
   unsigned i;
   static const char    *gameModeString  = "R23456STDL";
-
   /* reseting */
   ResetInfo ();
   /* extract gameMode */
   *gameMode = 0;
+  /* game mode entry is required */
   if (! DB_GetEntryString (section, atomGameMode, &g) ) {
-    Dbg_Out("+++LEVEL+++ %s entry is required and missing!\n", GUI_AtomToString(atomGameMode) );
+    Dbg_Out("LEVEL: game mode is missing!\n");
+    DB_CreateEntryString(warn,atomGameMode,"missing!");
     return XBFalse;
   }
   /* convert to unsigned */
@@ -150,11 +154,10 @@ ParseLevelInfo (const DBSection *section, unsigned *gameMode)
       (*gameMode) |= (1 << i);
     }
   }
-  Dbg_Out("+++LEVEL+++ gameMode = %s -> %u\n", g, *gameMode);
+  Dbg_Level("gameMode = %s, converted to %u\n", g, *gameMode);
   return XBTrue;
 
-} /* ConfigLevelInfo */
-
+} /* ParseLevelInfo */
 
 /*
  * add a generic info line
@@ -186,7 +189,7 @@ void
 AddPlayerInfo (const char *fmt, ...)
 {
   va_list argList;
-  
+
   va_start (argList, fmt);
   AddInfo (playerInfo, &playerCount, fmt, argList);
   va_end (argList);
@@ -199,7 +202,7 @@ void
 AddLevelInfo (const char *fmt, ...)
 {
   va_list argList;
-  
+
   va_start (argList, fmt);
   AddInfo (levelInfo, &levelCount, fmt, argList);
   va_end (argList);
@@ -212,7 +215,7 @@ void
 AddExtraInfo (const char *fmt, ...)
 {
   va_list argList;
-  
+
   va_start (argList, fmt);
   AddInfo (extraInfo, &extraCount, fmt, argList);
   va_end (argList);

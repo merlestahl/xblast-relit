@@ -61,7 +61,7 @@ getScrambleTimes(int p_time)
  * set scramble data
  */
 static XBBool
-SetScrambleData (XBScrambleData *scramble, const DBSection *section)
+SetScrambleData (XBScrambleData *scramble, const DBSection *section, DBSection *warn)
 {
   double     fTime;
   int        i, numBlocks;
@@ -82,18 +82,21 @@ SetScrambleData (XBScrambleData *scramble, const DBSection *section)
   scramble->time = fTime * GAME_TIME;
   /* number of blocks */
   if (! DB_GetEntryInt (section, atomNumBlocks, &numBlocks) ) {
+    Dbg_Out("LEVEL:  critical failure, %s\n", DB_SectionEntryString(section, atomNumBlocks));
+    DB_CreateEntryString(warn,atomNumBlocks,"missing!");
     return XBFalse;
   }
   for (i = 0; i < numBlocks; i ++) {
     if (! DB_GetEntryPos (section, atomArrayPos000[i], &pos) ) {
-      Dbg_Out("+++LEVEL+++ entry %s not found", GUI_AtomToString (atomArrayPos000[i]));
+      Dbg_Out("LEVEL:  critical failure, %s\n", DB_SectionEntryString(section, atomArrayPos000[i]));
+      DB_CreateEntryString(warn,atomArrayPos000[i],"missing!");
       return XBFalse;
     }
     if (pos.x < 0 || pos.x >= MAZE_W ||
 	pos.y < 0 || pos.y >= MAZE_H) {
       Dbg_Out("+++LEVEL+++ invalid block pos x=%hd y=%hd\n", pos.x, pos.y);
       return XBFalse;
-    } 
+    }
     scramble->row[pos.y] |= (1 << pos.x);
   }
   return XBTrue;
@@ -114,14 +117,12 @@ GetScrDraw ()
  * parse level data
  */
 XBBool
-ParseLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel)
+ParseLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel, DBSection *warn1, DBSection *warn2)
 {
-  if (! SetScrambleData (&scrambleDraw, sectionDraw)) {
-    Dbg_Out("+++LEVEL+++ scramble draw section invalid!\n");
+  if (! SetScrambleData (&scrambleDraw, sectionDraw, warn1)) {
     return XBFalse;
   }
-  if (! SetScrambleData (&scrambleDel, sectionDel)) {
-    Dbg_Out("+++LEVEL+++ scramble del section invalid!\n");
+  if (! SetScrambleData (&scrambleDel, sectionDel, warn2)) {
     return XBFalse;
   }
   return XBTrue;

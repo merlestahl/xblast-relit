@@ -123,7 +123,8 @@ static DBToInt shrinkTable[] = {
   { "spiral5",        ST_Spiral5 },
   { "spiralLego",     ST_SpiralLego },
   { "spiralPlus",     ST_SpiralPlus },
-  { NULL, ST_Void },
+  { "void",           ST_Void },
+  { NULL, -1 },
 };
 /* shrink info text */
 static const char *shrinkName[NUM_ST] = {
@@ -469,14 +470,22 @@ CreateFancyVerticalShrink (int startlevel, int endlevel, int inc, int starttime,
  * parse shrink data in level data
  */
 XBBool
-ParseLevelShrink (const DBSection *section) {
+ParseLevelShrink (const DBSection *section, DBSection *warn) {
   assert (section != NULL);
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomType) );
-  if (! DB_ConvertEntryInt (section, atomType, (int *) &shrinkType, shrinkTable) ) {
-    Dbg_Out("defaulting...");
+  /* type has default */
+  switch (DB_ConvertEntryInt (section, atomType, (int *) &shrinkType, shrinkTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomType));
     shrinkType = ST_Void;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning %s\n", DB_SectionEntryString(section, atomType));
+    shrinkType = ST_Void;
+    DB_CreateEntryString(warn,atomType,DB_IntToString(shrinkTable,shrinkType));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("okay!\n");
   return XBTrue;
 } /* ParseLevelShrink */
 

@@ -214,12 +214,13 @@ static DBToData bombClickTable[] = {
   { "clockwise",     (void *) BombClickClockwise },
   { "contact",       (void *) BombClickContact },
   { "initial",       (void *) BombClickInitial },
+  { "none",          (void *) BombClickNone },
   { "randomdir",     (void *) BombClickRandomdir },
   { "rebound",       (void *) BombClickRebound },
   { "snooker",       (void *) BombClickSnooker },
   { "split",         (void *) BombClickSplit },
   { "thru",          (void *) BombClickThru },
-  { NULL,            (void *) BombClickNone },
+  { NULL, NULL },
 };
 /* conversion table for direction */
 static DBToInt bombDirTable[] = {
@@ -227,13 +228,15 @@ static DBToInt bombDirTable[] = {
   { "left",  GoLeft },
   { "right", GoRight },
   { "up",    GoUp },
-  { NULL,    GoStop }
+  { "stop",  GoStop },
+  { NULL, -1 }
 };
 /* conversion table for fuse times */
 static DBToInt fuseTimeTable[] = {
   { "long",  LONG_FUSE },
   { "short", SHORT_FUSE },
-  { NULL,    BOMB_TIME }
+  { "normal", BOMB_TIME },
+  { NULL,    -1 }
 };
 
 /* conversion table for bomb types */
@@ -245,6 +248,7 @@ static DBToInt bombTypeTable[] = { /* NAME IN LEVEL FILE ALFABETICAL ORDER !!! *
   { "column",         BMTcolumn },
   { "comb",           BMTcomb },
   { "construction",   BMTconstruction }, 
+  { "default",        BMTdefault },
   { "destruction",    BMTdestruction }, 
   { "diagional",      BMTdiagthreebombs }, /* EPFL */
   { "distance",       BMTdistance },
@@ -255,7 +259,8 @@ static DBToInt bombTypeTable[] = { /* NAME IN LEVEL FILE ALFABETICAL ORDER !!! *
   { "grenade",        BMTgrenade },
   { "lucky",          BMTlucky },
   { "mine",           BMTmine },
-  { "napalm",         BMTnapalm }, 
+  { "napalm",         BMTnapalm },
+  { "normal",         BMTnormal },
   { "nuclear",        BMTnuclear },
   { "parallel",       BMTparallel },
   { "parasol",        BMTparasol },
@@ -273,13 +278,14 @@ static DBToInt bombTypeTable[] = { /* NAME IN LEVEL FILE ALFABETICAL ORDER !!! *
   { "short",          BMTshort },
   { "threebombs",     BMTthreebombs }, 
   { "trianglebombs",  BMTtrianglebombs }, 
-  { NULL,             BMTdefault },
+  { NULL,             NUM_BMT },
 };
 /* bomb haunting */
 static DBToInt hauntFactorTable[] = {
   { "fast", HAUNT_FAST },
   { "slow", HAUNT_SLOW },
-  { NULL,   HAUNT_NONE },
+  { "none", HAUNT_NONE },
+  { NULL,   -1 },
 };
 /* bomb extra info */
 static char *bombName[] = {
@@ -345,7 +351,7 @@ const char* GetBombName(BMBombType type){
  * load bombs from level data
  */
 XBBool
-ParseLevelBombs (const DBSection *section)
+ParseLevelBombs (const DBSection *section, DBSection *warn)
 {
   void *ptr;
 
@@ -359,103 +365,154 @@ ParseLevelBombs (const DBSection *section)
   ptr = NULL;
   /* clear lookup table */
   memset (bombMaze, 0, sizeof (bombMaze) );
-
-  /* set bomb click behavior */
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomBombClick));
-  if (DB_ConvertEntryData (section, atomBombClick, &ptr, bombClickTable) ) {
-    doBombClick = (XBBombClickFunc) ptr;
-  } else {
+  /* BombClick has default */
+  switch (DB_ConvertEntryData (section, atomBombClick, &ptr, bombClickTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomBombClick));
     doBombClick = BombClickNone;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomBombClick));
+    doBombClick = BombClickNone;
+    DB_CreateEntryString(warn,atomBombClick, DB_DataToString(bombClickTable, doBombClick));
+    break;
+  default:
+    doBombClick = (XBBombClickFunc) ptr;
+    break;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomWallClick));
-  if (DB_ConvertEntryData (section, atomWallClick, &ptr, bombClickTable) ) {
-    doWallClick = (XBBombClickFunc) ptr;
-  } else {
+  /* WallClick has default */
+  switch (DB_ConvertEntryData (section, atomWallClick, &ptr, bombClickTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomWallClick));
     doWallClick = BombClickNone;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomWallClick));
+    doWallClick = BombClickNone;
+    DB_CreateEntryString(warn,atomWallClick, DB_DataToString(bombClickTable, doWallClick));
+    break;
+  default:
+    doWallClick = (XBBombClickFunc) ptr;
+    break;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomPlayerClick));
-  if (DB_ConvertEntryData (section, atomPlayerClick, &ptr, bombClickTable) ) {
-    doPlayerClick = (XBBombClickFunc) ptr;
-  } else {
+  /* PlayerClick has default */
+  switch (DB_ConvertEntryData (section, atomPlayerClick, &ptr, bombClickTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomPlayerClick));
     doPlayerClick = BombClickNone;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomPlayerClick));
+    doPlayerClick = BombClickNone;
+    DB_CreateEntryString(warn,atomPlayerClick, DB_DataToString(bombClickTable, doPlayerClick));
+    break;
+  default:
+    doPlayerClick = (XBBombClickFunc) ptr;
+    break;
   }
-  Dbg_Out("ok\n");
-
-  /* general behavior */
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomDirection));
-  if (! DB_ConvertEntryInt (section, atomDirection, (int *) &initialBombDir, bombDirTable) ) {
+  /* Direction has default */
+  switch (DB_ConvertEntryInt (section, atomDirection, &initialBombDir, bombDirTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomDirection));
     initialBombDir = GoStop;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomDirection));
+    initialBombDir = GoStop;
+    DB_CreateEntryString(warn,atomDirection, DB_IntToString(bombDirTable, initialBombDir));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomFuseTime));
-  if (! DB_ConvertEntryInt (section, atomFuseTime, &curBombTime, fuseTimeTable) ) {
+  /* FuseTime has default */
+  switch (DB_ConvertEntryInt (section, atomFuseTime, &curBombTime, fuseTimeTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomFuseTime));
     curBombTime = BOMB_TIME;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomFuseTime));
+    curBombTime = BOMB_TIME;
+    DB_CreateEntryString(warn,atomFuseTime, DB_IntToString(fuseTimeTable, curBombTime));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomHaunt));
-  if (! DB_ConvertEntryInt (section, atomHaunt, &hauntFactor, hauntFactorTable) ) {
+  /* Haunt has default */
+  switch (DB_ConvertEntryInt (section, atomHaunt, &hauntFactor, hauntFactorTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomHaunt));
     hauntFactor = HAUNT_NONE;
-    Dbg_Out("defaulting...");
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomHaunt));
+    hauntFactor = HAUNT_NONE;
+    DB_CreateEntryString(warn,atomHaunt, DB_IntToString(hauntFactorTable, hauntFactor));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n");
-
-  /* bomb types */
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomDefault));
-  if (! DB_ConvertEntryInt (section, atomDefault, (int *) &defaultBMT, bombTypeTable) ) {
-    Dbg_Out("defaulting...");
+  /* Haunt has default */
+  switch (DB_ConvertEntryInt (section, atomDefault, &defaultBMT, bombTypeTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomDefault));
     defaultBMT = BMTnormal;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomDefault));
+    defaultBMT = BMTnormal;
+    DB_CreateEntryString(warn,atomDefault, DB_IntToString(bombTypeTable, defaultBMT));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomSpecial));
-  if (! DB_ConvertEntryInt (section, atomSpecial, (int *) &specialBMT, bombTypeTable) ) {
-    Dbg_Out("defaulting...");
+  /* Special has default */
+  switch (DB_ConvertEntryInt (section, atomSpecial, &specialBMT, bombTypeTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomSpecial));
     specialBMT = BMTnormal;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomSpecial));
+    specialBMT = BMTnormal;
+    DB_CreateEntryString(warn,atomSpecial, DB_IntToString(bombTypeTable, specialBMT));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n");
-
-  Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomHidden));
-  if (! DB_ConvertEntryInt (section, atomHidden, (int *) &evilBMT, bombTypeTable) ) {
-    Dbg_Out("defaulting...");
+  /* Hidden has default */
+  switch (DB_ConvertEntryInt (section, atomHidden, &evilBMT, bombTypeTable) ) {
+  case DCR_NoSuchEntry:
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomHidden));
     evilBMT = BMTnormal;
+    break;
+  case DCR_Failure:
+    Dbg_Out("LEVEL: warning for %s\n", DB_SectionEntryString(section, atomHidden));
+    evilBMT = BMTnormal;
+    DB_CreateEntryString(warn,atomHidden, DB_IntToString(bombTypeTable, evilBMT));
+    break;
+  default:
+    break;
   }
-  Dbg_Out("ok\n");
-
-  /* nasty walls .. */
-  Dbg_Out("+++LEVEL+++ entry %s %s %s...",
-	  GUI_AtomToString(atomNastyGentle),
-	  GUI_AtomToString(atomNastyRange),
-	  GUI_AtomToString(atomNextNasty));
-  if (DB_GetEntryInt (section, atomNastyCeil, &ceilNasty)){
-    
-    Dbg_Out("Nasty Ceil...");
+  /* NastyCeil has default */
+  if (! DB_GetEntryInt (section, atomNastyCeil, &ceilNasty)) {
+    Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomNastyCeil));
   }
+  /* NastyGentle/NastyRange have default */
   if (DB_GetEntryInt (section, atomNastyGentle, &gentleNasty) &&
       DB_GetEntryInt (section, atomNastyRange, &rangeNasty) ) {
-    /* ... activated */
-    DB_GetEntryInt (section, atomNextNasty, &divNextNasty);
-    if(divNextNasty==0)divNextNasty=1;
+    /* check for NextNasty */
+    if (!DB_GetEntryInt (section, atomNextNasty, &divNextNasty) || (divNextNasty==0) ) {
+      divNextNasty = 1;
+    }
     nextNasty    = NASTY_INC/divNextNasty;;
     gentleNasty *= GAME_TIME;
   }  else {
-    /* ... deactivated */
-    Dbg_Out("defaulting...");
+    Dbg_Level("default nasty data\n");
     nextNasty   = GAME_TIME + NASTY_INC + 1;
     gentleNasty = 0;
     rangeNasty  = 0;
   }
-  Dbg_Out("ok\n");
   return XBTrue;
 }
 
@@ -1841,7 +1898,6 @@ NewExplosion (BMPlayer *player, int x, int y, int range, XBBool remote_controlle
     }
   }
   /* set range according to type */
-  Dbg_Out(" type %i \n",type);
   switch (type) {
   case BMTfirecracker:
   case BMTfungus:
