@@ -281,8 +281,8 @@ DeleteToServer (XBComm *comm)
   Stream_CommFinish ((XBCommStream *) comm);
   /* free memory */
   free (comm);
-  /* inform application */
-  Client_SetDisconnected ();
+  /* inform client that TCP connection is freed */
+  Client_SetDisconnected (XBTrue);
   return XCR_OK;
 } /* DeleteToServer */
 

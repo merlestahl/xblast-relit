@@ -44,10 +44,13 @@ typedef struct _xb_network_game {
 /*
  * global prototypes
  */
+
 extern XBBool Client_Connect (CFGGameHost *);
-extern unsigned Client_ID();
+
 extern void Client_Disconnect (void);
-extern void Client_SetDisconnected (void);
+extern void Client_SetDisconnected (XBBool);
+
+extern unsigned Client_ID();
 extern void Client_SendSync (XBNetworkEvent);
 extern void Client_NotifyError (void);
 
