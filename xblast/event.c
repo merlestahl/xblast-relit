@@ -59,6 +59,7 @@ EventName (XBEventCode eCode)
   case XBE_MENU:	 return "XBE_MENU";
   case XBE_ASCII:	 return "XBE_ASCII";
   case XBE_CTRL:	 return "XBE_CTRL";
+  case XBE_CHAT:         return "XBE_CHAT";
   case XBE_KEYSYM:	 return "XBE_KEYSYM";
   case XBE_XBLAST:	 return "XBE_XBLAST";
   case XBE_KEYB_1:	 return "XBE_KEYB_1";

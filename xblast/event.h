@@ -44,6 +44,7 @@ typedef enum {
   XBE_MENU,    	    /* menu key was pressed */
   XBE_ASCII,   	    /* ASCII character has been entered */
   XBE_CTRL,    	    /* Control character has been entered */
+  XBE_CHAT,         /* Chat key has been entered */
   XBE_KEYSYM,  	    /* Key with given name has been pressed */
   XBE_XBLAST,       /* Special game has been pressed (exit/pause) */
   XBE_KEYB_1,  	    /* XBlast game key from keyboard 1 has been pressed/released */
@@ -77,10 +78,6 @@ typedef enum {
   XBMK_SELECT,     /* select current field */
   XBMK_DEFAULT,    /* select default button */
   XBMK_ABORT,      /* abort current menu */
-  XBMK_STARTCHAT,  /*  start a chat, in wait client menu */
-  XBMK_SENDCHAT,   /* send a chat, in wait client menu */  
-  XBMK_CANCELCHAT, /* cancel a chat, in wait client menu */
-  XBMK_CHANGECHATMODE, /* change chat mode */
   NUM_XBMENUKEY
 } XBMenuKey;
 
@@ -126,10 +123,6 @@ typedef enum {
   XBGK_LAOLA, /*  activate laola */
   XBGK_LOOSER, /* activate looser */
   XBGK_BOT, /* activate looser */
-  XBGK_CHAT_START,  /* chat start */
-  XBGK_CHAT_SEND,   /* send chat msg */
-  XBGK_CHAT_CANCEL, /* cancel chat */
-  XBGK_CHAT_CHANGE_RECEIVER, /* cancel chat */
   NUM_XBGK
     /* */
 } XBGameKey;
@@ -144,6 +137,7 @@ typedef enum {
   XBCE_CANCEL,      /* cancel line */
   XBCE_CHANGE,      /* change target */
   XBCE_BACK,        /* backspace a character */
+  XBCE_ESCAPE,      /* escape pressed in chat */
   NUM_XBCE
 } XBChatEvent;
 

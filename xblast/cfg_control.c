@@ -54,10 +54,6 @@ static CFGKeyTable menuKeyTable[] = {
   { "space",  	 XBE_MENU, XBMK_SELECT },
   { "Return", 	 XBE_MENU, XBMK_DEFAULT },
   { "Escape", 	 XBE_MENU, XBMK_ABORT },
-  { "Insert", 	 XBE_MENU, XBMK_STARTCHAT },
-  { "End", 	 XBE_MENU, XBMK_SENDCHAT },
-  { "Delete", 	 XBE_MENU, XBMK_CANCELCHAT },
-  { "Home", 	 XBE_MENU, XBMK_CHANGECHATMODE },
   /* end of data */
   { NULL,        XBE_NONE, XBMK_NONE },
 };
@@ -65,6 +61,12 @@ static CFGKeyTable menuKeyTable[] = {
 static CFGKeyTable xblastKeyTable[] = {
   { "Escape",    XBE_XBLAST, XBXK_EXIT  },
   { NULL,        XBE_NONE,   XBXK_NONE  },
+};
+/* fixed chat control keys */
+static CFGKeyTable chatKeyTable[] = {
+  { "Escape",    XBE_CHAT,   XBCE_ESCAPE,  },
+  { "BackSpace", XBE_CHAT,   XBCE_BACK },
+  { NULL,        XBE_NONE,   XBCE_NONE  },
 };
 
 /*
@@ -342,10 +344,6 @@ GetGameKeyPressTable (void)
       num += PutEntry (keyTable + num, type, XBGK_LAOLA,                section, atomKeyLaola);
       num += PutEntry (keyTable + num, type, XBGK_LOOSER,               section, atomKeyLooser);
       num += PutEntry (keyTable + num, type, XBGK_BOT,                  section, atomKeyBot);
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_SEND,            section, atomKeyChatSend);
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_START,           section, atomKeyChatStart);
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_CANCEL,          section, atomKeyChatCancel);
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_CHANGE_RECEIVER, section, atomKeyChatChangeReceiver);
     /* */
     }
   }
@@ -380,13 +378,8 @@ GetChatKeyTable (void)
       num += PutEntry (keyTable + num, type, XBCE_CHANGE, section, atomKeyChatChangeReceiver);
     }
   }
-  /* add backspace key */
-  keyTable[num].keysym = "BackSpace";
-  keyTable[num].eventCode = keyEventType[0];
-  keyTable[num].eventData = XBCE_BACK;
-  num++;
-  /* game control keys */
-  memcpy (keyTable + num, xblastKeyTable, sizeof (xblastKeyTable) );
+  /* fixed chat keys */
+  memcpy (keyTable + num, chatKeyTable, sizeof (chatKeyTable) );
   /* that's all */
   return keyTable;
 } /* GetGameKeyPressTable */
