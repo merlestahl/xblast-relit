@@ -100,8 +100,6 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
     Dbg_C2S("server sent unrecognized data\n");
     return Client_StreamEvent(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
-  /* achknowledge reception, needed ?! */
-  Socket_RegisterWrite (CommSocket (&stream->comm) );
   return XCR_OK;
 } /* HandleSendData */
 
