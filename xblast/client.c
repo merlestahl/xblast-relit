@@ -68,12 +68,8 @@ static XBNetworkGameList *lastGame  = NULL;
 static XBNetworkGameList *nextGame  = NULL;
 static unsigned           numGames  = 0;
 
-
 /* server assigned client id, 0xFF for none */
 static unsigned           serial;
-
-/* ping times received for each host, -1 for none */
-static int                pingTime[MAX_HOSTS];
 
 /* player actions received for game time and each in-game player */
 /* TODO: check player counts when new clients connect ! */
@@ -465,15 +461,9 @@ Client_ReceiveId(unsigned id)
  * received ping time for one client
  */
 void
-Client_ReceivePingTime (unsigned clientID, int _pingTime)
+Client_ReceivePingTime (unsigned id, int ping)
 {
-  assert (clientID < MAX_HOSTS);
-  /* check value */
-  if (pingTime[clientID] != _pingTime) {
-    pingTime[clientID] = _pingTime;
-    /* inform application */
-    Network_QueueEvent (XBNW_PingReceived, clientID);
-  }
+  Network_ReceivePing(id,ping);
 } /* Client_ReceivePingTime */
 
 /*
@@ -772,8 +762,7 @@ Client_GetPlayerAction (int gameTime, PlayerAction *keys)
 int
 Client_GetPingTime (unsigned clientID)
 {
-  assert (clientID < MAX_HOSTS);
-  return pingTime[clientID];
+  return Network_GetPingTime(clientID);
 } /* Client_GetPingTime */
 
 /*

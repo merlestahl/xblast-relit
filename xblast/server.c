@@ -588,9 +588,10 @@ Server_ReceiveChat(XBChat *chat) {
  * ping received => inform application, stored in comm
  */
 void
-Server_ReceivePing (unsigned clientID)
+Server_ReceivePing (unsigned id, int ping)
 {
-  Network_QueueEvent (XBNW_PingReceived, clientID);
+  Dbg_Server("received ping from %u\n",id);
+  Network_ReceivePing(id,ping);
 } /* Server_ReceivePing */
 
 /*
@@ -766,12 +767,8 @@ Server_GetTeamStateReq (unsigned id, unsigned player)
 int
 Server_GetPingTime (unsigned clientID)
 {
-  assert (clientID < MAX_HOSTS);
-  if (! D2C_Connected (clientID) ) {
-    return -1;
-  }
-  return (int) D2C_LastPing (clientID);
-} /* Server_PingTime */
+  return Network_GetPingTime(clientID);
+} /* Server_GetPingTime */
 
 /*
  * check level status list for rejections

@@ -138,7 +138,7 @@ ReceivePing (XBCommDgram *dgram, unsigned clientID, unsigned short pingTime)
     dComm->ping = 1000L * tvPing.tv_sec + (tvPing.tv_usec) / 1000L;
     Dbg_D2C("ping from client %u = %lu ms\n", dComm->id, dComm->ping);
     /* inform application */
-    Server_ReceivePing (dComm->id);
+    Server_ReceivePing (dComm->id, dComm->ping);
   }
 } /* ReceivePing */
 

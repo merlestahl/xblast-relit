@@ -140,18 +140,30 @@ SendTeamStateReq (unsigned id, unsigned player, unsigned team)
  */
 
 /*
- * count players who are currently in
+ * count valid players for a specific host
+ */
+static unsigned
+CountHostPlayers(unsigned id)
+{
+  unsigned p,cnt=0;
+  assert(id < MAX_HOSTS);
+  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
+    if (playerValid[id][p]) {
+      cnt+=1;
+    }
+  }
+  return cnt;
+} /* CountPlayers */
+
+/*
+ * count valid players
  */
 static unsigned
 CountPlayers()
 {
-  unsigned i,p,cnt=0;
+  unsigned i,cnt=0;
   for (i=0; i<MAX_HOSTS; i++) {
-    for (p=0; p<NUM_LOCAL_PLAYER; p++) {
-      if (playerValid[i][p]) {
-	cnt+=1;
-      }
-    }
+    cnt += CountHostPlayers(i);
   }
   return cnt;
 } /* CountPlayers */
@@ -175,16 +187,20 @@ static XBBool
 TeamChangeLocal (unsigned id, unsigned player, XBTeamState *cur) {
   assert(id < MAX_HOSTS);
   assert(player < NUM_LOCAL_PLAYER);
-  /* TODO: filtering, some host state might not be sensible */
-  if (GetIsServer()) {
+  /* TODO: filtering, some host states might not be sensible */
+  switch (Network_GetType()) {
+  case XBNT_Server:
     *cur = (*cur == NUM_XBTS-1) ? XBTS_None : *cur+1;
     Server_SendTeamStateReq(id,id,player,*cur);
-    Server_SendTeamState(id,player,*cur);
-  } else {
+    return XBTrue;
+  case XBNT_Client:
     *cur = (*cur == NUM_XBTS-1) ? XBTS_None : *cur+1;
     Client_SendTeamStateReq(id,player,*cur);
+    return XBTrue;
+  default:
+    Dbg_Out("local team change failed, unsupported network type\n");
+    return XBFalse;
   }
-  return XBTrue;
 } /* TeamChangeLocal */
 
 /*
@@ -198,13 +214,8 @@ TeamStateUpdate (unsigned id, unsigned player, XBTeamState *cur, XBTeamState *re
   XBBool chg = XBFalse;
   assert(id < MAX_HOSTS);
   assert(player < NUM_LOCAL_PLAYER);
-  if (GetIsServer()) {
-    newteam = Server_GetTeamState(id,player);
-    newreq = Server_GetTeamStateReq(id,player);
-  } else {
-    newteam = Client_GetTeamState(id,player);
-    newreq = Client_GetTeamStateReq(id,player);
-  }
+  newteam = Network_GetTeamState(id,player);
+  newreq = Network_GetTeamStateReq(id,player);
   if (*cur != newteam) {
     *cur = newteam;
     chg = XBTrue;
@@ -267,15 +278,19 @@ CreateTeamItems ()
 static XBBool
 HostChangeLocal (unsigned id, XBHostState *cur) {
   assert (id < MAX_HOSTS);
-  if (GetIsServer()) {
+  switch (Network_GetType()) {
+  case XBNT_Server:
     *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
     Server_SendHostStateReq(id,id,*cur);
-    Server_SendHostState(id,*cur);
-  } else {
+    return XBTrue;
+  case XBNT_Client:
     *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
     Client_SendHostStateReq(id,*cur);
+    return XBTrue;
+  default:
+    Dbg_Out("local host change failed, unsupported network type\n");
+    return XBFalse;
   }
-  return XBTrue;
 } /* HostChangeLocal */
 
 /*
@@ -285,27 +300,24 @@ static XBBool
 HostStateUpdate (unsigned id, XBHostState *cur, XBHostState *req, int *ping) {
   XBHostState newstate;
   XBHostState *newreq;
-  int newping;
+  int newping = -1;
   unsigned i;
   XBBool chg = XBFalse;
   assert (id < MAX_HOSTS);
-  if (GetIsServer()) {
-    newstate = Server_GetHostState(id);
-    newreq = Server_GetHostStateReq(id);
-    newping = Server_GetPingTime(id);
-  } else {
-    newstate = Client_GetHostState(id);
-    newreq = Client_GetHostStateReq(id);
-    newping = Client_GetPingTime(id);
-  }
+  newping = Network_GetPingTime(id);
+  newstate = Network_GetHostState(id);
+  newreq = Network_GetHostStateReq(id);
+  /* check state change */
   if (*cur != newstate) {
     *cur = newstate;
     chg = XBTrue;
   }
+  /* check ping change */
   if (newping != *ping) {
     *ping = newping;
     chg = XBTrue;
   }
+  /* check requests change */
   for (i=0; i<MAX_HOSTS; i++) {
     if (req[i] != newreq[i]) {
       req[i] = newreq[i];
@@ -351,6 +363,9 @@ CreateHostItems (XBBool server)
     c = 3 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
       hostItem[client] = MenuAddHost(c+1*CELL_W,r, 4*CELL_W, client, (const char **) hostName, HostFocus, HostChangeLocal, HostStateUpdate);
+      if (CountHostPlayers(client) == 0) {
+	MenuSetActive(hostItem[client],XBFalse);
+      }
       MenuAddTag (c, r + 2*CELL_H/2, 2*CELL_W, &playerName[client][0]);
       MenuAddTag (c, r + 3*CELL_H/2, 2*CELL_W, &playerName[client][1]);
       client ++;

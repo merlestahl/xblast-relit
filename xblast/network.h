@@ -84,6 +84,10 @@ extern void Network_QueueEvent (XBNetworkEvent msg, unsigned id);
 extern XBNetworkType Network_GetType ();
 extern void Network_SetType (XBNetworkType type);
 
+/* ping times */
+extern int Network_GetPingTime (unsigned id);
+extern void Network_ReceivePing (unsigned id, int ping);
+
 /* player atoms */
 extern XBAtom Network_GetPlayer (unsigned id, int player);
 extern void Network_SetPlayer (unsigned id, int player, XBAtom atom);

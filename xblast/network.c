@@ -49,6 +49,9 @@ static XBNetworkType nettype = XBNT_None;
 static XBAtom hostPlayer[MAX_HOSTS][MAX_PLAYER];
 static XBAtom hostPlayer2[MAX_HOSTS][MAX_PLAYER];
 
+/* ping times */
+static unsigned   hostPing[MAX_HOSTS];
+
 /* host/team states per host */
 static unsigned   hostState[MAX_HOSTS];
 static unsigned   teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
@@ -75,6 +78,7 @@ Network_Clear()
   /* clear data */
   memset(hostPlayer, 0, sizeof(hostPlayer));
   memset(hostPlayer2, 0, sizeof(hostPlayer2));
+  memset(hostPing, -1, sizeof(hostPing));
   memset(hostState, 0, sizeof(hostState));
   memset(hostStateReq, 0, sizeof(hostStateReq));
   memset(teamState, 0, sizeof(teamState));
@@ -195,6 +199,34 @@ Network_SetType (XBNetworkType type)
 {
   nettype = type;
 } /* Network_SetType */
+
+/**************
+ * ping times *
+ **************/
+
+/*
+ * get ping time of host
+ */
+int
+Network_GetPingTime (unsigned id)
+{
+  assert (id < MAX_HOSTS);
+  return hostPing[id];
+} /* Network_GetPingTime */
+
+/*
+ * ping received
+ */
+void
+Network_ReceivePing (unsigned id, int ping)
+{
+  assert (id < MAX_HOSTS);
+  if (hostPing[id] != ping) {
+    Network_QueueEvent (XBNW_PingReceived, id);
+  }
+  hostPing[id] = ping;
+} /* Network_ReceivePing */
+
 
 /****************
  * player atoms *

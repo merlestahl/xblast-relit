@@ -72,7 +72,7 @@ extern void Server_ReceiveHostState (unsigned id, unsigned state);
 extern void Server_ReceiveHostStateReq (unsigned id, unsigned host, unsigned state);
 extern void Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned state);
 extern void Server_ReceiveChat (XBChat *);
-extern void Server_ReceivePing (unsigned id);
+extern void Server_ReceivePing (unsigned id, int ping);
 extern void Server_ReceiveSync (unsigned id, XBNetworkEvent);
 extern void Server_ReceiveLevelCheck(unsigned id, unsigned stat);
 extern void Server_ReceivePlayerAction (unsigned id, int gameTime, const PlayerAction *playerAction);
