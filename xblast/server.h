@@ -28,66 +28,88 @@
 #include "chat.h"
 
 /*
+ * globale enums
+ */
+typedef enum {
+  XBSC_WriteError,
+  XBSC_ConnFailed,
+  XBSC_Timeout,
+} XBServerConstants;
+/*
  * global prototypes
  */
-extern XBBool GetIsServer();
-extern void   SetIsServer(XBBool value);
+
+/* starting/closing server */
 extern XBBool Server_StartListen (CFGGameHost *);
 extern void   Server_StopListen (void);
+
+/* connecting/disconnecting */
 extern void   Server_Accept (unsigned id, const char *host, unsigned port);
+extern void   Server_StreamDisconnect (unsigned id);
+extern void   Server_DgramDisconnect (unsigned id);
+extern void   Server_SendDisconnect (unsigned id);
+extern void   Server_SendDisconnectAll (void);
+
+/* error handling */
+extern void   Server_DgramError (unsigned id, XBServerConstants code);
 extern void   Server_NotifyError (unsigned id);
 
-extern void Server_SendDisconnect (unsigned id);
-extern void Server_SendDisconnectAll (void);
-extern void Server_SendHostState (unsigned id, unsigned state);
-extern void Server_SendTeamState (unsigned id, unsigned team);
-
-extern void Server_SendStart (unsigned id); 
-extern void Server_SendRandomSeed ();
-extern void Server_SendLevel (const DBRoot *level);
-extern void Server_SendSync (XBNetworkEvent);
-extern void Server_SendPlayerAction (int gameTime, const PlayerAction *action);
-extern void Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt);
-
+/* receiving data */
 extern void Server_ReceiveGameConfig (unsigned id, const char *line);
 extern void Server_ReceivePlayerConfig (unsigned id, int player, const char *line);
 extern void Server_ReceiveDisconnect (unsigned id);
 extern void Server_ReceiveDgramPort (unsigned id, unsigned short port);
 extern void Server_ReceiveHostState (unsigned id, unsigned state);
-extern unsigned Server_GetHostState (unsigned id);
-extern void Server_ReceiveSync (unsigned id, XBNetworkEvent);
+extern void Server_ReceiveHostStateReq (unsigned id, unsigned host, unsigned state);
+extern void Server_ReceiveTeamStateReq (unsigned id, unsigned hp, unsigned state);
 extern void Server_ReceiveChat (XBChat *);
+extern void Server_ReceivePing (unsigned id);
+extern void Server_ReceiveSync (unsigned id, XBNetworkEvent);
+extern void Server_ReceiveLevelCheck(unsigned id, unsigned stat);
 extern void Server_ReceivePlayerAction (unsigned id, int gameTime, const PlayerAction *playerAction);
 extern void Server_ReceiveFinish (unsigned id);
-extern void Server_ReceivePing (unsigned id);
-extern void   Server_ResetPlayerAction (void);
-extern void   Server_FinishPlayerAction (int gameTime);
+extern void Server_ReceiveWinnerTeam(unsigned id, unsigned team);
+
+/* retrieving local data */
+extern XBBool GetIsServer();
+extern void   SetIsServer(XBBool value);
+extern int Server_GetPingTime (unsigned id);
+extern unsigned Server_GetHostState (unsigned id);
+extern XBBool Server_LevelApproved(void);
+extern void Server_GetPlayerAction (unsigned id, int player, PlayerAction *action);
+extern XBBool Server_LevelAsync(void);
+
+/* setting local data */
+extern void Server_ClearLevelStatus(void);
+extern void Server_SetLevelStatus (unsigned id, XBBool val);
+extern void Server_ResetPlayerAction (void);
+extern void Server_ClearPlayerAction (void);
+extern void Server_ClearLevelWinners(void);
+extern void Server_SetLevelWinners (unsigned id, unsigned team);
+
+/* queueing out data */
+extern void Server_SendHostState (unsigned id, unsigned state);
+extern void Server_SendTeamState (unsigned id, unsigned team);
+extern void Server_SendHostStateReq (unsigned id, unsigned host, unsigned state);
+extern void Server_SendTeamStateReq (unsigned id, unsigned hp, unsigned state);
+extern void Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt);
+extern void Server_SendStart (unsigned id);
+extern void Server_SendRandomSeed ();
+extern void Server_SendLevel (const DBRoot *level);
+extern void Server_SendLevelActivate(void);
+extern void Server_SendLevelReset(void);
+extern void Server_SendSync (XBNetworkEvent);
+extern void Server_SendPlayerAction (int gameTime, const PlayerAction *action);
+extern void Server_FinishPlayerAction (int gameTime);
 extern XBBool Server_FlushPlayerAction (void);
-extern void   Server_GetPlayerAction (unsigned id, int player, PlayerAction *action);
-extern void   Server_ClearPlayerAction (void);
-extern int    Server_GetPingTime (unsigned id);
+extern void Server_SendLevelSync(void);
+extern void Server_SendLevelAsync(void);
 
-extern void   Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup);
-/* GAMEONFIX */
-extern void   Server_RestartNewGame (int num, const char *score);
-/* GAMEONFIX */
-extern void   Server_CloseNewGame (void);
-extern void   Server_StopNewGame (void);
-
-void Server_ClearLevelStatus(void);
-void Server_SetLevelStatus (unsigned id, XBBool val);
-XBBool Server_LevelApproved(void);
-void Server_SendLevelActivate(void);
-void Server_SendLevelReset(void);
-void Server_ReceiveLevelCheck(unsigned id, unsigned stat);
-
-void Server_ClearLevelWinners(void);
-void Server_SetLevelWinners (unsigned id, unsigned team);
-void Server_ReceiveWinnerTeam(unsigned id, unsigned team);
-XBBool Server_LevelAsync(void);
-void Server_SendLevelSync(void);
-void Server_SendLevelAsync(void);
-
+/* connection to central */
+extern void Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup);
+extern void Server_RestartNewGame (int num, const char *score);
+extern void Server_CloseNewGame (void);
+extern void Server_StopNewGame (void);
 
 #endif
 /*

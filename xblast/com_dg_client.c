@@ -51,6 +51,10 @@ static XBCommDgramClient *commList[MAX_HOSTS] = {
 };
 static int commCount = 0;
 
+/*******************
+ * local functions *
+ *******************/
+
 /*
  * calculate difference for two timevals
  */
@@ -69,6 +73,10 @@ DiffTimeVal (struct timeval *diff, const struct timeval *a, const struct timeval
     diff->tv_usec = a->tv_usec - b->tv_usec;
   }
 } /* DiffTimeVal */
+
+/********************
+ * polling function *
+ ********************/
 
 /*
  * polling for datagram connections
@@ -104,28 +112,15 @@ PollDatagram (const struct timeval *tv)
 	   ( 0 != commList[i]->dgram.lastRcv.tv_sec && dtRcv.tv_sec > LINK_LOST ) ) {
 	/* inform application */
 	Dbg_D2C("client %u timed out\n", i);
-	Server_NotifyError (i);
+	Server_DgramError (i, XBSC_Timeout);
       }
     }
   }
 } /* PollDatagram */
 
-/*
- * clear connection data = disconnect without freeing memory
- */
-void
-ClearConnection (unsigned id) {
-  assert (id > 0);
-  assert (id < MAX_HOSTS);
-  assert (commList[id] != NULL);
-  commList[id] = NULL;
-  /* disable polling */
-  commCount --;
-  if (0 == commCount) {
-    GUI_SubtractPollFunction (PollDatagram);
-  }
-  Dbg_D2C("Cleared connection to client %u\n",id);
-} /* ClearConnection */
+/************
+ * handlers *
+ ************/
 
 /*
  * server received ping or times from client (times are ignored)
@@ -169,14 +164,14 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   case XBDI_WRITEERR:
     /* server failed to write */
     Dbg_D2C("write error to client %u\n",dComm->id);
-    /* TODO: inform server to disconnect tcp connection and why */
-    ClearConnection(dComm->id);
+    Server_DgramError(dComm->id, XBSC_WriteError);
+    D2C_Clear(dComm->id);
     return XBTrue;
   case XBDI_CONFAIL:
     /* server failed to establish connection */
     Dbg_D2C("failed to connect to client %u\n",dComm->id);
-    /* TODO: inform server to disconnect tcp connection and why */
-    ClearConnection(dComm->id);
+    Server_DgramError(dComm->id, XBSC_ConnFailed);
+    D2C_Clear(dComm->id);
     return XBTrue;
   case XBDI_PARSED:
     dgram->queue = dgram->rcvnext;
@@ -198,6 +193,10 @@ ReceivePlayerAction (XBCommDgram *dgram, int gameTime, const PlayerAction *playe
   Dbg_D2C("Receiving action from client %u at gt=%u\n", dComm->id, gameTime);
   Server_ReceivePlayerAction (dComm->id, gameTime, playerAction);
 } /* ReceivePlayerAction */
+
+/***************
+ * constructor *
+ ***************/
 
 /*
  * create datagram connection to a game client
@@ -234,6 +233,10 @@ D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort)
   return &commList[id]->dgram.comm;
 } /* D2C_CreateComm */
 
+/**********************
+ * connect/disconnect *
+ **********************/
+
 /*
  * connect to game client port
  */
@@ -258,6 +261,42 @@ D2C_Connect (unsigned id, const char *host, unsigned short port)
     return XBTrue;
   }
 } /* D2C_Connect */
+
+/*
+ * clear connection data = disconnect without freeing memory
+ */
+void
+D2C_Clear (unsigned id) {
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+  commList[id] = NULL;
+  /* disable polling */
+  commCount --;
+  if (0 == commCount) {
+    GUI_SubtractPollFunction (PollDatagram);
+  }
+  Dbg_D2C("Cleared connection to client %u\n",id);
+} /* ClearConnection */
+
+/*
+ * disconnect given client
+ */
+void
+D2C_Disconnect (unsigned id)
+{
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+  /* we only need to shutdown the socket */
+  Dbg_D2C("disconnecting client %u\n",id);
+  CommDelete (&commList[id]->dgram.comm);
+  D2C_Clear(id);
+} /* D2C_Disconnect */
+
+/******************
+ * get local data *
+ ******************/
 
 /*
  * get port for game client
@@ -291,20 +330,9 @@ D2C_LastPing (unsigned id)
   return commList[id]->ping;
 } /* D2C_Connected */
 
-/*
- * disconnect given client
- */
-void
-D2C_Disconnect (unsigned id)
-{
-  assert (id > 0);
-  assert (id < MAX_HOSTS);
-  assert (commList[id] != NULL);
-  /* we only need to shutdown the socket */
-  Dbg_D2C("disconnecting client %u\n",id);
-  CommDelete (&commList[id]->dgram.comm);
-  ClearConnection(id);
-} /* D2C_Disconnect */
+/******************
+ * set local data *
+ ******************/
 
 /*
  * reset communication after level start
@@ -318,6 +346,10 @@ D2C_Reset (unsigned id)
   Dbg_D2C("resetting frames for client %u\n",id);
   Dgram_Reset (&commList[id]->dgram);
 } /* D2C_Reset */
+
+/**************
+ * queue data *
+ **************/
 
 /*
  * send player action to game client

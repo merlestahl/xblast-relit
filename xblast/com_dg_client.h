@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -30,17 +30,26 @@
 /*
  * global prototypes
  */
+
+/* constructor */
 extern XBComm *D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort);
-extern unsigned short D2C_Port (unsigned id);
+
+/* connect/disconnect */
 extern XBBool D2C_Connect (unsigned id, const char *host, unsigned short port);
+extern void D2C_Clear (unsigned id);
 extern void D2C_Disconnect (unsigned id);
+
+/* get local data */
+extern unsigned short D2C_Port (unsigned id);
 extern XBBool D2C_Connected (unsigned id);
 extern long D2C_LastPing (unsigned id);
 
+/* set local data */
 extern void   D2C_Reset (unsigned id);
+
+/* queue data */
 extern void   D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction *data);
 extern void   D2C_SendFinish (unsigned id, int gameTime);
-extern void   D2C_SendChat (unsigned id, unsigned from, unsigned how, const char *chat);
 extern XBBool D2C_Flush (unsigned id);
 
 #endif
