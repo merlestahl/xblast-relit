@@ -46,7 +46,7 @@ extern void Server_SendRandomSeed ();
 extern void Server_SendLevel (const DBRoot *level);
 extern void Server_SendSync (XBNetworkEvent);
 extern void Server_SendPlayerAction (int gameTime, const PlayerAction *action);
-extern void Server_SendChat (XBChat *chat);
+extern void Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt);
 
 extern void Server_ReceiveGameConfig (unsigned id, const char *line);
 extern void Server_ReceivePlayerConfig (unsigned id, int player, const char *line);

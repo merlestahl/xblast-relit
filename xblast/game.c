@@ -58,7 +58,7 @@ static PlayerAction *actionTable[NUM_XBE];
 static XBBool        useStopKey[NUM_XBE];
 static int           turnX[MAX_PLAYER];
 static int           turnY[MAX_PLAYER];
-static  char           name[MAX_PLAYER][256];
+static  char           chatnames[MAX_PLAYER+1][256];
 static int           numofplayers;
 /* sounds to play */
 static SND_Id levelSounds[] = {
@@ -146,12 +146,13 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
   memset (actionTable, 0, sizeof (actionTable));
   memset (useStopKey, 0, sizeof (useStopKey));
   /* chat */
- for (i = 0; i < gamePlayers->num; i ++) { ;
+  /* for (i = 0; i < gamePlayers->num; i ++) { ;
 
     strcpy (name[i], GUI_AtomToString (gamePlayers->player[i]) );  
- }
+    }*/
   /* set controls for each player */
   for (i = 0; i < gamePlayers->num; i ++) {
+    sprintf(chatnames[i],"%s",p_string[i].name);
     assert (ATOM_INVALID != gamePlayers->player[i]);
     /* connect player to event type */
     switch (gamePlayers->control[i]) {
@@ -195,6 +196,7 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
       break;
     }
   }
+    sprintf(chatnames[gamePlayers->num],"Public");
 } /* InitPlayerInput */
 
 /*
@@ -343,9 +345,11 @@ if(ps->chatmode!=1)
       }
       break;
     case XBGK_CHAT_SEND:
-      //      Dbg_Out("Chat Send!");
+      Dbg_Out("Chat Send!");
         
       ps->chatmode=2;
+      Client_SendChat(counter,target,0,1,
+		      ps->chatstring);
       SetChat(ps->chatstring,XBTrue);
 	    memset(ps->chatstring,0,CHAT_LEN-1);
 	    ps->chatstring[CHAT_LEN-1]=(char)0;
@@ -361,6 +365,12 @@ if(ps->chatmode!=1)
       SetGet("Canceling Chat",XBTrue);
       // actionTable[code]->chatmode=XBFalse;
       break;
+     case XBGK_CHAT_CHANGE_RECEIVER:
+     target++;
+     sprintf(temp,"Sendind msg to %s",chatnames[target%(numofplayers+1)]);
+      SetGet(temp,XBTrue);
+	   
+	   break;
       }
    }
  else{
@@ -375,10 +385,14 @@ if(ps->chatmode!=1)
       }
       break;
     case XBGK_CHAT_SEND:
-      // Dbg_Out("Chat Send!");
+       Dbg_Out("Chat Send!");
         
       ps->chatmode=2; 
-      sprintf(temp,"%s:%s",name[counter],ps->chatstring);
+      sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
+      Client_SendChat(counter,target,0,1,
+		      temp);
+      Server_SendChat(counter,target,0,1,
+		      temp);
       SetChat(temp,XBTrue);
 	    memset(ps->chatstring,0,CHAT_LEN-1);
       if(ps->lives==0){
@@ -395,7 +409,7 @@ if(ps->chatmode!=1)
       break;
    case XBGK_CHAT_CHANGE_RECEIVER:
      target++;
-     sprintf(temp,"Sendind msg to %s",p_string[target%numofplayers].name);
+     sprintf(temp,"Sendind msg to %s",chatnames[target%numofplayers+1]);
       SetGet(temp,XBTrue);
 	   
 	   break;

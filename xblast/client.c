@@ -315,6 +315,11 @@ Client_ReceiveTeamState (unsigned id, unsigned team)
  */
 void Client_ReceiveChat(XBChat *chat)
 {
+  
+  BMPlayer         *ps;
+  int counter=0;
+  Dbg_Out("seetin  ting chat"); 
+  SetChat(chat->txt,XBTrue);
   Chat_Receive(chat);
 } /* Client_ReceiveChat */
 
@@ -777,7 +782,10 @@ Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
     chat = Chat_Create(0x00,fp,th,tp,how,txt);
     Dbg_Out("+++CHAT+++ sending line to server\n");
     C2S_SendChat(comm, chat);
+  }else{
+    Dbg_Out("+++CHAT+++ sending NO line to server\n");
   }
+
 } /* Client_SendChat */
 
 /*

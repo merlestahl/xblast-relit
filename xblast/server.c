@@ -368,10 +368,12 @@ Server_SendPlayerAction (int gameTime, const PlayerAction *playerAction)
  * TODO: do not ignore how settings!
  */
 void
-Server_SendChat (XBChat *chat)
+Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
 {
+  XBChat *chat;
   unsigned client;
 
+    chat = Chat_Create(0x00,fp,th,tp,how,txt);
   Dbg_Out("+++CHAT+++ sending line to clients ");
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
@@ -381,7 +383,19 @@ Server_SendChat (XBChat *chat)
   }
   Dbg_Out("\n");
 } /* Server_SendChat */
-
+static void
+Server_ReSendChat (XBChat *chat)
+{
+  unsigned client;
+Dbg_Out("+++CHAT+++ sending line to clients ");
+  for (client = 1; client < MAX_HOSTS; client ++) {
+    if (S2C_Connected (client) ) {
+      Dbg_Out("%i ",client);
+      S2C_SendChat (client, chat);
+    }
+  }
+  Dbg_Out("\n");
+} /* Server_ReSendChat */
 /*
  * send finish player actions (= end of level) to clients
  */
@@ -604,8 +618,9 @@ Server_ReceivePing (unsigned clientID)
  * server received chat from a client
  */
 void Server_ReceiveChat(XBChat *chat){
+  SetChat(chat->txt,XBTrue);
   Chat_Receive(chat);
-  Server_SendChat(chat);
+  Server_ReSendChat(chat);
 } /* Server_ReceiveChat */
 
 /*
