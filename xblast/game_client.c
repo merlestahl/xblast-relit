@@ -129,7 +129,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
   while (1) {
     /* update window */
     GameUpdateWindow ();
-    /* wait till tmer triggers */
+    /* wait till timer triggers */
     if (XBE_TIMER == GUI_WaitEvent (&eData) ) {
       /* try to flush udp connections */
       if (needFlush) {
@@ -255,8 +255,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   }
   /* clear async flag */
   Client_SetLevelAsync(XBFalse);
-  /* clear actions */
-  Client_ResetPlayerAction ();
+  /* clear action array of client */
   Client_ClearPlayerAction ();
   Dbg_Game("cleared client game data\n");
   /* show level info */
@@ -271,6 +270,8 @@ ClientRunLevel (int numActive, const DBRoot *level)
     goto Exit;
   }
   Dbg_Game("received level-intro sync\n");
+  /* reset dgram socket after sync, so that early server data triggers no events */
+  Client_ResetPlayerAction ();
   /* update active players/teams */
   UpdatePlayerLink();
   GetActivePlayers(pa,&numActive,&teamActive);
@@ -289,9 +290,14 @@ ClientRunLevel (int numActive, const DBRoot *level)
   }
   /* now start level */
   do {
+    /* increment game clock */
+    gameTime ++;
+    Dbg_Action("----------\n");
     /* clear input data */
     ClearPlayerAction (clientAction);
+  Wait:
     /* get events */
+    Dbg_Action("waiting for server event at gt=%u\n", gameTime);
     if (! GameEventLoop (XBE_SERVER, &data) ) {
       Dbg_Game("game aborted in game event loop\n");
       goto Exit;
@@ -299,7 +305,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* handle vents */
     switch ((XBServerEvent) data.value) {
     case XBSE_FINISH:
-      Dbg_Game("server sent level finish\n");
+      Dbg_Action("server sent level finish\n");
       goto Finish;
     case XBSE_ERROR:
       sprintf(exitMsg, "server error received during level");
@@ -307,17 +313,20 @@ ClientRunLevel (int numActive, const DBRoot *level)
       goto Exit;
     default:
       /* show next frame */
-      if (gameTime+1 < data.value) {
-	Dbg_Game ("received %u, expected %u\n", data.value, gameTime+1);
-	/* requeue event, to use later */
-	GUI_SendEventValue (XBE_SERVER, gameTime+1);
-      } else if (gameTime+1 > data.value) {
-	Dbg_Game("ignoring data for past frame %u, current %u\n", data.value, gameTime+1);
+      Dbg_Action ("received action for gt=%u, current=%u : ", data.value, gameTime);
+      if (gameTime < data.value) {
+	/* requeue event, for accelerated processing of intermediate game times */
+	Dbg_Out("requeue %u\n", data.value);
+	GUI_SendEventValue (XBE_SERVER, data.value);
+      } else if (gameTime == data.value) {
+	Dbg_Out("expected\n");
+      } else {
+	Dbg_Out("repeat\n");
+	goto Wait;
       }
       break;
     }
-    /* increment game clock */
-    gameTime ++;
+    Dbg_Action("do game stuff for gt=%u\n",gameTime);
     /* bot */
     Player_BotAction(clientAction);
     /* handle game turn */
