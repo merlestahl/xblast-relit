@@ -48,7 +48,7 @@
  */
 typedef enum {
   Healthy = 0, IllBomb, IllSlow, IllRun, IllMini, IllEmpty, IllInvisible, 
-  IllMalfunction, IllReverse, IllTeleport,
+  IllMalfunction, IllReverse, IllReverse2, IllTeleport,
   MAX_ILL
 } BMHealth;
 
@@ -74,6 +74,7 @@ typedef struct _bmplayer {
   int stunned;
   BMHealth health;
   BMHealth illness;
+  int speed;
   int illtime;
   int junkie;
   int lives;

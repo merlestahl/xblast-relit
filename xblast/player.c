@@ -126,6 +126,8 @@
 #define RF_Jump   49
 //#define IF_Revive    (RF_Revive|LF_Revive)
 
+#define LF_Reverse2    50
+#define RF_Reverse2   51
 /** **/
 #define NUM_IF 12
 
@@ -162,6 +164,7 @@ static DBToInt healthTable[] = {
   { "malfunction", (int) IllMalfunction },
   { "mini",        (int) IllMini },
   { "reverse",     (int) IllReverse },
+  { "reverse2",    (int) IllReverse2 },
   { "run",         (int) IllRun },
   { "slow",        (int) IllSlow },
   { "teleport",    (int) IllTeleport },
@@ -217,6 +220,7 @@ static const char *permHealthInfo[MAX_ILL] = {
   "Permanent invisibility",
   "Permanent malfunctions",
   "Permanent reverse controls",
+  "Permanent reverse(2) controls",
   "Permanent random teleporting",
 };
 static const char *initHealthInfo[MAX_ILL] = {
@@ -229,6 +233,7 @@ static const char *initHealthInfo[MAX_ILL] = {
   "Initial invisibility",
   "Initial malfunctions",
   "Initial reverse controls",
+  "Initial reverse(2) controls",
   "Initial random teleporting",
 };
 static const char *reviveHealthInfo[MAX_ILL] = {
@@ -241,6 +246,7 @@ static const char *reviveHealthInfo[MAX_ILL] = {
   "Revived with invisibility",
   "Revived with malfunctions",
   "Revived with reverse controls",
+  "Revived with reverse(2) controls",
   "Revived with random teleporting",
 };
 
@@ -421,6 +427,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->revive         = (LF_Revive    == iniplayerflags) ? XBTrue : XBFalse;
     ps->suck_button    = (LF_Suck      == iniplayerflags) ? XBTrue : XBFalse;
     ps->num_extras     = (LF_Snipe     == iniplayerflags) ? 1000:((LF_Morph  ==iniplayerflags) ? 1000 :0);  
+    ps->speed=0;
     ps->daleif         = (LF_Daleif    == iniplayerflags) ? XBTrue:XBFalse; /* Daleif illness (galatius) */
     ps->farted         = (LF_Fart      == iniplayerflags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
     ps->bfarter        = (LF_Bfart     == iniplayerflags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
@@ -432,6 +439,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->d_soll	       = GoStop;
     ps->d_look	       = GoDown;
     ps->morphed        = XBFalse;
+    ps->evilill = 0; 
     /** Skywalker **/
     ps->sniping= 0;
     ps->frogger=(LF_Frogger     ==iniplayerflags) ? XBTrue : XBFalse;
@@ -898,21 +906,41 @@ static void
 WalkStop (BMPlayer *ps, int flag, int mazex, int mazey)
 {
   if (ps->illness != IllReverse) {
-    switch(ps->d_look) {
-    case GoDown:
-      SetSpriteAnime (ps->sprite,SpriteStopDown);
-      break;
-    case GoUp:
-      SetSpriteAnime (ps->sprite,SpriteStopUp);
-      break;
-    case GoLeft:
-      SetSpriteAnime (ps->sprite,SpriteStopLeft);
-      break;
-    case GoRight:
-      SetSpriteAnime (ps->sprite,SpriteStopRight);
-      break;
-    default:
-      break;
+    if (ps->illness == IllReverse2) {
+      switch(ps->d_look) {
+      case GoDown:
+	SetSpriteAnime(ps->sprite,SpriteStopLeft);
+	break;
+      case GoUp:
+	SetSpriteAnime(ps->sprite,SpriteStopRight);
+	break;
+      case GoLeft:
+	SetSpriteAnime(ps->sprite,SpriteStopDown);
+	break;
+      case GoRight:
+	SetSpriteAnime(ps->sprite,SpriteStopUp);
+	break;
+      default:
+	break;
+      }  
+    }else
+      {
+	switch(ps->d_look) {
+	case GoDown:
+	  SetSpriteAnime (ps->sprite,SpriteStopDown);
+	  break;
+	case GoUp:
+	  SetSpriteAnime (ps->sprite,SpriteStopUp);
+	  break;
+	case GoLeft:
+	  SetSpriteAnime (ps->sprite,SpriteStopLeft);
+	  break;
+	case GoRight:
+	  SetSpriteAnime (ps->sprite,SpriteStopRight);
+	  break;
+	default:
+	  break;
+	}
     }
   } else {
     switch(ps->d_look) {
@@ -947,14 +975,25 @@ WalkUp (BMPlayer *ps, int flag, int mazex, int mazey)
     if(ps->y<0) ps->y = PIXH-BLOCK_HEIGHT*2; // 02-05-2002
     mazey = ps->y/BLOCK_HEIGHT+1;
     if (ps->illness != IllReverse) {
-      SetSpriteAnime(ps->sprite, SpriteWalkUp0 + ((ps->y/STEP_VERT) % 4));
-    } else {
+      if (ps->illness == IllReverse2) {
+      SetSpriteAnime(ps->sprite, SpriteWalkLeft0 + ((ps->y/STEP_VERT) % 4));
+      }
+      else
+	{
+	  SetSpriteAnime(ps->sprite, SpriteWalkUp0 + ((ps->y/STEP_VERT) % 4));
+	} 
+    }
+    else {
       SetSpriteAnime(ps->sprite, SpriteWalkDown0 + ((ps->y/STEP_VERT) % 4));
     }
   } else {
     ps->d_ist = GoStop;
     if (ps->illness != IllReverse) {
-      SetSpriteAnime(ps->sprite, SpriteStopUp);
+      if (ps->illness == IllReverse2) {
+	SetSpriteAnime(ps->sprite, SpriteStopLeft);
+      }else{
+	SetSpriteAnime(ps->sprite, SpriteStopUp);
+      }
     } else {
       SetSpriteAnime(ps->sprite, SpriteStopDown);
     }
@@ -996,14 +1035,22 @@ WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
     if(ps->x<0) ps->x = PIXW; // 02-05-2002
     mazex = ps->x/BLOCK_WIDTH;
     if (ps->illness != IllReverse) {
-      SetSpriteAnime(ps->sprite, SpriteWalkLeft0 + ((ps->x/STEP_HORI) % 4));
+      if (ps->illness == IllReverse2) {
+	SetSpriteAnime(ps->sprite, SpriteWalkDown0 + ((ps->x/STEP_VERT) % 4));
+      }else{
+	SetSpriteAnime(ps->sprite, SpriteWalkLeft0 + ((ps->x/STEP_HORI) % 4));
+      }
     } else {
       SetSpriteAnime(ps->sprite, SpriteWalkRight0 + ((ps->x/STEP_HORI) % 4));
     }
   } else {
     ps->d_ist = GoStop;
     if (ps->illness != IllReverse) {
+      if (ps->illness == IllReverse2) {
+	SetSpriteAnime(ps->sprite, SpriteStopDown);
+      }else{
       SetSpriteAnime(ps->sprite, SpriteStopLeft);
+      }
     } else {
       SetSpriteAnime(ps->sprite, SpriteStopRight);
     }
@@ -1050,14 +1097,22 @@ WalkDown (BMPlayer *ps, int flag, int mazex, int mazey)
 
     mazey = ps->y/BLOCK_HEIGHT + 1;
     if (ps->illness != IllReverse) {
-      SetSpriteAnime(ps->sprite, SpriteWalkDown0 + ((ps->y/STEP_VERT) % 4));
+      if (ps->illness == IllReverse2) {
+	SetSpriteAnime(ps->sprite, SpriteWalkRight0 + ((ps->y/STEP_VERT) % 4));
+      }else{
+	SetSpriteAnime(ps->sprite, SpriteWalkDown0 + ((ps->y/STEP_VERT) % 4));
+      }
     } else {
       SetSpriteAnime(ps->sprite, SpriteWalkUp0 + ((ps->y/STEP_VERT) % 4));
     }
   } else {
     ps->d_ist = GoStop;
     if (ps->illness != IllReverse) {
-      SetSpriteAnime(ps->sprite, SpriteStopDown);
+      if (ps->illness == IllReverse2) {
+	SetSpriteAnime(ps->sprite, SpriteStopRight);
+      }else{
+	SetSpriteAnime(ps->sprite, SpriteStopDown);
+      }
     } else {
       SetSpriteAnime(ps->sprite, SpriteStopUp);
     }
@@ -1098,14 +1153,22 @@ WalkRight (BMPlayer *ps, int flag, int mazex, int mazey)
     if(ps->x>=PIXW-BLOCK_WIDTH) ps->x = 0; // 02-05-2002
     mazex = ps->x/BLOCK_WIDTH;
     if (ps->illness != IllReverse) {
-      SetSpriteAnime(ps->sprite, SpriteWalkRight0 + ((ps->x/STEP_HORI) % 4));
+      if (ps->illness == IllReverse2) {
+	SetSpriteAnime(ps->sprite, SpriteWalkUp0 + ((ps->x/STEP_VERT) % 4));
+      }else{
+	SetSpriteAnime(ps->sprite, SpriteWalkRight0 + ((ps->x/STEP_HORI) % 4));
+      }
     } else {
       SetSpriteAnime(ps->sprite, SpriteWalkLeft0 + ((ps->x/STEP_HORI) % 4));
     }
   } else {
     ps->d_ist = GoStop;
     if (ps->illness != IllReverse) {
+      if (ps->illness == IllReverse2) {
+	SetSpriteAnime(ps->sprite, SpriteStopUp);
+      }else{
       SetSpriteAnime(ps->sprite, SpriteStopRight);
+      }
     } else {
       SetSpriteAnime(ps->sprite, SpriteStopLeft);
     }
@@ -1172,6 +1235,8 @@ TeleportPlayer (BMPlayer *ps, int mazeX, int mazeY)
     i=fs[GameRandomNumber(n)];
     newMazeX=i % MAZE_W;
     newMazeY=i / MAZE_W;
+    /*to go through walls 
+      if (((ps->phantom)?(!CheckMazePhantomWall2(newMazeX,newMazeY)):(!CheckMaze(newMazeX,newMazeY))) */
     if (((ps->phantom)?(!CheckMazePhantomWall(newMazeX,newMazeY)):(!CheckMaze(newMazeX,newMazeY)))
 	&& ((mazeX != newMazeX) || (mazeY != newMazeY))) {
       SND_Play (SND_TELE1, ps->x / (PIXW / MAX_SOUND_POSITION));
@@ -1204,7 +1269,7 @@ DoWalk (BMPlayer *ps, int gameTime)
   yalt = ps->y;
 
   if (ps->illness != IllSlow || 0 == gameTime % 2) {
-    for (i = 0; i <= (ps->illness == IllRun); i ++) {
+    for (i = 0; i <= (ps->illness == IllRun)*ps->speed; i ++) {
       flag  = XBFalse;
       mazeX = ps->x / BLOCK_WIDTH;
       mazeY = ps->y / BLOCK_HEIGHT + 1;
@@ -1273,6 +1338,14 @@ DoWalk (BMPlayer *ps, int gameTime)
 	    case GoRight: ps->d_ist = GoLeft;  break;
 	    default:      break;
 	    }
+	  }
+	  if (ps->illness == IllReverse2) {
+	    switch (ps->d_ist) {
+	    case GoDown:  ps->d_ist = GoLeft;    break;
+	    case GoUp:    ps->d_ist = GoRight;  break;
+	    case GoLeft:  ps->d_ist = GoUp; break;
+	    case GoRight: ps->d_ist = GoDown;  break;
+	    default:      break;	    }
 	  }
 	  break;
 	  
@@ -1976,8 +2049,10 @@ RevivePlayer (BMPlayer *ps, int *active_player)
     ps->num_morph = 1000; 
   } 
   if (RF_Snipe== playerflags) { 
-    ps->num_morph = 1000; 
+    ps->num_snipe = 1000; 
   } 
+  ps->speed = 0;
+  
 
   if (RF_Revive == playerflags) {
     /* Written by Amilhastre */     ps->revive = 1;
