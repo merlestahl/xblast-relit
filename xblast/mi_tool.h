@@ -72,6 +72,7 @@ typedef XBBool (* XBTSUpdateFunc) (unsigned, unsigned, XBTeamState *, XBTeamStat
  */
 extern void MenuClear (void);
 extern void MenuFocus (MENU_ID);
+extern void MenuSelect (MENU_ID);
 extern void MenuSetAbort (MENU_ID);
 extern void MenuSetDefault (MENU_ID);
 extern void MenuExecFunc (MIC_button func, void *data);

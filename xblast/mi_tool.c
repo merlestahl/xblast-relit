@@ -158,6 +158,18 @@ FindItem (MENU_ID id)
  **************
 
 /*
+ * an menu item was selected (i.e Space was pressed)
+ */
+static void
+SelectItem (XBMenuItem *item)
+{
+  if (item != NULL &&
+      item->select != NULL) {
+    (*item->select) (item);
+  }
+} /* SelectItem */
+
+/*
  * clear all menu items
  */
 void
@@ -194,6 +206,15 @@ MenuSetLinks (void)
     }
   }
 } /* MenuSetLinks */
+
+/*
+ * select item
+ */
+void
+MenuSelect (MENU_ID id)
+{
+  SelectItem(FindItem(id));
+} /* MenuSelect */
 
 /*
  * set default item
@@ -737,18 +758,6 @@ MoveFocus (XBMenuKey dir)
     }
   }
 } /* MoveFocus */
-
-/*
- * an menu item was selected (i.e Space was pressed)
- */
-static void
-SelectItem (XBMenuItem *item)
-{
-  if (item != NULL &&
-      item->select != NULL) {
-    (*item->select) (item);
-  }
-} /* SelectItem */
 
 /*
  * set mouse to position
