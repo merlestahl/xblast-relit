@@ -260,8 +260,8 @@ DoShrink (int g_time)
     }
     
     /* for solid blocks kill players and delete bombs */
-    if ( (shrink_ptr->block == BTBlock) || (shrink_ptr->block == BTExtra) ) {
-      KillPlayerAt(shrink_ptr->x, shrink_ptr->y);
+    if ( (shrink_ptr->block == BTVoid) ||(shrink_ptr->block == BTBlock) || (shrink_ptr->block == BTExtra) ) {
+      KillPlayerAtGhost(shrink_ptr->block,shrink_ptr->x, shrink_ptr->y);
       DeleteBombAt(shrink_ptr->x,shrink_ptr->y);
     }
     shrink_ptr ++;

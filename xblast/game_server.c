@@ -34,6 +34,7 @@
 #include "level.h"
 #include "server.h"
 #include "status.h"
+#include "bot.h"
 
 #include "user.h"   // XBCC
 
@@ -283,6 +284,19 @@ ServerRunLevel (int numActive, const DBRoot *level)
       Server_RestartNewGame(1);
     }
     /* GAMEONFIX */
+    /* bot */
+    counter=0;
+	for (ps = player_stat,counter=1; ps < player_stat + serverGame.players.num; ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+
+	  }
+	}
+
+      if(serverGame.setup.bot||ps->bot==XBTrue){
+	fprintf(stderr," bot in server \n");
+	gestionBot (player_stat,serverAction,counter-1,serverGame.players.num);
+      }
     /* handle game turn */
     GameTurn (gameTime, serverGame.players.num, &numActive);
     /* insert any data received from clients */

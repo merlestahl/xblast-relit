@@ -33,6 +33,7 @@
  * global macros
  */
 #define TELEPORT_TIME     20 /* Define > 1 */
+#define EXTRA_GHOST_TIME 256
 #define MAX_JUNKIE_TIME (384 + GameRandomNumber(31))
 #define NEW_INVINCIBLE    64
 #define EXTRA_INVINCIBLE 160
@@ -106,6 +107,7 @@ typedef struct _bmplayer {
   int frogger;
   int laola;
   int looser;
+  int ghost;
   XBBool bot;
   int num_snipe;
   int sniping;int daleif; /* Player will daleif (galatius,sky)*/
@@ -153,6 +155,7 @@ extern void DeletePlayerSprites (void);
 extern void DropBomb (BMPlayer *ps, int type);
 extern void DoJunkie (void);
 extern void InfectOtherPlayers (int *active_player);
+extern void KillPlayerAtGhost (int block,int x, int y);
 extern void KillPlayerAt (int x, int y);
 extern int KillOtherPlayers (int team);
 extern int StunOtherPlayers (int team, int time);

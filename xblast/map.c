@@ -604,10 +604,18 @@ CheckMazeWall (int x, int y)
  /* Written by Amilhastre */   return((maze[x][y]==BTBlock) || (maze[x][y]==BTBlockRise) || (maze[x][y]==BTVoid));
  /* Written by Amilhastre */ }
 /* Skywalker go through walls*/
-int   CheckMazePhantomWall2 (int x,
+int   CheckMazeGhost (int ghost,int x,
   		 int y)
   {
-    return( (maze[x][y]==BTVoid));
+    if(!ghost) { return CheckMaze(x,y); }
+    return( (maze[x][y]==BTVoid )  /*
+				     original ghost map
+	    || (maze[x][y]<0)
+	    || (x<=0)  
+	    || (y<=0)
+	    || (x>MAZE_H )
+	    || (y>MAZE_W-4 )
+				   */);
   }
 XBBool 
 CheckMazeSolid (int x, int y)

@@ -97,7 +97,8 @@ extern void   CopyExplBlock (int x, int y, const int block[CHARH][CHARW]);
 extern BMMapTile GetBlockExtra (int x,int y);
 extern BMMapTile CheckBonuses (int x,int y);
 extern BMMapTile CheckBonuses2 (int x,int y);
-extern int CheckMazePhantomWall ();
+extern int   CheckMazePhantomWall (int x,int y);
+extern int   CheckMazeGhost (int ghost,int x, int y);
 #endif
 /*
  * end of file map.h

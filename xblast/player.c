@@ -410,6 +410,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->health         = initHealth;
     ps->illtime        = 0;
     ps->junkie         = 0;
+    ps->ghost          = 0;
     ps->dying          = 0;
     ps->stunned        = 0;
     ps->lives          = ps->in_active ? 0 : maxLives;
@@ -970,7 +971,7 @@ WalkStop (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkUp (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  if ( !(flag && CheckMaze(mazex, mazey-1))||(!((ps->phantom)?CheckMazePhantomWall(mazex, mazey-1):CheckMaze(mazex, mazey-1))&&(mazey > 1))) {
+  if ( !(flag && CheckMazeGhost(ps->ghost,mazex, mazey-1))||(!((ps->phantom)?CheckMazePhantomWall(mazex, mazey-1):CheckMaze(mazex, mazey-1))&&(mazey > 1))) {
     ps->y -= STEP_VERT;
     if(ps->y<0) ps->y = PIXH-BLOCK_HEIGHT*2; // 02-05-2002
     mazey = ps->y/BLOCK_HEIGHT+1;
@@ -1029,7 +1030,7 @@ WalkUp (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  if ( !(flag && CheckMaze(mazex -1, mazey) )||
+  if ( !(flag && CheckMazeGhost(ps->ghost,mazex -1, mazey) )||
        (!((ps->phantom)?CheckMazePhantomWall(mazex-1, mazey):CheckMaze(mazex-1, mazey))&&(mazex > 1))) {
     ps->x -= STEP_HORI;
     if(ps->x<0) ps->x = PIXW; // 02-05-2002
@@ -1090,7 +1091,7 @@ WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkDown (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  if ( !(flag && CheckMaze(mazex, mazey+1) )||
+  if ( !(flag && CheckMazeGhost(ps->ghost,mazex, mazey+1) )||
        (!((ps->phantom)?CheckMazePhantomWall(mazex, mazey+1):CheckMaze(mazex, mazey+1))&&(mazey < (MAZE_H-2)))) {
     ps->y += STEP_VERT;
     if(ps->y>=(PIXH-BLOCK_HEIGHT*2)) ps->y = 0; // 02-05-2002
@@ -1147,7 +1148,7 @@ WalkDown (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkRight (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  if ( !(flag && CheckMaze(mazex +1, mazey))||
+  if ( !(flag && CheckMazeGhost(ps->ghost,mazex +1, mazey))||
        (!((ps->phantom)?CheckMazePhantomWall(mazex+1, mazey):CheckMaze(mazex+1, mazey))&&(mazex < (MAZE_W-2)))) {
     ps->x += STEP_HORI;
     if(ps->x>=PIXW-BLOCK_WIDTH) ps->x = 0; // 02-05-2002
@@ -1357,7 +1358,22 @@ DoWalk (BMPlayer *ps, int gameTime)
       }
     }
   }/*decrement phantom time*/
-  /* Written by Amilhastre */   if (ps->phantom > 0) ps->phantom --;
+  /* Written by Amilhastre */   
+  if (ps->phantom > 0) {
+    ps->phantom --;}
+/* Added by "Belgium Guys" */ 
+ if(ps->ghost) { ps->ghost--;
+/* Written by VVL */     
+ // if (ps->through) { ps->through--; }
+ if((ps->ghost==0) && (ps->lives>0)) 
+   {
+     if(CheckMaze((ps->x/BLOCK_WIDTH),(ps->y/BLOCK_HEIGHT)+1))
+       {
+	 ps->lives=1;
+	 ps->dying=DEAD_TIME;
+       }
+   }
+ }
   /* Skywalker */
   if(ps->laola) { 
     static BMSpriteAnimation laola_animation[6] = {
@@ -1400,6 +1416,13 @@ DoWalk (BMPlayer *ps, int gameTime)
 	spm_mode = SPM_UNMAPPED;
       }
     }
+/* Added by "Belgium Guys" */     /* blinking if gost_time < 64 */
+    if((ps->ghost<64) && (ps->ghost)) { 
+      if(ps->ghost & 0x01) {
+	spm_mode |= SPM_MASKED;
+      }
+    } 
+
     /* blinking if invincible */
     if(ps->invincible > 0) {
       if (ps->invincible & 0x01) {
@@ -1631,6 +1654,31 @@ HaveAGloat (int player)
   }
 } /* HaveAGloat */
 
+/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ /**/
+ /* local function kill_player_at_ghost */
+ /**/
+ void
+ KillPlayerAtGhost (int block,int x, int y)
+ {
+   BMPlayer *ps;
+   int player;
+ 
+   for (player = 0; player < numPlayer; player ++) {
+     ps = player_stat + player;
+    if(!ps->ghost || block==BTVoid) {
+     if ( ps->lives > 0 ) {
+       if (    (ps->x < (x+1)*BLOCK_WIDTH)
+            && (ps->x > (x-1)*BLOCK_WIDTH)
+            && (ps->y < (y)  *BLOCK_HEIGHT)
+            && (ps->y > (y-2)*BLOCK_HEIGHT) ) {
+         ps->lives = 1;
+         ps->dying = DEAD_TIME;
+       }
+     }
+    }
+   }
+ }
+ 
 /*
  * 
  */
@@ -1642,15 +1690,18 @@ KillPlayerAt (int x, int y)
 
   for (player = 0; player < numPlayer; player ++) {
     ps = player_stat + player;
-    if ( ps->lives > 0 ) {
-      if (    (ps->x < (x+1)*BLOCK_WIDTH)
-	      && (ps->x > (x-1)*BLOCK_WIDTH)
-	      && (ps->y < (y)  *BLOCK_HEIGHT)
-	      && (ps->y > (y-2)*BLOCK_HEIGHT) ) {
-        ps->lives = 1;
-        ps->dying = DEAD_TIME;
+/* Added by "Belgium Guys" */
+    if(!ps->ghost) {
+      if ( ps->lives > 0 ) {
+	if (    (ps->x < (x+1)*BLOCK_WIDTH)
+		&& (ps->x > (x-1)*BLOCK_WIDTH)
+		&& (ps->y < (y)  *BLOCK_HEIGHT)
+		&& (ps->y > (y-2)*BLOCK_HEIGHT) ) {
+	  ps->lives = 1;
+	  ps->dying = DEAD_TIME;
+	}
       }
-    }
+    } 
   }
 } /* KillPlayerAt */
 

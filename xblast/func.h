@@ -38,6 +38,7 @@ extern  void SpecialExtraJunkie (BMPlayer *ps);
 extern  void SpecialExtraSlow (BMPlayer *ps);
 extern  void SpecialExtraStunOthers (BMPlayer *ps);
 extern  void SpecialExtraPoison (BMPlayer *ps);
+extern  void SpecialExtraGhost (BMPlayer *ps);
 extern XBBool ConfigLevelFunc (const DBSection *section);
 extern XBBool HasSpecialBombs (void);
 #endif

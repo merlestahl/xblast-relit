@@ -253,6 +253,17 @@ SpecialExtraSuck (BMPlayer *ps)
   ps->suck_button = XBTrue;
 } /* SpecialExtraSuck */
 
+/* 
+ * Ghost (Belgium Guys)
+ */
+void 
+SpecialExtraGhost (BMPlayer *ps)
+{
+  SND_Play (SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+  ps->ghost=EXTRA_GHOST_TIME;
+  
+} /* SpecialExtraGhost */
+
 static void 
 SpecialKeySuck (BMPlayer *ps)
 {
@@ -654,6 +665,7 @@ static DBToData extraTable[] = {
   {  "evilgrail",         (void *) SpecialExtraEvilGrail},
   { "farter",             (void *) SpecialExtraFarter},        /* skywalker */     
   { "frogger",            (void *) SpecialExtraFrogger },      /* skywalker */     
+  { "ghost",              (void *) SpecialExtraGhost },      /* skywalker */     
   { "holyGrail",          (void *) SpecialExtraHolyGrail },   
   { "igniteAll",          (void *) SpecialExtraIgniteAll },   
   { "invincible",         (void *) SpecialExtraInvincible },
@@ -742,6 +754,8 @@ ConfigLevelFunc (const DBSection *section)
     AddExtraInfo ("Farter as an extra");
   } else if (specialExtraFunc == SpecialExtraFrogger) { /* skywalker */
     AddExtraInfo ("Frogger as an extra");
+  } else if (specialExtraFunc == SpecialExtraGhost) { /* skywalker */
+    AddExtraInfo ("Ghost as an extra");
   } else if (specialExtraFunc == SpecialExtraHolyGrail) {
     AddExtraInfo ("The Holy Grail as an extra");
   } else if (specialExtraFunc == SpecialExtraIgniteAll) {
