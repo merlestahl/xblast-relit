@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -34,16 +34,22 @@
 /*
  * global prototypes
  */
-//extern void DemoInitGame (XBPlayerHost hostType, const CFGGame *cfgGame);
-extern void DemoInitGame (CFGType cfgType, const CFGGame *cfgGame); // DEMOFIX
+
+/* initialize recording */
+extern void DemoInitGame (CFGType cfgType, const CFGGame *cfgGame);
 extern void DemoInitLevel (XBAtom level);
+/* game recording */
 extern void DemoRecordFrame (int gameTime, const PlayerAction *pa);
+/* finish recording */
 extern void DemoFinishLevel (int gameTime,int winner);
 extern void DemoFinishGame (void);
-
+/* get game config for playback */
 extern XBBool DemoPlaybackConfig (CFGGame *);
+/* get level name for playback */
 extern XBAtom DemoPlaybackLevel (void);
+/* load actions for playback */
 extern XBBool DemoPlaybackStart (void);
+/* get action for playback */
 extern XBBool DemoPlaybackFrame (int gameTime, PlayerAction *pa);
 
 #endif
