@@ -276,7 +276,7 @@ Socket_HostPort (const XBSocket *pSocket, XBBool peer)
 
 /*******************
  * socket creation *
- *******************
+ *******************/
 
 /*
  * create socket structure
@@ -442,7 +442,7 @@ Socket_UnregisterWrite (XBSocket *pSocket)
 
 /*************
  * BSD calls *
- *************
+ *************/
 
 /*
  * open socket

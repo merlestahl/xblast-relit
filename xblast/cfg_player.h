@@ -109,7 +109,7 @@ typedef struct {
 /*
  * function prototypes
  */
-extern void   LoadPlayerCentral (XBBool amCentral); // XBCC 
+extern void   LoadPlayerCentral (XBBool amCentral); /* XBCC  */
 extern void   SavePlayerCentral (void);
 extern void   FinishPlayerCentral (void);
 

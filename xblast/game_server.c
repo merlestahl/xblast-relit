@@ -165,8 +165,8 @@ CheckConnections()
 } /* CheckConnections */
 
 /*
- * output flag array
- */
+ * output flag array (obsolete)
+ 
 static char *
 ShowPlayerFlags(XBBool *arr)
 {
@@ -177,7 +177,7 @@ ShowPlayerFlags(XBBool *arr)
     tmp[i] = arr[i] ? 'x' : '-';
   }
   return tmp;
-} /* ShowPlayerFlags */
+}  ShowPlayerFlags */
 
 /*
  * server waits until all clients sent given event

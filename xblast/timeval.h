@@ -80,6 +80,12 @@ __inline int gettimeofday(struct timeval *tv, struct timezone *tz)
 extern __inline int gettimeofday(struct timeval *tv, struct timezone *tz);
 #endif 
 
+#else 
+#ifdef HAVE_SYS_TIME_H
+#include <sys/time.h>
+#else
+#include <time.h>
+#endif
 #endif /* _WIN32 */
 
 #endif // winsock2

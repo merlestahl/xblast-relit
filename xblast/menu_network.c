@@ -502,36 +502,36 @@ CountPlayers()
   return cnt;
 } /* CountPlayers */
 
-/*
- * return if host is in
- */
-static XBBool
-HostIsIn(unsigned id)
-{
-  switch ( Network_GetHostState(id) ) {
-  case XBHS_Server:
-  case XBHS_In:
-  case XBHS_Ready: return XBTrue;
-  default: return XBFalse;
-  }
-} /* HostIsIn */
+/* /\* */
+/*  * return if host is in(obsolete) */
+/*  *\/ */
+/* static XBBool */
+/* HostIsIn(unsigned id) */
+/* { */
+/*   switch ( Network_GetHostState(id) ) { */
+/*   case XBHS_Server: */
+/*   case XBHS_In: */
+/*   case XBHS_Ready: return XBTrue; */
+/*   default: return XBFalse; */
+/*   } */
+/* } /\* HostIsIn *\/ */
 
-/*
- * update team mask for team counting
- */
-static void
-TeamMaskUpdate(unsigned *mask, unsigned *pl, unsigned *tm, XBTeamState team)
-{
-  if (team == XBTS_None) {
-    *pl = *pl +1;
-    return;
-  }
-  if ( ! (*mask & (1<<team)) ) {
-    /* count new team if team color, not in mask */
-    *tm = *tm + 1;
-    *mask = *mask | (1<<team);
-  }
-} /* TeamMaskUpdate */
+/* /\* */
+/*  * update team mask for team counting */
+/*  *\/ */
+/* static void */
+/* TeamMaskUpdate(unsigned *mask, unsigned *pl, unsigned *tm, XBTeamState team) */
+/* { */
+/*   if (team == XBTS_None) { */
+/*     *pl = *pl +1; */
+/*     return; */
+/*   } */
+/*   if ( ! (*mask & (1<<team)) ) { */
+/*     /\* count new team if team color, not in mask *\/ */
+/*     *tm = *tm + 1; */
+/*     *mask = *mask | (1<<team); */
+/*   } */
+/* } /\* TeamMaskUpdate *\/ */
 
 #ifdef UNNEEDED
 /*

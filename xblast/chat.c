@@ -23,6 +23,9 @@
 
 #include "chat.h"
 #include "network.h"
+#include "status.h"
+#include "server.h"
+#include "client.h"
 
 /* chat structure */
 struct _xb_chat {
@@ -444,7 +447,7 @@ Chat_NextTarget(unsigned int local) {
       chat->how = XBCM_Private;
       if (Network_GetFirstOtherPlayer(chat->fh, local, &chat->th, &chat->tp)) {
 	atom = Network_GetPlayer2(chat->th, chat->tp);
-	SetGet(GUI_AtomToString(atom), XBTrue);
+	SetGet((char *)GUI_AtomToString(atom), XBTrue);
 	Dbg_Chat("first other player = %s (%u,%u)\n", GUI_AtomToString(atom), chat->th, chat->tp);
       } else {
 	Dbg_Chat("no other players found, skipping private target\n");
@@ -454,7 +457,7 @@ Chat_NextTarget(unsigned int local) {
     case XBCM_Private:
       if (Network_GetNextOtherPlayer(chat->fh, local, &chat->th, &chat->tp)) {
 	atom = Network_GetPlayer2(chat->th, chat->tp);
-	SetGet(GUI_AtomToString(atom), XBTrue);
+	SetGet((char *)GUI_AtomToString(atom), XBTrue);
 	Dbg_Chat("next other player = %s (%u,%u)\n", GUI_AtomToString(atom), chat->th, chat->tp);
       } else {
 	chat->how = XBCM_Public;

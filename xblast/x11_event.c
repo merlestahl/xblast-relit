@@ -31,6 +31,13 @@
 #include "geom.h"
 #include "cfg_control.h"
 #include "player.h"
+#include "chat.h"
+
+#ifdef HAVE_SYS_TIME_H
+#include <sys/time.h>
+#else
+#include <time.h>
+#endif
 
 /*
  * local constants
@@ -418,7 +425,6 @@ HandleChatKey (XKeyEvent *xkey)
 {
   GameKeyEvent *key;
   KeyCode       keyCode;
-  XBEventCode ev;
   keyCode = xkey->keycode;
   key = bsearch (&keyCode, keyChatTable, numKeyChat, sizeof (GameKeyEvent), CompareKeyCode);
  if (key != NULL && Chat_isListening()) {

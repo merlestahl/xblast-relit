@@ -134,12 +134,12 @@ extern MENU_ID MenuAddCentralEntry (int x, int y, int w, const XBCentralData *st
 extern MENU_ID MenuAddInfoHeader (int x, int y, int w, const char *title); // XBCC
 extern MENU_ID MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo *stat, MIC_button func, void *funcData); // XBCC
 
-extern void SetPressed(XBBool mode);
+extern void   SetPressed(XBBool mode);
 extern XBBool GetPressed(void);
-extern void SetXBEditMapMode(XBBool mode);
+extern void   SetXBEditMapMode(XBBool mode);
 extern XBBool GetXBEditMapMode(void);
-extern int GetChatMode();
-extern void SetChatMode(int mode);
+extern int    GetChatMode(void);
+extern void   SetChatMode(int mode);
 
 #endif
 /*

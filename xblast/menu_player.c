@@ -266,7 +266,12 @@ CreatePlayerColorsMenu (void *par)
   MenuClear ();
   /* Title */
   sprintf (title, "Colors for %s", GetPlayerName (CT_Local, *atom));
-  MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
+  MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title); 
+/* string for rgb value */
+  if (COLOR_INVALID != GUI_ParseColor ("Black")) {
+    MenuAddString (MSG_LEFT, MENU_ROW (5), MSG_WIDTH, "Colorname:", MSG_EDIT, colorName, sizeof (colorName));
+    MenuAddCyclic (CheckColorName, colorName);
+  } 
   /* shape */
   MenuAddComboAtom (5*CELL_W, MENU_ROW (0), 5*CELL_W, "Shape:", 2*CELL_W, &gfxPlayer[0].shape, shapeList);
   /* set rgb value */
@@ -281,11 +286,6 @@ CreatePlayerColorsMenu (void *par)
   MenuAddColor (COLOR_RIGHT, MENU_ROW (2), COLOR_WIDTH, "Hands & Feet:", &gfxPlayer[0].handsFeet, &rgb);
   MenuAddColor (COLOR_LEFT,  MENU_ROW (3), COLOR_WIDTH, "Body:",         &gfxPlayer[0].body,      &rgb);
   MenuAddColor (COLOR_RIGHT, MENU_ROW (3), COLOR_WIDTH, "Backpack:",     &gfxPlayer[0].backpack,  &rgb);
-  /* string for rgb value */
-  if (COLOR_INVALID != GUI_ParseColor ("Black")) {
-    MenuAddString (MSG_LEFT, MENU_ROW (5), MSG_WIDTH, "Colorname:", MSG_EDIT, colorName, sizeof (colorName));
-    MenuAddCyclic (CheckColorName, colorName);
-  }
   /* sprite */
   for (i = 0; i < 4; i ++) {
     pGfxPlayer[i] = gfxPlayer;

@@ -155,7 +155,7 @@ FindItem (MENU_ID id)
 
 /**************
  * menu tools *
- **************
+ **************/
 
 /*
  * an menu item was selected (i.e Space was pressed)
