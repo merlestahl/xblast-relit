@@ -786,37 +786,31 @@ MouseItem (XBEventCode button, int x, int y)
 static XBBool
 EditEvent(XBEventCode event, XBEventData data)
 {
+  if (! mapMode) {
+    return XBFalse;
+  }
   switch (event) {
   case XBE_RMOUSE_2:
     SetOldBlock();
   case XBE_RMOUSE_1:
   case XBE_RMOUSE_3:
-    if (mapMode) {
-      setPressed = 0;
-      fprintf(stderr,"mouse1/3 released\n");
-    }
+    setPressed = 0;
     break;
   case XBE_MOUSE_2:
     SetToBlockFree();
   case XBE_MOUSE_1:
   case XBE_MOUSE_3:
-    if (mapMode) {
-      setPressed = 1;
-      fprintf(stderr,"mouse 1/3 pressed on  %i %i \n",data.pos.x, data.pos.y);
-      SetEditMapBlock(data.pos.x,data.pos.y);
-    }
-    SetMousePosition (data.pos.x, data.pos.y);
-    MouseItem (event, data.pos.x, data.pos.y);
-    break;
+    setPressed = 1;
+    fprintf(stderr,"mouse 1/3 pressed on  %i %i \n",data.pos.x, data.pos.y);
+    SetEditMapBlock(data.pos.x,data.pos.y);
+    return XBFalse; /* pass mouse buttons on to default */
     /* mouse motion event */
   case XBE_MOUSE_MOVE:
-    if (mapMode) {
-      if (setPressed) {
-	SetEditMapBlock(data.pos.x,data.pos.y);
-      }
+    if (setPressed) {
+      SetEditMapBlock(data.pos.x,data.pos.y);
     }
     UpdateMaze();
-    return XBFalse;
+    return XBFalse; /* pass mouse move to default */
   default:
     return XBFalse;
   }
