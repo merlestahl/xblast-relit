@@ -1004,7 +1004,7 @@ Server_SendAllConfigs (unsigned id)
   for (client = 0; client < MAX_HOSTS; client ++) {
     if (client == 0 || S2C_Connected (client) ) {
       /* send game configs to client */
-      S2C_SendGameConfig (id, client, client ? atomArrayHost0[client] : atomLocal);
+      S2C_SendGameConfig (id, client, atomArrayHost0[client]);
       S2C_SendHostState(id, client, Network_GetHostState(client));
       hReq = Network_GetHostStateReq(client);
       for (rclient=0; rclient<MAX_HOSTS; rclient++) {
