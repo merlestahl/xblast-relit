@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -127,9 +127,9 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
   static PlayerAction playerAction[MAX_PLAYER];
 
   /* this frame is in the future ... */
+  assert (NULL != dComm->infoFunc);
   if (gameTime > dComm->expect) {
     Dbg_Out ("DGRAM: handle frames %d-%d lost\n", dComm->expect, gameTime-1);
-    assert (NULL != dComm->actionFunc);
     if ((*dComm->infoFunc) (dComm, XBDI_LOSS)) {
       return;
     }
@@ -146,13 +146,14 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
     ignored = XBFalse;
     if (PLAYER_MASK_FINISH == data[i]) {
       Dbg_Dgram("FINISH received for gt=%u\n",gameTime);
-      assert (NULL != dComm->infoFunc);
       (void) ( (*dComm->infoFunc) (dComm,XBDI_FINISH) );
       i ++;
     } else {
       i += UnpackPlayerAction (playerAction, data + i);
       if (gameTime != dComm->expect) {
 	Dbg_Dgram ("ignoring action for gt=%u, expected gt=%u\n",gameTime, dComm->expect);
+	dComm->ignore = gameTime;
+	(void) ( (*dComm->infoFunc) (dComm,XBDI_IGNORE) );
 	ignored = XBTrue;
       } else {
 	Dbg_Dgram ("accepting action for gt=%u\n",gameTime);
@@ -168,7 +169,6 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
     gameTime ++;
   }
   dComm->rcvnext = gameTime;
-  assert (NULL != dComm->actionFunc);
   (void) ((*dComm->infoFunc) (dComm, XBDI_PARSED));
   /*
   if (dComm->primary) {
@@ -203,9 +203,11 @@ ReadDgram (XBComm *comm)
     /* match hosts */
     if (0 == strcmp (host, dComm->host)) {
       dComm->connected  = Net_ConnectUdp (comm->socket, host, port);
-      dComm->host       = NULL;
       if (dComm->connected) {
 	Dbg_Dgram("successfully connected!\n");
+	/* no further hostname checking */
+	dComm->host       = NULL;
+	(void) (*dComm->infoFunc) (dComm, XBDI_CONSUCC);
 	return XCR_OK;
       } else {
 	Dbg_Dgram("failed to connect!\n");
@@ -265,9 +267,7 @@ WriteDgram (XBComm *comm)
     if (! Net_SendDatagram (dComm->snd, comm->socket) ) {
       Dbg_Dgram("failed to send datagram!\n");
       assert(NULL != dComm->infoFunc);
-      if ( (*dComm->infoFunc) (dComm, XBDI_WRITEERR)) {
-	return XCR_Error;
-      }
+      return (*dComm->infoFunc) (dComm, XBDI_WRITEERR) ? XCR_Error : XCR_OK;
     }
     /* success, update send info for frames */
     dComm->sndfirst = dComm->buffirst;
@@ -296,12 +296,12 @@ static XBCommResult
 DeleteDgram (XBComm *comm)
 {
   XBCommDgram *dgram = (XBCommDgram *) comm;
-
   assert (dgram != NULL);
   CurrentStatus(dgram);
   if (NULL != dgram->snd) {
     Net_DeleteDatagram (dgram->snd);
   }
+  (void) (dgram->infoFunc) (dgram, XBDI_CLOSE);
   CommFinish (&dgram->comm);
   free (dgram);
   Dbg_Dgram("instance removed\n");
@@ -322,20 +322,21 @@ Dgram_CommInit (XBCommDgram *dComm, XBCommType commType, XBSocket *pSocket,
   assert (NULL != actionFunc);
   /* set values */
   CommInit (&dComm->comm, commType, pSocket, ReadDgram, WriteDgram, DeleteDgram);
-  dComm->snd        	 = NULL;
-  dComm->port       	 = Net_LocalPort (pSocket);
+  dComm->snd	 = NULL;
+  dComm->port	 = Net_LocalPort (pSocket);
   dComm->host            = NULL;
   dComm->connected       = XBFalse;
-  dComm->rcvfirst  	 = 0;
-  dComm->rcvnext   	 = 0;
-  dComm->buffirst  	 = 0;
-  dComm->bufnext   	 = 0;
-  dComm->sndfirst  	 = 0;
-  dComm->sndnext   	 = 0;
+  dComm->rcvfirst	 = 0;
+  dComm->rcvnext	 = 0;
+  dComm->buffirst	 = 0;
+  dComm->bufnext	 = 0;
+  dComm->sndfirst	 = 0;
+  dComm->sndnext	 = 0;
+  dComm->ignore          = 0;
   dComm->queue           = 0;
-  dComm->expect  	 = 0;
-  dComm->pingFunc 	 = pingFunc;
-  dComm->infoFunc 	 = infoFunc;
+  dComm->expect	         = 0;
+  dComm->pingFunc	 = pingFunc;
+  dComm->infoFunc	 = infoFunc;
   dComm->actionFunc      = actionFunc;
   dComm->lastSnd.tv_sec  = 0;
   dComm->lastSnd.tv_usec = 0;
