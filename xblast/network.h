@@ -18,7 +18,7 @@
  *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.
- * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 #ifndef XBLAST_NETWORK_H
 #define XBLAST_NETWORK_H
@@ -60,7 +60,20 @@ typedef enum {
   XBNW_P4,
   XBNW_P5,
   XBNW_P6,
+#ifdef SMPF
   XBNW_P7,                /* error 30 */
+  XBNW_P8,             
+  XBNW_P9,             
+  XBNW_P10,             
+  XBNW_P11,             
+  XBNW_P12,             /* 35 */
+  XBNW_P13,             
+  XBNW_P14,            
+  XBNW_P15,            
+  XBNW_P16,  
+  XBNW_P16,   
+#endif             
+  XBNW_ASYNC,            /* 40 */
 
   /* no new message behind this line */
   XBNW_MAX
