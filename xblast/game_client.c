@@ -315,9 +315,9 @@ ClientRunLevel (int numActive, const DBRoot *level)
   GUI_SetKeyboardMode (KB_XBLAST);
   GUI_SetMouseMode (XBTrue);
   /* play music if requested */
-  if (clientGame.setup.Music){
-    SND_Load (SND_SNG1);
-    SND_Play (SND_SNG1, SOUND_MIDDLE_POSITION);
+  if (clientGame.setup.Music) {
+    SND_Load (clientGame.setup.Music);
+    SND_Play (clientGame.setup.Music, SOUND_MIDDLE_POSITION);
   }
   /* now start level */
   do {

@@ -27,6 +27,7 @@
 #include "color.h"
 #include "event.h"
 #include "net_tele.h"
+#include "snd.h"
 
 /* player controls */
 typedef enum {
@@ -119,7 +120,7 @@ typedef struct {
   XBBool     rated; // XBCC
   XBBool     bot;
   XBBool     beep;
-  XBBool     Music;
+  SND_Id     Music;
   int        recLives;
 } CFGGameSetup;
 
@@ -132,7 +133,7 @@ typedef struct {
   XBBool      allowNat;
   XBBool      central;  // XBCC
   XBBool      beep;
-  XBBool     Music;
+  SND_Id      Music;
   const char *game;
 } CFGGameHost;
 

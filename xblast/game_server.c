@@ -363,8 +363,8 @@ ServerRunLevel (int numActive, const DBRoot *level)
   GUI_SetMouseMode (XBFalse);
   /* play music, if requested */
   if (serverGame.setup.Music){
-    SND_Load (SND_SNG1);
-    SND_Play (SND_SNG1, SOUND_MIDDLE_POSITION);
+    SND_Load (serverGame.setup.Music);
+    SND_Play (serverGame.setup.Music, SOUND_MIDDLE_POSITION);
   }
   Dbg_Game("starting level!\n");
   /* update central entry */

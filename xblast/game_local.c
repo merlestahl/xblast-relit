@@ -88,9 +88,9 @@ LocalRunLevel (int numActive, const DBRoot *level)
   GUI_SetTimer (frameTime, XBTrue);
   GUI_SetKeyboardMode (KB_XBLAST);
   GUI_SetMouseMode (XBFalse);
-  if(localGame.setup.Music){
-  SND_Load (SND_SNG1);
-  SND_Play (SND_SNG1,SOUND_MIDDLE_POSITION);
+  if (localGame.setup.Music){
+    SND_Load (localGame.setup.Music);
+    SND_Play (localGame.setup.Music,SOUND_MIDDLE_POSITION);
   }
   ClearPlayerAction (localAction);
   oldaction=PlayerActionToByte(&localAction[0]);

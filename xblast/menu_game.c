@@ -118,6 +118,16 @@ static XBComboEntryList levelOrderList[] = { // LRF
   { "Time"   ,   3 , NULL, ATOM_INVALID, },
   { NULL     ,   0 , NULL, ATOM_INVALID, },
 };
+static XBComboEntryList musicList[] = { // LRF
+  { "None",    0, NULL, ATOM_INVALID, },
+  { "Song1",   SND_SNG1 , NULL, ATOM_INVALID, },
+  { "Song2",   SND_SNG2 , NULL, ATOM_INVALID, },
+  { "Song3",   SND_SNG3 , NULL, ATOM_INVALID, },
+  { "Song4",   SND_SNG4 , NULL, ATOM_INVALID, },
+  { "Song5",   SND_SNG5 , NULL, ATOM_INVALID, },
+  { "Song6",   SND_SNG6 , NULL, ATOM_INVALID, },
+  { NULL   ,   0 , NULL, ATOM_INVALID, },
+};
 static XBComboEntryList frameRateList[] = {
   { "10",  10, NULL, ATOM_INVALID, },
   { "12",  12, NULL, ATOM_INVALID, },
@@ -541,7 +551,7 @@ CreateSetupItems (int x, CFGGameSetup *gameSetup, XBBool networkGame)
   MenuAddComboInt  (x, MENU_ROW (3), 5*CELL_W, "Level Order:",     2*CELL_W, &gameSetup->levelOrder, levelOrderList);
   MenuAddComboInt  (x, MENU_ROW (4), 5*CELL_W, "Info screen:",     2*CELL_W, &gameSetup->infoTime, waitInfoList);
   MenuAddComboBool (x, MENU_ROW (5), 5*CELL_W, "Record Demo:",     2*CELL_W, &gameSetup->recordDemo); 
-  MenuAddComboBool (x-6*CELL_W, MENU_ROW (6), 5*CELL_W, "Music:",     2*CELL_W, &gameSetup->Music);
+  MenuAddComboInt (x-6*CELL_W, MENU_ROW (6), 5*CELL_W, "Music:",     2*CELL_W, (int *) &gameSetup->Music, musicList);
   if(networkGame) {
     MenuAddComboInt  (x, MENU_ROW (6), 5*CELL_W, "Team Mode:",       2*CELL_W, (int *) &gameSetup->teamMode, teamModeList);
     MenuAddComboBool (x, MENU_ROW (7), 5*CELL_W, "Rated Game:",      2*CELL_W, &gameSetup->rated); // XBCC
