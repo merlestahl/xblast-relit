@@ -301,7 +301,7 @@ int number;
   int i, f;
   static char *path_list[3] = {
     NULL,
-    ".",
+    GAME_DATADIR"/",
     ".",
   };
 
