@@ -71,7 +71,6 @@ main (int argc, char *argv[])
 #if defined(XBLAST_SOUND)
   CFGSoundSetup  soundSetup;
 #endif
-  CFGGameHost cfgServermain;
   XBPlayerHost   hostType;
   XBBool         autoCentral;
   XBBool   nsound;
