@@ -48,9 +48,9 @@ ReceivePing (XBCommDgram *dComm, unsigned clientID, unsigned short pingTime)
     Dgram_SendPing (dComm);
   } else {
     /* we have received the ping time of a client */
-    if (pingTime < 0xFFFF) {
+    if (pingTime < 0xFFFE) {
       Client_ReceivePingTime (clientID, (int) ((unsigned) pingTime) );
-    Dbg_D2S("server sends pingtime for client %u (%u)\n", clientID, pingTime);
+      Dbg_D2S("server sends pingtime for client %u (%u)\n", clientID, pingTime);
     } else {
       Client_ReceivePingTime (clientID, -1);
     }
@@ -60,34 +60,39 @@ ReceivePing (XBCommDgram *dComm, unsigned clientID, unsigned short pingTime)
 
 /*
  * client encountered some event while parsing
- * return XBTrue will trigger delete handler, i.e. free the allocated mem
+ * return XBTrue will trigger delete handler
  */
 static XBBool
 ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
 {
   assert (dgram != NULL);
   switch (info) {
+  case XBDI_CONFAIL:
+    Dbg_D2S("failed to connect to server!\n");
+    return( Client_DgramEvent(XBCC_ConnFailed) );
+  case XBDI_CONSUCC:
+    Dbg_D2S("udp connection established to server!\n");
+    return( Client_DgramEvent(XBCC_ConnFailed) );
   case XBDI_LOSS:
-    /* client received future frames - data loss */
     Dbg_D2S("data loss from server!\n");
-    return( Client_DgramError(XBCC_Loss) );
+    return( Client_DgramEvent(XBCC_Loss) );
   case XBDI_FINISH:
-    /* client received finish */
     Dbg_D2S("receive FINISH from server!\n");
     Client_ReceiveFinish ();
     return XBFalse;
-  case XBDI_WRITEERR:
-    /* client failed to write */
-    Dbg_D2S("write error to server!\n");
-    return( Client_DgramError(XBCC_WriteError) );
-  case XBDI_CONFAIL:
-    /* failed to establish connection */
-    Dbg_D2S("failed to connect to server!\n");
-    return( Client_DgramError(XBCC_ConnFailed) );
+  case XBDI_IGNORE:
+    Dbg_D2S("gametime %u from server ignored\n", dgram->ignore);
+    return XBFalse;
   case XBDI_PARSED:
-    /* data from server is parsed */
+    Dbg_D2S("Frames parsed [%u,%u]\n", dgram->rcvfirst, dgram->rcvnext);
     dgram->queue = dgram->rcvfirst;
     return XBFalse;
+  case XBDI_WRITEERR:
+    Dbg_D2S("write error to server!\n");
+    return( Client_DgramEvent(XBCC_WriteError) );
+  case XBDI_CLOSE:
+    Dbg_D2C("udp to server removed\n");
+    return( Client_DgramEvent(XBCC_DgramClosed) );
   default:
     Dbg_D2S("unrecognized dgram info!\n");
     return XBFalse;
@@ -120,14 +125,14 @@ D2S_CreateComm (const char *localname, const char *hostname, unsigned short port
   /* create socket */
   pSocket = Net_BindUdp (localname, 0);
   if (NULL == pSocket) {
-    Dbg_D2S("failed to create socket to server\n");
+    Dbg_D2S("failed to create udp to server\n");
     return NULL;
   }
   Dbg_D2S("created udp to server\n");
   /* connect it */
   if (! Net_ConnectUdp (pSocket, hostname, port)) {
     Net_Close (pSocket);
-    Dbg_D2S("failed to connect to server %s:%u\n",hostname,port);
+    Dbg_D2S("failed to connect udp to server %s:%u\n",hostname,port);
     return NULL;
   }
   Dbg_D2S("connected to server %s:%u\n",hostname,port);
@@ -137,7 +142,6 @@ D2S_CreateComm (const char *localname, const char *hostname, unsigned short port
   /* set values */
   Dgram_CommInit (&dComm->dgram, COMM_DgServer, pSocket, ReceivePing, ReceiveInfo, ReceivePlayerAction);
   /* that's all */
-  Dbg_D2S("established handlers !\n");
   return &dComm->dgram.comm;
 } /* D2C_CreateComm */
 
