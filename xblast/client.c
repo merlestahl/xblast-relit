@@ -540,53 +540,60 @@ Client_ReceiveDisconnect (unsigned id)
 void
 Client_ReceiveHostState (unsigned id, unsigned state)
 {
-  assert( id < MAX_HOSTS);
-  hostState[id] = state;
-  Network_QueueEvent (XBNW_HostChange, id);
+  if (id < MAX_HOSTS) {
+    hostState[id] = state;
+    /* TODO: get rid of these events, not needed for -DSTATES */
+    Network_QueueEvent (XBNW_HostChange, id);
+  } else {
+    Dbg_Client("received invalid host state\n");
+    /* TODO: Client_StreamError ? */
+  }
 } /* Client_ReceiveHostState */
 
 /*
  * receive host state request for a host
  */
 void
-Client_ReceiveHostStateReq (unsigned id, unsigned state, unsigned who)
+Client_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state)
 {
-  assert(id < MAX_HOSTS);
-  assert(who < MAX_HOSTS);
-  hostStateReq[id][who] = state;
-  Network_QueueEvent (XBNW_HostChange, id);
+  if (who < MAX_HOSTS && id < MAX_HOSTS) {
+    hostStateReq[id][who] = state;
+  } else {
+    Dbg_Client("received invalid host state request\n");
+    /* TODO: Client_StreamError ? */
+  }
 } /* Client_ReceiveHostState */
 
 /*
  * receive team state for a host/player
  */
 void
-Client_ReceiveTeamState (unsigned hpid, unsigned team)
+Client_ReceiveTeamState (unsigned host, unsigned player, unsigned team)
 {
-  /* TODO !!
-  assert(h < MAX_HOSTS);
-  assert(p < MAX_PLAYER);
-  teamState[h][p] = team;
-  */
-  Network_QueueEvent (XBNW_TeamChange, hpid);
-  Network_QueueEvent (XBNW_TeamChangeData, team);
+  if (host < MAX_HOSTS && player < MAX_PLAYER) {
+    teamState[host][player] = team;
+    /* TODO: get rid of these events, not needed for -DSTATES */
+    Network_QueueEvent (XBNW_TeamChange, host * NUM_LOCAL_PLAYER + player);
+    Network_QueueEvent (XBNW_TeamChangeData, team);
+  } else {
+    Dbg_Client("received invalid team state\n");
+    /* TODO: Client_StreamError ? */
+  }
 } /* Client_ReceiveTeamState */
 
 /*
  * receive team state for a host/player
  */
 void
-Client_ReceiveTeamStateReq (unsigned hpid, unsigned team, unsigned who)
+Client_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team)
 {
-  /* TODO !!
-  assert(h < MAX_HOSTS);
-  assert(p < MAX_PLAYER);
-  assert(who < MAX_HOSTS);
-  teamStateReq[h][p][who] = team;
-  */
-  Network_QueueEvent (XBNW_TeamChange, hpid);
-  Network_QueueEvent (XBNW_TeamChangeData, team);
-} /* Client_ReceiveTeamState */
+  if (who < MAX_HOSTS && host < MAX_HOSTS && player < MAX_PLAYER) {
+    teamStateReq[host][player][who] = team;
+  } else {
+    Dbg_Client("received invalid team state request\n");
+    /* TODO: Client_StreamError ? */
+  }
+} /* Client_ReceiveTeamStateReq */
 
 /*
  * receive chat line, TODO: move handling to chat.c

@@ -198,9 +198,10 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
 static XBCommResult
 HandleActivate (XBCommStream *stream, const XBTelegram *tele)
 {
-  const void *data;
+  const char *data;
   size_t      len;
   unsigned    value;
+  unsigned    tmp;
 
   data = Net_TeleData (tele, &len);
   switch (Net_TeleID (tele)) {
@@ -249,7 +250,26 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
   case XBT_ID_TeamChange:
     if (NULL != data && 1 == sscanf (data, "%u", &value) ) {
       Dbg_C2S("server has sent team state!\n");
-      Client_ReceiveTeamState (Net_TeleIOB (tele), value);
+      tmp = Net_TeleIOB(tele);
+      Client_ReceiveTeamState (tmp / NUM_LOCAL_PLAYER, tmp % NUM_LOCAL_PLAYER, value);
+    } else {
+      Dbg_C2S("server has sent invalid team state!\n");
+      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+    }
+    break;
+  case XBT_ID_HostChangeReq:
+    if (len == 3) {
+      Dbg_C2S("server has sent host state\n");
+      Client_ReceiveHostStateReq (data[0], data[1], data[2]);
+    } else {
+      Dbg_C2S("server has sent invalid host state!\n");
+      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+    }
+    break;
+  case XBT_ID_TeamChangeReq:
+    if (len == 4) {
+      Dbg_C2S("server has sent team state request!\n");
+      Client_ReceiveTeamStateReq (data[0], data[1], data[2], data[3]);
     } else {
       Dbg_C2S("server has sent invalid team state!\n");
       return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
@@ -318,9 +338,10 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
 static XBCommResult
 DeleteToServer (XBComm *comm)
 {
-  XBCommToServer *toServer = (XBCommStream *) comm;
+  XBCommStream *stream = (XBCommStream *) comm;
+  XBCommToServer *toServer = (XBCommToServer *) stream;
   /* delete communication */
-  Stream_CommFinish (toServer);
+  Stream_CommFinish (stream);
   /* check if expected */
   if (toServer->expecteof) {
     /* just inform client */
@@ -461,26 +482,36 @@ C2S_SendHostState (XBComm *comm, unsigned state)
  * queue host state request to server
  */
 void
-C2S_SendHostStateReq (XBComm *comm, unsigned who, unsigned state)
+C2S_SendHostStateReq (XBComm *comm, unsigned host, unsigned state)
 {
   XBCommStream *stream = (XBCommStream *) comm;
+  char tmp[2];
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
-  Dbg_C2S("TODO! queued host state request host #%u->%u to server!\n", who, state);
+  tmp[0] = host & 0xff;
+  tmp[1] = state & 0xff;
+  Socket_RegisterWrite (CommSocket (&stream->comm));
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChangeReq, 0, tmp, sizeof (tmp)) );
+  Dbg_C2S("queued host state request host #%u->%u to server!\n", host, state);
 } /* C2S_SendHostStateReq */
 
 /*
  * queue team state request to server
  */
 void
-C2S_SendTeamStateReq (XBComm *comm, unsigned who, unsigned player, unsigned team)
+C2S_SendTeamStateReq (XBComm *comm, unsigned host, unsigned player, unsigned team)
 {
   XBCommStream *stream = (XBCommStream *) comm;
+  char tmp[3];
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
-  Dbg_C2S("TODO! queued team state request host #%u:%u->%u to server!\n", who, player, team);
+  tmp[0] = host & 0xff;
+  tmp[1] = player & 0xff;
+  tmp[2] = team & 0xff;
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChangeReq, 0, tmp, sizeof (tmp)) );
+  Dbg_C2S("queued team state request host #%u(%u)->%u to server!\n", host, player, team);
 } /* C2S_SendHostStateReq */
 
 /*
