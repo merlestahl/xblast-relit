@@ -145,6 +145,7 @@ extern XBBool Network_TeamReqClientsAgree(unsigned host, unsigned player, unsign
 
 /* version data */
 extern void Network_ReceiveVersion(unsigned host, const XBVersion *ver);
+extern void Network_ShowVersions();
 
 #endif
 /*

@@ -41,9 +41,18 @@ typedef struct {
 } XBVersion;
 
 extern void Version_GetLocal(XBVersion *);
-extern char * Version_ToString(XBVersion);
+extern void Version_GetJoint(XBVersion *);
+
+extern char * Version_ToString(const XBVersion *);
+extern void Version_ShowData();
+
 extern void Version_Clear(XBVersion *);
-extern XBBool Version_isDefined(XBVersion *);
+extern XBBool Version_isDefined(const XBVersion *);
+
+extern void Version_Reset();
+extern int Version_Compare(const XBVersion *v1, const XBVersion *v2);
+extern void Version_Join(XBVersion *);
+
 #endif
 /*
  * end of file version.h

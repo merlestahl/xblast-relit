@@ -408,13 +408,14 @@ Server_DgramEvent (unsigned clientID, XBServerConstants code)
 static XBBool
 CheckRemoteVersionServer(unsigned id, XBAtom atom) {
   XBVersion ver;
-
   if (! RetrieveGameVersion( CT_Remote, atom, &ver ) ) {
     Dbg_Server("host #%u sent no version, is < 2.10\n", id);
     return XBFalse;
   }
   Network_ReceiveVersion(id,&ver);
-  Dbg_Server("host #%u version = %s\n", id, Version_ToString(ver));
+  Dbg_Server("host #%u version = %s\n", id, Version_ToString(&ver));
+  Network_ShowVersions();
+  Version_ShowData();
   return XBTrue;
 } /* CheckRemoteVersion */
 

@@ -24,26 +24,40 @@
 #include "version.h"
 #include "atom.h"
 
+static const XBVersion localVersion = {
+  VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
+};
+static XBVersion jointVersion = {
+  VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
+};
+
 /*
  * return local version data as XBVersion
  */
 void
 Version_GetLocal(XBVersion *ver) {
   assert(NULL != ver);
-  ver->major = VERSION_MAJOR;
-  ver->minor = VERSION_MINOR;
-  ver->patch = VERSION_PATCH;
-} /* GetLocalVersion */
+  *ver = localVersion;
+} /* Version_GetLocal */
+
+/*
+ * return local version data as XBVersion
+ */
+void
+Version_GetJoint(XBVersion *ver) {
+  assert(NULL != ver);
+  *ver = jointVersion;
+} /* Version_GetJoint */
 
 /*
  * return temporary version string
  */
 char *
-Version_ToString(XBVersion ver) {
+Version_ToString(const XBVersion *ver) {
   static char tmp[20];
-  sprintf(tmp,"%i.%i.%i",ver.major,ver.minor,ver.patch);
+  sprintf(tmp,"%i.%i.%i",ver->major,ver->minor,ver->patch);
   return tmp;
-} /* VersionToString */
+} /* Version_ToString */
 
 /*
  * clear a version string
@@ -61,11 +75,66 @@ Version_Clear(XBVersion *ver)
  * clear a version string
  */
 XBBool
-Version_isDefined(XBVersion *ver)
+Version_isDefined(const XBVersion *ver)
 {
   assert (NULL != ver);
   return ( ver->major != 0 || ver->minor!=0 || ver->patch!=0);
-} /* Version_Clear */
+} /* Version_isDefined */
+
+/*
+ * reset joint version to local
+ */
+void
+Version_Reset()
+{
+  jointVersion = localVersion;
+} /* Version_Reset */
+
+/*
+ * compare two versions
+ */
+int
+Version_Compare(const XBVersion *v1, const XBVersion *v2) {
+  assert(NULL != v1);
+  assert(NULL != v2);
+  if (v1->major > v2->major) {
+    return(1);
+  } else if (v1->major < v2->major) {
+    return(-1);
+  }
+  if (v1->minor > v2->minor) {
+    return(1);
+  } else if (v1->minor < v2->minor) {
+    return(-1);
+  }
+  if (v1->patch > v2->patch) {
+    return(1);
+  } else if (v1->patch < v2->patch) {
+    return(-1);
+  }
+  return(0);
+} /* Version_Compare */
+
+/*
+ * join another version number (if defined) to jointVersion
+ */
+void
+Version_Join(const XBVersion *ver)
+{
+  assert(NULL != ver);
+  if (Version_isDefined(ver) && Version_Compare(ver,&jointVersion)<0) {
+    jointVersion = *ver;
+  }
+} /* Version_Join */
+
+/*
+ * show version data
+ */
+void
+Version_ShowData()
+{
+  Dbg_Out("***\nlocal version = %s\njoint version = %s\n***\n", Version_ToString(&localVersion), Version_ToString(&jointVersion));
+} /* ShowData */
 
 /*
  * end of file com.c

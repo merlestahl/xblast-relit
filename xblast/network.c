@@ -85,9 +85,12 @@ Network_ClearHost(unsigned id)
     teamState[id][pl] = XBTS_Invalid;
 #endif
   }
+  Version_Clear(&hostVersion[id]);
+  Version_Reset();
   for (host = 0; host<MAX_HOSTS; host++) {
     hostStateReq[id][host] = XBHS_None;
     hostStateReq[host][id] = XBHS_None;
+    Version_Join(&hostVersion[host]);
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
 #ifndef OLDMENUS
       teamStateReq[id][pl][host] = XBTS_Invalid;
@@ -96,11 +99,10 @@ Network_ClearHost(unsigned id)
     }
   }
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
-  Version_Clear(&hostVersion[id]);
 #ifdef DEBUG_NETWORK
   Dbg_Network("cleared host data #%u\n",id);
 #endif
-} /* Network_Clear */
+} /* Network_ClearHost */
 
 /*
  * clear all host and event data
@@ -123,6 +125,7 @@ Network_Clear()
     Version_Clear(&hostVersion[id]);
   }
   Version_Clear(&hostVersion[0]);
+  Version_Reset();
   Network_SetType(XBNT_None);
 #ifdef DEBUG_NETWORK
   Dbg_Network("cleared all host data\n");
@@ -636,16 +639,16 @@ Network_TeamReqClientsAgree(unsigned host, unsigned player, unsigned state)
 /*
  * show currently stored versions
  */
-static void
-ShowVersions()
+void
+Network_ShowVersions()
 {
   unsigned id;
   for (id=0; id<MAX_HOSTS; id++) {
     if (Version_isDefined(&hostVersion[id])) {
-      fprintf(stderr,"host version #%2u: %s\n", id, Version_ToString(hostVersion[id]));
+      fprintf(stderr,"host version #%2u: %s\n", id, Version_ToString(&hostVersion[id]));
     }
   }
-} /* ShowVersions */
+} /* Network_ShowVersions */
 
 /*
  * receive version data from a host
@@ -654,12 +657,9 @@ void
 Network_ReceiveVersion(unsigned host, const XBVersion *ver)
 {
   assert(host<MAX_HOSTS);
-extern void StoreGameVersion (CFGType, XBAtom atom, const XBVersion *);
-  hostVersion[host].major = ver->major;
-  hostVersion[host].minor = ver->minor;
-  hostVersion[host].patch = ver->patch;
+  hostVersion[host] = *ver;
+  Version_Join(ver);
   Dbg_Network("receive version for host %u\n", host);
-  ShowVersions();
 } /* Network_ReceiveVersion */
 
 /*

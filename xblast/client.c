@@ -290,7 +290,6 @@ Client_DgramEvent (XBClientConstants code)
 static XBBool
 CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
   XBVersion ver;
-
   /* check if initial game config from server - no version info here */
   if (cfg->num == 0) {
     Dbg_Client("Initial game config, ignoring version\n");
@@ -301,8 +300,10 @@ CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
     Dbg_Client("host %u sent no version, is < 2.10\n", id);
     return XBFalse;
   }
-  Dbg_Client("host %u version = %s\n", id, Version_ToString(ver));
+  Dbg_Client("host %u version = %s\n", id, Version_ToString(&ver));
   Network_ReceiveVersion(id, &ver);
+  Network_ShowVersions();
+  Version_ShowData();
   return XBTrue;
 } /* CheckRemoteVersion */
 
