@@ -166,7 +166,7 @@ CheckConnections()
 
 /*
  * output flag array (obsolete)
- 
+ */
 static char *
 ShowPlayerFlags(XBBool *arr)
 {
@@ -177,7 +177,7 @@ ShowPlayerFlags(XBBool *arr)
     tmp[i] = arr[i] ? 'x' : '-';
   }
   return tmp;
-}  ShowPlayerFlags */
+} /* ShowPlayerFlags */
 
 /*
  * server waits until all clients sent given event
@@ -198,7 +198,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
   Dbg_Game("linked players  |%s|\n",ShowPlayerFlags(playerLinked));
   /* set timer, disable keys/mouse */
   GUI_SetTimer (FRAME_TIME, XBTrue);
-  GUI_SetKeyboardMode (KB_CHAT);
+  GUI_SetKeyboardMode (KB_XBLAST);
   GUI_SetMouseMode (XBFalse);
   /* loop until all clients have reported back */
   do {
@@ -216,6 +216,12 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
     xbEvent = GUI_WaitEvent (&eData);
     /* check for network events when timer triggers */
     switch (xbEvent) {
+    case XBE_XBLAST:
+      /* check for escape */
+      if (eData.value == XBXK_EXIT) {
+	return XBFalse;
+      }
+      break;
     case XBE_TIMER:
       /* try to flush udp connections, if requested */
       if (needFlush) {
@@ -240,7 +246,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	      Dbg_Game("unlinked player %i (host %i), network error\n",i,id);
 	      playerLinked[i] = XBFalse;
 	      break;
-	    case XBNW_Disconnected: break;
+	    case XBNW_Disconnected:
 	      Dbg_Game("unlinked player %i, (host %i), disconnected\n",i,id);
 	      playerLinked[i] = XBFalse;
 	      break;
@@ -248,13 +254,14 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	    }
 	  }
 	}
-      default:
-	/* check for chat event */
-	Chat_Event(xbEvent, eData);
-	break;
       }
-      /* TODO: limit timer events and disconnect all non-responding hosts */
+      break;
+    default:
+      /* check for chat event */
+      (void) Chat_Event(xbEvent, eData);
+      break;
     }
+    /* TODO: limit timer events and disconnect all non-responding hosts */
   } while (num > 0);
   return XBTrue;
 } /* WaitForClientEvent */
@@ -571,7 +578,6 @@ RunServerGame (void)
   /* play levels */
   do {
     /* negotiate next level */
-    Chat_Deactivate();
     if (SendLevelToClients(&level) == -1) {
       GUI_ErrorMessage("Level negotiations failed!");
       goto Exit;

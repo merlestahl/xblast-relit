@@ -124,7 +124,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
   /* set timer */
   GUI_SetTimer (FRAME_TIME, XBTrue);
   /* no keys/mouse */
-  GUI_SetKeyboardMode (KB_CHAT);
+  GUI_SetKeyboardMode (KB_XBLAST);
   GUI_SetMouseMode (XBFalse);
   /* get events */
   while (1) {
@@ -133,56 +133,56 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
     /* wait for xblast event */
     xbEvent = GUI_WaitEvent (&eData);
     switch (xbEvent) {
+    case XBE_XBLAST:
+      /* check for escape */
+      break;
     case XBE_TIMER:
-      /* if timer triggers, check network events */
-      if (XBE_TIMER == xbEvent ) {
-	/* try to flush udp connections */
-	if (needFlush) {
-	  needFlush = Client_FlushPlayerAction ();
-	}
-	/* loop through all network events that accumulated */
-	while (XBNW_None != (netEvent = Network_GetEvent (&id) ) ) {
-	  if (netEvent == waitEvent) {
-	    /* event waited for, return success*/
-	    return XBTrue;
-	  } else {
-	    /* otherwise check for disconnect */
-	    switch (netEvent) {
-	    case XBNW_Disconnected:
-	      if (id == 0 && waitEvent != XBNW_None) {
-		/* server disconnected, but client still waiting, return failure */
-		sprintf(exitMsg, "server disconnected");
-		Dbg_Game("exit - %s\n", exitMsg);
-		return XBFalse;
-	      } else {
-		/* another client disconnected, unlike its players */
-		Dbg_Game("client #%u disconnected\n", id);
-		host = XBPH_Client1 + id - 1;
-		for (i = 0; i < clientGame.players.num; i ++) {
-		  if (clientGame.players.host[i] == host) {
-		    playerLinked[i] = XBFalse;
-		    Dbg_Game ("unlink player %d\n", i);
-		  }
-		}
-	      }
-	      break;
-	    case XBNW_Error:
-	      /* network error, return failure */
-	      sprintf(exitMsg, "network error to server");
+      /* try to flush udp connections */
+      if (needFlush) {
+	needFlush = Client_FlushPlayerAction ();
+      }
+      /* loop through all network events that accumulated */
+      while (XBNW_None != (netEvent = Network_GetEvent (&id) ) ) {
+	if (netEvent == waitEvent) {
+	  /* event waited for, return success*/
+	  return XBTrue;
+	} else {
+	  /* otherwise check for disconnect */
+	  switch (netEvent) {
+	  case XBNW_Disconnected:
+	    if (id == 0 && waitEvent != XBNW_None) {
+	      /* server disconnected, but client still waiting, return failure */
+	      sprintf(exitMsg, "server disconnected");
 	      Dbg_Game("exit - %s\n", exitMsg);
 	      return XBFalse;
-	    default:
-	      break;
+	    } else {
+	      /* another client disconnected, unlike its players */
+	      Dbg_Game("client #%u disconnected\n", id);
+	      host = XBPH_Client1 + id - 1;
+	      for (i = 0; i < clientGame.players.num; i ++) {
+		if (clientGame.players.host[i] == host) {
+		  playerLinked[i] = XBFalse;
+		  Dbg_Game ("unlink player %d\n", i);
+		}
+	      }
 	    }
-	  }
-	  /* network queue is now emptied, check if that was waited for */
-	  if (waitEvent == XBNW_None) {
-	    return XBTrue;
+	    break;
+	  case XBNW_Error:
+	    /* network error, return failure */
+	    sprintf(exitMsg, "network error to server");
+	    Dbg_Game("exit - %s\n", exitMsg);
+	    return XBFalse;
+	  default:
+	    break;
 	  }
 	}
+	/* network queue is now emptied, check if that was waited for */
+	if (waitEvent == XBNW_None) {
+	  return XBTrue;
+	}
+	break;
       default:
 	/* check for chat event */
-	fprintf(stdout, "checking for chat event\n");
 	(void) Chat_Event(xbEvent, eData);
 	break;
       }
@@ -474,7 +474,6 @@ RunClientGame (XBPlayerHost hostType)
   /* start the game */
   do {
     /* load and run next level */
-    Chat_Deactivate();
     if (NULL == (level = LevelFromServer () ) ) {
       Dbg_Game("level negotiations failed, exiting\n");
       goto Exit;
