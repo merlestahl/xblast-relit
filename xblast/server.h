@@ -32,9 +32,16 @@
  */
 typedef enum {
   XBSC_GameTime,        /* future actions received, client is async */
-  XBSC_WriteError,      /* write error on dgram/stream */
+  XBSC_IOError,         /* i/o error on stream */
+  XBSC_WriteError,      /* write error on dgram */
   XBSC_ConnFailed,      /* connection failed on dgram */
   XBSC_Timeout,         /* timeout on dgram */
+  XBSC_COTInvalid,      /* invalid cot received */
+  XBSC_IDInvalid,       /* invalid id received */
+  XBSC_DataInvalid,     /* invalid data received */
+  XBSC_MissingData,     /* client has not requested data */
+  XBSC_UnexpectedEOF,   /* client shut down unexpectedly */
+  XBSC_ExpectedEOF      /* expected eof, possibly due to i/o or parse error */
 } XBServerConstants;
 /*
  * global prototypes
@@ -52,6 +59,7 @@ extern void   Server_SendDisconnect (unsigned id);
 extern void   Server_SendDisconnectAll (void);
 
 /* error handling */
+extern XBBool   Server_StreamError (unsigned id, XBServerConstants code);
 extern XBBool   Server_DgramError (unsigned id, XBServerConstants code);
 extern void   Server_NotifyError (unsigned id);
 

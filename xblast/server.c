@@ -225,7 +225,7 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
 } /* Server_Accept */
 
 /*
- * disconnect stream if connected
+ * initiate stream close if still connected
  */
 void
 Server_StreamDisconnect (unsigned clientID)
@@ -239,7 +239,7 @@ Server_StreamDisconnect (unsigned clientID)
 } /* Server_StreamDisconnect */
 
 /*
- * disconnect dgram if connected
+ * remove dgram if connected
  */
 void
 Server_DgramDisconnect (unsigned clientID)
@@ -253,17 +253,24 @@ Server_DgramDisconnect (unsigned clientID)
 } /* Server_DgramDisconnect */
 
 /*
- * disconnect all remaining connections to a client
+ * initiate stream close, remove dgram, inform others
  */
 void
 Server_SendDisconnect (unsigned clientID)
 {
+  unsigned id;
   Server_StreamDisconnect(clientID);
   Server_DgramDisconnect(clientID);
+  /* send disconnect message to other clients */
+  for (id = 1 ; id < MAX_HOSTS; id ++) {
+    if (S2C_Connected (id) ) {
+      S2C_HostDisconnected (id, clientID);
+    }
+  }
 } /* Server_SendDisconnect */
 
 /*
- * send disconnect signal to all clients
+ * initiate stream close, remove dgram for all remaining clients
  */
 void
 Server_SendDisconnectAll (void)
@@ -272,16 +279,101 @@ Server_SendDisconnectAll (void)
 
   /* disconnect from client */
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
-    Server_SendDisconnect (clientID);
+    Server_StreamDisconnect (clientID);
+    Server_DgramDisconnect (clientID);
   }
 } /* Server_SendDisconnectAll */
 
 /******************
  * error handling *
  ******************/
+/*
+ * possible close paths:
+ *
+ * ACTIVE: call Server_SendDisconnect(id)
+ * - remove dgram if necessary
+ * - queue disconnect sequence on stream
+ * - mark waitingeof (appears as disconnected for server)
+ * - inform other clients of disconnect
+ * - wait for EOF
+ * I/O-ERROR: triggers error handler in com_to_client.c
+ * - inform server via Server_StreamError
+ * - remove dgram if necessary
+ * - mark waitingeof
+ * - delete handler triggered in com_stream.c, goto EOF
+ * PARSE ERROR: triggers Server_StreamError
+ * - remove dgram if necessary
+ * - mark waitingeof
+ * - delete handler triggered in com_stream.c, goto EOF
+ * EOF: triggers delete handler in com_to_client.c
+ * - remove stream
+ * - if marked waitingeof
+ *   : expected remote close (possibly simulated) - ACTIVE, I/O-ERROR, PARSE ERROR
+ *   : inform server via Server_StreamError
+ *   else
+ *   : unexpected remote close
+ *   : inform server via Server_StreamError
+ *   : remove dgram if necessary
+ *   : inform others
+ * - remove dgram (unless marked disconnected)
+ * - inform other clients of disconnect (unless marked disconnected)
+ * DGRAM ERROR: triggers Server_DgramError
+ * - clear dgram, but do not free yet (appears disconnected to server)
+ * - ACTIVE stream disconnect
+ * - trigger delete handler in com_dgram.c - remove dgram
+ *
+ * TODO: reroute EOF via Server_StreamError, but requires change in com_stream.c
+ */
 
 /*
- * error on dgram, return XBTrue for shutdown
+ * error on stream: i/o error, parse errors
+ * only for use as notification by com_to_client.c !
+ *
+ * return XBTrue for shutdown -> removes stream (and dgram, because of eof)
+ *
+ * TODO: add eof notification !
+ */
+XBBool
+Server_StreamError (unsigned clientID, XBServerConstants code)
+{
+  assert (clientID > 0);
+  assert (clientID < MAX_HOSTS);
+  switch (code) {
+  case XBSC_IDInvalid:
+    Dbg_Server("invalid id received from host #%u, ignoring\n", clientID);
+    return XBFalse;
+  case XBSC_DataInvalid:
+    Dbg_Server("invalid data received from host #%u, ignoring\n", clientID);
+    return XBFalse;
+  case XBSC_COTInvalid:
+    Dbg_Server("invalid cot received from host #%u, disconnecting\n", clientID);
+    break;
+  case XBSC_MissingData:
+    Dbg_Server("host #%u has not requested data\n", clientID);
+    return XBFalse;
+  case XBSC_IOError: /* will shutdown in any event, do not return XBFalse! */
+    Dbg_Server("i/o error on stream to host #%u, disconnecting\n", clientID);
+    break;
+  case XBSC_UnexpectedEOF: /* stream closed already! */
+    Dbg_Server("unexpected eof on stream to host #%u, disconnecting\n", clientID);
+    Server_SendDisconnect(clientID); /* removes dgram, informs others */
+    return XBFalse;
+  case XBSC_ExpectedEOF: /* stream closed already! */
+    Dbg_Server("expected eof on stream to host #%u - fully disconnected now\n", clientID);
+    return XBFalse;
+  default:
+    Dbg_Server("unknown error (%u) on stream to host #%u, disconnecting\n",code, clientID);
+  }
+  /* remove dgram if still there */
+  Server_DgramDisconnect(clientID);
+  /* queue event for GUI display */
+  Network_QueueEvent (XBNW_Error, clientID); /* more info for GUI */
+  return XBTrue;
+} /* Server_StreamError */
+
+/*
+ * error on dgram: write error, connection, timeout
+ * return XBTrue for shutdown -> removes dgram
  * only for use as notification by com_dg_client.c !
  */
 XBBool
@@ -305,7 +397,9 @@ Server_DgramError (unsigned clientID, XBServerConstants code)
   default:
     Dbg_Server("unknown error (%u) on dgram to host #%u, disconnecting\n",code ,clientID);
   }
+  /* only clear, delete handler will free*/
   D2C_Clear (clientID);
+  /* initiate disconnection of stream */
   Server_StreamDisconnect(clientID);
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, clientID);
@@ -591,7 +685,7 @@ Server_ReceiveWinnerTeam(unsigned id, unsigned team)
 } /* Server_ReceiveWinnerTeam */
 
 /*
- * a client has disconnected: remove sockets and inform other clients
+ * client stream has been removed: remove dgram and inform other clients
  */
 void
 Server_ReceiveDisconnect (unsigned id)
@@ -606,7 +700,7 @@ Server_ReceiveDisconnect (unsigned id)
     }
   }
   Dbg_Server("queued disconnect of host #%u to other hosts\n",id);
-  /* remove dgram, tcp is already closed (eof) */
+  /* ensure disconnect of dgram, only really necessary for eof */
   Server_DgramDisconnect(id);
   /* queue event for display */
   Network_QueueEvent (XBNW_Disconnected, id);
