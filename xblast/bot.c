@@ -108,6 +108,7 @@ static int duree_deplacement;
 /* Score accordé au bonus du niveau */
 static int bonus_extra;
 
+int dirige_vers_bonus (int x, int y, int dir);
 /* Fouf lenteur -- */ /* static int trace; */
 
 
@@ -279,54 +280,54 @@ developpe_bombe (int range, int mazex, int mazey, int type)
 }*/
 
 void
-developpe_bombe_tmp (int range, int mazex, int mazey, int type)
+developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 {
-  Explosion *p;
-  int i,j, k;
+  // Explosion *p;
+  int i,j;
   
   /* right */
   for (i = 1; (i <= range) && CheckMazeOpen(mazex+i-1,mazey) ; i ++) 
     if (mazex+i < MAZE_W)
       if (laby_perf[mazex][mazey] + i < laby_perf[mazex+i][mazey])
-	laby_perf[mazex+i][mazey] = laby_perf[mazex][mazey] + i;
+	laby_perf[mazex+i][mazey] = laby_perf[mazex][mazey] + i*count;
   
   /* Left */
   for (i = 1; (i <= range) && CheckMazeOpen(mazex-i+1,mazey) ; i ++) 
     if (mazex-i >= 0)
       if (laby_perf[mazex][mazey] + i < laby_perf[mazex-i][mazey])
-	laby_perf[mazex-i][mazey] = laby_perf[mazex][mazey] + i;
+	laby_perf[mazex-i][mazey] = laby_perf[mazex][mazey] + i*count;
 
   /* Down */
   for (i = 1; (i <= range) && CheckMazeOpen(mazex,mazey+i-1) ; i ++) 
     if (mazey+i < MAZE_H)
       if (laby_perf[mazex][mazey] + i < laby_perf[mazex][mazey+i])
-	laby_perf[mazex][mazey+i] = laby_perf[mazex][mazey] + i;
+	laby_perf[mazex][mazey+i] = laby_perf[mazex][mazey] + i*count;
   
   /* Up */
   for (i = 1; (i <= range) && CheckMazeOpen(mazex,mazey-i+1) ; i ++) 
     if (mazey-i >= 0)
       if (laby_perf[mazex][mazey] + i < laby_perf[mazex][mazey-i])
-	laby_perf[mazex][mazey-i] = laby_perf[mazex][mazey] + i;
+	laby_perf[mazex][mazey-i] = laby_perf[mazex][mazey] + i*count;
   
   
   if (type == BMTnapalm)
     for (i= -2; i<=2; i++) {
       if (mazex+i < MAZE_W && mazex+i >= 0)
-	developpe_bombe_tmp (range/(ABS(i)+1), mazex+i, mazey, BMTnormal);
+	developpe_bombe_tmp (range/(ABS(i)+1), mazex+i, mazey, BMTnormal, count);
       if (mazey+i < MAZE_H && mazey+i >= 0)
-	developpe_bombe_tmp (range/(ABS(i)+1), mazex, mazey+i, BMTnormal);
+	developpe_bombe_tmp (range/(ABS(i)+1), mazex, mazey+i, BMTnormal, count);
     }
   
   if (type == BMTgrenade)
     if (range == 1) {
-      developpe_bombe_tmp(0, mazex-1, mazey-1, BMTblastnow);
-      developpe_bombe_tmp(0, mazex+1, mazey-1, BMTblastnow);
-      developpe_bombe_tmp(0, mazex-1, mazey+1, BMTblastnow);
-      developpe_bombe_tmp(0, mazex+1, mazey+1, BMTblastnow);
+      developpe_bombe_tmp(0, mazex-1, mazey-1, BMTblastnow, count);
+      developpe_bombe_tmp(0, mazex+1, mazey-1, BMTblastnow, count);
+      developpe_bombe_tmp(0, mazex-1, mazey+1, BMTblastnow, count);
+      developpe_bombe_tmp(0, mazex+1, mazey+1, BMTblastnow, count);
     } else {
       for (i = -((range)-1); i<=((range)-1); i++) {
 	for (j = -((range)-1); j<=((range)-1); j++) {
-	  developpe_bombe_tmp (1, mazex+i, mazey+j, BMTblastnow);
+	  developpe_bombe_tmp (1, mazex+i, mazey+j, BMTblastnow, count);
 	}
       }
     }
@@ -588,7 +589,7 @@ init_laby_shrink ()
 {
   ShrinkGeneric *shrink_ptr = GetShrinkPtr ();
   XBScrambleData *scramble = GetScrDraw ();
-  int temps, i;
+  int temps;
   int x, y;
   unsigned mask;
   
@@ -676,9 +677,9 @@ calc_laby_perf()
     
     if (laby_perf[p->x][p->y] > -p->count) {
       laby_perf[p->x][p->y] = -p->count;
-      developpe_bombe_tmp (p->range, p->x, p->y, p->type);
+      developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
     } else
-      developpe_bombe_tmp (p->range, p->x, p->y, BMTnormal);
+      developpe_bombe_tmp (p->range, p->x, p->y, BMTnormal, -p->count);
     
     p->range = -1;
   }
@@ -694,9 +695,9 @@ calc_laby_perf()
       if (temps == -p->count || laby_perf[p->x][p->y] <= temps) { /* On explose la */
 	if (laby_perf[p->x][p->y] > -p->count) {
 	  laby_perf[p->x][p->y] = -p->count;
-	  developpe_bombe_tmp (p->range, p->x, p->y, p->type);
+	  developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
 	} else
-	  developpe_bombe_tmp (p->range, p->x, p->y, BMTnormal);
+	  developpe_bombe_tmp (p->range, p->x, p->y, BMTnormal, -p->count);
 
 	p->range = -1;
 	continue;
@@ -733,7 +734,7 @@ calc_laby_perf()
 	  p->dy = 0;
 	  if (laby_perf[p->x][p->y] > -p->count)
 	    laby_perf[p->x][p->y] = -p->count;
-	  developpe_bombe_tmp (p->range, p->x, p->y, p->type);
+	  developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
 	  bombes_tmp[i].range = -1;
 	} else if (doBombClick == BombClickContact) {
 	  p->dir = turn_clockwise[p->dir];
@@ -767,7 +768,7 @@ calc_laby_perf()
 	  p->dy = 0;
 	  if (laby_perf[p->x][p->y] > -p->count)
 	    laby_perf[p->x][p->y] = -p->count;
-	  developpe_bombe_tmp (p->range, p->x, p->y, p->type);
+	  developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
 	  bombes_tmp[i].range = -1;
 	} else if (doWallClick == BombClickContact) {
 	  p->dir = turn_clockwise[p->dir];
@@ -778,7 +779,7 @@ calc_laby_perf()
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doWallClick == BombClickRandomdir) {
-	  p->dir = (BMDirection)(int)((float)rand()/(RAND_MAX+1))*MAX_DIR; (GameRandomNumber1(4) + 1);
+	  p->dir = (BMDirection)(int)((float)rand()/(RAND_MAX+1))*MAX_DIR; 
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doWallClick == BombClickRebound) {
@@ -812,7 +813,7 @@ calc_laby_perf()
 	    p->dy = 0;
 	    if (laby_perf[p->x][p->y] > -p->count)
 	      laby_perf[p->x][p->y] = -p->count;
-	    developpe_bombe_tmp (p->range, p->x, p->y, p->type);
+	    developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
 	    bombes_tmp[i].range = -1;
 	  } else if (doPlayerClick == BombClickContact) {
 	    p->dir = turn_clockwise[p->dir];
@@ -922,7 +923,7 @@ init_laby_perf ()
 void
 init_laby_perf_pose (int x, int y, int range, int count, int type)
 {
-  int i, j;
+  int i;
   int mazex, mazey;
   Explosion *p;
   
@@ -1003,7 +1004,7 @@ parcours_par_niveau (BMPlayer *ps)
     init_laby_visit (x, y);
     /* Eviter mur et shrink immédiat */
     if (!CheckMaze (x + dx, y + dy) && score_shrink (x + dx, y + dy, ps->stunned) > MALUS_MORT
-&&  (dirige_vers_bonus (x + dx, y + dy)!=-1))
+&&  (dirige_vers_bonus (x , y,dir)!=-1))
       if (!CheckBomb (x + dx, y + dy) )
       {
 	malus = MIN (0, score_bonus (x + dx, y + dy));
@@ -1025,7 +1026,7 @@ souhaite_poser_bombe (BMPlayer *ps)
   int score;
   int mazex,mazey;
   int portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
-  int j;
+  // int j;
   
   mazex = ps->x / BLOCK_WIDTH;
   mazey = ps->y / BLOCK_HEIGHT + 1;
@@ -1082,8 +1083,8 @@ dirige_vers_bonus (int x, int y, int dir)
 static void
 choix_direction (int *choix_dir, int *max_perf)
 {
-  int dir,dir1;
-static int old_dir;
+  int dir=0,dir1=0;
+static int old_dir=0;
  static int init=1;
   *choix_dir = STOP;
   *max_perf = 0;
@@ -1101,9 +1102,9 @@ static int old_dir;
       *max_perf = perf_max[dir];
       *choix_dir = dir;
     }
-    /*    else if ((perf_max[dir] == *max_perf) &&
-	  (GameRandomNumber1 (5) == dir))
-	  *choix_dir = dir;*/
+       else if ((perf_max[dir] == *max_perf) &&
+	  ((int)((float)rand()/(RAND_MAX+1))*(5) == dir))
+	  *choix_dir = dir;
   }
   for (dir = 0; dir < NB_DIR; dir++)
   {
@@ -1128,15 +1129,10 @@ static int old_dir;
     }
 
   }
- for (dir = 0; dir < NB_DIR; dir++)
+  for (dir = 0; dir < NB_DIR; dir++){
     perf_max[dir] = 0;
-  old_dir=*choix_dir;
- if (init){
-   while(old_dir==0){
-     old_dir=1;//(int)((float)random()/(RAND_MAX+1.0))*6;//GameRandomNumber1 (5);
-   }
-   init=0;
- }
+  }
+  old_dir=*choix_dir; 
 }
 
 /* Renvoie VRAI si je décide d'utiliser la télécommande MAINTENANT */
@@ -1215,7 +1211,9 @@ test_swap (BMPlayer *ps, int perf)
 void
 actions (BMPlayer *ps)
 {
-  int i,j;
+  int i;
+  int dx=0,dy=0;
+  static int olddx=0,olddy=0;
   int dir;
   int max_perf;
   int choix_dir, prec_choix_dir;
@@ -1274,12 +1272,53 @@ actions (BMPlayer *ps)
        
 	vote_poser = XBFalse;
 	//	choix_dir = prec_choix_dir;
+      } 
+      /*je ne pose pas si il ny a place pour ca (Skywalker)*/
+      if(!(ps->remote_control > 0)){
+	i=1;
+	dx=1;
+	conversion_direction (choix_dir, &dx, &dy);
+	if(!CheckBomb(x-olddx,y-olddy))i=0;
+	/* pas verifier si ma position est libre */
+	
+	if(dx-1!= 0 && dy!=0)
+	  if (//CheckBomb (x-olddx, y-olddy)&&
+	      CheckMazeFree2(x+dx-1,y+dy)&&!CheckBomb(x+dx-1,y+dy)){
+	    i=0;
+	  } 
+	
+	if(dx!= 0 && dy+1!=0)
+	  if (//CheckBomb (x-olddx, y-olddy)&&
+	      CheckMazeFree2(x+dx,y+dy+1)&&!CheckBomb(x+dx,y+dy+1)){
+	    i=0;
+	  }
+	if(dx!= 0 && dy-1!=0)
+	  if (//CheckBomb (x-olddx, y-olddy)&&
+	      CheckMazeFree2(x+dx,y+dy-1)&&!CheckBomb(x+dx,y+dy-1)){
+	    i=0;
+	  }
+	if(dx+1!= 0 && dy!=0)
+	  /* verifier si il y a place pour escape de la bomb posee */
+	  if (//CheckBomb (x-olddx, y-olddy)&&
+	      CheckMazeFree2(x+dx+1,y+dy)&&!CheckBomb(x+dx+1,y+dy)){
+	    i=0;
+	  }    
+	
+	if(i){
+	  vote_poser = XBFalse;
+	}
+	if(olddx==-dx&&olddy==-dy){
+	  vote_poser = XBFalse;
+	}
+	if( ps->invincible > 5 && ps->remote_control>0){
+	  vote_poser = XBTrue;
+	}
       }
     }
   }
 
   /* Si je vais mourir, j'essaie de toute façon de poser et de changer de case. */
-  if (max_perf <= 100)
+  if (max_perf <= 30)
   {
     vote[STOP] -= 300;
     vote_poser = XBTrue;
@@ -1296,7 +1335,10 @@ actions (BMPlayer *ps)
       choix_dir = STOP;
       vote_poser = XBFalse;
     }
-
+  /* Si je peux morpher, je morphe */
+	if(ps->num_morph>0){
+	  vote_action_speciale = XBTrue;
+	}
   /* Si je peux me téléporter et que je risque de mourir */
   if (ps->teleport > 0 && max_perf < 50)
   {
@@ -1323,6 +1365,8 @@ actions (BMPlayer *ps)
      vote_swap = XBTrue;*/
 
   vote[choix_dir] += 200;
+  olddy=dy;
+  olddx=dx;
 }
 
 /* Inversion des directions */
@@ -1369,8 +1413,8 @@ repose_en_mourant (BMPlayer *ps)
   int mazex, mazey;
   int portee_bombe;
 
-  mazex = (ps->x + 0.5 * BLOCK_WIDTH) / BLOCK_WIDTH;
-  mazey = (ps->y + 0.5 * BLOCK_HEIGHT) / BLOCK_HEIGHT + 1;
+  mazex = (int)(ps->x + 0.5 * BLOCK_WIDTH) / BLOCK_WIDTH;
+  mazey = (int)(ps->y + 0.5 * BLOCK_HEIGHT) / BLOCK_HEIGHT + 1;
   portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
   
   if (score_tue (mazex, mazey, portee_bombe) >= 0 && nb_ennemis_vivants > 0)
@@ -1429,20 +1473,20 @@ gestionBot (BMPlayer *player_stat, PlayerAction *player_action, int numero_bot, 
     switch (ps->d_ist)
     {
     case GoUp:
-     
-      if (CheckBomb (mazex, mazey)&& !ps->kick)
+      /* kick si est possible */
+      if (CheckBomb (mazex, mazey)&& !(ps->kick&&CheckMazeFree2(mazex,mazey-1)))
 	pa->dir = decoince (GoDown);
       break;
     case GoDown:
-      if (CheckBomb (mazex, mazey + 1)&& !ps->kick)
+      if (CheckBomb (mazex, mazey + 1)&& !(ps->kick&&CheckMazeFree2(mazex,mazey+2)))
 	pa->dir = decoince (GoUp);
       break;
     case GoLeft:
-      if (CheckBomb (mazex, mazey)&& !ps->kick)
+      if (CheckBomb (mazex, mazey)&& !(ps->kick&&CheckMazeFree2(mazex-1,mazey)))
 	pa->dir = decoince (GoRight);
       break;
     case GoRight:
-      if (CheckBomb (mazex + 1, mazey)&& !ps->kick)
+      if (CheckBomb (mazex + 1, mazey)&& !(ps->kick&&CheckMazeFree2(mazex+2,mazey) ))
 	pa->dir = decoince (GoLeft);
       break;
       default: break;
