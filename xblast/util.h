@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -39,16 +39,19 @@ typedef struct _xb_dir {
 /*
  * function prototypes
  */
+
+/* loading config file */
+extern FILE  *FileOpen (const char *path, const char *name, const char *ext, const char *mode);
+
+/* create/destroy dir lists */
+extern XBDir *CreateFileList (const char *path, const char *ext, int rec);
+extern void DeleteFileList (XBDir *list);
+
+/* loading images */
 extern unsigned char *ReadPbmFile (const char *path, const char *file, int *width, int *height);
 extern unsigned char *ReadPpmFile (const char *path, const char *file, int *width, int *height);
 extern unsigned char *ReadEpmFile (const char *path, const char *file, int *width, int *height, int  *depth);
 extern char *ReadRawFile (const char *path, const char *filename, size_t *len);
-
-extern FILE  *FileOpen (const char *path, const char *name, const char *ext, const char *mode);
-extern XBDir *CreateFileList (const char *path, const char *ext);
-
-extern XBDir *CreateFileListRecursive (const char *path, const char *ext);
-extern void DeleteFileList (XBDir *list);
 
 #endif
 /*

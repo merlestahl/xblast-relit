@@ -130,6 +130,10 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
   return NULL;
 } /* FileOpen */
 
+/**********************
+ * creating dir lists *
+ **********************/
+
 /*
  * add a file to list
  */
@@ -174,125 +178,10 @@ AddToFileList (XBDir **pList, const char *name, size_t len, time_t mtime)
 } /* AddToFileList */
 
 /*
- * create a file list for directory and given extension
+ * create file list for dir and extension, recurse optional
  */
 XBDir *
-CreateFileList (const char *path, const char *ext)
-{
-  int            i;
-  XBDir         *list = NULL;
-#if defined(__MINGW32__) || defined(WMS)
-  WIN32_FIND_DATA find_data;
-  HANDLE         dp = NULL;
-  size_t         lenExt;
-  size_t         lenName;
-  struct _stat   buf;
-  char          *pFile;
-  static char    dirName[1024];
-  static char    fileName[1024];
-      char dirToOpen[256];
-      XBBool testFile = XBTrue;
-#else
-  DIR           *dp;
-  struct dirent *dirp;
-  size_t         lenExt;
-  size_t         lenName;
-  struct stat    buf;
-  char          *pFile;
-  static char    dirName[1024];
-  static char    fileName[1024];
-#endif
-  /* sanity check */
-  assert (NULL != path);
-  assert (NULL != ext);
-  assert ('.'  != ext[0]);
-  /* set load paths if needed */
-  if (! initPath) {
-    InitPaths ();
-  }
-  /* search all directories */
-  lenExt = strlen (ext);
-  for (i=0; i<NUM_XBLAST_PATH; i++) {
-    if (NULL != pathList[i]) {
-      /* create path to search */
-      strcpy (dirName, pathList[i]);
-      strcat (dirName, "/");
-      strcat (dirName, path);
-      /* prepare full path for file */
-      strcpy (fileName, dirName);
-      strcat (fileName, "/");
-      pFile = fileName + strlen (fileName);
-      /* open directory to read */
-#if defined(__MINGW32__) || defined(WMS)
-      /* windows specific procedure */
-      strcpy(dirToOpen, dirName);
-      strcat(dirToOpen, "/*");
-      /* open directory, next path if failed */
-      if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirToOpen, &find_data))) {
-	continue;
-      }
-      /* check found files */
-      while (testFile) {
-	/* ignore hidden file */
-	if (find_data.cFileName[0] == '.') {
-	  testFile = FindNextFile(dp, &find_data);
-	  continue;
-	}
-	/* check file extension, ignore if doesn't match */
-	lenName = strlen (find_data.cFileName);
-	if (lenName <= lenExt || 0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
-	  testFile = FindNextFile(dp, &find_data);
-	  continue;
-	}
-	/* determine file modification time, ignore if failed */
-	strcpy (pFile, find_data.cFileName);
-	if (0 != _stat (fileName, &buf) ) {
-	  testFile = FindNextFile(dp, &find_data);
-	  continue;
-	}
-	/* now add to list */
-	AddToFileList (&list, find_data.cFileName, lenName - lenExt -1, buf.st_mtime);
-	testFile = FindNextFile(dp, &find_data);
-      }
-
-      /* close directory */
-      FindClose(dp);
-#else
-      /* x11 specific procedure */
-      if (NULL == (dp = opendir (dirName) ) ) {
-	continue;
-      }
-      while (NULL != (dirp = readdir(dp) ) ) {
-	/* ignore hidden files */
-	if (dirp->d_name[0] == '.') {
-	  continue;
-	}
-	/* ignore files with wrong extension */
-	lenName = strlen (dirp->d_name);
-	if (lenName <= lenExt || 0  != strcmp (dirp->d_name + lenName - lenExt, ext) ) {
-	  continue;
-	}
-	/* ignore failes with modification time */
-	strcpy (pFile, dirp->d_name);
-	if (0 != stat (fileName, &buf) ) {
-	  continue;
-	}
-	/* add to list */
-	AddToFileList (&list, dirp->d_name, lenName - lenExt -1, buf.st_mtime);
-      }
-      /* close directory */
-      closedir (dp);
-#endif
-    }
-  }
-  return list;
-} /* CreateFileList */
-
-/*
- * create file list for dir and extension, recurse
- */
-XBDir *
-CreateFileListRecursive (const char *path, const char *ext)
+CreateFileList (const char *path, const char *ext, int rec)
 {
   int            i;
   XBDir         *list = NULL;
@@ -338,6 +227,7 @@ CreateFileListRecursive (const char *path, const char *ext)
   lenExt = strlen (ext);
   for (i=0; i<NUM_XBLAST_PATH; i++) {
     if (NULL != pathList[i]) {
+      Dbg_File("trying path %s...\n", pathList[i]);
       /* create path to search */
       strcpy (dirName, pathList[i]);
       strcat (dirName, "/");
@@ -351,10 +241,11 @@ CreateFileListRecursive (const char *path, const char *ext)
       /* windows specific */
       strcpy(dirToOpen, dirName);
       strcat(dirToOpen, "/*");
-      /* try to open dir*/
+      /* try to open dir */
       if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirToOpen, &find_data))) {
 	continue;
       }
+      Dbg_File("opening dir %s\n", dirName);
       while (testFile) {
 	/* ignore hidden files */
 	if (find_data.cFileName[0] == '.') {
@@ -364,10 +255,11 @@ CreateFileListRecursive (const char *path, const char *ext)
 	/* ignore files with wrong extension */
 	lenName = strlen (find_data.cFileName);
 	if (lenName <= lenExt) {
+	  testFile = FindNextFile(dp, &find_data);
 	  continue;
 	}
 	/* check for directory */
-	if (0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
+	if (0 != rec && 0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
 	  if (find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
 	    sprintf(dirName1,"%s/%s/*",dirName,find_data.cFileName);
 	    /* try to open */
@@ -375,15 +267,16 @@ CreateFileListRecursive (const char *path, const char *ext)
 	      /* cut the \/* */
 	      dirName1[strlen(dirName1)-2]='\0';
 	      /* create list */
-	      list1 = CreateFileListRecursive (dirName1,ext);
+	      list1 = CreateFileList (dirName1, ext, rec);
 	      if (list1 != NULL) {
 		for (ptr = list1; NULL != ptr; ptr = ptr->next) {
 		  sprintf(fileName1,"%s/%s",find_data.cFileName,ptr->name);
 		  AddToFileList (&list,fileName1 ,strlen(fileName1) ,ptr->mtime);
 		}
 		DeleteFileList(list1);
-		list1=NULL;
+		list1 = NULL;
 	      }
+	      testFile = FindNextFile(dp, &find_data);
 	      continue;
 	    }
 	  }
@@ -406,6 +299,7 @@ CreateFileListRecursive (const char *path, const char *ext)
       if (NULL == (dp = opendir (dirName) ) ) {
 	continue;
       }
+      Dbg_File("opening dir %s\n", dirName);
       /* read files */
       while (NULL != (dirp = readdir(dp) ) ) {
 	/* ignroe hidden files */
@@ -418,12 +312,12 @@ CreateFileListRecursive (const char *path, const char *ext)
 	  continue;
 	}
 	/* check name for sanity */
-	if (0  != strcmp (dirp->d_name + lenName - lenExt, ext) ) {
+	if (0 != rec && 0  != strcmp (dirp->d_name + lenName - lenExt, ext) ) {
 	  /* it might be a directory */
 	  sprintf(dirName1,"%s/%s",dirName,dirp->d_name);
 	  if (NULL != (dp1 = opendir (dirName1) ) ) {
 	    /* create a list of the dir / subdirs */
-	    list1 = CreateFileListRecursive (dirName1,ext);
+	    list1 = CreateFileList (dirName1, ext, rec);
 	    /* list not empty */
 	    if (list1 != NULL){
 	      /* save list in sub list */
@@ -474,6 +368,10 @@ DeleteFileList (XBDir *list)
     list = next;
   }
 } /* DeleteFileList */
+
+/******************
+ * loading images *
+ ******************/
 
 /*
  * swaps bit order of pbm data to xbm format

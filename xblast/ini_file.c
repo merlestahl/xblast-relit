@@ -1406,7 +1406,7 @@ DB_Dump (const DBRoot *db)
  * load complete directory of files into database,
  */
 XBBool
-DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom timeAtom, XBAtom section, DBLoadDirFunc func)
+DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom timeAtom, XBAtom section, DBLoadDirFunc func, int rec)
 {
   XBBool  changed;
   XBDir  *fileList;
@@ -1419,15 +1419,7 @@ DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom t
   DB_Load (db);
   /* now compare with current directory contents */
   changed  = XBFalse;
-  /* Recursive Level Search, so you can sort better levels */
-  if(strcmp(ext,"xal")==0)
-    {
-      fileList = CreateFileListRecursive (path, ext);
-    }
-  else
-    {
-      fileList = CreateFileList (path, ext);
-    }
+  fileList = CreateFileList (path, ext, rec);
   for (ptr = fileList; NULL != ptr; ptr = ptr->next) {
     if (! CheckInsertFile (db, ptr->name, timeAtom, ptr->mtime) ) {
       InsertFile (db, type, ptr->name, timeAtom, ptr->mtime, section, func);
