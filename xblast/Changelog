@@ -1,3 +1,170 @@
+2004-11-06 23:37  lodott
+
+	* server.c, server.h: DgramClosed event, inform others when dgram
+	  fails for client
+
+2004-11-06 23:35  lodott
+
+	* com_dg_server.c: handle dgram events, in particular Close
+
+2004-11-06 23:33  lodott
+
+	* com_dg_client.c: DgramClosed event for client
+
+2004-11-06 23:32  lodott
+
+	* com_dgram.c: commenting out test assert
+
+2004-11-06 23:30  lodott
+
+	* client.c, client.h: handle DgramEvents instead of DgramErrors, in
+	  particular XBSC_DgramClosed
+
+2004-11-06 20:54  lodott
+
+	* menu_network.c: client needs ping to be marked as In now
+	  (-DSTATES only)
+
+2004-11-06 20:52  lodott
+
+	* com_dgram.h: additional dgram event, belongs to previous commit
+
+2004-11-06 20:51  lodott
+
+	* com_dg_client.c, server.c, server.h: replace DgramError by
+	  DgramEvent, use CLOSE event for cleanup
+
+2004-11-06 20:46  lodott
+
+	* com_dgram.c: more detailed dgram events
+
+2004-11-06 03:04  lodott
+
+	* client.c, client.h, server.c, server.h: stream events handling
+	  instead of stream errors
+
+2004-11-06 03:01  lodott
+
+	* com_from_central.h: some comments
+
+2004-11-06 03:00  lodott
+
+	* com_from_central.c: basic stream event handling, automatic
+	  connection shutdown in background
+
+2004-11-06 02:59  lodott
+
+	* com_to_central.c: basic stream event handling
+
+2004-11-06 02:59  lodott
+
+	* com_to_server.c: stream event handling
+
+2004-11-06 02:56  lodott
+
+	* com_to_client.c: stream event handling, use prepFinish for
+	  automatic structure removal in background
+
+2004-11-06 02:53  lodott
+
+	* com_stream.c, com_stream.h: define stream events, extend error
+	  handler to an stream event handler
+
+2004-11-06 02:38  lodott
+
+	* debug.c, debug.h: debug output for tcp to and from central
+
+2004-11-05 17:43  lodott
+
+	* com_listen.c, com_listen.h, server.c: added regular close of
+	  listen socket and shutdown flag to distinguish between expected
+	  and unexpected shutdowns.
+
+2004-11-05 16:59  lodott
+
+	* server.c, com_listen.c, server.h: revising com_listen.c, adding
+	  shutdown notification to catch socket errors
+
+2004-11-05 16:57  lodott
+
+	* debug.c, debug.h: debug output for com_listen.c
+
+2004-11-04 18:04  lodott
+
+	* x11_socket.c: perror output for debug
+
+2004-11-04 17:48  lodott
+
+	* server.c: minor fix in debug output
+
+2004-11-04 17:46  lodott
+
+	* w32_socket.c: added error codes for debug output
+
+2004-11-04 17:41  lodott
+
+	* socket.h: reordered
+
+2004-11-04 17:40  lodott
+
+	* net_socket.c: implement user port range for client sockets use
+	  #define's USER_MINPORT and USER_MAXPORT to set range at compile
+	  time
+
+2004-11-04 17:26  lodott
+
+	* com_newgame.c: do not broadcast game data to central
+
+2004-11-04 17:25  lodott
+
+	* x11_socket.c: use ACCEPT_TIMEOUT for accept instead of
+	  CONNECT_TIMEOUT
+
+2004-11-04 17:23  lodott
+
+	* client.c, com_query.c, com_query.h: minor changes, better
+	  variable naming/order
+
+2004-11-03 15:56  lodott
+
+	* x11_socket.c: complete revision, making output similar to
+	  w32_socket.c
+
+2004-11-02 22:25  lodott
+
+	* com_newgame.c: minor bug, some cosmetic changes
+
+2004-11-02 22:22  lodott
+
+	* w32_socket.c: complete revision, fixed interface detection
+	  (WSIF_MOD is not needed anymore)
+
+2004-11-02 22:20  lodott
+
+	* debug.c, debug.h: debug output for sockets
+
+2004-11-02 19:36  lodott
+
+	* com_browse.c: require browse events for browse communications
+
+2004-11-02 19:28  lodott
+
+	* com_central.c: browse events for central games
+
+2004-11-02 19:20  lodott
+
+	* client.c, client.h, com_query.c, com_query.h: browse events and
+	  interface id for query communication, better debug output
+
+2004-11-02 19:16  lodott
+
+	* debug.c, debug.h: debug output for query sockets
+
+2004-11-02 17:10  lodott
+
+	* server.c: use default interface for server registration at
+	  central; compile with -DOLDIFCODE to get the old behaviour
+
 2004-10-30 23:18  lodott
 
 	* com_reply.c: revising reply communication, adding browse event
