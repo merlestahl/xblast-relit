@@ -280,12 +280,12 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  }
 	}
 	if(	ps->bot == XBTrue){
+	  SetMessage("Bot Deactivated",XBFalse);
 	  fprintf(stderr," bot activated \n");
-	ps->bot = XBFalse;     	
-
-}
+	  ps->bot = XBFalse;     		  
+	}
 	else{
-	ps->bot = XBTrue;     	
+	  ps->bot = XBTrue;     	
 	}
 	  break;
     /* */
@@ -406,7 +406,16 @@ SetMessage("Hooo NOOoo !!",XBFalse);
 	case GoRight: pa->dir = GoLeft;  break;
 	default:      break;
 	}
-      }
+      } 
+      if (ps->illness == IllReverse2) {
+	switch (pa->dir) {
+	case GoDown:  pa->dir = GoLeft;    break;
+	case GoUp:    pa->dir = GoRight;   break;
+	case GoLeft:  pa->dir = GoUp;	   break;
+	case GoRight: pa->dir = GoDown;    break;
+	default:      break;
+	    }
+	  }
       /* set new course */
       ps->d_soll = pa->dir;
       /* look if player reverts course */
