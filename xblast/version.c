@@ -22,37 +22,25 @@
  */
 
 #include "version.h"
-#include "atom.h"
 
+/* initial local version */
 static const XBVersion localVersion = {
   VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
 };
+/* initial joint version */
 static XBVersion jointVersion = {
   VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
 };
 
+/* constant version strings for version checks */
 const XBVersion Ver_2_10_1= {2,10,1};
 
-/*
- * return local version data as XBVersion
- */
-void
-Version_GetLocal(XBVersion *ver) {
-  assert(NULL != ver);
-  *ver = localVersion;
-} /* Version_GetLocal */
+/*************************************
+ * general tools for version structs *
+ *************************************/
 
 /*
- * return local version data as XBVersion
- */
-void
-Version_GetJoint(XBVersion *ver) {
-  assert(NULL != ver);
-  *ver = jointVersion;
-} /* Version_GetJoint */
-
-/*
- * return temporary version string
+ * return temporary string for a version
  */
 char *
 Version_ToString(const XBVersion *ver) {
@@ -62,7 +50,7 @@ Version_ToString(const XBVersion *ver) {
 } /* Version_ToString */
 
 /*
- * clear a version string
+ * clear a version struct
  */
 void
 Version_Clear(XBVersion *ver)
@@ -74,7 +62,7 @@ Version_Clear(XBVersion *ver)
 } /* Version_Clear */
 
 /*
- * clear a version string
+ * check if version is set
  */
 XBBool
 Version_isDefined(const XBVersion *ver)
@@ -82,16 +70,6 @@ Version_isDefined(const XBVersion *ver)
   assert (NULL != ver);
   return ( ver->major != 0 || ver->minor!=0 || ver->patch!=0);
 } /* Version_isDefined */
-
-/*
- * reset joint version to local
- */
-void
-Version_Reset()
-{
-  Dbg_Version("Resetting joint version\n");
-  jointVersion = localVersion;
-} /* Version_Reset */
 
 /*
  * compare two versions
@@ -118,6 +96,46 @@ Version_Compare(const XBVersion *v1, const XBVersion *v2) {
   return(0);
 } /* Version_Compare */
 
+/******************************
+ * getting local data version *
+ ******************************/
+
+/*
+ * return local version data as XBVersion
+ */
+void
+Version_Get(XBVerType type, XBVersion *ver) {
+  assert(NULL != ver);
+  switch (type) {
+  case XBV_Local: *ver = localVersion; return;
+  case XBV_Joint: *ver = jointVersion; return;
+  default: Dbg_Version("invalid version type requested\n"); return;
+  }
+} /* Version_Get */
+
+/*
+ * check if joint version is at least given version
+ */
+XBBool
+Version_AtLeast(const XBVersion *ver)
+{
+  return (Version_Compare(&jointVersion, ver) >= 0);
+} /* Version_AtLeast */
+
+/***************************
+ * modifying joint version *
+ ***************************/
+
+/*
+ * reset joint version
+ */
+void
+Version_Reset()
+{
+  Dbg_Version("Resetting joint version\n");
+  jointVersion = localVersion;
+} /* Version_Reset */
+
 /*
  * join another version number (if defined) to jointVersion
  */
@@ -132,25 +150,6 @@ Version_Join(const XBVersion *ver)
     }
   }
 } /* Version_Join */
-
-/*
- * show version data
- */
-void
-Version_ShowData()
-{
-  Dbg_Out("local version = %s\n", Version_ToString(&localVersion));
-  Dbg_Out("joint version = %s\n", Version_ToString(&jointVersion));
-} /* Version_ShowData */
-
-/*
- * check if joint version is at least given version
- */
-XBBool
-Version_AtLeast(const XBVersion *ver)
-{
-  return (Version_Compare(&jointVersion, ver) >= 0);
-} /* Version_AtLeast */
 
 /*
  * end of file com.c

@@ -76,16 +76,17 @@ InitServerData(CFGGame *cfgGame)
   CFGPlayer cfgPlayer;
   XBVersion ver;
   unsigned id;
-  /* network data */
-  Dbg_Server("clearing all host data\n");
+  Dbg_Server("clearing all network data\n");
   Network_Clear();
   Network_ClearEvents();
-  /* local game config and host state */
   Dbg_Server("setting up server game config\n");
-  Version_GetLocal(&ver);
+  /* store local version */
+  Version_Get(XBV_Local, &ver);
   StoreGameVersion(CT_Remote, atomLocal, &ver);
+  /* initial host state request*/
   Server_ReceiveHostStateReq(0,0, XBHS_Server);
-  Network_ReceiveVersion(0,&ver);
+  /* simulate receiving initial version */
+  Network_ReceiveVersion(0, &ver);
   /* local players and teamstates */
   Dbg_Server("setting up server players\n");
   teamMode = cfgGame->setup.teamMode;
@@ -414,7 +415,6 @@ CheckRemoteVersionServer(unsigned id, XBAtom atom) {
   Network_ReceiveVersion(id,&ver);
   Dbg_Server("host #%u version = %s\n", id, Version_ToString(&ver));
   Network_ShowVersions();
-  Version_ShowData();
   return XBTrue;
 } /* CheckRemoteVersion */
 

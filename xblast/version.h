@@ -1,5 +1,5 @@
 /*
- * file version.h - strings and ints with version info
+ * file version.h - tools for version data
  *
  * $Id$
  *
@@ -23,6 +23,8 @@
 #ifndef XBLAST_VERSION_H
 #define XBLAST_VERSION_H
 
+#include "xblast.h"
+
 /*
  * global macros
  */
@@ -32,30 +34,36 @@
 #define VERSION_PATCH  1
 #define COPYRIGHT_YEAR "1993-2005"
 
-#include "ini_file.h"
-
+/* version struct */
 typedef struct {
   int major;
   int minor;
   int patch;
 } XBVersion;
 
+/* version types */
+typedef enum {
+  XBV_Local,
+  XBV_Joint,
+} XBVerType;
+
+/* constant version strings, please document incompatibility issues here */
 extern const XBVersion Ver_2_10_1;
 /* slowMotionBurst key in map section added */
 
-extern void Version_GetLocal(XBVersion *);
-extern void Version_GetJoint(XBVersion *);
-
+/* general tools */
 extern char * Version_ToString(const XBVersion *);
-extern void Version_ShowData();
-
 extern void Version_Clear(XBVersion *);
 extern XBBool Version_isDefined(const XBVersion *);
-
-extern void Version_Reset();
 extern int Version_Compare(const XBVersion *v1, const XBVersion *v2);
-extern void Version_Join(const XBVersion *);
+
+/* getting local data */
+extern void Version_Get(XBVerType, XBVersion *);
 extern XBBool Version_AtLeast(const XBVersion *);
+
+/* modifying joint version */
+extern void Version_Reset();
+extern void Version_Join(const XBVersion *);
 
 #endif
 /*
