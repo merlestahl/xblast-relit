@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -61,27 +61,30 @@ typedef struct {
 XBCentralGames centralGames[MAX_GAMES];
 XBBool isFree[MAX_GAMES];
 XBBool isMess[MAX_GAMES];
-int nextFreeSlot,usedSlots;
+int nextFreeSlot, usedSlots;
 
+/*
+ * return number of open games
+ */
 int
-com_GetOpenGames()
+C2B_GetOpenGames()
 {
   return usedSlots;
-}
+} /* C2B_GetOpenGames */
 
 /*
  * create a html file with current game entries
  */
-void
-Central_MakeGameTextFile()
+static void
+C2B_MakeGameTextFile()
 {
   FILE *f;
   int i;
-  f=fopen("games.html","w");
-  fprintf(f,"<html><body><table border=1>");
-  for(i=0;i<MAX_GAMES;i++) {
-    if(!isFree[i]) {
-      if(isMess[i]) {
+  f = fopen("games.html","w");
+  fprintf(f, "<html><body><table border=1>");
+  for (i=0; i<MAX_GAMES; i++) {
+    if (!isFree[i]) {
+      if (isMess[i]) {
 	fprintf(f,"<tr><td colspan=6>%s</td></tr>",centralGames[i].game);
       } else {
 	fprintf(f,"<tr><td>%s</td><td>%s:%d</td><td>%d</td><td>%d</td><td>%d</td><td>V%u.%u.%u</td></tr>",
@@ -93,32 +96,31 @@ Central_MakeGameTextFile()
   }
   fprintf(f,"</table></body></html>");
   fclose(f);
-} /* Central_MakeGameTextFile */
+} /* C2B_MakeGameTextFile */
 
 /*
  * check all game entries for last update and delete dead games
  */
 void
-Central_ClearOldGames()
+C2B_ClearOldGames()
 {
-  int n=0,i;
+  int n = 0, i;
   time_t now;
-
-  now=time(NULL);
-  for (i=0;i<MAX_GAMES;i++) {
+  now = time(NULL);
+  for (i=0; i<MAX_GAMES; i++) {
     if (!isFree[i] & !isMess[i]) {
-      if ( (now-centralGames[i].time) > DEAD_GAME_TIME) {
+      if ( (now - centralGames[i].time) > DEAD_GAME_TIME) {
 	usedSlots--;
-	isFree[i]=XBTrue;
+	isFree[i] = XBTrue;
 	n++;
       }
     }
   }
   if (n>0) {
-    Dbg_Out("%i dead game(s) removed\n",n);
+    Dbg_C2B("%i dead game(s) removed\n",n);
   }
-  Central_MakeGameTextFile();
-} /* Central_ClearOldGames */
+  C2B_MakeGameTextFile();
+} /* C2B_ClearOldGames */
 
 /*
  * Handle incoming request for games
@@ -127,13 +129,13 @@ static void
 HandleQuery (XBCommCentral *rComm, const XBBrowseTeleQuery *query, const char *host, unsigned short port)
 {
   XBBrowseTeleReply tele;
-  int i,n=0;
-
+  int i, n=0;
+  Dbg_C2B("receiving query from %s:%u\n", host, port);
   memset (&tele, 0, sizeof (tele));
   /* build central */
   tele.any.type   = XBBT_Reply;
   tele.any.serial = query->any.serial;
-  for (i=0;i<MAX_GAMES;i++) {
+  for (i=0; i<MAX_GAMES; i++) {
     if (!isFree[i]) {
       tele.port       = centralGames[i].port;
       tele.version[0] = centralGames[i].version[0];
@@ -144,13 +146,13 @@ HandleQuery (XBCommCentral *rComm, const XBBrowseTeleQuery *query, const char *h
       tele.frameRate  = centralGames[i].frameRate;
       strncpy (tele.game, centralGames[i].game, sizeof (tele.game));
       strncpy (tele.host, centralGames[i].host, sizeof (tele.host));
-      Dbg_Out("Inform client of game: %s %s:%i\n", centralGames[i].game, centralGames[i].host, centralGames[i].port);
+      Dbg_C2B("queueing game data: %s %s:%u\n", centralGames[i].game, centralGames[i].host, centralGames[i].port);
       /* send it */
       Browse_Send (&rComm->browse, host, port, XBFalse, &tele.any);
       n++;
     }
   }
-  Dbg_Out ("%i games sent to client at %s:%hu\n", n, host, port);
+  Dbg_C2B ("%i games queued\n", n);
 } /* HandleQuery */
 
 /*
@@ -180,7 +182,7 @@ ValidateGameID(int i) {
     for (i=nextFreeSlot, j=0; j<=MAX_GAMES; i=(i+1)%MAX_GAMES, j++) {
       if (isFree[i] && !isMess[i]) {
 	usedSlots++;
-	nextFreeSlot=i+1;
+	nextFreeSlot = i+1;
 	break;
       }
     }
@@ -197,41 +199,42 @@ HandleNewGame (XBCommCentral *rComm, const XBBrowseTeleNewGame *query, const cha
 {
   XBBrowseTeleNewGameOK tele;
   int i;
-
+  Dbg_C2B("receiving new game from %s:%u\n", host, port);
   tele.any.type   = XBBT_NewGameOK;
   tele.any.serial = query->any.serial;
-
   /* find entry with received host:port */
-  i=FindHostPortEntry(host,query->port);
+  i = FindHostPortEntry(host,query->port);
   /* on failure, validate the received ID */
   if (i<0) {
     i = ValidateGameID(query->gameID);
+    Dbg_C2B("assigning game ID = %i\n", i);
+  } else {
+    Dbg_C2B("found existing game ID = %i for that address\n", i);
   }
   /* id is now valid (init/update entry) or <0 (no free slots) */
   if (i>=0) {
-    isFree[i]=XBFalse;
-    centralGames[i].port=query->port;
-    centralGames[i].version[0]=query->version[0];
-    centralGames[i].version[1]=query->version[1];
-    centralGames[i].version[2]=query->version[2];
-    centralGames[i].numLives=query->numLives;
-    centralGames[i].numWins=query->numWins;
-    centralGames[i].frameRate=query->frameRate;
-    centralGames[i].time=time(NULL);
+    isFree[i] = XBFalse;
+    centralGames[i].port = query->port;
+    centralGames[i].version[0] = query->version[0];
+    centralGames[i].version[1] = query->version[1];
+    centralGames[i].version[2] = query->version[2];
+    centralGames[i].numLives = query->numLives;
+    centralGames[i].numWins = query->numWins;
+    centralGames[i].frameRate = query->frameRate;
+    centralGames[i].time = time(NULL);
     sprintf(centralGames[i].host,"%s",host);
     sprintf(centralGames[i].game,"%s",query->game);
-    Dbg_Out("New game %s at %s:%i\n", centralGames[i].game, centralGames[i].host, centralGames[i].port);
+    Dbg_C2B("New game %s at %s:%i\n", centralGames[i].game, centralGames[i].host, centralGames[i].port);
   } else {
-    i=-1;
-    Dbg_Out(" *** Games limit reached ***\n");
+    Dbg_C2B("failed to register, all slots occupied\n");
   }
   /* queue game id back to game server */
-  tele.gameID=i;
+  tele.gameID = i;
   Browse_Send (&rComm->browse, host, port, XBFalse, &tele.any);
-  Dbg_Out ("game id %i send to %s:%hu\n", i, host, port);
+  Dbg_C2B ("queued game ID = %i\n", i);
   /* update local html file with game entries */
-  Central_MakeGameTextFile();
-} /* HandleNeGame */
+  C2B_MakeGameTextFile();
+} /* HandleNewGame */
 
 /*
  * Handle incoming close requests
@@ -239,12 +242,17 @@ HandleNewGame (XBCommCentral *rComm, const XBBrowseTeleNewGame *query, const cha
 static void
 HandleCloseGame (XBCommCentral *rComm, const XBBrowseTeleNewGameOK *query, const char *host, unsigned short port)
 {
-  int i=query->gameID;
-  Dbg_Out("Game closed by server, game was %s\n", isFree[i] ? "not known" : "known");
+  int i = query->gameID;
+  Dbg_C2B("received game close for id = %i by server %s:%u\n", i, host, port);
   if (!isFree[i]) {
+    Dbg_C2B("removing from game list\n");
     usedSlots--;
-    if (usedSlots<0) usedSlots=0;
-    isFree[i]=XBTrue;
+    if (usedSlots<0) {
+      usedSlots = 0;
+    }
+    isFree[i] = XBTrue;
+  } else {
+    Dbg_C2B("failed to remove, already free\n");
   }
 } /* HandleCloseGame */
 
@@ -272,12 +280,12 @@ static XBBool
 EventCentral (XBCommBrowse *bComm, XBBrowseEvent ev)
 {
   switch (ev) {
-  case XBBE_Wait:  Dbg_Out("all data sent on #%u\n"); break;
-  case XBBE_Dgram: Dbg_Out("received invalid datagram on #%u, ignoring\n"); break;
-  case XBBE_Browse: Dbg_Out("received invalid browse on #%u, ignoring\n"); break;
-  case XBBE_Write: Dbg_Out("new data waits to be sent on #%u\n"); break;
-  case XBBE_Close: Dbg_Out("browse shutdown complete for #%u\n"); break;
-  default: Dbg_Out("unknown browse event on #%u, ignoring!\n");
+  case XBBE_Wait:  Dbg_C2B("all datagrams sent\n"); break;
+  case XBBE_Dgram: Dbg_C2B("received invalid datagram, ignoring\n"); break;
+  case XBBE_Browse: Dbg_C2B("received invalid browse, ignoring\n"); break;
+  case XBBE_Write: Dbg_C2B("datagrams wait to be sent\n"); break;
+  case XBBE_Close: Dbg_C2B("browse shutdown complete\n"); break;
+  default: Dbg_C2B("unknown browse event, ignoring!\n");
   }
   return XBFalse;
 } /* EventCentral */
@@ -300,7 +308,7 @@ DeleteCentral (XBComm *comm)
  * create udp socket waiting for client queries
  */
 XBComm *
-Central_CreateComm (unsigned short port)
+C2B_CreateComm (unsigned short port)
 {
   XBSocket    *pSocket;
   XBCommCentral *rComm;
@@ -311,47 +319,47 @@ Central_CreateComm (unsigned short port)
   /* create socket */
   pSocket = Net_BindUdp (NULL, port);
   if (NULL == pSocket) {
+    Dbg_C2B("failed to create udp socket on port %u\n", port);
     return NULL;
   }
+  Dbg_C2B("listening on udp port %u\n", port);
   /* create communication data structure */
   rComm = calloc (1, sizeof (*rComm));
   assert (NULL != rComm);
-  for(i=0;i<MAX_GAMES; i++) {
-    isFree[i]=XBTrue;
-    isMess[i]=XBFalse;
+  for(i=0; i<MAX_GAMES; i++) {
+    isFree[i] =XBTrue;
+    isMess[i] =XBFalse;
   }
   nextFreeSlot=0;
   /* set handlers */
   Browse_CommInit (&rComm->browse, COMM_NewGameOK, pSocket, ReceiveCentral, EventCentral, DeleteCentral);
-  /* that's all ? */
-
   /* init messages */
-  for (i=0;i<MAX_GAMES; i++) {
-    isMess[i]=XBFalse;
+  for (i=0; i<MAX_GAMES; i++) {
+    isMess[i] = XBFalse;
   }
   /* read messages */
-  n=ReadMessageOfTheDay(1024,s,l);
-  printf("-- MESSAGE OF THE DAY (%d)--\n",n);
+  n = ReadMessageOfTheDay(1024,s,l);
+  Dbg_C2B("-- MESSAGE OF THE DAY (%d)--\n",n);
   /* enter messages */
-  for (i=0;i<n;i++) {
-    isMess[i]=XBTrue;
-    isFree[i]=XBFalse;
-    centralGames[i].port=0;
-    centralGames[i].version[0]=VERSION_MAJOR;
-    centralGames[i].version[1]=VERSION_MINOR;
-    centralGames[i].version[2]=VERSION_PATCH;
-    centralGames[i].numLives=0;
-    centralGames[i].numWins=0;
-    centralGames[i].frameRate=0;
-    centralGames[i].time=time(NULL);
+  for (i=0; i<n; i++) {
+    isMess[i] = XBTrue;
+    isFree[i] = XBFalse;
+    centralGames[i].port = 0;
+    centralGames[i].version[0] = VERSION_MAJOR;
+    centralGames[i].version[1] = VERSION_MINOR;
+    centralGames[i].version[2] = VERSION_PATCH;
+    centralGames[i].numLives = 0;
+    centralGames[i].numWins = 0;
+    centralGames[i].frameRate = 0;
+    centralGames[i].time = time(NULL);
 
-    strncpy(q,(s+l[i]),(l[i+1]-l[i]));
-    q[l[i+1]-l[i]]=0;
-    printf("-- %s --\n",q);
+    strncpy(q, (s+l[i]), (l[i+1]-l[i]));
+    q[l[i+1]-l[i]] = 0;
+    Dbg_C2B("-- %s --\n",q);
     sprintf(centralGames[i].game,"%s",q);
   }
   return &rComm->browse.comm;
-} /* Central_CreateComm */
+} /* C2B_CreateComm */
 
 /*
  * end of file com_central.c
