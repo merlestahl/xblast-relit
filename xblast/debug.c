@@ -227,6 +227,34 @@ Dbg_C2S(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_X2C) || !defined(__GNUC__)
+void
+Dbg_X2C(const char *fmt, ...)
+{
+#ifdef DEBUG_X2C
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"X2C: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
+#if defined(DEBUG_C2X) || !defined(__GNUC__)
+void
+Dbg_C2X(const char *fmt, ...)
+{
+#ifdef DEBUG_C2X
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"C2X: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_DGRAM) || !defined(__GNUC__)
 void
 Dbg_Dgram(const char *fmt, ...)
