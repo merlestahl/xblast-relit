@@ -105,7 +105,7 @@ Dbg_Out (const char *fmt, ...)
     fp=fopen("error.log","w+");
     init=0;
   }
-#endif  
+#endif
 
 
   va_start (argList, fmt);
@@ -116,7 +116,20 @@ Dbg_Out (const char *fmt, ...)
   vfprintf (stderr, fmt, argList);
 #endif
   va_end (argList);
-} /* Dgb_Out */
+} /* Dbg_Out */
+
+#ifdef DEBUG_CLIENT
+void
+Dbg_Client(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"CLIENT: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
 #endif
 
 #ifdef DEBUG_ALLOC

@@ -32,9 +32,9 @@
 #define DEBUG
 #endif
 
-#ifndef DEBUG
 #define Dbg_Out (void)
-#endif
+#define Dbg_Client (void)
+
 #ifdef DEBUG_ALLOC
 #define malloc(a)   Dbg_Malloc (__FILE__,__LINE__,a) 
 #define calloc(a,b) Dbg_Calloc (__FILE__,__LINE__,a,b) 
@@ -45,9 +45,14 @@
  * global prototypes
  */
 #ifdef DEBUG
+#undef Dbg_Out
 extern void   Dbg_StartClock (void);
 extern time_t Dbg_FinishClock (void);
 extern void   Dbg_Out (const char *fmt, ...);
+#ifdef DEBUG_CLIENT
+#undef Dbg_Client
+extern void   Dbg_Client (const char *fmt, ...);
+#endif
 #endif
 
 #ifdef DEBUG_ALLOC
