@@ -105,6 +105,12 @@ extern void   Dbg_D2C (const char *fmt, ...);
 extern void   Dbg_D2S (const char *fmt, ...);
 #endif
 
+#if defined(__GNUC__) && !defined(DEBUG_BROWSE)
+#define Dbg_Browse(fmt,...)  (void)0
+#else
+extern void   Dbg_Browse (const char *fmt, ...);
+#endif
+
 #endif
 
 #ifdef DEBUG_ALLOC

@@ -255,6 +255,20 @@ Dbg_D2S(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_BROWSE) || !defined(__GNUC__)
+void
+Dbg_Browse(const char *fmt, ...)
+{
+#ifdef DEBUG_BROWSE
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"BROWSE: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #ifdef DEBUG_ALLOC
 /*
  *
