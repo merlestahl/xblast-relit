@@ -684,6 +684,26 @@ GetPlayerName (CFGType cfgType, XBAtom atom)
   return GetAnyPlayerName (GetDB (cfgType), atom);
 } /* GetLocalPlayerName */
 
+/*
+ * search player names for newplayer name
+ */
+int
+FindDoubleName(CFGType cfgType, XBAtom newplayer)
+{
+  XBAtom      atom;
+  const char *cmp;
+  int j;
+  cmp =  GetPlayerName(cfgType,newplayer);
+  for (j=0; j<GetNumPlayerConfigs(cfgType); j++) {
+    atom = GetPlayerAtom(cfgType,j);
+    if (atom != newplayer) {
+      if (0 == strcmp(cmp,GetPlayerName(cfgType,atom))) {
+	return(j);
+      }
+    }
+  }
+  return(-1);
+} /* FindDoubleName */
 
 /* 
  * XBCC

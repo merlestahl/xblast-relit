@@ -122,6 +122,7 @@ extern XBBool ComparePlayerGraphics       (const CFGPlayerGraphics *, const CFGP
 extern int         GetNumPlayerConfigs (CFGType);
 extern XBAtom      GetPlayerAtom       (CFGType, int index);
 extern const char *GetPlayerName       (CFGType, XBAtom atom);
+extern int FindDoubleName(CFGType cfgType, XBAtom newplayer);
 
 extern void   StorePlayer         (CFGType, XBAtom, const CFGPlayer *);
 extern void   StorePlayerEx       (CFGType, XBAtom, const CFGPlayerEx *); // XBCC extended player format
