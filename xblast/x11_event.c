@@ -360,7 +360,6 @@ HandleMenuKey (XKeyEvent *xkey)
   keyCode = xkey->keycode;
   key = bsearch (&keyCode, keyMenuTable, numKeyMenu, sizeof (GameKeyEvent), CompareKeyCode);
   if (NULL != key) {
-    //Dbg_Out("code %i value %c \n",key->code, key->value);
     QueueEventValue (key->code, key->value);
   }
 } /* HandleMenuKey */
@@ -402,7 +401,6 @@ HandleAsciiKey (XKeyEvent *xkey)
   int len;
   
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
-  // Dbg_Out("especial key b %i xk %c s %i l %i ks %i ip %i en %i back %i\n",buf[0],xkey->keycode,sizeof (buf),len,keySym,isprint(buf[0]),XK_End,XK_BackSpace);
   if (len == 1) {
     if (isprint (buf[0])) {
       /* printable character */
@@ -509,11 +507,9 @@ HandleX11Event (XEvent *xev)
 	    break;
       	  }
 	}
-      //      Dbg_Out(" Chatmode %i \n",ps->chatmode);
       if(ps->chatmode==1){
 	HandleAsciiKey (&xev->xkey); 
       }
-      // else 
        HandleXBlastKey (&xev->xkey); break;
     case KB_ASCII:  HandleAsciiKey  (&xev->xkey); break;
     case KB_KEYSYM: HandleKeysymKey (&xev->xkey); break;

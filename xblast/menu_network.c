@@ -882,7 +882,7 @@ PollServerWaitMenu (void *par)
   }
   /* retransmit newgame with current player number */
   if (cfgServer.central && (skip++ ==0)) {
-    fprintf(stderr,"players=%u\n",CountPlayers());
+    Dbg_Network("players=%u\n",CountPlayers());
     Server_RestartNewGame(CountPlayers() & 0xFF,"");
   }
 } /* PollNetwork */
@@ -1107,7 +1107,7 @@ PollClientWaitMenu (void *par)
   }
   /* retransmit newgame with current player number */
   if (cfgServer.central && (skip++ ==0)) {
-    fprintf(stderr,"players=%u\n",CountPlayers());
+    Dbg_Network("players=%u\n",CountPlayers());
     Server_RestartNewGame(CountPlayers() & 0xFF,"");
   }
 } /* PollNetwork */
@@ -1817,7 +1817,7 @@ PollNetwork (void *par)
   CheckChat();
   /* Kuni/Rado Patch : retransmit newgame with current player number */
   if (cfgServer.central && (skip++ ==0)) {
-    fprintf(stderr,"players=%u\n",CountPlayers());
+    Dbg_Network("players=%u\n",CountPlayers());
     Server_RestartNewGame(CountPlayers() & 0xFF,"");
   }
   /* end of Kuni/Rado patch */

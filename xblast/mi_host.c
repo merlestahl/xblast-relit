@@ -598,14 +598,16 @@ MenuTeamSelect (XBMenuItem *ptr)
     team->lTeam = team->cTeam;
   }
   /* get next reasonable local request */
-  if ( (*team->chgFunc) (team->id, team->player, &team->lTeam) ) {
+  if ( (*team->chgFunc) (team->id, team->player, &team->cTeam) ) {
     assert (team->lTeam < NUM_XBTS);
     /* no display if equal to current or invalid */
-    if (team->cTeam == team->lTeam || team->lTeam == XBTS_Invalid) {
+#ifdef REQUESTS    
+if (team->cTeam == team->lTeam || team->lTeam == XBTS_Invalid) {
       SetSpriteText(team->lSprite, "");
     } else {
       SetSpriteText(team->lSprite, teamText[team->lTeam]);
     }
+#endif
   }
 #endif
 } /* MenuTeamSelect */
@@ -782,7 +784,11 @@ MenuServerTeamSelect (XBMenuItem *ptr)
 
   assert (NULL != team);
   assert (NULL != team->pTeam);
-  if(*team->pTeam < NUM_XBTS-1) { *team->pTeam=*team->pTeam+1;} else { *team->pTeam=1;}
+  if(*team->pTeam < NUM_XBTS-1) { 
+    *team->pTeam=*team->pTeam+1;
+  } else { 
+    *team->pTeam=2;
+  }
 } /* MenuTeamSelect */
 
 /*
