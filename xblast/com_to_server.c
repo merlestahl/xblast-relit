@@ -24,7 +24,6 @@
 
 #include "atom.h"
 #include "client.h"
-#include "com_stream.h"
 #include "net_tele.h"
 #include "net_socket.h"
 
@@ -33,6 +32,7 @@
  */
 typedef struct {
   XBCommStream stream;
+  XBBool expecteof;
 } XBCommToServer;
 
 /************
@@ -267,7 +267,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
 } /* HandleSendData */
 
 /*
- *
+ * handle infos from server
  */
 static XBCommResult
 HandleSpontaneous (XBCommStream *stream, const XBTelegram *tele)
@@ -311,19 +311,28 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
 } /* HandleTelegram */
 
 /*
- * handle delete: eof on com_stream, local parse errors
+ * handle delete: triggered by eof on com_stream, local parse errors
+ * always called from com_base.c
  * client should already be informed, only freeing should be necessary here !
  */
 static XBCommResult
 DeleteToServer (XBComm *comm)
 {
+  XBCommToServer *toServer = (XBCommStream *) comm;
   /* delete communication */
-  Dbg_C2S("removing stream to server\n");
-  Stream_CommFinish ((XBCommStream *) comm);
+  Stream_CommFinish (toServer);
+  /* check if expected */
+  if (toServer->expecteof) {
+    /* just inform client */
+    Dbg_C2S("expected eof on stream\n");
+    (void) Client_StreamError (XBCC_ExpectedEOF);
+  } else {
+    /* inform client, needs to remove dgram and clear stream */
+    Dbg_C2S("unexpected eof on stream\n");
+    (void) Client_StreamError (XBCC_UnexpectedEOF);
+  }
   free (comm);
-  /* inform client that TCP connection is freed */
-  /* TODO: remove after all streams conform to correct behaviour */
-  Client_SetDisconnected (XBTrue);
+  Dbg_C2S("removed stream to server\n");
   return XCR_OK;
 } /* DeleteToServer */
 
@@ -392,6 +401,17 @@ C2S_ClientName (XBComm *comm)
 {
   return Net_LocalName (comm->socket);
 } /* C2S_ClientName */
+
+/******************
+ * set local data *
+ ******************/
+void
+C2S_MarkEOF(XBComm *comm, XBBool flag)
+{
+  XBCommToServer *toServer = (XBCommToServer *) comm;
+  assert(NULL != toServer);
+  toServer->expecteof = flag;
+} /* C2S_MarkEOF */
 
 /**************
  * queue data *

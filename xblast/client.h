@@ -49,6 +49,8 @@ typedef enum {
   XBCC_COTInvalid,      /* invalid cot received */
   XBCC_IDInvalid,       /* invalid id received */
   XBCC_DataInvalid,     /* invalid data received */
+  XBCC_ExpectedEOF,     /* expected close on stream */
+  XBCC_UnexpectedEOF,   /* unexpected server disconnect */
 } XBClientConstants;
 /*
  * global prototypes

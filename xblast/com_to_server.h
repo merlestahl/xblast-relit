@@ -24,6 +24,7 @@
 #define XBLAST_COM_TO_SERVER_C
 
 #include "com_base.h"
+#include "com_stream.h"
 #include "cfg_game.h"
 #include "network.h"
 #include "chat.h"
@@ -38,6 +39,9 @@ extern XBComm *C2S_CreateComm (const CFGGameHost *);
 /* get local data */
 extern const char *C2S_ServerName (XBComm *);
 extern const char *C2S_ClientName (XBComm *);
+
+/* set local data */
+extern void C2S_MarkEOF(XBComm *comm, XBBool flag);
 
 /* queue data */
 extern void C2S_SendDgramPort (XBComm *, unsigned short);
