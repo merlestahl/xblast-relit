@@ -152,6 +152,8 @@ static void
 InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const CFGPlayer *cfgPlayer, PlayerAction *playerAction)
 {
   int           i;
+  XBEventCode   code;
+  XBBool stopkey;
   assert (NULL != gamePlayers);
   assert (NULL != cfgPlayer);
   /* clear data */
@@ -161,60 +163,41 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
   /* set controls for each player */
   for (i = 0; i < gamePlayers->num; i ++) {
     assert (ATOM_INVALID != gamePlayers->player[i]);
-    /* assign event types to first local player as default */
-    if (hostType == gamePlayers->host[i] && localPlayer[XBE_KEYB_1] == NULL) {
-      localPlayer[XBE_KEYB_1] = player_stat+i;
-      localPlayer[XBE_KEYB_2] = player_stat+i;
-      localPlayer[XBE_CTRL] = player_stat+i;
-      localPlayer[XBE_ASCII] = player_stat+i;
-      localPlayer[XBE_JOYST_1] = player_stat+i;
-      localPlayer[XBE_JOYST_2] = player_stat+i;
+    /* local player? */
+    if (hostType == gamePlayers->host[i]) {
+      /* default stopkey value, joysticks override */
+      stopkey = cfgPlayer[i].misc.useStopKey;
+      /* assign event codes for local */
+      switch (gamePlayers->control[i]) {
+      case XBPC_RightKeyboard:
+	code = XBE_KEYB_1;
+	break;
+      case XBPC_LeftKeyboard:
+	code = XBE_KEYB_2;
+	break;
+      case XBPC_Joystick1:
+	code = XBE_JOYST_1;
+	stopkey = XBTrue;
+	break;
+      case XBPC_Joystick2:
+	code = XBE_JOYST_2;
+	stopkey = XBTrue;
+	break;
+      default:
+	fprintf(stderr, "player %u (local) with unsupported control %u\n", i, gamePlayers->control[i]);
+	code = XBE_NONE;
+	break;
+      }
+      /* set values, if event code was assigned */
+      if (code != XBE_NONE) {
+	actionTable[code] = &playerAction[i];
+	useStopKey[code]  = stopkey;
+	localPlayer[code] = player_stat+i;
+      }
     }
-    /* connect player to event type */
-    switch (gamePlayers->control[i]) {
-    case XBPC_RightKeyboard:
-      if (hostType == gamePlayers->host[i]) {
-	actionTable[XBE_KEYB_1] = &playerAction[i];
-	useStopKey[XBE_KEYB_1]  = cfgPlayer[i].misc.useStopKey;
-	localPlayer[XBE_KEYB_1] = player_stat+i;
-      }
-      turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_X;
-      turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_Y;
-      break;
-
-    case XBPC_LeftKeyboard:
-      if (hostType == gamePlayers->host[i]) {
-	actionTable[XBE_KEYB_2] = &playerAction[i];
-	useStopKey[XBE_KEYB_2]  = cfgPlayer[i].misc.useStopKey;
-	localPlayer[XBE_KEYB_2] = player_stat+i;
-      }
-      turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_X;
-      turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_Y;
-      break;
-
-    case XBPC_Joystick1:
-      if (hostType == gamePlayers->host[i]) {
-	actionTable[XBE_JOYST_1] = &playerAction[i];
-	useStopKey[XBE_JOYST_1]  = XBTrue;
-	localPlayer[XBE_JOYST_1] = player_stat+i;
-      }
-      turnX[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_X;
-      turnY[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_Y;
-      break;
-
-    case XBPC_Joystick2:
-      if (hostType == gamePlayers->host[i]) {
-	actionTable[XBE_JOYST_2] = &playerAction[i];
-	useStopKey[XBE_JOYST_2]  = XBTrue;
-	localPlayer[XBE_JOYST_2] = player_stat+i;
-      }
-      turnX[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_X;
-      turnY[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_Y;
-      break;
-
-    default:
-      break;
-    }
+    /* assign turn step values for all players */
+    turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_X;
+    turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_Y;
   }
 } /* InitPlayerInput */
 
@@ -282,25 +265,11 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
   }
   GUI_SetMouseMode (XBTrue);
   while (waitCode != (code = GUI_WaitEvent (data) ) ) {
-    if (code == XBE_ASCII) {
-      fprintf(stderr, "getting ascii = %c\n", data->value);
-    }
     /* return if escape */
     if (code == XBE_XBLAST) {
       return XBTrue;
     }
     ps = localPlayer[code];
-    if (NULL == ps) {
-      if (actionTable[code] != NULL) {
-	fprintf(stderr, "action event %u occurred but unassigned!!!\n", code);
-      }
-      if (code == XBE_CTRL) {
-	fprintf(stderr, "control key event %u occurred but unassigned!!!\n", code);
-      }
-      if (code == XBE_ASCII) {
-	fprintf(stderr, "ascii key event %u occurred but unassigned!!!\n", code);
-      }
-    }
     /* test chat event */
     if (! Chat_Event(code, *data) && NULL != ps) {
       /* check for player action */
@@ -371,15 +340,6 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  }
 	  break;
 	}
-      }
-    }
-    /* a ctrl key has been pressed */
-    if (NULL != ps && code == XBE_CTRL){
-      switch (data->value){
-      case XBCK_ESCAPE:
-	data->value=XBXK_EXIT;
-	return XBTrue;
-	break;
       }
     }
   }
