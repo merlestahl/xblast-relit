@@ -33,6 +33,7 @@
 
 #define _SOUND_C_
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -741,6 +742,12 @@ char **argv;
 	    if (select(1, &rs, NULL, NULL, &tv) > 0 && FD_ISSET(0, &rs))
 	      {
 		n = read(0, command_buff, 8);
+		if (n == 1 || (n < 0 && errno == EPIPE))
+		  {
+		    /* Pipe broken; probably means parent has died, so we
+		     * should exit now. */
+		    exit(1);
+		  }
 		cmd = command_buff;
 		/* there are commands in the pipe */
 		while (n > 0)
