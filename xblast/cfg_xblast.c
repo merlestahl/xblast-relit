@@ -40,7 +40,7 @@ static DBToInt convSoundModeTable[NUM_XBSM+1] = {
   { NULL,      NUM_XBSM },
 };
 static const CFGCentralSetup defaultCentralSetup = {
-  "129.125.51.134", 16160,
+  "xblast.debian.net", 16160,
 };
 
 static char centralname[64];
