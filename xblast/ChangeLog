@@ -1,3 +1,316 @@
+2005-03-08 18:48  lodott
+
+	* x11_event.c: removing compiler warning on sun
+
+2005-03-08 18:27  lodott
+
+	* xbsndsrv.c: removing compiler warnings on sun, adding PID_FORMAT
+	  macro
+
+2005-03-08 17:42  lodott
+
+	* game_server.c: removing compiler warning when DEBUG_GAME not set
+
+2005-03-08 17:39  lodott
+
+	* ini_file.c, str_util.c, menu_edit.c: adding explicit cast for
+	  isspace(), removes warning on sun
+
+2005-03-08 17:36  lodott
+
+	* xbsndsrv.c: whitespaces, removing unused var
+
+2005-03-08 17:36  iskywalker
+
+	* player.c: changed MAX_PLAYER for numPlayer, code cleaned up and
+	  formatted a little
+
+2005-03-08 17:34  iskywalker
+
+	* menu_game.c: liberate for all the possible fps
+
+2005-03-08 17:32  iskywalker
+
+	* x11c_init.c: changed minimized icon
+
+2005-03-08 11:25  lodott
+
+	* version.h, configure.in: bumping version to 2.10.2rc
+
+2005-03-08 10:58  lodott
+
+	* game_client.c: use GUI beeping
+
+2005-03-08 10:58  lodott
+
+	* server.c: better cleanup when listen fails, use GUI beeping
+
+2005-03-08 10:55  lodott
+
+	* cfg_game.c: store beep settings for server in database, fixes
+	  missing beep for connections
+
+2005-03-08 10:54  lodott
+
+	* snd.h, w32_sound.c, x11_sound.c: add routine for single beep, win
+	  and x11
+
+2005-03-07 17:48  lodott
+
+	* com_browse.c: properly cleaning up received browse datagrams
+
+2005-03-07 17:22  lodott
+
+	* xblast.c, menu_level.c, map.c, menu_level.h: some more memory
+	  cleanup to find real memory leaks
+
+2005-03-07 16:34  lodott
+
+	* cfg_level.c: fixing memory cleanup
+
+2005-03-07 16:33  lodott
+
+	* menu_network.c: fix some compiler warnings
+
+2005-03-07 16:31  lodott
+
+	* user.c, user.h: cleanup, raise network event for finished update
+
+2005-03-07 15:47  lodott
+
+	* menu_extras.c, network.c: handling ranking update with network
+	  events, more efficient display, error display
+
+2005-03-07 15:43  lodott
+
+	* mi_tag.c, mi_tag.h, mi_tool.c, mi_tool.h: adding new menu item -
+	  integer tag
+
+2005-03-07 14:07  lodott
+
+	* cfg_xblast.c: removing ip translation for ancient central
+
+2005-03-07 14:05  lodott
+
+	* mi_label.c, mi_tag.c: whitespace cleanup, some formatting
+
+2005-03-03 19:17  lodott
+
+	* ini_file.c, ini_file.h, xblast.c: clean up databases at end to
+	  ease memory debugging
+
+2005-03-03 18:59  lodott
+
+	* mi_stat.c: fixing a small memory leak (menu table cells not
+	  freed)
+
+2005-03-03 18:47  lodott
+
+	* mi_stat.c: whitespaces, formatting, comments
+
+2005-03-03 18:36  lodott
+
+	* cfg_game.c, menu_network.c: cleaning up ip history, proper
+	  cleanup of history data
+
+2005-03-03 18:33  lodott
+
+	* atom.c: formatting, making history atom creation more consistent
+
+2005-03-02 16:36  lodott
+
+	* cfg_game.c: fixing buffer overflow in ip history strings
+
+2005-03-02 16:04  lodott
+
+	* chat.c: fixing sys chat GUI display
+
+2005-03-02 16:03  lodott
+
+	* map.c: whitespaces, remove a small memory leak
+
+2005-03-01 18:51  lodott
+
+	* chat.c: refining chat output, adding name truncation option for
+	  display
+
+2005-03-01 17:14  lodott
+
+	* client.c, client.h, com_to_server.c: client correctly handles
+	  server disconnect announcement now, fixes double free
+
+2005-03-01 17:11  lodott
+
+	* server.c: fixing memory leak/assert when server fails to get udp
+	  socket to central
+
+2005-03-01 11:04  lodott
+
+	* net_tele.c: add malloc() check when creating telegrams, add
+	  comments for telegram parser
+
+2005-02-28 14:27  iskywalker
+
+	* xblast.man: rewrited for xblast tnt
+
+2005-02-27 00:41  lodott
+
+	* menu_network.c: simplify focus handlers, removing obsolete code
+
+2005-02-27 00:40  lodott
+
+	* mi_player.c: do not display player sprite when team color changed
+	  to invalid
+
+2005-02-27 00:38  lodott
+
+	* mi_host.c, network.c: display team "out", ignore out players in
+	  global game config
+
+2005-02-27 00:36  lodott
+
+	* server.c: handling an out request for a player
+
+2005-02-27 00:34  lodott
+
+	* com_to_client.c, com_to_client.h, network.h: adding a new team
+	  state "out"
+
+2005-02-26 23:11  lodott
+
+	* map.c, version.c, version.h: added version constant for 2_10_2,
+	  refined Version_AtLeast function
+
+2005-02-26 20:23  lodott
+
+	* menu_network.c, network.c, network.h: slightly reducing code for
+	  team color change
+
+2005-02-26 19:42  lodott
+
+	* intro.c: cleaning up, comments, format
+
+2005-02-26 19:17  lodott
+
+	* game_client.c: act on escape key in sync loops, forgotten in
+	  previous checkin
+
+2005-02-26 19:13  lodott
+
+	* game_client.c, game_server.c: allowing escape in sync loops,
+	  removing temporary chat deactivation
+
+2005-02-26 19:10  lodott
+
+	* game.c: code cleanup, simplifying player input initialization
+
+2005-02-26 18:46  lodott
+
+	* w32_event.c: cleaning up: whitespaces, formatting, comments
+
+2005-02-25 23:46  lodott
+
+	* intro.c: enabling chat during intro screens
+
+2005-02-25 23:41  lodott
+
+	* x11_event.c: enabling chat during sync'ing for x11 as well
+
+2005-02-25 23:39  lodott
+
+	* game_client.c, game_server.c, gui.h, w32_event.c: enabling chat
+	  during client/server sync step
+
+2005-02-25 22:07  lodott
+
+	* menu_network.c, network.c: max player check for server, when
+	  creating global game config
+
+2005-02-25 20:23  lodott
+
+	* menu_network.c: disallow start when hosts can't handle player
+	  count, set them out
+
+2005-02-25 20:22  lodott
+
+	* client.c, server.c: add case for game config result, set mask
+	  bytes after receiving global game config
+
+2005-02-25 20:20  lodott
+
+	* network.c, network.h: modified range checking, add functions to
+	  retrieve network data
+
+2005-02-25 20:14  lodott
+
+	* com_dgram.c, com_dg_client.c, com_dg_client.h, com_dg_server.c,
+	  com_dg_server.h, com_dgram.h: add support for changing maskbyte
+	  count for client/server dgram connections
+
+2005-02-25 18:07  lodott
+
+	* client.c, network.c, server.c, menu_game.c: use game constants
+	  received in game configs, store before entering network game
+
+2005-02-25 18:01  lodott
+
+	* cfg_game.h: comments, reordering, adding prototype
+
+2005-02-25 15:44  iskywalker
+
+	* menu_player.c: keep compiler with wall happy
+
+2005-02-25 15:38  iskywalker
+
+	* event.h, w32_event.c, x11_event.c, cfg_control.c, chat.c: insert
+	  enter as send key and corrected xbkeys and chat keys
+
+2005-02-25 14:24  iskywalker
+
+	* menu_player.c: keep compiler happy with Wall
+
+2005-02-25 14:22  iskywalker
+
+	* cfg_player.h, chat.c, configure.in, game_server.c, gui.h,
+	  menu_network.c, menu_player.c, mi_tool.c, mi_tool.h, timeval.h,
+	  x11_event.c, x11_socket.c: compiling with Wall and menu_player
+	  corrected for x11
+
+2005-02-24 23:43  lodott
+
+	* network.c: removing accidental protocol change, all 2.10.x should
+	  be compatible again
+
+2005-02-24 22:19  lodott
+
+	* mi_player.c: autoupdate colors and shapes in player colors menu
+
+2005-02-24 22:18  lodott
+
+	* menu_player.c: player colors: removing apply button, initial
+	  color selection, non-looping player animation
+
+2005-02-24 22:16  lodott
+
+	* mi_tool.c, mi_tool.h: make item selection external
+
+2005-02-24 18:54  iskywalker
+
+	* mi_tool.c, menu_player.c, mi_player.c, mi_player.h, mi_tool.h:
+	  got player updating, almost there
+
+2005-02-23 16:11  lodott
+
+	* com_to_server.c: remove superfluous line that can cause segfaults
+
+2005-02-23 15:50  lodott
+
+	* client.c: fixing misplaced code from last commit
+
+2005-02-23 15:30  lodott
+
+	* network.c: fixing keyboard assignemnt for chat
+
 2005-02-23 14:45  alfie
 
 	* aclocal.m4, config.h.in, configure: Update generated files.
