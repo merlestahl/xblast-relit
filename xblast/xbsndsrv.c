@@ -421,7 +421,15 @@ int RunningInstances(void){
   } else {
     sprintf (userPath, "%s/.xblast_tnt/xbsndsrv.pid", home);
   }
-  ptr=fopen(userPath ,"a+");
+  ptr=fopen(userPath ,"r+");
+  if(ptr==NULL){
+    ptr=fopen(userPath ,"w+");
+    sprintf(tmp,"%u",getpid());
+    fwrite(tmp,1,strlen(tmp),ptr);
+    fclose(ptr);
+    return 0;
+
+  }
   fscanf(ptr,"%u",&pid);
   fprintf(stderr," %i \n",pid);
   if(kill(pid,0)==-1 || pid<=0)
@@ -781,7 +789,7 @@ char **argv;
 	    if (select(1, &rs, NULL, NULL, &tv) > 0 && FD_ISSET(0, &rs))
 	      {
 		n = read(0, command_buff, 8);
-		if (n == 1 || (n < 0 && errno == EPIPE))
+		if (n == 1 || (n < 0 ))//&& errno == EPIPE))
 		  {
 		    /* Pipe broken; probably means parent has died, so we
 		     * should exit now. */
