@@ -766,6 +766,15 @@ ParseLevelFunc (const DBSection *section, DBSection *warn)
     specialExtraFunc = (SpecialExtraFunc) ptr;
     break;
   }
+  /* check for swap extras, buggy for < 2.10.2 */
+  if (! Version_AtLeast(VERSION_JOINT, &Ver_2_10_2)) {
+    if (specialExtraFunc == SpecialExtraSwapColor ||
+	specialExtraFunc == SpecialExtraSwapPosition) {
+      /* add warning and reject level */
+      DB_CreateEntryString(warn,atomExtra, DB_DataToString(extraTable, specialExtraFunc));
+      return XBFalse;
+    }
+  }
   /* Key has default */
   switch (DB_ConvertEntryData (section, atomKey, &ptr, keyTable) ) {
   case DCR_NoSuchEntry:
