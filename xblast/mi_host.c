@@ -321,7 +321,7 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSFo
   /* set initial local request info */
   host->lNone = XBTrue;
   host->lState =  XBHS_None;
-  host->lSprite = CreateTextSprite ("", (x + w/4) * BASE_X, (y+1) * BASE_Y, (w/4) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  host->lSprite = CreateTextSprite ("", (x + w/5) * BASE_X, (y+1) * BASE_Y, (w/4) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* set initial requests info */
   memset(host->cStateReq, 0 , sizeof(host->cStateReq) );
   host->rSprite = CreateTextSprite (host->tRequests, (x + 1) * BASE_X, (y+CELL_H/2) * BASE_Y, (w/2) * BASE_X, (CELL_H/2-1) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
@@ -333,7 +333,7 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSFo
   assert (pText != NULL);
   host->pText  =  pText;
   host->cText  = *(pText + host->id);
-  host->tSprite = CreateTextSprite (host->cText, (x + w/2) * BASE_X, (y+1) * BASE_Y, (w/2-1) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  host->tSprite = CreateTextSprite (host->cText, (x + 2*w/5) * BASE_X, (y+1) * BASE_Y, (3*w/5-1) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* graphics */
   MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
   /* poll once */
@@ -647,7 +647,6 @@ MenuTeamPoll (XBMenuItem *ptr)
     }
     team->tRequests[MAX_HOSTS] = (char) 0;
     SetSpriteText (team->rSprite, team->tRequests);
-    /* update requests */
   }
 } /* MenuTeamPoll */
 
