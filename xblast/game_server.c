@@ -336,7 +336,10 @@ ServerRunLevel (int numActive, const DBRoot *level)
     DemoInitLevel (DB_Atom (level));
   }
   /* Config level */
-  ConfigLevel(level);
+  if (!ConfigLevel(level)) {
+    Dbg_Game("level config failed!\n");
+    goto Exit;
+  }
   /* prepare async check at end of level*/
   Server_ClearLevelWinners();
   /* show level info */

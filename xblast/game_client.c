@@ -283,7 +283,9 @@ ClientRunLevel (int numActive, const DBRoot *level)
     DemoInitLevel (DB_Atom (level));
   }
   /* Config level */
-  ConfigLevel (level);
+  if (!ConfigLevel (level)) {
+    Dbg_Game("level config failed!\n");
+  }
   /* clear async flag */
   Client_SetLevelAsync(XBFalse);
   /* clear actions */
@@ -395,7 +397,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
     GUI_ErrorMessage("Async level, making it a draw\n");
     lastTeam=MAX_PLAYER;
   } else {
-    /* nbow store result */
+    /* now store result */
     msg = LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBTrue);
     /* show message and winner Animation */
     if (! LevelEnd (clientGame.players.num, lastTeam, msg, XBTrue) ) {

@@ -75,7 +75,9 @@ LocalRunLevel (int numActive, const DBRoot *level)
     DemoInitLevel (DB_Atom (level));
   }
   /* Config level */
-  ConfigLevel (level);
+  if (!ConfigLevel (level)) {
+    goto Exit;
+  }
   /* show level info */
   if (! LevelIntro (localGame.players.num, level, -1)) {
     goto Exit;
