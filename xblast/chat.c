@@ -83,7 +83,7 @@ Chat_Pop() {
  * create a chat structure
  */
 XBChat *
-Chat_Create(unsigned th, unsigned tp, unsigned fh, unsigned fp, unsigned how, const char *chat)
+Chat_Create(unsigned fh, unsigned fp, unsigned th, unsigned tp, unsigned how, const char *chat)
 {
   XBChat *dat;
   Dbg_Out("+++CHAT+++ creating a chat\n");
@@ -96,11 +96,20 @@ Chat_Create(unsigned th, unsigned tp, unsigned fh, unsigned fp, unsigned how, co
   dat->how = how;
   dat->status = 0;
   dat->len = strlen(chat);
+  dat->next = NULL;
   if (dat->len > CHAT_LINE_SIZE-1) {
     dat->len = CHAT_LINE_SIZE-1;
   }
   memcpy(dat->txt, chat, dat->len);
   memset(dat->txt + dat->len, 0, 1);
+  if (listLast == NULL) {
+    listFirst = dat;
+  } else {
+    assert (listLast->next == NULL);
+    listLast->next = dat;
+  }
+  listLast = dat;
+  return dat;
 } /* Chat_Create */
 
 /*
@@ -110,8 +119,8 @@ void
 Chat_Receive(XBChat *chat)
 {
   assert(NULL != chat);
-  Dbg_Out("+++CHAT+++ received a chat from %i:%i to %i:%, mode %i: %s",
-	  chat->fh,chat->fp,chat->th,chat->tp,chat->how,chat->txt);
+  Dbg_Out("+++CHAT+++ received a chat from %i:%i to %i:%i, mode %i: %s (len=%i)\n",
+	  chat->fh,chat->fp,chat->th,chat->tp,chat->how,chat->txt,chat->len);
   chat->status = 1;
 } /* Chat_Receive */
 
