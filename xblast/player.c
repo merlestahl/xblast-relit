@@ -33,6 +33,7 @@
 #include "status.h"
 #include "info.h"
 #include "sprite.h"
+#include "bot.h"
 
 /*
  * local constants
@@ -766,11 +767,9 @@ InitPlayerStat (BMPlayer *ps, int player, int ctrl, XBPlayerTeam team, int PID, 
   ps->victories = 0;
   ps->PID       = PID;    // XBCC
   ps->id        = player;
-  ps->number    = player;
   ps->disp      = local ? SPM_MAPPED : SPM_UNMAPPED;
   ps->local = local;
-  ps->bot=XBFalse;
-  ps->sprite    = CreatePlayerSprite (ps->number, 0, 0, 0, SPM_UNMAPPED); 
+  ps->sprite    = CreatePlayerSprite (ps->id, 0, 0, 0, SPM_UNMAPPED); 
 
   fprintf(stderr," sprite player %i %i",((ps->sprite)->player).player,ps->id);
   ((ps->sprite)->player).player=ps->id;
@@ -879,30 +878,25 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
   /* global settings */
   numPlayer       = cfgGame->players.num;
   maxLives        = cfgGame->setup.numLives;
-  ifRecLives        = cfgGame->setup.ifRecLives;
+  ifRecLives      = cfgGame->setup.ifRecLives;
   randomPlayerPos = cfgGame->setup.randomPlayers;
-#if 0
-  game_mode  = g_mode;
-#endif
-
   /* player settings */
   for (ps=player_stat,i = 0; i < cfgGame->players.num;ps++, i ++) {
     assert (ATOM_INVALID != cfgGame->players.player[i]);
- if (host == cfgGame->players.host[i]){
-   ps->localDisplay=i;
- }else {
-   ps->localDisplay=-1;
- }
-    if (cfgGame->players.team[i] == XBPT_None) {
-      local=(host == cfgGame->players.host[i]);
+    local = (host == cfgGame->players.host[i]);
+    if (local) {
+      ps->localDisplay = i;
+      ps->bot = cfgGame->setup.bot;
     } else {
-      local=(host == cfgGame->players.host[i]);
+      ps->localDisplay = -1;
+      ps->bot = XBFalse;
       for (j = 0; j < cfgGame->players.num; j ++) {
 	if (host == cfgGame->players.host[j]) {
 	  local=local || (cfgGame->players.team[i] == cfgGame->players.team[j]);
 	}
       }
     }
+    ps->away = XBTrue;
     InitPlayerStat (player_stat + i, i, i, cfgGame->players.team[i], (cfgPlayer+i)->id.PID, local ); // XBCC
     InitPlayerMessages (p_string + i, cfgPlayer + i);
   }
@@ -2496,6 +2490,82 @@ CheckPlayerHit (void)
     }
   }
 } /* CheckPlayerHit */
+
+/*
+ * check if local players are away, make them bot, reset away flag
+ */
+void
+Player_CheckLocalAway()
+{
+  BMPlayer *ps;
+  for (ps = player_stat; ps < player_stat + numPlayer; ps++) {
+    if (ps->localDisplay >= 0) {
+      if (ps->away) {
+	ps->bot = XBTrue;
+      } else {
+	ps->away = XBTrue;
+      }
+    }
+  }
+} /* Player_CheckLocalAway */
+
+/*
+ * check if all local players are bots
+ */
+XBBool
+Player_CheckLocalBot()
+{
+  BMPlayer *ps;
+  for (ps = player_stat; ps < player_stat + numPlayer; ps++) {
+    if (ps->localDisplay >= 0 && ! ps->bot) {
+      return XBFalse;
+    }
+  }
+  return XBTrue;
+} /* Player_CheckLocalBot */
+
+/*
+ * determine action for all (local) bots
+ */
+void
+Player_BotAction(PlayerAction *pa)
+{
+  BMPlayer *ps;
+  for (ps = player_stat; ps < player_stat + numPlayer; ps++) {
+    if (ps->bot && ps->localDisplay >= 0) {
+      gestionBot(player_stat, pa, ps->id, numPlayer);
+    }
+  }
+} /* Player_BotAction */
+
+/*
+ * de/activate bot
+ */
+void
+Player_ActivateBot(BMPlayer *ps, XBBool activate)
+{
+  assert(ps != NULL);
+  if (ps->bot == activate) {
+    return;
+  }
+  ps->bot = activate;
+  ps->away = activate;
+  if (activate) {
+    SetMessage("Bot Activated",XBFalse);
+  } else {
+    SetMessage("Bot Deactivated",XBFalse);
+  }
+} /* Player_ActivateBot */
+
+/*
+ * return if player is local bot
+ */
+XBBool
+Player_isLocalBot(BMPlayer *ps)
+{
+  assert(ps != NULL);
+  return (ps->bot && ps->localDisplay >= 0);
+} /* Player_isLocalBot*/
 
 /*
  * end of file player.c

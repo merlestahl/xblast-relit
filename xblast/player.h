@@ -66,7 +66,6 @@ extern int Original;
 typedef struct _bmplayer {
   int y, x;
   int id, team;
-  int number;
   int local;
   int localDisplay;
   /* Added by VVL (Chat) 12/11/99 : Begin */
@@ -116,6 +115,7 @@ typedef struct _bmplayer {
   int looser;
   int ghost;
   XBBool bot;
+  XBBool away;
   int num_snipe;
   int sniping;int daleif; /* Player will daleif (galatius,sky)*/
   int daleifing; /* Player has daleifed (galatius,sky)*/
@@ -185,6 +185,13 @@ extern void SetMsgLaola  (int player);
 extern int FartOnOtherPlayers (BMPlayer *ps);
 extern void SwapColorOtherPlayers (int team);
 extern void SwapPositionOtherPlayers (int team);
+
+/* bot related stuff */
+extern void Player_CheckLocalAway();
+extern XBBool Player_CheckLocalBot();
+extern void Player_BotAction(PlayerAction *pa);
+extern void Player_ActivateBot(BMPlayer* ps, XBBool activate);
+extern XBBool Player_isLocalBot();
 
 #endif
 /*

@@ -975,7 +975,7 @@ init_laby_perf_biscotte ()
   for (p = explList, i = 1; p != NULL; p = p->next, i++) {
     bombes_tmp[i] = *p;
     if (p->player)
-      if (p->player->number == num_bot)
+      if (p->player->id == num_bot)
 	bombes_tmp[i].count = 0;
   }
   
