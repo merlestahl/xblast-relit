@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -23,7 +23,7 @@
 #ifndef XBLAST_ACTION_H
 #define XBLAST_ACTION_H
 
-#include "xblast.h" 
+#include "xblast.h"
 
 /*
  * type definitions
@@ -36,18 +36,12 @@ typedef enum {
   ABORT_CANCEL
 } PlayerAbort;
 
-
-/* Added by VVL (Chat) 12/11/99 : Begin */
-/* */
-/* chat mode */
-/* */
+/* chat defines */
 #define CHAT_NONE    0
 #define CHAT_START   1
 #define CHAT_SEND    2
 #define CHAT_CANCEL  3
-
 #define CHAT_LEN     40
-/* Added by VVL (Chat) 12/11/99 : End */
 
 /* player action(s) at last turn */
 typedef struct {
@@ -57,12 +51,11 @@ typedef struct {
   XBBool      special;
   XBBool      pause;
   PlayerAbort abort;
-    /* Skywalker */
+  XBBool      suicide;
   XBBool      laola;
   XBBool      looser;
   XBBool      bot;
   XBBool      away;
-    /* */
 } PlayerAction;
 
 /*
