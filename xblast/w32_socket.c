@@ -471,7 +471,7 @@ Socket_Open (XBSocket *pSocket, int type)
   /* request a socket from system */
   if (-1 == (pSocket->fd = socket (pSocket->sock.addr->sa_family, type, 0) ) ) {
 #ifndef WMS
-    Dbg_Socket("failed to open socket of type=%i, err=%u\n", type, WSA_GetLastError());
+    Dbg_Socket("failed to open socket of type=%i, err=%u\n", type, WSAGetLastError());
 #endif
     pSocket->shutdown = XBTrue;
     return XBFalse;
@@ -526,14 +526,14 @@ Socket_Connect (XBSocket *pSocket)
   /* connect */
   if (-1 == connect (pSocket->fd, pSocket->peer.addr, pSocket->peer.len) ) {
 #ifndef WMS
-    Dbg_Socket("failed to connect socket fd=%u to %s:%u, err=%u\n", Socket_HostName(pSocket, XBTrue), Socket_HostPort(pSocket, XBTrue), WSA_GetLastError());
+    Dbg_Socket("failed to connect socket fd=%u to %s:%u, err=%u\n", pSocket->fd, Socket_HostName(pSocket, XBTrue), Socket_HostPort(pSocket, XBTrue), WSAGetLastError());
 #endif
     return XBFalse;
   }
   /* now get adress assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
   if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *) &pSocket->sock.len) ) {
 #ifndef WMS
-    Dbg_Socket("failed to get local address of socket fd=%u after connecting, err=%u\n", pSocket->fd, WSA_GetLastError());
+    Dbg_Socket("failed to get local address of socket fd=%u after connecting, err=%u\n", pSocket->fd, WSAGetLastError());
 #endif
     return XBFalse;
   }
@@ -557,7 +557,7 @@ Socket_Bind (XBSocket *pSocket)
   /* now get adress assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
   if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *) &pSocket->sock.len) ) {
 #ifndef WMS
-    Dbg_Socket("failed to get local address of socket fd=%u after binding, err=%u\n", pSocket->fd, WSA_GetLastError());
+    Dbg_Socket("failed to get local address of socket fd=%u after binding, err=%u\n", pSocket->fd, WSAGetLastError());
 #endif
     return XBFalse;
   }
@@ -577,14 +577,14 @@ Socket_Accept (XBSocket *pSocket, const XBSocket *pListen)
   /* try to accept */
   if (-1 == (pSocket->fd = accept (pListen->fd, pSocket->peer.addr, (void *) &pSocket->peer.len) ) ) {
 #ifndef WMS
-    Dbg_Socket("failed to accept from socket fd=%u, err=%u\n", pListen->fd, WSA_GetLastError());
+    Dbg_Socket("failed to accept from socket fd=%u, err=%u\n", pListen->fd, WSAGetLastError());
 #endif
     return XBFalse;
   }
   /* now retrieve local adress */
   if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *) &pSocket->sock.len) ) {
 #ifndef WMS
-    Dbg_Socket("failed to get local address from accepted socket fd=%u, err=%u\n", pListen->fd, WSA_GetLastError());
+    Dbg_Socket("failed to get local address from accepted socket fd=%u, err=%u\n", pListen->fd, WSAGetLastError());
 #endif
     return XBFalse;
   }
@@ -605,7 +605,7 @@ Socket_Listen (XBSocket *pSocket)
   /* now listen for client to connect */
   if (0 != listen (pSocket->fd, LISTENQ) ) {
 #ifndef WMS
-    Dbg_Socket("failed to listen on socket fd=%u (%s:%u), err=%u\n", pSocket->fd, Socket_HostName (pSocket, XBFalse), Socket_HostPort (pSocket, XBFalse), WSA_GetLastError());
+    Dbg_Socket("failed to listen on socket fd=%u (%s:%u), err=%u\n", pSocket->fd, Socket_HostName (pSocket, XBFalse), Socket_HostPort (pSocket, XBFalse), WSAGetLastError());
 #endif
     return XBFalse;
   }
