@@ -751,8 +751,113 @@ DeleteInterfaces (void)
 } /* DeleteInterfaces */
 
 
+
+#ifndef WSIF_MOD
+
 /*
- * list available network interface 
+ * list available network interface according to
+ * http://support.microsoft.com/default.aspx?scid=kb;EN-US;186312
+ */
+
+const XBSocketInterface *
+Socket_GetInterfaces (size_t *num)
+{
+  SOCKET fd = SOCKET_ERROR;
+  DWORD i, len;
+  char* pAddrString;
+  SOCKADDR_IN* pAddrInet;
+  SOCKADDR_IN* pAddrNetmask;
+  SOCKADDR_IN* pAddrBroadcast;
+  u_long SetFlags;
+  INTERFACE_INFO *info = NULL;
+  DWORD iLen = 10;
+
+  /* clean up */
+  DeleteInterfaces ();
+  /* open udp/ip socket */
+  if (SOCKET_ERROR == (fd = socket (AF_INET, SOCK_DGRAM, 0) ) ) {
+    Dbg_Out ("socket open failed\n");
+    goto Error;
+  }
+  /* allocate space for iLen=10 interfaces */
+  info = calloc (iLen, sizeof (*info));
+  assert (NULL != info);
+  /* start scanning */
+  fprintf(stderr, "Scanning Interfaces (MS)...\n");
+  while (SOCKET_ERROR == WSAIoctl (fd, SIO_GET_INTERFACE_LIST, NULL, 0, info, iLen*sizeof (*info), &len, NULL, NULL) ) {
+    if (WSAEFAULT != WSAGetLastError ()) {
+      Dbg_Out ("socket ioctl failed\n");
+      goto Error;
+    }
+    /* more spaces needed than allocated */
+    free (info);
+    iLen += 10;
+    info = calloc (iLen, sizeof (*info));
+    assert (NULL != info);
+  }
+  fprintf(stderr, "Bytes from Ioctl = %i\n",len);
+  /* interface count */
+  len /= sizeof (*info);
+  /* allocate output buffer */
+  inter = calloc (len, sizeof (XBSocketInterface));
+  assert (NULL != inter);
+  /* create interface list */
+  numInter = 0;
+  for (i = 0; i < len; i ++) {
+    /* Nice output */
+    pAddrInet = (SOCKADDR_IN*)&info[i].iiAddress;
+    pAddrString = inet_ntoa(pAddrInet->sin_addr);
+    if (pAddrString)
+      printf("IP: %s  ", pAddrString);
+
+    pAddrNetmask = (SOCKADDR_IN*)&info[i].iiNetmask;
+    pAddrString = inet_ntoa(pAddrNetmask->sin_addr);
+    if (pAddrString)
+      printf(" SubnetMask: %s ", pAddrString);
+
+    pAddrBroadcast = (SOCKADDR_IN*)&info[i].iiBroadcastAddress;
+    pAddrString = inet_ntoa(pAddrBroadcast->sin_addr);
+    if (pAddrString)
+      printf(" Bcast Addr: %s\n", pAddrString);
+
+    SetFlags = info[i].iiFlags;
+
+    if (pAddrInet->sin_family == AF_INET &&
+	pAddrInet->sin_addr.s_addr != INADDR_ANY &&
+        (SetFlags & IFF_UP) ) {
+      inter[numInter].name         = DupString ("net");
+      inter[numInter].addrDevice   = DupString (inet_ntoa (pAddrInet->sin_addr));
+      if ( (SetFlags & IFF_BROADCAST) && 
+           ! (SetFlags & IFF_POINTTOPOINT) ) {
+        /* we need to calculate the broadcast addresse by hand, as winsock2 returns the global broadcast address */
+        struct in_addr bcAddr = pAddrInet->sin_addr;
+        bcAddr.s_addr |= ~pAddrNetmask->sin_addr.s_addr;
+        inter[numInter].addrBroadcast = DupString (inet_ntoa (bcAddr));
+      }
+      Dbg_Out ("-- Interface %s\t%s\t%s added\n", inter[numInter].name, inter[numInter].addrDevice, inter[numInter].addrBroadcast);
+      numInter ++;
+    }
+  }
+  /* clean up */
+  free (info);
+  closesocket (fd);
+  /* that's all */
+  *num = numInter;
+  return inter;
+
+ Error:
+  if (NULL != info) {
+    free (info);
+  }
+  if (SOCKET_ERROR != fd) {
+    closesocket (fd);
+  }
+  return NULL;
+} /* Socket_GetInterfaces */
+
+#else
+/* list network interfaces, Koen modification, possibly because of
+ * http://support.microsoft.com/default.aspx?scid=kb;EN-US;181520
  */
 const XBSocketInterface *
 Socket_GetInterfaces (size_t *num)
@@ -772,7 +877,7 @@ Socket_GetInterfaces (size_t *num)
   /* */
   info = calloc (iLen, sizeof (*info));
   assert (NULL != info);
-  
+  fprintf(stderr, "Scanning Interfaces (Koen)...\n");  
   while (SOCKET_ERROR == WSAIoctl (fd, SIO_GET_INTERFACE_LIST, NULL, 0, info, iLen*sizeof (*info), &len, NULL, NULL) ) {
     if (WSAEFAULT != WSAGetLastError ()) {
       Dbg_Out ("socket ioctl failed\n");
@@ -823,6 +928,7 @@ Socket_GetInterfaces (size_t *num)
   return NULL;
 } /* Socket_GetInterfaces */
 
+#endif
 /*
  * end of file w32_socket.c
  */
