@@ -509,6 +509,7 @@ static XBBool
 HostIsIn(unsigned id)
 {
   switch ( Network_GetHostState(id) ) {
+  case XBHS_Server:
   case XBHS_In:
   case XBHS_Ready: return XBTrue;
   default: return XBFalse;
@@ -938,9 +939,7 @@ ButtonServerStart (void *par)
   mask = 0x00;
   for (id = 0, host = XBPH_Server; id < MAX_HOSTS; id ++, host ++) {
     /* get game config atom */
-    if (id == 0) {
-      gameAtom = atomLocal;
-    } else if (HostIsIn(id)) {
+    if (HostIsIn(id)) {
       gameAtom = atomArrayHost0[id];
     } else {
       continue;
@@ -976,7 +975,7 @@ ButtonServerStart (void *par)
   /* store players in Remote/host0 database */
   StoreGamePlayers (CT_Remote, atomArrayHost0[0], &cfgAllPlayers);
   /* store server game setup in Remote/host0 database */
-  if (RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup)) {
+  if (RetrieveGameSetup (CT_Remote, atomArrayHost0[0], &cfgSetup)) {
     cfgSetup.teamMode = (t>0) ? XBTM_Team : XBTM_None;
     StoreGameSetup (CT_Remote, atomArrayHost0[0], &cfgSetup);
   }
