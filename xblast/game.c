@@ -64,8 +64,6 @@ static BMPlayer     *localPlayer[NUM_XBE];
 
 static int           turnX[MAX_PLAYER];
 static int           turnY[MAX_PLAYER];
-static int           numOfMessages=MAX_PLAYER+2;
-static char          chatNames[MAX_PLAYER+2][256]; /* publiic and team */
 static int           numOfPlayers;
 
 /* sounds to play */
@@ -162,8 +160,16 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
   memset (localPlayer, 0, sizeof (localPlayer));
   /* set controls for each player */
   for (i = 0; i < gamePlayers->num; i ++) {
-    sprintf(chatNames[i],"%s",p_string[i].name);
     assert (ATOM_INVALID != gamePlayers->player[i]);
+    /* assign event types to first local player as default */
+    if (hostType == gamePlayers->host[i] && localPlayer[XBE_KEYB_1] == NULL) {
+      localPlayer[XBE_KEYB_1] = player_stat+i;
+      localPlayer[XBE_KEYB_2] = player_stat+i;
+      localPlayer[XBE_CTRL] = player_stat+i;
+      localPlayer[XBE_ASCII] = player_stat+i;
+      localPlayer[XBE_JOYST_1] = player_stat+i;
+      localPlayer[XBE_JOYST_2] = player_stat+i;
+    }
     /* connect player to event type */
     switch (gamePlayers->control[i]) {
     case XBPC_RightKeyboard:
@@ -171,8 +177,6 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
 	actionTable[XBE_KEYB_1] = &playerAction[i];
 	useStopKey[XBE_KEYB_1]  = cfgPlayer[i].misc.useStopKey;
 	localPlayer[XBE_KEYB_1] = player_stat+i;
-	localPlayer[XBE_CTRL] = player_stat+i;
-	localPlayer[XBE_ASCII] = player_stat+i;
       }
       turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_X;
       turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_Y;
@@ -212,9 +216,6 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
       break;
     }
   }
-  numOfMessages = gamePlayers->num;
-  sprintf(chatNames[numOfMessages++],"Public");
-  sprintf(chatNames[numOfMessages++],"Team");
 } /* InitPlayerInput */
 
 /*
@@ -288,9 +289,11 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
       return XBTrue;
     }
     ps = localPlayer[code];
+    if (NULL == ps) {
+      fprintf(stderr, "event type %u occurred but unassigned!!!\n", code);
+    }
     /* a player has made an action */
-    if (NULL != actionTable[code]) {
-      assert (ps != NULL);
+    if (NULL != ps && NULL != actionTable[code]) {
       /* get player stat for immediate modifications */
       if (ps->chatmode != 1) {
 	/* player not in chat mode */
@@ -391,8 +394,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
       }
     }
     /* a ctrl key has been pressed */
-    if (code == XBE_CTRL){
-      assert (ps != NULL);
+    if (NULL != ps && code == XBE_CTRL){
       switch (data->value){
       case XBCK_ESCAPE:
 	data->value=XBXK_EXIT;
@@ -407,8 +409,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
       }
     }
     /* an ascii key has been pressed */
-    if (code == XBE_ASCII) {
-      assert (ps != NULL);
+    if (NULL != ps && code == XBE_ASCII) {
       if (!Chat_AddAscii(data->value)) {
 	Chat_SendInput(ps->localDisplay);
 	Chat_StartInput(ps->localDisplay);
