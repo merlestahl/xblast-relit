@@ -926,6 +926,10 @@ ParseEntryValue (const char *line)
     dst ++;
     src ++;
   }
+  
+  while (isspace (*(dst-1)) ) {
+    --dst;
+  }
   *dst = 0;
   return result;
 } /* ParseEntryName */
