@@ -305,8 +305,8 @@ TeamChangeLocal (unsigned id, unsigned player, XBTeamState *cur) {
  */
 static XBBool
 TeamStateUpdate (unsigned id, unsigned player, XBTeamState *cur, XBTeamState *req) {
-  XBHostState newteam;
-  XBHostState *newreq;
+  XBTeamState newteam;
+  XBTeamState *newreq;
   unsigned i;
   XBBool chg = XBFalse;
   assert(id < MAX_HOSTS);

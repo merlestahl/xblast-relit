@@ -80,7 +80,7 @@ typedef struct {
   XBTSChangeFunc chgFunc;              /* handler for local team changes */
   XBTSUpdateFunc upFunc;               /* handler for team updates */
   /* locally requested team */
-  XBHostState lTeam;                   /* currently requested team */
+  XBTeamState lTeam;                   /* currently requested team */
   Sprite *lSprite;                     /* state request text sprite */
   /* requests known to server */
   XBTeamState cTeamReq[MAX_HOSTS];     /* display team requests */
@@ -253,7 +253,9 @@ static void
 MenuHostPoll (XBMenuItem *ptr)
 {
   XBMenuHostItem *host = (XBMenuHostItem *) ptr;
+#ifdef REQUESTS
   unsigned i;
+#endif
   assert (NULL != host);
   assert (NULL != host->tSprite);
   assert (NULL != host->sSprite);
@@ -626,7 +628,9 @@ static void
 MenuTeamPoll (XBMenuItem *ptr)
 {
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
+#ifdef REQUESTS
   unsigned i;
+#endif
   assert (NULL != team);
   assert (NULL != team->upFunc);
   if ( (*team->upFunc) ( team->id, team->player, &team->cTeam, team->cTeamReq) ) {

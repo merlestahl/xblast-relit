@@ -1384,7 +1384,7 @@ DB_Append (DBRoot *db)
  * dump database to stderr
  */
 XBBool
-DB_Dump (DBRoot *db)
+DB_Dump (const DBRoot *db)
 {
   const DBSection *section;
   const DBEntry   *entry;

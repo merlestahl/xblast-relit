@@ -134,7 +134,7 @@ extern const char *DB_DataToString (const DBToData *table, void *pValue);
 extern XBBool DB_Store (DBRoot *db);
 extern XBBool DB_Append (DBRoot *db);
 extern XBBool DB_Load (DBRoot *db);
-extern XBBool DB_Dump (DBRoot *db);
+extern XBBool DB_Dump (const DBRoot *db);
 extern XBBool DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom mtime, XBAtom section, DBLoadDirFunc func);
 extern int ReadMessageOfTheDay(int m,char *s,int *l);
 
