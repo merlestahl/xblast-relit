@@ -204,7 +204,7 @@ ButtonEditPlayerMenu (void *par)
 
 /*
  * apply colors
- */
+ 
 static XBBool
 ButtonApplyColors (void *par)
 {
@@ -214,7 +214,7 @@ ButtonApplyColors (void *par)
   /* store it */
   StorePlayerGraphics (CT_Local, *atom, gfxPlayer + 0);
   return CreatePlayerColorsMenu (par);
-} /* ButtonApplyColors */
+}  ButtonApplyColors */
 
 /*
  * parse color name
