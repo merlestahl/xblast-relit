@@ -104,7 +104,7 @@ typedef enum {
 } XBXBlastKey;
 
 /*
- * ganme key events
+ * game key events
  */
 typedef enum {
   XBGK_NONE,        /* nothing */
@@ -133,6 +133,19 @@ typedef enum {
   NUM_XBGK
     /* */
 } XBGameKey;
+
+/*
+ * chat key events
+ */
+typedef enum {
+  XBCE_NONE,        /* no chat event */
+  XBCE_START,       /* start chatting */
+  XBCE_SEND,        /* send line */
+  XBCE_CANCEL,      /* cancel line */
+  XBCE_CHANGE,      /* change target */
+  XBCE_BACK,        /* backspace a character */
+  NUM_XBCE
+} XBChatEvent;
 
 /*
  * server events

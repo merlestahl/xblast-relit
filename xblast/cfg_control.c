@@ -32,15 +32,17 @@
  */
 #define NUM_GAME_KEYS     (10+10) //chat
 #define NUM_XBLAST_KEYS    3
-#define NUM_KEYB_CONTROLS  2
 
 /*
  * local variables
  */
 static DBRoot *dbControl = NULL;
-static const XBEventCode keyEventType[NUM_KEYB_CONTROLS] = {
+
+/* conversion control to event type */
+const XBEventCode keyEventType[NUM_KEYB_CONTROLS] = {
   XBE_KEYB_1, XBE_KEYB_2,
 };
+
 /* menu key init table */
 static CFGKeyTable menuKeyTable[] = {
   { "Tab",       XBE_MENU, XBMK_NEXT },
@@ -235,13 +237,13 @@ RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard *cfg)
   RetrieveEntry (section, atomKeyAbort,       &cfg->keyAbort);
   RetrieveEntry (section, atomKeyAbortCancel, &cfg->keyAbortCancel);
     /* Skywalker */
-  RetrieveEntry (section, atomKeyLaola,       &cfg->keyLaola);
-  RetrieveEntry (section, atomKeyLooser,       &cfg->keyLooser);
-  RetrieveEntry (section, atomKeyBot,       &cfg->keyBot);
-  RetrieveEntry (section, atomKeyChatSend,  	   &cfg->keyChatSend);
-  RetrieveEntry (section, atomKeyChatStart,  	   &cfg->keyChatStart);
-  RetrieveEntry (section, atomKeyChatCancel,  	   &cfg->keyChatCancel);
-  RetrieveEntry (section, atomKeyChatChangeReceiver,  	   &cfg->keyChatChangeReceiver);
+  RetrieveEntry (section, atomKeyLaola,               &cfg->keyLaola);
+  RetrieveEntry (section, atomKeyLooser,              &cfg->keyLooser);
+  RetrieveEntry (section, atomKeyBot,                 &cfg->keyBot);
+  RetrieveEntry (section, atomKeyChatSend,            &cfg->keyChatSend);
+  RetrieveEntry (section, atomKeyChatStart,           &cfg->keyChatStart);
+  RetrieveEntry (section, atomKeyChatCancel,          &cfg->keyChatCancel);
+  RetrieveEntry (section, atomKeyChatChangeReceiver,  &cfg->keyChatChangeReceiver);
     /* */
   return XBTrue;
 } /* RetrieveControlKeyboard */
@@ -321,7 +323,6 @@ GetGameKeyPressTable (void)
   /* clear old table */
   memset (keyTable, 0, sizeof (keyTable) );
   /* game control keys */
-  /* build new one */
   num = 0;
   for (i = 0; i < NUM_KEYB_CONTROLS; i ++) {
     type = keyEventType[i];
@@ -336,18 +337,54 @@ GetGameKeyPressTable (void)
       num += PutEntry (keyTable + num, type, XBGK_SPECIAL,      section, atomKeySpecial);
       num += PutEntry (keyTable + num, type, XBGK_PAUSE,        section, atomKeyPause);
       num += PutEntry (keyTable + num, type, XBGK_ABORT,        section, atomKeyAbort);
-      num += PutEntry (keyTable + num, type, XBGK_ABORT_CANCEL, section, atomKeyAbortCancel); 
+      num += PutEntry (keyTable + num, type, XBGK_ABORT_CANCEL, section, atomKeyAbortCancel);
 /* Skywalker */
-      num += PutEntry (keyTable + num, type, XBGK_LAOLA,        section, atomKeyLaola);
-      num += PutEntry (keyTable + num, type, XBGK_LOOSER,        section, atomKeyLooser); 
-      num += PutEntry (keyTable + num, type, XBGK_BOT,        section, atomKeyBot); 
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_SEND,        section, atomKeyChatSend); 
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_START,        section, atomKeyChatStart); 
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_CANCEL,        section, atomKeyChatCancel); 
-      num += PutEntry (keyTable + num, type, XBGK_CHAT_CHANGE_RECEIVER,        section, atomKeyChatChangeReceiver); 
+      num += PutEntry (keyTable + num, type, XBGK_LAOLA,                section, atomKeyLaola);
+      num += PutEntry (keyTable + num, type, XBGK_LOOSER,               section, atomKeyLooser);
+      num += PutEntry (keyTable + num, type, XBGK_BOT,                  section, atomKeyBot);
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_SEND,            section, atomKeyChatSend);
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_START,           section, atomKeyChatStart);
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_CANCEL,          section, atomKeyChatCancel);
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_CHANGE_RECEIVER, section, atomKeyChatChangeReceiver);
     /* */
     }
   }
+  /* game control keys */
+  memcpy (keyTable + num, xblastKeyTable, sizeof (xblastKeyTable) );
+  /* that's all */
+  return keyTable;
+} /* GetGameKeyPressTable */
+
+/*
+ * get key control table for chat
+ */
+const CFGKeyTable *
+GetChatKeyTable (void)
+{
+  int i, num;
+  XBEventCode type;
+  const DBSection *section;
+  static CFGKeyTable keyTable[2*NUM_GAME_KEYS+NUM_XBLAST_KEYS+1];
+
+  /* clear old table */
+  memset (keyTable, 0, sizeof (keyTable) );
+  /* game control keys */
+  num = 0;
+  for (i = 0; i < NUM_KEYB_CONTROLS; i ++) {
+    type = keyEventType[i];
+    section = DB_GetSection (dbControl, AtomType (type));
+    if (NULL != section) {
+      num += PutEntry (keyTable + num, type, XBCE_SEND,   section, atomKeyChatSend);
+      num += PutEntry (keyTable + num, type, XBCE_START,  section, atomKeyChatStart);
+      num += PutEntry (keyTable + num, type, XBCE_CANCEL, section, atomKeyChatCancel);
+      num += PutEntry (keyTable + num, type, XBCE_CHANGE, section, atomKeyChatChangeReceiver);
+    }
+  }
+  /* add backspace key */
+  keyTable[num].keysym = "BackSpace";
+  keyTable[num].eventCode = keyEventType[0];
+  keyTable[num].eventData = XBCE_BACK;
+  num++;
   /* game control keys */
   memcpy (keyTable + num, xblastKeyTable, sizeof (xblastKeyTable) );
   /* that's all */

@@ -1,9 +1,9 @@
 /*
  * cfg_control.h - keyboard and joystick configuration data
- * 
+ *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -29,6 +29,10 @@
 /*
  * type definitions
  */
+#define NUM_KEYB_CONTROLS  2
+
+/* constant assignment of control to event type */
+const XBEventCode keyEventType[NUM_KEYB_CONTROLS];
 
 /* ingame controls for editing*/
 typedef struct {
@@ -69,6 +73,7 @@ extern void FinishControlConfig (void);
 extern void StoreControlKeyboard (XBEventCode type, const CFGControlKeyboard *ctrl);
 extern XBBool RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard *ctrl);
 extern const CFGKeyTable *GetGameKeyPressTable (void);
+extern const CFGKeyTable *GetChatKeyTable (void);
 extern const CFGKeyTable *GetGameKeyReleaseTable (void);
 extern const CFGKeyTable *GetMenuKeyTable (void);
 
