@@ -1,3 +1,39 @@
+2004-11-08 21:43  lodott
+
+	* net_dgram.c, net_tele.c, net_tele.h: formatting, completed debug
+	  translations for telegram id's
+
+2004-11-08 21:08  lodott
+
+	* game_client.c: formatting, more detailed exit messages when
+	  server disconnects
+
+2004-11-08 21:07  lodott
+
+	* game_server.c: correctly check for disconnections, proper cleanup
+
+2004-11-08 21:05  lodott
+
+	* game.c, server.c: implement suicide
+
+2004-11-08 21:02  lodott
+
+	* player.c, player.h: remove disconnect solution for suicide, does
+	  not work with more than two clients
+
+2004-11-08 20:59  lodott
+
+	* action.c, action.h, xblast.h: add suicide action, formatting
+
+2004-11-08 16:08  lodott
+
+	* game_server.c, player.c, player.h: revising game server,
+	  immediately suicide disconnected players
+
+2004-11-08 16:05  lodott
+
+	* debug.c, debug.h: debug output for game and level
+
 2004-11-06 23:37  lodott
 
 	* server.c, server.h: DgramClosed event, inform others when dgram
