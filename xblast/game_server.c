@@ -37,6 +37,10 @@
 #include "snd.h"
 #include "user.h"
 
+#ifndef MAX_REJECTS
+#define MAX_REJECTS 50
+#endif
+
 /*
  * local variables
  */
@@ -462,7 +466,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
 static XBBool
 SendLevelToClients (const DBRoot **level)
 {
-  int okay = 5;
+  int okay = MAX_REJECTS;
   /* send level data to clients */
   while (okay>0) {
     *level    = LoadLevelFile (GetNextLevel ());
