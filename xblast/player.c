@@ -726,7 +726,6 @@ InitPlayerStat (BMPlayer *ps, int player, int ctrl, XBPlayerTeam team, int PID, 
   fprintf(stderr," new sprite player %i %i\n",((ps->sprite)->player).player,ps->id);
 
   ps->in_active = XBFalse;
-  ps->disconnect = XBFalse;
   /* evaluate team mode */
   if (team == XBPT_None) {
     ps->team = ps->id;
@@ -2331,14 +2330,6 @@ DoAllPlayers (int game_time, int *active_player)
   int i, p, player;
   int plist[MAX_PLAYER]; // SMPF
   
-  /* kill all active players */
-  for (player = 0; player < numPlayer; player ++) {
-    if (player_stat[player].disconnect & ! player_stat[player].dying && player_stat[player].lives>0) {
-      Dbg_Out("player %u disconnect\n",player);
-      player_stat[player].lives = 1;
-      player_stat[player].dying = DEAD_TIME;
-    }
-  }
   /* if time is over, kill them all */
   if (game_time == (GAME_TIME - DEAD_TIME + 1)) {
     for (player = 0; player < numPlayer; player ++) {

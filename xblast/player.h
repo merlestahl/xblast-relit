@@ -108,7 +108,6 @@ typedef struct _bmplayer {
   XBBool morphed;
   int num_morph;
   XBBool in_active;
-  XBBool disconnect;
   int jump_button; /* EPFL */
   /* Skywalker */
   int revive;
