@@ -24,6 +24,7 @@
 
 /* AddToPlayerConfig */
 #include "cfg_player.h"
+#include "cfg_control.h"
 
 /*
  * local types
@@ -724,6 +725,9 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
     }
   } else {
     Dbg_Network ("received player config for %u(%u)\n", id, player);
+  }
+  if (localId == id && player < NUM_KEYB_CONTROLS) {
+    Chat_AddEventCode(player, keyEventType[player]);
   }
   return atom;
 } /* Network_ReceivePlayerConfig */

@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -36,9 +36,9 @@ typedef struct {
 } XBEvent;
 
 
-/* 
+/*
  * local variables
- */ 
+ */
 static int      eventPut = 0;
 static int      eventGet = 0;
 static XBEvent  eventQueue[EVENT_QUEUE_SIZE];
@@ -51,23 +51,23 @@ static const char *
 EventName (XBEventCode eCode)
 {
   switch (eCode) {
-  case XBE_NONE:  	 return "XBE_NONE";
-  case XBE_POLL:  	 return "XBE_POLL";
-  case XBE_TIMER: 	 return "XBE_TIMER";
+  case XBE_NONE:	 return "XBE_NONE";
+  case XBE_POLL:	 return "XBE_POLL";
+  case XBE_TIMER:	 return "XBE_TIMER";
   case XBE_SOCKET_READ:  return "XBE_SOCKET_READ";
   case XBE_SOCKET_WRITE: return "XBE_SOCKET_WRITE";
-  case XBE_MENU:   	 return "XBE_MENU";
-  case XBE_ASCII:  	 return "XBE_ASCII";
-  case XBE_CTRL:   	 return "XBE_CTRL";
-  case XBE_KEYSYM: 	 return "XBE_KEYSYM";
-  case XBE_XBLAST: 	 return "XBE_XBLAST";
-  case XBE_KEYB_1: 	 return "XBE_KEYB_1";
-  case XBE_KEYB_2: 	 return "XBE_KEYB_2";
-  case XBE_JOYST_1: 	 return "XBE_JOYST_1";
-  case XBE_JOYST_2: 	 return "XBE_JOYST_2";
-  case XBE_MOUSE_1: 	 return "XBE_MOUSE_1";
-  case XBE_MOUSE_2: 	 return "XBE_MOUSE_2";
-  case XBE_MOUSE_3: 	 return "XBE_MOUSE_3";
+  case XBE_MENU:	 return "XBE_MENU";
+  case XBE_ASCII:	 return "XBE_ASCII";
+  case XBE_CTRL:	 return "XBE_CTRL";
+  case XBE_KEYSYM:	 return "XBE_KEYSYM";
+  case XBE_XBLAST:	 return "XBE_XBLAST";
+  case XBE_KEYB_1:	 return "XBE_KEYB_1";
+  case XBE_KEYB_2:	 return "XBE_KEYB_2";
+  case XBE_JOYST_1:	 return "XBE_JOYST_1";
+  case XBE_JOYST_2:	 return "XBE_JOYST_2";
+  case XBE_MOUSE_1:	 return "XBE_MOUSE_1";
+  case XBE_MOUSE_2:	 return "XBE_MOUSE_2";
+  case XBE_MOUSE_3:	 return "XBE_MOUSE_3";
   case XBE_MOUSE_MOVE:   return "XBE_MOUSE_MOVE";
   case XBE_SERVER:       return "XBE_SERVER";
   default:               return "XBE_?";
@@ -78,7 +78,7 @@ EventName (XBEventCode eCode)
 /*
  * Get next event from queue
  */
-XBEventCode 
+XBEventCode
 NextEvent (XBEventData *data)
 {
   XBEventCode ecode;
@@ -93,15 +93,15 @@ NextEvent (XBEventData *data)
     }
   }
 #ifdef DEBUG_XBEVENT
-  if(ecode!=XBE_NONE&ecode!=XBE_TIMER)
-  Dbg_Out ("next event %s\n", EventName (ecode));
+  if (ecode != XBE_NONE && ecode != XBE_TIMER)
+    Dbg_Out ("next event %s\n", EventName (ecode), data);
 #endif
   return ecode;
 } /* NextEvent */
 
 /*
  * Put event in queue
- */ 
+ */
 static XBBool
 QueueEvent (XBEventCode ecode, XBEventData data)
 {
@@ -120,8 +120,8 @@ QueueEvent (XBEventCode ecode, XBEventData data)
   eventPut = newPut;
   /* that's all */
 #ifdef DEBUG_XBEVENT
-  if(ecode!=XBE_NONE&ecode!=XBE_TIMER)
-  Dbg_Out ("queue event %s %c,\n", EventName (ecode),data);
+  if (ecode != XBE_NONE && ecode != XBE_TIMER)
+    Dbg_Out ("queue event %s-%c\n", EventName (ecode),data);
 #endif
   return XBTrue;
 } /* QueueEvent */
@@ -146,8 +146,8 @@ QueueEventValue (XBEventCode code, int value)
   XBEventData data;
   data.value = value;
 #ifdef DEBUG_XBEVENT
-  if(code!=XBE_NONE&code!=XBE_TIMER)
-  Dbg_Out ("queue event value %s %c,\n", EventName (code),data.value);
+  if (code != XBE_NONE && code != XBE_TIMER)
+    Dbg_Out ("queue event value %s %c,\n", EventName (code),data.value);
 #endif
   return QueueEvent (code, data);
 } /* QueueEventValue */
@@ -161,8 +161,8 @@ QueueEventPointer (XBEventCode code, void *ptr)
   XBEventData data;
   data.ptr = ptr;
 #ifdef DEBUG_XBEVENT
-  if(code!=XBE_NONE&code!=XBE_TIMER)
-  Dbg_Out ("queue event pointer %s %c,\n", EventName (code),data.value);
+  if (code != XBE_NONE && code != XBE_TIMER)
+    Dbg_Out ("queue event pointer %s %c,\n", EventName (code),data.value);
 #endif
   return QueueEvent (code, data);
 } /* QueueEventPointer */
@@ -188,9 +188,8 @@ QueueEventAtom (XBEventCode code, XBAtom atom)
   XBEventData data;
   data.atom = atom;
 #ifdef DEBUG_XBEVENT
-  if(code!=XBE_NONE&code!=XBE_TIMER)
-  Dbg_Out ("queue event atom %s %c,\n", EventName (code),data.value);
+  if (code != XBE_NONE && code != XBE_TIMER)
+    Dbg_Out ("queue event atom %s %c,\n", EventName (code),data.value);
 #endif
   return QueueEvent (code, data);
 } /* QueueEventValue */
-

@@ -73,7 +73,7 @@ static TIMECAPS timeCaps;
 
 /* Polling */
 static UINT          pollTimer = 0;
-static PollFuncList *pollList = NULL; 
+static PollFuncList *pollList = NULL;
 
 /* keyboard mode */
 static XBKeyboardMode keyboardMode = KB_NONE;
@@ -85,9 +85,11 @@ static XBBool mouseEnable = XBTrue;
 static int           numKeyMenu      = 0;
 static int           numKeyPress     = 0;
 static int           numKeyRelease   = 0;
+static int           numKeyChat      = 0;
 static GameKeyEvent *keyMenuTable    = NULL;
 static GameKeyEvent *keyPressTable   = NULL;
 static GameKeyEvent *keyReleaseTable = NULL;
+static GameKeyEvent *keyChatTable    = NULL;
 
 /* clean exit */
 static XBQuitFunction quitFunc = NULL;
@@ -146,7 +148,7 @@ CreateGameKeyTable (const CFGKeyTable *init, int *nelem)
     elem = list->next;
     /* copy data */
     assert (i < *nelem);
-    memcpy (table + i, &list->gke, sizeof (GameKeyEvent)); 
+    memcpy (table + i, &list->gke, sizeof (GameKeyEvent));
     i ++;
     /* next one */
     free (list);
@@ -189,6 +191,12 @@ GUI_UpdateKeyTables (void)
   }
   keyMenuTable = CreateGameKeyTable (GetMenuKeyTable (), &numKeyMenu);
   assert (keyMenuTable != NULL);
+  /* chat keys */
+  if (NULL != keyChatTable) {
+    free (keyChatTable);
+  }
+  keyChatTable = CreateGameKeyTable (GetChatKeyTable (), &numKeyChat);
+  assert (keyChatTable != NULL);
 } /* GUI_UpdateKeyTables */
 
 /*
@@ -346,7 +354,7 @@ GUI_SetKeyboardMode (XBKeyboardMode _mode)
 /*
  * Set Mouse mode
  */
-void 
+void
 GUI_SetMouseMode (XBBool _enable)
 {
   mouseEnable = _enable;
@@ -355,119 +363,157 @@ GUI_SetMouseMode (XBBool _enable)
 /*
  * lookup key table
  */
-static void
-LookupKeyTable (WPARAM wParam, int numKey, const GameKeyEvent *keyTable)
+static XBBool
+LookupKeyTable (WPARAM wParam, int numKey, const GameKeyEvent *keyTable, GameKeyEvent *key)
 {
-  GameKeyEvent *key;
-
-  key = bsearch (&wParam, keyTable, numKey, sizeof (GameKeyEvent), CompareKeyCode);
-  if (NULL != key) {
-    QueueEventValue (key->code, key->value);
+  GameKeyEvent *tmp;
+  assert(NULL != key);
+  tmp = bsearch (&wParam, keyTable, numKey, sizeof (GameKeyEvent), CompareKeyCode);
+  if (NULL != tmp) {
+    memcpy(key, tmp, sizeof(GameKeyEvent));
+    return XBTrue;
   }
+  return XBFalse;
 } /* LookupKeyTable */
 
 /*
- * Handle Menu Key Events
+ * handle menu key event
  */
-static void
+static XBBool
 HandleMenuKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
-  LookupKeyTable (wParam, numKeyMenu, keyMenuTable);
+  GameKeyEvent key;
+  if (LookupKeyTable (wParam, numKeyMenu, keyMenuTable, &key)) {
+    QueueEventValue(key.code, key.value);
+    return XBTrue;
+  }
+  return XBFalse;
 } /* HandleMenuKey */
 
 /*
- * Game key managment
+ * handle game key event
  */
-static void 
+static XBBool
 HandleXBlastKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
-  if (message == WM_KEYDOWN) {
-    LookupKeyTable (wParam, numKeyPress, keyPressTable);
-    //    Dbg_Out("taste %i gedfrückt\n",numKeyPress);
-  } else {
-    LookupKeyTable (wParam, numKeyRelease, keyReleaseTable);
+  GameKeyEvent key;
+  GameKeyEvent *table;
+  table = (message == WM_KEYDOWN) ? keyPressTable : keyReleaseTable;
+  if (LookupKeyTable (wParam, numKeyPress, table, &key)) {
+    QueueEventValue(key.code, key.value);
+    return XBTrue;
   }
-} /* HandleGameKey */
+  return XBFalse;
+} /* HandleXBlastKey */
+
+/*
+ * handle chat key event
+ */
+static XBBool
+HandleChatKey (UINT message, WPARAM wParam, LPARAM lParam)
+{
+  GameKeyEvent key;
+  XBEventCode ev;
+  if (LookupKeyTable (wParam, numKeyChat, keyChatTable, &key)) {
+    switch (key.value) {
+    case XBCE_BACK:
+      ev = Chat_GetCurrentCode();
+      if (ev != XBE_NONE) {
+	QueueEventValue(ev, key.value);
+	return XBTrue;
+      }
+      break;
+    default:
+      if (Chat_FindCode(key.code) <= NUM_LOCAL_PLAYER) {
+	QueueEventValue(key.code, key.value);
+	return XBTrue;
+      }
+    }
+  }
+  return XBFalse;
+} /* HandleChatKey */
 
 /*
  * Normal ASCII-Input
  */
-static void 
-HandleAsciiKey (XBBool print,UINT message, WPARAM wParam, LPARAM lParam)
+static XBBool
+HandleAsciiKey (XBBool print, UINT message, WPARAM wParam, LPARAM lParam)
 {
   char key = wParam;
-  static int capslock=0;
-  //  Dbg_Out("handle ascii key %u %c %i %i %i %i %i %i\n",key,key,isdigit (key),isprint (key),GetChatMode(),lParam,VK_MINUS,VK_END);
- 
-  if (isprint (key)&&
-      key!=VK_INSERT &&
-      key!=VK_END  &&
-      key!=VK_BACK  &&
-      key!=VK_DELETE &&print) {
+  static int capslock = 0;
+  if (print && isprint (key) && key != VK_INSERT && key != VK_END &&
+      key != VK_BACK  && key != VK_DELETE) {
     QueueEventValue (XBE_ASCII, key);
-  } else {
+  } else if (!print) {
     switch (key) {
       /* not needed but i let it for future features */
-    case VK_CAPITAL: capslock=!capslock;break;
-      /* standart keys */
-      
+    case VK_CAPITAL:
+      capslock =! capslock;
+      return XBFalse;
+      /* standard keys */
     case  VK_BACK:
-      if(print){
-   QueueEventValue (XBE_CTRL, XBCK_BACKSPACE);
-      } break;
-      // case VK_MINUS: QueueEventValue (XBE_ASCII, key); break;
-    case  VK_ESCAPE: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
-    case  VK_RETURN: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
-    case  VK_INSERT: 
-      if(lParam!=3473409){
-      QueueEventValue (XBE_CTRL, XBCK_INSERT);
+      if (!print) {
+	return XBFalse;
       }
-      else{
+      QueueEventValue (XBE_CTRL, XBCK_BACKSPACE);
+      break;
+    case  VK_ESCAPE:
+      QueueEventValue (XBE_CTRL, XBCK_ESCAPE);
+      break;
+    case  VK_RETURN:
+      QueueEventValue (XBE_CTRL, XBCK_RETURN);
+      break;
+    case  VK_INSERT:
+      if (lParam != 3473409) {
+	QueueEventValue (XBE_CTRL, XBCK_INSERT);
+      } else {
 	QueueEventValue (XBE_ASCII, key);
       }
       break;
-    case  VK_END:  
-      if(lParam== 21954561){  
-	QueueEventValue (XBE_CTRL, XBCK_END);    
-      }
-      else{
-	QueueEventValue (XBE_ASCII, key);
-
-      }
-	break;
-    case  VK_DELETE: 
-      if(lParam== 22216705){
-  QueueEventValue (XBE_CTRL, XBCK_DELETE);   
-      }
-      else{
+    case VK_END:
+      if (lParam == 21954561) {
+	QueueEventValue (XBE_CTRL, XBCK_END);
+      } else {
 	QueueEventValue (XBE_ASCII, key);
       }
-	 break;
-   
+      break;
+    case VK_DELETE:
+      if (lParam == 22216705) {
+	QueueEventValue (XBE_CTRL, XBCK_DELETE);
+      } else {
+	QueueEventValue (XBE_ASCII, key);
+      }
+      break;
+    default:
+      return XBFalse;
     }
+  } else {
+    return XBFalse;
   }
-  
+  return XBTrue;
 } /* HandleAsciiKey */
 
 /*
  * Get Keysmbolname
  */
-static void
+static XBBool
 HandleKeysymKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
-  //  Dbg_Out(" key sym key\n");
   if (VK_ESCAPE == wParam) {
     QueueEventAtom (XBE_KEYSYM, ATOM_INVALID);
+    return XBTrue;
   } else {
     XBAtom atom = VirtualKeyToAtom (wParam);
     if (ATOM_INVALID != atom) {
       QueueEventAtom (XBE_KEYSYM, atom);
+      return XBTrue;
     }
   }
-} /* HanldeKeysymKey */
+  return XBFalse;
+} /* HandleKeysymKey */
 
 /*
- * hanlde polling
+ * handle polling
  */
 static void
 HandlePoll (void)
@@ -475,22 +521,15 @@ HandlePoll (void)
   PollFuncList *ptr;
   struct timeval tv;
   int i=0;
-  
-  // Dbg_Out ("poll begin %x\n", pollList);
-  /*Dbg_Out ("poll\n");*/
   gettimeofday (&tv, NULL);
   for (i=0,ptr = pollList; ptr != NULL && pollList!=NULL; ptr = ptr->next,i++) {
-    //  Dbg_Out ("polling %x %i\n", ptr,i);
-  
     assert (NULL != ptr->func);
     (*ptr->func) (&tv);
   }
-
-  // Dbg_Out ("poll end %x\n", pollList);
 } /* HandlePoll */
 
 /*
- * we need to use our own palette 
+ * we need to use our own palette
  */
 static BOOL
 HandleNewPalette (void)
@@ -531,15 +570,14 @@ HandleNewPalette (void)
 long PASCAL _export
 WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
-  BMPlayer         *ps;
-  int counter=0,numofplayers;
+  XBEventCode ev;
+  GameKeyEvent key;
   switch (message) {
     /* redraw (part of) window */
   case WM_PAINT:
     PaintPixmap (window);
     return 0;
   case WM_QUERYNEWPALETTE:
-    Dbg_Out ("WM_QUERYNEWPALETTE\n");
     return HandleNewPalette ();
     /* timer event */
   case WM_TIMER:
@@ -558,56 +596,49 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
   case WM_KEYDOWN:
     switch (keyboardMode) {
     case KB_MENU:
-      /* menu chatting */
-      //        Dbg_Out(" KB_MENU %c \n",wParam );   
-      /* For Chat end and cancel */
-      if(GetChatMode()>0)
-	HandleAsciiKey (XBFalse,message, wParam, lParam); 
-      else
-	HandleMenuKey   (message, wParam, lParam); 
-      break; 
-    case KB_ASCII:
-      // Dbg_Out(" KB_CHAR ascii\n");
-      
-      /* For Chat end and cancel on menu */
-          HandleAsciiKey (XBFalse,message, wParam, lParam); 
-break;
-      
-    case KB_XBLAST: 
-      /* on game chatting */
-      numofplayers=GetNumOfPlayers();
-      for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
-	if (ps->local) {
-	  break;
-	}
+      if (HandleChatKey (message, wParam, lParam)) {
+	return 0;
       }
-      //      Dbg_Out(" Chatmode %i \n",ps->chatmode);
-      if(ps->chatmode==1){
-	HandleAsciiKey (XBFalse,message, wParam, lParam); 
+      if (Chat_GetCurrentCode() == XBE_NONE && HandleMenuKey (message, wParam, lParam)) {
+	return 0;
       }
-      //else 
-      HandleXBlastKey (message, wParam, lParam); 
       break;
-    case KB_KEYSYM: HandleKeysymKey (message, wParam, lParam); break;
-    default:        break;
-    }
-    return 0;
-    /* handle keyrelease events */
-  case WM_KEYUP:
-    switch (keyboardMode) {
-    case KB_XBLAST: HandleXBlastKey (message, wParam, lParam); break;
-    default:        break;
+    case KB_ASCII:
+      HandleAsciiKey (XBFalse, message, wParam, lParam);
+      break;
+    case KB_XBLAST:
+      if (HandleChatKey (message, wParam, lParam)) {
+	return 0;
+      }
+      if (Chat_GetCurrentCode() == XBE_NONE && HandleXBlastKey (message, wParam, lParam)) {
+	return 0;
+      }
+      break;
+    case KB_KEYSYM:
+      if (HandleKeysymKey (message, wParam, lParam)) {
+      }
+      break;
+    default:
+      break;
     }
     return 0;
     /* text input */
-  case WM_CHAR: 
-    //        Dbg_Out(" WM_CHAR ascii\n");
-    /* commented out for chatting in game and out */
-    /*	 switch (keyboardMode) {
-	 case KB_ASCII:*/
-  HandleAsciiKey (XBTrue,message, wParam, lParam);/* break;
-    default:        break;
-    }*/
+  case WM_CHAR:
+    ev = Chat_GetCurrentCode();
+    if (ev != XBE_NONE && !LookupKeyTable (wParam, numKeyChat, keyChatTable, &key)) {
+      Chat_AddAscii((char) wParam);
+    }
+    break;
+    /* handle keyrelease events */
+  case WM_KEYUP:
+    switch (keyboardMode) {
+    case KB_XBLAST:
+      if (! HandleXBlastKey (message, wParam, lParam)) {
+      }
+      break;
+    default:
+      break;
+    }
     return 0;
     /* joystick */
   case MM_JOY1BUTTONDOWN:

@@ -300,9 +300,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     }
     /* a player has made an action */
     if (NULL != ps && NULL != actionTable[code]) {
-      /* get player stat for immediate modifications */
-      if (ps->chatmode != 1) {
-	/* player not in chat mode */
+      if (! Chat_Event(code, *data)) {
 	switch (data->value) {
 	case XBGK_GO_UP:
 	  Player_ActivateBot(ps, XBFalse);
@@ -368,34 +366,6 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	    actionTable[code]->dir = GoStop;
 	  }
 	  break;
-	case XBGK_CHAT_START:
-	  Chat_StartInput(ps->localDisplay);
-	  break;
-	case XBGK_CHAT_SEND:
-	  Chat_SendInput(ps->localDisplay);
-	  break;
-	case XBGK_CHAT_CANCEL:
-	  Chat_CancelInput(ps->localDisplay);
-	  break;
-	case XBGK_CHAT_CHANGE_RECEIVER:
-	  Chat_NextTarget(ps->localDisplay);
-	  break;
-	}
-      } else {
-	/* player in chat mode */
-	switch (data->value) {
-	case XBGK_CHAT_START:
-	  Chat_StartInput(ps->localDisplay);
-	  break;
-	case XBGK_CHAT_SEND:
-	  Chat_SendInput(ps->localDisplay);
-	  break;
-	case XBGK_CHAT_CANCEL:
-	  Chat_CancelInput(ps->localDisplay);
-	  break;
-	case XBGK_CHAT_CHANGE_RECEIVER:
-	  Chat_NextTarget(ps->localDisplay);
-	  break;
 	}
       }
     }
@@ -406,20 +376,6 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	data->value=XBXK_EXIT;
 	return XBTrue;
 	break;
-      case XBCK_BACKSPACE:
-	Chat_Backspace();
-	break;
-      case XBCK_RETURN:
-	Chat_SendInput(ps->localDisplay);
-	break;
-      }
-    }
-    /* an ascii key has been pressed */
-    if (NULL != ps && code == XBE_ASCII) {
-      if (!Chat_AddAscii(data->value)) {
-	Chat_SendInput(ps->localDisplay);
-	Chat_StartInput(ps->localDisplay);
-	Chat_AddAscii(data->value);
       }
     }
   }

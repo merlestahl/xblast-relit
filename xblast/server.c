@@ -79,6 +79,7 @@ Server_StartListen (CFGGameHost *cfg)
   Network_Clear();
   Network_ClearEvents();
   Chat_Clear();
+  Chat_Listen(XBTrue);
   /* receive local host id */
   Network_ReceiveLocalHostId(0);
   /* update local game config with version, move to menu_game! */
@@ -288,6 +289,7 @@ Server_SendDisconnectAll (void)
     Network_SetType(XBNT_None);
   }
   Dbg_Server("*** all data completely cleared ***\n");
+  Chat_Listen(XBFalse);
 } /* Server_SendDisconnectAll */
 
 /*

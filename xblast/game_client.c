@@ -458,7 +458,7 @@ RunClientGame (XBPlayerHost hostType)
   /* start the game */
   do {
     /* load and run next level */
-    SetChatMode(0);
+    Chat_Deactivate();
     if (NULL == (level = LevelFromServer () ) ) {
       Dbg_Game("level negotiations failed, exiting\n");
       goto Exit;

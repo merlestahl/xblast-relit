@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -46,22 +46,21 @@
 /*
  * local variables
  */
-static XBMenuItem *itemFirst 	   = NULL;
-static XBMenuItem *itemLast  	   = NULL;
-static XBMenuItem *itemFocus 	   = NULL;
+static XBMenuItem *itemFirst	   = NULL;
+static XBMenuItem *itemLast	   = NULL;
+static XBMenuItem *itemFocus	   = NULL;
 static XBBool      execFlag        = XBTrue;
 static XBBool      fadeFlag        = XBFalse;
 static XBMenuItem *defaultItem     = NULL;
 static XBMenuItem *abortItem       = NULL;
-static int         chatMode        = 0;
-static XBBool         mapMode         = 0;
+static XBBool      mapMode         = 0;
 static int         setPressed      = 0;
 static XBComboEntryList yesNoTable[] = {
   { "no",  0, NULL},
   { "yes", 1, NULL},
   { NULL,  0, NULL},
 };
-static const char  playerName[MAX_HOSTS][NUM_LOCAL_PLAYER][256];
+
 /*
  * delete any menu item
  */
@@ -90,74 +89,53 @@ DeleteMenuItem (XBMenuItem *item)
 } /* DeleteMenuItem */
 
 
+/*****************
+ * mouse buttons *
+ *****************/
 
+/*
+ * store press status of mouse
+ */
 void
-SetPressed(XBBool mode){
-  setPressed=mode;
-}
+SetPressed(XBBool mode)
+{
+  setPressed = mode;
+} /* SetPressed */
 
+/*
+ * get press status of mouse
+ */
 XBBool
-GetPressed(void){
+GetPressed(void)
+{
   return setPressed;
-}
+} /* GetPressed */
 
+/***************
+ * editor mode *
+ ***************/
 
+/*
+ * set editor mode
+ */
 void
-SetXBEditMapMode(XBBool mode){
-  mapMode=mode;
-}
+SetXBEditMapMode(XBBool mode)
+{
+  mapMode = mode;
+} /* SetXBEditMapMode */
 
+/*
+ * get editor mode
+ */
 XBBool
-GetXBEditMapMode(void){
+GetXBEditMapMode(void)
+{
   return mapMode;
-}
+} /* GetXBEditMapMode */
 
-void
-SetChatMode(int mode){
-  chatMode=mode;
-}
-
-int
-GetChatMode(void){
-  return chatMode;
-}
-/*
- * clear total menu
- */
-void
-MenuClear (void)
-{
-  XBMenuItem *item_next;
-  while (itemFirst != NULL) {
-    item_next = itemFirst->next;
-    DeleteMenuItem (itemFirst);
-    itemFirst = item_next;
-  }
-  itemLast        = itemFocus = NULL;
-  fadeFlag    	  = XBTrue;
-  defaultItem     = NULL;
-  abortItem       = NULL;
-  MenuResetBase ();
-  MenuClearMap ();
-} /* MenuClear */
-
-/*
- * set directional links
- */
-void
-MenuSetLinks (void)
-{
-  XBMenuItem *ptr;
-
-  for (ptr = itemFirst; ptr != NULL; ptr = ptr->next) {
-    if (NULL != ptr->mouse) {
-      ptr->left  = MenuFindLeftItem (ptr);
-      ptr->right = MenuFindRightItem (ptr);
-      ptr->up    = MenuFindUpperItem (ptr);
-      ptr->down  = MenuFindLowerItem (ptr);
-    }
-  }
-} /* MenuSetLinks */
+/***************
+ * local tools *
+ ***************/
 
 /*
  * find item by id
@@ -174,6 +152,48 @@ FindItem (MENU_ID id)
   }
   return NULL;
 } /* FindItem */
+
+/**************
+ * menu tools *
+ **************
+
+/*
+ * clear all menu items
+ */
+void
+MenuClear (void)
+{
+  XBMenuItem *item_next;
+  while (itemFirst != NULL) {
+    item_next = itemFirst->next;
+    DeleteMenuItem (itemFirst);
+    itemFirst = item_next;
+  }
+  itemLast        = itemFocus = NULL;
+  fadeFlag	  = XBTrue;
+  defaultItem     = NULL;
+  abortItem       = NULL;
+  MenuResetBase ();
+  MenuClearMap ();
+} /* MenuClear */
+
+/*
+ * set directional links between items for arrow keys
+ */
+void
+MenuSetLinks (void)
+{
+  XBMenuItem *ptr;
+
+  for (ptr = itemFirst; ptr != NULL; ptr = ptr->next) {
+    if (NULL != ptr->mouse) {
+      ptr->left  = MenuFindLeftItem (ptr);
+      ptr->right = MenuFindRightItem (ptr);
+      ptr->up    = MenuFindUpperItem (ptr);
+      ptr->down  = MenuFindLowerItem (ptr);
+    }
+  }
+} /* MenuSetLinks */
 
 /*
  * set default item
@@ -202,7 +222,7 @@ MenuSetAbort (MENU_ID id)
 /*
  * async execution of function
  */
-void 
+void
 MenuExecFunc (MIC_button func, void *data)
 {
   execFlag = XBTrue;
@@ -232,9 +252,9 @@ MenuSetActive (MENU_ID id, XBBool active)
 } /* MenuSetActive */
 
 /*
- * welches item hat den focus
+ * get item id with focus
  */
-MENU_ID 
+MENU_ID
 MenuGetFocus (void)
 {
   return (NULL != itemFocus) ? itemFocus->id : 0;
@@ -247,7 +267,7 @@ MenuGetFocus (void)
  *------------------------------------------------------------------------*/
 
 /*
- * add an item to the menu
+ * add a generic item to the menu
  */
 static MENU_ID
 MenuAdd (XBMenuItem *item)
@@ -258,7 +278,7 @@ MenuAdd (XBMenuItem *item)
   if (itemLast != NULL) {
     itemLast->next = item;
     item->prev      = itemLast;
-  } 
+  }
   itemLast = item;
   itemLast->next=NULL;
   if (itemFocus == NULL && item->focus != NULL) {
@@ -288,8 +308,8 @@ MenuAddVButton (int x, int y, int h, const char *text, MIC_button func, void *fu
 } /* MenuAddVButton */
 
 /*
- * a checkbox item to menu
- */ 
+ * add a checkbox item to menu
+ */
 MENU_ID
 MenuAddToggle (int x, int y, int w, const char *text, XBBool *pState)
 {
@@ -297,7 +317,7 @@ MenuAddToggle (int x, int y, int w, const char *text, XBBool *pState)
 } /* MenuAddToggle */
 
 /*
- * a label/title to menu
+ * add a label/title to menu
  */
 MENU_ID
 MenuAddLabel (int x, int y, int w, const char *text)
@@ -305,22 +325,26 @@ MenuAddLabel (int x, int y, int w, const char *text)
   return MenuAdd (MenuCreateLabel (x, y, w, text) );
 } /* MenuAddLabel */
 
-
+/*
+ * add label variant 1 to menu
+ */
 MENU_ID
 MenuAddLabel1 (int x, int y, int w, const char *text)
 {
   return MenuAdd (MenuCreateLabel1 (x, y, w, text) );
-} /* MenuAddLabel */
+} /* MenuAddLabel1 */
 
+/*
+ * add label variant 2 to menu
+ */
 MENU_ID
 MenuAddLabel2 (int x, int y, int w, const char *text)
 {
   return MenuAdd (MenuCreateLabel2 (x, y, w, text) );
-} /* MenuAddLabel */
-
+} /* MenuAddLabel2 */
 
 /*
- * a simple combobox to menu
+ * add a combobox to menu, check only integer keys
  */
 MENU_ID
 MenuAddComboInt (int x, int y, int w_text, const char *text, int w, int *value, XBComboEntryList *table)
@@ -329,7 +353,7 @@ MenuAddComboInt (int x, int y, int w_text, const char *text, int w, int *value, 
 } /* MenuAddComboInt */
 
 /*
- * a simple combobox to menu
+ * a simple yes/no combobox to menu
  */
 MENU_ID
 MenuAddComboBool (int x, int y, int w_text, const char *text, int w, XBBool *value)
@@ -338,7 +362,7 @@ MenuAddComboBool (int x, int y, int w_text, const char *text, int w, XBBool *val
 } /* MenuAddComboInt */
 
 /*
- * a simple combobox to menu
+ * add a combobox to menu, check only data entry
  */
 MENU_ID
 MenuAddComboData (int x, int y, int w_text, const char *text, int w, void **data, XBComboEntryList *table)
@@ -347,7 +371,7 @@ MenuAddComboData (int x, int y, int w_text, const char *text, int w, void **data
 } /* MenuAddComboData */
 
 /*
- * a simple combobox to menu
+ * add a combobox to menu, check only atom entry
  */
 MENU_ID
 MenuAddComboAtom (int x, int y, int w_text, const char *text, int w, XBAtom *atom, XBComboEntryList *table)
@@ -356,7 +380,7 @@ MenuAddComboAtom (int x, int y, int w_text, const char *text, int w, XBAtom *ato
 } /* MenuAddComboAtom */
 
 /*
- * a simple combobox to menu
+ * add a combobox to menu, check all entries
  */
 MENU_ID
 MenuAddCombo (int x, int y, int w_text, const char *text, int w, int *value, void **data, XBAtom *atom, XBComboEntryList *table)
@@ -365,7 +389,7 @@ MenuAddCombo (int x, int y, int w_text, const char *text, int w, int *value, voi
 } /* MenuAddCombo */
 
 /*
- *
+ * add a player graphics to menu
  */
 MENU_ID
 MenuAddPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg, int n_anime, BMSpriteAnimation *anime)
@@ -374,7 +398,7 @@ MenuAddPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg, i
 } /* MenuAddPlayer */
 
 /*
- *
+ * add an item for string input to menu
  */
 MENU_ID
 MenuAddString (int x, int y, int w_text, const char *text, int w, char *buffer, size_t len)
@@ -383,7 +407,7 @@ MenuAddString (int x, int y, int w_text, const char *text, int w, char *buffer, 
 } /* MenuAddString */
 
 /*
- *
+ * add an item for changing a color to menu
  */
 MENU_ID
 MenuAddColor (int x, int y, int w, const char *text, XBColor *color, XBRgbValue *pRgb)
@@ -392,7 +416,7 @@ MenuAddColor (int x, int y, int w, const char *text, XBColor *color, XBRgbValue 
 } /* MenuAddColor */
 
 /*
- *
+ * add an item for assigning a key to menu
  */
 MENU_ID
 MenuAddKeysym (int x, int y, int w, const char *text, XBAtom *pKey)
@@ -401,7 +425,7 @@ MenuAddKeysym (int x, int y, int w, const char *text, XBAtom *pKey)
 } /* MenuAddKeysym */
 
 /*
- *
+ * add an invisble item for a poll function
  */
 MENU_ID
 MenuAddCyclic (MIC_cyclic func, void *par)
@@ -410,7 +434,7 @@ MenuAddCyclic (MIC_cyclic func, void *par)
 } /* MenuAddCyclic */
 
 /*
- *
+ * add an item for integer input to menu
  */
 MENU_ID
 MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, int min, int max)
@@ -419,7 +443,7 @@ MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, 
 } /* MenuAddInteger */
 
 /*
- * name tag for players
+ * add a name tag for players
  */
 MENU_ID
 MenuAddTag (int x, int y, int w, const char **pText)
@@ -432,9 +456,8 @@ MenuAddTag (int x, int y, int w, const char **pText)
  *******************************************/
 
 /*
- * host button (generic)
+ * add a generic host button
  */
-
 MENU_ID
 MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocusFunc focusFunc, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
 {
@@ -498,8 +521,6 @@ MenuAddPeerTeam (int x, int y, int w, XBTeamState *pTeam)
 {
   return MenuAdd (MenuCreatePeerTeam (x, y, w, pTeam) );
 } /* MenuAddPeerTeam */
-
-
 
 /*
  * add statitics header to menu
@@ -595,7 +616,7 @@ MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo *stat, MIC_button fun
 
 /*------------------------------------------------------------------------
  *
- * Event hanlding
+ * Event handling
  *
  *------------------------------------------------------------------------*/
 
@@ -650,26 +671,26 @@ MoveFocus (XBMenuKey dir)
     XBMenuItem *newFocus;
     switch (dir) {
       /* arrow keys */
-    case XBMK_LEFT:  
-      newFocus = itemFocus->left;  
+    case XBMK_LEFT:
+      newFocus = itemFocus->left;
       while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->left;
       }
       break;
-    case XBMK_RIGHT: 
-      newFocus = itemFocus->right; 
+    case XBMK_RIGHT:
+      newFocus = itemFocus->right;
       while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->right;
       }
       break;
-    case XBMK_UP:    
-      newFocus = itemFocus->up;    
+    case XBMK_UP:
+      newFocus = itemFocus->up;
       while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->up;
       }
       break;
-    case XBMK_DOWN:  
-      newFocus = itemFocus->down;  
+    case XBMK_DOWN:
+      newFocus = itemFocus->down;
       while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->down;
       }
@@ -678,7 +699,7 @@ MoveFocus (XBMenuKey dir)
     case XBMK_NEXT:
       newFocus = itemFocus->next;
       while (newFocus != NULL) {
-	if (newFocus->focus != NULL && 
+	if (newFocus->focus != NULL &&
 	    ! (newFocus->flags & MIF_DEACTIVATED) ) {
 	  break;
 	}
@@ -689,14 +710,14 @@ MoveFocus (XBMenuKey dir)
     case XBMK_PREV:
       newFocus = itemFocus->prev;
       while (newFocus != NULL) {
-	if (newFocus->focus != NULL && 
+	if (newFocus->focus != NULL &&
 	    ! (newFocus->flags & MIF_DEACTIVATED) ) {
 	  break;
 	}
 	newFocus = newFocus->prev;
       }
       break;
-    default:         
+    default:
       return;
     }
     if (NULL != newFocus) {
@@ -722,14 +743,14 @@ SelectItem (XBMenuItem *item)
 } /* SelectItem */
 
 /*
- *
+ * set mouse to position
  */
 static void
 SetMousePosition (int x, int y)
 {
   XBMenuItem *newItem = MenuGetMouseItem (x, y);
   /* set new focus if needed */
-  if (NULL != newItem && 
+  if (NULL != newItem &&
       ! (newItem->flags & MIF_DEACTIVATED) &&
       newItem != itemFocus) {
     /* take back old focus */
@@ -747,7 +768,7 @@ SetMousePosition (int x, int y)
 } /* SetMousePosition */
 
 /*
- *
+ * determine item under mouse
  */
 static void
 MouseItem (XBEventCode button, int x, int y)
@@ -758,6 +779,97 @@ MouseItem (XBEventCode button, int x, int y)
     (*itemFocus->mouse) (itemFocus, button);
   }
 } /* MouseItem */
+
+/*
+ * edit events
+ */
+static XBBool
+EditEvent(XBEventCode event, XBEventData data)
+{
+  switch (event) {
+  case XBE_RMOUSE_2:
+    SetOldBlock();
+  case XBE_RMOUSE_1:
+  case XBE_RMOUSE_3:
+    if (mapMode) {
+      setPressed = 0;
+      fprintf(stderr,"mouse1/3 released\n");
+    }
+    break;
+  case XBE_MOUSE_2:
+    SetToBlockFree();
+  case XBE_MOUSE_1:
+  case XBE_MOUSE_3:
+    if (mapMode) {
+      setPressed = 1;
+      fprintf(stderr,"mouse 1/3 pressed on  %i %i \n",data.pos.x, data.pos.y);
+      SetEditMapBlock(data.pos.x,data.pos.y);
+    }
+    SetMousePosition (data.pos.x, data.pos.y);
+    MouseItem (event, data.pos.x, data.pos.y);
+    break;
+    /* mouse motion event */
+  case XBE_MOUSE_MOVE:
+    if (mapMode) {
+      if (setPressed) {
+	SetEditMapBlock(data.pos.x,data.pos.y);
+      }
+    }
+    UpdateMaze();
+    return XBFalse;
+  default:
+    return XBFalse;
+  }
+  return XBTrue;
+} /* EditEvent */
+
+/*
+ * default events
+ */
+static XBBool
+DefaultEvent(XBEventCode event, XBEventData data)
+{
+  switch (event) {
+    /* menu keys */
+  case  XBE_MENU:
+    switch (data.value) {
+    case XBMK_PREV:
+    case XBMK_NEXT:
+    case XBMK_LEFT:
+    case XBMK_RIGHT:
+    case XBMK_UP:
+    case XBMK_DOWN:
+      MoveFocus (data.value);
+      break;
+    case XBMK_SELECT:
+      SelectItem (itemFocus);
+      break;
+    case XBMK_ABORT:
+      SelectItem (abortItem);
+      break;
+    case XBMK_DEFAULT:
+      SelectItem (defaultItem);
+      break;
+    default:
+      break;
+    }
+    break;
+    /* mouse events */
+  case XBE_MOUSE_1:
+  case XBE_MOUSE_2:
+  case XBE_MOUSE_3:
+    SetMousePosition (data.pos.x, data.pos.y);
+    MouseItem (event, data.pos.x, data.pos.y);
+    break;
+    /* mouse motion event */
+  case XBE_MOUSE_MOVE:
+    SetMousePosition (data.pos.x, data.pos.y);
+    break;
+  default:
+    return XBFalse;
+  }
+  return XBTrue;
+} /* DefaultEvent */
 
 /*
  * event handling for menus
@@ -792,118 +904,9 @@ MenuEventLoop (void)
     }
     /* get event from gui */
     while (XBE_TIMER != (event = GUI_WaitEvent (&data) ) ) {
-      switch (event) {
-	/* menu keys */
-      case  XBE_MENU:
-	switch (data.value) {
-	case XBMK_PREV:
-	case XBMK_NEXT:
-	case XBMK_LEFT:
-	case XBMK_RIGHT:
-	case XBMK_UP:
-	case XBMK_DOWN:
-	  MoveFocus (data.value);
-	  break;
-	case XBMK_SELECT:
-	  SelectItem (itemFocus);
-	  break;
-	case XBMK_ABORT:
-	  SelectItem (abortItem);
-	  break;
-	case XBMK_DEFAULT:
-	  SelectItem (defaultItem);
-	  break;
-	case XBMK_STARTCHAT:
-	  Chat_StartInput(NUM_LOCAL_PLAYER);
-	  GUI_SetKeyboardMode (KB_ASCII);
-	  break;
-	case XBMK_SENDCHAT:
-	  Chat_SendInput(NUM_LOCAL_PLAYER);
-	  GUI_SetKeyboardMode (KB_MENU);
-	  break;
-	case XBMK_CANCELCHAT:
-	  Chat_CancelInput(NUM_LOCAL_PLAYER);
-	  GUI_SetKeyboardMode (KB_MENU);
-	  break;
-	case XBMK_CHANGECHATMODE:
-	  Chat_NextTarget(NUM_LOCAL_PLAYER);
-	  break;
-	default:
-	  break;
-	}
-	break;
-	/* control characters */
-      case XBE_CTRL:
-	switch(data.value) {
-	case XBCK_BACKSPACE:
-	  Chat_Backspace(NUM_LOCAL_PLAYER);
-	  break;
-	case XBCK_ESCAPE :
-	  SelectItem (abortItem);
-	  break;
-	case XBCK_END:
-	case XBCK_RETURN:
-	  Chat_SendInput(NUM_LOCAL_PLAYER);
-	  GUI_SetKeyboardMode (KB_MENU);
-	  break;
-	case XBCK_INSERT :
-	  Chat_StartInput(NUM_LOCAL_PLAYER);
-	  GUI_SetKeyboardMode (KB_ASCII);
-	  break;
-	case XBCK_DELETE:
-	  Chat_CancelInput(NUM_LOCAL_PLAYER);
-	  GUI_SetKeyboardMode (KB_MENU);
-	  break;
-	case XBCK_HOME:
-	  Chat_NextTarget(NUM_LOCAL_PLAYER);
-	  break;
-	}
-	break;
-	/* ascii characters for chatting */
-      case XBE_ASCII:
-	if (data.value == 8) {
-	  Chat_Backspace(NUM_LOCAL_PLAYER);
-	} else 	if (data.value == 129) {
-	  Chat_NextTarget(NUM_LOCAL_PLAYER);
-	} else if (!Chat_AddAscii(data.value)) {
-	  Chat_SendInput(NUM_LOCAL_PLAYER);
-	  Chat_StartInput(NUM_LOCAL_PLAYER);
-	  Chat_AddAscii(data.value);
-	}
-	break;
-	/* mouse button events */
-      case XBE_RMOUSE_2:
-	SetOldBlock();
-      case XBE_RMOUSE_1:
-      case XBE_RMOUSE_3:
-	if (mapMode) {
-	  setPressed=0;
-	  fprintf(stderr," Setting to 0 pressed\n");
-	}
-	break;
-      case XBE_MOUSE_2:
-	SetToBlockFree();
-      case XBE_MOUSE_1:
-      case XBE_MOUSE_3:
-	if (mapMode) {
-	  setPressed=1;
-	  fprintf(stderr," %i %i \n",data.pos.x, data.pos.y);
-	  SetEditMapBlock(data.pos.x,data.pos.y);
-	}
-   	SetMousePosition (data.pos.x, data.pos.y);
-	MouseItem (event, data.pos.x, data.pos.y);
-	break;
-	/* mouse motion event */
-      case XBE_MOUSE_MOVE:
-	if (mapMode) {
-	  if (setPressed) {
-	    SetEditMapBlock(data.pos.x,data.pos.y);
-	  }
-	}
-	SetMousePosition (data.pos.x, data.pos.y);
-	UpdateMaze();
-	break;
-      default:
+      if (! Chat_Event(event, data) &&
+	  ! EditEvent(event, data) &&
+	  ! DefaultEvent(event, data) ) {
 	continue;
       }
       result = MenuExecButton ();
@@ -925,16 +928,17 @@ MenuEventLoop (void)
 void
 MenuDeleteItemById (MENU_ID id)
 {
-  XBMenuItem *itemTemp; 
+  XBMenuItem *itemTemp;
   XBMenuItem *item_next;
   itemTemp = FindItem (id);
-  if(itemTemp==NULL)return;
-  fprintf(stderr,"deletint id %i next %p\n",id,itemTemp->next);
-  item_next=itemTemp->next;
+  if (itemTemp == NULL) {
+    return;
+  }
+  item_next = itemTemp->next;
   DeleteMenuItem(itemTemp);
-  itemTemp=item_next;
-} /* MenuSetDefault */
+  itemTemp = item_next;
+} /* MenuDeleteItemById */
 
 /*
  * end of file mi_tool.c
- */ 
+ */

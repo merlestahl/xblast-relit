@@ -99,6 +99,7 @@ Client_Connect (CFGGameHost *cfg)
   Dbg_Client("clearing all network and chat data\n");
   Network_Clear();
   Chat_Clear();
+  Chat_Listen(XBTrue);
   /* create communication */
   Dbg_Client("trying to join game at %s:%u\n", cfg->name,cfg->port);
   assert (comm == NULL);
@@ -152,6 +153,7 @@ Client_Disconnect ()
   Network_ClearEvents();
   Client_StreamDisconnect();
   Client_DgramDisconnect();
+  Chat_Listen(XBFalse);
 } /* Client_Disconnect */
 
 /***************************
@@ -221,6 +223,7 @@ Client_StreamEvent (XBClientConstants code)
   }
   Client_DgramDisconnect();
   Network_Clear();
+  Chat_Listen(XBFalse);
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, 0);
   GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
@@ -251,6 +254,7 @@ Client_DgramEvent (XBClientConstants code)
     Dbg_Client("unknown event (%u) on dgram to server, disconnecting\n",code);
   }
   Network_Clear();
+  Chat_Listen(XBFalse);
   Client_StreamDisconnect();
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
