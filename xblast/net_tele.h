@@ -61,9 +61,9 @@ typedef enum {
   XBT_ID_HostIsIn,          /* host is in game */
   XBT_ID_HostIsOut,         /* host is out of game */
   XBT_ID_TeamChange,        /* Team Change */
-  XBT_ID_WinnerTeam,        /* Client sends winner team for level */
   XBT_ID_GameStat,          /* Host sends game statistics */
   XBT_ID_PID,               /* Central sends PID */
+  XBT_ID_WinnerTeam,        /* Client sends winner team for level */
   XBT_ID_Async,             /* client and server asynced */
   XBT_ID_Chat,              /* Server/Client sends chat line */
   XBT_ID_HostChange,        /* host changed state */
