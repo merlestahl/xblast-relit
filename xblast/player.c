@@ -478,7 +478,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   }
   /* store positions in player stats */
   j = 0;
-  for (i = 0; i < MAX_PLAYER; i ++) {
+  for (i = 0; i < numPlayer; i ++) {
     ps = player_stat + i;
     if (ps->in_active) {
       ps->x = 0;
@@ -553,8 +553,10 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     /** **/
     if (LF_Choice ==iniplayerflags) {
       char tutu[40]; int h;
-      for(h = ChoiceDefaultBomb ;bomb_name_choice[h]==NULL;h=((h+1) % NUM_BMT)) ;
-      /*       fprintf(stderr," bomb typ %i\n",h); */
+      for (h = ChoiceDefaultBomb ;
+	   bomb_name_choice[h]==NULL;
+	   h=((h+1) % NUM_BMT)) ;
+
       ps->choice_bomb_type = h;
       if(ps->local){
 	sprintf(tutu,"%s : ", p_string[ps->id].name );
@@ -661,7 +663,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   } else if (revplayerflags ==RF_Through) {
     AddPlayerInfo ("Revived with throughing");
   }
-  /* fprintf(stderr," suck %i %i %i %i %i %i %i %i %i %i\n",iniplayerflags,LF_Suck,revplayerflags,RF_Suck, ps->iniextra_flags,initFlags,(!((1<<29)|(1<<30))), IF_Kick, (1<<29),(!(1<<29))); */
+  
   if (iniplayerflags ==LF_Suck){
     if(revplayerflags ==RF_Suck) {
       AddPlayerInfo ("Sucker as default");
@@ -671,50 +673,6 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   } else if (revplayerflags ==RF_Suck) {
     AddPlayerInfo ("Revived with sucker");
   }
-  /** Skywalker 
-      switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Snipe) {
-      case IF_Snipe: AddPlayerInfo ("Sniping as default");   break;
-      case LF_Snipe: AddPlayerInfo ("Initital sniping");     break;
-      case RF_Snipe: AddPlayerInfo ("Revived with sniping"); break;
-      default:         break;
-      } 
-      switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_RC) {
-      case IF_RC: AddPlayerInfo ("Remote control as default");   break;
-      case LF_RC: AddPlayerInfo ("Initital remote control");     break;
-      case RF_RC: AddPlayerInfo ("Revived with remote control"); break;
-      default:         break;
-      }
-      switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Teleport) {
-      case IF_Teleport: AddPlayerInfo ("Teleport as default");   break;
-      case LF_Teleport: AddPlayerInfo ("Initital teleport");     break;
-      case RF_Teleport: AddPlayerInfo ("Revived with teleport"); break;
-      default:         break;
-      }
-      switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Frogger) {
-      case IF_Frogger: AddPlayerInfo ("Frogger as default");   break;
-      case LF_Frogger: AddPlayerInfo ("Initital frogger");     break;
-      case RF_Frogger: AddPlayerInfo ("Revived with frogger"); break;
-      default:         break;
-      }
-      switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Stop) {
-      case IF_Stop: AddPlayerInfo ("Stop as default");   break;
-      case LF_Stop: AddPlayerInfo ("Initital stop");     break;
-      case RF_Stop: AddPlayerInfo ("Revived with stop"); break;
-      default:         break;
-      }
-  
-      switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Phantom) {
-      case IF_Phantom: AddPlayerInfo ("Phantom as default");   break;
-      case LF_Phantom: AddPlayerInfo ("Initital Phantom");     break;
-      case RF_Phantom: AddPlayerInfo ("Revived with Phantom"); break;
-      default:         break;
-      }
-      switch (iniplayerflags ==LF_Electrify && (revplayerflags ==RF_Electrify)_Electrify) {
-      case IF_Electrify: AddPlayerInfo ("Electrify as default");   break;
-      case LF_Electrify: AddPlayerInfo ("Initital Electrify");     break;
-      case RF_Electrify: AddPlayerInfo ("Revived with Electrify"); break;
-      default:         break;
-      }*/
   /* that's all folks */
 } /* ConfigLevelPlayers */
 
@@ -1115,8 +1073,6 @@ WalkUp (BMPlayer *ps, int flag, int mazex, int mazey)
       && ( (ps->y % BLOCK_HEIGHT) == (STEP_VERT*BOMB_STEP)&& (!ps->through) ) && (!ps->through) )  {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
-      /* removed by Galatius Sky */ //  MoveBomb (mazex, mazey, GoUp);
-       
       /* added by Galatius */
       switch(ps->daleif &  GameRandomNumber(2)){
       case 0:
@@ -1174,7 +1130,6 @@ WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
     {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
-      /* removed by Galatius Sky */     //     MoveBomb (mazex, mazey, GoLeft);
       /* added by Galatius */
       switch(ps->daleif &  GameRandomNumber(2)){
       case 0:
@@ -1239,7 +1194,7 @@ WalkDown (BMPlayer *ps, int flag, int mazex, int mazey)
        ) {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
-      /* removed by Galatius Sky */   //  MoveBomb(mazex, mazey+1,	GoDown);/* added by Galatius */
+      /* added by Galatius */
       switch(ps->daleif &  GameRandomNumber(2)){
       case 0:
 	MoveBomb(mazex, mazey+1, GoDown);
@@ -1296,7 +1251,6 @@ WalkRight (BMPlayer *ps, int flag, int mazex, int mazey)
        && (!ps->through)) {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
-      /* removed by Galatius Sky */    //   MoveBomb(mazex+1, mazey, GoRight);
       /* added by Galatius */
       switch(ps->daleif &  GameRandomNumber(2)){
       case 0:
@@ -1324,21 +1278,7 @@ TeleportPlayer (BMPlayer *ps, int mazeX, int mazeY)
   int newMazeX, newMazeY;
   int i,j,n;
   int fs[MAZE_W*MAZE_H];
-  /*
-    for (i = 0; i < NUM_TELE_TRIES; i ++) {
-    newMazeX = GameRandomNumber (MAZE_W);
-    newMazeY = GameRandomNumber (MAZE_H);
-    if (! CheckMaze (newMazeX, newMazeY) && 
-    (mazeX != newMazeX || mazeY != newMazeY) ) {
-    SND_Play (SND_TELE1, ps->x / (PIXW / MAX_SOUND_POSITION));
-    ps->x      =  newMazeX    * BLOCK_WIDTH;
-    ps->y      = (newMazeY-1) * BLOCK_HEIGHT;
-    ps->d_soll = GoStop;
-    ps->d_look = GoDown;
-    SND_Play (SND_TELE2, ps->x / (PIXW / MAX_SOUND_POSITION));
-    return XBTrue;
-    }
-    }*/
+  
   n=0;
   for(i=0; i < MAZE_W; i++) {
     for(j=0; j < MAZE_H; j++) {
@@ -1353,8 +1293,6 @@ TeleportPlayer (BMPlayer *ps, int mazeX, int mazeY)
     i=fs[GameRandomNumber(n)];
     newMazeX=i % MAZE_W;
     newMazeY=i / MAZE_W;
-    /*to go through walls 
-      if (((ps->phantom)?(!CheckMazePhantomWall2(newMazeX,newMazeY)):(!CheckMaze(newMazeX,newMazeY))) */
     if (((ps->phantom)?(!CheckMazePhantomWall(newMazeX,newMazeY)):(!CheckMaze(newMazeX,newMazeY)))
 	&& ((mazeX != newMazeX) || (mazeY != newMazeY))) {
       SND_Play (SND_TELE1, ps->x / (PIXW / MAX_SOUND_POSITION));
@@ -1482,16 +1420,15 @@ DoWalk (BMPlayer *ps, int gameTime)
   if (ps->through) { ps->through--; }
   if(ps->ghost) { ps->ghost--;
 /* Written by VVL */     
- // if (ps->through) { ps->through--; }
- if((ps->ghost==0) && (ps->lives>0)) 
-   {
-     if(CheckMaze((ps->x/BLOCK_WIDTH),(ps->y/BLOCK_HEIGHT)+1))
-       {
-	 ps->lives=1;
-	 ps->dying=DEAD_TIME;
-       }
-   }
- }
+  if((ps->ghost==0) && (ps->lives>0)) 
+    {
+      if(CheckMaze((ps->x/BLOCK_WIDTH),(ps->y/BLOCK_HEIGHT)+1))
+	{
+	  ps->lives=1;
+	  ps->dying=DEAD_TIME;
+	}
+    }
+  }
   /* Skywalker */
   if(ps->laola) { 
     static BMSpriteAnimation laola_animation[6] = {
@@ -1534,7 +1471,7 @@ DoWalk (BMPlayer *ps, int gameTime)
 	spm_mode = SPM_UNMAPPED;
       }
     }
-/* Added by "Belgium Guys" */     /* blinking if gost_time < 64 */
+    /* Added by "Belgium Guys" */     /* blinking if gost_time < 64 */
     if((ps->ghost<64) && (ps->ghost)) { 
       if(ps->ghost & 0x01) {
 	spm_mode |= SPM_MASKED;
@@ -1631,29 +1568,29 @@ DoJunkie (void)
   }
 } /* DoJunkie */
 
-/* Written by VVL */ /**/
-/* Written by VVL */ /* public function Electrify_other_players */
-/* Written by VVL */ /**/
-/* Written by VVL */ int
-/* Written by VVL */ ElectrifyOtherPlayers (int nplayer)
-     /* Written by VVL */ {
-  /* Written by VVL */   int player;
-  /* Written by VVL */   int count=0;
-  /* Written by VVL */ 
-  /* Written by VVL */   for (player = 0; player <numPlayer; player ++) {
-    /* Written by VVL */     if (nplayer!=player) {
-      /* Written by VVL */      if(player_stat[player].lives) {
-	/* Written by VVL */         if( (ABS(player_stat[player].x-player_stat[nplayer].x)<(BLOCK_WIDTH*3/4))
-					 /* Written by VVL */             && (ABS(player_stat[player].y-player_stat[nplayer].y)<(BLOCK_HEIGHT*3/4))) {
-	  /* Written by VVL */           player_stat[player].dying=DEAD_TIME;
-	  /* Written by VVL */           player_stat[player].electrify=0;
-	  /* Written by VVL */           count++;
-	  /* Written by VVL */         }
-	/* Written by VVL */      }
-      /* Written by VVL */     }
- /* Written by VVL */   }
-  /* Written by VVL */   return (count>0);
-  /* Written by VVL */ }
+/**/
+/* public function Electrify_other_players */
+/**/
+int
+ElectrifyOtherPlayers (int nplayer)
+{
+  int player;
+  int count=0;
+  
+  for (player = 0; player <numPlayer; player ++) {
+    if (nplayer!=player) {
+      if(player_stat[player].lives) {
+	if( (ABS(player_stat[player].x-player_stat[nplayer].x)<(BLOCK_WIDTH*3/4))
+	    && (ABS(player_stat[player].y-player_stat[nplayer].y)<(BLOCK_HEIGHT*3/4))) {
+	  player_stat[player].dying=DEAD_TIME;
+	  player_stat[player].electrify=0;
+	  count++;
+	}
+      }
+    }
+  }
+  return (count>0);
+}
 
 /*
  *
@@ -1713,37 +1650,37 @@ InfectOtherPlayers (int *active_player)
 	  } 
 	}
 	else {
-	  /* Written by Amilhastre */ 	  if ((ps2->lives) && (ps1->revive)){
-	    /* Written by Amilhastre */ 	    equipe = -1;
-	    /* Written by Amilhastre */ 	    team_alive = XBFalse;
-	    /* Written by Amilhastre */ 	    for (i = 0, ptr = player_stat; i<numPlayer; i++, ptr++) {
-	      /* Written by Amilhastre */ 	      if (ptr->team == ps1->team) {
-		/* Written by Amilhastre */ 		team_alive |= (ptr->lives != 0);
-		/* Written by Amilhastre */ 		equipe++;
-		/* Written by Amilhastre */ 	      }
-	      /* Written by Amilhastre */ 	    }
-	    /* Written by Amilhastre */ 	    
-	    /* Written by Amilhastre */ 	    if (!team_alive) (*active_player) ++;
-	    /* Written by Amilhastre */ 	    ps1->lives = 1;
-	    /* Written by Amilhastre */ 	    ps1->revive--;
-	    /* Written by Amilhastre */ 	  }
-	  /* Written by Amilhastre */ 
-	  /* Written by Amilhastre */ 
-	  /* Written by Amilhastre */ 	  if ((ps1->lives) && (ps2->revive)){
-	    /* Written by Amilhastre */ 	    equipe = -1;
-	    /* Written by Amilhastre */ 	    team_alive = XBFalse;
-	    /* Written by Amilhastre */ 	    for (i = 0, ptr = player_stat; i<numPlayer; i++, ptr++) {
-	      /* Written by Amilhastre */ 	      if (ptr->team == ps2->team) {
-		/* Written by Amilhastre */ 		team_alive |= (ptr->lives != 0);
-		/* Written by Amilhastre */ 		equipe++;
-		/* Written by Amilhastre */ 	      }
-	      /* Written by Amilhastre */ 	    }
-	    /* Written by Amilhastre */ 	    
-	    /* Written by Amilhastre */ 	    if (!team_alive) (*active_player) ++;
-	    /* Written by Amilhastre */ 	    ps2->lives = 1;
-	    /* Written by Amilhastre */ 	    ps2->revive--;
-	    /* Written by Amilhastre */ 	     
-	    /* Written by Amilhastre */ 	  }
+ 	  if ((ps2->lives) && (ps1->revive)){
+	   	    equipe = -1;
+	   	    team_alive = XBFalse;
+	   	    for (i = 0, ptr = player_stat; i<numPlayer; i++, ptr++) {
+	     	      if (ptr->team == ps1->team) {
+		 		team_alive |= (ptr->lives != 0);
+		 		equipe++;
+		 	      }
+	     	    }
+	   	    
+	   	    if (!team_alive) (*active_player) ++;
+	   	    ps1->lives = 1;
+	   	    ps1->revive--;
+	   	  }
+ 
+ 
+ 	  if ((ps1->lives) && (ps2->revive)){
+	     	    equipe = -1;
+	     	    team_alive = XBFalse;
+	     	    for (i = 0, ptr = player_stat; i<numPlayer; i++, ptr++) {
+	       	      if (ptr->team == ps2->team) {
+		 		team_alive |= (ptr->lives != 0);
+		 		equipe++;
+		 	      }
+	       	    }
+	     	    
+	     	    if (!team_alive) (*active_player) ++;
+	     	    ps2->lives = 1;
+	     	    ps2->revive--;
+	     	     
+	     	  }
 	}
       }
     }
@@ -2240,8 +2177,8 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   
 
   if (RF_Revive == playerflags) {
-    /* Written by Amilhastre */     ps->revive = 1;
-    /* Written by Amilhastre */   }
+         ps->revive = 1;
+       }
   ps->choice_bomb_type = NUM_BMT;
   if (ps->local )ResetMessage();
   if (RF_Choice == playerflags) {
@@ -2415,26 +2352,22 @@ DoAllPlayers (int game_time, int *active_player)
 	  /* ... or morphed */
 	  DoMorph (player_stat + player);
 	} else if (player_stat[player].stunned) {
-	  if (player_stat[player].farted){ /* (galatius) */
-
+	  if (player_stat[player].farted){ 
+	    /* (galatius) */
 	    DoWalk(player_stat + player, game_time);
-
-	    // if(player_stat[player].sniping==0)
 	    DoStunned(player_stat + player);
 	    player_stat[player].farted --;
 	  }else {
 	    /* ... and stunned */ 
-	    // if(player_stat[player].sniping==0)
 	    DoStunned (player_stat + player);
 	  }
 	} else {
 	  /* ... walks around */
-	  
 	  DoWalk (player_stat + player, game_time);
-
 	}
-	/* added by Galatius*/	if (player_stat[player].smelly){player_stat[player].smelly--;}
-	/* added by Galatius*/	if (player_stat[player].daleifing){player_stat[player].daleifing--;}
+	/* added by Galatius*/	
+	if (player_stat[player].smelly){player_stat[player].smelly--;}
+	if (player_stat[player].daleifing){player_stat[player].daleifing--;}
 	break;
 	
       case 1:
@@ -2447,30 +2380,24 @@ DoAllPlayers (int game_time, int *active_player)
 	DoDie (player_stat + player);
 	break;
       }
-    } /* Written by Amilhastre */ 
+    }  
     else {
-      /* Written by Amilhastre */       if (player_stat[player].revive){
-	/* Written by Amilhastre */ 	if (player_stat[player].cloaking < 0) {
-	  /* Written by Amilhastre */ 	  player_stat[player].cloaking ++;
-	  /* Written by Amilhastre */ 	  if (player_stat[player].cloaking & 0x01) {
-	    /* Written by Amilhastre */ 	    spm_mode = player_stat[player].disp;
-	    /* Written by Amilhastre */ 	  } else {
-	      /* Written by Amilhastre */ 	    spm_mode = SPM_UNMAPPED;
-	      /* Written by Amilhastre */ 	  }
-	  /* Written by Amilhastre */ 	}
-	/* Written by Amilhastre */ 	else 
-	  /* Written by Amilhastre */ 	  spm_mode = SPM_MAPPED;
-	/* Written by Amilhastre */ 	SetSpriteMode (player_stat[player].sprite, spm_mode);
-	/* Written by Amilhastre */ 	SetSpriteAnime (player_stat[player].sprite, SpriteZombie);
-	/* Written by Amilhastre */ 	
-	/* Written by Amilhastre */       }
-      /* Added by VVL (Chat) 12/11/99 : Begin */
-      /* if ((player_stat[player].chatmode == 1) &&(Original&(1<<player_stat[player].id))) {
-	set_get(player_stat[player].chatstring,TRUE);
-	}*/
-      /* Added by VVL (Chat) 12/11/99 : End */
-      /* Written by Amilhastre */ }
-
+      if (player_stat[player].revive){
+	if (player_stat[player].cloaking < 0) {
+ 	  player_stat[player].cloaking ++;
+ 	  if (player_stat[player].cloaking & 0x01) {
+	    spm_mode = player_stat[player].disp;
+	  } else {
+	    spm_mode = SPM_UNMAPPED;
+	  }
+ 	}
+	else 
+ 	  spm_mode = SPM_MAPPED;
+	 	SetSpriteMode (player_stat[player].sprite, spm_mode);
+	 	SetSpriteAnime (player_stat[player].sprite, SpriteZombie);
+	 	
+      }
+    }    
   }
 } /* DoAllPlayers */
 
