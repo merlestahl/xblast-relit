@@ -212,12 +212,12 @@ HandlePlayerConfig (unsigned clientID, int player)
     MenuSetActive (hostItem[clientID], XBTrue);
 #endif
   }
-  if(teamMode) {
+  if (teamMode) {
     teamState[clientID][player] = XBTS_Red;
     MenuSetActive (teamItem[clientID][player], XBTrue);
     for (i = 0; i < MAX_HOSTS; i ++) {
       for (j = 0; j < NUM_LOCAL_PLAYER; j ++) {
-	Server_SendTeamState(i*NUM_LOCAL_PLAYER+j, (unsigned) teamState[i][j]);
+	Server_SendTeamState(i, j, (unsigned) teamState[i][j]);
       }
     }
   }
@@ -494,7 +494,7 @@ CheckTeamStates (void)
     for (i = 0; i < MAX_HOSTS; i ++) {
       for(j=0; j< NUM_LOCAL_PLAYER; j++) {
 	if (oldTeamState[i][j] != teamState[i][j]) {
-	  Server_SendTeamState(i*NUM_LOCAL_PLAYER+j, (unsigned) teamState[i][j]);
+	  Server_SendTeamState(i, j, (unsigned) teamState[i][j]);
 	  oldTeamState[i][j] = teamState[i][j];
 	}
       }
@@ -973,7 +973,7 @@ ButtonServerStart (void *par)
   if(teamMode) {
     for (i = 0; i < MAX_HOSTS; i ++) {
       for (j = 0; j < NUM_LOCAL_PLAYER; j ++) {
-	Server_SendTeamState(i*NUM_LOCAL_PLAYER+j, (unsigned) teamState[i][j]);
+	Server_SendTeamState(i, j, (unsigned) teamState[i][j]);
       }
     }
   }

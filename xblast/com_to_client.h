@@ -50,7 +50,7 @@ extern void S2C_SendDgramPort (unsigned id, unsigned short port);
 extern void S2C_QueryGameConfig (unsigned id);
 extern void S2C_QueryPlayerConfig (unsigned id, int player);
 extern void S2C_SendHostState (unsigned id, unsigned hostId, unsigned state);
-extern void S2C_SendTeamState (unsigned id, unsigned hostId, unsigned team);
+extern void S2C_SendTeamState (unsigned id, unsigned host, unsigned player, unsigned team);
 extern void S2C_SendHostStateReq (unsigned id, unsigned who, unsigned hostId, unsigned state);
 extern void S2C_SendTeamStateReq (unsigned id, unsigned who, unsigned hostId, unsigned player, unsigned team);
 extern void S2C_SendChat (unsigned id, XBChat *chat);

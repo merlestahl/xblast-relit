@@ -217,7 +217,11 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   /* queue all current game data to client */
   Server_SendAllConfigs(id);
   /* create udp connection for client and inform client */
-  D2C_CreateComm (id, S2C_LocalName (id), fixedUdpPort);
+  if (NULL == D2C_CreateComm (id, S2C_LocalName (id), fixedUdpPort) ) {
+    Dbg_Server("failed to create udp socket for host #%u, disconnecting !!\n", id);
+    Server_StreamDisconnect(id);
+    return;
+  }
   Dbg_Server("created udp socket for host #%u on port %u\n", id, D2C_Port(id));
   Server_SendDgramPort(id);
   /* request game config from client */
@@ -508,30 +512,39 @@ Server_ReceiveDgramPort (unsigned id, unsigned short port)
 
 /*
  * receive host state change from client
- * TODO: replace by two receives below
+ * TODO: replace by two receives below, clients only request!!
  */
 void
 Server_ReceiveHostState (unsigned id, unsigned state)
 {
   assert(id < MAX_HOSTS);
-  hostState[id] = state; /* can be stored in XBComm */
+  hostState[id] = state;
   Network_QueueEvent (XBNW_HostChange, id);
 } /* Server_ReceiveHostState */
 
 /*
- * TODO: receive host state request from id for host to state
+ * receive host state request from id for host to state
  */
 void
 Server_ReceiveHostStateReq (unsigned id, unsigned host, unsigned state)
 {
+  assert(id < MAX_HOSTS);
+  assert(host < MAX_HOSTS);
+  hostStateReq[host][id] = state;
+  Network_QueueEvent (XBNW_HostChange, id);
 } /* Server_ReceiveHostStateReq */
 
 /*
- * TODO: receive team state request from id for host:player=hp to state
+ * receive team state request from id for host:player to state
  */
 void
-Server_ReceiveTeamStateReq (unsigned id, unsigned hp, unsigned state)
+Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned state)
 {
+  assert(id < MAX_HOSTS);
+  assert(host < MAX_HOSTS);
+  assert(player < NUM_LOCAL_PLAYER);
+  teamStateReq[host][player][id] = state;
+  Network_QueueEvent (XBNW_TeamChange, id);
 } /* Server_ReceiveTeamStateReq */
 
 /*
@@ -680,12 +693,14 @@ Server_ReceiveWinnerTeam(unsigned id, unsigned team)
 
 /*
  * client stream has been removed: remove dgram and inform other clients
+ * not needed anymore !
  */
 void
 Server_ReceiveDisconnect (unsigned id)
 {
   unsigned clientID;
 
+  return;
   Dbg_Server("received disconnect from host #%u\n", id);
   /* send disconnect message to other clients */
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
@@ -719,7 +734,7 @@ void SetIsServer(XBBool value){
 } /* SetIsServer */
 
 /*
- * retrieve host state change from client
+ * retrieve host state from client
  */
 unsigned
 Server_GetHostState (unsigned id)
@@ -727,6 +742,38 @@ Server_GetHostState (unsigned id)
   assert(id < MAX_HOSTS);
   return hostState[id];
 } /* Server_GetHostState */
+
+/*
+ * retrieve host state requests for client
+ */
+unsigned *
+Server_GetHostStateReq (unsigned id)
+{
+  assert(id < MAX_HOSTS);
+  return &hostStateReq[id][0];
+} /* Server_GetHostStateReq */
+
+/*
+ * retrieve team state form client, player
+ */
+unsigned
+Server_GetTeamState (unsigned id, unsigned player)
+{
+  assert(id < MAX_HOSTS);
+  assert(player < NUM_LOCAL_PLAYER);
+  return teamState[id][player];
+} /* Server_GetHostState */
+
+/*
+ * retrieve host state requests from client
+ */
+unsigned *
+Server_GetTeamStateReq (unsigned id, unsigned player)
+{
+  assert(id < MAX_HOSTS);
+  assert(player < NUM_LOCAL_PLAYER);
+  return &teamStateReq[id][player][0];
+} /* Server_GetHostStateReq */
 
 /*
  * last ping time of client
@@ -990,7 +1037,7 @@ Server_SendPlayerConfig (unsigned id, unsigned player) {
 } /* Server_SendPlayerConfig */
 
 /*
- * send chat to clients
+ * queue chat to clients
  * TODO: do not ignore how settings!
  */
 void
@@ -1009,7 +1056,7 @@ Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
 } /* Server_SendChat */
 
 /*
- * resend a received chat
+ * requeue a received chat
  */
 void
 Server_ReSendChat (XBChat *chat)
@@ -1024,12 +1071,14 @@ Server_ReSendChat (XBChat *chat)
 } /* Server_ReSendChat */
 
 /*
- * send host state to all clients
+ * queue host state to all clients and sync local data
  */
 void
 Server_SendHostState (unsigned id, unsigned state)
 {
   unsigned clientID;
+  assert(id < MAX_HOSTS);
+  hostState[id] = state & 0xFF;
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendHostState (clientID, id, state);
@@ -1039,38 +1088,62 @@ Server_SendHostState (unsigned id, unsigned state)
 } /* Server_SendHostState */
 
 /*
- * send team state to all clients
+ * queue team state to all clients and sync local data
  */
 void
-Server_SendTeamState (unsigned id, unsigned team)
+Server_SendTeamState (unsigned id, unsigned player, unsigned team)
 {
   unsigned clientID;
+  assert(id < MAX_HOSTS);
+  assert(player < MAX_HOSTS);
+  teamState[id][player] = team & 0xFF;
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
-      S2C_SendTeamState (clientID, id, team);
+      S2C_SendTeamState (clientID, id, player, team);
     }
   }
-  Dbg_Server("queued team state %u for host %u:%u to hosts\n", team, id / NUM_LOCAL_PLAYER, id % NUM_LOCAL_PLAYER);
+  Dbg_Server("queued team state %u for host %u:%u to hosts\n", team, id, player);
 } /* Server_SendTeamState */
 
 /*
- * TODO: send host state request from id for host to state
+ * queue host state request from id for host to state and sync local data
  */
 void
 Server_SendHostStateReq (unsigned id, unsigned host, unsigned state)
 {
+  unsigned clientID;
+  assert(id < MAX_HOSTS);
+  assert(host < MAX_HOSTS);
+  hostStateReq[host][id] = state & 0xFF;
+  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
+    if (S2C_Connected (clientID) ) {
+      S2C_SendHostStateReq (clientID, id, host, state);
+    }
+  }
+  Dbg_Server("queued requested host state by %u for host %u to state %u to hosts\n", id, host, state);
 } /* Server_SendHostStateReq */
 
 /*
- * TODO: send team state request from id for host:player=hp to state
+ * queue team state request from id for host:player to state and sync local data
  */
 void
-Server_SendTeamStateReq (unsigned id, unsigned hp, unsigned state)
+Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned team)
 {
+  unsigned clientID;
+  assert(id < MAX_HOSTS);
+  assert(host < MAX_HOSTS);
+  assert(player < MAX_HOSTS);
+  teamStateReq[host][player][id] = team & 0xFF;
+  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
+    if (S2C_Connected (clientID) ) {
+      S2C_SendTeamStateReq (clientID, id, host, player, team);
+    }
+  }
+  Dbg_Server("queued requested team state by %u for player %u:%u to team %u to hosts\n", id, host, player, team);
 } /* Server_SendTeamStateReq */
 
 /*
- * send disconnect info to clients
+ * queue disconnect info to clients
  */
 void
 Server_SendDisconnectInfo(unsigned clientID)
@@ -1089,7 +1162,7 @@ Server_SendDisconnectInfo(unsigned clientID)
 } /* SendDisconnectInfo*/
 
 /*
- * send start game to single client
+ * queue start game to single client
  */
 void
 Server_SendStart (unsigned id)
@@ -1103,7 +1176,7 @@ Server_SendStart (unsigned id)
 } /* Server_SendStart */
 
 /*
- * send random seed to clients
+ * queue random seed to clients
  */
 void
 Server_SendRandomSeed ()
@@ -1119,7 +1192,7 @@ Server_SendRandomSeed ()
 } /* Server_SendRandomSeed */
 
 /*
- * send level data to all clients
+ * queue level data to all clients
  */
 void
 Server_SendLevel (const DBRoot *level)
@@ -1134,7 +1207,7 @@ Server_SendLevel (const DBRoot *level)
 } /* Server_SendLevel */
 
 /*
- * send level activation to all clients
+ * queue level activation to all clients
  */
 void
 Server_SendLevelActivate()
@@ -1150,7 +1223,7 @@ Server_SendLevelActivate()
 } /* Server_SendLevelActivate */
 
 /*
- * send level reset to all clients
+ * queue level reset to all clients
  */
 void
 Server_SendLevelReset()
@@ -1166,7 +1239,7 @@ Server_SendLevelReset()
 } /* Server_SendLevelReset */
 
 /*
- * send player action to client
+ * queue player action to client
  */
 void
 Server_SendPlayerAction (int gameTime, const PlayerAction *playerAction)
@@ -1181,7 +1254,7 @@ Server_SendPlayerAction (int gameTime, const PlayerAction *playerAction)
 } /* Server_SendPlayerAction */
 
 /*
- * send finish player actions (= end of level) to clients
+ * queue finish player actions (= end of level) to clients
  */
 void
 Server_FinishPlayerAction (int gameTime)
@@ -1234,7 +1307,7 @@ Server_SendSync (XBNetworkEvent event)
 } /* Server_SendSync */
 
 /*
- * send a level sync result to all clients
+ * queue a level sync result to all clients
  */
 void
 Server_SendLevelSync()
@@ -1251,7 +1324,7 @@ Server_SendLevelSync()
 } /* Server_SendLevelSync */
 
 /*
- * send a level async signal to all clients
+ * queue a level async signal to all clients
  */
 void
 Server_SendLevelAsync()
@@ -1322,7 +1395,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
 } /* Server_StartCentralNewGame */
 
 /*
- * send game info to central
+ * queue game info to central
  */
 /* GAMEONFIX */
 void
@@ -1341,7 +1414,7 @@ Server_RestartNewGame (int num, const char *score)
 /* GAMEONFIX */
 
 /*
- * send request to central for removing game info
+ * queue request to central for removing game info
  */
 void
 Server_CloseNewGame (void)

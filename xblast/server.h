@@ -28,7 +28,7 @@
 #include "chat.h"
 
 /*
- * globale enums
+ * global enums
  */
 typedef enum {
   XBSC_GameTime,        /* future actions received, client is async */
@@ -70,7 +70,7 @@ extern void Server_ReceiveDisconnect (unsigned id);
 extern void Server_ReceiveDgramPort (unsigned id, unsigned short port);
 extern void Server_ReceiveHostState (unsigned id, unsigned state);
 extern void Server_ReceiveHostStateReq (unsigned id, unsigned host, unsigned state);
-extern void Server_ReceiveTeamStateReq (unsigned id, unsigned hp, unsigned state);
+extern void Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned state);
 extern void Server_ReceiveChat (XBChat *);
 extern void Server_ReceivePing (unsigned id);
 extern void Server_ReceiveSync (unsigned id, XBNetworkEvent);
@@ -104,9 +104,9 @@ extern void Server_SendGameConfig (unsigned id);
 extern void Server_QueryPlayerConfigs (unsigned id, unsigned cnt);
 extern void Server_SendPlayerConfig (unsigned id, unsigned player);
 extern void Server_SendHostState (unsigned id, unsigned state);
-extern void Server_SendTeamState (unsigned id, unsigned team);
+extern void Server_SendTeamState (unsigned id, unsigned player, unsigned team);
 extern void Server_SendHostStateReq (unsigned id, unsigned host, unsigned state);
-extern void Server_SendTeamStateReq (unsigned id, unsigned hp, unsigned state);
+extern void Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned state);
 extern void Server_SendDisconnectInfo(unsigned clientID);
 extern void Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt);
 extern void Server_ReSendChat (XBChat *chat);

@@ -506,17 +506,18 @@ S2C_SendHostState (unsigned id, unsigned hostID, unsigned state)
  * queue team state to client
  */
 void
-S2C_SendTeamState (unsigned id, unsigned hostID, unsigned team)
+S2C_SendTeamState (unsigned id, unsigned host, unsigned player, unsigned team)
 {
   char tmp[16];
-
+  unsigned hpid;
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
 
   sprintf (tmp, "%hu", team);
+  hpid = (host * NUM_LOCAL_PLAYER) + (player & 0xFF);
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
-  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChange, (XBTeleIOB) hostID, tmp, strlen (tmp) + 1) );
+  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChange, (XBTeleIOB) hpid, tmp, strlen (tmp) + 1) );
   Dbg_S2C("queued team state to host #%u\n", id);
 
 } /* S2C_SendTeamState */
