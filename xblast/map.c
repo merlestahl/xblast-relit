@@ -317,25 +317,22 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
     }
     for (x = 0; x < MAZE_W; x ++) {
       switch (s[x]) {
-      case '_': SetMazeBlock (x, y, BTFree);       break;
-      case 'B': SetMazeBlock (x, y, BTBlock);      break;
-      case 'R': SetMazeBlock (x, y, BTBlockRise);  break;
-      case 'X': SetMazeBlock (x, y, BTExtra);      break;
-      case 'b': SetMazeBlock (x, y, BTBomb);       break;
-      case 'r': SetMazeBlock (x, y, BTRange);      break;
-      case 's': SetMazeBlock (x, y, BTSick);       break;
-      case 'q': SetMazeBlock (x, y, BTSpecial);    break;
-      case 'v': SetMazeBlock (x, y, BTVoid);       break;
-      case 'e': SetMazeBlock (x, y, BTEvil);       break;
-      case 'V': SetMazeBlock (x, y, BTBackground); break;
+      case '_':
+      case 'B':
+      case 'R':
+      case 'X':
+      case 'b':
+      case 'r':
+      case 's':
+      case 'q':
+      case 'v':
+      case 'e':
+      case 'V': break;
       default:
 	Dbg_Out("LEVEL: critical failure, invalid entry %s!\n", DB_SectionEntryString(section,atomArrayRow00[y]));
 	DB_CreateEntryString(warn,atomArrayRow00[y],"invalid");
 	return XBFalse;
       }
-      explMaze[x][y]      = 0;
-      oldExplMaze[x][y]  = 0;
-      redrawMaze[y]      &= ~(1<<x);
     }
   }
   return XBTrue;
@@ -347,8 +344,9 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
 void
 ConfigLevelMap (const DBSection *section)
 {
+  int x,y;
   const char *s;
-
+  XBBool okay;
   assert (section != NULL);
   /* set level info */
   if (NULL != (s = ExtraProbString (extraProb.bomb) ) ) {
@@ -365,6 +363,30 @@ ConfigLevelMap (const DBSection *section)
   }
   if (NULL != (s = ExtraProbString (extraProb.evil - extraProb.invinc) ) ) {
     AddExtraInfo ("Hidden bombs are %s", s);
+  }
+  /* the layout */
+  for (y = 0; y < MAZE_H; y ++) {
+    okay = DB_GetEntryString (section, atomArrayRow00[y], &s);
+    assert (okay);
+    for (x = 0; x < MAZE_W; x ++) {
+      switch (s[x]) {
+      case '_': SetMazeBlock (x, y, BTFree);       break;
+      case 'B': SetMazeBlock (x, y, BTBlock);      break;
+      case 'R': SetMazeBlock (x, y, BTBlockRise);  break;
+      case 'X': SetMazeBlock (x, y, BTExtra);      break;
+      case 'b': SetMazeBlock (x, y, BTBomb);       break;
+      case 'r': SetMazeBlock (x, y, BTRange);      break;
+      case 's': SetMazeBlock (x, y, BTSick);       break;
+      case 'q': SetMazeBlock (x, y, BTSpecial);    break;
+      case 'v': SetMazeBlock (x, y, BTVoid);       break;
+      case 'e': SetMazeBlock (x, y, BTEvil);       break;
+      case 'V': SetMazeBlock (x, y, BTBackground); break;
+      default: break;
+      }
+      explMaze[x][y]      = 0;
+      oldExplMaze[x][y]  = 0;
+      redrawMaze[y]      &= ~(1<<x);
+    }
   }
   /* that's all */
 } /* ConfigLevelMap */
