@@ -170,5 +170,14 @@ SND_Load (SND_Id id)
 } /* SND_Load */
 
 /*
+ * beep once
+ */
+void
+SND_Beep (void)
+{
+  MessageBeep (0xFFFFFFFF);
+} /* SND_Beep */
+
+/*
  * end of file w32_sound.c
  */

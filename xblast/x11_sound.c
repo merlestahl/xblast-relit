@@ -256,6 +256,15 @@ SND_Finish (void)
 } /* SND_Finish */
 
 /*
+ * beep once
+ */
+void
+SND_Beep (void)
+{
+  XBell (dpy, 80);
+} /* SND_Beep */
+
+/*
  *
  */
 void

@@ -110,6 +110,7 @@ extern XBBool SND_Load (SND_Id id);
 extern XBBool SND_Unload (SND_Id id);
 extern void SND_Flush (void);
 extern void SND_Finish (void);
+extern void SND_Beep ();
 
 #endif
 
