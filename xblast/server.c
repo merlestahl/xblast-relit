@@ -365,17 +365,21 @@ Server_SendPlayerAction (int gameTime, const PlayerAction *playerAction)
 
 /*
  * send chat to clients
+ * TODO: do not ignore how settings!
  */
 void
-Server_SendChat (unsigned from, unsigned to, unsigned how, const char *chat)
+Server_SendChat (XBChat *chat)
 {
   unsigned client;
 
+  Dbg_Out("+++CHAT+++ sending line to clients ");
   for (client = 1; client < MAX_HOSTS; client ++) {
-    if (D2C_Connected (client) ) {
-      D2C_SendChat (client, from, how, chat);
+    if (S2C_Connected (client) ) {
+      Dbg_Out("%i ",client);
+      S2C_SendChat (client, chat);
     }
   }
+  Dbg_Out("\n");
 } /* Server_SendChat */
 
 /*
@@ -597,14 +601,11 @@ Server_ReceivePing (unsigned clientID)
 } /* Server_ReceivePing */
 
 /*
- * chat received => store in Chat
+ * server received chat from a client
  */
-void
-Server_ReceiveChat (unsigned from, unsigned to, unsigned how, const char *chat)
-{
-  Dbg_Out("+++CHAT+++ %s from %i to %i: %s\n", how? "public":"private", from, to, chat);
-  Chat_Push(chat); /* TODO : add from/to/how info to string */
-  Server_SendChat(from,to,how,chat);
+void Server_ReceiveChat(XBChat *chat){
+  Chat_Receive(chat);
+  Server_SendChat(chat);
 } /* Server_ReceiveChat */
 
 /*

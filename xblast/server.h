@@ -25,6 +25,7 @@
 
 #include "player.h"
 #include "network.h"
+#include "chat.h"
 
 /*
  * global prototypes
@@ -45,18 +46,17 @@ extern void Server_SendRandomSeed ();
 extern void Server_SendLevel (const DBRoot *level);
 extern void Server_SendSync (XBNetworkEvent);
 extern void Server_SendPlayerAction (int gameTime, const PlayerAction *action);
-extern void Server_SendChat (unsigned from, unsigned to, unsigned how, const char *chat);
+extern void Server_SendChat (XBChat *chat);
 
 extern void Server_ReceiveGameConfig (unsigned id, const char *line);
 extern void Server_ReceivePlayerConfig (unsigned id, int player, const char *line);
 extern void Server_ReceiveDisconnect (unsigned id);
 extern void Server_ReceiveDgramPort (unsigned id, unsigned short port);
 extern void Server_ReceiveSync (unsigned id, XBNetworkEvent);
+extern void Server_ReceiveChat (XBChat *);
 extern void Server_ReceivePlayerAction (unsigned id, int gameTime, const PlayerAction *playerAction);
 extern void Server_ReceiveFinish (unsigned id);
 extern void Server_ReceivePing (unsigned id);
-extern void Server_ReceiveChat (unsigned from, unsigned to, unsigned how, const char *);
-
 extern void   Server_ResetPlayerAction (void);
 extern void   Server_FinishPlayerAction (int gameTime);
 extern XBBool Server_FlushPlayerAction (void);

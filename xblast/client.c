@@ -178,7 +178,7 @@ void
 Client_ReceivePlayerConfig (unsigned id, unsigned player, const char *data)
 {
   /* (void) Network_ReceivePlayerConfig (id, player, data); */
-  (void) Network_ReceivePlayerConfig (CT_Remote, id, player, data); // XBCC
+  (void) Network_ReceivePlayerConfig (CT_Remote, id, player, data);
 } /* Client_ReceivePlayerConfig */
 
 /*
@@ -225,6 +225,7 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
       usingNat = XBTrue;
     }
   }
+  Client_SendChat(0x0F,0,0x0F,0,"Received Dgramport");
 #ifdef DEBUG_NAT
   usingNat = XBTrue;
 #endif
@@ -308,6 +309,14 @@ Client_ReceiveTeamState (unsigned id, unsigned team)
   Network_QueueEvent (XBNW_TeamChangeData, team);
 } /* Client_ReceiveTeamState */
 
+/*
+ * server has sent chat
+ */
+void Client_ReceiveChat(XBChat *chat)
+{
+  Chat_Receive(chat);
+} /* Client_ReceiveChat */
+
 /*------------------------------------------------------------------------
  *
  * Datagrams from server 
@@ -361,27 +370,7 @@ Client_ReceivePingTime (unsigned clientID, int _pingTime)
     /* inform application */
     Network_QueueEvent (XBNW_PingReceived, clientID);
   }
-   D2S_SendChat(dgram,0,0,"receive ping"); 
 } /* Client_ReceivePingTime */
-
-/*
- * received chat from server
- */
-void
-Client_ReceiveChat (unsigned from, unsigned how, const char *chat)
-{
-  BMPlayer         *ps;
-  int counter=0;
-  char temp[40];
-  Dbg_Out("+++CHAT+++ %s from %i: %s\n", how? "public":"private", from, chat);
-  for (ps = player_stat,counter=0; ps < player_stat + GetNumOfPlayers(); ps ++,counter++) {
-    if( counter==from)break;}
-  Chat_Push(chat); /* TODO: add from/how info */
-  ps->chatmode=2;
-  sprintf(temp,"Pr %s:%s",p_string[counter].name,chat);
-  SetChat(temp);
-  ps->chatmode=0;
-} /* Client_ReceiveChat */
 
 /*
  * ping time of server to given host
@@ -740,6 +729,17 @@ Client_ReceiveAsync(unsigned ev)
   Dbg_Out("+++RESULT+++ receiving level result async\n",ev);
   async = XBTrue;
   Network_QueueEvent(ev,XBTrue);
+}
+
+void
+Client_SendChat(unsigned th, unsigned tp, unsigned fp, unsigned how, char *txt)
+{
+  XBChat *chat;
+  Dbg_Out("+++CHAT+++ sending line to server\n");
+  if (NULL != comm) {
+    chat = Chat_Create(0x00,fp,th,tp,how,txt);
+    C2S_SendChat(comm, chat);
+  }
 }
 
 /*
