@@ -55,12 +55,11 @@ typedef struct {
  */
 /* GAMEONFIX */
 void
-NewGame_Send (XBComm *comm, const struct timeval *tv, const char *busy)
+NewGame_Send (XBComm *comm, const struct timeval *tv, int num, const char *score)
 /* GAMEONFIX */
 {
   XBBrowseTeleNewGame tele;
   XBCommNewGame *qComm = (XBCommNewGame *) comm;
-  char *msgString = " PLAYING";
   char tempString[48];
   assert (NULL != qComm);
   assert (NULL != tv);
@@ -76,15 +75,22 @@ NewGame_Send (XBComm *comm, const struct timeval *tv, const char *busy)
   tele.numWins    = qComm->numWins;
   tele.frameRate  = qComm->frameRate;
   strncpy (tele.game, qComm->game, sizeof (tele.game));  
-  /* GAMEBUSY */
-  if(strlen(busy)>0) {
-    if(strlen(busy)<48){
-      strcpy (tempString,busy);
-      strncpy(tempString+strlen(busy),tele.game,48-strlen(busy));
-      strncpy(tele.game,tempString,48);
+  /* Kunis patch */
+  if (num>0) {
+    /* server is waiting */
+    sprintf(tempString,"%d:",num);
+  } else {
+    /* game is busy */
+    if(strlen(score)<48) {
+      strcpy (tempString,score);
+      tele.frameRate = 0;
     }
-    tele.frameRate = 0;
   }
+  /* prepend string to game name */
+  strncpy(tempString+strlen(tempString),tele.game,48-strlen(tempString));
+  strncpy(tele.game,tempString,48);
+  tempString[47]=(char) '\0'; /* ensure terminating null char 
+				 (or tempString=(char)0; */
   /* send data */
   Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
   /* mark time */
