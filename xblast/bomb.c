@@ -141,6 +141,9 @@ void BombClickClockwise (Explosion *bomb);
 void BombClickAnticlockwise (Explosion *bomb);
 void BombClickRandomdir (Explosion *bomb);
 void BombClickRebound (Explosion *bomb);
+void BombClickSplit (Explosion *bomb);
+static void SpreXDir (int lx, int ly, int range, int type, 
+		      int type_extr, BMDirection dir);
 
 /*
  * local variables
@@ -212,6 +215,7 @@ static DBToData bombClickTable[] = {
   { "randomdir",     (void *) BombClickRandomdir },
   { "rebound",       (void *) BombClickRebound },
   { "snooker",       (void *) BombClickSnooker },
+  { "split",         (void *) BombClickSplit },
   { "thru",          (void *) BombClickThru },
   { NULL,            (void *) BombClickNone },
 };
@@ -439,6 +443,9 @@ ConfigLevelBombs (const DBSection *section)
     AddLevelInfo ("Bombs bounce off randomly from others");
   } else if (doBombClick == BombClickSnooker) {
     AddLevelInfo ("Bombs are snooker bombs");
+  } else if (doBombClick == BombClickSplit) {
+    fprintf(stderr,"Bombs split whith contact off Bombs");
+    AddLevelInfo ("Bombs split whith contact off Bombs");
   }
   /* wall click */
   if (doWallClick == BombClickRebound) {
@@ -451,6 +458,9 @@ ConfigLevelBombs (const DBSection *section)
     AddLevelInfo ("Bombs turn anticlockwise on hitting walls");
   } else if (doWallClick == BombClickRandomdir) {
     AddLevelInfo ("Bombs bounce off randomly of walls");
+  } else if (doWallClick == BombClickSplit) {
+    fprintf(stderr,"Bombs split whith contact off walls");
+    AddLevelInfo ("Bombs split whith contact off Walls");
   }
   /* player click */
   if (doPlayerClick == BombClickThru) {
@@ -459,7 +469,10 @@ ConfigLevelBombs (const DBSection *section)
     AddLevelInfo ("Bombs explode on contact with players");
   } else if (doPlayerClick == BombClickRebound) {
     AddLevelInfo ("Bombs rebound off players");
-  }  
+  }  else if (doPlayerClick == BombClickSplit) {
+    fprintf(stderr,"Bombs split whith contact off player");
+    AddLevelInfo ("Bombs split whith contact off player");
+  } 
   /* nasty walls */
   if (gentleNasty != 0) {
     AddLevelInfo ("The Walls launch bombs");
@@ -815,6 +828,32 @@ BombClickRandomdir (Explosion *bomb)
   bomb->dir = (BMDirection) (GameRandomNumber(4) + 1);
 } /* BombClickRandomdir */
 
+/*Sky*/
+/* Added by Fouf on 09/02/99 22:46:25 */ 
+/* Added by "Belgium Guys" */ 
+/* 
+ * BombClickRebound 
+ */
+void
+BombClickSplit( Explosion *bomb)
+{ 
+  static BMDirection turnOpposite[MAX_DIR] = {
+    GoStop, GoDown, GoRight, GoUp, GoLeft, GoDefault
+  };
+  static BMDirection turnClockwise[MAX_DIR] = {
+    GoStop, GoRight, GoUp, GoLeft, GoDown, GoDefault
+  };
+  static BMDirection turnAnticlockwise[MAX_DIR] = {
+    GoStop, GoLeft, GoDown, GoRight, GoUp, GoDefault
+  };
+  bomb->dir = turnOpposite[bomb->dir];
+  SpreXDir(bomb->x+1,bomb->y+1,bomb->range,defaultBMT,0,turnClockwise[bomb->dir]);
+  SpreXDir(bomb->x-1,bomb->y-1,bomb->range,defaultBMT,0,turnAnticlockwise[bomb->dir]);
+
+}
+/* BombClickRebound */
+/*Sky*/
+/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 
 /* 
  * rebound bombs 
  */
@@ -1372,6 +1411,24 @@ SpreadExplosion (int lx, int ly, int range, int type, int typeExtr)
     NewExplosion (NULL, lx, ly, range, XBFalse, XBFalse, type, typeExtr, GoStop);
   }
 } /* SpreadExplosion */
+
+
+/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 
+static void
+SpreXDir (int lx,
+	  int ly,
+	  int range,
+	  int type,
+	  int type_extr,
+	  BMDirection dir)
+ {
+   if ( (lx < MAZE_W) && (lx > -1) && (ly < MAZE_H) && (ly > -1)
+        && !CheckMazeSolid(lx, ly) ) {
+     NewExplosion(NULL, lx, ly, range, XBFalse, XBFalse,
+                   type, type_extr, dir);
+   }
+ }
+ 
 
 /*
  *
