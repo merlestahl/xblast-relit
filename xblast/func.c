@@ -294,6 +294,18 @@ SpecialExtraSpeed (BMPlayer *ps)
   ps->health  = IllRun;
   ps->illtime = 0;
 } /* SpecialExtraSpeed */
+/*
+ * speed extra
+ */
+static void
+SpecialExtraSpeed2 (BMPlayer *ps)
+{
+  SND_Play (SND_FAST, ps->x / (PIXW / MAX_SOUND_POSITION));
+  ps->illness = IllRun;
+  ps->health  = IllRun;
+  ps->illtime = 0;
+  ps->speed++;
+} /* SpecialExtraSpeed */
 
 /*
  * slow extra
@@ -660,7 +672,8 @@ static DBToData extraTable[] = {
   { "slow",               (void *) SpecialExtraSlow },        
   { "snipe",              (void *) SpecialExtraSnipe },          /* skywalker */
   { "specialBomb",        (void *) SpecialExtraSpecialBomb }, 
-  { "speed",              (void *) SpecialExtraSpeed },    
+  { "speed",              (void *) SpecialExtraSpeed },     
+  { "speed2",              (void *) SpecialExtraSpeed2 },    
   { "steal",              (void *) SpecialExtraSteal },      
   { "stop",               (void *) SpecialExtraStop}, 
   { "stunOthers",         (void *) SpecialExtraStunOthers },  
@@ -773,6 +786,8 @@ ConfigLevelFunc (const DBSection *section)
     AddExtraInfo ("Slowdown as an extra");
   } else if (specialExtraFunc == SpecialExtraSpeed) {
     AddExtraInfo ("Speed as an extra");
+  } else if (specialExtraFunc == SpecialExtraSpeed2) {
+    AddExtraInfo ("SpeedII as an extra");
   } else if (specialExtraFunc == SpecialExtraStop) {
     AddExtraInfo ("Stop as an extra");
   } else if (specialExtraFunc == SpecialExtraStunOthers) {
