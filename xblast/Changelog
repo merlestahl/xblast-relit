@@ -1,3 +1,91 @@
+2004-10-07 01:33  lodott
+
+	* com_to_client.c, com_to_client.h, menu_network.c, server.c,
+	  server.h: check dgram success, completed server states managing
+	  except actual sending
+
+2004-10-07 00:20  lodott
+
+	* menu_network.c: Started new variant for wait menu display (use
+	  -DSTATES)
+
+2004-10-07 00:16  lodott
+
+	* mi_host.c, mi_tool.c, mi_tool.h, mi_host.h: added generic host
+	  item with requested states, ordered source by item type
+
+2004-10-06 14:22  lodott
+
+	* menu_network.c: reordering source into menu sections
+
+2004-10-05 22:11  lodott
+
+	* client.c, client.h, com_to_server.c, com_to_server.h: Clean
+	  socket closing for clients
+
+2004-10-05 22:08  lodott
+
+	* server.c, server.h: slight refinement of disconnect sequence
+
+2004-10-05 20:26  lodott
+
+	* server.c, server.h, com_to_client.c, com_to_client.h: better
+	  structuring, error handling, cleaner socket closing
+
+2004-10-05 15:24  lodott
+
+	* client.c, client.h, com_dg_server.c: reordering, completing
+	  prototypes, client controls dgram shutdown now
+
+2004-10-05 14:35  lodott
+
+	* client.c, client.h, com_to_server.c, com_to_server.h: better
+	  structuring, debugging, error communication
+
+2004-10-05 14:32  lodott
+
+	* debug.c, debug.h: C2S and S2C debugging
+
+2004-10-04 17:18  lodott
+
+	* com_stream.c, com_stream.h, debug.c, debug.h: debugging for
+	  streams, minor code cosmetics
+
+2004-10-04 16:44  lodott
+
+	* com_dg_client.c, server.c, server.h: adding prototypes for server
+	  send, server controls dgram shutdown now
+
+2004-10-04 14:13  lodott
+
+	* client.c, client.h, com_dg_server.c, com_dg_server.h: better
+	  error communication, more structuring
+
+2004-10-03 19:27  lodott
+
+	* com_dg_client.c, com_dg_client.h, server.c, server.h: structuring
+	  source files, better error communication, preparation for
+	  host/team states extension
+
+2004-10-03 18:36  lodott
+
+	* debug.c, debug.h: Add debugging output for SERVER
+
+2004-10-02 23:52  lodott
+
+	* com_dg_client.c, com_dg_server.c, com_dgram.c, com_dgram.h:
+	  better variable names and comments for dgram communications, info
+	  handler extending finish handler, preparations to fix potential
+	  segfaults when errors occur
+
+2004-10-02 23:45  lodott
+
+	* debug.c, debug.h: Debug output for DGRAM, D2C, D2S
+
+2004-09-26 02:07  iskywalker
+
+	* menu_edit.c: imporved led and shrink
+
 2004-09-23 20:02  lodott
 
 	* client.c, client.h, com_to_server.c: Restructuring client.c,
