@@ -53,8 +53,6 @@ ReadStream (XBComm *comm)
     }
     /* only stream remains to be removed, sends close to parent layer */
     Stream_CommFinish(stream);
-    /* now free XBComm structure */
-    free(stream);
     return XCR_OK;
   } else {
     /* active mode */
