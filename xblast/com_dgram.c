@@ -409,6 +409,19 @@ Dgram_Reset (XBCommDgram *dComm)
 } /* Dgram_Reset */
 
 /*
+ * set mask bytes
+ */
+void
+Dgram_SetMaskBytes (XBCommDgram *dComm, unsigned num)
+{
+  assert(dComm != NULL);
+  assert(num > 0);
+  assert(num < MAX_MASK_BYTES);
+  dComm->maskbytes = num;
+  Dbg_Dgram("setting mask bytes to %u\n", num);
+} /* Dgram_SetMaskBytes */
+
+/*
  * write a ping to buffer unless buffer is occupied
  */
 void

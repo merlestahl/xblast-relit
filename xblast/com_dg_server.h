@@ -41,6 +41,7 @@ extern XBBool D2S_Connected (const XBComm *);
 
 /* set local data */
 extern void   D2S_Reset (XBComm *comm);
+extern void   D2S_SetMaskBytes (XBComm *comm, unsigned);
 
 /* queue data */
 extern void   D2S_SendConnect (XBComm *comm);

@@ -173,6 +173,16 @@ D2S_Reset (XBComm *comm)
 } /* D2S_Reset */
 
 /*
+ * set mask bytes
+ */
+void
+D2S_SetMaskBytes (XBComm *comm, unsigned num)
+{
+  Dbg_D2S("setting mask bytes to %u\n", num);
+  Dgram_SetMaskBytes( (XBCommDgram *) comm, num);
+} /* D2S_SetMaskBytes */
+
+/*
  * check for datagram timeout
  */
 XBBool

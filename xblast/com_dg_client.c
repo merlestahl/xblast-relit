@@ -346,6 +346,22 @@ D2C_Reset (unsigned id)
   Dgram_Reset (&commList[id]->dgram);
 } /* D2C_Reset */
 
+/*
+ * set mask bytes for all client connections
+ */
+void
+D2C_SetMaskBytes (unsigned num)
+{
+  unsigned id;
+  assert(num < MAX_MASK_BYTES);
+  for (id = 1; id < MAX_HOSTS; id++) {
+    if (D2C_Connected(id)) {
+      Dgram_SetMaskBytes(&commList[id]->dgram, num);
+    }
+  }
+  Dbg_D2C("setting mask bytes to %u\n", num);
+} /* D2C_SetMaskBytes */
+
 /**************
  * queue data *
  **************/

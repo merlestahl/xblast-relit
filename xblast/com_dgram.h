@@ -100,6 +100,7 @@ struct _xb_comm_dgram {
 extern XBComm *Dgram_CommInit (XBCommDgram *, XBCommType, XBSocket *, DgramPingFunc, DgramInfoFunc, DgramActionFunc);
 extern unsigned short Dgram_Port (const XBCommDgram *);
 extern void Dgram_Reset (XBCommDgram *);
+extern void Dgram_SetMaskBytes (XBCommDgram *, unsigned);
 extern void Dgram_SendPing (XBCommDgram *);
 extern void Dgram_SendPingData (XBCommDgram *, const int pingData[]);
 extern void Dgram_SendPlayerAction (XBCommDgram *, int, const PlayerAction *);

@@ -46,6 +46,7 @@ extern long D2C_LastPing (unsigned id);
 
 /* set local data */
 extern void   D2C_Reset (unsigned id);
+extern void   D2C_SetMaskBytes (unsigned bytes);
 
 /* queue data */
 extern void   D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction *data);
