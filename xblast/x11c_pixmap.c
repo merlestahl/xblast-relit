@@ -158,6 +158,33 @@ AddChatRectangle (int x, int y)
   xrecMax ++;
 }
 /* Added by VVL (Chat) 12/11/99 : End */
+/* Added by VVL (Chat) 12/11/99 : Begin */
+void 
+AddTilesRectangle (int x, int y)
+{  
+#ifdef SMPF
+  int i=0;
+#else
+  int i=0;
+#endif
+  xrecMax->height = i*STAT_HEIGHT;
+  xrecMax->x      = x*STAT_WIDTH;
+  xrecMax->y      = (MAZE_H+i)*BLOCK_HEIGHT;
+  xrecMax->width  = STAT_WIDTH; 
+  if (xrecMax != xrec) {
+    XRectangle *prev = xrecMax - 1;
+    
+    if ( (prev->y == xrecMax->y) 
+	 && ((xrecMax->x - prev->x) == prev->width) ) {
+      prev->width += BLOCK_WIDTH;
+      xrecMax = prev;
+    }
+  }
+  
+  
+  xrecMax ++;
+}
+/* Added by VVL (Chat) 12/11/99 : End */
 
 /*
  *

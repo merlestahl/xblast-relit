@@ -52,7 +52,7 @@ static XBBool      fadeFlag        = XBFalse;
 static XBMenuItem *defaultItem     = NULL;
 static XBMenuItem *abortItem       = NULL;
 static int         chatMode        = 0;
-static int         mapMode         = 0;
+static XBBool         mapMode         = 0;
 static int         setPressed      = 0;
 static XBComboEntryList yesNoTable[] = {
   { "no",  0, NULL},

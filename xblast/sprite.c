@@ -169,6 +169,7 @@ CreateBombSprite (int bomb, int x, int y, unsigned anime, int mode)
   if (NULL == ptr) {
     return NULL;
   }
+    fprintf(stderr,"drawin %i \n",(Sprite *)ptr->any.dirty);
   ptr->bomb.bomb  = bomb;
   /* mark maze to redrawn */
   if (ptr->any.mode == SPM_MAPPED) {
@@ -491,6 +492,8 @@ DrawAllSprites (void)
   AnySprite *ptr;
 
   for (ptr = spriteFirst; ptr != NULL; ptr = ptr->next) {
+    if(ptr->type==STBomb){
+    }
     if ( (ptr->mode & SPM_MAPPED) && (ptr->dirty) ) {
       (*ptr->draw)((Sprite *)ptr);
     }

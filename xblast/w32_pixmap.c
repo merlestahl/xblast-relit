@@ -260,6 +260,27 @@ AddChatRectangle (int x, int y)
  
    InvalidateRect (window, &rect, FALSE);
 }
+/* GUI_AddStatRectangle */
+/* Added by VVL (Chat) 12/11/99 : Begin */
+void 
+AddTilesRectangle (int x, int y)
+{  
+  int i=0,j=0;
+  RECT rect;
+  rect.left      = x*STAT_WIDTH;
+  rect.right     = STAT_WIDTH*(x+1);
+#ifdef SMPF
+  i=0;
+  j=0;
+#else
+  i=0;
+#endif
+  rect.top       = (MAZE_H+j)*BLOCK_HEIGHT+ i * STAT_HEIGHT+LED_HEIGHT+8;
+  rect.bottom = (MAZE_H+j) * BLOCK_HEIGHT + (i+1) * STAT_HEIGHT+LED_HEIGHT+8;
+  //  Dbg_Out("add rect1 %i %i %i %i\n",rect.left ,rect.right ,rect.top ,rect.bottom );
+ 
+   InvalidateRect (window, &rect, FALSE);
+}
 /* Added by VVL (Chat) 12/11/99 : End */
 
 /*

@@ -72,13 +72,16 @@ static unsigned explOldDirty;
 static unsigned redrawMaze[MAZE_H];
 static unsigned redrawStat[STAT_H];
 
-static BMMapTile maze[MAZE_W][MAZE_H];
+static BMMapTile maze[MAZE_W+1][MAZE_H+1];
 static BMMapTile extra[MAZE_W][MAZE_H];
+static Sprite *bombSprite[MAZE_W][MAZE_H];
 
 static XBBool tilesInitialized = XBFalse;
 static BMBlockTile tile[MAX_BLOCK];
 /* Added by VVL (Chat) 12/11/99 */
 static unsigned redrawChat;
+static unsigned redrawTiles;
+static XBBool mapMode=XBFalse;
 
 static BMExtraDistribution distribExtras;
 
@@ -446,6 +449,14 @@ SetRedrawRectangles (void)
     }
   }
   /* Added by VVL (Chat) 12/11/99 : Begin */
+  if (redrawTiles) {
+    for (x=0; x<STAT_W; x++) {
+      if (redrawTiles & (1<<x)) {
+	AddTilesRectangle(x, 0);
+      }
+    }
+  }
+  /* Added by VVL (Chat) 12/11/99 : Begin */
   if (redrawChat) {
     for (x=0; x<STAT_W; x++) {
       if (redrawChat & (1<<x)) {
@@ -484,6 +495,12 @@ MarkMaze (int x1, int y1, int x2, int y2)
 	redrawChat |= (1<<x);
 	//	redrawStat[y-MAZE_H] |= (1<<x);
       }
+      if(MAZE_H==y){
+      for (x=MAX(x1,0); x<=MIN(x2,STAT_W-1); x++) {
+	redrawTiles |= (1<<x);
+      }
+      }
+
       /* Added by VVL (Chat) 12/11/99 : End */
     } else {
       for (x = MAX (x1, 0); x <= MIN (x2, STAT_W - 1); x++) {
@@ -572,6 +589,7 @@ ClearRedrawMap (void)
   explDirty    = 0;
   /* Added by VVL (Chat) 12/11/99 */
   redrawChat=0;
+  redrawTiles=0;
 
   memset (explMaze, 0, MAZE_W*sizeof(col) );
   memset (redrawMaze, 0, sizeof(redrawMaze) );
@@ -785,6 +803,20 @@ CheckBonuses2 (int x,int y )
 	   );
  }
 
+void 
+DeleteAllBombSprites(void){
+  int x,y;
+  for (x = 0; x < MAZE_W; x++) {
+    for (y = 0; y < MAZE_H; y++) {
+      if(bombSprite[x][y]){
+	DeleteSprite(bombSprite[x][y]);
+	bombSprite[x][y]=NULL;
+      }
+    }
+  }
+
+}
+
 /* 
  * 
  */
@@ -801,6 +833,12 @@ SetMazeBlock (int x, int y, BMMapTile block)
 
   switch (block) {
   case BTExtra:
+    if(GetXBMapMode()){
+      if(bombSprite[x][y]!=NULL){
+	DeleteSprite(bombSprite[x][y]);
+	bombSprite[x][y]=NULL;
+      }
+    }
     rnd = GameRandomNumber (64);
     if (rnd < extraProb.bomb) {
       extra[x][y] = BTBomb;
@@ -818,14 +856,40 @@ SetMazeBlock (int x, int y, BMMapTile block)
     maze[x][y] = block;
     break;
   case BTEvil:
+    if(GetXBMapMode()){
+      if(bombSprite[x][y]==NULL){
+	bombSprite[x][y]= CreateBombSprite (BB_NORMAL, 
+				      x*BLOCK_WIDTH, y*BLOCK_HEIGHT,
+				      0, SPM_MAPPED);
+	fprintf(stderr," creating sprite \n");
+	GUI_FlushBlocks ();
+      }
+      
+      maze[x][y]  = BTFree;
+    }
+    else{
     maze[x][y]  = BTFree;
     extra[x][y] = BTFree;
     NewEvilBomb (x, y);
+    }
     break;
   case BTExtraOpen:
+    if(GetXBMapMode()){
+      if(bombSprite[x][y]!=NULL){
+	DeleteSprite(bombSprite[x][y]);
+	bombSprite[x][y]=NULL;
+      }
+    }
+    
     maze[x][y]  = block;
     break;
   default:
+    if(GetXBMapMode()){
+      if(bombSprite[x][y]!=NULL){
+	DeleteSprite(bombSprite[x][y]);
+	bombSprite[x][y]=NULL;
+      }
+    }
     maze[x][y]  = block;
     extra[x][y] = BTFree;
     break;
