@@ -1027,12 +1027,26 @@ StoreAnyGameResult (DBRoot *db, XBAtom atom, int k, int *regPl, int *PID, int *S
 } /* StorePlayerRating */
  
 /*
- *
+ * store game result in database
  */
 void
 StoreGameResult (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, int *Score) { // XBST
   StoreAnyGameResult(GetDB (cfgType), atom, k,regPl,PID,Score);
 } /* StoreGameResult */
+
+/*
+ * store game result, append to file and delete in database
+ */
+void
+AppendGameResult (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl, int *PID, int *Score)
+{ /*  XBST */
+  DBRoot *res;
+  res = DB_Create (cfgType, fname);
+  assert (res != NULL);
+  StoreAnyGameResult(res, atom, k,regPl,PID,Score);
+  DB_Append(res);
+  DB_Delete(res);
+} /* AppendGameResult */
 
 void 
 StoreAnyTimePlayerRating (DBRoot *db, XBAtom atom, int k, int *regPl, int *PID, float *rating) // XBST
@@ -1054,11 +1068,25 @@ StoreAnyTimePlayerRating (DBRoot *db, XBAtom atom, int k, int *regPl, int *PID, 
 } /* StorePlayerRating */
  
 /*
- *
+ * store timed player rating to database
  */
 void
 StoreTimePlayerRating (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, float *rating) { // XBST
   StoreAnyTimePlayerRating (GetDB (cfgType), atom, k,regPl,PID,rating);
+} /* StoreGameResult */
+
+/*
+ * store timed player rating, append to file and delete in database
+ */
+void
+AppendTimePlayerRating (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl, int *PID, float *rating)
+{ /*  XBST */
+  DBRoot *res;
+  res = DB_Create (cfgType, fname);
+  assert (res != NULL);
+  StoreAnyTimePlayerRating (res, atom, k,regPl,PID,rating);
+  DB_Append(res);
+  DB_Delete(res);
 } /* StoreGameResult */
 
 /*

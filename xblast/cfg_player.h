@@ -150,8 +150,10 @@ extern XBBool RetrievePlayerID (CFGType cfgType, XBAtom atom, CFGPlayerID *);
 extern void StorePlayerID (CFGType cfgType, XBAtom atom, const CFGPlayerID *);
 
 extern void StoreGameResult (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, int *Score); // XBST
-extern void StoreTimePlayerRating (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, float *rating); // XBST
+extern void AppendGameResult (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl, int *PID, int *Score);
 
+extern void StoreTimePlayerRating (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, float *rating); // XBST
+extern void AppendTimePlayerRating (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl, int *PID, float *rating);
 
 /*
  * global variables
