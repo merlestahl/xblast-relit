@@ -639,11 +639,17 @@ Network_CreateLocalPlayers(unsigned id)
     /* first add name atom, must be valid */
     assert (ATOM_INVALID != cfg.players.player[p]);
     Network_SetPlayer2(id, p, cfg.players.player[p]);
-    /* now create unique string as section name */
-    sprintf(name, "%s@%s:%d", GUI_AtomToString(cfg.players.player[p]), cfg.host.name, cfg.host.port);
-    /* set player, updates player counts */
-    Network_SetPlayer (id, p, GUI_StringToAtom (name) );
-    Dbg_Network ("hostPlayer[%u][%d] = %s\n", id, p, name);
+    /* use plain name as section name for server */
+    atom = cfg.players.player[p];
+    /* add @host:port for non-server, to make it unique */
+    if (id != 0) {
+      sprintf(name, "%s@%s:%d", GUI_AtomToString(atom), cfg.host.name, cfg.host.port);
+      atom = GUI_StringToAtom(name);
+    }
+    /* now store player section atom */
+    Network_SetPlayer (id, p, atom);
+    Dbg_Network ("hostPlayer[%u][%d] = %s\n", id, p, GUI_AtomToString (atom));
+    /* set chat controls */
     if (localId == id) {
       switch (cfg.players.control[p]) {
       case XBPC_RightKeyboard:
