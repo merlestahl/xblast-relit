@@ -407,6 +407,40 @@ int id;
     }
 }
 
+int RunningInstances(void){
+  FILE *ptr;
+  static char userPath[1024];
+  char tmp[1024];
+  unsigned int pid;
+
+  char *home;
+  /* set private xblast path */
+  home = getenv ("HOME");
+  if (NULL == home) {
+    strcpy (userPath, "./user/xbsndsrv.pid");
+  } else {
+    sprintf (userPath, "%s/.xblast_tnt/xbsndsrv.pid", home);
+  }
+  ptr=fopen(userPath ,"a+");
+  fscanf(ptr,"%u",&pid);
+  fprintf(stderr," %i \n",pid);
+  if(kill(pid,0)==-1 || pid<=0)
+    {
+      fseek(ptr,0,SEEK_SET);
+      sprintf(tmp,"%u",getpid());
+      fwrite(tmp,1,strlen(tmp),ptr);
+      fclose(ptr);
+      return 0;
+    }
+  else{
+    return 1;
+  }
+    
+
+
+}
+
+
 /*
  * main function
  */
@@ -425,6 +459,11 @@ char **argv;
   int did_sync = FALSE;
   int ack_val;
 
+
+  if(RunningInstances()){
+    fprintf(stderr,"xbsndsrv already running\n");
+    return 1;
+  }
   /*
    * open and prepare sound device
    */
