@@ -1656,7 +1656,7 @@ XBBool CreateLevel(void *par) {
   
   /* func */
   section = DB_CreateSection(level,atomFunc);
-  DB_CreateEntryString((DBSection *)section,atomExtra, "invincibility");
+  DB_CreateEntryString((DBSection *)section,atomExtra, "invincible");
   
   /* shrink */
   section = DB_CreateSection(level,atomShrink);
