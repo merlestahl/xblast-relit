@@ -464,6 +464,20 @@ Dbg_Version(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_CHAT) || !defined(__GNUC__)
+void
+Dbg_Chat(const char *fmt, ...)
+{
+#ifdef DEBUG_CHAT
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"CHAT: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #ifdef DEBUG_ALLOC
 /*
  *

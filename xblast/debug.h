@@ -190,6 +190,12 @@ extern void   Dbg_Socket (const char *fmt, ...);
 extern void   Dbg_Version (const char *fmt, ...);
 #endif
 
+#if defined(__GNUC__) && !defined(DEBUG_CHAT)
+#define Dbg_Chat(fmt,...)  (void)0
+#else
+extern void   Dbg_Chat (const char *fmt, ...);
+#endif
+
 #ifdef DEBUG_ALLOC
 extern void *Dbg_Malloc (const char *file, int line, size_t nBytes);
 extern void *Dbg_Calloc (const char *file, int line, size_t nElem, size_t sElem);
