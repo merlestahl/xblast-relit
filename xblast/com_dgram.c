@@ -215,10 +215,18 @@ ReadDgram (XBComm *comm)
   if (NULL == dComm->host) {
     /* get datagram for connected socket */
     rcv = Net_ReceiveDatagram (comm->socket);
+    if (rcv == NULL) {
+      Dbg_Dgram("failed to parse datagram, ignoring\n");
+      return XCR_OK;
+    }
     Dbg_Dgram("rcv datagram on connected socket\n");
   } else {
     /* get datagram plus sender for unconnected socket */
     rcv = Net_ReceiveDatagramFrom (comm->socket, &host, &port);
+    if (rcv == NULL) {
+      Dbg_Dgram("failed to parse datagram, ignoring\n");
+      return XCR_OK;
+    }
     Dbg_Dgram("rcv datagram from %s:%u\n",host,port);
     /* match hosts */
     if (0 == strcmp (host, dComm->host)) {
@@ -228,43 +236,43 @@ ReadDgram (XBComm *comm)
 	/* no further hostname checking */
 	dComm->host       = NULL;
 	(void) (*dComm->infoFunc) (dComm, XBDI_CONSUCC);
-	return XCR_OK;
       } else {
 	Dbg_Dgram("failed to connect!\n");
 	assert(NULL != dComm->infoFunc);
 	if ( (*dComm->infoFunc) (dComm, XBDI_CONFAIL)) {
+	  Net_DeleteDatagram (rcv);
 	  return XCR_Error;
 	}
       }
     } else {
-      Dbg_Dgram("unexpected host!\n");
+      Dbg_Dgram("datagram from unexpected host, ignoring!\n");
+      Net_DeleteDatagram (rcv);
       return XCR_OK;
     }
   }
-  if (NULL != rcv) {
-    /* save reception time for ping calculation */
-    gettimeofday (&dComm->lastRcv, NULL);
-    /* copy data for application */
-    data = Net_DgramData (rcv, &len);
-    if (len == 0) {
-      /* no data -> empty ping */
-      HandlePing (dComm, data, 0);
-    } else if (len >= 2) {
-      /* first two bytes determine type otherwise */
-      gameTime = (data[1] << 8) + data[0];
-      if (GAME_TIME_PING == gameTime) {
-	/* list of ping times */
-	HandlePing (dComm, data + 2, len - 2);
-      } else if (GAME_TIME_RESERVED == gameTime) {
-	/* reserved type for future extensions */
-      } else {
-	/* frame data for given gametime */
-	HandleFrames (dComm, gameTime, data + 2, len - 2);
-      }
+  assert (NULL != rcv);
+  /* save reception time for ping calculation */
+  gettimeofday (&dComm->lastRcv, NULL);
+  /* copy data for application */
+  data = Net_DgramData (rcv, &len);
+  if (len == 0) {
+    /* no data -> empty ping */
+    HandlePing (dComm, data, 0);
+  } else if (len >= 2) {
+    /* first two bytes determine type otherwise */
+    gameTime = (data[1] << 8) + data[0];
+    if (GAME_TIME_PING == gameTime) {
+      /* list of ping times */
+      HandlePing (dComm, data + 2, len - 2);
+    } else if (GAME_TIME_RESERVED == gameTime) {
+      /* reserved type for future extensions */
+    } else {
+      /* frame data for given gametime */
+      HandleFrames (dComm, gameTime, data + 2, len - 2);
     }
-    /* received datagram is parsed now */
-    Net_DeleteDatagram (rcv);
   }
+  /* received datagram is parsed now */
+  Net_DeleteDatagram (rcv);
   CurrentStatus(dComm);
   return XCR_OK;
 } /* ReadDgram */
