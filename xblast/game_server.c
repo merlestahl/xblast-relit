@@ -52,6 +52,9 @@ typedef struct {
 static CFGGame      serverGame;
 static PlayerAction serverAction[MAX_PLAYER];
 static XBBool       playerLinked[MAX_PLAYER];
+static int          pa[MAX_PLAYER];
+static int          numActive;
+static int          teamActive;
 static BotData      bot;
 
 /*
@@ -86,6 +89,7 @@ UpdatePlayerLink (void)
 	! playerLinked[i] &&
 	! player_stat[i].in_active) {
       player_stat[i].in_active = XBTrue;
+      player_stat[i].lives = 0;
       result = XBTrue;
     }
   }
@@ -223,7 +227,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 
   /* determine for which players we have to wait */
   memcpy (playerWait, playerLinked, sizeof (playerWait));
-  Dbg_Game("linked hosts  |%s|\n",ShowPlayerFlags(playerLinked));
+  Dbg_Game("linked players  |%s|\n",ShowPlayerFlags(playerLinked));
   /* set timer, disable keys/mouse */
   GUI_SetTimer (FRAME_TIME, XBTrue);
   GUI_SetKeyboardMode (KB_NONE);
@@ -237,7 +241,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	num ++;
       }
     }
-    Dbg_Game("waiting hosts |%s|, still waiting for %u\n",ShowPlayerFlags(playerWait),num);
+    Dbg_Game("waiting for players |%s|, remaining = %u\n",ShowPlayerFlags(playerWait),num);
     /* update window */
     GameUpdateWindow ();
     /* check for network events when timer triggers */
@@ -261,11 +265,11 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	    /* unlink if disconnected */
 	    switch (netEvent) {
 	    case XBNW_Error:
-	      Dbg_Game("unlinked player at host %i, network error\n",i);
+	      Dbg_Game("unlinked player %i (host %i), network error\n",i,id);
 	      playerLinked[i] = XBFalse;
 	      break;
 	    case XBNW_Disconnected: break;
-	      Dbg_Game("unlinked player at host %i, disconnected\n",i);
+	      Dbg_Game("unlinked player %i, (host %i), disconnected\n",i,id);
 	      playerLinked[i] = XBFalse;
 	      break;
 	    default: break;
@@ -363,8 +367,12 @@ ServerRunLevel (int numActive, const DBRoot *level)
   }
   /* prepare async check at end of level*/
   Server_ClearLevelWinners();
-  /* show level info, init bot data */
+  /* init bot data */
   InitBotData();
+  /* clean up player actions */
+  Server_ClearPlayerAction ();
+  Server_ResetPlayerAction ();
+  /* level intro */
   if (! LevelIntro (serverGame.players.num, level, bot.ps->bot ? -1 : serverGame.setup.infoTime)) {
     Dbg_Game("abort in level intro\n");
     goto Exit;
@@ -373,9 +381,13 @@ ServerRunLevel (int numActive, const DBRoot *level)
   Dbg_Game("waiting for clients to show level intro\n");
   SyncWithClients (XBNW_SyncLevelIntro, XBFalse, XBTrue);
   Dbg_Game("clients show level intro\n");
-  /* clean up player actions */
-  Server_ClearPlayerAction ();
-  Server_ResetPlayerAction ();
+  /* determine active players/teams */
+  UpdatePlayerLink();
+  GetActivePlayers(pa,&numActive,&teamActive);
+  if (teamActive <= 1) {
+    GUI_ErrorMessage ("Only one team left after level-intro sync!");
+    goto Exit;
+  }
   /* show level map */
   LevelBegin (GetLevelName (level));
   /* set timer for frames */
@@ -450,6 +462,13 @@ ServerRunLevel (int numActive, const DBRoot *level)
   Dbg_Game("waiting for clients to send winner\n");
   Server_SetLevelWinners(0,lastTeam);
   WaitForClientEvent(XBNW_SyncLevelResult, XBTrue);
+  /* determine active players/teams */
+  UpdatePlayerLink();
+  GetActivePlayers(pa,&numActive,&teamActive);
+  if (teamActive <= 1) {
+    GUI_ErrorMessage ("Only one team left after async check!");
+    goto Exit;
+  }
   async = Server_LevelAsync();
   if (async) {
     Dbg_Game("async result determined, informing clients!\n");
@@ -518,11 +537,8 @@ void
 RunServerGame (void)
 {
   const DBRoot  *level;
-  int numActive = 0;
-  int teamActive = 0;
   int lastTeam, winner, maxNumWins;
   int i;
-  int pa[MAX_PLAYER];
   XBBool         centralConnect=XBFalse;
   CFGCentralSetup central;
 
@@ -541,6 +557,11 @@ RunServerGame (void)
     Dbg_Game("failed to initialize game!\n");
     goto Disconnect;
   }
+  /* local data */
+  maxNumWins = 0;
+  winner = -1;
+  numActive  = 0;
+  teamActive = 0;
   Dbg_Game("server game initialized\n");
   /* mark external hosts */
   InitPlayerLink ();
@@ -548,15 +569,11 @@ RunServerGame (void)
   Dbg_Game("waiting for clients to init game\n");
   SyncWithClients (XBNW_SyncEndOfInit, XBFalse, XBFalse);
   Dbg_Game("clients have initialized game\n");
-  UpdatePlayerLink();
-  /* game loop */
-  maxNumWins = 0;
-  winner = -1;
-  numActive  = serverGame.players.num;
   /* determine active players/teams */
+  UpdatePlayerLink();
   GetActivePlayers(pa,&numActive,&teamActive);
   if (teamActive <= 1) {
-    GUI_ErrorMessage ("Only one team!");
+    GUI_ErrorMessage ("Only one team left after game init!");
     return;
   }
   /* Connect to central */
@@ -582,16 +599,22 @@ RunServerGame (void)
       GUI_ErrorMessage("Level negotiations failed!");
       goto Exit;
     }
+    /* update active players/teams */
+    UpdatePlayerLink();
+    GetActivePlayers(pa,&numActive,&teamActive);
+    if (teamActive <= 1) {
+      GUI_ErrorMessage ("Only one team left after level negotiation!");
+      goto Exit;
+    }
     /* play level */
     lastTeam = ServerRunLevel (teamActive, level);
     /* check for quick exit */
     if (-1 == lastTeam) {
       Dbg_Game("server aborted game\n");
       goto Exit;
-    } else {
-      Dbg_Game("team #%i won the level\n", lastTeam);
     }
     /* update current winner */
+    Dbg_Game("team #%i won the level\n", lastTeam);
     for (i = 0; i < serverGame.players.num; i ++) {
       if (player_stat[i].victories > maxNumWins) {
 	maxNumWins = player_stat[i].victories;
@@ -599,7 +622,16 @@ RunServerGame (void)
       }
     }
     /* wait for clients to reach level end */
+    Dbg_Game("waiting for clients to show level end\n");
     SyncWithClients (XBNW_SyncLevelEnd, XBFalse, XBTrue);
+    Dbg_Game("waiting for clients to show level end\n");
+    /* update active players/teams */
+    UpdatePlayerLink();
+    GetActivePlayers(pa,&numActive,&teamActive);
+    if (teamActive <= 1) {
+      GUI_ErrorMessage ("Only one team left after level-end sync!");
+      goto Exit;
+    }
     /* send level stats to central if rated game */
     if (centralConnect) {
       if (User_Connected()) {
@@ -610,8 +642,6 @@ RunServerGame (void)
 	centralConnect = XBFalse;
       }
     }
-    /* deactivate unlinked players during level */
-    UpdatePlayerLink ();
     /* show scores */
     if (! ShowScoreBoard (lastTeam, maxNumWins, serverGame.players.num, player_stat, bot.ps->bot ? -1 : 1)) {
       Dbg_Game("game exit during Scoreboard\n");
@@ -622,6 +652,7 @@ RunServerGame (void)
     SyncWithClients (XBNW_SyncScoreboard, XBFalse, XBTrue);
     Dbg_Game("clients show score\n");
     /* determine number of active players */
+    UpdatePlayerLink ();
     GetActivePlayers(pa, &numActive, &teamActive);
   } while (numActive > 1 && teamActive > 1 && maxNumWins < serverGame.setup.numWins);
   /* and the winner is ... */

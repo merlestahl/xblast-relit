@@ -46,6 +46,10 @@ typedef struct {
 static CFGGame      clientGame;
 static PlayerAction clientAction[MAX_PLAYER];
 static XBBool       playerLinked[MAX_PLAYER];
+static int          pa[MAX_PLAYER];
+static int          teamActive;
+static int          numActive;
+
 static BotData      bot;
 static char         exitMsg[100];
 /*
@@ -72,11 +76,11 @@ UpdatePlayerLink (void)
 {
   int    i;
   XBBool result = XBFalse;
-
   for (i = 0; i < clientGame.players.num; i ++) {
     if (! playerLinked[i] &&
 	! player_stat[i].in_active) {
       player_stat[i].in_active = XBTrue;
+      player_stat[i].lives = 0;
       result = XBTrue;
     }
   }
@@ -179,7 +183,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	} else {
 	  switch (netEvent) {
 	  case XBNW_Disconnected:
-	    if (id == 0) {
+	    if (id == 0 && waitEvent != XBNW_None) {
 	      sprintf(exitMsg, "server disconnected");
 	      Dbg_Game("exit - %s\n", exitMsg);
 	      return XBFalse;
@@ -193,6 +197,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 		}
 	      }
 	    }
+	    break;
 	  case XBNW_Error:
 	    sprintf(exitMsg, "network error to server");
 	    Dbg_Game("exit - %s\n", exitMsg);
@@ -202,6 +207,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	  }
 	}
       }
+      /* network queue is now emptied, check if that was waited for */
       if (waitEvent == XBNW_None) {
 	return XBTrue;
       }
@@ -295,17 +301,22 @@ ClientRunLevel (int numActive, const DBRoot *level)
   Client_ResetPlayerAction ();
   Client_ClearPlayerAction ();
   InitBotData();
+  Dbg_Game("cleared client game data\n");
   /* show level info */
   if (! LevelIntro (clientGame.players.num, level, bot.ps->bot ? -1 : clientGame.setup.infoTime)) {
     Dbg_Game("game aborted in level intro\n");
     goto Exit;
   }
   /* sync with server */
-  Dbg_Game("syncing level intro with server\n");
+  Dbg_Game("syncing level-intro with server\n");
   if (!SyncWithServer (XBNW_SyncLevelIntro, XBFalse, XBTrue) ) {
     Dbg_Game("sync failed, disconnecting\n");
     goto Exit;
   }
+  Dbg_Game("received level-intro sync\n");
+  /* update active players/teams */
+  UpdatePlayerLink();
+  GetActivePlayers(pa,&numActive,&teamActive);
   /* show level map */
   LevelBegin (GetLevelName (level));
   /* set status bar to new level */
@@ -379,6 +390,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
     bot.ps->bot=XBTrue;
   }
   /* send finish message */
+  Dbg_Game("sending level finish\n");
   Client_FinishPlayerAction (gameTime + 1);
   /* determine last team, don't store */
   LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBFalse);
@@ -387,19 +399,22 @@ ClientRunLevel (int numActive, const DBRoot *level)
     DemoFinishLevel (gameTime,winner);
   }
   /* send winner team */
+  Dbg_Game("sending winner team %u\n", lastTeam);
   Client_SendWinner(lastTeam);
   /* wait for server to send response */
-  Dbg_Game("waiting for server result sync\n");
+  Dbg_Game("waiting for server level-result sync\n");
   if (!WaitForServerEvent (XBNW_SyncLevelResult, XBFalse)) {
     Dbg_Game("sync failed\n");
     goto Exit;
   }
+  Dbg_Game("level-result sync received\n");
   /* check if async was responded */
   if (Client_LevelAsynced()) {
     Dbg_Game("level async received, ignoring result\n");
     GUI_ErrorMessage("Async level, making it a draw\n");
     lastTeam=MAX_PLAYER;
   } else {
+    Dbg_Game("level was sync\n");
     /* now store result */
     msg = LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBTrue);
     /* show message and winner Animation */
@@ -430,10 +445,7 @@ RunClientGame (XBPlayerHost hostType)
 {
   const DBRoot  *level;
   int lastTeam;
-  int teamActive;
   int i, maxNumWins;
-  int numActive;
-  int pa[MAX_PLAYER];
   /* clear exit message */
   memset(exitMsg, 0, sizeof(exitMsg));
   /* get game configs */
@@ -443,33 +455,35 @@ RunClientGame (XBPlayerHost hostType)
     Dbg_Game("exit - %s\n", exitMsg);
     goto Disconnect;
   }
-  /* beep once if requested */
-  if (clientGame.setup.beep) {
-    fprintf(stderr,"\a");
-  }
   /* common inits */
   if (! InitGame (hostType, CT_Remote, &clientGame, clientAction)) {
     sprintf(exitMsg, "game init error");
     Dbg_Game("exit - %s\n", exitMsg);
     goto Disconnect;
   }
-  /* init connection status */
+  /* init local data */
+  maxNumWins = 0;
+  numActive  = 0;
+  teamActive = 0;
+  /* init player link flags */
   InitPlayerLink ();
   /* clear level data for next run */
   ClearRemoteLevelConfig ();
   Client_LevelFix(XBFalse);
   Client_LevelRejection(XBTrue);
+  /* beep once if requested */
+  if (clientGame.setup.beep) {
+    fprintf(stderr,"\a");
+  }
   /* sync with server */
   Dbg_Game("waiting for server end-of-init sync\n");
   if (!SyncWithServer (XBNW_SyncEndOfInit, XBFalse, XBFalse) ) {
     Dbg_Game("sync failed\n");
     goto Exit;
   }
-  /* game loop */
-  maxNumWins = 0;
-  numActive  = 0;
-  teamActive=0;
-  /* determine active players/teams */
+  Dbg_Game("end-of-init sync received\n");
+  /* update active players/teams */
+  UpdatePlayerLink ();
   GetActivePlayers(pa,&numActive,&teamActive);
   /* start the game */
   do {
@@ -478,6 +492,9 @@ RunClientGame (XBPlayerHost hostType)
       Dbg_Game("level negotiations failed, exiting\n");
       goto Exit;
     }
+    /* update active players/teams */
+    UpdatePlayerLink ();
+    GetActivePlayers(pa,&numActive,&teamActive);
     /* run the level */
     Dbg_Game ("starting level\n");
     lastTeam = ClientRunLevel (teamActive, level);
@@ -498,15 +515,13 @@ RunClientGame (XBPlayerHost hostType)
       Dbg_Game("sync failed!\n");
       goto Exit;
     }
-    /* deactivate unlinked players */
-    UpdatePlayerLink ();
+    Dbg_Game("level-end sync received\n");
     /* show scores */
     if (! ShowScoreBoard (lastTeam, maxNumWins, clientGame.players.num, player_stat, bot.ps->bot ? -1 : 1)) {
       Dbg_Game("game aborted during scoreboard\n");
       goto Exit;
     }
-    /* clear level data for next run */
-    /* must be before scoreboard sync */
+    /* clear level data for next run, must be before scoreboard sync */
     ClearRemoteLevelConfig ();
     Client_LevelFix(XBFalse);
     Client_LevelRejection(XBTrue);
@@ -516,6 +531,7 @@ RunClientGame (XBPlayerHost hostType)
       goto Exit;
     }
     /* determine active players/teams */
+    UpdatePlayerLink();
     GetActivePlayers(pa,&numActive,&teamActive);
   } while (numActive > 1 && teamActive > 1 &&
 	   maxNumWins < clientGame.setup.numWins);
