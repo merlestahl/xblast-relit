@@ -774,9 +774,14 @@ RegisterSound (int fd)
 void
 UnregisterSound (int fd)
 {
-  assert (fd == socketSnd);
-  FD_CLR (fd, &socketReadSet);
-  socketSnd = -1;
+  // assert (fd == socketSnd);
+  if(fd == socketSnd){ 
+    FD_CLR (fd, &socketReadSet);
+    socketSnd = -1;
+  }
+  else{
+    return;
+  }
 } /* RegisterSound */
 
 /*
