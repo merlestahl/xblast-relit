@@ -122,7 +122,10 @@ PlayerActionFromByte (PlayerAction *playerAction, unsigned char value)
   case PA_GO_DOWN:  playerAction->dir = GoDown;     break;
   case PA_GO_RIGHT: playerAction->dir = GoRight;    break;
   case PA_GO_ALL:   playerAction->suicide = XBTrue; break;
-  default:          playerAction->dir = GoDefault;  break;
+  default:
+    playerAction->dir = GoDefault;
+    playerAction->suicide = XBFalse;
+    break;
   }
   /* drop bomb */
   playerAction->bomb    = (value & PA_BOMB)    ? XBTrue : XBFalse;
