@@ -395,23 +395,53 @@ HandleAsciiKey (XBBool print,UINT message, WPARAM wParam, LPARAM lParam)
 {
   char key = wParam;
   static int capslock=0;
-  //  Dbg_Out("handle ascii key %u %c %i %i %i\n",key,key,isdigit (key),isprint (key),GetChatMode());
+  //  Dbg_Out("handle ascii key %u %c %i %i %i %i %i %i\n",key,key,isdigit (key),isprint (key),GetChatMode(),lParam,VK_MINUS,VK_END);
  
   if (isprint (key)&&
       key!=VK_INSERT &&
       key!=VK_END  &&
+      key!=VK_BACK  &&
       key!=VK_DELETE &&print) {
     QueueEventValue (XBE_ASCII, key);
   } else {
     switch (key) {
-    
+      /* not needed but i let it for future features */
     case VK_CAPITAL: capslock=!capslock;break;
-    case  VK_BACK:   QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
+      /* standart keys */
+      
+    case  VK_BACK:
+      if(print){
+   QueueEventValue (XBE_CTRL, XBCK_BACKSPACE);
+      } break;
+      // case VK_MINUS: QueueEventValue (XBE_ASCII, key); break;
     case  VK_ESCAPE: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
     case  VK_RETURN: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
-    case  VK_INSERT: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
-    case  VK_END:    QueueEventValue (XBE_CTRL, XBCK_END);    break;
-    case  VK_DELETE: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
+    case  VK_INSERT: 
+      if(lParam!=3473409){
+      QueueEventValue (XBE_CTRL, XBCK_INSERT);
+      }
+      else{
+	QueueEventValue (XBE_ASCII, key);
+      }
+      break;
+    case  VK_END:  
+      if(lParam== 21954561){  
+	QueueEventValue (XBE_CTRL, XBCK_END);    
+      }
+      else{
+	QueueEventValue (XBE_ASCII, key);
+
+      }
+	break;
+    case  VK_DELETE: 
+      if(lParam== 22216705){
+  QueueEventValue (XBE_CTRL, XBCK_DELETE);   
+      }
+      else{
+	QueueEventValue (XBE_ASCII, key);
+      }
+	 break;
+   
     }
   }
   
@@ -423,7 +453,7 @@ HandleAsciiKey (XBBool print,UINT message, WPARAM wParam, LPARAM lParam)
 static void
 HandleKeysymKey (UINT message, WPARAM wParam, LPARAM lParam)
 {
-  Dbg_Out(" key sym key\n");
+  //  Dbg_Out(" key sym key\n");
   if (VK_ESCAPE == wParam) {
     QueueEventAtom (XBE_KEYSYM, ATOM_INVALID);
   } else {
@@ -523,29 +553,35 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
   case WM_KEYDOWN:
     switch (keyboardMode) {
     case KB_MENU:
-      //  Dbg_Out(" KB_MENU %c \n",wParam );   
-    if(GetChatMode()>0)
+      /* menu chatting */
+        Dbg_Out(" KB_MENU %c \n",wParam );   
+      /* For Chat end and cancel */
+      if(GetChatMode()>0)
 	HandleAsciiKey (XBFalse,message, wParam, lParam); 
-	else
+      else
 	HandleMenuKey   (message, wParam, lParam); 
       break; 
-      case KB_ASCII:
-	//  Dbg_Out(" KB_CHAR ascii\n");
-  HandleAsciiKey (XBFalse,message, wParam, lParam); break;
-    
+    case KB_ASCII:
+        Dbg_Out(" KB_CHAR ascii\n");
+      
+      /* For Chat end and cancel on menu */
+          HandleAsciiKey (XBFalse,message, wParam, lParam); 
+break;
+      
     case KB_XBLAST: 
+      /* on game chatting */
       numofplayers=GetNumOfPlayers();
       for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-      	  }
+	if (ps->local) {
+	  break;
 	}
+      }
       //      Dbg_Out(" Chatmode %i \n",ps->chatmode);
       if(ps->chatmode==1){
 	HandleAsciiKey (XBFalse,message, wParam, lParam); 
       }
-      // else 
-	HandleXBlastKey (message, wParam, lParam); 
+      //else 
+      HandleXBlastKey (message, wParam, lParam); 
       break;
     case KB_KEYSYM: HandleKeysymKey (message, wParam, lParam); break;
     default:        break;
@@ -560,10 +596,11 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
     return 0;
     /* text input */
   case WM_CHAR: 
-    /*if(GetChatMode()==0)
-	 switch (keyboardMode) {
+        Dbg_Out(" WM_CHAR ascii\n");
+    /* commented out for chatting in game and out */
+    /*	 switch (keyboardMode) {
 	 case KB_ASCII:*/
-  HandleAsciiKey (XBTrue,message, wParam, lParam); /*break;
+  HandleAsciiKey (XBTrue,message, wParam, lParam);/* break;
     default:        break;
     }*/
     return 0;
