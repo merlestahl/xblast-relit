@@ -35,7 +35,7 @@ hidden=construction
 
 [graphics]
 block00=kick_bomb        #6495ED #6495ED #6495ED
-block01=kick_bomb_X      #6495ED #6495ED #6495ED
+block01=kick_bomb       #6495ED #6495ED #6495ED
 block02=holygrail        #20B2AA #ADD8E6 #20B2AA
 block03=button_floor     #000000 #BEBEBE #CCCCCC
 block04=holygrail        #2E8B57 #0000FF #2E8B57
