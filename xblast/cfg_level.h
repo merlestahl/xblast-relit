@@ -67,16 +67,17 @@ extern XBBool GetLevelSelected   (XBAtom atom);
 extern void   StoreLevelSelected (XBAtom atom, XBBool value);
 
 extern XBBool        InitLevels    (const CFGGame *);
+
 extern XBAtom        GetNextLevel  (void);
 extern const DBRoot *LoadLevelFile (XBAtom atom);
 
 extern void 	     SendLevelConfig        (XBSndQueue *queue, XBTeleCOT cot, const DBRoot *level);
-extern void 	     DebugLevelConfig        (const DBRoot *level);
 extern void 	     ClearRemoteLevelConfig (void);
 extern void 	     AddToRemoteLevelConfig (unsigned iob, const char *data);
 extern XBBool 	     CheckLocalLevelConfig (void);
 extern XBBool 	     CheckRemoteLevelConfig (void);
-extern XBBool 	     CheckAnyLevelConfig (DBRoot *);
+extern XBBool 	     CheckAnyLevelConfig (const DBRoot *);
+extern XBBool        CheckAllLevelConfigs(void);
 extern const DBRoot *GetRemoteLevelConfig   (void);
 
 #endif

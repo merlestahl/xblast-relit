@@ -23,6 +23,8 @@
 #ifndef XBLAST_CFG_MAIN_H
 #define XBLAST_CFG_MAIN_H
 
+#include "xblast.h"
+
 /*
  * global types
  */
@@ -39,11 +41,10 @@ typedef enum {
  */
 extern void InitConfig (void);
 extern void SaveConfig (void);
+extern XBBool CheckConfig (void);
 extern void FinishConfig (void);
 
 #endif
 /*
  * end of file cfg_main.h
  */
-
-

@@ -22,6 +22,7 @@
  */
 
 #include "cfg_level.h"
+#include "level.h"
 #include "atom.h"
 #include "str_util.h"
 #include "util.h"
@@ -890,36 +891,6 @@ SendLevelConfig (XBSndQueue *queue, XBTeleCOT cot, const DBRoot *level)
 } /* SendLevelConfig */
 
 /*
- * print level config to debug
- */
-void
-DebugLevelConfig (const DBRoot *level)
-{
-  XBTeleIOB        iob;
-  int              j;
-  const DBSection *section;
-  size_t           len;
-  char             buffer[256];
-
-  /* sanity check */
-  assert (level != NULL);
-  /* first send level atom (aka filename) */
-  Dbg_Out("%s\n", GUI_AtomToString (DB_Atom (level) ) );
-  /* iterate sections */
-  for (iob = 0; iob < NUM_IOBS; iob ++) {
-    section = DB_GetSection (level, IOBToSection (iob));
-    if (NULL != section) {
-      /* iterate entries */
-      j = 0;
-      while (0 < (len = DB_PrintEntry (buffer, section, j) ) ) {
-	Dbg_Out("%s\n",buffer);
-	j ++;
-      }
-    }
-  }
-} /* DebugLevelConfig */
-
-/*
  * clear remote level config
  */
 void
@@ -987,8 +958,9 @@ CheckRemoteLevelConfig() {
  * major and minor must coincide
  */
 XBBool
-CheckAnyLevelConfig(DBRoot *level) {
+CheckAnyLevelConfig(const DBRoot *level) {
   int maj, min, pat;
+
   if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomLevelMajor, &maj) ) {
     return(XBFalse);
   }
@@ -1009,6 +981,71 @@ CheckAnyLevelConfig(DBRoot *level) {
   }
   return(XBTrue);
 } /* CheckAnyLevelConfig */
+
+/*
+ * print level data on debug
+ */
+void
+DebugLevelConfig(const DBRoot *level)
+{
+  XBTeleIOB        iob;
+  int              j;
+  const DBSection *section;
+  size_t           len;
+  char             buffer[256];
+
+  /* sanity check */
+  assert (level != NULL);
+  /* first send level atom (aka filename) */
+  Dbg_Out("Level=%s\n", GUI_AtomToString (DB_Atom (level) ));
+  /* iterate sections */
+  for (iob = 0; iob < NUM_IOBS; iob ++) {
+    section = DB_GetSection (level, IOBToSection (iob));
+    Dbg_Out("[%s]\n", GUI_AtomToString( IOBToSection (iob) ));
+    if (NULL != section) {
+      /* iterate entries */
+      j = 0;
+      while (0 < (len = DB_PrintEntry (buffer, section, j) ) ) {
+	Dbg_Out("%s\n",buffer);
+	j ++;
+      }
+    }
+  }
+} /* DebugLevelConfig */
+
+/*
+ * check all levels in database
+ */
+XBBool
+CheckAllLevelConfigs()
+{
+  XBAtom atom;
+  const DBRoot *lvl;
+  indexTime     = GetLastIndexTime ();
+  indexSorted = GetLastIndexSorted();
+  indexSorted = 0;
+  do {
+    Dbg_Out("-------- %i ---------\n", indexSorted);
+    atom = GetNextLevelFromTable (sortedTable,   &indexSorted,   atomLevelSorted,   ResortLevels);
+    Dbg_Out("Level is chosen = %s !\n", GUI_AtomToString(atom) );
+    lvl = LoadLevelFile(atom);
+    Dbg_Out("Load successful!\n");
+    if (indexSorted == 43) {
+      Dbg_Out("xxxx");
+    }
+    if (! ConfigLevel(lvl) ) {
+      Dbg_Out("Config failed!\n");
+      DebugLevelConfig(lvl);
+      FinishLevel();
+      Dbg_Out("Cleanup successful!\n");
+      return XBFalse;
+    }
+    Dbg_Out("Config successful!\n");
+    FinishLevel();
+    Dbg_Out("Cleanup successful!\n");
+  } while (indexSorted > 0);
+  return XBTrue;
+} /* CheckAllLevelConfigs */
 
 /*
  * retrieve remote level config

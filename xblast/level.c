@@ -21,9 +21,6 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "level.h"
-
-#include "cfg_level.h" // 0307
-
 #include "atom.h"
 #include "bomb.h"
 #include "func.h"
@@ -110,10 +107,12 @@ ConfigLevel (const DBRoot *level)
 void
 FinishLevel (void)
 {
-  /* shriking */
+  /* shrinking */
   FinishLevelShrink ();
   /* graphics */
   FinishLevelGraphics ();
+  /* explosions */
+  DeleteAllExplosions();
 } /* FinishLevel */
 
 /*

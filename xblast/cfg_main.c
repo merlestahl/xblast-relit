@@ -69,8 +69,17 @@ SaveConfig (void)
 } /* FinishConfig */
 
 /*
+ * check configurations
+ */
+XBBool
+CheckConfig (void)
+{
+  return CheckAllLevelConfigs();
+} /* CheckConfig */
+
+/*
  * store all configurations
- */ 
+ */
 void
 FinishConfig (void)
 {

@@ -86,34 +86,33 @@ main (int argc, char *argv[])
 #endif
   XBPlayerHost   hostType;
   XBBool         autoCentral;
-  XBBool   nsound;
+  XBBool         nsound;
+  XBBool         check;
+
   autoCentral = XBFalse;
   nsound = XBFalse;
+  check = XBFalse;
 #ifndef WMS
   if(argc>1){
     i=1;
     while(i<argc){
-      if(0==strcmp("-central",argv[i])) {
-      
+      if (0==strcmp("-central",argv[i])) {
 	autoCentral = XBTrue;
 	i++;
-	  continue;
+	continue;
+      } else if (0==strcmp("-ns",argv[i])) {
+	nsound = XBTrue;
+	i++;
+	continue;
+      } else if (0==strcmp("-check",argv[i])) {
+	check = XBTrue;
+	i++;
+	continue;
+      } else {
+	break;
       }
-      else 
-	{
-	if(0==strcmp("-ns",argv[i])) {
-      
-	  nsound = XBTrue;
-	  i++;
-	  continue;
-	}else{
-	  break;
-	}
-	}
-       
     }
-    
- }
+  }
 #endif
   /* init new configuration */
   InitConfig ();
@@ -131,7 +130,7 @@ main (int argc, char *argv[])
 #endif
   } 
  
-  /* Initiliaze graphics engine */
+  /* Initialize graphics engine */
 #ifdef WMS
   if (! GUI_Init (0, NULL) ) {
 #else
@@ -141,6 +140,10 @@ main (int argc, char *argv[])
     return -1;
   }
   GUI_OnQuit (Finish);
+  if (check && ! CheckConfig() ) {
+    GUI_Finish();
+    Finish();
+  }
   /* init random number generator */
   SeedRandom (time (NULL));
   /* Call intro */

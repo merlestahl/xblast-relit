@@ -153,11 +153,11 @@ static void SpreXDir (int lx, int ly, int range, int type,
 static Explosion *bombMaze[MAZE_W][MAZE_H];
 /* list with all bombs and explosions */
 static int numExpl = 0 ;
- Explosion *explList;                
+Explosion *explList;
 static Explosion *explEnd;
- int initialBombDir;
+int initialBombDir;
 static int hauntFactor;
- int curBombTime;
+int curBombTime;
 int defaultBMT;
 static int  specialBMT, evilBMT;
 static int nextNasty;
@@ -187,7 +187,7 @@ static XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
   SpecialBombNormal,
   SpecialBombNormal,
   /* EPFL SHIT */  /* FUNCTION NAMES */
-  SpecialBombDiagThree,   
+  SpecialBombDiagThree,
   SpecialBombScissor,
   SpecialBombScissor2,
   SpecialBombParallel,
@@ -477,7 +477,7 @@ ConfigLevelBombs (const DBSection *section)
   if (gentleNasty != 0) {
     AddLevelInfo ("The Walls launch bombs");
   }
-ChoiceDefaultBomb = defaultBMT; 
+  ChoiceDefaultBomb = defaultBMT;
   /* that's all */
   return XBTrue;
 } /* ConfigBombs */
