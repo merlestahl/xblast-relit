@@ -256,7 +256,6 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
     return HandleSpontaneous (toClient, tele);
   default:
     Dbg_S2C("invalid cot received from host #%u", toClient->serial);
-    Dbg_S2C("invalid info received from host #%u", toClient->serial);
     if (Server_StreamError(toClient->serial, XBSC_COTInvalid) ) {
       toClient->waitingeof = XBTrue;
       return XCR_Error;
@@ -281,10 +280,10 @@ DeleteToClient (XBComm *comm)
   Stream_CommFinish (&toClient->stream);
   /* waiting eof */
   if (!toClient->waitingeof) {
-    /* unexpected eof - inform server to close dgram and tell others */
+    /* unexpected eof - inform server to allow clean up */
     (void) Server_StreamError (toClient->serial, XBSC_UnexpectedEOF);
   } else {
-    /* expected eof, pure info for server */
+    /* expected eof, clean up already done */
     (void) Server_StreamError (toClient->serial, XBSC_ExpectedEOF);
   }
   /* free memory */
@@ -302,8 +301,8 @@ ErrorToClient (XBCommStream *comm)
 {
   XBCommToClient *toClient = (XBCommToClient *) comm;
   assert (toClient != NULL);
-  toClient->waitingeof = XBTrue; /* simulate expected shutdown */
   (void) Server_StreamError(toClient->serial,XBSC_IOError);
+  toClient->waitingeof = XBTrue; /* simulate expected shutdown, clean up assumed done */
 } /* ErrorToClient */
 
 /***************
