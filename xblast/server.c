@@ -46,10 +46,14 @@ static XBComm *replyComm    = NULL;  /* XBCommReply - UDP LAN reply */
 static XBComm **query       = NULL;  /* XBCommNewGame - UDP connection to central */
 
 /* default server options */
+static CFGGame cfgGame;
+
+#if 0
 static XBBool  fixedUdpPort = XBFalse;  /* UDP range in 16168+ ? */
 static XBBool  allowNat     = XBFalse;  /* allow clients with NAT ?*/
 static XBBool  beep         = XBFalse;  /* beep on connect ? */
 static XBBool  teamMode     = XBFalse;  /* start in team mode? */
+#endif
 
 /* player actions received for expected gametime */
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
@@ -63,45 +67,6 @@ static unsigned   levelWinner[MAX_HOSTS];
 /* server flag, unneeded ? */
 static XBBool     isServer   = XBFalse;
 
-/*******************
- * initializations *
- *******************/
-
-/*
- * init local server data
- */
-static void
-InitServerData(CFGGame *cfgGame)
-{
-  CFGPlayer cfgPlayer;
-  XBVersion ver;
-  unsigned id;
-  Dbg_Server("clearing all network data\n");
-  Network_Clear();
-  Network_ClearEvents();
-  Chat_Clear();
-  Dbg_Server("setting up server game config\n");
-  /* store local version */
-  Version_Get(XBV_Local, &ver);
-  StoreGameVersion(CT_Remote, atomLocal, &ver);
-  /* initial host state request*/
-  Server_ReceiveHostStateReq(0,0, XBHS_Server);
-  /* simulate receiving initial version */
-  Network_ReceiveVersion(0, &ver);
-  /* local players and teamstates */
-  Dbg_Server("setting up server players\n");
-  teamMode = cfgGame->setup.teamMode;
-  for (id = 0; id < cfgGame->players.num; id ++) {
-    Network_SetPlayer (0, id, cfgGame->players.player[id]);
-    if (ATOM_INVALID != cfgGame->players.player[id]) {
-      if (RetrievePlayer (CT_Local, cfgGame->players.player[id], cfgGame->players.teamColor[id], &cfgPlayer)) {
-	StorePlayer (CT_Remote, cfgGame->players.player[id], &cfgPlayer);
-	Server_ReceiveTeamStateReq(0,0,id, teamMode ? XBTS_Red : XBTS_None);
-      }
-    }
-  }
-} /* InitServerData */
-
 /***************************
  * starting/closing server *
  ***************************/
@@ -114,17 +79,25 @@ InitServerData(CFGGame *cfgGame)
 XBBool
 Server_StartListen (CFGGameHost *cfg)
 {
-  CFGGame   cfgGame;
-  /* get game data */
-  if (RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
-    StoreGame (CT_Remote, atomLocal, &cfgGame);
+  unsigned char p;
+  /* init network/chat */
+  Dbg_Server("clearing all network and chat data\n");
+  Network_Clear();
+  Network_ClearEvents();
+  Chat_Clear();
+  /* receive local game config */
+  if (! Server_ReceiveGameConfig(0, NULL)) {
+    Dbg_Server("listen failed, local game config error\n");
+    return XBFalse;
   }
-  /* set server options from cfg */
-  fixedUdpPort = cfg->fixedUdpPort;
-  allowNat     = cfg->allowNat;
-  beep         = cfg->beep;
-  /* init */
-  InitServerData(&cfgGame);
+  /* receive local player configs */
+  for (p = 0; p < cfgGame.players.num; p++) {
+    if (!Server_ReceivePlayerConfig(0, p, NULL)) {
+      Dbg_Server("failed to setup local player #%u\n", p);
+    }
+  }
+  /* receive ping */
+  Server_ReceivePing(0, 0);
   /* listen on tcp-port for clients */
   assert (listenComm == NULL);
   listenComm = CommCreateListen (cfg, XBFalse);
@@ -212,7 +185,7 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   assert (id < MAX_HOSTS);
   /* produce beep if wanted */
   time(&ltime);
-  if (beep) {
+  if (cfgGame.host.beep) {
     fprintf (stderr,"\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
   } else {
     Dbg_Server ("%s client adr=%s:%u id=%u connected\n",ctime(&ltime),hostName, port, id);
@@ -224,7 +197,7 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   cfg.port = port;
   StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
   /* attempt to start dgram */
-  if (NULL == D2C_CreateComm (id, S2C_LocalName (id), fixedUdpPort) ) {
+  if (NULL == D2C_CreateComm (id, S2C_LocalName (id), cfgGame.host.fixedUdpPort) ) {
     Dbg_Server("failed to create udp socket for host #%u, disconnecting !!\n", id);
     Server_StreamDisconnect(id);
     return;
@@ -274,11 +247,15 @@ Server_DgramDisconnect (unsigned clientID)
 void
 Server_SendDisconnect (unsigned clientID)
 {
-  Server_StreamDisconnect(clientID);
-  Server_DgramDisconnect(clientID);
-  Server_SendDisconnectInfo(clientID);
-  Network_ClearHost(clientID);
-  Network_QueueEvent(XBNW_Disconnected, clientID);
+  if (clientID > 0) {
+    Server_StreamDisconnect(clientID);
+    Server_DgramDisconnect(clientID);
+    Server_SendDisconnectInfo(clientID);
+    Network_ClearHost(clientID);
+    Network_QueueEvent(XBNW_Disconnected, clientID);
+  } else {
+    Server_SendDisconnectAll();
+  }
 } /* Server_SendDisconnect */
 
 /*
@@ -422,17 +399,32 @@ CheckRemoteVersionServer(unsigned id, XBAtom atom) {
 /*
  * game config received from client
  */
-void
+XBBool
 Server_ReceiveGameConfig (unsigned id, const char *line)
 {
+  XBVersion ver;
   XBAtom   atom;
   CFGGamePlayers cfg;
-
+  if (id == 0) {
+    Dbg_Server("local game config transfer\n");
+    /* receive game config from database Local/Server */
+    if (!RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
+      Dbg_Server("failed to get local game config!\n");
+      return XBFalse;
+    }
+    StoreGame (CT_Remote, atomArrayHost0[0], &cfgGame);
+    /* add version */
+    Version_Get(XBV_Local, &ver);
+    StoreGameVersion(CT_Remote, atomArrayHost0[0], &ver);
+    /* game config complete */
+    line = NULL;
+  }
+  /* */
   atom = Network_ReceiveGameConfig (id, line, &cfg);
   /* check if data is complete */
   if (ATOM_INVALID != atom) {
     Dbg_Server("game config for host #%u received\n",id);
-    /* check versions first */
+      /* check versions first */
     if (CheckRemoteVersionServer(id, atom)) {
       /* try to prepare player databases */
       if (Network_ApplyGameConfig(id, atom, &cfg)) {
@@ -440,24 +432,43 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
 	Server_SendGameConfig(id);
 	/* query player configs according to received game config */
 	Server_QueryPlayerConfigs(id, cfg.num);
+	return XBTrue;
       } else {
 	Dbg_Server("failed to apply game config for host %u, disconnecting\n", id);
 	Server_SendDisconnect(id);
+	return XBFalse;
       }
     } else {
       Dbg_Server("failed version check for host %u, disconnecting\n", id);
       Server_SendDisconnect(id);
+      return XBFalse;
     }
   }
+  return XBFalse;
 } /* Server_ReceiveGameConfig */
 
 /*
  * player config received from client
  */
-void
+XBBool
 Server_ReceivePlayerConfig (unsigned id, int player, const char *line)
 {
   XBAtom   atom;
+  CFGPlayer cfgPlayer;
+  if (id == 0) {
+    Dbg_Server("local player config transfer #%u\n", player);
+    atom = Network_GetPlayer(0, player);
+    if (atom == ATOM_INVALID) {
+      Dbg_Server("local player #%u not registered\n", player);
+      return XBFalse;
+    }
+    if (!RetrievePlayer (CT_Local, atom, cfgGame.players.teamColor[player], &cfgPlayer)) {
+      Dbg_Server("incomplete data for player #%u", player);
+      return XBFalse;
+    }
+    StorePlayer (CT_Remote, atom, &cfgPlayer);
+    line = NULL;
+  }
   /* store player for config */
   atom = Network_ReceivePlayerConfig (CT_Remote, id, player, line);
   /* if atom is valid, data is complete */
@@ -466,8 +477,10 @@ Server_ReceivePlayerConfig (unsigned id, int player, const char *line)
     /* send player config of id to other clients */
     Server_SendPlayerConfig(id, player);
     /* initial team state */
-    Server_ReceiveTeamStateReq(0,id,player, teamMode ? XBTS_Red : XBTS_None);
+    Server_ReceiveTeamStateReq(0,id,player, cfgGame.setup.teamMode ? XBTS_Red : XBTS_None);
+    return XBTrue;
   }
+  return XBFalse;
 } /* Server_ReceivePlayerConfig */
 
 /*
@@ -477,7 +490,7 @@ void
 Server_ReceiveDgramPort (unsigned id, unsigned short port)
 {
   /* set port for datagram conection */
-  if (0 != port || allowNat) {
+  if (0 != port || cfgGame.host.allowNat) {
     if (port==0) {
       Dbg_Server("client at %s reports NAT, setting up dgram\n", S2C_HostName(id));
     } else {
@@ -538,6 +551,10 @@ void
 Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 {
   XBHostState *req;
+  /* translate In to Srv for server */
+  if (host == 0 && state == XBHS_In) {
+    state = XBHS_Server;
+  }
   /* check if request is valid */
   if (Network_ReceiveHostStateReq (id, host, state) ) {
     /* first send request data to all clients */
@@ -615,9 +632,9 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
     Server_SendTeamStateReq(id, host, player, state);
     /* process request */
     if (Server_GrantsTeamRequest(id, host, player, state)) {
-      Dbg_Server("team #%u(%u) changed to %u, mode %s\n",host,player,state, teamMode ? "teams" : "chaos");
+      Dbg_Server("team #%u(%u) changed to %u, mode %s\n",host,player,state, cfgGame.setup.teamMode ? "teams" : "chaos");
       /* check for mode change */
-      if (teamMode && (state == XBTS_None) ) {
+      if (cfgGame.setup.teamMode && (state == XBTS_None) ) {
 	/* change to chaos, first set new team defaults */
 	Network_SetDefaultTeams(host,player);
 	for (i=0; i<MAX_HOSTS; i++) {
@@ -628,8 +645,8 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	  }
 	}
 	Dbg_Server("changed to chaos mode!\n");
-	teamMode = XBFalse;
-      } else if (!teamMode && (state > XBTS_None) ) {
+	cfgGame.setup.teamMode = XBFalse;
+      } else if (!cfgGame.setup.teamMode && (state > XBTS_None) ) {
 	/* change to default teams */
 	for (i=0; i<MAX_HOSTS; i++) {
 	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
@@ -639,7 +656,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	  }
 	}
 	Dbg_Server("changed to team mode!\n");
-	teamMode = XBTrue;
+	cfgGame.setup.teamMode = XBTrue;
       } else {
 	Server_ReceiveTeamState(host, player, state);
       }
@@ -1051,7 +1068,7 @@ Server_SendGameConfig (unsigned id) {
       S2C_SendGameConfig (client, id, atomArrayHost0[id]);
     }
   }
-  Dbg_Server("queueing game config #%u to hosts\n", id);
+  Dbg_Server("queueing game config #%u to clients\n", id);
 } /* Server_SendGameConfig */
 
 /*
@@ -1061,13 +1078,14 @@ void
 Server_QueryPlayerConfigs (unsigned id, unsigned cnt)
 {
   unsigned player;
-  assert (id > 0);
   assert (id < MAX_HOSTS);
-  for (player = 0; player < cnt; player ++) {
-    DeletePlayerConfig (CT_Demo, Network_GetPlayer (id, player));
-    S2C_QueryPlayerConfig (id, player);
+  if (id > 0) {
+    for (player = 0; player < cnt; player ++) {
+      DeletePlayerConfig (CT_Demo, Network_GetPlayer (id, player));
+      S2C_QueryPlayerConfig (id, player);
+    }
+    Dbg_Server("queueing %u player config requests to host #%u\n", cnt, id);
   }
-  Dbg_Server("queueing %u player config requests to host #%u\n", cnt, id);
 } /* Server_QueryPlayerConfigs */
 
 /*
@@ -1104,7 +1122,7 @@ Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
       S2C_SendChat (client, chat);
     }
   }
-  Dbg_Server("queued chat to clients -%s-\n", chat->txt);
+  Dbg_Server("queued chat to clients -%s-\n", txt);
 } /* Server_SendChat */
 
 /*
@@ -1119,7 +1137,7 @@ Server_ReSendChat (XBChat *chat)
       S2C_SendChat (client, chat);
     }
   }
-  Dbg_Server("requeuing chat to clients -%s-\n", chat->txt);
+  Dbg_Server("requeuing chat to clients\n");
 } /* Server_ReSendChat */
 
 /*
