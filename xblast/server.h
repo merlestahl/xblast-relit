@@ -50,6 +50,7 @@ typedef enum {
 /* starting/closing server */
 extern XBBool Server_StartListen (CFGGameHost *);
 extern void   Server_StopListen (void);
+extern void   Server_ReceiveListenClose();
 
 /* connecting/disconnecting */
 extern void   Server_Accept (unsigned id, const char *host, unsigned port);

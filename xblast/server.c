@@ -158,7 +158,6 @@ Server_StartListen (CFGGameHost *cfg)
 
 /*
  * remove listen ports
- *
  */
 void
 Server_StopListen (void)
@@ -166,8 +165,8 @@ Server_StopListen (void)
   /* delete listen port */
   assert (NULL != listenComm);
   CommDelete (listenComm);
-  listenComm = NULL;
-  Dbg_Server("stopped listening for clients\n");
+  /* should trigger Server_ReceiveListenClose() */
+  assert( listenComm == NULL);
   /* delete reply socket */
   if (NULL != replyComm) {
     CommDelete (replyComm);
@@ -175,6 +174,16 @@ Server_StopListen (void)
     Dbg_Server("stopped listening for LAN queries\n");
   }
 } /* Server_StopListen */
+
+/*
+ * listen socket is closed down
+ */
+void
+Server_ReceiveListenClose()
+{
+  Dbg_Server("stopped listening for clients\n");
+  listenComm = NULL;
+} /* Server_ReceiveListenClose */
 
 /****************************
  * connecting/disconnecting *
@@ -785,30 +794,6 @@ Server_ReceiveWinnerTeam(unsigned id, unsigned team)
   /* queue event for game_server sync*/
   Network_QueueEvent (XBNW_SyncLevelResult, id);
 } /* Server_ReceiveWinnerTeam */
-
-/*
- * client stream has been removed: remove dgram and inform other clients
- * not needed anymore !
- */
-void
-Server_ReceiveDisconnect (unsigned id)
-{
-  unsigned clientID;
-
-  return;
-  Dbg_Server("received disconnect from host #%u\n", id);
-  /* send disconnect message to other clients */
-  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
-    if (clientID != id && S2C_Connected (clientID) ) {
-      S2C_HostDisconnected (clientID, id);
-    }
-  }
-  Dbg_Server("queued disconnect of host #%u to other hosts\n",id);
-  /* ensure disconnect of dgram, only really necessary for eof */
-  Server_DgramDisconnect(id);
-  /* queue event for display */
-  Network_QueueEvent (XBNW_Disconnected, id);
-} /* Server_ReceiveDisconnect */
 
 /************************
  * local data retrieval *
