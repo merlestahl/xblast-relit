@@ -311,6 +311,7 @@ CreateFileListRecursive (const char *path, const char *ext)
   XBDir  *ptr;
 #if defined(__MINGW32__) || defined(WMS)
   WIN32_FIND_DATA find_data;
+  WIN32_FIND_DATA find_data1;
   HANDLE         dp = NULL;
   HANDLE         dp1 = NULL;
   size_t         lenExt;
@@ -363,9 +364,10 @@ char dirToOpen[256];
 #if defined(__MINGW32__) || defined(WMS)
 	  strcpy(dirToOpen, dirName);
       strcat(dirToOpen, "/*");
+
       if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirToOpen, &find_data))) {
 	    continue;
-      }
+}
 	  while (testFile)
       {
 	    /* hidden file ? */
@@ -373,33 +375,36 @@ char dirToOpen[256];
             testFile = FindNextFile(dp, &find_data);
 	        continue;
 	    }
-	    
+
         /* Check file extension */
 	    lenName = strlen (find_data.cFileName);
 	    if (lenName <= lenExt)
      continue;
      if( 0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
-/*
+
+/* is a directory? */
+            if(find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            {
 sprintf(dirName1,"%s/%s/*",dirName,find_data.cFileName);
-         if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirName1, &find_data)) ) {
-fprintf(stderr,"dir %s \n",dirName1);
+/* did we got invalid? */
+         if (INVALID_HANDLE_VALUE != (dp1 = FindFirstFile(dirName1, &find_data1)) ) {
+/* cut the \/* */ 
+dirName1[strlen(dirName1)-2]='\0';
+/* create list */
 list1=CreateFileListRecursive (dirName1,ext);
-fprintf(stderr,"opened\n");
-
 if(list1!=NULL){
-
   for (ptr = list1; NULL != ptr; ptr = ptr->next) {
-fprintf(stderr,"adding %s \n",ptr->name);
-sprintf(fileName1,"%s/%s",dirp->d_name,ptr->name);
-
+sprintf(fileName1,"%s/%s",find_data.cFileName,ptr->name);
 AddToFileList (&list,fileName1 ,strlen(fileName1) ,ptr->mtime);
-
-}
 }
 
+DeleteFileList(list1);
+list1=NULL;
+}
            continue;
-      }
-*/
+}
+
+}
             testFile = FindNextFile(dp, &find_data);
 	        continue;
 	    }
@@ -450,9 +455,12 @@ if(list1!=NULL){
   for (ptr = list1; NULL != ptr; ptr = ptr->next) {
 /* list name is filename from the path GAME_DATADIR/level */
 sprintf(fileName1,"%s/%s",dirp->d_name,ptr->name);
+/* add to main list */
 AddToFileList (&list,fileName1 ,strlen(fileName1) ,ptr->mtime);
 
 }
+DeleteFileList(list1);
+list1=NULL;
 }
 
            continue;
