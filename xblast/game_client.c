@@ -313,15 +313,15 @@ ClientRunLevel (int numActive, const DBRoot *level)
       goto Exit;
     default:
       /* show next frame */
-      Dbg_Action ("received action for gt=%u, current=%u : ", data.value, gameTime);
+      Dbg_Action ("received action for gt=%u, current=%u\n", data.value, gameTime);
       if (gameTime < data.value) {
 	/* requeue event, for accelerated processing of intermediate game times */
-	Dbg_Out("requeue %u\n", data.value);
+	Dbg_Action("requeue %u\n", data.value);
 	GUI_SendEventValue (XBE_SERVER, data.value);
       } else if (gameTime == data.value) {
-	Dbg_Out("expected\n");
+	Dbg_Action("expected\n");
       } else {
-	Dbg_Out("repeat\n");
+	Dbg_Action("repeat\n");
 	goto Wait;
       }
       break;
