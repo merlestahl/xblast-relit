@@ -268,6 +268,10 @@ FinishEvent (void)
     keyReleaseTable = NULL;
     numKeyRelease   = 0;
   }
+  if (NULL != keyChatTable) {
+    free (keyChatTable);
+    keyChatTable = NULL;
+  }
   FinishTimer ();
 } /* FinishEvent */
 
@@ -610,13 +614,12 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
       if (HandleChatKey (message, wParam, lParam)) {
 	return 0;
       }
-      if (Chat_GetCurrentCode() == XBE_NONE && HandleXBlastKey (message, wParam, lParam)) {
-	return 0;
+      if (Chat_GetCurrentCode() == XBE_NONE) {
+	HandleXBlastKey (message, wParam, lParam);
       }
       break;
     case KB_KEYSYM:
-      if (HandleKeysymKey (message, wParam, lParam)) {
-      }
+      HandleKeysymKey (message, wParam, lParam);
       break;
     default:
       break;
@@ -633,8 +636,7 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
   case WM_KEYUP:
     switch (keyboardMode) {
     case KB_XBLAST:
-      if (! HandleXBlastKey (message, wParam, lParam)) {
-      }
+      HandleXBlastKey (message, wParam, lParam));
       break;
     default:
       break;
