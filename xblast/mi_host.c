@@ -596,11 +596,13 @@ MenuTeamSelect (XBMenuItem *ptr)
   assert (NULL != team);
   if ( (*team->chgFunc) (team->id, team->player, &team->lTeam) ) {
     assert (team->lTeam < NUM_XBTS);
+#ifdef STATES
     if (team->cTeam == team->lTeam || team->lTeam == XBTS_Invalid) {
       SetSpriteText(team->lSprite, "");
     } else {
       SetSpriteText(team->lSprite, teamText[team->lTeam]);
     }
+#endif
   }
 } /* MenuTeamSelect */
 

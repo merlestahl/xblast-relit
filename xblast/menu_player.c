@@ -49,7 +49,7 @@ static XBBool CreateRenamePlayerMenu (void *par);
  * local variables
  */
 static int firstPlayer = 0;
-static XBAtom atomPlayer[NUM_EDIT_PLAYERS];
+static XBAtom atomPlayers[NUM_EDIT_PLAYERS];
 static CFGPlayerGraphics gfxPlayer[NUM_EDIT_PLAYERS];
 static const CFGPlayerGraphics *pGfxPlayer[NUM_EDIT_PLAYERS] = {
   NULL, NULL, NULL, NULL,
@@ -890,16 +890,16 @@ CreatePlayerOptionsMenu (void *par)
   for (player = firstPlayer, button = 0;
        player < numPlayers && button < NUM_EDIT_PLAYERS; 
        player ++, button ++) {
-    atomPlayer[button] = GetPlayerAtom (CT_Local, player);
+    atomPlayers[button] = GetPlayerAtom (CT_Local, player);
     odd = (1 == (button % 2));
     /* button */
-    MenuAddHButton (MENU_LEFT + odd * MENU_WIDTH/2, row, MENU_WIDTH/2, GetPlayerName (CT_Local, atomPlayer[button]), 
-		    CreateEditPlayerMenu, atomPlayer + button);
+    MenuAddHButton (MENU_LEFT + odd * MENU_WIDTH/2, row, MENU_WIDTH/2, GetPlayerName (CT_Local, atomPlayers[button]), 
+		    CreateEditPlayerMenu, atomPlayers + button);
     if (odd) {
       row += CELL_H;  	
     }
     /* sprite */
-    if (RetrievePlayerGraphics (CT_Local, atomPlayer[button], COLOR_INVALID, gfxPlayer + button) ) {
+    if (RetrievePlayerGraphics (CT_Local, atomPlayers[button], COLOR_INVALID, gfxPlayer + button) ) {
       pGfxPlayer[button] = gfxPlayer + button;
     } else {
       pGfxPlayer[button] = NULL;
