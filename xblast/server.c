@@ -83,10 +83,10 @@ void
 InitServer()
 {
   Dbg_Server("initializing data\n");
-  memset (hostState, 0xFF, sizeof (hostState));
-  memset (teamState, 0xFF, sizeof (teamState));
-  memset (hostStateReq, 0xFF, sizeof (hostStateReq));
-  memset (teamStateReq, 0xFF, sizeof (teamStateReq));
+  memset (hostState, 0x00, sizeof (hostState));
+  memset (teamState, 0x00, sizeof (teamState));
+  memset (hostStateReq, 0x00, sizeof (hostStateReq));
+  memset (teamStateReq, 0x00, sizeof (teamStateReq));
   isServer = XBTrue;
 } /* InitServer */
 
@@ -781,7 +781,6 @@ Server_GetTeamStateReq (unsigned id, unsigned player)
 int
 Server_GetPingTime (unsigned clientID)
 {
-  assert (clientID > 0);
   assert (clientID < MAX_HOSTS);
   if (! D2C_Connected (clientID) ) {
     return -1;
