@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -21,7 +21,6 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "com_browse.h"
-
 #include "net_dgram.h"
 #include "str_util.h"
 
@@ -29,15 +28,15 @@
  * local types
  */
 struct _xb_browse_data {
-  XBBrowseData   *next;
-  char           *hostname;
-  unsigned short  port;
-  XBBool          broadcast;
-  XBDatagram     *dgram;
+  XBBrowseData   *next;         /* browse data block*/
+  char           *hostname;     /* where to send the datagram */
+  unsigned short  port;         /* which port */
+  XBBool          broadcast;    /* broadcast flag */
+  XBDatagram     *dgram;        /* datagram to send */
 };
 
 /*
- *
+ * create a browse data block to be queued
  */
 static XBBrowseData *
 CreateBrowseData (const char *hostname, unsigned port, XBBool broadcast, const XBBrowseTeleAny *tele)
@@ -62,23 +61,24 @@ CreateBrowseData (const char *hostname, unsigned port, XBBool broadcast, const X
 } /* CreateBrowseData */
 
 /*
- *
+ * remove browse data, after being sent
  */
 static void
 DeleteBrowseData (XBBrowseData *ptr)
 {
   assert (NULL != ptr);
-
+  /* free the host name string */
   if (NULL != ptr->hostname) {
     free (ptr->hostname);
   }
+  /* free the datagram */
   Net_DeleteDatagram (ptr->dgram);
-  /* --- */
+  /* free the browse data itself */
   free (ptr);
 } /* DeleteBrowseData */
 
 /*
- * 
+ * send a single queued data block
  */
 static XBCommResult
 WriteBrowse (XBComm *comm)
@@ -90,10 +90,12 @@ WriteBrowse (XBComm *comm)
   assert (NULL != bComm);
   /* send data if any */
   if (NULL != bComm->sndFirst) {
-    if (! Net_SendDatagramTo (bComm->sndFirst->dgram, comm->socket, 
-			      bComm->sndFirst->hostname, bComm->sndFirst->port, bComm->sndFirst->broadcast) ) {
+    if (! Net_SendDatagramTo (bComm->sndFirst->dgram, comm->socket, bComm->sndFirst->hostname, bComm->sndFirst->port, bComm->sndFirst->broadcast) ) {
+      Dbg_Browse("failed to send datagram, closing the socket\n");
       return XCR_Error;
     }
+    Dbg_Browse("successfully sent datagram to %s:%u %s\n",bComm->sndFirst->hostname,bComm->sndFirst->port, bComm->sndFirst->broadcast ? "broadcast" : "");
+    /* remove sent datagram from queue */
     next = bComm->sndFirst->next;
     DeleteBrowseData (bComm->sndFirst);
     bComm->sndFirst = next;
@@ -101,17 +103,21 @@ WriteBrowse (XBComm *comm)
       bComm->sndLast = NULL;
     }
   }
-  /* any data left */
+  /* if queue empty, unregister for writing */
   if (NULL == bComm->sndFirst) {
+    Dbg_Browse("write queue emptied!\n");
     Socket_UnregisterWrite (CommSocket (comm));
+    if (NULL!=bComm->eventFunc) {
+      return (*bComm->eventFunc) (bComm, XBBE_Wait) ? XCR_Error : XCR_OK;
+    }
   }
   return XCR_OK;
 } /* WriteBrowse */
 
 /*
- * read datagram from host and port
+ * browse socket has new data
  */
-static XBCommResult 
+static XBCommResult
 ReadBrowse (XBComm *comm)
 {
   XBDatagram    *rcv;
@@ -124,15 +130,34 @@ ReadBrowse (XBComm *comm)
   /* get communication */
   XBCommBrowse *bComm = (XBCommBrowse *) comm;
   assert (NULL != bComm);
-  /* get datagram */
-  if (NULL == (rcv = Net_ReceiveDatagramFrom (bComm->comm.socket, &host, &port) ) ||
-      NULL == (data = Net_DgramData (rcv, &len) ) ) {
+  /* try to get datagram and sender */
+  rcv = Net_ReceiveDatagramFrom (bComm->comm.socket, &host, &port);
+  if (NULL == rcv) {
+    Dbg_Browse("failed to strip datagram layer, ignoring datagram\n");
+    if (NULL!=bComm->eventFunc) {
+      return (*bComm->eventFunc) (bComm, XBBE_Dgram) ? XCR_Error : XCR_OK;
+    }
     return XCR_OK;
   }
-  /* parse it */
+  /* get actual data from datagram */
+  data = Net_DgramData (rcv, &len);
+  if ( NULL == data ) {
+    Dbg_Browse("no browse data, ignoring datagram\n");
+    if (NULL!=bComm->eventFunc) {
+      return (*bComm->eventFunc) (bComm, XBBE_Browse) ? XCR_Error : XCR_OK;
+    }
+    return XCR_OK;
+  }
+  /* try to strip browse layer */
   if (XBBT_None != BrowseTele_Parse (&tele, data, len) ) {
+    Dbg_Browse("data extracted successfully, passing to parser!\n");
     assert (NULL != bComm->receiveFunc);
     (*bComm->receiveFunc) (bComm, &tele, host, port);
+  } else {
+    Dbg_Browse("no browse layer or unknown browse data, ignoring datagram\n");
+    if (NULL!=bComm->eventFunc) {
+      return (*bComm->eventFunc) (bComm, XBBE_Browse) ? XCR_Error : XCR_OK;
+    }
   }
   return XCR_OK;
 } /* ReadBrowse */
@@ -141,7 +166,7 @@ ReadBrowse (XBComm *comm)
  * intialize data structure
  */
 XBComm *
-Browse_CommInit (XBCommBrowse *bComm, XBCommType commType, XBSocket *pSocket, BrowseReceiveFunc receiveFunc, XBCommFunc deleteFunc)
+Browse_CommInit (XBCommBrowse *bComm, XBCommType commType, XBSocket *pSocket, BrowseReceiveFunc receiveFunc, BrowseEventFunc eventFunc, XBCommFunc deleteFunc)
 {
   assert (NULL != bComm);
   assert (NULL != receiveFunc);
@@ -149,14 +174,16 @@ Browse_CommInit (XBCommBrowse *bComm, XBCommType commType, XBSocket *pSocket, Br
   CommInit (&bComm->comm, commType, pSocket, ReadBrowse, WriteBrowse, deleteFunc);
   bComm->sndFirst         = NULL;
   bComm->receiveFunc = receiveFunc;
+  bComm->eventFunc = eventFunc;
+  Dbg_Browse("created comm instance\n");
   /* that's all */
   return &bComm->comm;
 } /* Browse_CommInit */
 
 /*
- *
+ * queue a browse datagram
  */
-void 
+void
 Browse_Send (XBCommBrowse *bComm, const char *hostname, unsigned port, XBBool broadcast, const XBBrowseTeleAny *tele)
 {
   XBBrowseData *ptr;
@@ -170,10 +197,16 @@ Browse_Send (XBCommBrowse *bComm, const char *hostname, unsigned port, XBBool br
     bComm->sndFirst = ptr;
   }
   bComm->sndLast = ptr;
-  /* --- */
   Socket_RegisterWrite (CommSocket (&bComm->comm));
+  Dbg_Browse("queued browse signal\n");
+  if (NULL!=bComm->eventFunc) {
+    (void) (*bComm->eventFunc) (bComm, XBBE_Write);
+  }
 } /* Browse_Send */
 
+/*
+ * remove a browse communication
+ */
 void
 Browse_Finish (XBCommBrowse *bComm)
 {
@@ -185,7 +218,9 @@ Browse_Finish (XBCommBrowse *bComm)
     DeleteBrowseData (bComm->sndFirst);
     bComm->sndFirst = next;
   }
+  /* clean up base communication */
   CommFinish (&bComm->comm);
+  Dbg_Browse("finishing comm instance\n");
 } /* Browse_Finish */
 
 /*

@@ -304,7 +304,7 @@ Central_CreateComm (unsigned short port)
   }
   nextFreeSlot=0;
   /* set handlers */
-  Browse_CommInit (&rComm->browse, COMM_NewGameOK, pSocket, ReceiveCentral, DeleteCentral);
+  Browse_CommInit (&rComm->browse, COMM_NewGameOK, pSocket, ReceiveCentral, NULL, DeleteCentral);
   /* that's all ? */
 
   /* init messages */

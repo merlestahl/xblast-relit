@@ -38,9 +38,9 @@
  */
 typedef struct {
   XBCommBrowse   browse;
-  unsigned short port;
-  unsigned short gameport;
-  unsigned char  serial;
+  unsigned short port;             /* server port*/
+  unsigned short gameport;         /* */
+  unsigned char  serial;        
   int            gameID;
   char          *addrBroadcast;
   char           *game;
@@ -197,7 +197,7 @@ NewGame_CreateComm (const char *addrDevice, unsigned short port, const char *add
   cComm = calloc (1, sizeof (*cComm));
   assert (NULL != cComm);
   /* set values */
-  Browse_CommInit (&cComm->browse, COMM_NewGame, pSocket, ReceiveNewGame, DeleteNewGame);
+  Browse_CommInit (&cComm->browse, COMM_NewGame, pSocket, ReceiveNewGame, NULL, DeleteNewGame);
   cComm->port           = port;
   cComm->serial         = 0;
   cComm->gameID         = -1;

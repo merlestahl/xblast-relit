@@ -158,7 +158,7 @@ Query_CreateComm (const char *addrDevice, unsigned short port, const char *addrB
   qComm = calloc (1, sizeof (*qComm));
   assert (NULL != qComm);
   /* set values */
-  Browse_CommInit (&qComm->browse, COMM_Query, pSocket, ReceiveQuery, DeleteQuery);
+  Browse_CommInit (&qComm->browse, COMM_Query, pSocket, ReceiveQuery, NULL, DeleteQuery);
   qComm->port           = port;
   qComm->serial         = 0;
   qComm->addrBroadcast  = DupString (addrBroadcast);

@@ -115,7 +115,7 @@ Reply_CreateComm (unsigned short port, const CFGGameHost *cfg, const CFGGameSetu
   rComm = calloc (1, sizeof (*rComm));
   assert (NULL != rComm);
   /* set values */
-  Browse_CommInit (&rComm->browse, COMM_Reply, pSocket, ReceiveReply, DeleteReply);
+  Browse_CommInit (&rComm->browse, COMM_Reply, pSocket, ReceiveReply, NULL, DeleteReply);
   rComm->port      = cfg->port;
   rComm->game      = DupString (cfg->game);
   rComm->numLives  = setup->numLives;
