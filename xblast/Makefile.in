@@ -175,7 +175,7 @@ xblast_SOURCES = xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	x11c_text.h x11c_tile.h x11c_sprite.h 	x11c_pixmap.h\
 	x11_sound.h x11_socket.h x11_joystick.h  bot.h shrinkdat.h\
 	version.h  x11c_sprite.h socket.h  gui.h geom.h config.h snd.h\
-	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h
+	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c
 
 
 EXTRA_DIST = xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
@@ -231,7 +231,7 @@ am_xblast_OBJECTS = xblast.$(OBJEXT) util.$(OBJEXT) str_util.$(OBJEXT) \
 	x11c_text.$(OBJEXT) x11c_tile.$(OBJEXT) x11c_sprite.$(OBJEXT) \
 	x11c_pixmap.$(OBJEXT) x11_sound.$(OBJEXT) x11_socket.$(OBJEXT) \
 	x11_joystick.$(OBJEXT) bot.$(OBJEXT) chat.$(OBJEXT) \
-	menu_edit.$(OBJEXT)
+	menu_edit.$(OBJEXT) version.$(OBJEXT)
 xblast_OBJECTS = $(am_xblast_OBJECTS)
 xblast_LDADD = $(LDADD)
 xblast_DEPENDENCIES =
@@ -294,9 +294,9 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/server.Po ./$(DEPDIR)/shrink.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/sprite.Po ./$(DEPDIR)/status.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/str_util.Po ./$(DEPDIR)/user.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/util.Po ./$(DEPDIR)/x11_atom.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/x11_common.Po ./$(DEPDIR)/x11_config.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/x11_event.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/util.Po ./$(DEPDIR)/version.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/x11_atom.Po ./$(DEPDIR)/x11_common.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/x11_config.Po ./$(DEPDIR)/x11_event.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/x11_joystick.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/x11_msgbox.Po ./$(DEPDIR)/x11_socket.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/x11_sound.Po ./$(DEPDIR)/x11c_image.Po \
@@ -478,6 +478,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/str_util.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/user.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/util.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/version.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_atom.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_common.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_config.Po@am__quote@
