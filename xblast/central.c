@@ -65,13 +65,13 @@ Central_StartListen (CFGGameHost *cfg)
   /* prepare database */
   LoadPlayerCentral(XBTrue);
 
-  cPlayers=GetNumPlayerConfigs (CT_Central)-1; // administator
+  cPlayers=GetNumPlayerConfigs (CT_Central)-1; /* subtract administrator */
   adminAtom=GUI_IntToAtom(0);
   RetrievePlayerRating (CT_Central, adminAtom, &adminRating);
   adminRating.timeRegister=time (NULL);
   StorePlayerRating (CT_Central, adminAtom, &adminRating);
   SavePlayerCentral();
-  
+
   cGames=0;
   cGamesPlayed=0;
   cTotalGames=adminRating.gamesPlayed;
@@ -88,7 +88,7 @@ Central_StartListen (CFGGameHost *cfg)
 
   /* listen on tcp-port for clients */
   assert (listenComm == NULL);
-  listenComm = CommCreateListen (cfg, XBTrue); // central
+  listenComm = CommCreateListen (cfg, XBTrue); /* central */
   if (NULL == listenComm) {
     return XBFalse;
   }
@@ -214,11 +214,11 @@ Central_NotifyError (unsigned clientID)
 } /* Central_NotifyError */
 
 
-/* for little / big endian support */
-int 
+/* reverse byte order in an int */
+int
 endian(int x) {
   char *i,*o;
-  int  y;  
+  int  y;
   i=(char *)&x;
   o=(char *)&y;
   o[0]=i[3];
@@ -226,7 +226,7 @@ endian(int x) {
   o[2]=i[1];
   o[3]=i[0];
   return y;
-}
+} /* endian */
 
 /*
  * game config retrieved from client
@@ -234,7 +234,7 @@ endian(int x) {
 void
 Central_ReceiveGameStat (const char *line)
 {
-  // line = numplayers, pid1, score1, pid2, score2, ...
+  /*  line = numplayers, pid1, score1, pid2, score2, ... */
   int numPlayers,i,j,k,m,endia;
   int PID[MAX_PLAYER];
   int Score[MAX_PLAYER];
@@ -249,72 +249,86 @@ Central_ReceiveGameStat (const char *line)
   struct tm *loctime;
 
   endia=0;
+  Dbg_Out("+++ Game Results +++\n");
+  /* extract number of players from received data, check both byte orders */
   memcpy(&numPlayers,line,4);
-  Dbg_Out("Game statistics received from a %i player game\n",numPlayers);
-  if(numPlayers > MAX_PLAYER) {
+  if ( (numPlayers < 0) || (numPlayers > MAX_PLAYER) ) {
     i=endian(numPlayers);
-    Dbg_Out("Possible endian problem num players = %i\n",i);
-    if((i >= 0) && (i <= MAX_PLAYER)) {
+    if ((i >= 0) && (i <= MAX_PLAYER)) {
+      Dbg_Out("+ entering endian mode\n");
       numPlayers=i;
       endia=1;
+    } else {
+      Dbg_Out("+ illegal player count, ignoring result !\n+ end of Game Results\n");
+      return;
     }
   }
-  if((numPlayers >= 0) && (numPlayers <= MAX_PLAYER)) {
-  for(i=0;i<numPlayers;i++) {
+  /* extract PIDs and scores */
+  for (i=0;i<numPlayers;i++) {
     memcpy(PID+i,line+4+i*8,4);
     memcpy(Score+i,line+8+i*8,4);
-    if(endia) {
+    if (endia) {
       PID[i]=endian(PID[i]);
       Score[i]=endian(Score[i]);
     }
   }
-  for(i=0,k=0;i<numPlayers;i++) {
-    if(PID[i]>0) {
+  Dbg_Out("+ number of received scores = %hu\n",numPlayers);
+  /* determine rated players (rating>0) */
+  for (i=0,k=0;i<numPlayers;i++) {
+    if (PID[i]>0) {
       pAtom[i]=GUI_IntToAtom(PID[i]);
-      if(RetrievePlayerRating (CT_Central, pAtom[i], rating+i)) {
-	if((rating+i)->rating>0) {
+      if (RetrievePlayerRating (CT_Central, pAtom[i], rating+i)) {
+	if ((rating+i)->rating>0) {
 	  regPl[k]=i;
 	  k++;
 	}
+      } else {
+	Dbg_Out("+ player pid %hu unrated (rating = %f)\n", (rating+i)->rating );
       }
+    } else {
+      Dbg_Out("+ invalid player pid for score %hu\n", i);
     }
   }
-  Dbg_Out("%i registred playes in game\n",k);
+  Dbg_Out("+ rated players = %hu\n",k);
+  /* time stamp all rated players, count number m of level winners */
   m=0;
   gamestat=XBFalse;
   for(i=0;i<k;i++) {
     j=regPl[i];
-    Dbg_Out("Player %i, PID = %i, score = %i\n",j,PID[j],Score[j]);
-    (rating+j)->timeUpdate=time(NULL);    
+    Dbg_Out("+ Player %i, PID = %i, score = %i\n",j,PID[j],Score[j]);
+    (rating+j)->timeUpdate=time(NULL);
     if(Score[j]<0) gamestat=XBTrue;
     m+=Score[j];
     plus[j]=0.0;
   }
-  if(gamestat) {
-    m=0;
+  /* at least one player has negative score: match winners, summary update */
+  if (gamestat) {
+    Dbg_Out("+ received Game Result\n");
+    m=0; /* empty pool */
     cTotalGames++;
     cGamesPlayed++;
     sprintf(buffer,"game_%i",cTotalGames);
-    StoreGameResult (CT_Central, GUI_StringToAtom(buffer), k, regPl, PID, Score); // XBST
-
-    for(i=0;i<k;i++) {
+    AppendGameResult (CT_Central, atomResults, GUI_StringToAtom(buffer), k, regPl, PID, Score); /*  XBST */
+    for (i=0;i<k;i++) {
       j=regPl[i];
       (rating+j)->gamesPlayed++;
-      if(Score[j]<0) {
+      if (Score[j]<0) {
 	(rating+j)->realWins++;
 	Score[j]=1;
       } else {
 	Score[j]=0;
       }
       m+=Score[j];
-    }    
-      
+    }
+    Dbg_Out("+ number of winners %hu\n",m);
     adminRating.gamesPlayed=cTotalGames;
     adminRating.timeUpdate=time (NULL);
     StorePlayerRating (CT_Central, adminAtom, &adminRating);
+  } else {
+    Dbg_Out("+ received Level Result\n+ number of winners %hu\n",m);
   }
 
-  /*
+  /* old scheme
   for(i=0;i<k;i++) {
     i0=regPl[i];
     i1=(rating+i0)->rating;
@@ -335,42 +349,49 @@ Central_ReceiveGameStat (const char *line)
       plus[j0]-=RATING_STEP*(q-b);
     }
     }*/
-  if((m>0) && (k>1)) {
+
+  /* update rating if a winner present and at least two rated players */
+  if ((m>0) && (k>1)) {
     q=0;
     j1=0;
-    for(i=0;i<k;i++) {
+    /* each player first spends a fixed fraction of his rating to a pool */
+    for (i=0;i<k;i++) {
       j=regPl[i];
       i1=(rating+j)->rating*GJFAC;
       plus[j]=-i1;
       j1+=i1;
     }
+    /* the pool is blown up with another fixed factor */
     j1*=GJFAC2;
-    Dbg_Out("Game was worth %f points (%i bombs)\n",j1,m);
-    for(i=0;i<k;i++) {
+    Dbg_Out("+ total value to distribute = %f points\n",j1);
+    /* pool is evenly distributed among the winners */
+    for (i=0;i<k;i++) {
       j=regPl[i];
       plus[j]+=(j1*Score[j])/m;
     }
-    for(i=0;i<k;i++) {
+    /* apply the rating changes */
+    for (i=0;i<k;i++) {
       j=regPl[i];
       plus[j]+=(rating+j)->rating;
-      Dbg_Out("Rating for player %i = %f  ->  %f\n",PID[j],(rating+j)->rating,plus[j]);
+      Dbg_Out("+ Rating change for player %i = %f  ->  %f\n",PID[j],(rating+j)->rating,plus[j]);
       (rating+j)->rating=plus[j];
       (rating+j)->relativeWins+=Score[j];
-      if(PID[j]>0) {
+      /* store changes to database if registered */
+      if (PID[j]>0) {
 	StorePlayerRating (CT_Central, pAtom[j], rating+j);
       }
     }
     curtime = time (NULL);
     loctime = localtime (&curtime);
     strftime (buffer, SIZE, "%H_%d_%m_%Y", loctime);
-    
-    StoreTimePlayerRating (CT_Central, GUI_StringToAtom(buffer), k, regPl, PID, plus); // XBST    
+    /* store time of the change now */
+    AppendTimePlayerRating (CT_Central, atomTimeRatings, GUI_StringToAtom(buffer), k, regPl, PID, plus); /*  XBST     */
   } else {
-    Dbg_Out("No bombs to divide\n");
+    Dbg_Out("+ nothing to distribute\n");
   }
+  Dbg_Out("+ end of Game Results\n");
   /* update administrator and save */
   SavePlayerCentral();
-  }
 } /* Central_ReceiveGameConfig */
 
 /*
@@ -453,7 +474,7 @@ Central_ReceivePlayerConfig (unsigned id, const char *line)
     }
     /* Delete temp */
     DeletePlayerConfig(CT_Central, atom);
-    Dbg_Out("+ send PID = %i\n",i);
+    Dbg_Out("+ send PID = %i\n+++ end of Player Registration\n",i);
     C2X_SendUserPID(id, i);
     SavePlayerCentral();
   }
