@@ -46,7 +46,7 @@ block05=extra		#000000 #8B4513 #000000
 block06=bomb
 block07=range
 block08=trap
-block09=invinsible
+block09=invincible
 block10=score_floor		#4169FF	#4169FF	#4169FF
 
 [map]
