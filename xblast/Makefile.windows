@@ -20,6 +20,8 @@
 #
 CC=gcc.exe #/lib/gcc-lib/i686-pc-mingw32/3.2/cc1.exe
 CFLAGS=-g -O2  -DW32 -I/usr/include/w32api -idirafter "E:\linux\cygwin\usr\include"  -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\" #-mno-cygwin # -DDEBUG -DMINI_XBLAST -DDEBUG_SOCKET 
+#For cygwin without cygwin1.dll use this
+#CFLAGS=-g -O2  -DW32 -I/usr/include/w32api -idirafter "E:\linux\cygwin\usr\include"  -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\" -DCYG -mno-cygwin # -DDEBUG -DMINI_XBLAST -DDEBUG_SOCKET 
 LOADLIBES=  -L/cygdrive/e/linux/cygwin/lib/w32api  -lwinmm -luser32 -lgdi32 -lwsock32 -lws2_32  #-lmsvcrt  -lmingw32 -L/usr/lib/mingw -L/cygdrive/e/linux/cygwin/lib/mingw/
 LDFLAGS=-g  -v  
 
