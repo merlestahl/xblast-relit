@@ -125,7 +125,7 @@ static struct _sound_name {
   {SND_OUCH,     "xb_ouch.raw", NULL, 0, FALSE, FALSE}, /* player lost life */
   {SND_INTRO,    "xb_intro.raw", NULL, 0, FALSE, FALSE},/* intro fanfare */
   {SND_APPL,     "xb_appl.raw", NULL, 0, FALSE, FALSE}, /* applause */
-  {SND_APPL,     "xb_app2.raw", NULL, 0, FALSE, FALSE}, /* applause */
+  {SND_APPL2,     "xb_app2.raw", NULL, 0, FALSE, FALSE}, /* applause */
   {SND_BUTT,     "xb_butt.raw", NULL, 0, FALSE, TRUE},  /* triggered button */
   {SND_SHOOT,    "xb_shoot.raw", NULL, 0, FALSE, FALSE},/* using rem. ctrl. */
   {SND_INVIS,    "xb_nvis.raw", NULL, 0, FALSE, FALSE}, /* player invisible */

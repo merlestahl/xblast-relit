@@ -96,6 +96,7 @@ static SoundInfo soundInfo[SND_MAX] = {
   {SND_OUCH,     "xb_ouch",      NULL, 0, XBFalse, XBFalse}, /* player lost life */
   {SND_INTRO,    "xb_intro",     NULL, 0, XBFalse, XBFalse}, /* intro fanfare */
   {SND_APPL,     "xb_appl",      NULL, 0, XBFalse, XBFalse}, /* applause */
+  {SND_APPL2,    "xb_app2",      NULL, 0, XBFalse, XBFalse}, /* applause */
   {SND_BUTT,     "xb_butt",      NULL, 0, XBFalse, XBTrue},  /* triggered button */
   {SND_SHOOT,    "xb_shoot",     NULL, 0, XBFalse, XBFalse}, /* using rem. ctrl. */
   {SND_INVIS,    "xb_nvis",      NULL, 0, XBFalse, XBFalse}, /* player invisible */
@@ -125,6 +126,18 @@ static SoundInfo soundInfo[SND_MAX] = {
   {SND_LIFE,     "xblife",       NULL, 0, XBFalse, XBTrue},  /* extra life */
   {SND_NEWCLOAK, "xbcloakx",     NULL, 0, XBFalse, XBTrue},  /* new cloak extra */
   {SND_BOMBMORPH,"xb_bombmorph", NULL, 0, XBFalse, XBTrue},  /* bomb morph */
+  {SND_STEP1,     "xbstep1", NULL, 0,  XBFalse, XBTrue },  /* steps #1 */
+  {SND_STEP2,     "xbstep2", NULL, 0, XBFalse, XBTrue },    /* steps #2 */
+  {SND_STEP3,     "xbstep3", NULL, 0, XBFalse, XBTrue },    /* steps #3 */
+  {SND_STEP4,     "xbstep4", NULL, 0, XBFalse, XBTrue },   /* steps #4 */
+  {SND_STEP5,     "xbstep5", NULL, 0, XBFalse, XBTrue },    /* steps #5 */
+  {SND_STEP6,     "xbstep6", NULL, 0, XBFalse, XBTrue },    /* steps #6 */
+  {SND_SNG1,     "xbsng1", NULL, 0, XBTrue, XBFalse},   /* Backgr. song #1 */
+  {SND_SNG2,     "xbsng2", NULL, 0, XBTrue, XBFalse},   /* Backgr. song #2 */
+  {SND_SNG3,     "xbsng3", NULL, 0, XBTrue, XBFalse},   /* Backgr. song #3 */
+  {SND_SNG4,     "xbsng4", NULL, 0, XBTrue, XBFalse},   /* Backgr. song #4 */
+  {SND_SNG5,     "xbsng5", NULL, 0, XBTrue, XBFalse},   /* Backgr. song #5 */
+  {SND_SNG6,     "xbsng6", NULL, 0, XBTrue, XBFalse},   /* Backgr. song #6 */
 };
 
 /*
