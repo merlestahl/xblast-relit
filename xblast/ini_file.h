@@ -56,6 +56,13 @@ typedef enum {
   NUM_DT
 } DBType;
 
+/* conversion results */
+typedef enum {
+  DCR_Okay =0,
+  DCR_NoSuchEntry,
+  DCR_Failure,
+} DBConversionResult;
+
 /* declarations of db elements */
 typedef struct _db_entry   DBEntry;
 typedef struct _db_section DBSection;
@@ -107,17 +114,21 @@ extern XBBool DB_GetEntryBool   (const DBSection *section, XBAtom atom, XBBool *
 extern XBBool DB_GetEntryTime   (const DBSection *section, XBAtom atom, time_t *pValue);
 extern XBBool DB_GetEntryFloat  (const DBSection *section, XBAtom atom, double *pValue);
 extern XBBool DB_GetEntryPos    (const DBSection *section, XBAtom atom, BMPosition *pValue);
-extern XBBool DB_ConvertEntryInt   (const DBSection *section, XBAtom atom, int *pValue, const DBToInt *convTable);
-extern XBBool DB_ConvertEntryData  (const DBSection *section, XBAtom atom, void **pValue, const DBToData *convTable);
-extern XBBool DB_ConvertEntryFlags (const DBSection *section, XBAtom atom, unsigned *pValue, const DBToInt *convTable);
+
+extern DBConversionResult DB_ConvertEntryInt   (const DBSection *section, XBAtom atom, int *pValue, const DBToInt *convTable);
+extern DBConversionResult DB_ConvertEntryData  (const DBSection *section, XBAtom atom, void **pValue, const DBToData *convTable);
+extern DBConversionResult DB_ConvertEntryFlags (const DBSection *section, XBAtom atom, unsigned *pValue, const DBToInt *convTable);
+
+extern int DB_NumAllEntries (const DBRoot *db);
 extern int DB_NumEntries (const DBSection *section);
 extern XBAtom DB_IndexEntry (const DBSection *section, int index);
-
 extern size_t DB_PrintEntry (char *buffer, const DBSection *section, int index);
+extern char * DB_SectionEntryString (const DBSection *section, XBAtom atom);
 extern void DB_DeleteEntry (DBSection *section, XBAtom atom);
 
 /* conversion */
 extern const char *DB_IntToString (const DBToInt *table, int value);
+extern const char *DB_DataToString (const DBToData *table, void *pValue);
 
 /* file operations */
 extern XBBool DB_Store (DBRoot *db);

@@ -852,6 +852,21 @@ DB_IndexEntry (const DBSection *section, int index)
 } /* DB_IndexSection */
 
 /*
+ * number of entries in given database
+ */
+int
+DB_NumAllEntries (const DBRoot *db)
+{
+  const DBSection *sec;
+  int num = 0;
+  assert (NULL != db);
+  for (sec = db->section; sec != NULL; sec = sec->next) {
+    num += DB_NumEntries(sec);
+  }
+  return num;
+} /* DB_NumAllEntries */
+
+/*
  * number of entries in given section
  */
 int
@@ -1016,14 +1031,14 @@ DB_GetEntryPos (const DBSection *section, XBAtom atom, BMPosition *pValue)
 /*
  * get string value for named entry in given section and convert to integer
  */
-XBBool
+DBConversionResult
 DB_ConvertEntryInt (const DBSection *section, XBAtom atom, int *pValue, const DBToInt *convTable)
 {
   const DBEntry *entry;
   const DBToInt *ptr;
   int cmp;
   if (NULL == (entry = GetEntry (section, atom) ) ) {
-    return XBFalse;
+    return DCR_NoSuchEntry;
   }
   assert (convTable != NULL);
   for (ptr = convTable; ptr->key != NULL; ptr ++) {
@@ -1032,46 +1047,45 @@ DB_ConvertEntryInt (const DBSection *section, XBAtom atom, int *pValue, const DB
       /* match */
       assert (pValue != NULL);
       *pValue = ptr->value;
-      return XBTrue;
+      return DCR_Okay;
     } else if (cmp > 0) {
-      return XBFalse;
+      return DCR_Failure;
     }
   }
-  return XBFalse;
+  return DCR_Failure;
 } /* DB_ConvertEntryInt */
 
 /*
  * get string value for named entry in given section and convert to a generic pointer
  */
-XBBool
+DBConversionResult
 DB_ConvertEntryData (const DBSection *section, XBAtom atom, void **pValue, const DBToData *convTable)
 {
   const DBEntry *entry;
   const DBToData *ptr;
   int cmp;
   if (NULL == (entry = GetEntry (section, atom) ) ) {
-    return XBFalse;
+    return DCR_NoSuchEntry;
   }
   assert (convTable != NULL);
   for (ptr = convTable; ptr->key != NULL; ptr ++) {
     cmp = strcmp (ptr->key, entry->value);
-    //     fprintf(stderr,"| %s %s \n",ptr->key,entry->value );
     if (0 == cmp) {
       /* match */
       assert (pValue != NULL);
       *pValue = ptr->value;
-      return XBTrue;
+      return DCR_Okay;
     } else if (cmp > 0) {
-      return XBFalse;
+      return DCR_Failure;
     }
   }
-  return XBFalse;
+  return DCR_Failure;
 } /* DB_ConvertEntryData */
 
 /*
  * get string value for named entry in given section and convert to an entry flag number
  */
-XBBool
+DBConversionResult
 DB_ConvertEntryFlags (const DBSection *section, XBAtom atom, unsigned *pValue, const DBToInt *convTable)
 {
   const DBEntry *entry;
@@ -1080,7 +1094,7 @@ DB_ConvertEntryFlags (const DBSection *section, XBAtom atom, unsigned *pValue, c
   int i, argc;
   char **argv;
   if (NULL == (entry = GetEntry (section, atom) ) ) {
-    return XBFalse;
+    return DCR_NoSuchEntry;
   }
   assert (convTable != NULL);
   assert (pValue != NULL);
@@ -1098,12 +1112,12 @@ DB_ConvertEntryFlags (const DBSection *section, XBAtom atom, unsigned *pValue, c
 	break;
       } else if (cmp > 0) {
 	free ((char *) argv);
-	return XBFalse;
+	return DCR_Failure;
       }
     }
   }
   free ((char *) argv);
-  return XBTrue;
+  return DCR_Okay;
 } /* DB_ConvertEntryFlag */
 
 /*
@@ -1116,7 +1130,7 @@ DB_PrintEntry (char *buffer, const DBSection *section, int index)
   int num = 0;
   assert (NULL != buffer);
   assert (NULL != section);
-  /* find section */
+  /* find entry */
   for (ptr = section->entry; ptr != NULL; ptr = ptr->next) {
     if (num == index) {
       return sprintf (buffer, "%s=%s", GUI_AtomToString (ptr->atom), ptr->value);
@@ -1126,6 +1140,83 @@ DB_PrintEntry (char *buffer, const DBSection *section, int index)
   /* entry not found */
   buffer[0] = 0;
   return 0;
+} /* DB_PrintEntry */
+
+/*
+ * add string to sized buffer, fill with x if added string does not fit
+ */
+static XBBool
+AddStringToBuffer(char *buf, size_t len, const char *add)
+{
+  int i, nul,write;
+  /* sanity checks */
+  assert( NULL != buf);
+  assert( NULL != add);
+  /* find first null byte */
+  nul = -1;
+  for (i = 0; (i<len) && (nul<0); i++) {
+    if ( 0 == *(buf+i) ) {
+      nul = i;
+    }
+  }
+  /* check if buffer is full */
+  if (nul == len-1) {
+    return XBFalse;
+  }
+  /* check if there is a null byte */
+  if (nul<0) {
+    Dbg_Out("Buffer has no null byte!\n");
+    memset(buf+len-1,0,1);
+    return XBFalse;
+  }
+  /* check if add string fits */
+  write = strlen(add);
+  if (nul+write < len) {
+    memcpy(buf+nul,add,write+1);
+    return XBTrue;
+  }
+  /* no, does not fit */
+  memset(buf+nul,(unsigned char) "x",len-nul-1);
+  memset(buf+len-1,0,1);
+  return XBFalse;
+} /* AddStringToBuffer */
+
+/*
+ * return a string for entry in given section
+ */
+char *
+DB_SectionEntryString (const DBSection *section, XBAtom atom)
+{
+  static char buffer[100];
+  const char *tmp;
+  const DBEntry *ptr;
+  /* init buffer */
+  memset(buffer,0,1);
+  /* get section name */
+  AddStringToBuffer(buffer,sizeof(buffer),"[");
+  assert (NULL != section);
+  tmp = GUI_AtomToString(section->atom);
+  if (NULL == tmp) {
+    tmp = "???";
+  }
+  AddStringToBuffer(buffer,sizeof(buffer),tmp);
+  AddStringToBuffer(buffer,sizeof(buffer),"] ");
+  /* get entry name */
+  tmp = GUI_AtomToString(atom);
+  if (NULL == tmp) {
+    tmp = "???";
+  }
+  AddStringToBuffer(buffer,sizeof(buffer),tmp);
+  AddStringToBuffer(buffer,sizeof(buffer),"=");
+  /* find entry value */
+  ptr = GetEntry(section, atom);
+  if (NULL == ptr) {
+    tmp = "<none>";
+  } else {
+    tmp = ptr->value;
+  }
+  AddStringToBuffer(buffer,sizeof(buffer),tmp);
+  return buffer;
 } /* DB_PrintEntry */
 
 /*
@@ -1178,6 +1269,22 @@ DB_IntToString (const DBToInt *table, int value)
   }
   return NULL;
 } /* DB_IntToString */
+
+/*
+ * translate a data pointer into its conversion string
+ */
+const char *
+DB_DataToString (const DBToData *table, void *pValue)
+{
+  const DBToData *ptr;
+  assert (NULL != table);
+  for (ptr = table; ptr->key != NULL; ptr ++) {
+    if (ptr->value == pValue) {
+      return ptr->key;
+    }
+  }
+  return NULL;
+} /* DB_DataToString */
 
 /*******************
  * file operations *
