@@ -154,6 +154,30 @@ Dbg_Stream(const char *fmt, ...)
 }
 #endif
 
+#ifdef DEBUG_S2C
+void
+Dbg_S2C(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"S2C: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
+#ifdef DEBUG_C2S
+void
+Dbg_C2S(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"C2S: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
 #ifdef DEBUG_DGRAM
 void
 Dbg_D2C(const char *fmt, ...)

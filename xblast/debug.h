@@ -35,6 +35,9 @@
 #define Dbg_Out (void)
 #define Dbg_Client (void)
 #define Dbg_Server (void)
+#define Dbg_Stream (void)
+#define Dbg_S2C (void)
+#define Dbg_C2S (void)
 #define Dbg_Dgram (void)
 #define Dbg_D2C (void)
 #define Dbg_D2S (void)
@@ -67,6 +70,16 @@ extern void   Dbg_Server (const char *fmt, ...);
 #ifdef DEBUG_STREAM
 #undef Dbg_Stream
 extern void   Dbg_Stream (const char *fmt, ...);
+#endif
+
+#ifdef DEBUG_S2C
+#undef Dbg_S2C
+extern void   Dbg_S2C (const char *fmt, ...);
+#endif
+
+#ifdef DEBUG_C2S
+#undef Dbg_C2S
+extern void   Dbg_C2S (const char *fmt, ...);
 #endif
 
 #ifdef DEBUG_DGRAM
