@@ -1,3 +1,79 @@
+2004-10-18 10:56  lodott
+
+	* menu_network.c: fix to allow non-team game in standard mode
+
+2004-10-17 23:11  iskywalker
+
+	* menu_edit.c, shrink.c: Alll should work now, documentation and
+	  some saving stuff should be although implemented _edit level
+	  info_ deletes all changed stuff _only map is saved_
+
+2004-10-16 01:14  lodott
+
+	* client.c, com_to_server.c, com_to_server.h: moving request
+	  handling to client
+
+2004-10-16 00:08  lodott
+
+	* cfg_player.c, cfg_player.h, menu_network.c, mi_player.c: show
+	  sprites in team colors in wait menu
+
+2004-10-13 19:02  lodott
+
+	* cfg_game.h: add invalid player team, for correct transfer of game
+	  setup
+
+2004-10-13 19:01  lodott
+
+	* menu_network.c: reimplementing start button, -DSTATES playable
+	  now
+
+2004-10-13 18:58  lodott
+
+	* server.c, server.h: moved initial state assignment to server,
+	  clean up comments
+
+2004-10-13 18:55  lodott
+
+	* client.c: clear data when disconnecting
+
+2004-10-13 18:53  lodott
+
+	* network.c, network.h: routines to clear host data
+
+2004-10-13 18:51  lodott
+
+	* mi_host.c: fix initial local team request
+
+2004-10-12 20:47  lodott
+
+	* com_to_client.c: minor corrections
+
+2004-10-12 12:56  lodott
+
+	* com_to_client.c, com_to_server.c: unified request data format for
+	  server send/client receive
+
+2004-10-11 16:21  lodott
+
+	* server.c, server.h: correct types instead of unsigned for states,
+	  basic server state request handling
+
+2004-10-11 16:20  lodott
+
+	* menu_player.c, mi_host.c: fixing compile error for standard due
+	  to previous checkin (typedef move)
+
+2004-10-11 16:01  lodott
+
+	* mi_tool.h, network.c, network.h: moving type def for host/team
+	  states to network
+
+2004-10-11 15:59  lodott
+
+	* mi_host.c: improved host/team item display with respect to local
+	  requests
+
 2004-10-10 23:08  lodott
 
 	* client.c, client.h, com_dg_client.c, menu_network.c, network.c,
