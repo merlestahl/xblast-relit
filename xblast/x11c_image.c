@@ -248,7 +248,7 @@ InitImage (int visual_class)
     AnalyzeColorMask (rmask, &rbits, &rshift);
     AnalyzeColorMask (gmask, &gbits, &gshift);
     AnalyzeColorMask (bmask, &bbits, &bshift);
-    
+    XFree(result);
 #ifdef DEBUG
     fprintf (stderr, "Red:   mask=%08lx, bits=%d, shift=%d\n", rmask, rbits, rshift);
     fprintf (stderr, "Green: mask=%08lx, bits=%d, shift=%d\n", gmask, gbits, gshift);

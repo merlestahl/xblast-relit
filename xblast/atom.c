@@ -219,7 +219,8 @@ void
 InitDefaultAtoms (void)
 {
   int  i;
-  char *string;
+  /* allocate buffer long enough to hold "game9"/0 and "port9"/0 */
+  char string[9];
 
   /* skalars */
   atomAllLevels      	= GUI_StringToAtom ("allLevels");
@@ -261,7 +262,7 @@ InitDefaultAtoms (void)
   atomFunc          	= GUI_StringToAtom ("func");
   atomFuseTime     	= GUI_StringToAtom ("fuseTime");
   atomGame              = GUI_StringToAtom ("game");
-  string=malloc(strlen("game10"));
+  
   for(i=0;i<10;i++){
     sprintf(string,"game%i",i);
     atomGamehis[ i]             = GUI_StringToAtom (string);

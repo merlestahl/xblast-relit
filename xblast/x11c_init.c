@@ -189,6 +189,7 @@ InitWindow (char *winTitle, char *iconTitle)
   xch->res_class = xblastResClass;
 
   XSetClassHint(dpy, win, xch);
+  XFree(xch);
   /* set min and max geometry */
   if (NULL == (xsh = XAllocSizeHints())) {
     fprintf (stderr, "alloc failed\n");
@@ -200,6 +201,7 @@ InitWindow (char *winTitle, char *iconTitle)
   xsh->min_height = PIXH+SCOREH;
   xsh->max_height = PIXH+SCOREH;
   XSetWMSizeHints (dpy, win, xsh, XA_WM_NORMAL_HINTS);
+  XFree(xch);
   /* create graphics context for window */
   xgcv.foreground = blackPixel;
   xgcv.background = whitePixel;
