@@ -1092,8 +1092,8 @@ static int old_dir=0;
   {
     /* Ajout d'un petit bonus aléatoire si la case est sûre */
     if (perf_max[dir] > 10 * LONG_FUSE)
-      perf_max[dir] +=//(int)(((float)rand()/(RAND_MAX+1))*(10));//
-	GameRandomNumber1 (10);
+      perf_max[dir] +=(int)(((float)rand()/(RAND_MAX+1))*(10));//
+	//	GameRandomNumber1 (10);
     
     /* Je choisis la destination ayant la meilleure performance */
     // if(dir==old_dir && dir!=0) perf_max[dir]+=50;
