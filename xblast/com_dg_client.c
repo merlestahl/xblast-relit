@@ -108,8 +108,7 @@ PollDatagram (const struct timeval *tv)
 	Dgram_SendPingData (&commList[i]->dgram, pingTime);
       }
       /* check last chance to send datagram */
-      if ( ( 0 != commList[i]->dgram.lastSnd.tv_sec && dtSnd.tv_sec > LINK_LOST ) ||
-	   ( 0 != commList[i]->dgram.lastRcv.tv_sec && dtRcv.tv_sec > LINK_LOST ) ) {
+      if (0 != commList[i]->dgram.lastRcv.tv_sec && dtRcv.tv_sec > LINK_LOST ) {
 	/* inform application */
 	Dbg_D2C("client %u timed out\n", i);
 	Server_DgramEvent (i, XBSC_Timeout);
