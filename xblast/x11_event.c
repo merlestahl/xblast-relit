@@ -84,6 +84,9 @@ static GameKeyEvent *keyPressTable   = NULL;
 static GameKeyEvent *keyReleaseTable = NULL;
 static GameKeyEvent *keyChatTable    = NULL;
 
+static void HandleAsciiKey (XKeyEvent *xkey);
+static XBBool HandleChatKey (XKeyEvent *xkey);
+
 /*
  * Set keyboard mode
  */

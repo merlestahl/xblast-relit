@@ -503,7 +503,8 @@ Chat_Backspace()
  */
 XBBool
 Chat_AddAscii(char ascii)
-{
+{ 
+  size_t len;
   assert (initialized);
   if (active < 0) {
     Dbg_Chat("no active input, failed to add char\n");
@@ -511,7 +512,7 @@ Chat_AddAscii(char ascii)
   }
   assert(active <= NUM_LOCAL_PLAYER);
   /* find active input */
-  size_t len = input[active]->len;
+  len = input[active]->len;
   if (len < CHAT_LINE_SIZE-1) {
     input[active]->txt[len++] = ascii;
     input[active]->txt[len] = (char) 0;
