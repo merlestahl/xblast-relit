@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -123,14 +123,12 @@ main (int argc, char *argv[])
   }
   /* Init Sound support */
 #if defined(XBLAST_SOUND)
-  RetrieveSoundSetup (&soundSetup); 
+  RetrieveSoundSetup (&soundSetup);
+  if (!nsound) {
+    SND_Init (&soundSetup);
+  }
 #endif
-  if(!nsound){
-#if defined(XBLAST_SOUND)
-  SND_Init (&soundSetup);
-#endif
-  } 
- 
+
   /* Initialize graphics engine */
 #ifdef WMS
   if (! GUI_Init (0, NULL) ) {
@@ -144,12 +142,13 @@ main (int argc, char *argv[])
   if (check && ! CheckConfig() ) {
     GUI_Finish();
     Finish();
+    return -2;
   }
   /* init random number generator */
   SeedRandom (time (NULL));
   /* Call intro */
   DoIntro ();
- 
+
   /* main loop until quit */
   while (XBPH_None != (hostType = DoMenu (autoCentral) ) ) {
     /* save current configurations */
