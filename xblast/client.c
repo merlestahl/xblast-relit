@@ -331,23 +331,28 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
   if (ATOM_INVALID != atom) {
     Dbg_Client("received game config for host #%u\n",id);
     if (CheckRemoteVersion(id, atom, &cfg)) {
-      Network_ApplyGameConfig(id, atom, &cfg);
-      /* changes for server game config */
-      if (id == 0) {
-	/* set correct hostname for server */
-	if (RetrieveGameHost (CT_Remote, atom, &cfgHost) ) {
-	  cfgHost.name = C2S_ServerName (comm);
-	  StoreGameHost (CT_Remote, atom, &cfgHost);
+      /* try to apply */
+      if (Network_ApplyGameConfig(id, atom, &cfg)) {
+	/* server game config */
+	if (id == 0) {
+	  /* set correct hostname for server */
+	  if (RetrieveGameHost (CT_Remote, atom, &cfgHost) ) {
+	    cfgHost.name = C2S_ServerName (comm);
+	    StoreGameHost (CT_Remote, atom, &cfgHost);
+	  }
+	  /* set local overrides to game setup */
+	  if (RetrieveGameSetup (CT_Remote, atom,       &cfgRemote) &&
+	      RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
+	    cfgRemote.recordDemo = cfgLocal.recordDemo;
+	    cfgRemote.bot = cfgLocal.bot;
+	    cfgRemote.beep = cfgLocal.beep;
+	    cfgRemote.Music = cfgLocal.Music;
+	    StoreGameSetup (CT_Remote, atom, &cfgRemote);
+	  }
 	}
-	/* set local overrides to game setup */
-	if (RetrieveGameSetup (CT_Remote, atom,       &cfgRemote) &&
-	    RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
-	  cfgRemote.recordDemo = cfgLocal.recordDemo;
-	  cfgRemote.bot = cfgLocal.bot;
-	  cfgRemote.beep = cfgLocal.beep;
-	  cfgRemote.Music = cfgLocal.Music;
-	  StoreGameSetup (CT_Remote, atom, &cfgRemote);
-	}
+      } else {
+	Dbg_Client("failed to apply game config for host %u\n", id);
+	Network_QueueEvent (XBNW_Disconnected, 0);
       }
     } else {
       Dbg_Client("version check for #%u failed\n",id);

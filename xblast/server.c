@@ -433,12 +433,18 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
     Dbg_Server("game config for host #%u received\n",id);
     /* check versions first */
     if (CheckRemoteVersionServer(id, atom)) {
-      Network_ApplyGameConfig(id, atom, &cfg);
-      /* send game config of id to other clients */
-      Server_SendGameConfig(id);
-      /* query player configs according to received game config */
-      Server_QueryPlayerConfigs(id, cfg.num);
+      /* try to prepare player databases */
+      if (Network_ApplyGameConfig(id, atom, &cfg)) {
+	/* send game config of id to other clients */
+	Server_SendGameConfig(id);
+	/* query player configs according to received game config */
+	Server_QueryPlayerConfigs(id, cfg.num);
+      } else {
+	Dbg_Server("failed to apply game config for host %u, disconnecting\n", id);
+	Server_SendDisconnect(id);
+      }
     } else {
+      Dbg_Server("failed version check for host %u, disconnecting\n", id);
       Server_SendDisconnect(id);
     }
   }

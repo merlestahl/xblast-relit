@@ -123,7 +123,7 @@ extern void Network_SetPlayer2 (unsigned id, int player, XBAtom atom);
 
 /* game configs */
 extern XBAtom Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg);
-extern void Network_ApplyGameConfig (unsigned id, XBAtom atom, CFGGamePlayers *cfg);
+extern XBBool Network_ApplyGameConfig (unsigned id, XBAtom atom, CFGGamePlayers *cfg);
 
 /* player configs */
 extern XBAtom Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const char *line);

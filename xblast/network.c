@@ -45,7 +45,8 @@ static XBNetworkEventQueue *queueLast  = NULL;
 /* network type */
 static XBNetworkType nettype = XBNT_None;
 
-/* player atoms */
+/* player atoms and player count */
+static int players = 0;
 static XBAtom hostPlayer[MAX_HOSTS][MAX_PLAYER];
 static XBAtom hostPlayer2[MAX_HOSTS][MAX_PLAYER];
 
@@ -82,6 +83,9 @@ Network_ClearHost(unsigned id)
   hostPing[id] = -1;
   hostState[id] = XBHS_None;
   for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
+    if (hostPlayer[id][pl] != ATOM_INVALID) {
+      players--;
+    }
     hostPlayer[id][pl] = ATOM_INVALID;
     hostPlayer2[id][pl] = ATOM_INVALID;
     teamState[id][pl] = XBTS_Invalid;
@@ -112,6 +116,7 @@ Network_Clear()
 {
   unsigned id, pl;
   /* clear data */
+  players = 0;
   memset(hostPlayer, 0, sizeof(hostPlayer));
   memset(hostPlayer2, 0, sizeof(hostPlayer2));
   memset(hostPing, -1, sizeof(hostPing));
@@ -121,9 +126,7 @@ Network_Clear()
   memset(teamStateReq, 0, sizeof(teamStateReq));
   /* clear remote game configs and versions in database */
   for (id = 0; id < MAX_HOSTS; id++) {
-    if (id>0) {
-      DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
-    }
+    DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
     Version_Clear(&hostVersion[id]);
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
       defTeam[id][pl] = XBTS_Red;
@@ -334,6 +337,9 @@ Network_SetPlayer (unsigned id, int player, XBAtom atom)
   assert (id < MAX_HOSTS);
   assert (player < MAX_PLAYER);
   hostPlayer[id][player] = atom;
+  if (atom != ATOM_INVALID) {
+    players += 1;
+  }
 } /* Network_SetPlayer */
 
 /*
@@ -373,21 +379,33 @@ Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg)
   Dbg_Network ("received game config from host #%u\n", id);
 #endif
   return atom;
-}
+} /* Network_ReceiveGameConfig */
 
 /*
- * configure game data from game config struct
+ * prepare player databases of a new client for player configs
  */
-void
+XBBool
 Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
 {
   unsigned       i;
   char           name[256];
   char           tmp[256];
+  /* check player count */
+  if (id==0 && players>0) {
+    Dbg_Network("final players: current=%u, received=%u, max=%u\n", players, cfg->num, MAX_PLAYER);
+    if (players != cfg->num) {
+      Dbg_Network("async player configs\n");
+      return XBFalse;
+    }
+    players = 0;
+  } else {
+    Dbg_Network("players: current=%u, expected=%u, max=%u\n", players, cfg->num, MAX_PLAYER);
+    if (cfg->num + players > MAX_PLAYER) {
+      Dbg_Network("too many players!\n");
+      return XBFalse;
+    }
+  }
   /* init player configs */
-#ifdef DEBUG_NETWORK
-  Dbg_Network("expecting %u players\n", cfg->num);
-#endif
   for (i = 0; i < cfg->num; i ++) {
     assert (ATOM_INVALID != cfg->player[i]);
     strcpy (name, GUI_AtomToString (cfg->player[i]) );
@@ -407,12 +425,12 @@ Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
   for (; i < NUM_LOCAL_PLAYER; i ++) {
     Network_SetPlayer (id, i, ATOM_INVALID);
   }
+  Dbg_Network("players currently assigned= %u\n", players);
   /* inform user interface */
   Network_QueueEvent (XBNW_GameConfig, id);
   /* that's all */
-  return;
-} /* Network_ReceiveGameConfig */
-
+  return XBTrue;
+} /* Network_ApplyGameConfig */
 
 /*****************
  * player config *
