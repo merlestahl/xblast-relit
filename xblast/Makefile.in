@@ -175,7 +175,7 @@ xblast_SOURCES = xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	x11c_text.h x11c_tile.h x11c_sprite.h 	x11c_pixmap.h\
 	x11_sound.h x11_socket.h x11_joystick.h  bot.h shrinkdat.h\
 	version.h  x11c_sprite.h socket.h  gui.h geom.h config.h snd.h\
-	common.h menu_layout.h chat.h chat.c
+	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h
 
 
 EXTRA_DIST = xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
@@ -226,7 +226,8 @@ am_xblast_OBJECTS = xblast.$(OBJEXT) util.$(OBJEXT) str_util.$(OBJEXT) \
 	x11_msgbox.$(OBJEXT) x11c_init.$(OBJEXT) x11c_image.$(OBJEXT) \
 	x11c_text.$(OBJEXT) x11c_tile.$(OBJEXT) x11c_sprite.$(OBJEXT) \
 	x11c_pixmap.$(OBJEXT) x11_sound.$(OBJEXT) x11_socket.$(OBJEXT) \
-	x11_joystick.$(OBJEXT) bot.$(OBJEXT) chat.$(OBJEXT)
+	x11_joystick.$(OBJEXT) bot.$(OBJEXT) chat.$(OBJEXT) \
+	menu_edit.$(OBJEXT)
 xblast_OBJECTS = $(am_xblast_OBJECTS)
 xblast_LDADD = $(LDADD)
 xblast_DEPENDENCIES =
@@ -271,8 +272,8 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/intro.Po ./$(DEPDIR)/introdat.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/level.Po ./$(DEPDIR)/map.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/menu.Po ./$(DEPDIR)/menu_control.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/menu_extras.Po ./$(DEPDIR)/menu_game.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/menu_level.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/menu_edit.Po ./$(DEPDIR)/menu_extras.Po \
+@AMDEP_TRUE@	./$(DEPDIR)/menu_game.Po ./$(DEPDIR)/menu_level.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/menu_network.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/menu_player.Po ./$(DEPDIR)/mi_base.Po \
 @AMDEP_TRUE@	./$(DEPDIR)/mi_button.Po ./$(DEPDIR)/mi_color.Po \
@@ -307,7 +308,7 @@ DIST_SOURCES = $(xblast_SOURCES) $(xbsndsrv_SOURCES)
 DIST_COMMON = README $(srcdir)/Makefile.in $(srcdir)/configure AUTHORS \
 	COPYING ChangeLog INSTALL Makefile.am NEWS acinclude.m4 \
 	aclocal.m4 config.guess config.sub configure configure.in \
-	depcomp install-sh ltmain.sh missing mkinstalldirs
+	depcomp install-sh missing mkinstalldirs
 SOURCES = $(xblast_SOURCES) $(xbsndsrv_SOURCES)
 
 all: all-am
@@ -419,6 +420,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/map.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/menu.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/menu_control.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/menu_edit.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/menu_extras.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/menu_game.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/menu_level.Po@am__quote@
