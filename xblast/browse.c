@@ -23,24 +23,24 @@
 #include "browse.h"
 
 /*
- * local constans
+ * local constants
  */
 const unsigned char magicWord[6]    = { 'X', 'B', 'L', 'A', 'S', 'T' };
 const unsigned char protocolVersion = 1u;
 
 /*
- * buffer parsen
+ * check for query format
  */
-static XBBrowseTeleType 
+static XBBrowseTeleType
 ParseQuery (XBBrowseTeleQuery *tele, const unsigned char *buf, size_t len)
 {
   return (0 == len) ? XBBT_Query : XBBT_None;
 } /* ParseQuery */
 
 /*
- * buffer parsen
+ * check for reply format
  */
-static XBBrowseTeleType 
+static XBBrowseTeleType
 ParseReply (XBBrowseTeleReply *tele, const unsigned char *buf, size_t len)
 {
   size_t i = 0;
@@ -63,8 +63,8 @@ ParseReply (XBBrowseTeleReply *tele, const unsigned char *buf, size_t len)
   }
   memcpy (tele->game, buf + i, sizeof (tele->game));
   i += sizeof (tele->game);
-  memcpy (tele->host, buf + i, sizeof (tele->host)); // XBCC 
-  i += sizeof (tele->host); // XBCC 
+  memcpy (tele->host, buf + i, sizeof (tele->host));
+  i += sizeof (tele->host);
   /* num lives */
   if (i >= len) {
     return XBBT_None;
@@ -81,10 +81,10 @@ ParseReply (XBBrowseTeleReply *tele, const unsigned char *buf, size_t len)
   }
   tele->frameRate = buf[i ++];
   return (i == len) ? XBBT_Reply : XBBT_None;
-} /* ParseQuery */
+} /* ParseReply */
 
 /*
- * buffer parsen
+ * check for newgame format
  */
 static XBBrowseTeleType
 ParseNewGame (XBBrowseTeleNewGame *tele, const unsigned char *buf, size_t len)
@@ -131,10 +131,10 @@ ParseNewGame (XBBrowseTeleNewGame *tele, const unsigned char *buf, size_t len)
   }
   tele->frameRate = buf[i ++];
   return (i == len) ? XBBT_NewGame : XBBT_None;
-} /* ParseQuery */
+} /* ParseNewGame */
 
 /*
- * buffer parsen
+ * check for newgameok = close format
  */
 static XBBrowseTeleType
 ParseNewGameOK (XBBrowseTeleNewGameOK *tele, const unsigned char *buf, size_t len)
@@ -146,12 +146,13 @@ ParseNewGameOK (XBBrowseTeleNewGameOK *tele, const unsigned char *buf, size_t le
   }
   tele->gameID = (int) buf[i] + ((int) buf[i+1] << 8) + ((int) buf[i+2] << 16) + ((int) buf[i+3] << 24);
   i+=4;
-  return (i == len) ? XBBT_NewGameOK : XBBT_None;  
-}
+  return (i == len) ? XBBT_NewGameOK : XBBT_None;
+} /* ParseNewGameOk */
+
 /*
- * buffer parsen
+ * check browse layer and parse contained data
  */
-XBBrowseTeleType 
+XBBrowseTeleType
 BrowseTele_Parse (XBBrowseTele *tele, const unsigned char *buf, size_t len)
 {
   size_t i;
@@ -159,7 +160,7 @@ BrowseTele_Parse (XBBrowseTele *tele, const unsigned char *buf, size_t len)
   assert (NULL != tele);
   assert (NULL != buf);
 
-  /* parse nagic word */
+  /* parse magic word */
   if (len < sizeof (magicWord)) {
     return XBBT_None;
   }
@@ -167,7 +168,7 @@ BrowseTele_Parse (XBBrowseTele *tele, const unsigned char *buf, size_t len)
     return XBBT_None;
   }
   i = sizeof (magicWord);
-  /* check protocoll version */
+  /* check protocol version */
   if (i >= len) {
     return XBBT_None;
   }
@@ -189,15 +190,15 @@ BrowseTele_Parse (XBBrowseTele *tele, const unsigned char *buf, size_t len)
   switch (tele->type) {
   case XBBT_Query: return ParseQuery (&tele->query, buf + i, len - i);
   case XBBT_Reply: return ParseReply (&tele->reply, buf + i, len - i);
-  case XBBT_NewGame  : return ParseNewGame (&tele->newGame, buf+i, len-i); break;     //XBCC
-  case XBBT_NewGameOK: return ParseNewGameOK (&tele->newGameOK, buf+i,len-i); break;  //XBCC
+  case XBBT_NewGame  : return ParseNewGame (&tele->newGame, buf+i, len-i); break;
+  case XBBT_NewGameOK: return ParseNewGameOK (&tele->newGameOK, buf+i,len-i); break;
   default:         return XBBT_None;
   }
 } /* BrowseTele_Parse */
 
 /*
- * gemeinsame Daten schreiben
- */ 
+ * write the browse header to buffer
+ */
 static size_t
 WriteAny (const XBBrowseTeleAny *tele, unsigned char *buf)
 {
@@ -216,7 +217,7 @@ WriteAny (const XBBrowseTeleAny *tele, unsigned char *buf)
 } /* WriteAny */
 
 /*
- * spezifische Daten schreiben
+ * write query data to buffer
  */
 static size_t
 WriteQuery (const XBBrowseTeleQuery *tele, unsigned char *buf)
@@ -225,7 +226,7 @@ WriteQuery (const XBBrowseTeleQuery *tele, unsigned char *buf)
 } /* WriteQuery */
 
 /*
- * spezifische Daten schreiben
+ * write reply data to buffer
  */
 static size_t
 WriteReply (const XBBrowseTeleReply *tele, unsigned char *buf)
@@ -246,10 +247,10 @@ WriteReply (const XBBrowseTeleReply *tele, unsigned char *buf)
   buf[i ++] =  tele->frameRate;
   Dbg_Out("%s\n%s\n",tele->game,tele->host);
   return i;
-} /* WriteQuery */
+} /* WriteReply */
 
 /*
- * spezifische Daten schreiben
+ * write NewGame data to buffer
  */
 static size_t
 WriteNewGame (const XBBrowseTeleNewGame *tele, unsigned char *buf)
@@ -263,8 +264,6 @@ WriteNewGame (const XBBrowseTeleNewGame *tele, unsigned char *buf)
   buf[i ++] =  tele->version[2];
   memcpy (buf + i, tele->game, sizeof (tele->game));
   i += sizeof (tele->game);
-  /*  memcpy (buf + i, tele->host, sizeof (tele->host));
-      i += sizeof (tele->game);*/
   buf[i ++] =  tele->gameID       & 0xFF;
   buf[i ++] = (tele->gameID >> 8) & 0xFF;
   buf[i ++] = (tele->gameID >>16) & 0xFF;
@@ -274,10 +273,10 @@ WriteNewGame (const XBBrowseTeleNewGame *tele, unsigned char *buf)
   buf[i ++] =  tele->numWins;
   buf[i ++] =  tele->frameRate;
   return i;
-} /* WriteQuery */
+} /* WriteNewGame */
 
 /*
- * spezifische Daten schreiben
+ * write NewGameOk data to buffer
  */
 static size_t
 WriteNewGameOK (const XBBrowseTeleNewGameOK *tele, unsigned char *buf)
@@ -289,16 +288,15 @@ WriteNewGameOK (const XBBrowseTeleNewGameOK *tele, unsigned char *buf)
   buf[i ++] = (tele->gameID >>16) & 0xFF;
   buf[i ++] = (tele->gameID >>24) & 0xFF;
   return i;
-} /* WriteQuery */
+} /* WriteNewGameOk */
 
-/* 
- * Telegramm in Bufferschreiben
- */ 
-size_t 
+/*
+ * write complete browse layer to buffer
+ */
+size_t
 BrowseTele_Write (const XBBrowseTeleAny *tele, unsigned char *buf)
 {
   size_t nBytes;
-  
   assert (NULL != tele);
   assert (NULL != buf);
   /* write header */
@@ -306,15 +304,13 @@ BrowseTele_Write (const XBBrowseTeleAny *tele, unsigned char *buf)
   switch (tele->type) {
   case XBBT_Query    : nBytes += WriteQuery ((XBBrowseTeleQuery *) tele, buf + nBytes); break;
   case XBBT_Reply    : nBytes += WriteReply ((XBBrowseTeleReply *) tele, buf + nBytes); break;
-  case XBBT_NewGame  : nBytes += WriteNewGame ((XBBrowseTeleNewGame *) tele, buf + nBytes); break;  //XBCC
-  case XBBT_NewGameOK: nBytes += WriteNewGameOK ((XBBrowseTeleNewGameOK *) tele, buf + nBytes); break;  //XBCC
+  case XBBT_NewGame  : nBytes += WriteNewGame ((XBBrowseTeleNewGame *) tele, buf + nBytes); break;
+  case XBBT_NewGameOK: nBytes += WriteNewGameOK ((XBBrowseTeleNewGameOK *) tele, buf + nBytes); break;
   default:         break;
   }
   /* that's all */
   return nBytes;
 } /* BrowseTele_Write */
-
-
 
 /*
  * end of file browse.c
