@@ -1,3 +1,83 @@
+2005-01-05 18:14  alfie
+
+	* Makefile.am, configure, version.h: Bumped version for release,
+	  did autogen.sh for release, too.
+
+2005-01-05 18:12  alfie
+
+	* xbsndck.sh[DEAD], xbsndsrv.c: Cleaned up.
+
+2005-01-04 16:58  iskywalker
+
+	* configure.in: optimized
+
+2005-01-04 16:19  iskywalker
+
+	* xbsndsrv.c: final version (haha)
+
+2005-01-04 15:53  iskywalker
+
+	* Makefile.am, configure.in: autoconf tools rpaired
+
+2005-01-04 04:02  iskywalker
+
+	* x11c_init.c, xbsndsrv.c: corrections, xbsndsrv n==0, is EOF,
+	  XFree xsh not xch 2 times
+
+2005-01-02 20:36  iskywalker
+
+	* atom.c, x11c_image.c, x11c_init.c, xbsndsrv.c: Stefan proposals
+
+2004-12-21 03:19  iskywalker
+
+	* Makefile.am, map.c, xbsndck.sh, xbsndsrv.c: checking for running
+	  xblast versions
+
+2004-12-19 16:05  iskywalker
+
+	* xbsndsrv.c: fixed bug for creating file
+
+2004-12-06 16:41  lodott
+
+	* player.c: fixed reclives level entry, doesn't overwrite maxLives
+	  anymore
+
+2004-12-04 07:04  lodott
+
+	* cfg_level.c: complete revision: some cleanup, parse levels with
+	  -check instead of config; let client reject a level proposal if
+	  it parses with warnings
+
+2004-12-04 07:01  lodott
+
+	* info.c, info.h, level.c, level.h: store game mode in info.c
+
+2004-12-04 06:58  lodott
+
+	* map.c: splitting map into parse and configure step
+
+2004-12-04 06:57  lodott
+
+	* game_client.c, game_server.c: minor fix for clean end of game
+
+2004-12-04 04:21  iskywalker
+
+	* xbsndsrv.c: checking for multiple sound servers
+
+2004-12-04 02:44  lodott
+
+	* cfg_game.h, menu_network.c, mi_host.c, network.c, network.h,
+	  server.c, server.h: standard is now previous STATES with
+	  simplified request handling	(imitating the previous standard
+	  plus Ready states and dynamic team mode) REQUESTS flag adds
+	  detailed request info OLDMENUS flag for old code (not tested,
+	  expect to be removed soon)
+
+2004-12-04 02:35  lodott
+
+	* com_to_client.c: disable server listening to "toggle" signals
+	  from client
+
 2004-12-01 13:40  lodott
 
 	* map.c: correcting extra probabilities
