@@ -181,7 +181,7 @@ LocalRunLevel (int numActive, const DBRoot *level)
       }  
 /* finish demo file if needed */
   if (localGame.setup.recordDemo) {
-    DemoFinishLevel (gameTime,winner);
+    DemoFinishLevel (gameTime,winner, "l");
   }
   /* calc result etc */
   msg = LevelResult (gameTime, &lastTeam, localGame.players.num, level, XBTrue);

@@ -441,7 +441,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
   }
   /* finish demo file if requested */
   if (serverGame.setup.recordDemo) {
-    DemoFinishLevel (gameTime,winner);
+    DemoFinishLevel (gameTime,winner, "s");
   }
   Dbg_Game("waiting for clients to send winner\n");
   Server_SetLevelWinners(0,lastTeam);

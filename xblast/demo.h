@@ -41,7 +41,7 @@ extern void DemoInitLevel (XBAtom level);
 /* game recording */
 extern void DemoRecordFrame (int gameTime, const PlayerAction *pa);
 /* finish recording */
-extern void DemoFinishLevel (int gameTime,int winner);
+extern void DemoFinishLevel (int gameTime,int winner, const char *type);
 extern void DemoFinishGame (void);
 /* get game config for playback */
 extern XBBool DemoPlaybackConfig (CFGGame *);

@@ -127,7 +127,7 @@ StorePlayerActions (int gameTime)
  * finish level recording
  */
 void
-DemoFinishLevel (int gameTime, int winner)
+DemoFinishLevel (int gameTime, int winner, const char *type)
 {
   struct tm *tm;
   char tmp[256];
@@ -141,7 +141,7 @@ DemoFinishLevel (int gameTime, int winner)
   /* create file name */
   tm = localtime (&cfgDemo.time);
   assert (NULL != tm);
-  sprintf (tmp, "%04d_%02d_%02d_%02d%02d_%02d_%s",
+  sprintf (tmp, "%s_%04d_%02d_%02d_%02d%02d_%02d_%s", type,
 	   tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday,
 	   tm->tm_hour, tm->tm_min,tm->tm_sec,
 	   GUI_AtomToString (cfgDemo.level));
