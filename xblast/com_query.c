@@ -59,7 +59,7 @@ Query_Send (XBComm *comm, const struct timeval *tv)
   Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
   /* mark time */
   qComm->tvSend = *tv;
-  Dbg_Out("Query %u#%u to %s:%hu\n",fd,qComm->serial,qComm->addrBroadcast, qComm->port);
+  Dbg_Out("%u#%u: Query to %s:%hu\n",fd,qComm->serial,qComm->addrBroadcast, qComm->port);
 } /* Query_Poll */
 
 /*
@@ -79,7 +79,7 @@ HandleReply (XBCommQuery *qComm, const XBBrowseTeleReply *tele, const char *host
   sprintf (version, "V%u.%u.%u", (unsigned) tele->version[0], (unsigned) tele->version[1], (unsigned) tele->version[2]);
   /* check if it is response to latest query */
   if ( tele->any.serial != qComm->serial ) {
-    Dbg_Out("Reply %u#%u, expected serial %u\n", fd, tele->any.serial, qComm->serial);
+    Dbg_Out("%u#%u: received Reply ignored, expected serial %u\n", fd, tele->any.serial, qComm->serial);
     return;
   }
   /* check version and source, inform client */
@@ -87,21 +87,21 @@ HandleReply (XBCommQuery *qComm, const XBBrowseTeleReply *tele, const char *host
     /* versions match */
     if (strlen(tele->host)<=0) {
       /* server reply: host entry is empty/NULL */
-      Dbg_Out ("Reply %u#%u: game \"%s\" at %s:%hu (%ld msec)\n", fd, tele->any.serial, tele->game, host, tele->port, msec);
+      Dbg_Out ("%u#%u: received Reply, game \"%s\" at %s:%hu (%ld msec)\n", fd, tele->any.serial, tele->game, host, tele->port, msec);
       Client_ReceiveReply (host, tele->port, msec, version, tele->game, tele->numLives, tele->numWins, tele->frameRate);
     } else {
       /* central reply: host entry not empty*/
-      Dbg_Out ("Reply %u#%u: game \"%s\" at %s:%hu (from central %ld msec)\n", fd, tele->any.serial, tele->game, tele->host, tele->port, msec);
+      Dbg_Out ("%u#%u: received Reply. game \"%s\" at %s:%hu (from central %ld msec)\n", fd, tele->any.serial, tele->game, tele->host, tele->port, msec);
       Client_ReceiveReply (tele->host, tele->port, msec, version, tele->game, tele->numLives, tele->numWins, tele->frameRate);
     }
   } else {
     /* versions don't match */
     if(strlen(tele->host)<=0) {
       /* server reply */
-      Dbg_Out ("Reply %u#%u: game \"%s\" at %s:%hu (%ld msec), WRONG VERSION %s\n", fd, tele->any.serial, tele->game, host, tele->port, msec, version);
+      Dbg_Out ("%u#%u: receivd Reply, game \"%s\" at %s:%hu (%ld msec), WRONG VERSION %s\n", fd, tele->any.serial, tele->game, host, tele->port, msec, version);
     } else {
       /* central reply */
-      Dbg_Out ("Reply %u#%u: game \"%s\" at %s:%hu (from central %ld msec), WRONG VERSION %s\n", fd, tele->any.serial, tele->game, tele->host, tele->port, msec, version);
+      Dbg_Out ("%u#%u: receivd Reply, game \"%s\" at %s:%hu (from central %ld msec), WRONG VERSION %s\n", fd, tele->any.serial, tele->game, tele->host, tele->port, msec, version);
     }
   }
 } /* HandleReply */

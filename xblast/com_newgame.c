@@ -51,19 +51,44 @@ typedef struct {
 } XBCommNewGame;
 
 /*
- * local 
+ * prepend waiting/scores to game name
  */
-/* GAMEONFIX */
+void
+PrependData(int num, const char *score, char *name) {
+  char tempString[48];
+  int len;
+  /* create string to prepend */
+  if (num>0) {
+    /* server is waiting */
+    sprintf(tempString,"%d:",num);
+  } else {
+    /* game is busy */
+    if (strlen(score)<48) {
+      strcpy (tempString,score);
+    }
+  }
+  /* append base name, max 48 bytes */
+  len = strlen(tempString);
+  strncpy(tempString+len,name,48-len);
+  /* ensure that new string is null-terminated*/
+  tempString[47]=(char) '\0';
+  /* set as new basename */
+  strncpy(name,tempString,48);
+} /* PrependData */
+
+/*
+ * inform central of current game data
+ */
 void
 NewGame_Send (XBComm *comm, const struct timeval *tv, int num, const char *score)
-/* GAMEONFIX */
 {
   XBBrowseTeleNewGame tele;
   XBCommNewGame *qComm = (XBCommNewGame *) comm;
-  char tempString[48];
+  int fd = Socket_Fd(CommSocket(comm));
+
   assert (NULL != qComm);
   assert (NULL != tv);
-  /* send cyclic datagram */
+  /* create telegram structure */
   tele.any.type   = XBBT_NewGame;
   tele.any.serial = ++ qComm->serial;
   tele.gameID     = qComm->gameID;
@@ -73,28 +98,13 @@ NewGame_Send (XBComm *comm, const struct timeval *tv, int num, const char *score
   tele.version[2] = VERSION_PATCH;
   tele.numLives   = qComm->numLives;
   tele.numWins    = qComm->numWins;
-  tele.frameRate  = qComm->frameRate;
-  strncpy (tele.game, qComm->game, sizeof (tele.game));  
-  /* Kunis patch */
-  if (num>0) {
-    /* server is waiting */
-    sprintf(tempString,"%d:",num);
-  } else {
-    /* game is busy */
-    if(strlen(score)<48) {
-      strcpy (tempString,score);
-      tele.frameRate = 0;
-    }
-  }
-  /* prepend string to game name */
-  strncpy(tempString+strlen(tempString),tele.game,48-strlen(tempString));
-  strncpy(tele.game,tempString,48);
-  tempString[47]=(char) '\0'; /* ensure terminating null char 
-				 (or tempString=(char)0; */
+  tele.frameRate  = (num>0) ? qComm->frameRate : 0;
+  strncpy (tele.game, qComm->game, sizeof (tele.game));
+  PrependData(num,score,tele.game);
   /* send data */
   Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
   /* mark time */
-  Dbg_Out("Send game config to central at %s:%i\n",qComm->addrBroadcast, qComm->port);
+  Dbg_Out("%u#%u: queue NewGame to central at %s:%hu\n",fd,qComm->serial,qComm->addrBroadcast, qComm->port);
   qComm->tvSend = *tv;
 } /* NewGame_Poll */
 
@@ -103,6 +113,7 @@ NewGame_Close (XBComm *comm, const struct timeval *tv)
 {
   XBBrowseTeleNewGameOK tele;
   XBCommNewGame *qComm = (XBCommNewGame *) comm;
+  int fd = Socket_Fd(CommSocket(comm));
 
   assert (NULL != qComm);
   assert (NULL != tv);
@@ -113,24 +124,25 @@ NewGame_Close (XBComm *comm, const struct timeval *tv)
   /* send data */
   Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
   /* mark time */
-  Dbg_Out("Send start/close to central at %s:%i\n",qComm->addrBroadcast, qComm->port);
+  Dbg_Out("%u#%u: queue NewGameOk to central at %s:%hu\n",fd,qComm->serial,qComm->addrBroadcast, qComm->port);
   qComm->tvSend = *tv;
 } /* NewGame_Poll */
 
 /*
- * ein server hat eine Antwort geschickt
+ * server or central sent Reply to Query
  */
 static void
 HandleReply (XBCommNewGame *qComm, const XBBrowseTeleNewGameOK *tele, const char *host)
 {
   long  msec;
   struct timeval tv;
+  int fd = Socket_Fd(CommSocket((XBComm *) qComm));
 
   /* calculate sping time */
   gettimeofday (&tv, NULL);
   msec = (tv.tv_sec - qComm->tvSend.tv_sec) * 1000L + (tv.tv_usec - qComm->tvSend.tv_usec) / 1000L;
   /* inform application */
-  Dbg_Out ("NewGame response from %s (%ld msec), game id = %i\n", host, msec, tele->gameID);
+  Dbg_Out ("%u#%u: receive NewGameOk from %s (%ld msec), game id = %i\n", fd, qComm->serial, host, msec, tele->gameID);
   qComm->gameID=tele->gameID;
 } /* HandleReply */
 
