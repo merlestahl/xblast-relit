@@ -38,6 +38,7 @@ typedef struct {
   unsigned char  serial;             /* datagram id */
   struct timeval tvSend;             /* time of last send */
   unsigned       id;                 /* interface id */
+  XBBool         broadcast;          /* broadcast flag */
   XBBool         deleted;            /* deletion flag */
 } XBCommQuery;
 
@@ -146,7 +147,7 @@ DeleteQuery (XBComm *comm)
  * create broadcast socket to query for network games/central games
  */
 XBComm *
-Query_CreateComm (unsigned id, const char *local, const char *remote, unsigned short port)
+Query_CreateComm (unsigned id, const char *local, const char *remote, unsigned short port, XBBool broadcast)
 {
   XBSocket    *pSocket;
   XBCommQuery *qComm;
@@ -170,6 +171,7 @@ Query_CreateComm (unsigned id, const char *local, const char *remote, unsigned s
   qComm->tvSend.tv_sec  = 0;
   qComm->tvSend.tv_usec = 0;
   qComm->id             = id;
+  qComm->broadcast      = broadcast;
   qComm->deleted        = XBFalse;
   /* that's all ? */
   return &qComm->browse.comm;
@@ -202,7 +204,7 @@ Query_Send (XBComm *comm, const struct timeval *tv)
   tele.any.type   = XBBT_Query;
   tele.any.serial = ++ qComm->serial;
   /* queue data */
-  Browse_Send (&qComm->browse, qComm->addrRemote, qComm->port, XBTrue, &tele.any);
+  Browse_Send (&qComm->browse, qComm->addrRemote, qComm->port, qComm->broadcast, &tele.any);
   /* mark time */
   qComm->tvSend = *tv;
   Dbg_Query("queued query #%u to %s:%hu\n",qComm->serial,qComm->addrRemote, qComm->port);
