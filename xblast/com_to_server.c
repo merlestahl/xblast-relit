@@ -258,18 +258,18 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
     }
     break;
   case XBT_ID_HostChangeReq:
-    if (len == 3) {
+    if (len == 2) {
       Dbg_C2S("server has sent host state\n");
-      Client_ReceiveHostStateReq (data[0], data[1], data[2]);
+      Client_ReceiveHostStateReq (Net_TeleIOB(tele), data[0], data[1]);
     } else {
       Dbg_C2S("server has sent invalid host state!\n");
       return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_TeamChangeReq:
-    if (len == 4) {
+    if (len == 3) {
       Dbg_C2S("server has sent team state request!\n");
-      Client_ReceiveTeamStateReq (data[0], data[1], data[2], data[3]);
+      Client_ReceiveTeamStateReq (Net_TeleIOB(tele), data[0], data[1], data[2]);
     } else {
       Dbg_C2S("server has sent invalid team state!\n");
       return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;

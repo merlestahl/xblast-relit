@@ -549,15 +549,14 @@ S2C_SendTeamState (unsigned id, unsigned host, unsigned player, unsigned team)
 void
 S2C_SendHostStateReq (unsigned id, unsigned who, unsigned hostID, unsigned state)
 {
-  unsigned char tmp[3];
+  unsigned char tmp[2];
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
-  tmp[0] = who & 0xff;
-  tmp[1] = hostID & 0xff;
-  tmp[2] = state & 0xff;
-  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChangeReq, (XBTeleIOB) id, tmp, sizeof(tmp) ) );
+  tmp[0] = hostID & 0xff;
+  tmp[1] = state & 0xff;
+  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChangeReq, (XBTeleIOB) who & 0xFF, tmp, sizeof(tmp) ) );
   Dbg_S2C("queued host state request #%u:#%u->%u to host #%u\n", who, hostID, state, id);
 } /* S2C_SendHostStateReq */
 
@@ -567,16 +566,15 @@ S2C_SendHostStateReq (unsigned id, unsigned who, unsigned hostID, unsigned state
 void
 S2C_SendTeamStateReq (unsigned id, unsigned who, unsigned hostID, unsigned player, unsigned team)
 {
-  unsigned char tmp[4];
+  unsigned char tmp[3];
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
-  tmp[0] = who & 0xff;
-  tmp[1] = hostID & 0xff;
-  tmp[2] = player & 0xff;
-  tmp[3] = team & 0xff;
-  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChangeReq, (XBTeleIOB) id, tmp, sizeof(tmp) ) );
+  tmp[0] = hostID & 0xff;
+  tmp[1] = player & 0xff;
+  tmp[2] = team & 0xff;
+  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChangeReq, (XBTeleIOB) who & 0xFF , tmp, sizeof(tmp) ) );
   Dbg_S2C("queued team state request to host #%u:#%u(%u)->%u to host #%u\n", who, hostID, player, team, id);
 
 } /* S2C_SendTeamStateReq */
