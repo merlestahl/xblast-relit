@@ -1867,8 +1867,6 @@ FartOnOtherPlayers (BMPlayer *ps)
   }
   return (count>0);
 }
-
-
 /**/
 /* public function Swap_color_other_players */
 /**/
@@ -1876,7 +1874,7 @@ void
 SwapColorOtherPlayers (int team)
 {
   int count=0;
-  int D[6];
+  int D[MAX_PLAYER];
   int RR;
   int player;
 
@@ -1926,46 +1924,121 @@ SwapColorOtherPlayers (int team)
     }
 }
 
+/**/
+/* public function Swap_color_other_players2 */
+/**/
+void
+SwapColorOtherPlayers2 (int team)
+{
+  int count=0;
+  int D[MAX_PLAYER];
+  int RR;
+  int player;
+  int swapper=0;
+
+  fprintf(stderr,"count %i \n",count);
+  if(numPlayer==2)
+    {
+      RR=((player_stat[0].sprite)->player).player;
+      ((player_stat[0].sprite)->player).player=((player_stat[1].sprite)->player).player;
+      ((player_stat[1].sprite)->player).player=RR;
+      MarkMazeSprite(player_stat[0].sprite);
+      MarkMazeSprite(player_stat[1].sprite);
+    }
+  else
+    {
+
+      for (player = 0; player <numPlayer; player ++) 
+	{
+	  if(player_stat[player].lives)
+	    {
+	      if (((player_stat[player].team) != team)  )
+		{
+		  D[count]=player;
+		  count++;
+		}
+	      else
+		{
+		  swapper=player;
+		}
+	    }
+	}
+
+      if(count>2) 
+	{
+	  RR=((player_stat[D[0]].sprite)->player).player;
+	  for (player = 0; player<count-1; player++ )
+	    {
+	      ((player_stat[D[player]].sprite)->player).player=((player_stat[D[player+1]].sprite)->player).player;
+	      MarkMazeSprite(player_stat[D[player]].sprite);
+	    }
+	  ((player_stat[D[count-1]].sprite)->player).player=RR;
+	  MarkMazeSprite(player_stat[D[count-1]].sprite);
+	}
+      /* 2 or 3 players, count 1 or 2 */
+      else
+	{
+	  if(count>0){
+	    fprintf(stderr,"count %i numPlayer %i\n", count,numPlayer);
+	    if(count==1)
+	      D[1]=swapper;
+	    
+	    RR=((player_stat[D[0]].sprite)->player).player;
+	    ((player_stat[D[0]].sprite)->player).player=((player_stat[D[1]].sprite)->player).player;
+	    ((player_stat[D[1]].sprite)->player).player=RR;
+	    MarkMazeSprite((player_stat[D[0]].sprite));
+	    MarkMazeSprite((player_stat[D[1]].sprite));
+	  }
+	  
+	  
+	}
+    }
+}
+
 /*Skywalker */
 
- /* Added by "Belgium Guys" */ /**/
- /* Added by "Belgium Guys" */ /* public function steal_bombs_other_players */
- /* Added by "Belgium Guys" */ /**/
-/* Added by "Belgium Guys" */ int
-/* Added by "Belgium Guys" */ StealBombsOtherPlayers (int team)
-     /* Added by "Belgium Guys" */ {
-  /* Added by "Belgium Guys" */   int count = 0;
-  /* Added by "Belgium Guys" */   int player;
-  /* Added by "Belgium Guys" */ 
-  /* Added by "Belgium Guys" */   for (player = 0; player <numPlayer; player ++) {
-    /* Added by "Belgium Guys" */     if (player_stat[player].team != team)
-      /* Added by "Belgium Guys" */     {
-      /* Added by "Belgium Guys" */ 	if(player_stat[player].bombs > 0) {
-	/* Added by "Belgium Guys" */ 		player_stat[player].bombs--;
-	/* Added by "Belgium Guys" */ 		count++; }
- /* Added by "Belgium Guys" */     }
-    /* Added by "Belgium Guys" */   }
-  /* Added by "Belgium Guys" */   return count;
-  /* Added by "Belgium Guys" */ }
-/* Added by "Belgium Guys" */ /**/
-/* Added by "Belgium Guys" */ /* public function steal_range_other_players */
-/* Added by "Belgium Guys" */ /**/
-/* Added by "Belgium Guys" */ int
-/* Added by "Belgium Guys" */ StealRangeOtherPlayers (int team)
-     /* Added by "Belgium Guys" */ {
-  /* Added by "Belgium Guys" */   int count = 0;
-  /* Added by "Belgium Guys" */   int player;
-  /* Added by "Belgium Guys" */   for (player = 0; player <numPlayer; player ++) {
-    /* Added by "Belgium Guys" */     if (player_stat[player].team != team)
-      /* Added by "Belgium Guys" */     {
-      /* Added by "Belgium Guys" */         if(player_stat[player].range > 1) {
-	/* Added by "Belgium Guys" */                 player_stat[player].range--;
-	/* Added by "Belgium Guys" */                 count++; }
-      /* Added by "Belgium Guys" */     }
-    /* Added by "Belgium Guys" */   }
-  /* Added by "Belgium Guys" */   return count;
-  /* Added by "Belgium Guys" */ }
+/**/
+/* public function steal_bombs_other_players */
+/**/
+int
+StealBombsOtherPlayers (int team)
+{
+  int count = 0;
+  int player;
+  
+  for (player = 0; player <numPlayer; player ++) {
+    if (player_stat[player].team != team)
+      {
+       	if(player_stat[player].bombs > 0) {
+	  player_stat[player].bombs--;
+	  count++; }
+      }
+  }
+  return count;
+}
+/**/
+/* public function steal_range_other_players */
+/**/
+int
+StealRangeOtherPlayers (int team)
+{
+  int count = 0;
+  int player;
+  for (player = 0; player <numPlayer; player ++) {
+    if (player_stat[player].team != team)
+      {
+	if(player_stat[player].range > 1) {
+	  player_stat[player].range--;
+	  count++; 
+	}
+      }
+  }
+  return count;
+}
 
+/**/
+/* public function Swap_position_other_players */
+/**/
 void
 SwapPositionOtherPlayers (int team)
 {
@@ -1993,6 +2066,65 @@ SwapPositionOtherPlayers (int team)
   }
   if(count>1) {
     if(first>-1) { player_stat[first].x=x;player_stat[first].y=y; }
+  }
+  	      
+ 
+  if(numPlayer==2) {
+    x=(player_stat[0].x/BLOCK_WIDTH)*BLOCK_WIDTH;
+    y=(player_stat[0].y/BLOCK_HEIGHT)*BLOCK_HEIGHT;
+    player_stat[0].x=(player_stat[1].x/BLOCK_WIDTH)*BLOCK_WIDTH;
+    player_stat[0].y=(player_stat[1].y/BLOCK_HEIGHT)*BLOCK_HEIGHT;
+    player_stat[1].x=x;
+    player_stat[1].y=y;
+  }
+}
+
+/**/
+/* public function Swap_position_other_players2 */
+/**/
+void
+SwapPositionOtherPlayers2 (int team)
+{
+  int x=0,y=0;
+  int first=-1;
+  int player,swapper=0;
+  int count=0;
+ 
+  for (player = 0; player <numPlayer; player ++) {
+    if(player_stat[player].lives) {
+      if ((player_stat[player].team) != team )
+	{
+	  count++;
+	  if(first>-1) {
+	    player_stat[first].x=(player_stat[player].x/BLOCK_WIDTH)*BLOCK_WIDTH;
+	    player_stat[first].y=(player_stat[player].y/BLOCK_HEIGHT)*BLOCK_HEIGHT;
+	    first=player;
+	  } else {
+	    first=player;
+	    x=(player_stat[player].x/BLOCK_WIDTH)*BLOCK_WIDTH;;
+	    y=(player_stat[player].y/BLOCK_HEIGHT)*BLOCK_HEIGHT;;
+	  }
+	}
+      else
+	{
+	  swapper=player; 
+	}
+      }
+  }
+  if(count>1) {
+    if(first>-1) { 
+      player_stat[first].x=x;
+      player_stat[first].y=y; 
+    }
+  }
+  /* count==1 */
+  else{   
+    if(first>-1) { 
+      player_stat[first].x=(player_stat[swapper].x/BLOCK_WIDTH)*BLOCK_WIDTH;
+      player_stat[first].y=(player_stat[swapper].y/BLOCK_HEIGHT)*BLOCK_HEIGHT;
+      player_stat[swapper].x=x;
+      player_stat[swapper].y=y;
+    }
   }
   	      
  
@@ -2393,8 +2525,8 @@ DoAllPlayers (int game_time, int *active_player)
  	}
 	else 
  	  spm_mode = SPM_MAPPED;
-	 	SetSpriteMode (player_stat[player].sprite, spm_mode);
-	 	SetSpriteAnime (player_stat[player].sprite, SpriteZombie);
+	SetSpriteMode (player_stat[player].sprite, spm_mode);
+	SetSpriteAnime (player_stat[player].sprite, SpriteZombie);
 	 	
       }
     }    
