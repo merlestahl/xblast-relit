@@ -99,11 +99,8 @@ EventNewGame (XBCommBrowse *bComm, XBBrowseEvent ev)
   case XBBE_Dgram: Dbg_Newgame("received invalid datagram, ignoring\n"); break;
   case XBBE_Browse: Dbg_Newgame("received invalid browse, ignoring\n"); break;
   case XBBE_Write: Dbg_Newgame("new data waits to be sent\n"); break;
-  case XBBE_Close:
-    Dbg_Newgame("shutdown complete\n");
-    Server_ReceiveNewGameClose();
-    break;
-  default: Dbg_Newgame("unknown browse event!\n");
+  case XBBE_Close: Dbg_Newgame("browse shutdown complete\n"); break;
+  default: Dbg_Newgame("unknown browse event, ignoring!\n");
   }
   return XBFalse;
 } /* EventNewGame */
@@ -120,7 +117,9 @@ DeleteNewGame (XBComm *comm)
   assert (NULL != qComm->addrBroadcast);
   free (qComm->addrBroadcast);
   free (qComm);
-  qComm = NULL;
+  Dbg_Newgame("comm instance removed\n");
+  /* tell server to null query socket */
+  Server_ReceiveNewGameClose();
   return XCR_OK;
 } /* DeleteNewGame  */
 
