@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -40,6 +40,9 @@ typedef struct {
   int patch;
 } XBVersion;
 
+extern const XBVersion Ver_2_10_1;
+/* slowMotionBurst key in map section added */
+
 extern void Version_GetLocal(XBVersion *);
 extern void Version_GetJoint(XBVersion *);
 
@@ -51,7 +54,8 @@ extern XBBool Version_isDefined(const XBVersion *);
 
 extern void Version_Reset();
 extern int Version_Compare(const XBVersion *v1, const XBVersion *v2);
-extern void Version_Join(XBVersion *);
+extern void Version_Join(const XBVersion *);
+extern XBBool Version_AtLeast(const XBVersion *);
 
 #endif
 /*

@@ -31,6 +31,8 @@ static XBVersion jointVersion = {
   VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
 };
 
+const XBVersion Ver_2_10_1= {2,10,1};
+
 /*
  * return local version data as XBVersion
  */
@@ -87,7 +89,9 @@ Version_isDefined(const XBVersion *ver)
 void
 Version_Reset()
 {
+  Dbg_Version("Resetting joint version\n");
   jointVersion = localVersion;
+  Version_ShowData();
 } /* Version_Reset */
 
 /*
@@ -122,8 +126,12 @@ void
 Version_Join(const XBVersion *ver)
 {
   assert(NULL != ver);
-  if (Version_isDefined(ver) && Version_Compare(ver,&jointVersion)<0) {
-    jointVersion = *ver;
+  if (Version_isDefined(ver)) {
+    Dbg_Version("Joining version %s\n", Version_ToString(ver));
+    if (Version_Compare(ver,&jointVersion)<0) {
+      jointVersion = *ver;
+    }
+    Version_ShowData();
   }
 } /* Version_Join */
 
@@ -133,8 +141,18 @@ Version_Join(const XBVersion *ver)
 void
 Version_ShowData()
 {
-  Dbg_Out("***\nlocal version = %s\njoint version = %s\n***\n", Version_ToString(&localVersion), Version_ToString(&jointVersion));
-} /* ShowData */
+  Dbg_Out("local version = %s\n", Version_ToString(&localVersion));
+  Dbg_Out("joint version = %s\n", Version_ToString(&jointVersion));
+} /* Version_ShowData */
+
+/*
+ * check if joint version is at least given version
+ */
+XBBool
+Version_AtLeast(const XBVersion *ver)
+{
+  return (Version_Compare(&jointVersion, ver) >= 0);
+} /* Version_AtLeast */
 
 /*
  * end of file com.c

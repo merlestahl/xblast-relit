@@ -30,6 +30,7 @@
 #include "info.h"
 #include "str_util.h"
 #include "random.h"
+#include "version.h"
 
 /*
  * local types 
@@ -320,17 +321,17 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
     Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbHidden));
     extraProb.evil = extraProb.invinc;
   }
-  /* SlowFlame has default */
-  if (DB_GetEntryInt (section,atomSlowFlame , &prob) ) {
-    slowFlame =prob;
-  } else {
-    Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomSlowFlame));
-    slowFlame = 1;
+  if (Version_AtLeast(&Ver_2_10_1)) {
+    Dbg_Out("slowMotionBurst!!\n");
+    /* SlowMotionBurst has default, since 2.10.1 */
+    if (DB_GetEntryInt (section,atomSlowFlame , &prob) ) {
+      slowFlame =prob;
+    } else {
+      Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomSlowFlame));
+      slowFlame = 1;
+    }
+    SetSlowMotionBurst(slowFlame);
   }
-  /* remove #if..#endif to reactivate SlowMotionBursts */
-#if 0
-  SetSlowMotionBurst(slowFlame);
-#endif
   /* the layout */
   for (y = 0; y < MAZE_H; y ++) {
     if (! DB_GetEntryString (section, atomArrayRow00[y], &s) ) {
