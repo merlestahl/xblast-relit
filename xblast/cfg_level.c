@@ -82,9 +82,12 @@ static int            indexSorted     = 0;
 static int            indexShuffled   = 0;
 static int            indexTime       = 0;
 
-static DBRoot        *levelRemote;
-static DBRoot        *levelLocal;
-static DBRoot        *levelUnknown;
+static DBRoot        *levelRemote     = NULL;
+static DBRoot        *levelLocal      = NULL;
+
+/******************
+ * local routines *
+ ******************/
 
 /*
  * additional info for new levels files
@@ -99,85 +102,37 @@ InsertLevel (DBSection *section)
 } /* InsertLevel */
 
 /*
- * load level files into database
+ * get game mode string for current level, given section
  */
-void
-LoadLevelConfig (void)
+static unsigned
+GetLevelGameMode (XBAtom atom)
 {
-#ifdef DEBUG
-  Dbg_StartClock ();
-#endif
-  /* create and load level database */
-  dbLevel = DB_Create (DT_Config, atomLevel);
-  assert (dbLevel != NULL);
-  if (DB_LoadDir (dbLevel, GAME_DATADIR"/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel)) {
-    DB_Store (dbLevel);
+  const DBSection *section;
+  const char      *s;
+  int              i;
+  unsigned         gameMode = 0;
+  if (NULL == (section = DB_GetSection (dbLevel, atom) ) ) {
+    return 0;
   }
-#ifdef DEBUG
-  Dbg_Out ("init levels: %lu msec\n", Dbg_FinishClock ());
-#endif
-} /* LoadLevelConfig */
+  if (! DB_GetEntryString (section, atomGameMode, &s) ) {
+    return 0;
+  }
+  for (i = 0; s[i] != 0 && gameModeString[i] != 0; i ++) {
+    if (s[i] == gameModeString[i]) {
+      gameMode |= (1 << i);
+    }
+  }
+  return gameMode;
+} /* GetLevelGameMode */
 
 /*
- * save level database to files
- */
-void
-SaveLevelConfig (void)
-{
-  assert (dbLevel != NULL);
-  if (DB_Changed (dbLevel) ) {
-    DB_Store (dbLevel);
-  }
-} /* SaveLevelConfig */
-
-/*
- * clear local level databases
- */
-void
-FinishLevelConfig (void)
-{
-  DB_Delete (dbLevel);
-  if (NULL != sortedTable) {
-    free (sortedTable);
-  }
-  if (NULL != shuffledTable) {
-    free (shuffledTable);
-  }
-  if (NULL != levelRemote) {
-    DB_Delete (levelRemote);
-  }
-  if (NULL != levelLocal) {
-    DB_Delete (levelLocal);
-  }
-} /* FinishLevelConfig */
-
-/*
- * number of levels in database
- */
-int
-GetNumLevels (void)
-{
-  return DB_NumSections (dbLevel);
-} /* GetNumLevels */
-
-/*
- * get atom for level
- */
-XBAtom
-GetLevelAtom (int index)
-{
-  return DB_IndexSection (dbLevel, index);
-} /* GetLevelAtom */
-
-/*
- * get string of level config
+ * get a level/atom entry from current level
  */
 static const char *
 GetLevelStringByAtom (XBAtom level, XBAtom atom)
 {
   const char      *s;
   const DBSection *section;
-  
   assert (dbLevel != NULL);
   section = DB_GetSection (dbLevel, level);
   if (NULL == section) {
@@ -190,60 +145,12 @@ GetLevelStringByAtom (XBAtom level, XBAtom atom)
 } /* GetLevelString */
 
 /*
- * get name of level
- */
-const char *
-GetLevelNameByAtom (XBAtom level)
-{
-  return GetLevelStringByAtom (level, atomName);
-} /* GetLevelName */
-
-/*
- * is level selected
- */
-XBBool
-GetLevelSelected (XBAtom level)
-{
-  XBBool selected;
-
-  const DBSection *section;
-  
-  assert (dbLevel != NULL);
-  section = DB_GetSection (dbLevel, level);
-  if (NULL == section) {
-    return XBFalse;
-  }
-  if (! DB_GetEntryBool (section, atomSelect, &selected) ) {
-    return XBTrue;
-  }
-  return selected;
-} /* GetLevelSelected */
-
-/*
- * Update Level in Database
- */
-void
-StoreLevelSelected (XBAtom atom, XBBool select)
-{
-  DBSection *section;
-
-  assert (NULL != dbLevel);
-
-  section = DB_CreateSection (dbLevel, atom);
-  assert (section != NULL);
-  /* we only change data not stored in file */
-  Dbg_Out("Level select %s = %d\n",GetLevelNameByAtom(atom),select);
-  (void) DB_CreateEntryBool (section, atomSelect,  select);
-} /* StoreLevelSelection */
-
-/*
- * get shuffle index for level
+ * get shuffle index for current level, section atom
  */
 static XBBool
 GetLevelShuffle (XBAtom level, int *pShuffle)
 {
   const DBSection *section;
-  
   /* sanity checks */
   assert (pShuffle != NULL);
   assert (dbLevel  != NULL);
@@ -259,15 +166,13 @@ GetLevelShuffle (XBAtom level, int *pShuffle)
 } /* GetLevelShuffle */
 
 /*
- * Update Level in Database
+ * store shuffle index in current level, section atom
  */
 static void
 StoreLevelShuffle (XBAtom atom, int shuffle)
 {
   DBSection *section;
-
   assert (NULL != dbLevel);
-
   section = DB_CreateSection (dbLevel, atom);
   assert (section != NULL);
   /* we only change data not stored in file */
@@ -275,13 +180,12 @@ StoreLevelShuffle (XBAtom atom, int shuffle)
 } /* StoreLevelShuffle */
 
 /*
- * get shuffle index for level
+ * get time from current level, section level
  */
 static XBBool
 GetLevelTime (XBAtom level, time_t *lpTime)
 {
   const DBSection *section;
-
   /* sanity checks */
   assert (lpTime != NULL);
   assert (dbLevel  != NULL);
@@ -297,15 +201,13 @@ GetLevelTime (XBAtom level, time_t *lpTime)
 } /* GetLevelTime */
 
 /*
- * Update Level in Database
+ * store time in current level, section level
  */
 static void
 StoreLevelTime (XBAtom atom, int lpTime)
 {
   DBSection *section;
-
   assert (NULL != dbLevel);
-
   section = DB_CreateSection (dbLevel, atom);
   assert (section != NULL);
   /* we only change data not stored in file */
@@ -313,52 +215,25 @@ StoreLevelTime (XBAtom atom, int lpTime)
 } /* StoreLevelTime */
 
 /*
- * get game mode string from level atom
- */
-unsigned
-GetLevelGameMode (XBAtom atom)
-{
-  const DBSection *section;
-  const char      *s;
-  int              i;
-  unsigned         gameMode = 0;
-
-  if (NULL == (section = DB_GetSection (dbLevel, atom) ) ) {
-    return 0;
-  }
-  if (! DB_GetEntryString (section, atomGameMode, &s) ) {
-    return 0;
-  }
-  for (i = 0; s[i] != 0 && gameModeString[i] != 0; i ++) {
-    if (s[i] == gameModeString[i]) {
-      gameMode |= (1 << i);
-    } 
-  }
-  return gameMode;
-} /* GetLevelGameMode */
-
-/*
- * set last level for specific level order
+ * set flag in current level, given section/entry
  */
 static void
 SetLevelWasLast (XBAtom level, XBAtom entry, XBBool flag)
 {
   DBSection *section;
-
   section = DB_CreateSection (dbLevel, level);
   assert (section != NULL);
   (void) DB_CreateEntryBool (section, entry, flag);
 } /* SetWasLastLevel */
 
 /*
- * get last level for specific level order
+ * get flag in current level, given section/entry
  */
 static XBBool
 GetLevelWasLast (XBAtom level, XBAtom entry)
 {
   const DBSection *section;
   XBBool result;
-
   section = DB_GetSection (dbLevel, level);
   assert (section != NULL);
   if (! DB_GetEntryBool (section, entry, &result) ) {
@@ -368,32 +243,7 @@ GetLevelWasLast (XBAtom level, XBAtom entry)
 } /* GetWasLastLevel */
 
 /*
- * load a level from file
- */
-const DBRoot *
-LoadLevelFile (XBAtom atom)
-{
-#ifdef DEBUG
-  Dbg_StartClock ();
-#endif
-
-  if (NULL != levelLocal) {
-    DB_Delete (levelLocal);
-  }
-  levelLocal = DB_Create (DT_Level, atom);
-  assert (levelLocal != NULL);
-  if (! DB_Load (levelLocal) ) {
-    DB_Delete (levelLocal);
-    return NULL;
-  }
-#ifdef DEBUG
-  Dbg_Out ("load level: %lu msec\n", Dbg_FinishClock ());
-#endif
-  return levelLocal;
-} /* LoadLevelFile */
-
-/*
- * compare shuffles by name
+ * compare level names by name
  */
 static int
 CompareSorted (const void *a, const void *b)
@@ -402,7 +252,7 @@ CompareSorted (const void *a, const void *b)
 } /* CompareSorted */
 
 /*
- * compare shuffles by key
+ * compare levels by shuffle value
  */
 static int
 CompareShuffle (const void *a, const void *b)
@@ -411,7 +261,7 @@ CompareShuffle (const void *a, const void *b)
 } /* CompareShuffle */
 
 /*
- * compare shuffles by time
+ * compare levels by time
  */
 static int
 CompareTime (const void *a, const void *b)
@@ -420,30 +270,31 @@ CompareTime (const void *a, const void *b)
 } /* CompareTime */
 
 /*
- * return last level after sorting by name
+ * return level index after sorting by name
  */
 static int
-GetLastIndexSorted (void) 
+GetLastIndexSorted (void)
 {
   int              i,numLevels;
   XBAtom           atom;
-
+  /* allocate table if necessary */
   numLevels = GetNumLevels ();
-  /* build shuffle table */
   if (NULL == sortedTable) {
     sortedTable = calloc (numLevels, sizeof (LevelTable) );
     assert (sortedTable != NULL);
   }
+  /* enter level names */
   for (i = 0; i < numLevels; i ++) {
     atom = GetLevelAtom (i);
     sortedTable[i].level    = atom;
     sortedTable[i].key.name = GetLevelNameByAtom (atom);
   }
+  /* sort the table */
   qsort (sortedTable, numLevels,  sizeof (LevelTable), CompareSorted);
-  /* get last level from database */
+  /* find first level marked as sorted*/
   for (i = 0; i < numLevels; i ++) {
     if (GetLevelWasLast (sortedTable[i].level, atomLevelSorted) ) {
-      Dbg_Out ("last level (sorted)   = %s\n", GetLevelNameByAtom (sortedTable[i].level) );
+      Dbg_Level ("last level (sorted)   = %s\n", GetLevelNameByAtom (sortedTable[i].level) );
       return i;
     }
   }
@@ -451,57 +302,60 @@ GetLastIndexSorted (void)
 } /* GetLastIndexSorted */
 
 /*
- * return last level after sorting by key
+ * return level index after sorting by value
  */
 static int
-GetLastIndexShuffled (void) 
+GetLastIndexShuffled (void)
 {
-  int i,j,k, numLevels;
-
-  Dbg_Out("Shuffling levels for the first time\n");
+  int i, miss, max, swap, save, numLevels;
+  /* allocate shuffledTable if necessary */
   numLevels = GetNumLevels ();
-  /* build shuffle table */
   if (NULL == shuffledTable) {
     shuffledTable = calloc (numLevels, sizeof (LevelTable) );
     assert (shuffledTable != NULL);
   }
-  j=0;
-  k=0;
+  /* build table, count missing values, get next value */
+  miss = 0;
+  max = 0;
   for (i = 0; i < numLevels; i ++) {
     shuffledTable[i].level = GetLevelAtom (i);
-    assert (ATOM_INVALID != shuffledTable[i].level);    
-    if (!GetLevelShuffle (shuffledTable[i].level, &shuffledTable[i].key.value) ) { 
+    assert (ATOM_INVALID != shuffledTable[i].level);
+    if (!GetLevelShuffle (shuffledTable[i].level, &shuffledTable[i].key.value) ) {
       shuffledTable[i].key.value = -1;
-      j++;
+      miss++;
     }
-    if(shuffledTable[i].key.value > k) k = shuffledTable[i].key.value++;
+    if (shuffledTable[i].key.value > max) {
+      max = shuffledTable[i].key.value;
+    }
   }
+  Dbg_Level("%u missing shuffle values, %u is current max\n", miss, max);
+  /* assign new values to missing */
   for (i = 0; i < numLevels; i ++) {
-    if(shuffledTable[i].key.value < 0) {
-      shuffledTable[i].key.value = -k;
-      k++;
+    if (shuffledTable[i].key.value < 0) {
+      shuffledTable[i].key.value = -max;
+      max++;
     }
   }
-
-  Dbg_Out("%i new keys for levels\n",j);
-  for(i=0;i<numLevels;i++) {
-    if(shuffledTable[i].key.value < 0) {
-      j=OtherRandomNumber(numLevels);
-      k=abs(shuffledTable[i].key.value);
-      shuffledTable[i].key.value=abs(shuffledTable[j].key.value);
-      shuffledTable[j].key.value=k;
+  Dbg_Level("update max value\n", max);
+  /* shuffle missing values */
+  for (i=0; i<numLevels; i++) {
+    if (shuffledTable[i].key.value < 0) {
+      swap = OtherRandomNumber(numLevels);
+      save = -shuffledTable[i].key.value;
+      shuffledTable[i].key.value = abs(shuffledTable[swap].key.value);
+      shuffledTable[swap].key.value = save;
     }
   }
-
+  /* update shuffle values in database */
   for (i = 0; i < numLevels; i ++) {
     StoreLevelShuffle(shuffledTable[i].level, shuffledTable[i].key.value);
   }
-
+  /* sort the table by value */
   qsort (shuffledTable, numLevels,  sizeof (LevelTable), CompareShuffle);
-  /* get last level from database */
+  /* get last level played from database */
   for (i = 0; i < numLevels; i ++) {
     if (GetLevelWasLast (shuffledTable[i].level, atomLevelShuffled) ) {
-      Dbg_Out ("last level (shuffled) = %s\n", GetLevelNameByAtom (shuffledTable[i].level) );
+      Dbg_Level ("last level (shuffled) = %s\n", GetLevelNameByAtom (shuffledTable[i].level) );
       return i;
     }
   }
@@ -512,101 +366,33 @@ GetLastIndexShuffled (void)
  * return last level after sorting by time
  */
 static int
-GetLastIndexTime (void) 
+GetLastIndexTime (void)
 {
   int i, numLevels;
-
-  Dbg_Out("Timing levels for the first time\n");
+  /* allocate timeTable if necessary */
   numLevels = GetNumLevels ();
-  /* build shuffle table */
   if (NULL == timeTable) {
     timeTable = calloc (numLevels, sizeof (LevelTable) );
     assert (timeTable != NULL);
   }
+  /* build table */
   for (i = 0; i < numLevels; i ++) {
     timeTable[i].level = GetLevelAtom (i);
     assert (ATOM_INVALID != timeTable[i].level);
-    if (!GetLevelTime (timeTable[i].level, &timeTable[i].key.lastplayed) ) { 
+    if (!GetLevelTime (timeTable[i].level, &timeTable[i].key.lastplayed) ) {
       timeTable[i].key.lastplayed = 0;
       StoreLevelTime(timeTable[i].level, timeTable[i].key.lastplayed);
     }
   }
-
-  /*
+  /* sort table */
   qsort (timeTable, numLevels,  sizeof (LevelTable), CompareTime);
-  i=0;
-  do {
+#ifdef DEBUG_LEVELTIME
+  for (i=0; i<numLevels; i++) {
     Dbg_Out("Lastplayed time of level %s = %s\n",GetLevelNameByAtom(timeTable[i].level),DateString(timeTable[i].key.lastplayed));
-    i++;
-    } while(i < numLevels);  */
-
+  }
+#endif
   return numLevels;
 } /* GetLastIndexTime */
-
-/*
- * store level setup locally
- */
-XBBool
-InitLevels (const CFGGame *cfgGame) 
-{
-  int    i;
-  int    numSelected;
-  int    numLevels;
-  XBAtom level;
-
-  assert (NULL != cfgGame);
-  /* level order */
-  randomOrder = cfgGame->setup.randomLevels;
-  levelOrder  = cfgGame->setup.levelOrder;
-  allLevels   = cfgGame->setup.allLevels;
-  /* game mode  selection */
-  gameMode = 0;
-  /* number of players */
-  switch (cfgGame->players.num) {
-#ifdef DEBUG
-  case 1: gameMode |= GM_2_Player; break;
-#endif
-  case 2: gameMode |= GM_2_Player; break;
-  case 3: gameMode |= GM_3_Player; break;
-  case 4: gameMode |= GM_4_Player; break;
-  case 5: gameMode |= GM_5_Player; break;
-  case 6: gameMode |= GM_6_Player; break;
-  }
-  /* team mode */
-  gameMode |= GM_Single;
-  /* two players on any one host */
-  for (i = 0; i+1 < cfgGame->players.num; i ++) {
-    if (cfgGame->players.host[i] == cfgGame->players.host[i+1]) {
-      gameMode |= GM_LR_Players;
-    }
-  }
-  /* now count levels to play */
-  numSelected = 0;
-  numLevels   = GetNumLevels ();
-  for (i = 0; i < numLevels; i ++) {
-    /* get level data */
-    level = GetLevelAtom (i);
-    assert (ATOM_INVALID != level);
-    /* check game mode */
-    if (gameMode != (gameMode & GetLevelGameMode (level) ) ) {
-      continue;
-    }
-    /* check selection */
-    if (! allLevels && ! GetLevelSelected (level)) {
-      continue;
-    }
-    numSelected ++;
-  }
-  Dbg_Out ("%d levels selected\n", numSelected);
-
-  /* last levels played ... */
-  indexSorted   = GetLastIndexSorted ();
-  indexShuffled = GetLastIndexShuffled ();
-  indexTime     = GetLastIndexTime ();
-  ReshuffleLevels ();
-  
-  return (numSelected != 0);
-} /* InitLevels */
 
 /*
  * reset sorted level
@@ -634,8 +420,7 @@ ReshuffleLevels (void)
 {
   int i,j,k, numLevels;
 
-  Dbg_Out ("shuffling levels\n");
-  
+  Dbg_Level ("reshuffling levels\n");
   numLevels = GetNumLevels ();
   for (i=0; i< numLevels; i++) {
     shuffledTable[i].key.value=i;
@@ -683,7 +468,7 @@ GetNextLevelFromTable (const LevelTable *table, int *pIndex, XBAtom entry, void 
     assert (ATOM_INVALID != atom);
     /* check game mode */
   } while ( gameMode != (gameMode & GetLevelGameMode (atom) ) ||
-	    (! allLevels && 
+	    (! allLevels &&
 	     ! GetLevelSelected (atom) ) );
   /* mark as last level */
   SetLevelWasLast (atom, entry, XBTrue);
@@ -699,106 +484,81 @@ static XBAtom
 GetNextLevelFromTable2 (LevelTable *table, int *pIndex, XBAtom entry, void (*pFunc) (void))
 {
   int    numLevels;
-  int    i,ll;
+  int    i,l,cnt;
   time_t t0,t1;
   XBAtom atom;
-  
+
   assert (pIndex != NULL);
   assert (pFunc  != NULL);
   numLevels = GetNumLevels ();
-  /* find next level to play */
+  /* find time interval for selected levels matching gamemode*/
   t0=0;
   t1=0;
-  ll=0;
-  *pIndex=0;
-  do {
-    atom = table[*pIndex].level;
+  cnt=0;
+  for (i = 0; i < numLevels; i++) {
+    atom = table[i].level;
     assert (ATOM_INVALID != atom);
-    // Dbg_Out("Time of level %s = %s]\n",GetLevelNameByAtom(timeTable[*pIndex].level),DateString(table[*pIndex].key.lastplayed));
-    if( gameMode == (gameMode & GetLevelGameMode (atom) ) && ( allLevels ||  GetLevelSelected (atom) ) ) {	
-      if(ll==0) {
-	t0=table[*pIndex].key.lastplayed;
+    if ( gameMode == (gameMode & GetLevelGameMode (atom) ) && ( allLevels ||  GetLevelSelected (atom) ) ) {
+      if (cnt==0) {
+	t0=table[i].key.lastplayed;
 	t1=t0;
-	ll++;
       } else {
-	ll++;
-	if(table[*pIndex].key.lastplayed < t0) t0 = table[*pIndex].key.lastplayed;
-	if(table[*pIndex].key.lastplayed > t1) t1 = table[*pIndex].key.lastplayed;
+	if (table[i].key.lastplayed < t0) {
+	  t0 = table[i].key.lastplayed;
+	}
+	if (table[i].key.lastplayed > t1) {
+	  t1 = table[i].key.lastplayed;
+	}
       }
+      cnt++;
     }
-    *pIndex = *pIndex + 1;
-  } while(*pIndex < numLevels);
-  Dbg_Out("There are %i selected levels between [%s",ll,DateString(t0));
-  Dbg_Out(", %s]\n",DateString(t1));
-  assert (ll > 0);
+  }
+  Dbg_Level("There are %i selected levels between [%s",cnt,DateString(t0));
+  Dbg_Level(", %s]\n",DateString(t1));
+  assert (cnt > 0);
+  /* look at oldest tenth of time interval */
   t1=t0+(t1-t0)/10;
-  Dbg_Out("Finding those between [%s",DateString(t0));
-  Dbg_Out(", %s]\n",DateString(t1));
-  ll=0;
-  *pIndex=0;
-  do {
-    atom = table[*pIndex].level;
+  Dbg_Level("Finding those between [%s",DateString(t0));
+  Dbg_Level(", %s]\n",DateString(t1));
+  cnt=0;
+  for (i = 0; i<numLevels; i++) {
+    atom = table[i].level;
     assert (ATOM_INVALID != atom);
-    if( gameMode == (gameMode & GetLevelGameMode (atom) ) && ( allLevels ||  GetLevelSelected (atom) ) ) {	
-      if(table[*pIndex].key.lastplayed <= t1) ll++;
-    }
-    *pIndex = *pIndex + 1;
-  } while(*pIndex < numLevels);  
-  Dbg_Out("There were %i levels found between [%s",ll,DateString(t0));
-  Dbg_Out(", %s]\n",DateString(t1));
-  assert (ll > 0);
-  i=GameRandomNumber(ll)+1;
-  Dbg_Out("The %ith Level was chosen\n",i);
-  *pIndex=0;
-  ll=1;
-  do {
-    atom = table[*pIndex].level;
-    assert (ATOM_INVALID != atom);
-    if( gameMode == (gameMode & GetLevelGameMode (atom) ) && ( allLevels ||  GetLevelSelected (atom) ) ) {	
-      if(table[*pIndex].key.lastplayed <= t1) {;
-        if(i==ll) break;
-	ll++;
+    if( gameMode == (gameMode & GetLevelGameMode (atom) ) && ( allLevels ||  GetLevelSelected (atom) ) ) {
+      if (table[i].key.lastplayed <= t1) {
+	cnt++;
       }
     }
-    *pIndex = *pIndex + 1;
-  } while(*pIndex < numLevels);
+  }
+  Dbg_Level("There were %i levels found between [%s",cnt,DateString(t0));
+  Dbg_Level(", %s]\n",DateString(t1));
+  assert (cnt > 0);
+  /* choose a random level of those */
+  l=GameRandomNumber(cnt)+1;
+  Dbg_Level("The %ith of %i levels was chosen\n",l,cnt);
+  /* find it in table */
+  i = 0;
+  while ( (i<numLevels) && (l>0)) {
+    atom = table[i].level;
+    assert (ATOM_INVALID != atom);
+    if ( gameMode == (gameMode & GetLevelGameMode (atom) ) && ( allLevels ||  GetLevelSelected (atom) ) && (table[i].key.lastplayed <= t1) ) {
+      l--;
+    }
+    i++;
+  }
+  assert(l==0);
+  /* update level time */
+  *pIndex = i-1;
   t0=table[*pIndex].key.lastplayed;
-  Dbg_Out("Lastplayed time of level %s to %s\n",GetLevelNameByAtom(timeTable[*pIndex].level),DateString(t0));
+  Dbg_Level("Lastplayed time of level %s to %s\n",GetLevelNameByAtom(timeTable[*pIndex].level),DateString(t0));
   t0=time(NULL);
   table[*pIndex].key.lastplayed=t0;
-  Dbg_Out("Set lastplayed time of level %s to %s\n",GetLevelNameByAtom(timeTable[*pIndex].level),DateString(t0));
+  Dbg_Level("Set lastplayed time of level %s to %s\n",GetLevelNameByAtom(timeTable[*pIndex].level),DateString(t0));
   StoreLevelTime(timeTable[*pIndex].level, timeTable[*pIndex].key.lastplayed);
   DB_Store(dbLevel);
-
   /* that's all */
   return atom;
 } /* GetNextLevelFromTable2 */
-
-/*
- * get next level to play
- */
-XBAtom
-GetNextLevel (void)
-{
-  /* Old way
-  Dbg_Out ("get next level %s\n", randomOrder ? "shuffled" : "sorted");
-  if (randomOrder) {
-    return GetNextLevelFromTable (shuffledTable, &indexShuffled, atomLevelShuffled, ReshuffleLevels);
-  } else {
-    return GetNextLevelFromTable (sortedTable,   &indexSorted,   atomLevelSorted,   ResortLevels);
-  }*/
-  // New way
-  if (levelOrder==2) { // LRF
-    Dbg_Out ("get next level: shuffled\n");
-    return GetNextLevelFromTable (shuffledTable, &indexShuffled, atomLevelShuffled, ReshuffleLevels);
-  } else if (levelOrder==1) {
-    Dbg_Out ("get next level: alfabet\n");
-    return GetNextLevelFromTable (sortedTable,   &indexSorted,   atomLevelSorted,   ResortLevels);
-  } else {
-    Dbg_Out ("get next level: time based\n");
-    return GetNextLevelFromTable2 (timeTable,   &indexTime,   atomLastPlayed,  ReTimeLevels);
-  }
-} /* GetNextLevel */
 
 #if 0
 /*
@@ -850,6 +610,234 @@ IOBToSection (XBTeleIOB iob)
   }
 } /* IOBToSection */
 
+/*******************
+ * shared routines *
+ *******************/
+
+/*
+ * load all level info into database
+ */
+void
+LoadLevelConfig (void)
+{
+#ifdef DEBUG
+  Dbg_StartClock ();
+#endif
+  /* create and load level database */
+  dbLevel = DB_Create (DT_Config, atomLevel);
+  assert (dbLevel != NULL);
+  if (DB_LoadDir (dbLevel, GAME_DATADIR"/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel)) {
+    DB_Store (dbLevel);
+  }
+  Dbg_Level ("init levels: %lu msec\n", Dbg_FinishClock ());
+} /* LoadLevelConfig */
+
+/*
+ * save level info from database to files
+ */
+void
+SaveLevelConfig (void)
+{
+  assert (dbLevel != NULL);
+  if (DB_Changed (dbLevel) ) {
+    DB_Store (dbLevel);
+  }
+} /* SaveLevelConfig */
+
+/*
+ * clear local level databases
+ */
+void
+FinishLevelConfig (void)
+{
+  DB_Delete (dbLevel);
+  if (NULL != sortedTable) {
+    free (sortedTable);
+    sortedTable = NULL;
+  }
+  if (NULL != shuffledTable) {
+    free (shuffledTable);
+    shuffledTable = NULL;
+  }
+  if (NULL != levelRemote) {
+    DB_Delete (levelRemote);
+    levelRemote = NULL;
+  }
+  if (NULL != levelLocal) {
+    DB_Delete (levelLocal);
+    levelLocal = NULL;
+  }
+} /* FinishLevelConfig */
+
+/*
+ * number of level info's in database
+ */
+int
+GetNumLevels (void)
+{
+  return DB_NumSections (dbLevel);
+} /* GetNumLevels */
+
+/*
+ * get atom for level section with given index
+ */
+XBAtom
+GetLevelAtom (int index)
+{
+  return DB_IndexSection (dbLevel, index);
+} /* GetLevelAtom */
+
+/*
+ * get name of level from level atom
+ */
+const char *
+GetLevelNameByAtom (XBAtom level)
+{
+  return GetLevelStringByAtom (level, atomName);
+} /* GetLevelName */
+
+/*
+ * return selection flag for current level, given section
+ */
+XBBool
+GetLevelSelected (XBAtom level)
+{
+  XBBool selected;
+  const DBSection *section;
+  assert (dbLevel != NULL);
+  section = DB_GetSection (dbLevel, level);
+  if (NULL == section) {
+    return XBFalse;
+  }
+  if (! DB_GetEntryBool (section, atomSelect, &selected) ) {
+    return XBTrue;
+  }
+  return selected;
+} /* GetLevelSelected */
+
+/*
+ * set selection flag for given level, given section
+ */
+void
+StoreLevelSelected (XBAtom atom, XBBool select)
+{
+  DBSection *section;
+  assert (NULL != dbLevel);
+  section = DB_CreateSection (dbLevel, atom);
+  assert (section != NULL);
+  /* we only change data not stored in file */
+  Dbg_Level("Level select %s = %d\n",GetLevelNameByAtom(atom),select);
+  (void) DB_CreateEntryBool (section, atomSelect,  select);
+} /* StoreLevelSelection */
+
+/*
+ * load an actual level from file
+ */
+const DBRoot *
+LoadLevelFile (XBAtom atom)
+{
+#ifdef DEBUG
+  Dbg_StartClock ();
+#endif
+
+  if (NULL != levelLocal) {
+    DB_Delete (levelLocal);
+  }
+  levelLocal = DB_Create (DT_Level, atom);
+  assert (levelLocal != NULL);
+  if (! DB_Load (levelLocal) ) {
+    DB_Delete (levelLocal);
+    return NULL;
+  }
+#ifdef DEBUG
+  Dbg_Out ("load level: %lu msec\n", Dbg_FinishClock ());
+#endif
+  return levelLocal;
+} /* LoadLevelFile */
+
+/*
+ * store level setup locally
+ */
+XBBool
+InitLevels (const CFGGame *cfgGame)
+{
+  int    i;
+  int    numSelected;
+  int    numLevels;
+  XBAtom level;
+
+  assert (NULL != cfgGame);
+  /* level order */
+  randomOrder = cfgGame->setup.randomLevels;
+  levelOrder  = cfgGame->setup.levelOrder;
+  allLevels   = cfgGame->setup.allLevels;
+  /* game mode  selection */
+  gameMode = 0;
+  /* number of players */
+  switch (cfgGame->players.num) {
+#ifdef DEBUG
+  case 1: gameMode |= GM_2_Player; break;
+#endif
+  case 2: gameMode |= GM_2_Player; break;
+  case 3: gameMode |= GM_3_Player; break;
+  case 4: gameMode |= GM_4_Player; break;
+  case 5: gameMode |= GM_5_Player; break;
+  case 6: gameMode |= GM_6_Player; break;
+  }
+  /* team mode */
+  gameMode |= GM_Single;
+  /* two players on any one host */
+  for (i = 0; i+1 < cfgGame->players.num; i ++) {
+    if (cfgGame->players.host[i] == cfgGame->players.host[i+1]) {
+      gameMode |= GM_LR_Players;
+    }
+  }
+  /* now count levels to play */
+  numSelected = 0;
+  numLevels   = GetNumLevels ();
+  for (i = 0; i < numLevels; i ++) {
+    /* get level data */
+    level = GetLevelAtom (i);
+    assert (ATOM_INVALID != level);
+    /* check game mode */
+    if (gameMode != (gameMode & GetLevelGameMode (level) ) ) {
+      continue;
+    }
+    /* check selection */
+    if (! allLevels && ! GetLevelSelected (level)) {
+      continue;
+    }
+    numSelected ++;
+  }
+  Dbg_Level("%d levels selected\n", numSelected);
+
+  /* last levels played ... */
+  indexSorted   = GetLastIndexSorted ();
+  indexShuffled = GetLastIndexShuffled ();
+  indexTime     = GetLastIndexTime ();
+  ReshuffleLevels ();
+
+  return (numSelected != 0);
+} /* InitLevels */
+
+/*
+ * get next level to play
+ */
+XBAtom
+GetNextLevel (void)
+{
+  if (levelOrder==2) { // LRF
+    Dbg_Level ("get next level: shuffled\n");
+    return GetNextLevelFromTable (shuffledTable, &indexShuffled, atomLevelShuffled, ReshuffleLevels);
+  } else if (levelOrder==1) {
+    Dbg_Level ("get next level: alfabet\n");
+    return GetNextLevelFromTable (sortedTable,   &indexSorted,   atomLevelSorted,   ResortLevels);
+  } else {
+    Dbg_Level ("get next level: time based\n");
+    return GetNextLevelFromTable2 (timeTable,   &indexTime,   atomLastPlayed,  ReTimeLevels);
+  }
+} /* GetNextLevel */
+
 /*
  * send level data to host
  */
@@ -862,7 +850,6 @@ SendLevelConfig (XBSndQueue *queue, XBTeleCOT cot, const DBRoot *level)
   XBTelegram      *tele;
   size_t           len;
   char             buffer[256];
-
   /* sanity check */
   assert (queue != NULL);
   assert (level != NULL);
@@ -916,7 +903,6 @@ AddToRemoteLevelConfig (unsigned iob, const char *data)
 {
   XBAtom atom;
   DBSection *section;
-
   assert (levelRemote != NULL);
   if (IOB_NAME == iob) {
     /* level names received */
@@ -980,39 +966,15 @@ CheckAnyLevelConfig(const DBRoot *level) {
   if (pat > VERSION_PATCH) {
     return(XBFalse);
   }
-  return(XBTrue);
-} /* CheckAnyLevelConfig */
-
-/*
- * print level data on debug
- */
-void
-DebugLevelConfig(const DBRoot *level)
-{
-  XBTeleIOB        iob;
-  int              j;
-  const DBSection *section;
-  size_t           len;
-  char             buffer[256];
-
-  /* sanity check */
-  assert (level != NULL);
-  /* first send level atom (aka filename) */
-  Dbg_Out("Level=%s\n", GUI_AtomToString (DB_Atom (level) ));
-  /* iterate sections */
-  for (iob = 0; iob < NUM_IOBS; iob ++) {
-    section = DB_GetSection (level, IOBToSection (iob));
-    Dbg_Out("[%s]\n", GUI_AtomToString( IOBToSection (iob) ));
-    if (NULL != section) {
-      /* iterate entries */
-      j = 0;
-      while (0 < (len = DB_PrintEntry (buffer, section, j) ) ) {
-	Dbg_Out("%s\n",buffer);
-	j ++;
-      }
-    }
+  if (! ParseLevel(level) ) {
+    return XBFalse;
   }
-} /* DebugLevelConfig */
+  DB_Dump(level);
+  if (GetWarningCount() > 0) {
+    return XBFalse;
+  }
+  return XBTrue;
+} /* CheckAnyLevelConfig */
 
 /*
  * check all levels in database
@@ -1030,13 +992,11 @@ CheckAllLevelConfigs()
     atom = GetNextLevelFromTable (sortedTable,   &indexSorted,   atomLevelSorted,   ResortLevels);
     Dbg_Out("+++LEVEL+++ current = %s(%s)!\n", GUI_AtomToString(atom), GetLevelNameByAtom(atom) );
     lvl = LoadLevelFile(atom);
-    if (! ConfigLevel(lvl) ) {
-      Dbg_Out("+++LEVEL+++ Config failed!\n");
-      DebugLevelConfig(lvl);
-      FinishLevel();
+    if (! ParseLevel(lvl) ) {
+      Dbg_Out("+++LEVEL+++ Parse failed!\n");
+      DB_Dump(lvl);
       return XBFalse;
     }
-    FinishLevel();
   } while (indexSorted > 0);
   return XBTrue;
 } /* CheckAllLevelConfigs */
