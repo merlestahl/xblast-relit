@@ -36,7 +36,6 @@ extern void Central_GetStatistics (int *nPlayers, int *nGames, int *nGamesPlayed
 extern XBBool Central_StartListen (CFGGameHost *);
 extern void   Central_StopListen (void);
 extern void   Central_Accept (unsigned id, const char *host, unsigned port);
-extern void   Central_NotifyError (unsigned id);
 
 extern void Central_SendDisconnect (unsigned id);
 extern void Central_SendDisconnectAll (void);
@@ -44,7 +43,6 @@ extern void Central_SendDisconnectAll (void);
 extern void Central_ReceiveGameStat (const char *line);
 extern void Central_ReceivePlayerConfig (unsigned id, const char *line);
 extern void Central_ReceiveDisconnect (unsigned id);
-extern void Central_ReceiveFinish (unsigned id);
 #endif
 
 /*
