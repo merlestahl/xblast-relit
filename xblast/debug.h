@@ -46,6 +46,18 @@ extern void   Dbg_Out (const char *fmt, ...);
  * global prototypes
  */
 
+#if defined(__GNUC__) && !defined(DEBUG_FILE)
+#define Dbg_File(fmt,...)  (void)0
+#else
+extern void   Dbg_File (const char *fmt, ...);
+#endif
+
+#if defined(__GNUC__) && !defined(DEBUG_CONFIG)
+#define Dbg_Config(fmt,...)  (void)0
+#else
+extern void   Dbg_Config (const char *fmt, ...);
+#endif
+
 #if defined(__GNUC__) && !defined(DEBUG_LEVEL)
 #define Dbg_Level(fmt,...)  (void)0
 #else

@@ -128,6 +128,34 @@ Dbg_Out (const char *fmt, ...)
  * for other: use empty routines which should be optimized away
  */
 
+#if defined(DEBUG_CONFIG) || !defined(__GNUC__)
+void
+Dbg_Config(const char *fmt, ...)
+{
+#ifdef DEBUG_CONFIG
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"CONFIG: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
+#if defined(DEBUG_FILE) || !defined(__GNUC__)
+void
+Dbg_File(const char *fmt, ...)
+{
+#ifdef DEBUG_FILE
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"FILE: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_LEVEL) || !defined(__GNUC__)
 void
 Dbg_Level(const char *fmt, ...)
