@@ -282,7 +282,10 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
   }
   GUI_SetMouseMode (XBTrue);
   while (waitCode != (code = GUI_WaitEvent (data) ) ) {
-    /* doesn't appear to be needed */
+    if (code == XBE_ASCII) {
+      fprintf(stderr, "getting ascii = %c\n", data->value);
+    }
+    /* return if escape */
     if (code == XBE_XBLAST) {
       return XBTrue;
     }
@@ -298,9 +301,10 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	fprintf(stderr, "ascii key event %u occurred but unassigned!!!\n", code);
       }
     }
-    /* a player has made an action */
-    if (NULL != ps && NULL != actionTable[code]) {
-      if (! Chat_Event(code, *data)) {
+    /* test chat event */
+    if (! Chat_Event(code, *data) && NULL != ps) {
+      /* check for player action */
+      if (NULL != actionTable[code]) {
 	switch (data->value) {
 	case XBGK_GO_UP:
 	  Player_ActivateBot(ps, XBFalse);
