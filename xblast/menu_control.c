@@ -130,6 +130,19 @@ CreateConfigKeyboardMenu (void *par)
 } /* CreateConfigKeyboardMenu */
 
 /*
+ * store keyboard configuration
+ */
+static XBBool
+BackToCreateConfigKeyboard (void *par)
+{
+  XBEventCode *pCtrl = par;
+
+  assert (pCtrl != NULL);
+  StoreControlKeyboard (*pCtrl, &cfgKeyboard);
+  GUI_UpdateKeyTables ();
+  return CreateConfigKeyboardMenu (par);
+} /* BackToCreateConfigKeyboard */
+/*
  * menu to configure keyboard
  */ 
 static XBBool
@@ -140,6 +153,8 @@ CreateConfigKeyboardMenu1 (void *par)
 
   assert (pCtrl != NULL);
   /* retrieve controls */
+  StoreControlKeyboard (*pCtrl, &cfgKeyboard);
+  GUI_UpdateKeyTables ();
   if (! RetrieveControlKeyboard (*pCtrl, &cfgKeyboard) ) {
     memset (&cfgKeyboard, 0, sizeof (cfgKeyboard) ); 
   }
@@ -152,7 +167,7 @@ CreateConfigKeyboardMenu1 (void *par)
   MenuAddKeysym (2*CELL_W, row, 5*CELL_W, "Chatmsg Rec.:",  &cfgKeyboard.keyChatChangeReceiver); 
 
   MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Cancel", CreateConfigControlMenu, NULL) );
-  MenuAddHButton (11 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Last",CreateConfigKeyboardMenu , par);
+  MenuAddHButton (11 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Last",BackToCreateConfigKeyboard , par);
   MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Ok",     ButtonSaveKeyboard,      par) );
   /* --- */
   MenuSetLinks ();
