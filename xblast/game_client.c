@@ -462,7 +462,7 @@ RunClientGame (XBPlayerHost hostType)
   Client_LevelRejection(XBTrue);
   /* beep once if requested */
   if (clientGame.setup.beep) {
-    fprintf(stderr,"\a");
+    SND_Beep();
   }
   /* sync with server */
   Dbg_Game("waiting for server end-of-init sync\n");
