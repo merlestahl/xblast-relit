@@ -370,9 +370,11 @@ HandleMenuKey (XKeyEvent *xkey)
   KeyCode       keyCode;
   /* search for key */
   keyCode = xkey->keycode;
-  key = bsearch (&keyCode, keyMenuTable, numKeyMenu, sizeof (GameKeyEvent), CompareKeyCode);
-  if (NULL != key) {
-    QueueEventValue (key->code, key->value);
+  if(!HandleChatKey (xkey)){
+    key = bsearch (&keyCode, keyMenuTable, numKeyMenu, sizeof (GameKeyEvent), CompareKeyCode);
+    if (NULL != key) {
+      QueueEventValue (key->code, key->value);
+    }
   }
 } /* HandleMenuKey */
 
@@ -390,6 +392,9 @@ HandleXBlastKey (XKeyEvent *xkey)
   if (xkey->type == KeyPress) {
     key_table = keyPressTable;
     num_key   = numKeyPress;
+    if(HandleChatKey (xkey)){
+      return;
+    }
   } else {
     key_table = keyReleaseTable;
     num_key   = numKeyRelease;
@@ -413,22 +418,21 @@ HandleChatKey (XKeyEvent *xkey)
   XBEventCode ev;
   keyCode = xkey->keycode;
   key = bsearch (&keyCode, keyChatTable, numKeyChat, sizeof (GameKeyEvent), CompareKeyCode);
-  if (NULL != key) {
-    switch (key->value) {
-    case XBCE_BACK:
-      ev = Chat_GetCurrentCode();
-      if (ev != XBE_NONE) {
-	QueueEventValue(ev, key->value);
-	return XBTrue;
+  fprintf(stderr," %i %p \n",Chat_isListening(),key);
+ if (key != NULL && Chat_isListening()) {
+
+      if (key->value == XBCE_ESCAPE && Chat_GetCurrentCode() == XBE_NONE) {
+	return XBFalse;
       }
-      break;
-    default:
-      if (Chat_FindCode(key->code) <= NUM_LOCAL_PLAYER) {
-	QueueEventValue(key->code, key->value);
-	return XBTrue;
-      }
+      fprintf(stderr, "chat event %u:%u\n", key->code, key->value);
+      QueueEventValue(key->code, key->value + 1000);
+      return XBTrue;
     }
-  }
+    /* if chat input is active, expect character event */
+    if (Chat_GetCurrentCode() != XBE_NONE) {
+      HandleAsciiKey(xkey);
+      return XBTrue;
+    }
   return XBFalse;
 } /* HandleChatKey */
 
@@ -534,24 +538,10 @@ HandleX11Event (XEvent *xev)
   case KeyPress:
     switch (keyboardMode) {
     case KB_MENU:
-      if (HandleChatKey (&xev->xkey)) {
-	return;
-      }
-      if (Chat_GetCurrentCode() == XBE_NONE) {
-	HandleMenuKey (&xev->xkey);
-      } else {
-	HandleAsciiKey (&xev->xkey);
-      }
+      HandleMenuKey (&xev->xkey);
       break;
     case KB_XBLAST:
-      if (HandleChatKey (&xev->xkey)) {
-	return;
-      }
-      if (Chat_GetCurrentCode() == XBE_NONE) {
-	HandleXBlastKey (&xev->xkey);
-      } else {
-	HandleAsciiKey (&xev->xkey);
-      }
+      HandleXBlastKey (&xev->xkey);
       break;
     case KB_ASCII:
       HandleAsciiKey  (&xev->xkey);
