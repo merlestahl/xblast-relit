@@ -161,6 +161,8 @@ int curBombTime;
 int defaultBMT;
 static int  specialBMT, evilBMT;
 static int nextNasty;
+static int ceilNasty;
+static int divNextNasty;
 static int gentleNasty;
 static int rangeNasty;
 /* bomb click functions */
@@ -417,13 +419,20 @@ ParseLevelBombs (const DBSection *section)
   Dbg_Out("ok\n");
 
   /* nasty walls .. */
-  Dbg_Out("+++LEVEL+++ entry %s...",
+  Dbg_Out("+++LEVEL+++ entry %s %s %s...",
 	  GUI_AtomToString(atomNastyGentle),
-	  GUI_AtomToString(atomNastyRange));
+	  GUI_AtomToString(atomNastyRange),
+	  GUI_AtomToString(atomNextNasty));
+  if (DB_GetEntryInt (section, atomNastyCeil, &ceilNasty)){
+    
+    Dbg_Out("Nasty Ceil...");
+  }
   if (DB_GetEntryInt (section, atomNastyGentle, &gentleNasty) &&
       DB_GetEntryInt (section, atomNastyRange, &rangeNasty) ) {
     /* ... activated */
-    nextNasty    = NASTY_INC;
+    DB_GetEntryInt (section, atomNextNasty, &divNextNasty);
+    if(divNextNasty==0)divNextNasty=1;
+    nextNasty    = NASTY_INC/divNextNasty;;
     gentleNasty *= GAME_TIME;
   }  else {
     /* ... deactivated */
@@ -2209,26 +2218,33 @@ DoNastyWalls (int gameTime)
       nextNasty += NASTY_INC*2;
     }
     if (GameRandomNumber (gentleNasty) < gameTime) {
-      dir = GoUp + GameRandomNumber (4);
-      switch (dir) {
-      case GoUp:
-	x   = GameRandomNumber (MAZE_W-2) + 1;
-	y   = MAZE_H-2;
-	break;
-      case GoLeft:
-	x   = MAZE_W-2;
-	y   = GameRandomNumber (MAZE_H-2) + 1;
-	break;
-      case GoDown:
-	x   = GameRandomNumber (MAZE_W-2) + 1;
-	y   = 1;
-	break;
-      case GoRight:
-	x   = 1;
-	y   = GameRandomNumber (MAZE_H-2) + 1;
-	break;
-      default:
-	return;
+      if(ceilNasty){
+	x = GameRandomNumber (MAZE_W-2) + 1;
+	y = GameRandomNumber (MAZE_H-2) + 1;
+        dir=GoDown;
+        y=1;
+      }else{
+	dir = GoUp + GameRandomNumber (4);
+	switch (dir) {
+	case GoUp:
+	  x   = GameRandomNumber (MAZE_W-2) + 1;
+	  y   = MAZE_H-2;
+	  break;
+	case GoLeft:
+	  x   = MAZE_W-2;
+	  y   = GameRandomNumber (MAZE_H-2) + 1;
+	  break;
+	case GoDown:
+	  x   = GameRandomNumber (MAZE_W-2) + 1;
+	  y   = 1;
+	  break;
+	case GoRight:
+	  x   = 1;
+	  y   = GameRandomNumber (MAZE_H-2) + 1;
+	  break;
+	default:
+	  return;
+	}
       }
       NewExplosion (NULL, x, y, rangeNasty, XBFalse, XBFalse, BMTclose, 0, dir);
     }
@@ -2313,6 +2329,7 @@ SpecialBombDistance (Explosion *ptr)
 static XBBool
 SpecialBombLucky (Explosion *ptr)
 {
+  Dbg_Out("Lucky \n");
   if (ptr->count == -curBombTime) {
     int i, j;
 

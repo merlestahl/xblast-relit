@@ -139,7 +139,8 @@ SpecialKeyChoice (BMPlayer *ps)
       }
     }
 }
-/* Written by VVL */ void
+/* Written by VVL */ 
+static void
 SpecialKeyThrough (BMPlayer *ps)
 {
   if ((ps->throughCount > 0) && (ps->lives > 0)) {
@@ -155,7 +156,7 @@ SpecialKeyThrough (BMPlayer *ps)
 /**/
 /* Walk through bomb Mode */
 /**/
-void
+static void
 SpecialExtraThrough (BMPlayer *ps)
 {
   ps->throughCount+=1;

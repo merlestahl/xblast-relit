@@ -472,11 +472,14 @@ HandlePoll (void)
 {
   PollFuncList *ptr,*save;
   struct timeval tv;
+  int i=0;
   
-  //Dbg_Out ("poll begin %x\n", pollList);
+  Dbg_Out ("poll begin %x\n", pollList);
   /*Dbg_Out ("poll\n");*/
   gettimeofday (&tv, NULL);
-  for (ptr = pollList; ptr != NULL; ptr = ptr->next) {
+  for (i=0,ptr = pollList; ptr != NULL && pollList!=NULL; ptr = ptr->next,i++) {
+  Dbg_Out ("polling %x %i\n", ptr,i);
+  
     assert (NULL != ptr->func);
     (*ptr->func) (&tv);
   }

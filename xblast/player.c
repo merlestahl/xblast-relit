@@ -128,6 +128,8 @@
 
 #define LF_Reverse2    50
 #define RF_Reverse2   51
+#define LF_Through    52
+#define RF_Through   53
 /** **/
 #define NUM_IF 12
 
@@ -211,6 +213,7 @@ static DBToInt initFlagsTable[] = {
   { "stop",            LF_Stop},
   { "sucker",          LF_Suck },
   { "teleport",        LF_Teleport },
+  { "through",         LF_Through },
   { NULL, 0 },
 };
 static DBToInt reviveFlagsTable[] = {
@@ -231,6 +234,7 @@ static DBToInt reviveFlagsTable[] = {
   { "stop",            RF_Stop},
   { "sucker",          RF_Suck },
   { "teleport",        RF_Teleport },
+  { "through",         RF_Through },
   { NULL, 0 },
 };
 
@@ -455,9 +459,6 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->illtime        = 0;
     ps->junkie         = 0;
     ps->ghost          = 0;
-    /* Written by VVL */     
-    ps->through = 0;
-    ps->throughCount = 0;
     ps->dying          = 0;
     ps->stunned        = 0;
     if (ifRecLives && recLives) {
@@ -481,6 +482,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->num_extras     = (LF_Snipe     == iniplayerflags) ? 1000:((LF_Morph  ==iniplayerflags) ? 1000 :0);
     ps->speed=0;
     ps->daleif         = (LF_Daleif    == iniplayerflags) ? XBTrue:XBFalse; /* Daleif illness (galatius) */
+    Dbg_Out(" Daleif %i \n",ps->daleif   );
     ps->farted         = (LF_Fart      == iniplayerflags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
     ps->bfarter        = (LF_Bfart     == iniplayerflags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
     ps->num_snipe      = (LF_Snipe     == iniplayerflags) ? 1000:0;
@@ -491,6 +493,10 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->d_soll	       = GoStop;
     ps->d_look	       = GoDown;
     ps->morphed        = XBFalse;
+    /* Written by VVL */ 
+    ps->through        = (LF_Through   == iniplayerflags) ? XBTrue:XBFalse;
+    ps->throughCount = ps->through ? 255:0;
+    Dbg_Out(" thogu %i %i \n",ps->through,ps->throughCount);
     ps->evilill = 0;
     /** Skywalker **/
     ps->sniping= 0;
@@ -596,6 +602,15 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     }
   } else if (revplayerflags ==RF_Morph) {
     AddPlayerInfo ("Revived with morphing");
+  }
+  if(iniplayerflags ==LF_Through) {
+    if(revplayerflags ==RF_Through) {
+      AddPlayerInfo ("Throughing as default");
+    } else {
+      AddPlayerInfo ("Initital throughing");
+    }
+  } else if (revplayerflags ==RF_Through) {
+    AddPlayerInfo ("Revived with throughing");
   }
   /* fprintf(stderr," suck %i %i %i %i %i %i %i %i %i %i\n",iniplayerflags,LF_Suck,revplayerflags,RF_Suck, ps->iniextra_flags,initFlags,(!((1<<29)|(1<<30))), IF_Kick, (1<<29),(!(1<<29))); */
   if (iniplayerflags ==LF_Suck){
@@ -2157,11 +2172,16 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   if (RF_Teleport == playerflags) {
     ps->teleport = 1;
   }
+  
   if (RF_Kick & ps->revextra_flags) {
     ps->kick = 1;
   } 
   if (RF_Morph == playerflags) { 
     ps->num_morph = 1000; 
+  } 
+  if (RF_Through == playerflags) { 
+    ps->through = XBTrue;
+    ps->throughCount=255;
   } 
   if (RF_Snipe== playerflags) { 
     ps->num_snipe = 1000; 
