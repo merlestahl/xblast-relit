@@ -524,26 +524,27 @@ Server_ReceiveHostState (unsigned id, XBHostState state)
 void
 Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 {
+  XBBool grant;
   if (Network_ReceiveHostStateReq (id, host, state) ) {
     Server_SendHostStateReq(id, host, state);
-    /* grant any server request */
     if (id==0) {
+      /* grant any server request, make sure it makes sense in HostChangeLocal */
       Dbg_Server("granting server request: #%u->%u\n", host, state);
       Server_ReceiveHostState(host, state);
       Server_SendHostState(host, state);
-      return;
-    }
-    /* grant client requests for Ready */
-    if (state == XBHS_Ready) {
-      Dbg_Server("granting client request: #%u->%u\n", host, state);
-      Server_ReceiveHostState(host, state);
-      Server_SendHostState(host, state);
-      /* check if all clients are ready */
-      if (Network_ClientsReady() && Network_GetHostState(0)==state) {
-	Dbg_Server("all hosts are ready, starting game!!\n");
-	Network_QueueEvent(XBNW_StartGame,0);
+    } else if (id == host) {
+      /* grant certain client requests for self */
+      grant = XBFalse;
+      switch (Network_GetHostState(host)) {
+      case XBHS_Ready: grant = (state == XBHS_In); break;
+      case XBHS_In:  grant = (state == XBHS_Ready); break;
+      default: break;
       }
-      return;
+      if (grant) {
+	Dbg_Server("granting client request: #%u->%u\n", host, state);
+	Server_ReceiveHostState(host, state);
+	Server_SendHostState(host, state);
+      }
     }
     /* clients agree on a host state */
     if (Network_HostReqClientsAgree(host,state)) {
@@ -553,6 +554,11 @@ Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 	Server_SendDisconnect(host);
 	return;
       }
+    }
+    /* check if all clients are ready */
+    if (Network_ClientsReady() && Network_GetHostState(0)==XBHS_Ready) {
+      Dbg_Server("all hosts are ready, starting game!!\n");
+      Network_QueueEvent(XBNW_StartGame,0);
     }
   } else {
     Dbg_Server("received invalid host state request\n");
@@ -585,7 +591,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
     old = Network_GetTeamState(host,player);
     new = old;
     if (id==0) {
-      /* grant any server request */
+      /* grant any server request for server */
       Dbg_Server("granting server request: #%u(%u)->%u\n", host, player, state);
       Server_ReceiveTeamState(host, player, state);
       Server_SendTeamState(host, player, state);

@@ -351,11 +351,27 @@ HostChangeLocal (unsigned id, XBHostState *cur) {
   assert (id < MAX_HOSTS);
   switch (Network_GetType()) {
   case XBNT_Server:
-    *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
-    Server_ReceiveHostStateReq(id,id,*cur);
+    switch (*cur) {
+    case XBHS_None: return XBFalse;
+    case XBHS_Wait: *cur = XBHS_Out; break;
+    case XBHS_Server: *cur = XBHS_Ready; break;
+    case XBHS_In: *cur = (id==0) ? XBHS_Server : XBHS_Out; break;
+    case XBHS_Out: *cur = (id==0) ? XBHS_Server : XBHS_In; break;
+    case XBHS_Ready: *cur = (id==0) ? XBHS_Server : XBHS_Out; break;
+    default: break;
+    }
+    Server_ReceiveHostStateReq(0,id,*cur);
     return XBTrue;
   case XBNT_Client:
-    *cur = (*cur == NUM_XBHS-1) ? XBHS_In : *cur+1;
+    switch (*cur) {
+    case XBHS_None: return XBFalse;
+    case XBHS_Wait: *cur = XBHS_Out; break;
+    case XBHS_Server: *cur = XBHS_Out; break;
+    case XBHS_In: *cur = (id==Client_ID()) ? XBHS_Ready : XBHS_Out; break;
+    case XBHS_Out: *cur = XBHS_In; break;
+    case XBHS_Ready: *cur = (id==Client_ID()) ? XBHS_In : XBHS_Out; break;
+    default: break;
+    }
     Client_SendHostStateReq(id,*cur);
     return XBTrue;
   default:
@@ -535,8 +551,8 @@ HandleShutdown (unsigned clientID)
 } /* HandleShutdown */
 
 /* prototypes for start button handlers */
-XBBool ButtonClientStart (void *par);
-XBBool ButtonServerStart (void *par);
+static XBBool ButtonClientStart (void *par);
+static XBBool ButtonServerStart (void *par);
 
 /*
  * Handle network event "start game"
