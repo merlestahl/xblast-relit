@@ -52,7 +52,7 @@ typedef enum {
   XBNW_HostIsOut,         /* host is out of game */
   XBNW_TeamChange,        /* Team Change */
   XBNW_TeamChangeData,    /* Team Change Data*/
-  XBNW_Error,             /* error while writung to host */
+  XBNW_Error,             /* error while writing to host */
   XBNW_PingReceived,      /* received ping from client  */
   XBNW_NetworkGame,       /* a new network game was added to the list */
   XBNW_HostChange,        /* host state changed */

@@ -93,7 +93,7 @@ Network_ClearHost(unsigned id)
     }
   }
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
-  Dbg_Out("cleared host data #%u\n",id);
+  Dbg_Network("cleared host data #%u\n",id);
 } /* Network_Clear */
 
 /*
@@ -115,6 +115,7 @@ Network_Clear()
   for (id = 1; id < MAX_HOSTS; id++) {
     DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   }
+  Dbg_Network("cleared all host data\n");
 } /* Network_Clear */
 
 /************************************
@@ -150,6 +151,9 @@ EventName (XBNetworkEvent msg)
   case XBNW_Error:             return "Error";
   case XBNW_PingReceived:      return "PingReceived";
   case XBNW_NetworkGame:       return "NetworkGame";
+  case XBNW_TeamChange:        return "TeamChange";
+  case XBNW_TeamChangeData:    return "TeamChangeData";
+  case XBNW_HostChange:        return "HostChange";
   default:                     return "unknown";
   }
 } /* EventName */
@@ -165,6 +169,7 @@ Network_ClearEvents()
   while (NULL != queueFirst) {
     (void) Network_GetEvent(&id);
   }
+  Dbg_Network("clearing all network events\n");
 } /* Network_ClearEvents */
 
 /*
@@ -186,9 +191,7 @@ Network_QueueEvent (XBNetworkEvent msg, unsigned id)
     queueFirst = ptr;
   }
   queueLast = ptr;
-#ifdef DEBUG_NETWORK
-  Dbg_Out ("queue network event %s %u\n", EventName (msg), id);
-#endif
+  Dbg_Network ("queue network event %s %u\n", EventName (msg), id);
 } /* QueueEvent */
 
 /*
@@ -213,9 +216,7 @@ Network_GetEvent (unsigned *pId)
   /* set results */
   msg  = ptr->msg;
   *pId = ptr->id;
-#ifdef DEBUG_NETWORK
-  Dbg_Out ("get network event %s %u\n", EventName (msg), *pId);
-#endif
+  Dbg_Network ("get network event %s %u\n", EventName (msg), *pId);
   /* free element */
   free (ptr);
   /* that's all */
@@ -242,6 +243,7 @@ void
 Network_SetType (XBNetworkType type)
 {
   nettype = type;
+  Dbg_Network("setting type to %u\n", type);
 } /* Network_SetType */
 
 /**************
@@ -270,7 +272,6 @@ Network_ReceivePing (unsigned id, int ping)
   }
   hostPing[id] = ping;
 } /* Network_ReceivePing */
-
 
 /****************
  * player atoms *
@@ -342,7 +343,7 @@ Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg)
   }
   /* yes, all data received, extract to cfg */
   (void) RetrieveGamePlayers (CT_Remote, atom, cfg);
-  Dbg_Out ("Client %u sent game config\n", id);
+  Dbg_Network ("received game config from host #%u\n", id);
   return atom;
 }
 
@@ -356,7 +357,7 @@ Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
   char           name[256];
   char           tmp[256];
   /* init player configs */
-  Dbg_Out("expecting %u players\n", cfg->num);
+  Dbg_Network("expecting %u players\n", cfg->num);
   for (i = 0; i < cfg->num; i ++) {
     assert (ATOM_INVALID != cfg->player[i]);
     strcpy (name, GUI_AtomToString (cfg->player[i]) );
@@ -367,7 +368,7 @@ Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
     }
     Network_SetPlayer (id, i, GUI_StringToAtom (tmp) );
     Network_SetPlayer2 (id, i, GUI_StringToAtom (name) );
-    Dbg_Out ("hostPlayer[%u][%d] = \"%s\" \"%s\"\n", id, i, tmp, name);
+    Dbg_Network ("hostPlayer[%u][%d] = \"%s\" \"%s\"\n", id, i, tmp, name);
     /* set name */
   }
   /* clear other players */
@@ -402,15 +403,14 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
   }
   /* check if there is any data */
   if (NULL != line) {
-    /* AddToPlayerConfig (CT_Remote, atom, line); */
-    AddToPlayerConfig (cfgType, atom, line); // XBCC
+    AddToPlayerConfig (cfgType, atom, line);
     /* ok that's all for now */
     return ATOM_INVALID;
   }
   /* all data received */
   /* create message */
   if(cfgType!=CT_Central) {
-    Dbg_Out ("peer id=%u send player %d config\n", id, player);
+    Dbg_Network ("received player config for %u(%u)\n", id, player);
     switch (player) {
     case 0:  Network_QueueEvent (XBNW_RightPlayerConfig, id); break;
     case 1:  Network_QueueEvent (XBNW_LeftPlayerConfig,  id); break;
@@ -419,7 +419,7 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
     default: break;
     }
   } else {
-    //    Dbg_Out ("peer id=%u send player %d config\n", id, player);
+    Dbg_Network ("received player config for %u(%u)\n", id, player);
   }
   return atom;
 } /* Network_ReceivePlayerConfig */
@@ -525,6 +525,53 @@ Network_GetTeamStateReq (unsigned id, unsigned player)
   assert(player < NUM_LOCAL_PLAYER);
   return &teamStateReq[id][player][0];
 } /* Network_GetTeamStateReq */
+
+/*
+ * check if all clients agree on a state for a host (at least two)
+ */
+XBBool
+Network_HostReqClientsAgree(unsigned host, XBHostState state)
+{
+  unsigned id;
+  unsigned count = 0;
+  for (id=1; id<MAX_HOSTS; id++) {
+    if (id != host) {
+      switch (hostState[id]) {
+      case XBHS_In:
+      case XBHS_Ready:
+	if (state != hostStateReq[id][host]) {
+	  return XBFalse;
+	}
+	count ++;
+	break;
+      default:
+	break;
+      }
+    }
+  }
+  return (count>1);
+} /* Network_HostReqClientsAgree */
+
+/*
+ * check if all clients are ready (at least one)
+ */
+XBBool
+Network_ClientsReady()
+{
+  unsigned id;
+  unsigned count = 0;
+  for (id=1; id<MAX_HOSTS; id++) {
+    switch (hostState[id]) {
+    case XBHS_Ready:
+      count++;
+    case XBHS_None:
+      break;
+    default:
+      return XBFalse;
+    }
+  }
+  return (count>0);
+} /* Network_ClientsReady */
 
 /*
  * end of file network.c

@@ -526,10 +526,33 @@ Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 {
   if (Network_ReceiveHostStateReq (id, host, state) ) {
     Server_SendHostStateReq(id, host, state);
+    /* grant any server request */
     if (id==0) {
       Dbg_Server("granting server request: #%u->%u\n", host, state);
       Server_ReceiveHostState(host, state);
       Server_SendHostState(host, state);
+      return;
+    }
+    /* grant client requests for Ready */
+    if (state == XBHS_Ready) {
+      Dbg_Server("granting client request: #%u->%u\n", host, state);
+      Server_ReceiveHostState(host, state);
+      Server_SendHostState(host, state);
+      /* check if all clients are ready */
+      if (Network_ClientsReady() && Network_GetHostState(0)==state) {
+	Dbg_Server("all hosts are ready, starting game!!\n");
+	Network_QueueEvent(XBNW_StartGame,0);
+      }
+      return;
+    }
+    /* clients agree on a host state */
+    if (Network_HostReqClientsAgree(host,state)) {
+	/* all clients!=host request out for host, grant unless host = server */
+      if (state == XBHS_Out && id!=0) {
+	Dbg_Server("granting disconnect request of clients for host #%u!!\n",host);
+	Server_SendDisconnect(host);
+	return;
+      }
     }
   } else {
     Dbg_Server("received invalid host state request\n");
@@ -1114,7 +1137,7 @@ Server_SendHostState (unsigned id, XBHostState state)
       S2C_SendHostState (clientID, id, state);
     }
   }
-  Dbg_Server("queued host state %u for host %u to hosts\n", state, id);
+  Dbg_Server("queued host state for host %u=%u to hosts\n", id, state);
 } /* Server_SendHostState */
 
 /*
@@ -1132,7 +1155,7 @@ Server_SendTeamState (unsigned id, unsigned player, XBTeamState team)
       S2C_SendTeamState (clientID, id, player, team);
     }
   }
-  Dbg_Server("queued team state %u for host %u(%u) to hosts\n", team, id, player);
+  Dbg_Server("queued team state for host %u(%u)=%u to hosts\n", id, player, team);
 } /* Server_SendTeamState */
 
 /*
@@ -1149,7 +1172,7 @@ Server_SendHostStateReq (unsigned id, unsigned host, XBHostState state)
       S2C_SendHostStateReq (clientID, id, host, state);
     }
   }
-  Dbg_Server("queued requested host state by %u for host %u to state %u to hosts\n", id, host, state);
+  Dbg_Server("queued host request %u->%u by %u to hosts\n", host, state, id);
 } /* Server_SendHostStateReq */
 
 /*
@@ -1167,7 +1190,7 @@ Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamStat
       S2C_SendTeamStateReq (clientID, id, host, player, team);
     }
   }
-  Dbg_Server("queued requested team state by %u for player %u(%u) to team %u to hosts\n", id, host, player, team);
+  Dbg_Server("queued requested team state for player %u(%u)->%u by %u to hosts\n", host, player, team, id);
 } /* Server_SendTeamStateReq */
 
 /*
