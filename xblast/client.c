@@ -392,6 +392,7 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
   }
 #ifdef DEBUG_NAT
   usingNat = XBTrue;
+  Dbg_Client("forcing NAT by compile flag\n");
 #endif
   dgram = D2S_CreateComm (C2S_ClientName (comm), C2S_ServerName (comm), port);
   if (NULL == dgram) {
@@ -423,7 +424,6 @@ Client_ReceiveId(unsigned id)
 void
 Client_ReceivePingTime (unsigned id, int ping)
 {
-  return;
   Network_ReceivePing(id,ping);
 } /* Client_ReceivePingTime */
 
