@@ -808,6 +808,7 @@ MenuEventLoop (void)
 	    Server_SendChat(0,recr,0,255,
 		      sendMsg);
 	    SetChat(sendMsg,XBTrue);
+	    chatMode=0;
 	    Dbg_Out("chat %i to %s\n",chatMode);
 	    break;
 	  case XBMK_CANCELCHAT:
@@ -859,6 +860,7 @@ MenuEventLoop (void)
 	    Server_SendChat(0,0,0,255,
 		      sendMsg);
 	    SetChat(sendMsg,XBTrue);
+	    chatMode=0;
 	    Dbg_Out("chat %i %s\n",chatMode,temp);
 	  break;
 	case XBCK_DELETE:
