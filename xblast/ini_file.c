@@ -66,7 +66,7 @@ static const char *db_path[NUM_DT] = {
 #ifdef GAME_DATADIR
   GAME_DATADIR"/level",
 #else
-  "level"
+  "level",
 #endif
   "demo",
   "central",  // XBCC
