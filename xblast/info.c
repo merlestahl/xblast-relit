@@ -141,6 +141,12 @@ ParseLevelInfo (const DBSection *section, DBSection *warn)
   static const char    *gameModeString  = "R23456STDL";
   /* reseting */
   ResetInfo ();
+  /* check if section exists */
+  if (NULL == section) {
+    Dbg_Out("LEVEL: info section is missing!\n");
+    DB_CreateEntryString(warn,atomMissing,"true");
+    return XBFalse;
+  }
   /* extract gameMode */
   gameMode = 0;
   /* game mode entry is required */

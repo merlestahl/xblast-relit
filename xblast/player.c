@@ -292,7 +292,12 @@ XBBool
 ParseLevelPlayers (const DBSection *section, unsigned gameMode, DBSection *warn)
 {
   int i,k;
-  assert (NULL != section);
+  /* check existence of section */
+  if (NULL == section) {
+    Dbg_Out("LEVEL: player section is missing!\n");
+    DB_CreateEntryString(warn,atomMissing,"true");
+    return XBFalse;
+  }
   /* Bombs entry is required */
   if (! DB_GetEntryInt (section, atomBombs, &minBombs) ) {
     Dbg_Out("LEVEL: critical failure, %s\n", DB_SectionEntryString(section, atomBombs));

@@ -744,6 +744,12 @@ XBBool
 ParseLevelFunc (const DBSection *section, DBSection *warn)
 {
   void *ptr;
+  /* check if section exists */
+  if (NULL == section) {
+    Dbg_Out("LEVEL: func section is missing!\n");
+    DB_CreateEntryString(warn,atomMissing,"true");
+    return XBFalse;
+  }
   /* Extra has default */
   switch (DB_ConvertEntryData (section, atomExtra, &ptr, extraTable) ) {
   case DCR_NoSuchEntry:

@@ -362,12 +362,15 @@ ParseLevelBombs (const DBSection *section, DBSection *warn)
 {
   void *ptr;
 
-  assert (section != NULL);
-
   assert (NULL == explList);
   assert (NULL == explEnd);
   assert (0    == numExpl);
-
+  /* check if section exists */
+  if (NULL == section) {
+    Dbg_Out("LEVEL: bomb section is missing!\n");
+    DB_CreateEntryString(warn,atomMissing,"true");
+    return XBFalse;
+  }
   /* clear list */
   ptr = NULL;
   /* clear lookup table */
@@ -504,6 +507,7 @@ ParseLevelBombs (const DBSection *section, DBSection *warn)
   /* NastyCeil has default */
   if (! DB_GetEntryInt (section, atomNastyCeil, &ceilNasty)) {
     Dbg_Level("default for %s\n",  DB_SectionEntryString(section,atomNastyCeil));
+    ceilNasty = 0;
   }
   /* NastyGentle/NastyRange have default */
   if (DB_GetEntryInt (section, atomNastyGentle, &gentleNasty) &&

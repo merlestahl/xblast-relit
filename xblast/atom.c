@@ -113,6 +113,7 @@ XBAtom atomLives;
 XBAtom atomLocal;
 XBAtom atomMap;
 XBAtom atomMedium;
+XBAtom atomMissing;
 XBAtom atomMode;
 XBAtom atomMsgGloat;
 XBAtom atomMsgLaola;
@@ -321,6 +322,7 @@ InitDefaultAtoms (void)
   atomLocal             = GUI_StringToAtom ("local");
   atomMap           	= GUI_StringToAtom ("map");
   atomMedium            = GUI_StringToAtom ("medium");
+  atomMissing           = GUI_StringToAtom ("missing");
   atomMode              = GUI_StringToAtom ("mode");
   atomMsgGloat          = GUI_StringToAtom ("msgGloat");
   atomMsgLaola          = GUI_StringToAtom ("msgLaola");

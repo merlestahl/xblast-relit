@@ -109,6 +109,7 @@ extern XBAtom atomLives;
 extern XBAtom atomLocal;
 extern XBAtom atomMap;
 extern XBAtom atomMedium;
+extern XBAtom atomMissing;
 extern XBAtom atomMode;
 extern XBAtom atomMsgGloat;
 extern XBAtom atomMsgLaola;

@@ -133,7 +133,12 @@ ParseLevelGraphics (const DBSection *section, DBSection *warn)
   char      **argv[MAX_BLOCK];
   int         argc;
 
-  assert (section != NULL);
+  /* check if section exists */
+  if (NULL == section) {
+    Dbg_Out("LEVEL: graphics section is missing!\n");
+    DB_CreateEntryString(warn,atomMissing,"true");
+    return XBFalse;
+  }
   /* set tile names to NULL if called for first time */
   if (! tilesInitialized) {
     for (i=0; i< MAX_BLOCK; i++) {
@@ -260,7 +265,12 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
   int x, y;
   const char *s;
 
-  assert (section != NULL);
+  /* check if section exists */
+  if (NULL == section) {
+    Dbg_Out("LEVEL: map section is missing!\n");
+    DB_CreateEntryString(warn,atomMissing,"true");
+    return XBFalse;
+  }
   /* ExtraDistribution has default */
   switch (DB_ConvertEntryInt (section, atomExtraDistribution, (int *) &distribExtras, distribExtraTable) ) {
   case DCR_NoSuchEntry:

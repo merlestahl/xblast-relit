@@ -471,7 +471,12 @@ CreateFancyVerticalShrink (int startlevel, int endlevel, int inc, int starttime,
  */
 XBBool
 ParseLevelShrink (const DBSection *section, DBSection *warn) {
-  assert (section != NULL);
+  /* check existence of section */
+  if (NULL == section) {
+    Dbg_Out("LEVEL: shrink section is missing!\n");
+    DB_CreateEntryString(warn,atomMissing,"true");
+    return XBFalse;
+  }
   /* type has default */
   switch (DB_ConvertEntryInt (section, atomType, (int *) &shrinkType, shrinkTable) ) {
   case DCR_NoSuchEntry:
