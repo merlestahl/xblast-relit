@@ -659,6 +659,10 @@ FinishLevelConfig (void)
     free (shuffledTable);
     shuffledTable = NULL;
   }
+  if (NULL != timeTable) {
+    free (timeTable);
+    timeTable = NULL;
+  }
   if (NULL != levelRemote) {
     DB_Delete (levelRemote);
     levelRemote = NULL;
