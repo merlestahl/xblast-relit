@@ -1447,10 +1447,8 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
     return;
   }
   /* alloc a single communication to central */
-  query = calloc (1, sizeof (XBComm *));
+  query = calloc (2, sizeof (XBComm *));
   assert (NULL != query);
-  /* explicitly set NULL terminator, don't rely on calloc() */
-  query[1] = NULL;
   /* let system choose the interface to central */
   Dbg_Server("connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
   query[0] = NewGame_CreateComm (NULL, centralSetup.port, centralSetup.name, cfg, setup);
