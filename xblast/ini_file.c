@@ -186,6 +186,23 @@ ParseEntryName (const char *line)
 } /* ParseEntryName */
 
 /*
+ * return pointer to a named entry in given section
+ */
+static const DBEntry *
+GetEntry (const DBSection *section, XBAtom atom)
+{
+  const DBEntry *ptr;
+  assert (section != NULL);
+  /* find entry */
+  for (ptr = section->entry; ptr != NULL; ptr = ptr->next) {
+    if (ptr->atom == atom) {
+      return ptr;
+    }
+  }
+  return NULL;
+} /* GetEntry */
+
+/*
  * return if character is eol
  * External level files could also come from windows environment,
  * where '\r' can be considered an EOL char for ini-file purposes.
@@ -541,6 +558,16 @@ DB_GetSection (const DBRoot *db, XBAtom atom)
 } /* DB_GetSection */
 
 /*
+ * get section atom
+ */
+XBAtom
+DB_SectionAtom(const DBSection *section)
+{
+  assert (section != NULL);
+  return section->atom;
+} /* DB_SectionAtom*/
+
+/*
  * get the name of the nth section in given database
  */
 XBAtom
@@ -781,21 +808,29 @@ DB_ParseEntry (DBSection *section, const char *line)
 } /* DB_ParseEntry */
 
 /*
- * return pointer to a named entry in given section
+ * copy name section/entry from given section to given database
  */
-static const DBEntry *
-GetEntry (const DBSection *section, XBAtom atom)
+XBBool
+DB_CopyEntry (DBRoot *db, const DBSection *section, const XBAtom atom)
 {
+  DBSection *sec;
   const DBEntry *ptr;
-  assert (section != NULL);
-  /* find entry */
-  for (ptr = section->entry; ptr != NULL; ptr = ptr->next) {
-    if (ptr->atom == atom) {
-      return ptr;
-    }
+  assert (NULL != db);
+  assert (NULL != section);
+  assert (NULL != db);
+  /* try to create section in database */
+  sec = DB_CreateSection(db, section->atom);
+  if (NULL == sec) {
+    return XBFalse;
   }
-  return NULL;
-} /* DB_GetEntry */
+  /* try to get entry */
+  ptr = GetEntry(section, atom);
+  if (NULL == ptr) {
+    return XBFalse;
+  }
+  /* now duplicate entry */
+  return DB_CreateEntryString(sec, atom, ptr->value);
+} /* DB_CopyEntry */
 
 /*
  * get the name of the nth entry in given section
@@ -1237,6 +1272,28 @@ DB_Append (DBRoot *db)
   fclose (fp);
   return XBTrue;
 } /* DB_Append */
+
+/*
+ * dump database to stderr
+ */
+XBBool
+DB_Dump (DBRoot *db)
+{
+  const DBSection *section;
+  const DBEntry   *entry;
+  /* now write it */
+  fprintf(stderr,"---database dump----\n");
+  for (section = db->section; section != NULL; section = section->next) {
+    fprintf (stderr, "[%s]\n", GUI_AtomToString (section->atom) );
+    for (entry = section->entry; entry != NULL; entry = entry->next) {
+      fprintf (stderr, "%s=%s\n", GUI_AtomToString (entry->atom), entry->value);
+    }
+    fprintf (stderr, "\n");
+  }
+  fprintf(stderr,"---end of database dump---\n");
+  /* that's all */
+  return XBTrue;
+} /* DB_Dump */
 
 /*
  * load complete directory of files into database,

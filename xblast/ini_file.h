@@ -79,6 +79,7 @@ extern void DB_Delete (DBRoot *db);
 /* sections */
 extern DBSection *DB_CreateSection (DBRoot *db, XBAtom atom);
 extern const DBSection *DB_GetSection (const DBRoot *db, XBAtom atom);
+extern XBAtom DB_SectionAtom(const DBSection *section);
 extern int DB_NumSections (const DBRoot *db);
 extern XBAtom DB_IndexSection (const DBRoot *db, int index);
 extern void DB_DeleteAll (DBRoot *db);
@@ -95,6 +96,9 @@ extern XBBool DB_CreateEntryFloat  (DBSection *section, XBAtom atom, double valu
 extern XBBool DB_CreateEntryGameResult (DBSection *section, XBAtom atom, int score);
 extern XBBool DB_CreateEntryPlayerRating(DBSection *section, XBAtom atom, int PID, float rating);
 extern XBBool DB_CreateEntryPos (DBSection *section, XBAtom atom,BMPosition *pValue );
+extern XBBool DB_ParseEntry (DBSection *db, const char *line);
+extern XBBool DB_CopyEntry (DBRoot *db, const DBSection *section, XBAtom atom);
+
 extern XBBool DB_GetEntryString (const DBSection *section, XBAtom atom, const char **pString);
 extern XBBool DB_GetEntryAtom   (const DBSection *section, XBAtom atom, XBAtom *pAtom);
 extern XBBool DB_GetEntryInt    (const DBSection *section, XBAtom atom, int *pValue);
@@ -110,7 +114,6 @@ extern int DB_NumEntries (const DBSection *section);
 extern XBAtom DB_IndexEntry (const DBSection *section, int index);
 
 extern size_t DB_PrintEntry (char *buffer, const DBSection *section, int index);
-extern XBBool DB_ParseEntry (DBSection *db, const char *line);
 extern void DB_DeleteEntry (DBSection *section, XBAtom atom);
 
 /* conversion */
@@ -120,6 +123,7 @@ extern const char *DB_IntToString (const DBToInt *table, int value);
 extern XBBool DB_Store (DBRoot *db);
 extern XBBool DB_Append (DBRoot *db);
 extern XBBool DB_Load (DBRoot *db);
+extern XBBool DB_Dump (DBRoot *db);
 extern XBBool DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom mtime, XBAtom section, DBLoadDirFunc func);
 extern int ReadMessageOfTheDay(int m,char *s,int *l);
 
