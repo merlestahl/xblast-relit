@@ -70,6 +70,7 @@ typedef void (*DBLoadDirFunc) (DBSection *);
 extern DBRoot *DB_Create (DBType type, XBAtom atom);
 extern void DB_Delete (DBRoot *db);
 extern XBBool DB_Store (DBRoot *db);
+extern XBBool DB_Append (DBRoot *db);
 extern XBBool DB_Load (DBRoot *db);
 extern XBBool DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom mtime, XBAtom section, DBLoadDirFunc func);
 extern const DBRoot *DB_Get (DBType type, XBAtom atom);

@@ -696,11 +696,7 @@ XBBool
 DB_CreateEntryPos (DBSection *section, XBAtom atom,BMPosition *pValue )
 {
   char tmp[64];
-  size_t len;
-
   sprintf (tmp, "%d %d",pValue->x, pValue->y);
-  /* cut trailing newline*/
-
   return DB_CreateEntryString (section, atom, tmp);
 } /* DB_CreateEntry */
 
@@ -1098,6 +1094,34 @@ DB_Store (DBRoot *db)
   fclose (fp);
   return XBTrue;
 } /* DB_Store */
+
+/*
+ * append database to file
+ */
+XBBool
+DB_Append (DBRoot *db)
+{
+  FILE            *fp;
+  const DBSection *section;
+  const DBEntry   *entry;
+
+  if (NULL == (fp = OpenDBFile (db, "a") ) ) {
+    return XBFalse;
+  }
+  /* now write it */
+  for (section = db->section; section != NULL; section = section->next) {
+    fprintf (fp, "[%s]\n", GUI_AtomToString (section->atom) );
+    for (entry = section->entry; entry != NULL; entry = entry->next) {
+      fprintf (fp, "%s=%s\n", GUI_AtomToString (entry->atom), entry->value);
+    }
+    fprintf (fp, "\n");
+  }
+  /* mark all as unchanged */
+  MarkUnchanged (db);
+  /* that<B4>s all */
+  fclose (fp);
+  return XBTrue;
+} /* DB_Append */
 
 /*
  * check if file directory database must be updated
