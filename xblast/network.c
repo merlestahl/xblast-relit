@@ -34,6 +34,11 @@ typedef struct _network_event {
   unsigned                id;
 } XBNetworkEventQueue;
 
+typedef struct {
+  unsigned char host;
+  unsigned char player;
+} XBHostPlayerId;
+
 /*
  * local variables
  */
@@ -48,11 +53,17 @@ static unsigned char localId = MAX_HOSTS;
 
 /* player atoms and player count */
 static unsigned players = 0;
-static XBAtom hostPlayer[MAX_HOSTS][MAX_PLAYER];
-static XBAtom hostPlayer2[MAX_HOSTS][MAX_PLAYER];
+static XBAtom hostPlayer[MAX_HOSTS][NUM_LOCAL_PLAYER];
+static XBAtom hostPlayer2[MAX_HOSTS][NUM_LOCAL_PLAYER];
 
 /* local player counts */
 static unsigned localPlayers[MAX_HOSTS];
+
+/* global config and conversion to local */
+static XBBool global = XBFalse;
+static CFGGame globalcfg;
+static XBHostPlayerId s2l[MAX_PLAYER];
+static unsigned char l2s[MAX_HOSTS][NUM_LOCAL_PLAYER];
 
 /* ping times */
 static unsigned   hostPing[MAX_HOSTS];
@@ -114,7 +125,7 @@ Network_ClearHost(unsigned id)
 {
   ClearHostLocalData(id);
   Version_Remove(id);
-  DeleteGameConfig (CT_Remote, Network_GetGameConfig(id));
+  DeleteGameConfig (CT_Remote, LOCALGAMECONFIG(id));
   Dbg_Network("cleared host data #%u\n",id);
 } /* Network_ClearHost */
 
@@ -138,11 +149,17 @@ Network_Clear()
   memset(teamStateReq, 0, sizeof(teamStateReq));
   /* clear remote game configs and versions in database */
   for (id = 0; id < MAX_HOSTS; id++) {
-    DeleteGameConfig (CT_Remote, Network_GetGameConfig(id));
+    DeleteGameConfig (CT_Remote, LOCALGAMECONFIG(id));
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
       defTeam[id][pl] = XBTS_Red;
     }
   }
+  /* clear global game config and links */
+  global = XBFalse;
+  DeleteGameConfig (CT_Remote, SERVERGAMECONFIG);
+  memset(s2l, 0xFF, sizeof(s2l));
+  memset(l2s, 0xFF, sizeof(l2s));
+  /* reset version management */
   Version_Reset();
   Network_SetType(XBNT_None);
 #ifdef DEBUG_NETWORK
@@ -431,14 +448,90 @@ Network_GetNextOtherPlayer(unsigned char id, unsigned char pl, unsigned char *h,
  ***************/
 
 /*
- * default game config atom
+ * create global game config from current setup
  */
-XBAtom
-Network_GetGameConfig (unsigned id)
+XBGameConfigResult
+Network_CreateGlobalGameConfig(CFGGame *cfg)
 {
-  assert(id < MAX_HOSTS);
-  return atomArrayHost0[id];
-} /* Network_GetGameConfig */
+  CFGGamePlayers localcfg;
+  unsigned char t[NUM_XBTS];
+  unsigned char p;
+  XBTeamState team = XBTS_Invalid;
+  unsigned char id, pl, host;
+  assert(cfg != NULL);
+  Dbg_Network("creating global game config\n");
+  memset(t, 0, sizeof(t));
+  p = 0;
+  for (id = 0, host = XBPH_Server; id < MAX_HOSTS; id ++, host ++) {
+    /* first check if host is allowed to take part */
+    if (! Network_HostIsIn(id)) {
+      Dbg_Network("host #%u ignored, is out\n", id);
+      continue;
+    }
+    /* now get player data for host */
+    if (! RetrieveGamePlayers (CT_Remote, LOCALGAMECONFIG(id), &localcfg) ) {
+      Dbg_Network("failed to get players for host #%u, failure\n", id);
+      return XBGC_Error;
+    }
+    /* check number of players */
+    if (localcfg.num == 0) {
+      Dbg_Network("no players for host #%u, failure\n", id);
+      return XBGC_Error;
+    }
+    /* add each player */
+    for (pl = 0; pl < localcfg.num; pl ++) {
+      team = Network_GetTeamState(id,pl);
+      cfg->players.player[p] = Network_GetPlayer (id, pl);
+      if (ATOM_INVALID == cfg->players.player[p]) {
+	Dbg_Network("player #%u(%u) has no name, failure\n", id, pl);
+	return XBGC_Error;
+      }
+      cfg->players.control[p] = localcfg.control[pl];
+      if (XBPC_None == cfg->players.control[p]) {
+	Dbg_Network("warning, player #%u(%u) has no control\n", id, pl);
+      }
+      cfg->players.playerID[p] = localcfg.playerID[pl];
+      cfg->players.host[p]    = host;
+      cfg->players.team[p]    = team;
+      Dbg_Network("adding player #%u(%u)=%s, team %u\n", id, pl, GUI_AtomToString(cfg->players.player[p]), team);
+      p += 1;
+      t[team] += 1;
+    }
+  }
+  Dbg_Network("--- Results of game config creation ---\n");
+  cfg->players.num = p;
+  /* check for invalid teams */
+  if (t[XBTS_Invalid] > 0) {
+    Dbg_Network("%u invalid teams were assigned, failure", t[XBTS_Invalid]);
+    return XBGC_Error;
+  }
+  /* check player count */
+  if (p <= 1) {
+    Dbg_Network("at least two players are required!\n");
+    return XBGC_SingleTeam;
+  }
+  /* check for chaos mode */
+  if (t[XBTS_None] == p) {
+    Dbg_Network("created game config with %u players, chaos mode\n", p);
+    cfg->setup.teamMode = XBTM_None;
+    return XBGC_Global;
+  } else if (t[XBTS_None] > 0) {
+    Dbg_Network("invalid team mode, failure\n");
+    return XBGC_Error;
+  }
+  /* check for multiple teams */
+  for (team = XBTS_Red; team < NUM_XBTS; team++) {
+    if (t[team] < p) {
+      Dbg_Network("%u players assigned to team %u\n", t[team], team);
+    } else {
+      Dbg_Network("all players assigned to team %u\n", team);
+      return XBGC_SingleTeam;
+    }
+  }
+  Dbg_Network("created game config with %u players, team mode\n", p);
+  cfg->setup.teamMode = XBTM_Team;
+  return XBGC_Global;
+} /* Network_CreateGameConfig */
 
 /*
  * store game config from server or client in database
@@ -453,7 +546,7 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
   unsigned char  p;
   assert (id < MAX_HOSTS);
   /* set section atom to write to */
-  atom = Network_GetGameConfig(id);
+  atom = (id == 0) ? SERVERGAMECONFIG : LOCALGAMECONFIG(id);
   if (NULL != data) {
     /* write data and return */
     AddToGameConfig (CT_Remote, atom, data);
@@ -504,54 +597,63 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
 unsigned
 Network_CreateLocalPlayers(unsigned id)
 {
-  CFGGamePlayers cfg;
+  CFGGame cfg;
+  XBVersion ver;
+  XBAtom atom;
   unsigned p;
   char           name[256];
   assert(id < MAX_HOSTS);
+  /* get remote atom with received data */
+  atom = (id == 0) ? SERVERGAMECONFIG : LOCALGAMECONFIG(id);
   /* extract data in struct, shouldn't fail */
-  if (!RetrieveGamePlayers (CT_Remote, Network_GetGameConfig(id), &cfg)) {
+  if (!RetrieveGame (CT_Remote, atom, &cfg)) {
     Dbg_Network("error in game config!?\n");
     return NUM_LOCAL_PLAYER;
   }
   /* check local player max */
-  if (cfg.num > NUM_LOCAL_PLAYER) {
+  if (cfg.players.num > NUM_LOCAL_PLAYER) {
     Dbg_Network("create failed, too many local players\n");
     return NUM_LOCAL_PLAYER;
   }
   /* check max player */
-  if (players + cfg.num > MAX_PLAYER + localPlayers[id]) {
+  if (players + cfg.players.num > MAX_PLAYER + localPlayers[id]) {
     Dbg_Network("create failed, too many global players\n");
     return NUM_LOCAL_PLAYER;
   }
   /* clear local data */
   ClearHostLocalData(id);
+  /* for server data, store as local game config */
+  if (id == 0) {
+    StoreGame(CT_Remote, LOCALGAMECONFIG(0), &cfg);
+    if (RetrieveGameVersion (CT_Remote, atom, &ver)) {
+      StoreGameVersion(CT_Remote, LOCALGAMECONFIG(0), &ver);
+    }
+  }
   /* add players from game config */
-  for (p = 0; p < cfg.num; p ++) {
+  for (p = 0; p < cfg.players.num; p ++) {
     /* first add name atom, must be valid */
-    assert (ATOM_INVALID != cfg.player[p]);
-    Network_SetPlayer2(id, p, cfg.player[p]);
+    assert (ATOM_INVALID != cfg.players.player[p]);
+    Network_SetPlayer2(id, p, cfg.players.player[p]);
     /* now create unique string as section name */
-    sprintf(name, "%s@%s", GUI_AtomToString(cfg.player[p]), GetHostName(CT_Remote, Network_GetGameConfig(id)));
+    sprintf(name, "%s@%s:%d", GUI_AtomToString(cfg.players.player[p]), cfg.host.name, cfg.host.port);
     /* set player, updates player counts */
     Network_SetPlayer (id, p, GUI_StringToAtom (name) );
     Dbg_Network ("hostPlayer[%u][%d] = %s\n", id, p, name);
   }
-  Dbg_Network("created %u players, total %u\n", cfg.num, players);
-  return cfg.num;
+  Dbg_Network("created %u players, total %u\n", cfg.players.num, players);
+  return cfg.players.num;
 } /* Network_CreateLocalPlayers */
 
 /*
- * create global players from game config id
+ * create global players from game config, only allowed from server
  */
 unsigned
 Network_CreateGlobalPlayers(unsigned id)
 {
-  CFGGamePlayers cfg;
-  unsigned p;
-  char           name[256];
+  unsigned h, p, pl;
   assert(id == 0);
   /* extract data in struct, shouldn't fail */
-  if (!RetrieveGamePlayers (CT_Remote, Network_GetGameConfig(id), &cfg)) {
+  if (!RetrieveGame (CT_Remote, SERVERGAMECONFIG, &globalcfg)) {
     Dbg_Network("error in game config!?\n");
     return MAX_PLAYER;
   }
@@ -560,20 +662,29 @@ Network_CreateGlobalPlayers(unsigned id)
     Dbg_Network("create failed, too many global players\n");
     return MAX_PLAYER;
   }
-  /* clear local data of id */
-  ClearHostLocalData(id);
-  /* add players from game config */
-  for (p = 0; p < cfg.num; p ++) {
-    /* first add name atom, must be valid */
-    assert (ATOM_INVALID != cfg.player[p]);
-    Network_SetPlayer2(id, p, cfg.player[p]);
-    /* now create unique string as section name */
-    sprintf(name, "%s@%s", GUI_AtomToString(cfg.player[p]), GetHostName(CT_Remote, Network_GetGameConfig(id)));
-    /* set player, updates player counts */
-    Network_SetPlayer (id, p, GUI_StringToAtom (name) );
-    Dbg_Network ("hostPlayer[%u][%d] = %s\n", id, p, name);
+  /* now link with local */
+  memset(s2l, 0xFF, sizeof(s2l));
+  memset(l2s, 0xFF, sizeof(l2s));
+  for (pl = 0; pl < globalcfg.players.num; pl++) {
+    for (h = 0; h < MAX_HOSTS; h++) {
+      for (p = 0; p < localPlayers[h]; p++) {
+	if (globalcfg.players.player[pl] == hostPlayer[h][p]) {
+	  Dbg_Network("linking global player %u with local player #%u(%u)\n", pl, h, p);
+	  s2l[pl].host = h;
+	  s2l[pl].player = p;
+	  l2s[h][p] = pl;
+	  break;
+	}
+      }
+    }
+    if (s2l[pl].host >= MAX_HOSTS) {
+      Dbg_Network("failed to match global player with local\n");
+      return MAX_PLAYER;
+    }
   }
-  return cfg.num;
+  /* success */
+  global = XBTrue;
+  return globalcfg.players.num;
 } /* Network_CreateGlobalPlayers */
 
 /*****************
@@ -683,6 +794,20 @@ Network_GetHostState (unsigned id)
   assert(id < MAX_HOSTS);
   return hostState[id];
 } /* Network_GetHostState */
+
+/*
+ * return if host is in
+ */
+XBBool
+Network_HostIsIn(unsigned id)
+{
+  switch ( Network_GetHostState(id) ) {
+  case XBHS_Server:
+  case XBHS_In:
+  case XBHS_Ready: return XBTrue;
+  default: return XBFalse;
+  }
+} /* Network_HostIsIn */
 
 /*
  * store current teams as default

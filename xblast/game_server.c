@@ -509,7 +509,7 @@ RunServerGame (void)
   CFGCentralSetup central;
 
   /* get setup */
-  if (! RetrieveGame (CT_Remote, atomArrayHost0[0], &serverGame) ) {
+  if (! RetrieveGame (CT_Remote, SERVERGAMECONFIG, &serverGame) ) {
     Dbg_Game("failed to get game setup!\n");
     goto Disconnect;
   }

@@ -116,7 +116,7 @@ extern void Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player
 extern void Server_SendDisconnectInfo(unsigned clientID);
 extern void Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt);
 extern void Server_ReSendChat (XBChat *chat);
-extern void Server_SendStart (unsigned id);
+extern void Server_SendStart ();
 extern void Server_SendRandomSeed ();
 extern void Server_SendLevel (const DBRoot *level);
 extern void Server_SendLevelActivate(void);

@@ -271,20 +271,19 @@ OverrideGameConfig()
   CFGGameHost    cfgHost;
   CFGGameSetup   cfgLocal;
   CFGGameSetup   cfgRemote;
-  XBAtom atom = Network_GetGameConfig(0);
   /* set correct server name */
-  if (RetrieveGameHost (CT_Remote, atom, &cfgHost) ) {
+  if (RetrieveGameHost (CT_Remote, SERVERGAMECONFIG, &cfgHost) ) {
     cfgHost.name = C2S_ServerName (comm);
-    StoreGameHost (CT_Remote, atom, &cfgHost);
+    StoreGameHost (CT_Remote, SERVERGAMECONFIG, &cfgHost);
   }
   /* set local overrides to game setup */
-  if (RetrieveGameSetup (CT_Remote, atom,       &cfgRemote) &&
+  if (RetrieveGameSetup (CT_Remote, SERVERGAMECONFIG, &cfgRemote) &&
       RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
     cfgRemote.recordDemo = cfgLocal.recordDemo;
     cfgRemote.bot = cfgLocal.bot;
     cfgRemote.beep = cfgLocal.beep;
     cfgRemote.Music = cfgLocal.Music;
-    StoreGameSetup (CT_Remote, atom, &cfgRemote);
+    StoreGameSetup (CT_Remote, SERVERGAMECONFIG, &cfgRemote);
   }
 } /* OverrideGameConfig */
 
@@ -318,15 +317,15 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
     }
     return XBTrue;
   case XBGC_NoVersion:
-    Dbg_Server("server sent no version, disconnect\n");
+    Dbg_Client("server sent no version, disconnect\n");
     Client_Disconnect();
     Network_QueueEvent (XBNW_Error, 0);
     return XBFalse;
   case XBGC_Local:
-    Dbg_Server("server sent local game config for host #%u\n", id);
+    Dbg_Client("server sent local game config for host #%u\n", id);
     num = Network_CreateLocalPlayers(id);
-    if (num >= NUM_LOCAL_PLAYER) {
-      Dbg_Server("failed to create local players, disconnect\n", id);
+    if (num > NUM_LOCAL_PLAYER) {
+      Dbg_Client("failed to create local players, disconnect\n", id);
       Client_Disconnect();
       Network_QueueEvent (XBNW_Error, 0);
       return XBFalse;
@@ -340,24 +339,24 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
     return XBTrue;
     break;
   case XBGC_Global:
-    Dbg_Server("server sent global game config for host #%u\n", id);
+    Dbg_Client("server sent global game config for host #%u\n", id);
     if (id > 0) {
-      Dbg_Server("ignoring global game config from client\n");
-      DeleteGameConfig(CT_Remote, Network_GetGameConfig(id));
+      Dbg_Client("ignoring global game config from client\n");
+      DeleteGameConfig(CT_Remote, LOCALGAMECONFIG(id));
       return XBFalse;
     }
     num = Network_CreateGlobalPlayers(id);
-    if (num >= MAX_PLAYER) {
-      Dbg_Server("failed to create global players, disconnect\n", id);
+    if (num > MAX_PLAYER) {
+      Dbg_Client("failed to create global players, disconnect\n", id);
       Client_Disconnect();
       Network_QueueEvent (XBNW_Error, 0);
       return XBFalse;
     }
-    Dbg_Server("created %u global players from game config #%u\n", num, id);
+    Dbg_Client("created %u global players from game config #%u\n", num, id);
     Network_QueueEvent (XBNW_GameConfig, id);
     return XBTrue;
   case XBGC_Error:
-    Dbg_Server("server sent invalid game config for host #%u, disconnect\n", id);
+    Dbg_Client("server sent invalid game config for host #%u, disconnect\n", id);
     Client_Disconnect();
     Network_QueueEvent (XBNW_Error, 0);
     return XBFalse;
@@ -391,7 +390,7 @@ Client_ReceivePlayerConfig (unsigned id, unsigned player, const char *data)
 void
 Client_ReceiveDgramPort (unsigned id, unsigned short port)
 {
-  CFGGameHost cfgHost;
+  CFGGameHost cfgSrv, cfgLoc;
   XBBool      usingNat = XBFalse;
 
   assert (comm != NULL);
@@ -402,14 +401,14 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
   /* first check if we are using NAT to get to the server */
   Dbg_Client("receiving dgram port #%u on server\n", port);
   if (id != 0 && id < MAX_HOSTS) {
-    RetrieveGameHost (CT_Remote, atomArrayHost0[0], &cfgHost);
-    Dbg_Client("server ip = %s\n",cfgHost.name);
-    RetrieveGameHost (CT_Remote, atomArrayHost0[id], &cfgHost);
-    Dbg_Client("ip for me at server = %s\n",cfgHost.name);
+    RetrieveGameHost (CT_Remote, SERVERGAMECONFIG, &cfgSrv);
+    Dbg_Client("server is %s\n",cfgSrv.name);
+    RetrieveGameHost (CT_Remote, LOCALGAMECONFIG(id), &cfgLoc);
+    Dbg_Client("server sees me as %s\n", cfgLoc.name);
     Dbg_Client("local ip for stream connection = %s\n", C2S_ClientName(comm));
     Dbg_Client("peer ip for stream connection = %s\n", C2S_ServerName(comm));
-    if (0 == strcmp (cfgHost.name, C2S_ServerName (comm))) {
-      Dbg_Client ("server ip = peer ip -> NAT detected!\n");
+    if (0 != strcmp (cfgLoc.name, C2S_ClientName (comm))) {
+      Dbg_Client ("server does not see local ip -> NAT detected!\n");
       usingNat = XBTrue;
     }
   }

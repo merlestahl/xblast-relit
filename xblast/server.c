@@ -48,13 +48,6 @@ static XBComm **query       = NULL;  /* XBCommNewGame - UDP connection to centra
 /* default server options */
 static CFGGame cfgGame;
 
-#if 0
-static XBBool  fixedUdpPort = XBFalse;  /* UDP range in 16168+ ? */
-static XBBool  allowNat     = XBFalse;  /* allow clients with NAT ?*/
-static XBBool  beep         = XBFalse;  /* beep on connect ? */
-static XBBool  teamMode     = XBFalse;  /* start in team mode? */
-#endif
-
 /* player actions received for expected gametime */
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
 
@@ -80,6 +73,7 @@ XBBool
 Server_StartListen (CFGGameHost *cfg)
 {
   unsigned char p;
+  XBVersion ver;
   /* init network/chat */
   Dbg_Server("clearing all network and chat data\n");
   Network_Clear();
@@ -87,7 +81,18 @@ Server_StartListen (CFGGameHost *cfg)
   Chat_Clear();
   /* receive local host id */
   Network_ReceiveLocalHostId(0);
-  /* receive local game config */
+  /* update local game config with version, move to menu_game! */
+  Version_Get(VERSION_LOCAL, &ver);
+  StoreGameVersion(CT_Local, atomServer, &ver);
+  /* get game config data from database Local/Server */
+  if (!RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
+    Dbg_Server("failed to get local game config!\n");
+    return XBFalse;
+  }
+  /* simulate game config receive from network */
+  StoreGame(CT_Remote, SERVERGAMECONFIG, &cfgGame);
+  StoreGameVersion(CT_Remote, SERVERGAMECONFIG, &ver);
+  /* now receive terminator like client */
   if (! Server_ReceiveGameConfig(0, NULL)) {
     Dbg_Server("listen failed, local game config error\n");
     return XBFalse;
@@ -198,7 +203,7 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   memset (&cfg, 0, sizeof (cfg));
   cfg.name = hostName;
   cfg.port = port;
-  StoreGameHost (CT_Remote, Network_GetGameConfig(id), &cfg);
+  StoreGameHost (CT_Remote, LOCALGAMECONFIG(id), &cfg);
   /* attempt to start dgram */
   if (NULL == D2C_CreateComm (id, S2C_LocalName (id), cfgGame.host.fixedUdpPort) ) {
     Dbg_Server("failed to create udp socket for host #%u, disconnecting !!\n", id);
@@ -284,6 +289,21 @@ Server_SendDisconnectAll (void)
   }
   Dbg_Server("*** all data completely cleared ***\n");
 } /* Server_SendDisconnectAll */
+
+/*
+ * disconnect all clients that are out
+ */
+void
+Server_SendDisconnectOut()
+{
+  unsigned id;
+  for (id = 1; id < MAX_HOSTS; id++) {
+    if (! Network_HostIsIn(id)) {
+      Dbg_Server("disconnecting host #%i, is out\n");
+      Server_SendDisconnect(id);
+    }
+  }
+} /* Server_SendDisconnectOut */
 
 /***************
  * comm events *
@@ -389,24 +409,7 @@ Server_DgramEvent (unsigned clientID, XBServerConstants code)
 XBBool
 Server_ReceiveGameConfig (unsigned id, const char *line)
 {
-  XBVersion ver;
-  XBAtom   atom;
   unsigned num;
-  if (id == 0) {
-    Dbg_Server("local game config transfer\n");
-    /* "receive" game config from database Local/Server */
-    if (!RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
-      Dbg_Server("failed to get local game config!\n");
-      return XBFalse;
-    }
-    /* manually store in network database */
-    atom = Network_GetGameConfig(0);
-    StoreGame (CT_Remote, atom, &cfgGame);
-    Version_Get(VERSION_LOCAL, &ver);
-    StoreGameVersion(CT_Remote, atom, &ver);
-    /* game config complete */
-    line = NULL;
-  }
   /* receive the data */
   switch (Network_ReceiveGameConfig (id, line)) {
   case XBGC_Unfinished:
@@ -433,22 +436,21 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
     Server_ReceiveHostStateReq(0, id, XBHS_Wait);
     Network_QueueEvent (XBNW_GameConfig, id);
     return XBTrue;
-    break;
   case XBGC_Global:
     Dbg_Server("host #%u sent global game config\n", id);
     if (id > 0) {
       Dbg_Server("ignoring global game config from client\n");
-      DeleteGameConfig(CT_Remote, Network_GetGameConfig(id));
+      DeleteGameConfig(CT_Remote, LOCALGAMECONFIG(id));
       return XBFalse;
     }
     num = Network_CreateGlobalPlayers(id);
-    if (num >= MAX_PLAYER) {
+    if (num > MAX_PLAYER) {
       Dbg_Server("failed to create global players, disconnect\n", id);
       Server_SendDisconnect(id);
+      Network_QueueEvent(XBNW_Error, id);
       return XBFalse;
     }
     Dbg_Server("created %u global players from game config #%u\n", num, id);
-    Network_QueueEvent (XBNW_GameConfig, id);
     return XBTrue;
   case XBGC_Error:
     Dbg_Server("host #%u sent invalid game config, disconnect\n", id);
@@ -1022,7 +1024,7 @@ Server_SendAllConfigs (unsigned id)
   for (client = 0; client < MAX_HOSTS; client ++) {
     if (client == 0 || S2C_Connected (client) ) {
       /* send game configs to client */
-      S2C_SendGameConfig (id, client, Network_GetGameConfig(client));
+      S2C_SendGameConfig (id, client, LOCALGAMECONFIG(client));
       S2C_SendHostState(id, client, Network_GetHostState(client));
       hReq = Network_GetHostStateReq(client);
       for (rclient=0; rclient<MAX_HOSTS; rclient++) {
@@ -1080,10 +1082,12 @@ Server_QueryGameConfig (unsigned id)
 void
 Server_SendGameConfig (unsigned id) {
   unsigned client;
+  XBAtom atom;
   assert(id < MAX_HOSTS);
+  atom =  (id == 0) ? SERVERGAMECONFIG :LOCALGAMECONFIG(id);
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
-      S2C_SendGameConfig (client, id, Network_GetGameConfig(id));
+      S2C_SendGameConfig (client, id, atom);
     }
   }
   Dbg_Server("queueing game config #%u to clients\n", id);
@@ -1251,14 +1255,19 @@ Server_SendDisconnectInfo(unsigned clientID)
  * queue start game to single client
  */
 void
-Server_SendStart (unsigned id)
+Server_SendStart ()
 {
-  /* send game config to client */
-  S2C_SendGameConfig (id, 0, Network_GetGameConfig(0));
-  Dbg_Server("queued final game config to host #%u\n",id);
-  /* send start signal to client */
-  S2C_StartGame (id);
-  Dbg_Server("queued start to host #%u\n",id);
+  unsigned client;
+  Server_StopListen();
+  Server_SendDisconnectOut();
+  Dbg_Server("disconnecting all hosts that are out\n");
+  Server_SendGameConfig(0);
+  for (client = 1; client < MAX_HOSTS; client ++) {
+    if (S2C_Connected (client) ) {
+      S2C_StartGame (client);
+      Dbg_Server("queued start to host #%u\n", client);
+    }
+  }
 } /* Server_SendStart */
 
 /*

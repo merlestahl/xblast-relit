@@ -418,7 +418,7 @@ RunClientGame (XBPlayerHost hostType)
   /* clear exit message */
   memset(exitMsg, 0, sizeof(exitMsg));
   /* get game configs */
-  if (! RetrieveGame (CT_Remote, atomArrayHost0[0], &clientGame) ) {
+  if (! RetrieveGame (CT_Remote, SERVERGAMECONFIG, &clientGame) ) {
     Dbg_Game("failed to get game config!\n");
     sprintf(exitMsg, "game config error");
     Dbg_Game("exit - %s\n", exitMsg);

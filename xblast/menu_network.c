@@ -729,10 +729,10 @@ HandleGameConfig (unsigned clientID)
     free (hostName[clientID]);
   }
   /* set host name from Remote Database */
-  hostName[clientID]     = DupString (GetHostName (CT_Remote, Network_GetGameConfig(clientID)));
+  hostName[clientID]     = DupString (GetHostName (CT_Remote, LOCALGAMECONFIG(clientID)));
   fprintf(stderr,"hostname %u= %s\n", clientID, hostName[clientID]);
   /* retrieve config data */
-  if (RetrieveGamePlayers (CT_Remote, atomArrayHost0[clientID], &cfgPlayers) ) {
+  if (RetrieveGamePlayers (CT_Remote, LOCALGAMECONFIG(clientID), &cfgPlayers) ) {
     Dbg_Out("expecting %u players at host #%u\n", cfgPlayers.num, clientID);
     /* set up completeness check */
     hostComplete[clientID] = (1 << 0);
@@ -926,70 +926,35 @@ ServerInit()
 static XBBool
 ButtonServerStart (void *par)
 {
-  unsigned       id, pl, p, s, t, mask;
-  XBPlayerHost   host;
-  XBAtom         gameAtom;
-  CFGGamePlayers cfgAllPlayers, cfgHostPlayers;
-  CFGGameSetup   cfgSetup;
-  XBTeamState    team;
-
-  /* count by player configs */
-  p = 0;
-  s = 0;
-  t = 0;
-  mask = 0x00;
-  for (id = 0, host = XBPH_Server; id < MAX_HOSTS; id ++, host ++) {
-    /* get game config atom */
-    if (HostIsIn(id)) {
-      gameAtom = atomArrayHost0[id];
-    } else {
-      continue;
-    }
-    /* now get player data for host */
-    if (! RetrieveGamePlayers (CT_Remote, gameAtom, &cfgHostPlayers) ) {
-      Server_ReceiveHostStateReq(0,id,XBHS_Out);
-      continue;
-    }
-    /* add each player */
-    for (pl = 0; pl < cfgHostPlayers.num; pl ++) {
-      team = Network_GetTeamState(id,pl);
-      Dbg_Out("adding host %u, player %u, team %u\n",id,pl,team);
-      cfgAllPlayers.player[p] = Network_GetPlayer (id, pl);
-      cfgAllPlayers.control[p] = cfgHostPlayers.control[pl];
-      cfgAllPlayers.playerID[p]= cfgHostPlayers.playerID[pl];
-      cfgAllPlayers.host[p]    = host;
-      cfgAllPlayers.team[p]    = team;
-      TeamMaskUpdate(&mask, &s, &t, team);
-      if (cfgAllPlayers.player[p]==ATOM_INVALID) {
-	Dbg_Out("invalid atom for %u(%u), total %u\n",id,pl,p);
-      }
-      p++;
-    }
-  }
-  Dbg_Out("%u players, %u chaos, %u teams\n",p, s, t);
-  assert (s==0 || t==0);
-  if (s+t <= 1) {
-    GUI_ErrorMessage ("Need at least two teams/players!");
+  CFGGame cfg;
+  /* get previous server game config */
+  if (! RetrieveGame(CT_Remote, SERVERGAMECONFIG, &cfg)) {
+    GUI_ErrorMessage("error retrieving server game config, please report\n");
     return XBFalse;
   }
-  cfgAllPlayers.num = p;
-  /* store players in Remote/host0 database */
-  StoreGamePlayers (CT_Remote, atomArrayHost0[0], &cfgAllPlayers);
-  /* store server game setup in Remote/host0 database */
-  if (RetrieveGameSetup (CT_Remote, atomArrayHost0[0], &cfgSetup)) {
-    cfgSetup.teamMode = (t>0) ? XBTM_Team : XBTM_None;
-    StoreGameSetup (CT_Remote, atomArrayHost0[0], &cfgSetup);
+  /* try to update to complete game config */
+  switch (Network_CreateGlobalGameConfig(&cfg)) {
+  case XBGC_Error:
+    GUI_ErrorMessage ("error when creating game config, please report\n");
+    return XBFalse;
+  case XBGC_SingleTeam:
+    GUI_ErrorMessage ("Need at least two teams/players!\n");
+    return XBFalse;
+  case XBGC_Global:
+    break;
+  default:
+    GUI_ErrorMessage("invalid result of game config, please report\n");
+    return XBFalse;
   }
-  /* close port for listening */
-  Server_StopListen ();
-  /* start/disconnect hosts */
-  for (id = 1; id < MAX_HOSTS; id ++) {
-    if (HostIsIn(id)) {
-      Server_SendStart (id);
-    } else {
-      Server_SendDisconnect (id);
-    }
+  /* store manually, then receive */
+  StoreGamePlayers(CT_Remote, SERVERGAMECONFIG, &cfg.players);
+  StoreGameSetup(CT_Remote, SERVERGAMECONFIG, &cfg.setup);
+  if (! Server_ReceiveGameConfig(0, NULL)) {
+    GUI_ErrorMessage("error receiving global game config, please report\n");
+    return XBFalse;
   }
+  /*  success, start*/
+  Server_SendStart();
   /* clean up */
   ClearHostNames ();
   MenuClear ();

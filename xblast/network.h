@@ -30,6 +30,11 @@
 #include "version.h"
 
 /*
+ * game config atoms in remote database
+ */
+#define LOCALGAMECONFIG(id) atomArrayHost0[id]
+#define SERVERGAMECONFIG atomServer
+/*
  * type definition for network events
  */
 typedef enum {
@@ -94,7 +99,7 @@ typedef enum {
   NUM_XBTS
 } XBTeamState;
 
-/* results of game config receive */
+/* results of game config receive/create */
 typedef enum {
   XBGC_Unfinished,       /* still waiting for data */
   XBGC_Empty,            /* game config with no players received */
@@ -102,6 +107,7 @@ typedef enum {
   XBGC_Local,            /* local game config received */
   XBGC_Global,           /* global game config with all players received */
   XBGC_Error,            /* game config received is invalid */
+  XBGC_SingleTeam,       /* single team for all players when creating */
 } XBGameConfigResult;
 
 /*
@@ -138,7 +144,7 @@ extern XBBool Network_GetFirstOtherPlayer(unsigned char id, unsigned char pl, un
 extern XBBool Network_GetNextOtherPlayer(unsigned char id, unsigned char pl, unsigned char *host, unsigned char *player);
 
 /* game configs */
-extern XBAtom Network_GetGameConfig(unsigned id);
+extern XBGameConfigResult Network_CreateGlobalGameConfig(CFGGame *cfg);
 extern XBGameConfigResult Network_ReceiveGameConfig (unsigned id, const char *data);
 extern unsigned Network_CreateLocalPlayers(unsigned);
 extern unsigned Network_CreateGlobalPlayers(unsigned);
@@ -154,6 +160,7 @@ extern XBBool Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned
 extern void Network_SetDefaultTeams(unsigned host, unsigned player);
 extern XBTeamState Network_GetDefaultTeam (unsigned id, unsigned player);
 extern XBHostState Network_GetHostState (unsigned id);
+extern XBBool Network_HostIsIn(unsigned id);
 extern XBHostState * Network_GetHostStateReq (unsigned id);
 extern XBTeamState Network_GetTeamState (unsigned id, unsigned pl);
 extern XBTeamState * Network_GetTeamStateReq (unsigned id, unsigned pl);

@@ -188,12 +188,12 @@ Central_Accept (unsigned id, const char *hostName, unsigned port)
   assert (id < MAX_HOSTS);
   Dbg_Central ("client at adr=%s:%u connected, assigned id=%u\n", hostName, port, id);
   /* clear host entry in database */
-  DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+  DeleteGameConfig (CT_Remote, LOCALGAMECONFIG(id));
   /* store in database */
   memset (&cfg, 0, sizeof (cfg));
   cfg.name = hostName;
   cfg.port = port;
-  StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
+  StoreGameHost (CT_Remote, LOCALGAMECONFIG(id), &cfg);
   /* create message */
   Network_QueueEvent (XBNW_Accepted, id);
   cLogins++;
