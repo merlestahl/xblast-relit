@@ -280,9 +280,9 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   if (! DB_GetEntryInt (section, atomRange, &minRange) ) {
     return XBFalse;
   } 
-  if (! DB_GetEntryInt (section, atomRecLives, &recLives) ) {
+   if (! DB_GetEntryInt (section, atomRecLives, &recLives) ) {
     // return XBFalse;
-  }
+    }
     Dbg_Out("reclives = %d\n",recLives); 
   
   if (! DB_GetEntryInt (section, atomSpecialBombs, &specialBombs) ) {
@@ -420,7 +420,10 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->ghost          = 0;
     ps->dying          = 0;
     ps->stunned        = 0;
-    if(ifRecLives) maxLives=recLives;
+    if(ifRecLives) {
+      if(recLives!=0)
+      maxLives=recLives;
+    }
     ps->lives          = ps->in_active ? 0 : maxLives;
     ps->range          = minRange;
     ps->bombs          = minBombs;
