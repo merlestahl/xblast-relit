@@ -543,6 +543,8 @@ DeleteGameList (void)
 
 /*
  * Search lan query
+ * try to establish COMM_Query sockets for each interface
+ * send query on all created sockets
  */
 void
 Client_StartQuery (void)
@@ -572,6 +574,8 @@ Client_StartQuery (void)
 
 /*
  * XBCC Search central query
+ * try to establish COMM_Query sockets for each interface
+ * send query on all created sockets
  */
 void
 Client_StartCentralQuery (void)
@@ -612,7 +616,7 @@ Client_StartCentralQuery (void)
 } /* Client_StartCentralQuery */
 
 /*
- * restart query to central
+ * send a query on all valid COMM_Query sockets
  */
 void
 Client_RestartQuery (void)
@@ -624,13 +628,15 @@ Client_RestartQuery (void)
     int    i;
     gettimeofday (&tv, NULL);
     for (i = 0; query[i] != NULL; i ++) {
-      Query_Send (query[i], &tv);
+      if (! Query_isDeleted(query[i])) {
+        Query_Send (query[i], &tv);
+      }
     }
   }
 } /* Client_RestartQuery */
 
 /*
- * stopy query to central
+ * stop query to central/lan
  */
 void
 Client_StopQuery (void)
@@ -644,7 +650,10 @@ Client_StopQuery (void)
     return;
   }
   for (i = 0; query[i] != NULL; i ++) {
-    CommDelete (query[i]);
+    if (!Query_isDeleted(query[i])) {
+      CommDelete (query[i]);
+    }
+    free(query[i]);
   }
   free (query);
   query = NULL;

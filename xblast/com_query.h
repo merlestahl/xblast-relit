@@ -26,6 +26,7 @@
 #include "com.h"
 
 #include "common.h"
+#include "xblast.h"
 
 /*
  * global prototypes
@@ -33,6 +34,7 @@
 extern XBComm *Query_CreateComm (const char *deviceAddress, unsigned short port, const char *broadcastAddress);
 extern void    Query_Send (XBComm *qComm, const struct timeval *tv);
 extern void    Query_NewGame (XBComm *qComm, const struct timeval *tv); // XBCC 
+extern XBBool  Query_isDeleted(XBComm *comm);
 
 #endif
 /*

@@ -37,6 +37,7 @@ typedef struct {
   unsigned char  serial;
   char          *addrBroadcast;
   struct timeval tvSend;
+  XBBool         deleted;
 } XBCommQuery;
 
 /*
@@ -123,24 +124,25 @@ ReceiveQuery (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host, u
 } /* ReceiveQuery */
 
 /*
- *
+ * Delete handler for COMM_Query sockets
+ * frees contents of structure but not the structure itself
+ * deleted entry indicates state of the structure
  */
-static XBCommResult 
+static XBCommResult
 DeleteQuery (XBComm *comm)
 {
   XBCommQuery *qComm = (XBCommQuery *) comm;
-  /* */
   assert (NULL != qComm);
+  assert(! qComm->deleted);
   Browse_Finish (&qComm->browse);
   assert (NULL != qComm->addrBroadcast);
   free (qComm->addrBroadcast);
-  free (qComm);
-  qComm = NULL;
+  qComm->deleted = XBTrue;
   return XCR_OK;
 } /* DeleteQuery  */
 
 /*
- * create broadcast socket to query for network games
+ * create broadcast socket to query for network games/central games
  */
 XBComm *
 Query_CreateComm (const char *addrDevice, unsigned short port, const char *addrBroadcast)
@@ -164,9 +166,22 @@ Query_CreateComm (const char *addrDevice, unsigned short port, const char *addrB
   qComm->addrBroadcast  = DupString (addrBroadcast);
   qComm->tvSend.tv_sec  = 0;
   qComm->tvSend.tv_usec = 0;
+  qComm->deleted        = XBFalse;
   /* that's all ? */
   return &qComm->browse.comm;
-} /* C4S_CreateComm */
+} /* Query_CreateComm */
+
+/*
+ * return deletion flag
+ */
+XBBool
+Query_isDeleted(XBComm *comm)
+{
+  XBCommQuery *qComm = (XBCommQuery *) comm;
+  assert (comm->type == COMM_Query);
+  assert (NULL != qComm);
+  return qComm->deleted;
+} /* Query_isDeleted */
 
 /*
  * end of file com_query.c
