@@ -628,7 +628,6 @@ HostFocus(unsigned id)
 {
   /* show players on host */
   unsigned player;
-  unsigned cnt = 0;
   assert (id < MAX_HOSTS);
   memset(pPlayerGfx, 0, sizeof(pPlayerGfx));
   for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
@@ -1459,8 +1458,8 @@ CreateHistoryNetGameMenu (void *par)
     networkGamehis[i] = malloc(sizeof(networkGame));
     assert(networkGamehis[i] != NULL);
     networkGamehis[i]->port = cfgServerhis[i].port;
-    networkGamehis[i]->host = cfgServerhis[i].name;
-    networkGamehis[i]->game ="connect";
+    networkGamehis[i]->host = (char *) cfgServerhis[i].name;
+    networkGamehis[i]->game = "connect";
     networkGamehis[i]->version ="???";
     networkGamehis[i]->ping = 1;
     networkGamehis[i]->numLives = 1;
