@@ -100,8 +100,8 @@ Dbg_Out (const char *fmt, ...)
 #ifdef W32
   static int init=1;
   static FILE *fp;
-  
-  if(init){
+  fp=stderr;
+  if (init){
     fp=fopen("error.log","w+");
     init=0;
   }
@@ -125,6 +125,42 @@ Dbg_Client(const char *fmt, ...)
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"CLIENT: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
+#ifdef DEBUG_DGRAM
+void
+Dbg_D2C(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"DGRAM: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
+#ifdef DEBUG_D2C
+void
+Dbg_D2C(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"D2C: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
+#ifdef DEBUG_D2S
+void
+Dbg_D2S(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"D2S: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
 }

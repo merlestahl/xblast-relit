@@ -34,6 +34,9 @@
 
 #define Dbg_Out (void)
 #define Dbg_Client (void)
+#define Dbg_Dgram (void)
+#define Dbg_D2C (void)
+#define Dbg_D2S (void)
 
 #ifdef DEBUG_ALLOC
 #define malloc(a)   Dbg_Malloc (__FILE__,__LINE__,a) 
@@ -49,10 +52,27 @@
 extern void   Dbg_StartClock (void);
 extern time_t Dbg_FinishClock (void);
 extern void   Dbg_Out (const char *fmt, ...);
+
 #ifdef DEBUG_CLIENT
 #undef Dbg_Client
 extern void   Dbg_Client (const char *fmt, ...);
 #endif
+
+#ifdef DEBUG_DGRAM
+#undef Dbg_Dgram
+extern void   Dbg_Dgram (const char *fmt, ...);
+#endif
+
+#ifdef DEBUG_D2C
+#undef Dbg_D2C
+extern void   Dbg_D2C (const char *fmt, ...);
+#endif
+
+#ifdef DEBUG_D2S
+#undef Dbg_D2S
+extern void   Dbg_D2S (const char *fmt, ...);
+#endif
+
 #endif
 
 #ifdef DEBUG_ALLOC
