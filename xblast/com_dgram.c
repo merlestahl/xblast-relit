@@ -28,7 +28,7 @@
  */
 #define GAME_TIME_PING     0xFFFF
 #define GAME_TIME_RESERVED 0xFFFE
-#define PLAYER_MASK_FINISH 0xFF
+#define PLAYER_MASK_FINISH 0xFFFFFFFF
 
 /*
  * local variables
@@ -53,10 +53,10 @@ PackPlayerAction (PackedPlayerAction *dst, const PlayerAction *src)
     if (0 != action) {
       dst->mask      |= (1u << i);
       dst->action[j]  = action;
-      j ++;
+      j++;
     }
   }
-  dst->numBytes = j + 1;
+  dst->numBytes = j + 4;
   return dst->numBytes;
 } /* PackPlayerAction */
 
@@ -67,13 +67,14 @@ static size_t
 UnpackPlayerAction (PlayerAction *dst, const unsigned char *buf)
 {
   size_t        i, j;
-  unsigned char mask;
-
+  unsigned int mask,tmpmask;
+  
   assert (NULL != dst);
   assert (NULL != buf);
 
-  for (i = 0, j = 1, mask = 1; i < MAX_PLAYER; i ++, mask <<= 1u) {
-    if (buf[0] & mask) {
+  memcpy(&tmpmask,buf,4);
+  for (i = 0, j = 4, mask = 1; i < MAX_PLAYER; i ++, mask <<= 1u) {
+    if (tmpmask & mask) {
       PlayerActionFromByte (dst + i, buf[j]);
       j ++;
     } else {
@@ -125,6 +126,7 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
 {
   size_t i;
   XBBool ignored;
+  unsigned int tmpmask;
   static PlayerAction playerAction[MAX_PLAYER];
 
   /* this frame is in the future ... */
@@ -145,7 +147,8 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
   i = 0;
   while (i < len) {
     ignored = XBFalse;
-    if (PLAYER_MASK_FINISH == data[i]) {
+    memcpy(&tmpmask,data,4);
+    if (PLAYER_MASK_FINISH == tmpmask) {
       Dbg_Dgram("FINISH received for gt=%u\n",gameTime);
       (void) ( (*dComm->infoFunc) (dComm,XBDI_FINISH) );
       i ++;
@@ -499,7 +502,7 @@ Dgram_SendFinish (XBCommDgram *dComm, int gameTime)
   assert (gameTime < NUM_PLAYER_ACTION);
   Dbg_Dgram("queueing finish for gt=%u\n",gameTime);
   /* pack data */
-  dComm->ppa[gameTime].numBytes = 1;
+  dComm->ppa[gameTime].numBytes = 4;
   dComm->ppa[gameTime].mask     = PLAYER_MASK_FINISH;
   /* try to send it */
   CreateBuffer (dComm, dComm->queue, gameTime+1);

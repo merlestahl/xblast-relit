@@ -59,7 +59,7 @@ typedef XBBool (*DgramInfoFunc) (XBCommDgram *, XBDgramInfo);
  */
 typedef struct packed {
   size_t        numBytes;
-  unsigned char mask;
+  unsigned int mask;
   unsigned char action[MAX_PLAYER];
   unsigned char pad;
 } PackedPlayerAction;
