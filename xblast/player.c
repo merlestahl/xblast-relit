@@ -211,6 +211,7 @@ static DBToInt initFlagsTable[] = {
   { "none",            0 },
   { "phantom",         LF_Phantom},
   { "rc",              LF_RC },
+  { "revive",          LF_Revive },
   { "snipe",           LF_Snipe },  /** Skywalker **/
   { "stop",            LF_Stop},
   { "sucker",          LF_Suck },
@@ -233,6 +234,7 @@ static DBToInt reviveFlagsTable[] = {
   { "none",            0 },
   { "phantom",         RF_Phantom},
   { "rc",              RF_RC },
+  { "revive",          RF_Revive },
   { "snipe",           RF_Snipe }, /** Skywalker **/
   { "stop",            RF_Stop},
   { "sucker",          RF_Suck },
