@@ -1,3 +1,64 @@
+2004-11-14 16:17  lodott
+
+	* game_client.c, game_local.c, game_server.c: handle errors when
+	  configuring a level
+
+2004-11-14 16:15  lodott
+
+	* ini_file.c, ini_file.h: some new database functions
+
+2004-11-13 19:40  lodott
+
+	* ini_file.c, ini_file.h: formatting, reordering
+
+2004-11-13 17:48  lodott
+
+	* level.c, level.h: corrected version of previous commit
+
+2004-11-13 17:45  lodott
+
+	* level.c: whitespace cleanup, make debug output dependent on
+	  DEBUG_LEVEL switch
+
+2004-11-13 13:25  lodott
+
+	* game.c: formatting, cleaning up LevelResult
+
+2004-11-11 18:58  lodott
+
+	* action.c, game.c: fixed suicide feature
+
+2004-11-11 18:22  lodott
+
+	* network.c: proper cleanup of network data on disconnect,
+	  whitespaces removed
+
+2004-11-11 16:02  lodott
+
+	* game_server.c: check for breakdown of connection to central
+
+2004-11-11 16:01  lodott
+
+	* menu_extras.c: player registration adapted, trailing whitespaces
+
+2004-11-11 15:58  lodott
+
+	* user.c, user.h: event handling for central connection, code
+	  cleanup
+
+2004-11-11 15:57  lodott
+
+	* com_to_central.c, com_to_central.h: implementing events for
+	  connection to central
+
+2004-11-11 15:54  lodott
+
+	* debug.c, debug.h: debugging for user connection to central
+
+2004-11-11 13:48  lodott
+
+	* user.c, user.h: formatting
+
 2004-11-08 21:43  lodott
 
 	* net_dgram.c, net_tele.c, net_tele.h: formatting, completed debug
