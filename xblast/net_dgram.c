@@ -36,20 +36,18 @@ struct _xb_datagram {
 #define DGRAM_START    0x68
 #define DGRAM_STOP     0x16
 
-
 /*
  * local variables
  */
 static unsigned char buffer[MAX_DGRAM_SIZE+3];
 
 /*
- * create datagram
+ * create a datagram
  */
 XBDatagram *
 Net_CreateDatagram (const void *data, size_t len)
 {
   XBDatagram *ptr;
-
   assert (len <= MAX_DGRAM_SIZE);
   /* alloc data */
   ptr = calloc (1, sizeof (*ptr));
@@ -79,7 +77,7 @@ Net_DeleteDatagram (XBDatagram *ptr)
 } /* Net_DeleteDatagram */
 
 /*
- * write datagram to buffer
+ * write datagram to local buffer
  */
 static void
 MakeDatagram (const XBDatagram *ptr)
@@ -104,21 +102,22 @@ MakeDatagram (const XBDatagram *ptr)
 } /* MakeDatagram */
 
 /*
- * send datagram
+ * send datagram on a socket
  */
 XBBool
 Net_SendDatagram (const XBDatagram *ptr, const XBSocket *pSocket)
 {
   int result;
-
+  /* fill buffer */
   MakeDatagram (ptr);
 #ifdef DEBUG_UDP
   /* simulate heavy data loss */
   if (rand () % 2) {
-    Dbg_Dgram ("dgram not written\n");
+    Dbg_Dgram ("dgram discarded, simulated data loss\n");
     return XBTrue;
   }
 #endif
+  /* send */
   result = Socket_Send (pSocket, buffer, ptr->len + 3);
   switch (result) {
   case XB_SOCKET_END_OF_FILE:
@@ -132,20 +131,20 @@ Net_SendDatagram (const XBDatagram *ptr, const XBSocket *pSocket)
 } /* Net_SendDatagram */
 
 /*
- * send datagram
+ * send datagram on socket to specified peer and broadcast option
  */
 XBBool
 Net_SendDatagramTo (const XBDatagram *ptr, XBSocket *pSocket, const char *host, unsigned short port, XBBool broadcast)
 {
   int result;
-
+  /* fill buffer */
   MakeDatagram (ptr);
-
   /* enable broadcast if needed */
   if (broadcast && ! Socket_SetBroadcast (pSocket, broadcast)) {
     Dbg_Out("failed to set broadcast flag on socket!\n");
     return XBFalse;
   }
+  /* send */
   result = Socket_SendTo (pSocket, buffer, ptr->len + 3, host, port);
   switch (result) {
   case XB_SOCKET_END_OF_FILE:
@@ -159,7 +158,7 @@ Net_SendDatagramTo (const XBDatagram *ptr, XBSocket *pSocket, const char *host, 
 } /* Net_SendDatagram */
 
 /*
- * parse datagramm in read buffer
+ * parse datagram in read buffer
  */
 static XBDatagram *
 ParseDatagram (size_t len)
@@ -211,7 +210,6 @@ Net_ReceiveDatagram (const XBSocket *pSocket)
 #else
   ssize_t len;
 #endif
-
   len = Socket_Receive (pSocket, buffer, sizeof (buffer) );
   return ParseDatagram (len);
 } /* Net_ReceiveDatagram */
