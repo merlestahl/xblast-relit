@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -115,7 +115,7 @@ Net_SendDatagram (const XBDatagram *ptr, const XBSocket *pSocket)
 #ifdef DEBUG_UDP
   /* simulate heavy data loss */
   if (rand () % 2) {
-    Dbg_Out ("dgram not written\n");
+    Dbg_Dgram ("dgram not written\n");
     return XBTrue;
   }
 #endif
@@ -142,8 +142,9 @@ Net_SendDatagramTo (const XBDatagram *ptr, XBSocket *pSocket, const char *host, 
   MakeDatagram (ptr);
 
   /* enable broadcast if needed */
-  if (broadcast) {
-    Socket_SetBroadcast (pSocket, broadcast);
+  if (broadcast && ! Socket_SetBroadcast (pSocket, broadcast)) {
+    Dbg_Out("failed to set broadcast flag on socket!\n");
+    return XBFalse;
   }
   result = Socket_SendTo (pSocket, buffer, ptr->len + 3, host, port);
   switch (result) {
