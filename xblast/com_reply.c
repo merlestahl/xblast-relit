@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -31,21 +31,20 @@
  */
 typedef struct {
   XBCommBrowse    browse;
-  unsigned short  port;
-  char           *game;
-  int             numLives;
-  int             numWins;
-  int             frameRate;
+  unsigned short  port;        /* server port */
+  char           *game;        /* game name */
+  int             numLives;    /* number of lives */
+  int             numWins;     /* number of wins */
+  int             frameRate;   /* frame rate */
 } XBCommReply;
 
 /*
- * ein server hat eine Antwort geschickt
+ * received a query from a client
  */
 static void
 HandleQuery (XBCommReply *rComm, const XBBrowseTeleQuery *query, const char *host, unsigned short port)
 {
   XBBrowseTeleReply tele;
-     
   memset (&tele, 0, sizeof (tele));
   /* build reply */
   tele.any.type   = XBBT_Reply;
@@ -58,15 +57,15 @@ HandleQuery (XBCommReply *rComm, const XBBrowseTeleQuery *query, const char *hos
   tele.numWins    = rComm->numWins;
   tele.frameRate  = rComm->frameRate;
   strncpy (tele.game, rComm->game, sizeof (tele.game));
-  strncpy (tele.host, "", sizeof (tele.host)); // XBCC
-  /* send it */
+  strncpy (tele.host, "", sizeof (tele.host));
+  /* queue data */
   Browse_Send (&rComm->browse, host, port, XBFalse, &tele.any);
   /* --- */
-  Dbg_Out ("client found at %s:%hu\n", host, port);
+  Dbg_Reply ("query from %s:%hu, queued reply\n", host, port);
 } /* HandleQuery */
 
 /*
- * receive reply data 
+ * handle received data
  */
 static void
 ReceiveReply (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host, unsigned short port)
@@ -76,22 +75,39 @@ ReceiveReply (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host, u
   assert (NULL != host);
   switch (tele->type) {
   case XBBT_Query: HandleQuery ((XBCommReply *) bComm, &tele->query, host, port); break;
-  default:         break;
+  default: Dbg_Reply("ignoring invalid query from %s:%u\n", host, port); break;
   }
 } /* ReceiveReply */
 
 /*
- *
+ * handle browse events
  */
-static XBCommResult 
+static XBBool
+EventReply (XBCommBrowse *bComm, XBBrowseEvent ev)
+{
+  /* XBCommReply *rComm = (XBCommReply *) bComm; */
+  switch (ev) {
+  case XBBE_Wait: Dbg_Reply("all data sent\n"); break;
+  case XBBE_Dgram: Dbg_Reply("received invalid datagram, ignoring\n"); break;
+  case XBBE_Browse: Dbg_Reply("received invalid browse, ignoring\n"); break;
+  case XBBE_Write: Dbg_Reply("new data waits to be sent\n"); break;
+  case XBBE_Close: Dbg_Reply("browse shutdown complete\n"); break;
+  default: Dbg_Newgame("unknown browse event, ignoring!\n");
+  }
+  return XBFalse;
+} /* EventReply */
+
+/*
+ * handle delete
+ */
+static XBCommResult
 DeleteReply (XBComm *comm)
 {
   XBCommReply *rComm = (XBCommReply *) comm;
-  /* */
   assert (NULL != rComm);
   Browse_Finish (&rComm->browse);
   free (rComm);
-  rComm = NULL;
+  Dbg_Reply("comm instance removed\n");
   return XCR_OK;
 } /* DeleteReply  */
 
@@ -109,13 +125,15 @@ Reply_CreateComm (unsigned short port, const CFGGameHost *cfg, const CFGGameSetu
   /* create socket */
   pSocket = Net_BindUdp (NULL, port);
   if (NULL == pSocket) {
+    Dbg_Reply("failed to create listening udp socket!\n");
     return NULL;
   }
+  Dbg_Reply("listening udp socket created\n");
   /* create communication data structure */
   rComm = calloc (1, sizeof (*rComm));
   assert (NULL != rComm);
   /* set values */
-  Browse_CommInit (&rComm->browse, COMM_Reply, pSocket, ReceiveReply, NULL, DeleteReply);
+  Browse_CommInit (&rComm->browse, COMM_Reply, pSocket, ReceiveReply, EventReply, DeleteReply);
   rComm->port      = cfg->port;
   rComm->game      = DupString (cfg->game);
   rComm->numLives  = setup->numLives;
