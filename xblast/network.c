@@ -56,6 +56,9 @@ static unsigned   hostPing[MAX_HOSTS];
 static XBHostState   hostState[MAX_HOSTS];
 static XBTeamState   teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
 
+/* default team states */
+static XBTeamState defTeam[MAX_HOSTS][NUM_LOCAL_PLAYER];
+
 /* requested raw host/team states received for each host */
 static XBHostState   hostStateReq[MAX_HOSTS][MAX_HOSTS];
 static XBTeamState   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
@@ -93,6 +96,7 @@ Network_ClearHost(unsigned id)
     Version_Join(&hostVersion[host]);
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
 #ifndef OLDMENUS
+      defTeam[id][pl] = XBTS_Red;
       teamStateReq[id][pl][host] = XBTS_Invalid;
       teamStateReq[host][pl][id] = XBTS_Invalid;
 #endif
@@ -110,7 +114,7 @@ Network_ClearHost(unsigned id)
 void
 Network_Clear()
 {
-  unsigned id;
+  unsigned id, pl;
   /* clear data */
   memset(hostPlayer, 0, sizeof(hostPlayer));
   memset(hostPlayer2, 0, sizeof(hostPlayer2));
@@ -120,11 +124,15 @@ Network_Clear()
   memset(teamState, 0, sizeof(teamState));
   memset(teamStateReq, 0, sizeof(teamStateReq));
   /* clear remote game configs and versions in database */
-  for (id = 1; id < MAX_HOSTS; id++) {
-    DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+  for (id = 0; id < MAX_HOSTS; id++) {
+    if (id>0) {
+      DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+    }
     Version_Clear(&hostVersion[id]);
+    for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
+      defTeam[id][pl] = XBTS_Red;
+    }
   }
-  Version_Clear(&hostVersion[0]);
   Version_Reset();
   Network_SetType(XBNT_None);
 #ifdef DEBUG_NETWORK
@@ -436,6 +444,7 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
     return ATOM_INVALID;
   }
   /* all data received */
+  Dbg_Out("default team %u(%u) = Red\n");
   /* create message */
   if(cfgType!=CT_Central) {
 #ifdef DEBUG_NETWORK
@@ -526,6 +535,34 @@ Network_GetHostState (unsigned id)
   assert(id < MAX_HOSTS);
   return hostState[id];
 } /* Network_GetHostState */
+
+/*
+ * store current teams as default
+ */
+void
+Network_SetDefaultTeams(unsigned host, unsigned player)
+{
+  unsigned id, pl;
+  for (id=0; id<MAX_HOSTS; id++) {
+    for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
+      if (teamState[id][pl] > XBTS_None) {
+	defTeam[id][pl] = teamState[id][pl];
+      }
+    }
+  }
+  defTeam[host][player] = XBTS_Red;
+} /* Network_SetDefaultTeams */
+
+/*
+ * return default team state
+ */
+XBTeamState
+Network_GetDefaultTeam (unsigned id, unsigned player)
+{
+  assert(id < MAX_HOSTS);
+  assert(player < NUM_LOCAL_PLAYER);
+  return defTeam[id][player];
+} /* Network_GetTeamState */
 
 /*
  * return team state

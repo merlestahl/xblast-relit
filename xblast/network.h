@@ -135,6 +135,8 @@ extern XBBool Network_ReceiveHostState (unsigned id, XBHostState state);
 extern XBBool Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team);
 extern XBBool Network_ReceiveHostStateReq (unsigned who, unsigned id, XBHostState state);
 extern XBBool Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, XBTeamState team);
+extern void Network_SetDefaultTeams(unsigned host, unsigned player);
+extern XBTeamState Network_GetDefaultTeam (unsigned id, unsigned player);
 extern XBHostState Network_GetHostState (unsigned id);
 extern XBHostState * Network_GetHostStateReq (unsigned id);
 extern XBTeamState Network_GetTeamState (unsigned id, unsigned pl);

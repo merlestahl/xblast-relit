@@ -587,12 +587,10 @@ Server_GrantsTeamRequest(unsigned id, unsigned host, unsigned player, XBTeamStat
   if (id==0) {
     /* grant any server request for server */
     Dbg_Server("granting team request #%u: #%u(%u)->%u\n", id, host, player, state);
-    Server_ReceiveTeamState(host, player, state);
     return XBTrue;
   } else if (Network_TeamReqClientsAgree(host,player,state)) {
     /* grant client request if they agree */
     Dbg_Server("granting joint team request #%u(%u)->%u\n", host, player, state);
-    Server_ReceiveTeamState(host, player, state);
     return XBTrue;
   }
   return XBFalse;
@@ -604,7 +602,6 @@ Server_GrantsTeamRequest(unsigned id, unsigned host, unsigned player, XBTeamStat
 void
 Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState state)
 {
-  XBTeamState *req;
   unsigned i, p;
   if (Network_ReceiveTeamStateReq (id, host, player, state) ) {
     /* send request data to all hosts */
@@ -614,7 +611,8 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
       Dbg_Server("team #%u(%u) changed to %u, mode %s\n",host,player,state, teamMode ? "teams" : "chaos");
       /* check for mode change */
       if (teamMode && (state == XBTS_None) ) {
-	/* change to chaos */
+	/* change to chaos, first set new team defaults */
+	Network_SetDefaultTeams(host,player);
 	for (i=0; i<MAX_HOSTS; i++) {
 	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
 	    if (Network_GetTeamState(i,p) > XBTS_None) {
@@ -625,17 +623,18 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	Dbg_Server("changed to chaos mode!\n");
 	teamMode = XBFalse;
       } else if (!teamMode && (state > XBTS_None) ) {
-	/* change to teams */
+	/* change to default teams */
 	for (i=0; i<MAX_HOSTS; i++) {
 	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
 	    if (Network_GetTeamState(i,p) == XBTS_None) {
-	      req = Network_GetTeamStateReq(i,p);
-	      Server_ReceiveTeamState(i, p, (req[i]<=XBTS_None) ? XBTS_Red : req[i]);
+	      Server_ReceiveTeamState(i, p, Network_GetDefaultTeam(i,p));
 	    }
 	  }
 	}
 	Dbg_Server("changed to team mode!\n");
 	teamMode = XBTrue;
+      } else {
+	Server_ReceiveTeamState(host, player, state);
       }
     }
   } else {
@@ -1450,8 +1449,10 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
   /* alloc a single communication to central */
   query = calloc (1, sizeof (XBComm *));
   assert (NULL != query);
+  /* explicitly set NULL terminator, don't rely on calloc() */
+  query[1] = NULL;
+  /* let system choose the interface to central */
   Dbg_Server("connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
-  /* let system choose the interface */
   query[0] = NewGame_CreateComm (NULL, centralSetup.port, centralSetup.name, cfg, setup);
   if (NULL == query[0]) {
     Dbg_Server("failed to establish socket to central, game not visible in central\n");
