@@ -473,8 +473,8 @@ CreateBuffer (XBCommDgram  *dComm, int first, int next)
   /* fill buffer */
   len = 2;
   for (i = first; i < next; i ++) {
-    /* check for space in datagram buffer */
-    if (dComm->ppa[i].numBytes + len > sizeof (buffer) ) {
+    /* check if next action would overflow the buffer */
+    if (dComm->ppa[i].numBytes + dComm->maskbytes + len > sizeof (buffer) ) {
       break;
     }
     /* copy action mask to buffer */
