@@ -155,7 +155,7 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   case XBDI_LOSS:
     /* server received future frames - async */
     Dbg_D2C("future frames from client %u\n",dComm->id);
-    return XBFalse;
+    return(Server_DgramError(dComm->id, XBSC_GameTime));
   case XBDI_FINISH:
     /* server received finish */
     Dbg_D2C("Receiving FINISH from client %u\n",dComm->id);
@@ -164,15 +164,11 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   case XBDI_WRITEERR:
     /* server failed to write */
     Dbg_D2C("write error to client %u\n",dComm->id);
-    Server_DgramError(dComm->id, XBSC_WriteError);
-    D2C_Clear(dComm->id);
-    return XBTrue;
+    return(Server_DgramError(dComm->id, XBSC_WriteError));
   case XBDI_CONFAIL:
     /* server failed to establish connection */
     Dbg_D2C("failed to connect to client %u\n",dComm->id);
-    Server_DgramError(dComm->id, XBSC_ConnFailed);
-    D2C_Clear(dComm->id);
-    return XBTrue;
+    return(Server_DgramError(dComm->id, XBSC_ConnFailed));
   case XBDI_PARSED:
     dgram->queue = dgram->rcvnext;
     return XBFalse;

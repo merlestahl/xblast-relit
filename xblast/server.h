@@ -31,9 +31,10 @@
  * globale enums
  */
 typedef enum {
-  XBSC_WriteError,
-  XBSC_ConnFailed,
-  XBSC_Timeout,
+  XBSC_GameTime,        /* future actions received, client is async */
+  XBSC_WriteError,      /* write error on dgram/stream */
+  XBSC_ConnFailed,      /* connection failed on dgram */
+  XBSC_Timeout,         /* timeout on dgram */
 } XBServerConstants;
 /*
  * global prototypes
@@ -51,7 +52,7 @@ extern void   Server_SendDisconnect (unsigned id);
 extern void   Server_SendDisconnectAll (void);
 
 /* error handling */
-extern void   Server_DgramError (unsigned id, XBServerConstants code);
+extern XBBool   Server_DgramError (unsigned id, XBServerConstants code);
 extern void   Server_NotifyError (unsigned id);
 
 /* receiving data */
@@ -88,11 +89,18 @@ extern void Server_ClearLevelWinners(void);
 extern void Server_SetLevelWinners (unsigned id, unsigned team);
 
 /* queueing out data */
+extern void Server_SendAllConfigs (unsigned id);
+extern void Server_SendDgramPort (unsigned id);
+extern void Server_QueryGameConfig (unsigned id);
+extern void Server_SendGameConfig (unsigned id);
+extern void Server_QueryPlayerConfigs (unsigned id, unsigned cnt);
+extern void Server_SendPlayerConfig (unsigned id, unsigned player);
 extern void Server_SendHostState (unsigned id, unsigned state);
 extern void Server_SendTeamState (unsigned id, unsigned team);
 extern void Server_SendHostStateReq (unsigned id, unsigned host, unsigned state);
 extern void Server_SendTeamStateReq (unsigned id, unsigned hp, unsigned state);
 extern void Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt);
+extern void Server_ReSendChat (XBChat *chat);
 extern void Server_SendStart (unsigned id);
 extern void Server_SendRandomSeed ();
 extern void Server_SendLevel (const DBRoot *level);

@@ -72,7 +72,6 @@ static unsigned   levelWinner[MAX_HOSTS];
 /* server flag, unneeded ? */
 static XBBool     isServer   = XBFalse;
 
-
 /*******************
  * initializations *
  *******************/
@@ -194,16 +193,12 @@ void
 Server_Accept (unsigned id, const char *hostName, unsigned port)
 {
   CFGGameHost cfg;
-  unsigned    client;
-  int         player;
-  XBAtom      atom;
   time_t ltime;
 
   assert (hostName != NULL);
   assert (id > 0);
   assert (id < MAX_HOSTS);
   time(&ltime);
-
   /* produce beep if wanted*/
   if (beep) {
     fprintf (stderr,"\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
@@ -219,29 +214,14 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
   /* inform GUI */
   Network_QueueEvent (XBNW_Accepted, id);
-  /* queue all cuurent game data to client */
-  for (client = 0; client < MAX_HOSTS; client ++) {
-    if (client == 0 || S2C_Connected (client) ) {
-      /* send game configs to client */
-      S2C_SendGameConfig (id, client, client ? atomArrayHost0[client] : atomLocal);
-      /* send player configs to client*/
-      for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
-	atom = Network_GetPlayer (client, player);
-	if (ATOM_INVALID != atom) {
-	  S2C_SendPlayerConfig (id, client, player, atom); // XBCC
-	}
-      }
-      Dbg_Server("Queued data for host #%u to %u\n", client, id);
-    }
-  }
-  /* create udp connection for client and queue port to client*/
+  /* queue all current game data to client */
+  Server_SendAllConfigs(id);
+  /* create udp connection for client and inform client */
   D2C_CreateComm (id, S2C_LocalName (id), fixedUdpPort);
   Dbg_Server("created udp socket for host #%u on port %u\n", id, D2C_Port(id));
-  S2C_SendDgramPort (id, D2C_Port (id));
-  Dbg_Server("queueing port number to host #%u\n",id);
-  /* 4. query client player config */
-  S2C_QueryGameConfig (id);
-  Dbg_Server("queueing game config request to host #%u\n",id);
+  Server_SendDgramPort(id);
+  /* request game config from client */
+  Server_QueryGameConfig (id);
 } /* Server_Accept */
 
 /*
@@ -255,8 +235,6 @@ Server_StreamDisconnect (unsigned clientID)
   if (S2C_Connected (clientID) ) {
     Dbg_Server("queueing TCP disconnect sequence to host #%u\n", clientID);
     S2C_Disconnect (clientID);
-  } else {
-    Dbg_Server("stream to host #%u already disconnected\n", clientID);
   }
 } /* Server_StreamDisconnect */
 
@@ -271,8 +249,6 @@ Server_DgramDisconnect (unsigned clientID)
   if (D2C_Connected (clientID) ) {
     Dbg_Server("disconnecting UDP to host #%u\n",  clientID);
     D2C_Disconnect (clientID);
-  } else {
-    Dbg_Server("dgram to host #%u already disconnected\n", clientID);
   }
 } /* Server_DgramDisconnect */
 
@@ -305,15 +281,18 @@ Server_SendDisconnectAll (void)
  ******************/
 
 /*
- * error on dgram, will be closed and freed subsequently
+ * error on dgram, return XBTrue for shutdown
  * only for use as notification by com_dg_client.c !
  */
-void
+XBBool
 Server_DgramError (unsigned clientID, XBServerConstants code)
 {
   assert (clientID > 0);
   assert (clientID < MAX_HOSTS);
   switch (code) {
+  case XBSC_GameTime:
+    Dbg_Server("future gametimes from host #%u received, ignoring\n", clientID);
+    return XBFalse;
   case XBSC_WriteError:
     Dbg_Server("write error on dgram to host #%u, disconnecting\n", clientID);
     break;
@@ -325,11 +304,12 @@ Server_DgramError (unsigned clientID, XBServerConstants code)
     break;
   default:
     Dbg_Server("unknown error (%u) on dgram to host #%u, disconnecting\n",code ,clientID);
-    D2C_Clear (clientID);
   }
+  D2C_Clear (clientID);
   Server_StreamDisconnect(clientID);
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, clientID);
+  return XBTrue;
 } /* Server_DgramDisconnect */
 
 /*
@@ -378,30 +358,19 @@ void
 Server_ReceiveGameConfig (unsigned id, const char *line)
 {
   XBAtom   atom;
-  unsigned client;
-  int      player;
   CFGGamePlayers cfg;
 
   atom = Network_ReceiveGameConfig (id, line, &cfg);
   /* check if data is complete */
   if (ATOM_INVALID != atom) {
-    Dbg_Server("game config for host #%u received",id);
+    Dbg_Server("game config for host #%u received\n",id);
     /* check versions first */
     if (CheckRemoteVersionServer(id, atom)) {
       Network_ApplyGameConfig(id, atom, &cfg);
-      /* send game config to other clients */
-      for (client = 1; client < MAX_HOSTS; client ++) {
-	if (S2C_Connected (client) ) {
-	  S2C_SendGameConfig (client, id, atom);
-	}
-      }
-      Dbg_Server("queueing game config #%u to hosts\n", id);
-      /* query player config */
-      for (player = 0; player < cfg.num; player ++) {
-	DeletePlayerConfig (CT_Demo, Network_GetPlayer (id, player));
-	S2C_QueryPlayerConfig (id, player);
-      }
-      Dbg_Server("queueing player config request to host #%u\n", id);
+      /* send game config of id to other clients */
+      Server_SendGameConfig(id);
+      /* query player configs according to received game config */
+      Server_QueryPlayerConfigs(id, cfg.num);
     } else {
       Server_SendDisconnect(id);
     }
@@ -414,21 +383,15 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
 void
 Server_ReceivePlayerConfig (unsigned id, int player, const char *line)
 {
-  unsigned client;
   XBAtom   atom;
 
   /* store player for config */
   atom = Network_ReceivePlayerConfig (CT_Remote, id, player, line);
   /* if atom is valid, data is complete */
   if (ATOM_INVALID != atom) {
-    Dbg_Server("player config for host #%u:%u received",id,player);
-    /* send player config to other clients */
-    for (client = 1; client < MAX_HOSTS; client ++) {
-      if (S2C_Connected (client) ) {
-	S2C_SendPlayerConfig (client, id, player, atom);
-      }
-    }
-    Dbg_Server("queueing player config #%u:%u to hosts\n",id,player);
+    Dbg_Server("player config for host #%u:%u received\n",id,player);
+    /* send player config of id to other clients */
+    Server_SendPlayerConfig(id, player);
   }
 } /* Server_ReceivePlayerConfig */
 
@@ -698,16 +661,15 @@ XBBool
 Server_LevelApproved(void)
 {
   unsigned i;
-  Dbg_Server("querying level status = ");
   for (i = 0; i<MAX_HOSTS; i++) {
     if (levelStatus[i] != 255) {
       if (levelStatus[i] == 0) {
-	Dbg_Server("rejected\n");
+	Dbg_Server("level rejected by clients\n");
 	return XBFalse;
       }
     }
   }
-  Dbg_Server("approved\n");
+  Dbg_Server("level approved by clients\n");
   return XBTrue;
 } /* Server_LevelApproved */
 
@@ -733,18 +695,17 @@ Server_LevelAsync()
 {
   unsigned i;
   unsigned win = 255;
-  Dbg_Server(" querying level winners = ");
   for (i = 0; i< MAX_HOSTS; i ++) {
     if (levelWinner[i] != 255) {
       if (win == 255) {
 	win = levelWinner[i];
       } else if (win != levelWinner[i]) {
-	Dbg_Server("async\n");
+	Dbg_Server("level results asynced!\n");
 	return XBTrue;
       }
     }
   }
-  Dbg_Server("matching\n");
+  Dbg_Server("level results match!\n");
   return XBFalse;
 } /* Server_LevelAsync */
 
@@ -840,6 +801,107 @@ Server_SetLevelWinners (unsigned id, unsigned team)
  ******************/
 
 /*
+ * queue all current game configs to client
+ */
+void
+Server_SendAllConfigs (unsigned id)
+{
+  unsigned    client;
+  unsigned    player;
+  XBAtom      atom;
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  for (client = 0; client < MAX_HOSTS; client ++) {
+    if (client == 0 || S2C_Connected (client) ) {
+      /* send game configs to client */
+      S2C_SendGameConfig (id, client, client ? atomArrayHost0[client] : atomLocal);
+      /* send player configs to client*/
+      for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
+	atom = Network_GetPlayer (client, player);
+	if (ATOM_INVALID != atom) {
+	  S2C_SendPlayerConfig (id, client, player, atom);
+	}
+      }
+      Dbg_Server("Queued data for host #%u to %u\n", client, id);
+    }
+  }
+} /* Server_SendAllConfigs */
+
+
+/*
+ * queue dgram port to client
+ */
+void
+Server_SendDgramPort(unsigned id)
+{
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  S2C_SendDgramPort (id, D2C_Port (id));
+  Dbg_Server("queueing dgram port number to host #%u\n",id);
+} /* Server_SendDgramPort */
+
+/*
+ * queue request for game config to client
+ */
+void
+Server_QueryGameConfig (unsigned id)
+{
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  S2C_QueryGameConfig (id);
+  Dbg_Server("queueing game config request to host #%u\n",id);
+} /* Server_QueryGameConfig */
+
+/*
+ * queue game config of client to all hosts
+ */
+void
+Server_SendGameConfig (unsigned id) {
+  unsigned client;
+  assert(id < MAX_HOSTS);
+  for (client = 1; client < MAX_HOSTS; client ++) {
+    if (S2C_Connected (client) ) {
+      S2C_SendGameConfig (client, id, atomArrayHost0[id]);
+    }
+  }
+  Dbg_Server("queueing game config #%u to hosts\n", id);
+} /* Server_SendGameConfig */
+
+/*
+ * queue request for player config to client
+ */
+void
+Server_QueryPlayerConfigs (unsigned id, unsigned cnt)
+{
+  unsigned player;
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  for (player = 0; player < cnt; player ++) {
+    DeletePlayerConfig (CT_Demo, Network_GetPlayer (id, player));
+    S2C_QueryPlayerConfig (id, player);
+  }
+  Dbg_Server("queueing %u player config requests to host #%u\n", cnt, id);
+} /* Server_QueryPlayerConfigs */
+
+/*
+ * queue player config of client id:player to all hosts
+ */
+void
+Server_SendPlayerConfig (unsigned id, unsigned player) {
+  unsigned client;
+  XBAtom atom;
+  assert(id < MAX_HOSTS);
+  atom = Network_GetPlayer (id, player);
+  assert(ATOM_INVALID != atom);
+  for (client = 1; client < MAX_HOSTS; client ++) {
+    if (S2C_Connected (client) ) {
+      S2C_SendPlayerConfig (client, id, player, atom);
+    }
+  }
+  Dbg_Server("queueing player config #%u:%u to hosts\n",id,player);
+} /* Server_SendPlayerConfig */
+
+/*
  * send chat to clients
  * TODO: do not ignore how settings!
  */
@@ -861,7 +923,7 @@ Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
 /*
  * resend a received chat
  */
-static void
+void
 Server_ReSendChat (XBChat *chat)
 {
   unsigned client;
@@ -902,7 +964,7 @@ Server_SendTeamState (unsigned id, unsigned team)
       S2C_SendTeamState (clientID, id, team);
     }
   }
-  Dbg_Server("queued team state %u for host %u to hosts\n", team, id);
+  Dbg_Server("queued team state %u for host %u:%u to hosts\n", team, id / NUM_LOCAL_PLAYER, id % NUM_LOCAL_PLAYER);
 } /* Server_SendTeamState */
 
 /*
