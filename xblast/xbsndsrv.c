@@ -43,10 +43,16 @@
 #include <sys/stat.h>
 #include <sys/ioctl.h>
 #include <sys/time.h>
+#ifdef __sun__
+#include <sys/audio.h>
+#include <sys/audioio.h>
+#include <sys/stropts.h>
+#else
 #ifdef __FreeBSD__
 #include <machine/soundcard.h>
 #else
 #include <linux/soundcard.h>
+#endif
 #endif
 #include <signal.h>
 #include "snd.h"
@@ -171,13 +177,20 @@ static struct _sound_name {
   {SND_MAX,     NULL, NULL, 0}              
 };
 
-#define SUBSIZE          2048
-#define FRAGSIZE         0x0004000a
-
+#ifdef __sun__
+#define SOUND_DEVICE "/dev/audio"
+#define SAMPLE_CHANNELS     2
+#define SAMPLE_SIZE         16
+#define SUN_AUDIO_REF 0
+#else
 #define SOUND_DEVICE "/dev/dsp"
-#define SAMPLE_RATE     22050
 #define SAMPLE_CHANNELS     1
 #define SAMPLE_SIZE         8
+#endif
+
+#define SAMPLE_RATE     22050
+#define SUBSIZE          2048
+#define FRAGSIZE         0x0004000a
 
 static s16 sumbuff[SUBSIZE];
 static u8  playbuff[SUBSIZE];
@@ -243,6 +256,48 @@ init_dsp(dsp)
 int dsp;
 #endif
 {
+
+#ifdef __sun__
+  struct audio_info au;
+
+  bzero(&au,sizeof(struct audio_prinfo));
+
+  fprintf(stderr,"Solaris audio device initialisation beginning.\n");
+
+  if (ioctl(dsp,AUDIO_GETINFO,&au)<0)
+    {
+      fprintf(stderr,"XBlast sound server: "
+              "could not read audio device settings\n");
+    }
+  au.play.sample_rate = sample_rate;
+  au.play.precision = sample_size;
+  au.play.channels = sample_channels;
+  if (sample_channels==0)
+    au.play.channels = 1;
+  au.play.buffer_size = fragsize;
+  au.play.encoding = AUDIO_ENCODING_LINEAR; /* ULAW, ALAW, LINEAR */
+  au.play.balance = AUDIO_MID_BALANCE;
+  au.play.pause=0;
+  au.record.pause=1;
+  au.output_muted=0;
+  if (ioctl(dsp,AUDIO_SETINFO,&au)<0)
+    {
+      fprintf(stderr,"XBlast sound server: "
+              "could not read audio device settings\n");
+    }
+  if (ioctl(dsp,AUDIO_GETINFO,&au)<0)
+    {
+      fprintf(stderr,"XBlast sound server: "
+              "could not read audio device settings\n");
+    }
+  
+  fprintf(stderr,"Audio device initialised: %d channels, %d bits, %dHz.\n",
+         au.play.channels,au.play.precision,au.play.sample_rate);
+  fprintf(stderr,"  (wanted %d channels, %d bits, %dHz)\n",
+          sample_channels,sample_size,sample_rate);
+
+#else
+
   if (ioctl(dsp, SNDCTL_DSP_SETFRAGMENT, &fragsize) < 0)
     {
       fprintf(stderr, "XBlast sound server: could not set fragment size %8x on sound device\n", fragsize);
@@ -263,6 +318,7 @@ int dsp;
     {
       fprintf(stderr, "XBlast sound server: could not get block size of sound device\n");
     }
+#endif
 }
 
 
@@ -286,11 +342,17 @@ int dsp;
     {
       *s++ = 128;
     }
+
+#ifdef __sun__
+  ioctl(dsp,I_FLUSH,NULL);
+  fprintf(stderr,"\nsync\n");
+#else
   /* resync sound device to correct any channel flipping */
   write(dsp, playbuff, SUBSIZE);
   write(dsp, playbuff, SUBSIZE);
   write(dsp, playbuff, SUBSIZE);
   (void) ioctl(dsp, SNDCTL_DSP_SYNC, NULL);
+#endif
 }
 
 /*
@@ -467,6 +529,10 @@ char **argv;
   int did_sync = FALSE;
   int ack_val;
 
+#ifdef __sun__
+  int samples_to_play=0;
+  int samples_played=0;
+#endif
 
   if(RunningInstances()){
     fprintf(stderr,"xbsndsrv already running\n");
@@ -502,7 +568,11 @@ char **argv;
 
   if (mono_mode == TRUE)
     {
+#ifdef __sun__
+      sample_channels = 1;
+#else
       sample_channels = 0;
+#endif
     }
 
   init_dsp(dsp);
@@ -528,7 +598,11 @@ char **argv;
       {
 	l++;
 	/* do something similar to the "place a sample" loop */
-	d5 = d2++ - 128;
+#ifdef __sun__
+        d5 = d2++ - SUN_AUDIO_REF;
+#else
+        d5 = d2++ - 128;
+#endif
 	d1 = (d2 * (d3 + 1)) >> 4;
 	d4 = (d2 * (d3 - MAX_SOUND_POSITION + 1)) >> 4;
 	d2 += d1;
@@ -615,7 +689,11 @@ char **argv;
 		  
 		  for (i = 0; i < SUBSIZE && xs->length > 0; i++, xs->length--)
 		    {
-		      *s++ += ((s16) *xs->samples++) - 128;
+#ifdef __sun__
+                      *s++ += ((s16) *xs->samples++) - SUN_AUDIO_REF;
+#else
+                      *s++ += ((s16) *xs->samples++) - 128;
+#endif
 		    }
 
 #if defined(SERVER_STATISTICS)
@@ -694,7 +772,11 @@ char **argv;
 			{
 			  /* calc. position of mono sounds and add to sumup buffer */
 			  int pos    = xs->position;
-			  s16 sample = ((s16) *xs->samples++) - 128;
+#ifdef __sun__
+                          s16 sample = ((s16) *xs->samples++) - SUN_AUDIO_REF;
+#else
+                          s16 sample = ((s16) *xs->samples++) - 128;
+#endif
 			  s16 sr, sl;
 		      
 			  sr = (sample*(pos+1)) >> 4;
@@ -705,13 +787,20 @@ char **argv;
 			}
 		      else
 			{
-			  *s++ += ((s16) *xs->samples++) - 128;
+#ifdef __sun__
+                          *s++ += ((s16) *xs->samples++) - SUN_AUDIO_REF;
+#else
+                          *s++ += ((s16) *xs->samples++) - 128;
+#endif
 			}
 		    }
 #if defined(SERVER_STATISTICS)
 		  total_samples += (double) i;
 #endif
 		  /* repeat a sound if this is required */
+#ifdef __sun__
+                  samples_to_play = i;
+#endif
 		  if (xs->length <= 0)
 		    {
 		      if (xs->repeat == TRUE)
@@ -729,25 +818,48 @@ char **argv;
 		}
 	      xs++;
 	    }
-	  
-	  /* correct clipping */
-	  {
-	    register int i;
-	    register s16 *s = sumbuff;
-	    for (i = 0; i < SUBSIZE; i++)
-	      {
-		if (*s > 255)
-		  {
-		    *s = 255;
-		  }
-		else if (*s < 0)
-		  {
-		    *s = 0;
-		  }
-		s++;
-	      }
-	  }
-      
+
+          /* correct clipping */
+          switch(sample_size)
+            {
+            case 8:
+              {
+                register int i;
+                register s16 *s = sumbuff;
+                for (i = 0; i < SUBSIZE; i++)
+                  {
+                    if (*s > 255)
+                      {
+                        *s = 255;
+                      }
+                    else if (*s < 0)
+                      {
+                        *s = 0;
+                      }
+                    s++;
+                  }
+              }
+              break;
+            case 16:
+              {
+                register int i;
+                register s16 *s = sumbuff;
+                for (i = 0; i < SUBSIZE; i++)
+                  {
+                    if (*s > 8191)
+                      {
+                        *s = 8191;
+                      }
+                    (*s) = (*s)<<5;
+                    if (*s < -8191)
+                      {
+                        *s = -8191;
+                      }
+                    s++;
+                  }
+              }       
+            }
+
 	  /* copy sum buffer to playback buffer and play it */
 	  {
 	    register u8 *d = playbuff;
@@ -760,16 +872,79 @@ char **argv;
 	      }
 	    
 	    /* play buffer */
-	    write(dsp, playbuff, SUBSIZE);
-	  }
+
+#ifdef __sun__
+            switch(sample_size)
+              {
+              case 8:
+                write(dsp, playbuff, samples_to_play);
+                samples_played+=samples_to_play;
+                break;
+              case 16:
+                write(dsp, sumbuff, samples_to_play*2);
+                samples_played+=samples_to_play>>1;
+                break;
+              }
+
+            /* Wait for output to mostly finish playing */
+            {
+              struct audio_info au;
+
+              /* ioctl(dsp,AUDIO_GETINFO,&au);
+                 au.play.pause=0;
+                 au.play.error=0;
+                 ioctl(dsp,AUDIO_SETINFO,&au); */
+              ioctl(dsp,AUDIO_GETINFO,&au);
+
+              /* 
+                 fprintf(stderr,
+                 "\rsamples_played = %10d, played = %10d, error=%d",
+                 samples_played,au.play.samples,au.play.error);
+                 
+                 fflush(stdout); 
+              */
+
+              while((samples_played-au.play.samples)>(SAMPLE_RATE>>4))
+                {
+                  
+                  if (ioctl(dsp,AUDIO_GETINFO,&au)<0)
+                    {
+                      fprintf(stderr,"XBlast sound server: "
+                              "could not read audio device settings\n");
+                    }
+                  /* if (au.play.error) break; */
+                }
+            }
+
+#else
+            switch(sample_size)
+              {
+              case 8:
+	        write(dsp, playbuff, SUBSIZE);
+                break;
+              case 16:
+                write(dsp, sumbuff, SUBSIZE*2);
+                break;
+              }
+
+#endif
+          }
+
 	}
 #if 1
       /* resync sound device to correct any channel flipping */
       if (do_sync == TRUE && did_sync == FALSE)
 	{
-	  (void) ioctl(dsp, SNDCTL_DSP_SYNC, NULL);
-	  did_sync = TRUE;
-	}
+
+#ifdef __sun__
+          /* ioctl(dsp,AUDIO_DRAIN,NULL); */
+          ioctl(dsp,I_FLUSH,NULL);
+          fprintf(stderr,"\nsync\n");
+#else
+          (void) ioctl(dsp, SNDCTL_DSP_SYNC, NULL);
+#endif
+          did_sync = TRUE;
+        }
 #endif
 
       /* check for new commands in input pipe */
