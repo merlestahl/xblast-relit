@@ -22,8 +22,8 @@
  */
 #include "network.h"
 
-#include "atom.h"
-#include "cfg_game.h"
+/* AddToPlayerConfig */
+#include "cfg_player.h"
 
 /*
  * local types
@@ -53,12 +53,12 @@ static XBAtom hostPlayer2[MAX_HOSTS][MAX_PLAYER];
 static unsigned   hostPing[MAX_HOSTS];
 
 /* host/team states per host */
-static unsigned   hostState[MAX_HOSTS];
-static unsigned   teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
+static XBHostState   hostState[MAX_HOSTS];
+static XBTeamState   teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
 
 /* requested raw host/team states received for each host */
-static unsigned   hostStateReq[MAX_HOSTS][MAX_HOSTS];
-static unsigned   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
+static XBHostState   hostStateReq[MAX_HOSTS][MAX_HOSTS];
+static XBTeamState   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
 
 /******************
  * initialization *
@@ -361,7 +361,7 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
     AddToPlayerConfig (cfgType, atom, line); // XBCC
     /* ok that's all for now */
     return ATOM_INVALID;
-  } 
+  }
   /* all data received */
   /* create message */
   if(cfgType!=CT_Central) {
@@ -387,11 +387,10 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
  * receive host state for a host
  */
 XBBool
-Network_ReceiveHostState (unsigned id, unsigned state)
+Network_ReceiveHostState (unsigned id, XBHostState state)
 {
   if (id < MAX_HOSTS) {
     hostState[id] = state;
-    /* TODO: get rid of these events, not needed for -DSTATES */
     Network_QueueEvent (XBNW_HostChange, id);
     return XBTrue;
   }
@@ -402,7 +401,7 @@ Network_ReceiveHostState (unsigned id, unsigned state)
  * receive host state request for a host
  */
 XBBool
-Network_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state)
+Network_ReceiveHostStateReq (unsigned who, unsigned id, XBHostState state)
 {
   if (who < MAX_HOSTS && id < MAX_HOSTS) {
     hostStateReq[id][who] = state;
@@ -415,7 +414,7 @@ Network_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state)
  * receive team state for a host/player
  */
 XBBool
-Network_ReceiveTeamState (unsigned host, unsigned player, unsigned team)
+Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team)
 {
   if (host < MAX_HOSTS && player < MAX_PLAYER) {
     teamState[host][player] = team;
@@ -431,7 +430,7 @@ Network_ReceiveTeamState (unsigned host, unsigned player, unsigned team)
  * receive team state for a host/player
  */
 XBBool
-Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team)
+Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, XBTeamState team)
 {
   if (who < MAX_HOSTS && host < MAX_HOSTS && player < MAX_PLAYER) {
     teamStateReq[host][player][who] = team;
@@ -443,7 +442,7 @@ Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsig
 /*
  * return host state
  */
-unsigned
+XBHostState
 Network_GetHostState (unsigned id)
 {
   assert(id < MAX_HOSTS);
@@ -453,8 +452,8 @@ Network_GetHostState (unsigned id)
 /*
  * return team state
  */
-unsigned
-Network_GetTeamState (unsigned id, unsigned player )
+XBTeamState
+Network_GetTeamState (unsigned id, unsigned player)
 {
   assert(id < MAX_HOSTS);
   assert(player < NUM_LOCAL_PLAYER);
@@ -464,7 +463,7 @@ Network_GetTeamState (unsigned id, unsigned player )
 /*
  * return host state requests
  */
-unsigned *
+XBHostState *
 Network_GetHostStateReq (unsigned id)
 {
   assert(id < MAX_HOSTS);
@@ -474,7 +473,7 @@ Network_GetHostStateReq (unsigned id)
 /*
  * return team state requests
  */
-unsigned *
+XBTeamState *
 Network_GetTeamStateReq (unsigned id, unsigned player)
 {
   assert(id < MAX_HOSTS);

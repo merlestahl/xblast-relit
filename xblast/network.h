@@ -24,8 +24,9 @@
 #define XBLAST_NETWORK_H
 
 #include "event.h"
-#include "cfg_main.h" // XBCC
+#include "cfg_main.h"
 #include "cfg_game.h"
+#include "atom.h"
 
 /*
  * type definition for network events
@@ -36,7 +37,7 @@ typedef enum {
   XBNW_GameConfig,        /* client has send game config */
   XBNW_RightPlayerConfig, /* client has send player config */
   XBNW_LeftPlayerConfig , /* client has send player config */
-  XBNW_Joy1PlayerConfig,  /* client has send player config 5 */
+  XBNW_Joy1PlayerConfig,  /* client has send player config */
   XBNW_Joy2PlayerConfig,  /* client has send player config */
   XBNW_Disconnected,      /* connection to client accepted */
   XBNW_StartGame,         /* server wants to start game */
@@ -51,7 +52,7 @@ typedef enum {
   XBNW_HostIsOut,         /* host is out of game */
   XBNW_TeamChange,        /* Team Change */
   XBNW_TeamChangeData,    /* Team Change Data*/
-  XBNW_Error,             /* error while writung to host 20*/
+  XBNW_Error,             /* error while writung to host */
   XBNW_PingReceived,      /* received ping from client  */
   XBNW_NetworkGame,       /* a new network game was added to the list */
   XBNW_HostChange,        /* host state changed */
@@ -68,6 +69,31 @@ typedef enum {
   XBNT_Client,            /* acting as client */
   XBNT_MAX
 } XBNetworkType;
+
+/* client state */
+typedef enum {
+  XBHS_None,
+  XBHS_Wait,   /* waiting for client to send player data */ 
+  XBHS_In,     /* client is in the game */
+  XBHS_Out,    /* client is out of the game */
+  XBHS_Server, /* host is server */
+  XBHS_Ready,  /* host is ready to start */
+  /*---*/
+  NUM_XBHS
+} XBHostState;
+
+/* team state */
+typedef enum {
+#ifdef STATES
+  XBTS_Invalid,  /* invalid team tag */
+#endif
+  XBTS_None,  /* no team tag */
+  XBTS_Red,   /* unknown if this is good */
+  XBTS_Green,
+  XBTS_Blue,
+  /*---*/
+  NUM_XBTS
+} XBTeamState;
 
 /*
  * global prototypes
@@ -100,14 +126,14 @@ extern void Network_ApplyGameConfig (unsigned id, XBAtom atom, CFGGamePlayers *c
 extern XBAtom Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const char *line);
 
 /* state requests */
-extern XBBool Network_ReceiveHostState (unsigned id, unsigned state);
-extern XBBool Network_ReceiveTeamState (unsigned host, unsigned player, unsigned team);
-extern XBBool Network_ReceiveHostStateReq (unsigned who, unsigned id, unsigned state);
-extern XBBool Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, unsigned team);
-extern unsigned Network_GetHostState (unsigned id);
-extern unsigned * Network_GetHostStateReq (unsigned id);
-extern unsigned Network_GetTeamState (unsigned id, unsigned pl);
-extern unsigned * Network_GetTeamStateReq (unsigned id, unsigned pl);
+extern XBBool Network_ReceiveHostState (unsigned id, XBHostState state);
+extern XBBool Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team);
+extern XBBool Network_ReceiveHostStateReq (unsigned who, unsigned id, XBHostState state);
+extern XBBool Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, XBTeamState team);
+extern XBHostState Network_GetHostState (unsigned id);
+extern XBHostState * Network_GetHostStateReq (unsigned id);
+extern XBTeamState Network_GetTeamState (unsigned id, unsigned pl);
+extern XBTeamState * Network_GetTeamStateReq (unsigned id, unsigned pl);
 
 #endif
 /*

@@ -58,30 +58,6 @@ typedef struct {
   int green;
   int blue;
 } XBRgbValue;
-/* client state */
-typedef enum {
-  XBHS_None,
-  XBHS_Wait,   /* waiting for client to send player data */ 
-  XBHS_In,     /* client is in the game */
-  XBHS_Out,    /* client is out of the game */
-  XBHS_Server, /* host is server */
-  XBHS_Ready,  /* host is ready to start */
-  /*---*/
-  NUM_XBHS
-} XBHostState;
-/* team state */
-typedef enum {
-#ifdef STATES
-  XBTS_Invalid,  /* invalid team tag */
-#endif
-  XBTS_None,  /* no team tag */
-  XBTS_Red,   /* unknown if this is good */
-  XBTS_Green,
-  XBTS_Blue,
-  /*---*/
-  NUM_XBTS
-} XBTeamState;
-
 /* host item handler */
 typedef void (* XBHSFocusFunc) (unsigned);
 typedef XBBool (* XBHSChangeFunc) (unsigned, XBHostState *);
