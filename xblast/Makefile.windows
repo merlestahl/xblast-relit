@@ -48,7 +48,7 @@ OBJS_W32= xblast.o util.o str_util.o intro.o introdat.o map.o sprite.o \
 	w32_init.o w32_event.o w32_common.o w32_pixmap.o w32_image.o \
 	w32_text.o w32_tile.o w32_sprite.o w32_atom.o w32_config.o \
 	w32_keysym.o w32_sound.o w32_sndsrv.o w32_msgbox.o w32_joystick.o w32_socket.o bot.o time.o\
-	xblast.coff chat.o
+	xblast.coff chat.o menu_edit.o
 
 xblast:	$(OBJS_W32)
 
