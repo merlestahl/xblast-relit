@@ -73,13 +73,13 @@ static XBComboEntryList soundModeList[] = {
 };
 
 static XBComboEntryList centralList[] = {
-  { "Koen's Central(default)",  0, NULL, ATOM_INVALID, },
-  { "xblast.debian.net",  1, NULL, ATOM_INVALID, },
+  { "xblast.debian.net (default)",  0, NULL, ATOM_INVALID, },
+  { "Koen's Central",  1, NULL, ATOM_INVALID, },
   { NULL, 0, NULL, ATOM_INVALID, },
 };
 static XBComboEntryList centralList1[] = {
-  { "129.125.51.134",  0, NULL, ATOM_INVALID, },
-  { "xblast.debian.net",  1, NULL, ATOM_INVALID, },
+  { "xblast.debian.net",  0, NULL, ATOM_INVALID, },
+  { "129.125.51.134",  1, NULL, ATOM_INVALID, },
   { NULL, 0, NULL, ATOM_INVALID, },
 };
 static XBBool
@@ -157,6 +157,7 @@ CreateMainMenu (void *par)
   /* exit game */
 
 MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "to talk to others go to http://IRC.xblast-center.com/");
+MenuAddLabel1 (10,63 , TITLE_WIDTH+60, "visit http://xblast.sf.net/");
   MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM,  MENU_WIDTH, "Quit",                ButtonMainQuit,      NULL) );
   /* audience */
   for (i = 0; i < NUM_DEFAULT_PLAYERS; i ++) {
@@ -287,7 +288,7 @@ CreateDefaultCentralMenu (void* par)
   if (NULL != centralSetup.name) {
     strncpy (centralname, centralSetup.name, MSG_LENGTH);
   }
- MenuAddCombo (DLG_LEFT,MSG_TOP,DLG_WIDTH,"Hostname List:" , 4*CELL_W,
+ MenuAddCombo (DLG_LEFT,MSG_TOP,DLG_WIDTH+CELL_W,"Hostname List:" , 5*CELL_W,
 		&defaultCentral,NULL,NULL,
 		(void *) centralList);
   MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "TCP-Port:", 4*CELL_W, &centralSetup.port, 4096, 65535);

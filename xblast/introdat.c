@@ -130,7 +130,7 @@ IntroTextBox titleBox [] = {
     { 5*BLOCK_WIDTH/2, 67*BLOCK_HEIGHT/6, 10*BLOCK_WIDTH,  2*BLOCK_HEIGHT/3,}
   }, 
   {
-    "chat with rado The lamest at http://irc.xblast-center.com/",
+    "visit http://xblast.sf.net/",
     FF_White | FF_Boxed | FF_Small,
     { 8*BLOCK_WIDTH/2, 73*BLOCK_HEIGHT/6, 7*BLOCK_WIDTH,  2*BLOCK_HEIGHT/3,}
   },
