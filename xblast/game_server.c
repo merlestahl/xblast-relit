@@ -464,7 +464,6 @@ SendLevelToClients (const DBRoot **level)
 {
   int okay = 5;
   /* send level data to clients */
-  Server_SendRandomSeed();
   while (okay>0) {
     *level    = LoadLevelFile (GetNextLevel ());
     Dbg_Game ("Proposed level is: %s\n", GetLevelName(*level));
@@ -474,6 +473,9 @@ SendLevelToClients (const DBRoot **level)
     WaitForClientEvent (XBNW_LevelConfig, XBTrue);
     if (Server_LevelApproved()) {
       Dbg_Game ("Level accepted by all clients\n");
+      /* now set and send fresh random seed so that it arrives before the activate */
+      SeedRandom(time(NULL));
+      Server_SendRandomSeed();
       Server_SendLevelActivate();
       Dbg_Game("negotiations finished, proceeding\n");
       return(0);
@@ -551,7 +553,6 @@ RunServerGame (void)
   /* play levels */
   do {
     /* negotiate next level */
-    SeedRandom(time(NULL));
     if (SendLevelToClients(&level) == -1) {
       GUI_ErrorMessage("Level negotiations failed!");
       goto Exit;
