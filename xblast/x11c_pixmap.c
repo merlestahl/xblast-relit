@@ -18,7 +18,7 @@
  *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.
- * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 #include "x11c_pixmap.h"
 #include "gui.h"
@@ -112,7 +112,7 @@ GUI_AddStatRectangle (int x, int y)
   xrecMax->x      = x * STAT_WIDTH;
   xrecMax->y      = MAZE_H * BLOCK_HEIGHT + y*STAT_HEIGHT;
   xrecMax->width  = STAT_WIDTH;
-  xrecMax->height = (y < 2) ? STAT_HEIGHT : LED_HEIGHT;
+  xrecMax->height = (y <  STAT_H ) ? STAT_HEIGHT : LED_HEIGHT;
 
   if (xrecMax != xrec) {
     XRectangle *prev = xrecMax - 1;
