@@ -32,10 +32,7 @@
 #include "random.h"
 #include "chat.h"
 #include "cfg_game.h"
-
-#ifdef WMS
 #include "timeval.h"
-#endif
 
 #include "cfg_xblast.h"
 #include "menu_game.h" /* SetHostType */
@@ -426,6 +423,7 @@ Client_ReceiveId(unsigned id)
 void
 Client_ReceivePingTime (unsigned id, int ping)
 {
+  return;
   Network_ReceivePing(id,ping);
 } /* Client_ReceivePingTime */
 

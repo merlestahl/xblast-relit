@@ -21,9 +21,8 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "debug.h"
-#ifdef WMS
 #include "timeval.h"
-#endif
+
 #ifdef DEBUG_ALLOC
 #undef malloc
 #undef calloc
@@ -86,7 +85,6 @@ Dbg_FinishClock (void)
 {
 #ifdef DEBUG
   struct timeval timeEnd;
-
   gettimeofday (&timeEnd, NULL);
   return (timeEnd.tv_sec - timeStart.tv_sec) * 1000 + (timeEnd.tv_usec - timeStart.tv_usec) / 1000;
 #endif

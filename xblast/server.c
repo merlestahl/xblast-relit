@@ -21,11 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "server.h"
-
-#ifdef WMS
 #include "timeval.h"
-#endif
-
 #include "cfg_player.h"
 #include "com_listen.h"
 #include "com_to_client.h"

@@ -31,13 +31,17 @@
 #ifdef HAVE_CONFIG
 #include "xbconfig.h"
 #define HAVE_CONFIG
-#endif/*
+#endif
+
+/*
 #ifndef __USE_W32_SOCKETS
 #include <sys/types.h>
 #endif
 #ifndef W32
 #include <sys/types.h>
-#endif*/
+#endif
+*/
+
 #ifdef W32
 #include <windows.h>
 #include <winsock2.h>
@@ -45,11 +49,13 @@
 
 #include <assert.h>
 #include <ctype.h>
+
 #ifdef WMS
 #include "timeval.h"
 #else
 #include <dirent.h>
 #endif
+
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -58,7 +64,6 @@
 #include <sys/stat.h>
 #include <time.h>
 
-//#ifndef W32
 #ifndef __USE_W32_SOCKETS
 #ifndef WMS
 #include <sys/time.h>
@@ -67,7 +72,9 @@
 #include <sys/socket.h>
 #endif
 #endif
-/*#ifdef CYG
+
+/*
+#ifdef CYG
 #include <cygwin/socket.h>
 #endif
 */

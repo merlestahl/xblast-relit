@@ -35,7 +35,7 @@
 #include "geom.h"
 #include "cfg_control.h"
 #include "player.h"
-#include "stdlib.h"
+#include "timeval.h"
 
 #include "mi_tool.h" /* GetChatMode */
 #include "game.h" /* GetNumOfPlayers */
@@ -44,7 +44,6 @@
  * local constants
  */
 #define TIMER_POLL 1
-
 /*
  * local types
  */

@@ -21,12 +21,12 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "com_query.h"
-
 #include "com_browse.h"
 #include "version.h"
 #include "client.h"
 #include "gui.h"
 #include "str_util.h"
+#include "timeval.h"
 
 /*
  * local types

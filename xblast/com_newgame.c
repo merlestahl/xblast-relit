@@ -29,10 +29,7 @@
 #include "str_util.h"
 #include "version.h"
 #include "server.h"
-
-#ifdef WMS
 #include "timeval.h"
-#endif
 
 /*
  * local types
