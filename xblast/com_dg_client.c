@@ -157,16 +157,6 @@ ReceivePlayerAction (XBCommDgram *dgram, int gameTime, const PlayerAction *playe
 } /* ReceivePlayerAction */
 
 /*
- * server received chat string from client
- */
-static void
-ReceiveChat (XBCommDgram *dgram, unsigned clientID, unsigned how, const char *chat)
-{
-  XBCommDgramClient *dComm = (XBCommDgramClient *) dgram;
-  Server_ReceiveChat(dComm->id, clientID, how, chat);
-} /* ReceiveChat */
-
-/*
  * create datagramm connection client
  */
 XBComm *
@@ -187,7 +177,7 @@ D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort)
   commList[id] = calloc (1, sizeof (*commList[id]) );
   assert (NULL != commList[id]);
   /* set values */
-  Dgram_CommInit (&commList[id]->dgram, COMM_DgClient, pSocket, XBTrue, ReceivePing, ReceiveFinish, ReceivePlayerAction, ReceiveChat);
+  Dgram_CommInit (&commList[id]->dgram, COMM_DgClient, pSocket, XBTrue, ReceivePing, ReceiveFinish, ReceivePlayerAction);
   commList[id]->id = id;
   /* setup polling */
   if (0 == commCount) {
@@ -309,19 +299,6 @@ D2C_SendFinish (unsigned id, int gameTime)
 
   Dgram_SendFinish (&commList[id]->dgram, gameTime);
 } /* D2C_SendFinish */
-
-/*
- * send chat to client
- */
-void
-D2C_SendChat (unsigned id, unsigned from, unsigned how, const char *chat)
-{
-  assert (id > 0);
-  assert (id < MAX_HOSTS);
-  assert (commList[id] != NULL);
-
-  Dgram_SendChat (&commList[id]->dgram, from, how, chat);
-} /* D2C_SendChat */
 
 /*
  * flush remaining datgrams

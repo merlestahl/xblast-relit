@@ -26,7 +26,7 @@
  * local macros
  */
 #define GAME_TIME_PING     0xFFFF
-#define GAME_TIME_CHAT     0xFFFE
+#define GAME_TIME_RESERVED 0xFFFE
 #define PLAYER_MASK_FINISH 0xFF
 
 /*
@@ -102,20 +102,6 @@ HandlePing (XBCommDgram *dComm, const unsigned char *data, size_t len)
   Dbg_Out ("dgram: handle ping (%u)\n", len);
 #endif
 } /* HandlePing */
-
-/*
- * Datagram with chat data has arrived
- */ 
-static void
-HandleChat (XBCommDgram *dComm, const unsigned char *data, size_t len)
-{
-  assert (NULL != dComm);
-  if (len > 1) {
-    (*dComm->chatFunc) (dComm, data[0], data[1], data + 2);
-  } else {
-    Dbg_Out("+++CHAT+++ missing data\n");
-  }
-} /* HandleChat */
 
 /*
  * datagram with frame data has arrived
@@ -216,8 +202,8 @@ ReadDgram (XBComm *comm)
       if (GAME_TIME_PING == gameTime) {
 	/* ping with oing time of peers */
 	HandlePing (dComm, data + 2, len - 2);
-      } else if (GAME_TIME_CHAT == gameTime) {
-	HandleChat (dComm, data +2, len - 2);
+      } else if (GAME_TIME_RESERVED == gameTime) {
+	/* ignore, for later extensions */
       } else {
 	/* ingame data (keys or finish) */
 	HandleFrames (dComm, gameTime, data + 2, len - 2); 
@@ -272,12 +258,11 @@ DeleteDgram (XBComm *comm)
 XBComm *
 Dgram_CommInit (XBCommDgram *dComm, XBCommType commType, XBSocket *pSocket, XBBool primary, 
 		DgramPingFunc pingFunc, DgramFinishFunc finishFunc,
-		DgramActionFunc actionFunc, DgramChatFunc chatFunc)
+		DgramActionFunc actionFunc)
 {
   assert (NULL != dComm);
   assert (NULL != finishFunc);
   assert (NULL != actionFunc);
-  assert (NULL != chatFunc);
   /* set values */
   CommInit (&dComm->comm, commType, pSocket, ReadDgram, WriteDgram, DeleteDgram);
   dComm->snd        	 = NULL;
@@ -289,7 +274,6 @@ Dgram_CommInit (XBCommDgram *dComm, XBCommType commType, XBSocket *pSocket, XBBo
   dComm->pingFunc 	 = pingFunc;
   dComm->finishFunc 	 = finishFunc;
   dComm->actionFunc      = actionFunc;
-  dComm->chatFunc        = chatFunc;
   dComm->lastSnd.tv_sec  = 0;
   dComm->lastSnd.tv_usec = 0;
   dComm->lastRcv.tv_sec  = 0;
@@ -394,6 +378,7 @@ SendBuffer (XBCommDgram  *dComm)
   }
   /* prepare sending */
   Socket_RegisterWrite (dComm->comm.socket);
+  assert(dComm->snd == NULL);
   dComm->snd =  Net_CreateDatagram (buffer, len);
 } /* Dgram_SendPlayerAction */
 
@@ -430,35 +415,6 @@ Dgram_SendFinish (XBCommDgram *dComm, int gameTime)
   /* try to send it */
   SendBuffer (dComm);
 } /* Dgram_SendFinish */
-
-/*
- * send chat to client or server
- */
-void
-Dgram_SendChat (XBCommDgram *dComm, unsigned tofrom, unsigned how, const char *chat)
-{
-  char chatData[256];
-  size_t len;
-  /* sanity check */
-  assert (dComm != NULL);
-  assert (chat != NULL);
-  /* build chat package */
-  chatData[0] = 0xFF & (GAME_TIME_CHAT);
-  chatData[1] = 0xFF & (GAME_TIME_CHAT >> 8);
-  chatData[2] = 0xFF & tofrom;
-  chatData[3] = 0xFF & how;
-  /* ensure that chat string fits local buffer */
-  len=4+strlen(chat);
-  if (len>255) {
-    len = 255;
-  }
-  /* copy string data to local buffer */
-  memcpy(chatData+4,chat,len-4);
-  memset(chatData+len,0,1);
-  /* prepare sending */
-  Socket_RegisterWrite (dComm->comm.socket);
-  dComm->snd =  Net_CreateDatagram (chatData, len);
-} /* Dgram_SendChat */
 
 /*
  * flush last remain data

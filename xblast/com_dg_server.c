@@ -71,15 +71,6 @@ ReceivePlayerAction (XBCommDgram *dComm, int gameTime, const PlayerAction *playe
 } /* ReceivePlayerAction */
 
 /*
- * client received chat string from server
- */
-static void
-ReceiveChat (XBCommDgram *dgram, unsigned clientID, unsigned how, const char *chat)
-{
-  Client_ReceiveChat(clientID,how,chat);
-} /* ReceiveChat */
-
-/*
  * create datagramm connection server
  */
 XBComm *
@@ -102,7 +93,7 @@ D2S_CreateComm (const char *localname, const char *hostname, unsigned short port
   dComm = calloc (1, sizeof (*dComm) );
   assert (NULL != dComm);
   /* set values */
-  Dgram_CommInit (&dComm->dgram, COMM_DgServer, pSocket, XBFalse, ReceivePing, ReceiveFinish, ReceivePlayerAction, ReceiveChat);
+  Dgram_CommInit (&dComm->dgram, COMM_DgServer, pSocket, XBFalse, ReceivePing, ReceiveFinish, ReceivePlayerAction);
   /* that's all */
   return &dComm->dgram.comm;
 } /* D2C_CreateComm */
@@ -142,15 +133,6 @@ D2S_SendFinish (XBComm *comm, int gameTime)
 {
   Dgram_SendFinish ((XBCommDgram *) comm, gameTime);
 } /* D2S_SendFinish */
-
-/*
- * send chat to server
- */
-void
-D2S_SendChat (XBComm *comm, unsigned to, unsigned how, const char *chat)
-{
-  Dgram_SendChat ((XBCommDgram *) comm, to, how, chat);
-} /* D2C_SendChat */
 
 /*
  * flush remaing data
