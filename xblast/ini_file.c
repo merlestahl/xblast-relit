@@ -1419,7 +1419,15 @@ DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom t
   DB_Load (db);
   /* now compare with current directory contents */
   changed  = XBFalse;
-  fileList = CreateFileList (path, ext);
+  /* Recursive Level Search, so you can sort better levels */
+  if(strcmp(ext,"xal")==0)
+    {
+      fileList = CreateFileListRecursive (path, ext);
+    }
+  else
+    {
+      fileList = CreateFileList (path, ext);
+    }
   for (ptr = fileList; NULL != ptr; ptr = ptr->next) {
     if (! CheckInsertFile (db, ptr->name, timeAtom, ptr->mtime) ) {
       InsertFile (db, type, ptr->name, timeAtom, ptr->mtime, section, func);

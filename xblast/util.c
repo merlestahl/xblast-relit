@@ -302,6 +302,182 @@ CreateFileList (const char *path, const char *ext)
 /*
  *
  */
+XBDir *
+CreateFileListRecursive (const char *path, const char *ext)
+{
+  int            i;
+  XBDir         *list = NULL;
+  XBDir         *list1 = NULL;
+  XBDir  *ptr;
+#if defined(__MINGW32__) || defined(WMS)
+  WIN32_FIND_DATA find_data;
+  HANDLE         dp = NULL;
+  HANDLE         dp1 = NULL;
+  size_t         lenExt;
+  size_t         lenName;
+  struct _stat   buf;
+  char          *pFile;
+  static char    dirName[1024];
+  static char    dirName1[1024];
+  static char    fileName[1024];
+  static char    fileName1[1024];
+char dirToOpen[256];
+      XBBool testFile = XBTrue;
+#else
+  DIR           *dp;
+  DIR           *dp1;
+  struct dirent *dirp;
+  size_t         lenExt;
+  size_t         lenName;
+  struct stat    buf;
+  char          *pFile;
+  static char    dirName[1024];
+  static char    dirName1[1024];
+  static char    fileName[1024];
+  static char    fileName1[1024];
+#endif
+
+  /* sanity check */
+  assert (NULL != path);
+  assert (NULL != ext);
+  assert ('.'  != ext[0]);
+  //assert ('.'  != path[0]);
+  // assert ('/'  != path[0]);
+  /* set load paths if needed */
+  if (! initPath) {
+    InitPaths ();
+  }
+  /* search all directories */
+  lenExt = strlen (ext);
+  for (i=0; i<NUM_XBLAST_PATH; i++) {
+    if (NULL != pathList[i]) {
+/* create path to search */
+      strcpy (dirName, pathList[i]);
+      strcat (dirName, "/");
+      strcat (dirName, path);
+      /* prepare full path for file */
+      strcpy (fileName, dirName);
+      strcat (fileName, "/"); 
+      pFile = fileName + strlen (fileName);
+      /* open directory to read */
+#if defined(__MINGW32__) || defined(WMS)
+	  strcpy(dirToOpen, dirName);
+      strcat(dirToOpen, "/*");
+      if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirToOpen, &find_data))) {
+	    continue;
+      }
+	  while (testFile)
+      {
+	    /* hidden file ? */
+	    if (find_data.cFileName[0] == '.') {
+            testFile = FindNextFile(dp, &find_data);
+	        continue;
+	    }
+	    
+        /* Check file extension */
+	    lenName = strlen (find_data.cFileName);
+	    if (lenName <= lenExt)
+     continue;
+     if( 0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
+/*
+sprintf(dirName1,"%s/%s/*",dirName,find_data.cFileName);
+         if (INVALID_HANDLE_VALUE == (dp = FindFirstFile(dirName1, &find_data)) ) {
+fprintf(stderr,"dir %s \n",dirName1);
+list1=CreateFileListRecursive (dirName1,ext);
+fprintf(stderr,"opened\n");
+
+if(list1!=NULL){
+
+  for (ptr = list1; NULL != ptr; ptr = ptr->next) {
+fprintf(stderr,"adding %s \n",ptr->name);
+sprintf(fileName1,"%s/%s",dirp->d_name,ptr->name);
+
+AddToFileList (&list,fileName1 ,strlen(fileName1) ,ptr->mtime);
+
+}
+}
+
+           continue;
+      }
+*/
+            testFile = FindNextFile(dp, &find_data);
+	        continue;
+	    }
+	
+        /* Determine file modification time */
+	    strcpy (pFile, find_data.cFileName);
+
+	    if (0 != _stat (fileName, &buf) ) {
+           testFile = FindNextFile(dp, &find_data);
+	        continue;
+ 	    }
+	
+        AddToFileList (&list, find_data.cFileName, lenName - lenExt -1, buf.st_mtime);
+
+        testFile = FindNextFile(dp, &find_data);
+      }
+
+      /* close directory */
+      FindClose(dp);
+    }
+  }
+  return list;
+
+#else
+      if (NULL == (dp = opendir (dirName) ) ) {
+	continue;
+      }
+      while (NULL != (dirp = readdir(dp) ) ) {
+	/* hidden file ? */
+	if (dirp->d_name[0] == '.') {
+	  continue;
+	}
+	/* Check file extension */
+	lenName = strlen (dirp->d_name);
+    if (lenName <= lenExt)
+          continue;
+	    
+	  /* check name for sanity */
+     if(0  != strcmp (dirp->d_name + lenName - lenExt, ext) ) {
+	  /* it might be a directory */
+sprintf(dirName1,"%s/%s",dirName,dirp->d_name);
+         if (NULL != (dp1 = opendir (dirName1) ) ) {
+/* create a list of the dir / subdirs */
+list1=CreateFileListRecursive (dirName1,ext);
+/* list not empty */
+if(list1!=NULL){
+/* save list in sub list */
+  for (ptr = list1; NULL != ptr; ptr = ptr->next) {
+/* list name is filename from the path GAME_DATADIR/level */
+sprintf(fileName1,"%s/%s",dirp->d_name,ptr->name);
+AddToFileList (&list,fileName1 ,strlen(fileName1) ,ptr->mtime);
+
+}
+}
+
+           continue;
+      }
+	  continue;
+	  }
+	/* Determine file modification time */
+	strcpy (pFile, dirp->d_name);
+	if (0 != stat (fileName, &buf) ) {
+	  continue;
+	}
+	AddToFileList (&list, dirp->d_name, lenName - lenExt -1, buf.st_mtime);
+      }
+      /* close directory */
+      closedir (dp);
+    }
+  }
+  return list;
+  
+#endif
+} /* CreateFileList */
+
+/*
+ *
+ */
 void
 DeleteFileList (XBDir *list)
 {

@@ -47,6 +47,7 @@ extern char *ReadRawFile (const char *path, const char *filename, size_t *len);
 extern FILE  *FileOpen (const char *path, const char *name, const char *ext, const char *mode);
 extern XBDir *CreateFileList (const char *path, const char *ext);
 
+extern XBDir *CreateFileListRecursive (const char *path, const char *ext);
 extern void DeleteFileList (XBDir *list);
 
 #endif
