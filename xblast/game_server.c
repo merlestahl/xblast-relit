@@ -90,7 +90,8 @@ UpdatePlayerLink (void)
 static XBBool
 WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 {
-  int            i,j, num;
+  int            i,j;
+  long num;
   unsigned       id;
   XBEventData    eData;
   XBNetworkEvent netEvent;
@@ -122,6 +123,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
       }
       /* check for nework events */
       netEvent = Network_GetEvent (&id);
+	  fprintf(stderr," Event here %i remote %i\n",waitEvent,netEvent);
       if (netEvent == waitEvent ||
 	  netEvent == XBNW_Error ||
 	  netEvent == XBNW_Disconnected) {
@@ -141,19 +143,26 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	  }
 	}
       }else
-	{//	fprintf(stderr," waitEvent %i netEvent %i\n",waitEvent,netEvent);
+	{
+	  fprintf(stderr,"(not equal) waitEvent %i netEvent %i\n",waitEvent,netEvent);
 	  if(waitEvent>=XBNW_P0){
+	    fprintf(stderr,"(not equal) waitEvent %i>=XBNW_P0 ",waitEvent,netEvent);
 	    if(netEvent>=XBNW_P0){
-	      for(j=0;j<8;j++){
+	    fprintf(stderr,"(not equal) netEvent %i>=XBNW_P0 \n",waitEvent,netEvent);
+	      for(j=0;j<MAX_PLAYER+1;j++){/* +1 cause draw */
+		fprintf(stderr,"(not equal) waitEvent %i netEvent %i %i %i\n",waitEvent,netEvent,j,XBNW_MAX-j);
 		if(XBNW_MAX-j==netEvent){
 		  fprintf(stderr," async player won here %i remote %i\n",waitEvent,netEvent);
-		async=XBTrue;
+		async=XBTrue; 
+  return async;
 		}
 	      }
 	    }
 	  }
 	}
     }
+    if(num>1000);
+    usleep(100000);
   } while (num > 0); 
   return async;
 } /* WaitForClientEvent */
@@ -169,7 +178,7 @@ SyncWithClients (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
   }
   if(WaitForClientEvent (syncEvent, needFlush))
     {	fprintf(stderr," sending level ERROR \n");
-      Server_SendSync (XBNW_P7);
+      Server_SendSync ( XBNW_ASYNC);
       return XBFalse;
     }else{
       Server_SendSync (syncEvent);
