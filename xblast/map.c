@@ -1,7 +1,7 @@
 /*
  * file map.c - handling the level tile map
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * $Id$
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -33,16 +33,16 @@
 #include "version.h"
 
 /*
- * local types 
+ * local types
  */
 
 /* extra distribution */
 enum BMExtraDistribution {
-  DEnone = 0, 
-  DEsingle, 
-  DEall, 
-  DEspecial, 
-  DEget, 
+  DEnone = 0,
+  DEsingle,
+  DEall,
+  DEspecial,
+  DEget,
   DEdouble
 } ;
 /* one maze column */
@@ -58,7 +58,7 @@ typedef struct {
 
 /*
  * local variables
- */ 
+ */
 static col  em1[MAZE_W];
 static col  em2[MAZE_W];
 static col *explMaze    = em1;
@@ -158,7 +158,7 @@ ParseLevelGraphics (const DBSection *section, DBSection *warn)
     assert (NULL != argv[i]);
     if (NULL != tile[i].name) {
       free((void *) tile[i].name);
-	  tile[i].name=NULL;
+      tile[i].name=NULL;
     }
     /* check block type */
     if (1 == argc) {
@@ -184,6 +184,7 @@ ParseLevelGraphics (const DBSection *section, DBSection *warn)
       DB_CreateEntryString(warn,atomArrayBlock00[i],"invalid");
       return XBFalse;
     }
+    free ((char *) argv[i]);
   }
   return XBTrue;
 }
@@ -243,10 +244,10 @@ ExtraProbString (int val)
   }
 } /* ExtraProbName */
 
-/* 
+/*
  * clean up graphics allocated by level
  */
-void 
+void
 FinishLevelGraphics (void)
 {
   int i;
@@ -323,7 +324,6 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
     extraProb.evil = extraProb.invinc;
   }
   if (Version_AtLeast(VERSION_JOINT, &Ver_2_10_1)) {
-    Dbg_Out("slowMotionBurst!!\n");
     /* SlowMotionBurst has default, since 2.10.1 */
     if (DB_GetEntryInt (section,atomSlowFlame , &prob) ) {
       slowFlame =prob;
@@ -456,10 +456,10 @@ ConfigScoreMap (const XBScoreMap data)
   }
 } /* ConfigScoreMap */
 
-/* 
+/*
  *
  */
-void 
+void
 DrawMaze (void)
 {
   int x, y;
@@ -481,18 +481,18 @@ DrawMaze (void)
   GUI_FlushBlocks ();
 } /* DrawMaze */
 
-/* 
+/*
  * create list of rectangles to be redrawn
  */
-void 
+void
 SetRedrawRectangles (void)
 {
   int x,y;
 
   for (y = 0; y < MAZE_H; y ++) {
     if ((explDirty | explOldDirty) & (1<<y)) {
-      for (x = 0; x < MAZE_W; x ++) { 
-	if (redrawMaze[y] & (1<<x)) { 
+      for (x = 0; x < MAZE_W; x ++) {
+	if (redrawMaze[y] & (1<<x)) {
 	  GUI_AddMazeRectangle (x, y);
 	} else if (explMaze[x][y] != oldExplMaze[x][y])  {
 	  GUI_AddMazeRectangle (x, y);
@@ -500,17 +500,17 @@ SetRedrawRectangles (void)
 	}
       }
     } else if (redrawMaze[y]) {
-      for (x = 0; x < MAZE_W; x ++) { 
-	if (redrawMaze[y] & (1<<x)) { 
+      for (x = 0; x < MAZE_W; x ++) {
+	if (redrawMaze[y] & (1<<x)) {
 	  GUI_AddMazeRectangle (x, y);
-	} 
+	}
       }
     }
   }
-  
+
   for (y = 0; y < STAT_H; y ++) {
     if (redrawStat[y]) {
-      for (x = 0; x < STAT_W; x++) { 
+      for (x = 0; x < STAT_W; x++) {
 	if (redrawStat[y] & (1<<x)) {
 	  GUI_AddStatRectangle (x, y);
 	}
@@ -543,10 +543,10 @@ SetRedrawRectangles (void)
   /* Added by VVL (Chat) 12/11/99 : End */
 } /* SetRedrawRectangles */
 
-/* 
+/*
  * mark region of tiles as to be redrawn
  */
-void 
+void
 MarkMaze (int x1, int y1, int x2, int y2)
 {
   int x, y;
@@ -560,7 +560,7 @@ MarkMaze (int x1, int y1, int x2, int y2)
       for (x = MAX (x1, 0); x <= MIN (x2, MAZE_W-1); x ++) {
 	redrawMaze[y] |= (1<<x);
       }
-    } 
+    }
 #ifdef SMPF
     /* Added by VVL (Chat) 12/11/99 : Begin */
     else if (y==MAZE_H+3) {
@@ -596,7 +596,7 @@ MarkMaze (int x1, int y1, int x2, int y2)
   }
 } /* MarkMaze */
 
-/* 
+/*
  * mark single tile to be redrawn
  */
 void
@@ -609,8 +609,8 @@ MarkMazeTile (int x, int y)
   }
 } /* MarkMazeTile */
 
-/* 
- * mark rectangle (in pixel coordinates) to be redrawn 
+/*
+ * mark rectangle (in pixel coordinates) to be redrawn
  */
 void
 MarkMazeRect (int x, int y, int w, int h)
@@ -625,11 +625,11 @@ MarkMazeRect (int x, int y, int w, int h)
   }
 } /* MarkMazeRect */
 
-/* 
+/*
  *
  */
 XBBool
-SpriteMarked (const Sprite *spr) 
+SpriteMarked (const Sprite *spr)
 {
   int left, right, top, bottom;
   const BMRectangle *r;
@@ -662,7 +662,7 @@ SpriteMarked (const Sprite *spr)
 /*
  *
  */
-void 
+void
 ClearRedrawMap (void)
 {
   col *swap;
@@ -682,10 +682,10 @@ ClearRedrawMap (void)
   memset (redrawStat, 0, sizeof(redrawStat) );
 } /* ClearRedrawMap */
 
-/* 
+/*
  *
  */
-void 
+void
 UpdateMaze (void)
 {
   int x, y;
@@ -695,7 +695,7 @@ UpdateMaze (void)
   else{
     height=MAZE_H;
     }*/
-     
+
   for (y = 0; y <MAZE_H ; y++) {
     if (redrawMaze[y]) {
       /* check if explosions are needed in this row */
@@ -725,14 +725,14 @@ UpdateMaze (void)
 /*
  *
  */
-void 
+void
 UpdateExpl (void)
 {
   int x,y;
   for (y = 0; y < MAZE_H; y ++) {
     if (redrawMaze[y]) {
       for (x = 0; x < MAZE_W; x ++) {
-	if ( (redrawMaze[y] & (1<<x)) && 
+	if ( (redrawMaze[y] & (1<<x)) &&
 	     (explMaze[x][y] & 0x10) ) {
 	  GUI_DrawExplosionSprite (x, y, explMaze[x][y] & 0xf);
 	}
@@ -744,35 +744,35 @@ UpdateExpl (void)
 /*
  *
  */
-XBBool 
+XBBool
 CheckMaze (int x, int y)
 {
-  return (maze[x][y] == BTBlock || 
-	  maze[x][y] == BTBlockRise || 
-	  maze[x][y] == BTExtra || 
-	  maze[x][y] == BTExtraOpen  || 
-	  maze[x][y] == BTVoid || 
+  return (maze[x][y] == BTBlock ||
+	  maze[x][y] == BTBlockRise ||
+	  maze[x][y] == BTExtra ||
+	  maze[x][y] == BTExtraOpen  ||
+	  maze[x][y] == BTVoid ||
 	  maze[x][y] < 0);
 
 } /* CheckMaze */
 
-/* 
+/*
  *
  */
-XBBool 
+XBBool
 CheckMazeFree (int x, int y)
 {
-  return (maze[x][y] == BTFree || 
+  return (maze[x][y] == BTFree ||
 	  maze[x][y] == BTBurned );
 } /* CheckMazeFree */
 
-/* 
+/*
  *
  */
-XBBool 
+XBBool
 CheckMazeFree2 (int x, int y)
 {
-  return (maze[x][y] == BTFree || 
+  return (maze[x][y] == BTFree ||
 	  maze[x][y] == BTVoid || // koen
 	  maze[x][y] == BTBurned );
 } /* CheckMazeFree */
@@ -783,44 +783,44 @@ CheckMazeFree2 (int x, int y)
 XBBool
 CheckMazeWall (int x, int y)
 {
-  return (maze[x][y] == BTBlock || 
+  return (maze[x][y] == BTBlock ||
 	  maze[x][y] == BTBlockRise);
 } /* CheckMazeWall */
 
 /* public function check_maze_phantom_wall */
 
- /* Written by Amilhastre */ int 
+ /* Written by Amilhastre */ int
  /* Written by Amilhastre */ CheckMazePhantomWall (int x,
- /* Written by Amilhastre */ 		 int y)
+ /* Written by Amilhastre */		 int y)
  /* Written by Amilhastre */ {
  /* Written by Amilhastre */   return((maze[x][y]==BTBlock) || (maze[x][y]==BTBlockRise) || (maze[x][y]==BTVoid));
  /* Written by Amilhastre */ }
 /* Skywalker go through walls*/
 int   CheckMazeGhost (int ghost,int x,
-  		 int y)
+		 int y)
   {
     if(!ghost) { return CheckMaze(x,y); }
-    return( (maze[x][y]==BTVoid )  				  
+    return( (maze[x][y]==BTVoid )
 	    || (maze[x][y]<0)
-	    || (x<=0)  
+	    || (x<=0)
 	    || (y<=0)
 	    || (x>MAZE_H )
 	    || (y>MAZE_W-4 )
 				  );
   }
-XBBool 
+XBBool
 CheckMazeSolid (int x, int y)
 {
-  return (maze[x][y] == BTBlock || 
-	  maze[x][y] == BTBlockRise || 
-	  maze[x][y] == BTExtra || 
+  return (maze[x][y] == BTBlock ||
+	  maze[x][y] == BTBlockRise ||
+	  maze[x][y] == BTExtra ||
 	  maze[x][y] == BTExtraOpen);
 } /* CheckMazeSolid */
 
 /*
  *
  */
-XBBool 
+XBBool
 CheckMazeOpen (int x, int y)
 {
   return (maze[x][y] == BTFree ||
@@ -828,10 +828,10 @@ CheckMazeOpen (int x, int y)
 	  maze[x][y] == BTVoid);
 } /* CheckMazeOpen */
 
-/* 
+/*
  *
  */
-XBBool 
+XBBool
 CheckMazeExtra (int x, int y)
 {
   return (maze[x][y] == BTExtra);
@@ -882,8 +882,8 @@ BMMapTile
 CheckBonuses (int x,int y )
  {
    return( (maze[x][y]==BTBomb)
- 	 || (maze[x][y]==BTRange) 
- 	 || (maze[x][y]==BTSpecial)
+	 || (maze[x][y]==BTRange)
+	 || (maze[x][y]==BTSpecial)
 	   //  || (maze[x][y]==BTExtra)
 	   );
  }
@@ -895,7 +895,7 @@ CheckBonuses2 (int x,int y )
 	   );
  }
 
-void 
+void
 DeleteAllMapBombSprites(void){
   int x,y;
   for (x = 0; x < MAZE_W; x++) {
@@ -908,10 +908,10 @@ DeleteAllMapBombSprites(void){
   }
 
 }
-/* 
- * 
+/*
+ *
  */
-void 
+void
 SetMazeBlock (int x, int y, BMMapTile block)
 {
   int rnd;
@@ -958,13 +958,13 @@ SetMazeBlock (int x, int y, BMMapTile block)
 
       }
       if(bombSprite[x][y]==NULL){
-	bombSprite[x][y]= CreateBombSprite (BB_NORMAL, 
+	bombSprite[x][y]= CreateBombSprite (BB_NORMAL,
 				      x*BLOCK_WIDTH, y*BLOCK_HEIGHT,
 				      0, SPM_MAPPED);
 	fprintf(stderr," creating sprite \n");
 	GUI_FlushBlocks ();
       }
-    
+
     }
     else{
     maze[x][y]  = BTFree;
@@ -993,10 +993,10 @@ SetMazeBlock (int x, int y, BMMapTile block)
     break;
   }
 } /* SetMazeBlock */
-/* 
- * 
+/*
+ *
  */
-BMMapTile 
+BMMapTile
 GetMazeBlock (int x, int y){
 
   return  maze[x][y];
@@ -1005,7 +1005,7 @@ GetMazeBlock (int x, int y){
 /*
  * get extra on position (x,y)
  */
-int 
+int
 GetExtra (int invincible, int x, int y)
 {
   int extraBlock;
@@ -1031,7 +1031,7 @@ GetExtra (int invincible, int x, int y)
   return extraBlock ;
 } /* GetExtra */
 
-/* 
+/*
  * check if special extra are distributed
  */
 XBBool
@@ -1063,10 +1063,10 @@ PutExtras (int freeBlocks, BMPosition *distPos, BMMapTile tile, int numExtras)
   return freeBlocks;
 } /* PutExtras */
 
-/* 
+/*
  *
  */
-void 
+void
 DistributeExtras (int bombs, int range, int extras, int specials)
 {
   int x, y;
@@ -1075,7 +1075,7 @@ DistributeExtras (int bombs, int range, int extras, int specials)
   int numExtras  = 0;
   static unsigned   distExtra[MAZE_H];
   static BMPosition distPos[MAZE_W*MAZE_H];
-    
+
   /* are there extras to distribute */
   if (bombs + range + extras + specials == 0)  {
     return;
@@ -1085,7 +1085,7 @@ DistributeExtras (int bombs, int range, int extras, int specials)
   /* First check for free Blocks */
   for (x = 0; x < MAZE_W; x++) {
     for (y = 0; y < MAZE_H; y++) {
-      if (maze[x][y] == BTBurned || 
+      if (maze[x][y] == BTBurned ||
 	  maze[x][y] == BTFree) {
 	distExtra[y] |= (1 << x);
 	freeBlocks ++;
@@ -1107,7 +1107,7 @@ DistributeExtras (int bombs, int range, int extras, int specials)
       }
     }
   }
-    
+
   /* Distribute special extras */
   /* use -1 for direct distribution on get extra */
   switch (distribExtras) {
@@ -1134,7 +1134,7 @@ DistributeExtras (int bombs, int range, int extras, int specials)
   }
 } /* DistributeExtras */
 
-/* 
+/*
  *
  */
 void
@@ -1147,7 +1147,7 @@ BlastExtraBlock (int x, int y)
     break;
     /* special extras are redistributed in DEget mode */
   case BTSpecial:
-    if (DEget == distribExtras || 
+    if (DEget == distribExtras ||
 	DEdouble == distribExtras ) {
       DistributeExtras (0, 0, -1, 0);
     }
@@ -1165,7 +1165,7 @@ BlastExtraBlock (int x, int y)
 /*
  *
  */
-void 
+void
 CopyExplBlock (int x, int y, const int block[CHARH][CHARW])
 {
   int xp, yp;
@@ -1182,9 +1182,3 @@ CopyExplBlock (int x, int y, const int block[CHARH][CHARW])
 /*
  * end of file map.c
  */
-
-
-
-
-
-
