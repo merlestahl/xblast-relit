@@ -486,7 +486,7 @@ GetNextLevelFromTable2 (LevelTable *table, int *pIndex, XBAtom entry, void (*pFu
   int    numLevels;
   int    i,l,cnt;
   time_t t0,t1;
-  XBAtom atom;
+  XBAtom atom=ATOM_INVALID;
 
   assert (pIndex != NULL);
   assert (pFunc  != NULL);

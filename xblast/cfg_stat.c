@@ -267,6 +267,7 @@ CompareStatDataByPercent (const void *a, const void *b)
   }
 } /* CompareStatDataByPercent */
 
+#ifdef UNNEEDED
 /*
  * compare stat-data by percent
  */
@@ -286,6 +287,7 @@ CompareStatDataByAverage (const void *a, const void *b)
     return +1;
   }
 } /* CompareStatDataByPercent */
+#endif
 
 /*
  * compare stat-data by names
