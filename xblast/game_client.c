@@ -360,7 +360,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   }
   /* send finish message */
   Dbg_Game("sending level finish\n");
-  Client_FinishPlayerAction (gameTime + 1);
+  Client_FinishPlayerAction (gameTime);
   /* determine last team, don't store */
   LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBFalse);
   /* finish demo file if needed */
