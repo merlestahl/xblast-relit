@@ -19,10 +19,11 @@
  */
 package storch.gui;
 
-import javax.swing.*;
-import javax.swing.event.*;
-import java.awt.*;
-import java.awt.event.*;
+import swingwtx.swing.*;
+import swingwtx.swing.event.*;
+import swingwt.awt.*;
+import swingwt.awt.*;
+import swingwt.awt.event.*;
 import java.io.File;
 
 import storch.*;
@@ -70,7 +71,7 @@ public class GUI extends JFrame implements ActionListener, WindowListener, Chang
         Container contentPane = getContentPane();
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         blastaMan = Toolkit.getDefaultToolkit().getImage(getClass().getResource(Storch.IMAGE_PATH + "BlastaMan.jpg"));
-        prepareImage(blastaMan, -1, -1, this);
+	// prepareImage(blastaMan, -1, -1, this);
 
         /*
          *  Loaders & savers
@@ -190,7 +191,7 @@ public class GUI extends JFrame implements ActionListener, WindowListener, Chang
         boolean cont = true;
         if(!Storch.theLevel.isSaved()) {
             if(JOptionPane.showOptionDialog(this, "Current level is not saved. Exit anyway?",
-                    "Exit Storch", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
+                    "Exit Storch", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
                      != JOptionPane.YES_OPTION) {
                 cont = false;
             }
@@ -303,7 +304,7 @@ public class GUI extends JFrame implements ActionListener, WindowListener, Chang
                 boolean cont = true;
                 if(theFile.exists()) {
                     if(JOptionPane.showOptionDialog(this, "File " + theFile.toString() + " exists. Overwrite existing file?",
-                            "File already exists", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
+                            "File already exists", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
                              != JOptionPane.YES_OPTION) {
                         cont = false;
                     }
@@ -348,7 +349,7 @@ public class GUI extends JFrame implements ActionListener, WindowListener, Chang
         chooser.setMultiSelectionEnabled(true);
         chooser.setFileFilter(theFilter);
 
-        int returnVal = chooser.showDialog(this, "Convert");
+        int returnVal = chooser.showOpenDialog(this);
         if(returnVal == JFileChooser.APPROVE_OPTION) {
             File[] theFiles = chooser.getSelectedFiles();
             lastLevelDir = chooser.getCurrentDirectory().toString();
@@ -389,7 +390,7 @@ public class GUI extends JFrame implements ActionListener, WindowListener, Chang
             boolean cont = true;
             if(!Storch.theLevel.isSaved()) {
                 if(JOptionPane.showOptionDialog(this, "Current level is not saved. Clear level anyway?",
-                        "Load level", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
+                        "Load level", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
                          != JOptionPane.YES_OPTION) {
                     cont = false;
                 }
@@ -407,7 +408,7 @@ public class GUI extends JFrame implements ActionListener, WindowListener, Chang
             boolean cont = true;
             if(!Storch.theLevel.isSaved()) {
                 if(JOptionPane.showOptionDialog(this, "Current level is not saved. Load new level anyway?",
-                        "Load level", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
+                        "Load level", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null)
                          != JOptionPane.YES_OPTION) {
                     cont = false;
                 }

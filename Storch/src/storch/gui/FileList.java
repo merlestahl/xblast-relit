@@ -22,7 +22,7 @@ package storch.gui;
 
 import java.util.*;
 import java.io.*;
-import javax.swing.*;
+import swingwtx.swing.*;
 
 /**
  *  A list of selected files.

@@ -19,9 +19,9 @@
  */
 package storch.gui;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.*;
+import swingwtx.swing.*;
+import swingwt.awt.*;
+import swingwt.awt.event.*;
 
 /**
  * This class can be used in a <code>JOptionPane</code> to get a message and a

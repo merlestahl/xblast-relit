@@ -21,7 +21,7 @@ package storch.io;
 
 import storch.Level;
 import storch.ColorTable;
-import java.awt.Color;
+import swingwt.awt.Color;
 
 /**
  * This class is used to convert data from the format used in the <code>Level</code>

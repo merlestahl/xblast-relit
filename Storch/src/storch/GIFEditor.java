@@ -21,7 +21,7 @@
 package storch;
 
 import java.io.*;
-import java.awt.*;
+import swingwt.awt.*;
 
 
 /**

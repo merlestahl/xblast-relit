@@ -20,8 +20,8 @@
 package storch.gui;
 
 import java.io.File;
-import javax.swing.*;
-import javax.swing.filechooser.*;
+import swingwtx.swing.*;
+import swingwtx.swing.filechooser.*;
 
 /**
  *  This class is used to filter out the TNT level files in the swing <code>FileChooser</code>.

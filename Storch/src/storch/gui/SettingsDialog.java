@@ -19,9 +19,9 @@
  */
 package storch.gui;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.*;
+import swingwtx.swing.*;
+import swingwt.awt.*;
+import swingwt.awt.event.*;
 import java.io.File;
 import storch.Settings;
 
@@ -158,7 +158,7 @@ class SettingsDialog extends JDialog implements ActionListener, ItemListener {
         chooser.setSelectedFile(new File(startDir));
         chooser.setMultiSelectionEnabled(false);
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        int returnVal = chooser.showDialog(this, "OK");
+        int returnVal = chooser.showOpenDialog(this);
         if(returnVal == JFileChooser.APPROVE_OPTION) {
             String dest = chooser.getSelectedFile().toString();
             return dest;

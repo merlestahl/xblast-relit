@@ -20,7 +20,7 @@
 package storch.io;
 
 import storch.*;
-import java.awt.Color;
+import swingwt.awt.Color;
 
 /**
  * This class is used to convert data from the format used in the <code>Level</code>
@@ -342,7 +342,7 @@ class Level2HTML {
 
 
     /**
-     * Converts a <code>java.awt.Color</code> into a HEX value
+     * Converts a <code>swingwt.awt.Color</code> into a HEX value
      *
      * @param col  The <code>Color</code> to convert
      * @return     The color in HTML format

@@ -22,7 +22,7 @@ package storch.io;
 import storch.Level;
 import storch.ColorTable;
 import java.io.*;
-import java.awt.Color;
+import swingwt.awt.Color;
 
 /**
  * This class is used to save a level in the TNT format.

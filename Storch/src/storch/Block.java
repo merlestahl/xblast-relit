@@ -20,7 +20,7 @@
  
 package storch;
 
-import java.awt.*;
+import swingwt.awt.*;
 import java.io.*;
 import storch.gui.GraphicsData;
 

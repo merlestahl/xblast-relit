@@ -20,10 +20,10 @@
  
 package storch.gui;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.*;
-import java.awt.image.*;
+import swingwtx.swing.*;
+import swingwt.awt.*;
+import swingwt.awt.event.*;
+import swingwt.awt.image.*;
 import storch.*;
 
 /**
@@ -64,7 +64,7 @@ class Map extends JPanel implements MouseListener, MouseMotionListener{
 
         head = Toolkit.getDefaultToolkit().getImage(getClass().getResource(Storch.IMAGE_PATH + "head.gif"));
         Image headCursorImage = Toolkit.getDefaultToolkit().getImage(getClass().getResource(Storch.IMAGE_PATH + "head_32x32.gif"));
-        headCursor = Toolkit.getDefaultToolkit().createCustomCursor(headCursorImage, new Point(10, 10), "headCursor");
+	// headCursor = Toolkit.getDefaultToolkit().createCustomCursor(headCursorImage, new Point(10, 10), "headCursor");
         defaultCursor = Cursor.getDefaultCursor();
         
         addMouseListener(this);
@@ -90,7 +90,7 @@ class Map extends JPanel implements MouseListener, MouseMotionListener{
 	            for(int i = 0; i < nbrOfPlayers; i++) {
 	                if(x == startPositions[i][0] && y == startPositions[i][1]) {
 	                    markedHead = i;
-	                    setCursor(headCursor);
+	                    //setCursor(headCursor);
 	                    repaint(x * SQUARE_WIDTH, y * SQUARE_HEIGHT, SQUARE_WIDTH, SQUARE_HEIGHT);
 	                }
 	        	}

@@ -20,9 +20,9 @@
  
 package storch.gui;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
+import swingwt.awt.*;
+import swingwt.awt.event.*;
+import swingwtx.swing.*;
 import storch.*;
 
 /**

@@ -22,9 +22,9 @@ package storch.io;
 
 import storch.*;
 import java.io.*;
-import java.awt.Color;
-import java.awt.*;
-import java.awt.image.*;
+import swingwt.awt.Color;
+import swingwt.awt.*;
+import swingwt.awt.image.*;
 import com.sun.image.codec.jpeg.*;
 
 /**
@@ -312,16 +312,16 @@ class HTMLSaver implements Saver {
 			g.drawImage(start, 0, 0, obs);
 			g.drawImage(head, 5, 2, obs);
 			FileOutputStream fileOut = new FileOutputStream(IMAGE_DIR + levelName + "_start.jpg");
-			JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(fileOut);
-			encoder.encode(outImage);
+			//			JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(fileOut);
+			//encoder.encode(outImage);
 			fileOut.close();
 			outImage = new BufferedImage(28, 21, BufferedImage.TYPE_3BYTE_BGR);
 			g = outImage.getGraphics();
 			g.drawImage(start, 0, 0, obs);
 			g.drawImage(bomb, 0, 0, obs);
 			fileOut = new FileOutputStream(IMAGE_DIR + levelName + "_evil.jpg");
-			encoder = JPEGCodec.createJPEGEncoder(fileOut);
-			encoder.encode(outImage);
+			//	encoder = JPEGCodec.createJPEGEncoder(fileOut);
+			//encoder.encode(outImage);
 			fileOut.close();
 			
 		}catch(Exception e){

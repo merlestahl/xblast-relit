@@ -20,11 +20,11 @@
  
 package storch;
 
-import java.awt.*;
+import swingwt.awt.*;
 import java.io.*;
 
 /**
- * The ColorTable is used to convert colors between the formats <code>java.awt.Color</code> and
+ * The ColorTable is used to convert colors between the formats <code>swingwt.awt.Color</code> and
  * X11 names.
  *
  * @author   Tobias Johansson
@@ -47,10 +47,10 @@ public class ColorTable {
 	
 	
 	/**
-	 * Gets the <code>java.awt.Color</code> at the place <code>index</code> in the ColorTable.
+	 * Gets the <code>swingwt.awt.Color</code> at the place <code>index</code> in the ColorTable.
 	 *
 	 * @param index  The index to the color
-	 * @return       The <code>java.awt.Color</code>
+	 * @return       The <code>swingwt.awt.Color</code>
 	 */
 	public Color getColor(int index){
 		return colors[index];
@@ -58,11 +58,11 @@ public class ColorTable {
 	
 	
 	/**
-	 * Converts a X11 name to a <code>java.awt.Color</code>.
+	 * Converts a X11 name to a <code>swingwt.awt.Color</code>.
 	 * If the X11 name isn't in the ColorTable black is returned.
 	 *
 	 * @param name  The X11 name for the color
-	 * @return      The <code>java.awt.Color</code>
+	 * @return      The <code>swingwt.awt.Color</code>
 	 */
 	public Color getColor(String name) {
 		int i = 0;
@@ -84,10 +84,10 @@ public class ColorTable {
 	
 	
 	/**
-	 * Converts a <code>java.awt.Color</code> to a X11 name.
+	 * Converts a <code>swingwt.awt.Color</code> to a X11 name.
 	 * If there isn't an exact match in the ColorTable the closest match is returned.
 	 *
-	 * @param c  The <code>java.awt.Color</code>
+	 * @param c  The <code>swingwt.awt.Color</code>
 	 * @return   The X11 name
 	 */
 	public String getName(Color c) {
@@ -101,9 +101,9 @@ public class ColorTable {
 	
 	
 	/**
-	 * Gets the color in the ColorTable that is closest to the <code>java.awt.Color</code>.
+	 * Gets the color in the ColorTable that is closest to the <code>swingwt.awt.Color</code>.
 	 *
-	 * @param c  The <code>java.awt.Color</code>
+	 * @param c  The <code>swingwt.awt.Color</code>
 	 * @return   The index in the ColorTable to the color closest to <code>c</code>
 	 */
 	private int getClosestMatch(Color c){

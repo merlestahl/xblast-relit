@@ -21,7 +21,7 @@ package storch.io;
 
 import java.io.*;
 import storch.*;
-import java.awt.Color;
+import swingwt.awt.Color;
 
 /**
  * This class is used to load a level stored in the standard (2.6) format

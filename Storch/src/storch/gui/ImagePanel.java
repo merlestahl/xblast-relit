@@ -20,8 +20,8 @@
  
 package storch.gui;
 
-import java.awt.*;
-import javax.swing.*;
+import swingwt.awt.*;
+import swingwtx.swing.*;
 
 /**
  *  A panel displaying a specified image.
@@ -89,7 +89,7 @@ class ImagePanel extends JPanel {
      *  Flushes all resources being used by the <code>Image</code> object.
      */
     public void flush() {
-        pic.flush();
+        //pic.flush();
     }
 }
 

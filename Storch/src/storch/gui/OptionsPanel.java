@@ -19,8 +19,8 @@
  */
 package storch.gui;
 
-import javax.swing.*;
-import java.awt.*;
+import swingwtx.swing.*;
+import swingwt.awt.*;
 
 import storch.Level;
 

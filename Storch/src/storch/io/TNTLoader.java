@@ -22,7 +22,7 @@ package storch.io;
 import java.io.*;
 import storch.Level;
 import storch.Block;
-import java.awt.Color;
+import swingwt.awt.Color;
 
 /**
  * This class is used to load a level stored in the TNT format.

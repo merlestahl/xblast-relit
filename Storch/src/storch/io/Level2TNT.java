@@ -20,7 +20,7 @@
 package storch.io;
 
 import storch.Level;
-import java.awt.Color;
+import swingwt.awt.Color;
 
 /**
  * This class is used to convert data from the format used in the <code>Level</code>
@@ -379,7 +379,7 @@ class Level2TNT {
     
     
     /**
-     * Converts a <code>java.awt.Color</code> into HEX
+     * Converts a <code>swingwt.awt.Color</code> into HEX
      *
      * @param col  The color to convert
      * @return     The hex value

@@ -19,9 +19,9 @@
  */
 package storch.gui;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.*;
+import swingwtx.swing.*;
+import swingwt.awt.*;
+import swingwt.awt.event.*;
 import java.io.*;
 import storch.*;
 import storch.io.*;
@@ -245,7 +245,7 @@ class LevelDocDialog extends JDialog implements ActionListener, KeyListener, Ite
         chooser.addChoosableFileFilter(new TNTFileFilter());
         chooser.setFileFilter(new LevelFileFilter());
 
-        int returnVal = chooser.showDialog(this, "OK");
+        int returnVal = chooser.showOpenDialog(this);
         if(returnVal == JFileChooser.APPROVE_OPTION) {
             File[] theFiles = chooser.getSelectedFiles();
             levelList.addFiles(theFiles);
@@ -263,7 +263,7 @@ class LevelDocDialog extends JDialog implements ActionListener, KeyListener, Ite
         chooser.setSelectedFile(new File(lastDocDir));
         chooser.setMultiSelectionEnabled(false);
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        int returnVal = chooser.showDialog(this, "OK");
+        int returnVal = chooser.showOpenDialog(this);
         if(returnVal == JFileChooser.APPROVE_OPTION) {
             String dest = chooser.getSelectedFile().toString();
             lastDocDir = dest;
@@ -319,10 +319,10 @@ class LevelDocDialog extends JDialog implements ActionListener, KeyListener, Ite
             generatePanel.add(currentFile);
             progress = new JProgressBar(0, files.length);
             generatePanel.add(progress);
-            JOptionPane thePane = new JOptionPane(generatePanel, JOptionPane.PLAIN_MESSAGE, 0, null, new String[0]);
-            progressDialog = thePane.createDialog(dialog, "LevelDoc");
-            start();
-            progressDialog.show();
+            JOptionPane thePane = (JOptionPane)new JPanel();
+	    //  progressDialog = thePane.createDialog(dialog, "LevelDoc");
+	    // start();
+	    // progressDialog.show();
         }
 
 
