@@ -32,6 +32,7 @@ static XBVersion jointVersion = {
 const XBVersion Ver_Local = { VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH };
 const XBVersion Ver_None = {0,0,0};
 const XBVersion Ver_2_10_1 = {2,10,1};
+const XBVersion Ver_2_10_2 = {2,10,2};
 
 /* version table for hosts */
 static XBVersion hostVersion[MAX_HOSTS];
@@ -106,7 +107,6 @@ void
 Version_Get(XBVerType type, XBVersion *ver) {
   assert(NULL != ver);
   switch (type) {
-  case VERSION_LOCAL: memcpy(ver, &Ver_Local, sizeof(XBVersion)); return;
   case VERSION_JOINT: memcpy(ver, &jointVersion, sizeof(XBVersion)); return;
   default:
     assert(type < MAX_HOSTS);
@@ -119,9 +119,16 @@ Version_Get(XBVerType type, XBVersion *ver) {
  * check if joint version is at least given version
  */
 XBBool
-Version_AtLeast(const XBVersion *ver)
+Version_AtLeast(XBVerType type, const XBVersion *ver)
 {
-  return (Version_Compare(&jointVersion, ver) >= 0);
+  assert(NULL != ver);
+  switch (type) {
+  case VERSION_JOINT:
+    return (Version_Compare(&jointVersion, ver) >= 0);
+  default:
+    assert(type < MAX_HOSTS);
+    return (Version_Compare(hostVersion + type, ver) >= 0);
+  }
 } /* Version_AtLeast */
 
 /***************************

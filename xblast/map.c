@@ -322,7 +322,7 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
     Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbHidden));
     extraProb.evil = extraProb.invinc;
   }
-  if (Version_AtLeast(&Ver_2_10_1)) {
+  if (Version_AtLeast(VERSION_JOINT, &Ver_2_10_1)) {
     Dbg_Out("slowMotionBurst!!\n");
     /* SlowMotionBurst has default, since 2.10.1 */
     if (DB_GetEntryInt (section,atomSlowFlame , &prob) ) {

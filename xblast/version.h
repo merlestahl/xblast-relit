@@ -43,14 +43,15 @@ typedef struct {
 
 /* version types */
 typedef unsigned char XBVerType;
-#define VERSION_LOCAL 0xFF
-#define VERSION_JOINT 0xFE
+#define VERSION_JOINT 0xFF
 
 /* constant version strings, please document incompatibility issues here */
 extern const XBVersion Ver_None;
 extern const XBVersion Ver_Local;
 extern const XBVersion Ver_2_10_1;
 /* slowMotionBurst key in map section added */
+extern const XBVersion Ver_2_10_2;
+/* XBTS_Out introduced, earlier versions assert */
 
 /* general tools */
 extern char * Version_ToString(const XBVersion *);
@@ -60,7 +61,7 @@ extern int Version_Compare(const XBVersion *v1, const XBVersion *v2);
 
 /* getting local data */
 extern void Version_Get(XBVerType, XBVersion *);
-extern XBBool Version_AtLeast(const XBVersion *);
+extern XBBool Version_AtLeast(XBVerType, const XBVersion *);
 
 /* modifying host versions */
 extern void Version_Reset();
