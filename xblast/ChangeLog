@@ -1,3 +1,125 @@
+2005-02-02 10:52  alfie
+
+	* configure: Update generated configure, too.
+
+2005-02-01 20:05  lodott
+
+	* game_server.c: continually send suicide for unlinked players to
+	  avoid async by data loss
+
+2005-02-01 19:47  lodott
+
+	* action.c: really fixing auto-suicide bug (missing default value)
+
+2005-02-01 14:17  lodott
+
+	* game_client.c: correcting finish gametime for client
+
+2005-02-01 13:40  lodott
+
+	* configure.in, version.h: bumping version to 2.10.1-cvs for
+	  development
+
+2005-02-01 12:45  lodott
+
+	* menu_game.c: adding bot option for server in game setup
+
+2005-02-01 12:44  lodott
+
+	* com_dgram.h: removing assertion failure on clients when level
+	  times out on clients
+
+2005-02-01 12:44  lodott
+
+	* game_client.c: no action output unless explicitly requested with
+	  DEBUG_ACTION
+
+2005-01-31 22:28  lodott
+
+	* game_client.c: adding action debugging, avoid early server
+	  events, continue to wait on invalid server events - fixes async
+	  action status on client/server, making client timeout
+
+2005-01-31 22:23  lodott
+
+	* com_dg_server.c, com_dgram.c: fixing some debugging output
+
+2005-01-31 22:21  lodott
+
+	* debug.c, debug.h: debug output for game action
+
+2005-01-31 08:45  iskywalker
+
+	* xblast.wxs: better configuration, with control dialogs
+
+2005-01-30 14:45  lodott
+
+	* game_server.c: fixing incorrect team counting in team mode
+
+2005-01-30 03:24  lodott
+
+	* game_client.c, player.c: improving client bot management,
+	  multiple local players are handled
+
+2005-01-30 02:45  lodott
+
+	* game_server.c: improving server bot handling, handles multiple
+	  local players now
+
+2005-01-30 02:43  lodott
+
+	* game.c: simplification of local event checking
+
+2005-01-30 02:42  lodott
+
+	* cfg_game.c: adding explicit conversion result checking, for
+	  easier readability
+
+2005-01-30 02:33  lodott
+
+	* bot.c, player.c, player.h: adding some bot-related routines
+
+2005-01-29 14:57  lodott
+
+	* server.c: fix query allocation for new game connection
+
+2005-01-29 00:12  lodott
+
+	* client.c: non-SMPF clients can deal with an SMPF server now
+
+2005-01-28 22:58  lodott
+
+	* mi_host.c: fix display bug for player graphics on change of team
+	  color
+
+2005-01-28 22:56  lodott
+
+	* network.c, network.h, server.c: save team assignment before
+	  switch to chaos, restore on switch back
+
+2005-01-28 22:54  lodott
+
+	* com_newgame.c: do not connect socket for sparcs, can cause
+	  trouble with sendto()
+
+2005-01-28 17:18  alfie
+
+	* INSTALL, README, menu.c, menu_network.c: Changed
+	  irc.xblast-center.com to xblast.sf.net/irc/
+
+2005-01-28 00:51  iskywalker
+
+	* menu_network.c, mi_host.c, x11_event.c: Rmoved some debug msgs,
+	  remove team bug
+
+2005-01-26 09:29  iskywalker
+
+	* xblast.wxs: add desktop shortcut and icon
+
+2005-01-25 21:46  alfie
+
+	* version.h: Uups, remove the CVS from VERSION_STRING
+
 2005-01-25 13:59  iskywalker
 
 	* makewxs.sh, xblast.wxs: initial import, files for .msi
