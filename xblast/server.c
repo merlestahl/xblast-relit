@@ -469,9 +469,9 @@ Server_ReceiveDgramPort (unsigned id, unsigned short port)
   /* set port for datagram conection */
   if (0 != port || allowNat) {
     if (port==0) {
-      Dbg_Server("client has NAT, setting up dgram for %s\n", S2C_HostName(id));
+      Dbg_Server("client at %s reports NAT, setting up dgram\n", S2C_HostName(id));
     } else {
-      Dbg_Server("received dgram port %u for host %u, connecting dgram\n", port, id);
+      Dbg_Server("received dgram port %u for host #%u, connecting dgram\n", port, id);
     }
     if (! D2C_Connect (id, S2C_HostName (id), port) ) {
       Dbg_Server("failed to connect dgram\n");
@@ -534,13 +534,13 @@ Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
     Server_SendHostStateReq(id, host, state);
     /* check if request is granted */
     if (Server_GrantsHostRequest(id,host,state)) {
-      Dbg_Server("granting host request #%u: #%u->%u\n", id, host, state);
+      Dbg_Server("granting host request #%u->%u from #%u\n", host, state, id);
       Server_ReceiveHostState(host, state);
     }
     /* reprocess host's request */
     req = Network_GetHostStateReq(host);
     if (Server_GrantsHostRequest(host,host,req[host])) {
-      Dbg_Server("granting host request #%u: #%u->%u\n", host, host, req[host]);
+      Dbg_Server("granting host request #%u->%u from #%u\n", host, req[host], host);
       Server_ReceiveHostState(host, state);
     }
     /* clients agree on a host state */
@@ -608,18 +608,14 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
     Server_SendTeamStateReq(id, host, player, state);
     /* process request */
     if (Server_GrantsTeamRequest(id, host, player, state)) {
-      /* send new team data */
-      Server_ReceiveTeamState(host, player, state);
-      Server_SendTeamState(host, player, state);
       Dbg_Server("team #%u(%u) changed to %u, mode %s\n",host,player,state, teamMode ? "teams" : "chaos");
       /* check for mode change */
       if (teamMode && (state == XBTS_None) ) {
 	/* change to chaos */
 	for (i=0; i<MAX_HOSTS; i++) {
 	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
-	    if (Network_GetTeamState(i,p) != XBTS_Invalid) {
+	    if (Network_GetTeamState(i,p) > XBTS_None) {
 	      Server_ReceiveTeamState(i, p, XBTS_None);
-	      Server_SendTeamState(i, p, XBTS_None);
 	    }
 	  }
 	}
@@ -629,10 +625,9 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	/* change to teams */
 	for (i=0; i<MAX_HOSTS; i++) {
 	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
-	    if (Network_GetTeamState(i,p) != XBTS_Invalid) {
+	    if (Network_GetTeamState(i,p) == XBTS_None) {
 	      req = Network_GetTeamStateReq(i,p);
 	      Server_ReceiveTeamState(i, p, (req[i]<=XBTS_None) ? XBTS_Red : req[i]);
-	      Server_SendTeamState(i, p, (req[i]<=XBTS_None) ? XBTS_Red : req[i]);
 	    }
 	  }
 	}
@@ -1169,7 +1164,7 @@ Server_SendHostState (unsigned id, XBHostState state)
       S2C_SendHostState (clientID, id, state);
     }
   }
-  Dbg_Server("queued host state for host %u=%u to hosts\n", id, state);
+  Dbg_Server("queued host state for host #%u=%u to hosts\n", id, state);
 } /* Server_SendHostState */
 
 /*
@@ -1187,7 +1182,7 @@ Server_SendTeamState (unsigned id, unsigned player, XBTeamState team)
       S2C_SendTeamState (clientID, id, player, team);
     }
   }
-  Dbg_Server("queued team state for host %u(%u)=%u to hosts\n", id, player, team);
+  Dbg_Server("queued team state for host #%u(%u)=%u to hosts\n", id, player, team);
 } /* Server_SendTeamState */
 
 /*
@@ -1204,7 +1199,7 @@ Server_SendHostStateReq (unsigned id, unsigned host, XBHostState state)
       S2C_SendHostStateReq (clientID, id, host, state);
     }
   }
-  Dbg_Server("queued host request %u->%u by %u to hosts\n", host, state, id);
+  Dbg_Server("queued host request #%u->%u by #%u to hosts\n", host, state, id);
 } /* Server_SendHostStateReq */
 
 /*
@@ -1222,7 +1217,7 @@ Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamStat
       S2C_SendTeamStateReq (clientID, id, host, player, team);
     }
   }
-  Dbg_Server("queued requested team state for player %u(%u)->%u by %u to hosts\n", host, player, team, id);
+  Dbg_Server("queued requested team state for player #%u(%u)->%u by #%u to hosts\n", host, player, team, id);
 } /* Server_SendTeamStateReq */
 
 /*
