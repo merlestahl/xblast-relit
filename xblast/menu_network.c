@@ -119,6 +119,7 @@ SendHostStateReq (unsigned id, unsigned state)
   }
 } /* SendHostStateReq */
 
+#ifdef UNNEEDED
 /*
  * send a team state request, client or server
  */
@@ -131,6 +132,7 @@ SendTeamStateReq (unsigned id, unsigned player, unsigned team)
   default: Dbg_Out("failed to queue team state request, unsupported network type\n");
   }
 } /* SendTeamStateReq */
+#endif
 
 #ifndef OLDMENUS
 /* new menu code */
@@ -533,6 +535,7 @@ TeamMaskUpdate(unsigned *mask, unsigned *pl, unsigned *tm, XBTeamState team)
   }
 } /* TeamMaskUpdate */
 
+#ifdef UNNEEDED
 /*
  * count accepted teams by state only
  */
@@ -551,6 +554,7 @@ CountTeamsByState()
   assert( t==0 || p==0);
   return(t+p);
 } /* CountTeamsByState*/
+#endif
 
 /*
  * create player graphics in menu for client and server
@@ -830,37 +834,6 @@ HandleStartGame (unsigned clientID)
     MenuExecFunc (ButtonClientStart, NULL);
   }
 } /* HandleStartGame */
-
-/*
- * Handle any networks events
- */
-static void
-HandleNetworkEvents (XBBool isServer)
-{
-  XBNetworkEvent msg;
-  unsigned       clientID;
-
-  while (XBNW_None != (msg = Network_GetEvent (&clientID) ) ) {
-    switch (msg) {
-      /* game config received */
-    case XBNW_GameConfig:        HandleGameConfig (clientID);	  break;
-      /* player data received */
-    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0);	  break;
-    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1);	  break;
-    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2);	  break;
-    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3);	  break;
-      /* one host has disconnected */
-    case XBNW_Disconnected:      HandleShutdown (clientID);	  break;
-      /* error in connection to host */
-    case XBNW_Error:             HandleShutdown (clientID);	  break;
-      /* start game received */
-    case XBNW_StartGame:         HandleStartGame (clientID);              break;
-      /* anything else */
-    default:
-      break;
-    }
-  }
-} /* HandleNetworkEvents */
 
 /********************
  * server wait menu *

@@ -37,6 +37,9 @@
 #include "player.h"
 #include "stdlib.h"
 
+#include "mi_tool.h" /* GetChatMode */
+#include "game.h" /* GetNumOfPlayers */
+
 /*
  * local constants
  */
@@ -470,7 +473,7 @@ HandleKeysymKey (UINT message, WPARAM wParam, LPARAM lParam)
 static void
 HandlePoll (void)
 {
-  PollFuncList *ptr,*save;
+  PollFuncList *ptr;
   struct timeval tv;
   int i=0;
   

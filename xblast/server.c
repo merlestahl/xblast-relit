@@ -37,6 +37,9 @@
 #include "chat.h"
 #include "version.h"
 
+#include "game.h" /* GetNumOfPlayers */
+#include "status.h" /* SetChat */
+
 /*
  * local variables
  */
@@ -1433,9 +1436,11 @@ Server_SendLevelAsync()
 void
 Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
 {
+#ifdef OLDIFCODE
   size_t                   numInter;
   const XBSocketInterface *inter;
   size_t                   i, j;
+#endif
   CFGCentralSetup          centralSetup;
 
   assert (NULL == query);

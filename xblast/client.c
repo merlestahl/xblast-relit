@@ -36,8 +36,11 @@
 #ifdef WMS
 #include "timeval.h"
 #endif
-#include "cfg_xblast.h"
 
+#include "cfg_xblast.h"
+#include "menu_game.h" /* SetHostType */
+#include "game.h" /* GetNumOfPlayers */
+#include "status.h" /* SetChat */
 /*
  * local macros
  */

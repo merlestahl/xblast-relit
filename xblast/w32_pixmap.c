@@ -126,7 +126,7 @@ PaintPixmap (HWND window)
   HDC         hdc;
   PAINTSTRUCT ps;
   HGDIOBJ     oldPix;
-  HPALETTE    oldPal;
+  HPALETTE    oldPal = NULL;
   unsigned    i;
 
   HRGN hRgn = CreateRectRgn (0,0,0,0);

@@ -84,7 +84,7 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
   BITMAPINFO    info;
   HDC           hdc;
   HBITMAP       bitmap;
-  HPALETTE      oldPal;
+  HPALETTE      oldPal=NULL;
   unsigned char swap;
   int           i, len;
 
