@@ -1,5 +1,5 @@
 /*
- * file x11c_image.c - convert images to window system
+ * file SDL_image.c - image conversion (rgb to pixel)
  *
  * $Id$
  *
@@ -20,406 +20,316 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "x11c_image.h"
-#include "gui.h"
 
+#include "xblast.h"
 #include "util.h"
 #include "color.h"
+#include "SDL_common.h"
+#include <string.h>
+#include <SDL/SDL_image.h>
 
-/* 
- * local variables
- */
-static int rgb_color[6][6][6];
-static unsigned long rmask, gmask, bmask;
-static int rbits, rshift;
-static int gbits, gshift;
-static int bbits, bshift;
-static int rbase, gbase, bbase;
-
-/* pointer to conversion functions (rgb to pixel) */
-static void (*ppm_to_image) (unsigned char *ppm, int width, int height, SDL_Surface *image);
 
 /*
- *
+ * library function: InitImages
+ * description:      initializes data structure neede for image conversion
+ * parameters:       none
+ * return value:     0 on success, -1 on failure 
  */
-static void 
-AnalyzeColorMask (unsigned long mask, int *bits, int *shift)
+XBBool 
+InitImages (void)
 {
-  *shift = 0;
-  *bits = 0;
-
-  if (mask) {
-    while (0 == (mask % 2) ) {
-      (*shift) ++;
-      mask >>= 1;
-    }
-    while (1== (mask % 2) ){
-      (*bits) ++;
-      mask >>= 1;
-    }
-  }    
-} /* AnalyzeColorMask */
-
-/*
- *
- */
-static void
-PpmToImageRgb (unsigned char *ppm, int width, int height, SDL_Surface *image)
-{
-  int x, y, i;
-  Uint8 pixel;
-  int base[3], scale[3], shift[3], mask[3];
-  Uint8 *p ; 
-  
-  base[0]  = rbase;
-  base[1]  = gbase;
-  base[2]  = bbase;
-  scale[0] = 65535 - base[0];
-  scale[1] = 65535 - base[1];
-  scale[2] = 65535 - base[2];
-  shift[0] = 16 - rshift - rbits ;
-  shift[1] = 16 - gshift - gbits ;
-  shift[2] = 16 - bshift - bbits ;
-  mask[0]  = rmask;
-  mask[1]  = gmask;
-  mask[2]  = bmask;
-
-  for (y=0; y<height; y++) {
-    for (x=0; x<width; x++) {
-      p=(Uint8 *)image->pixels + y * image->pitch + x * bpp;
-      /* calculate renormalized rgb values */
-      pixel = 0;
-      /* loop over rgb */
-      for (i=0; i<3; i++) {
-	/* EPFL: shift[0] or shift[2] can be positive or negative, depending of the colordepth and hardware */
-	if (shift[i] > 0) {
-	  pixel |= ( ( (scale[i]*(*ppm))/255 + base[i]) >>  shift[i] ) & mask[i];
-	} else {
-	  pixel |= ( ( (scale[i]*(*ppm))/255 + base[i]) << -shift[i] ) & mask[i];
-	}
-	ppm++;
-      }
-      p=pixel;
-      // XPutPixel(image, x, y, pixel);
-      
-    }
-  }
-} /* PpmToImageRgb */
-
-/*
- *
- */
-static void
-AllocRgbColor (int red, int green, int blue)
-{
-  XColor colorUsed;
-#ifdef DEBUG
-  static int num_rgb_colors = 0;
-
-  fprintf(stderr, "Allocating RGB color %d\n", ++ num_rgb_colors);
-#endif
-  
-  /* default pixel is white */
-  rgb_color[red][green][blue] = whitePixel;  
-  /* try to alloc a new color cell */
-  colorUsed.red   = (65535 - rbase) * red   /5 + rbase;
-  colorUsed.green = (65535 - gbase) * green /5 + gbase;
-  colorUsed.blue  = (65535 - bbase) * blue  /5 + bbase;
-  colorUsed.flags = DoRed | DoGreen | DoBlue;
-  if (XAllocColor(dpy, cmap, &colorUsed) ) {
-    rgb_color[red][green][blue] = colorUsed.pixel;
-  } else {
-    /* if private colormap is in not in use,try agaian white */
-    if (cmap == DefaultColormap(dpy, DefaultScreen(dpy) ) ) {
-      /* create private color map */
-      cmap = XCopyColormapAndFree(dpy, cmap);
-      XSetWindowColormap(dpy, win, cmap);
-      /* alloc again */
-      colorUsed.red   = 65535 * red   /5;
-      colorUsed.green = 65535 * green /5;
-      colorUsed.blue  = 65535 * blue  /5;
-      colorUsed.flags = DoRed | DoGreen | DoBlue;
-      if (XAllocColor(dpy, cmap, &colorUsed) ) {
-	rgb_color[red][green][blue] = colorUsed.pixel;
-      }
-    }
-  }
-} /* AllocRgbColor */
-
-/*
- *
- */
-static void
-PpmToImage8Bit (unsigned char *ppm, int width, int height, XImage *image)
-{
-  int x, y;
-  unsigned char *ptr;
-  int red, green, blue;
-  
-  /* upper left pixels */
-  ptr = ppm;
-  for (y=0; y<height; y+=2) {
-    for (x=0; x<width; x+=2) {
-      /* calculate renormalized rgb values */
-      red   = (20*ptr[0]/255 )/4;
-      green = (20*ptr[1]/255 )/4;
-      blue  = (20*ptr[2]/255 )/4;
-      if (rgb_color[red][green][blue] < 0) {
-	AllocRgbColor (red, green, blue);
-      }
-      XPutPixel(image, x, y, rgb_color[red][green][blue] );
-      ptr +=6;
-    }
-    ptr += 3*width;
-  }
-  /* upper right pixels */
-  ptr = ppm + 3;
-  for (y=0; y<height; y+=2) {
-    for (x=1; x<width; x+=2) {
-      /* calculate renormalized rgb values */
-      red   = (20*ptr[0]/255 + 1)/4;
-      green = (20*ptr[1]/255 + 1)/4;
-      blue  = (20*ptr[2]/255 + 1)/4;
-      if (rgb_color[red][green][blue] < 0) {
-	AllocRgbColor (red, green, blue);
-      }
-      XPutPixel(image, x, y, rgb_color[red][green][blue] );
-      ptr +=6;
-    }
-    ptr += 3*width;
-  }
-  /* lower left pixels */
-  ptr = ppm + 3*width;
-  for (y=1; y<height; y+=2) {
-    for (x=0; x<width; x+=2) {
-      /* calculate renormalized rgb values */
-      red   = (20*ptr[0]/255 + 2)/4;
-      green = (20*ptr[1]/255 + 2)/4;
-      blue  = (20*ptr[2]/255 + 2)/4;
-      if (rgb_color[red][green][blue] < 0) {
-	AllocRgbColor(red, green, blue);
-      }
-      XPutPixel(image, x, y, rgb_color[red][green][blue] );
-      ptr +=6;
-    }
-    ptr += 3*width;
-  }
-  /* lower right pixels */
-  ptr = ppm + 3*width + 3;
-  for (y=1; y<height; y+=2) {
-    for (x=1; x<width; x+=2) {
-      /* calculate renormalized rgb values */
-      red   = (20*ptr[0]/255 + 3)/4;
-      green = (20*ptr[1]/255 + 3)/4;
-      blue  = (20*ptr[2]/255 + 3)/4;
-      if (rgb_color[red][green][blue] < 0) {
-	AllocRgbColor(red, green, blue);
-      }
-      XPutPixel(image, x, y, rgb_color[red][green][blue] );
-      ptr +=6;
-    }
-    ptr += 3*width;
-  }
-} /* PpmToImage8Bit */
-
-/*
- *
- */
-XBBool
-InitImage (void)
-{
-
-  
-   
-  ppm_to_image   = PpmToImageRgb;
- 
-  /* that's all */
+  // Nothing to do!
   return XBTrue;
-} /* InitImage */
+} /* InitImages */
+
 
 /*
  *
  */
-Pixmap
-ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, XBColor add)
+void
+FinishImages (void)
 {
-  XImage *image;
-  Pixmap tmp;
-  int width, height;
-  unsigned char *ppm;
-  char *data;
+  // Nothing to do!
+} /* FinishImages */
 
-  /* load ppm file */
-  if (NULL == (ppm = ReadPpmFile (path, filename, &width, &height) ) ) {
-    fprintf (stderr, "failed to load pixmap %s\n", filename);
-    return None;
-  }
-  /* alloc ppm and image data */
-  if  (NULL == (data = malloc( ( (bitsPerPixel + 7) / 8) * width * height ) ) ) { 
-    fprintf (stderr, "failed to alloc image data\n");
-    return None;
-  }
-  /* create image */
-  image = XCreateImage (dpy, defVisual, defDepth, ZPixmap, 0, data, width, height, 32, 0 );
-  if (image == NULL) {
-    fprintf (stderr, "create image failed\n");
-    return None;
-  }
-  /* recolor ppm image */
-  CchToPpm (ppm, width, height, fg, bg, add);
-  /* convert ppm to image */
-  (*ppm_to_image)(ppm, width, height, image);
-  /* free ppm data */
-  free(ppm);
-  /* create pixmap */
-  tmp = XCreatePixmap (dpy, win, width, height, defDepth);
-  /* put image */
-  XPutImage (dpy, tmp, gcWindow, image, 0, 0, 0, 0, width, height);
-  /* delete image */
-#ifdef DEBUG_ALLOC
-  Dbg_Vfree (__FILE__, __LINE__, data);
-#endif
-  XDestroyImage (image);
-  /* thats 'all */
-  return tmp;
-} /* ReadCchPixmap */
 
 /*
- *
+ * library function: CatPathAndFilename
+ * description:      Concatenate path and filename in single string.
+ * parameters:       path     - relative path for image
+ *                   filename - name of image file
+ * return value:     Absolute filename.
  */
-Pixmap
-ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBColor *color)
+char *
+CatPathAndFilename(const char *path, 
+                   const char *filename)
 {
-  XImage *image;
-  Pixmap tmp;
-  int width, height;
-  unsigned char *epm, *ppm;
-  char *data;
-  int depth;
-
-  /* load ppm file */
-  if (NULL == (epm = ReadEpmFile (path, filename, &width, &height, &depth) ) ) {
-    fprintf (stderr, "failed to load pixmap %s\n", filename);
-    return None;
-  }
-  /* adjust number of colors */
-  if (n_colors > depth) {
-    n_colors = depth;
-  }
-  /* alloc ppm and image data */
-  data = malloc ( ((bitsPerPixel + 7) / 8) * width * height );
-  assert (data != NULL);
-  ppm  = malloc (depth * width * height);
-  assert (ppm != NULL);
-
-  /* create image */
-  image = XCreateImage (dpy, defVisual, defDepth, ZPixmap, 0, data, width, height, 32, 0 );
-  if (image == NULL) {
-    fprintf (stderr, "create image failed\n");
-    return None;
-  }
-  /* recolor ppm image */
-  EpmToPpm (epm, ppm, width, height, n_colors, color);
-  /* convert ppm to image */
-  (*ppm_to_image)(ppm, width, height, image);
-  /* free ppm data */
-  free(epm);
-  free(ppm);
-  /* create pixmap */
-  tmp = XCreatePixmap(dpy, win, width, height, defDepth);
-  /* put image */
-  XPutImage (dpy, tmp, gcWindow, image, 0, 0, 0, 0, width, height);
-  /* delete image */
-#ifdef DEBUG_ALLOC
-  Dbg_Vfree (__FILE__, __LINE__, data);
-#endif
-  XDestroyImage (image);
-  /* thats 'all */
-  return tmp;
-} /* ReadEpmPixmap */
-
-/*
- *
- */
-Pixmap
-ReadRgbPixmap (const char *path, const char *filename)
-{
-  XImage *image;
-  Pixmap tmp;
-  int width, height;
-  char *data;
-  unsigned char *ppm;
+  char *absPath;
+  size_t pathLength, filenameLength;
   
-  /* load ppm file */
-  if (NULL == (ppm = ReadPpmFile (path, filename, &width, &height) ) ) {
-    fprintf (stderr, "Failed to load pixmap %s\n",filename);
-    return None;
-  }
-  /* alloc ppm and image data */
-  if  (NULL == (data = malloc( ( (bitsPerPixel + 7) / 8) * width * height ) ) ) { 
-    fprintf (stderr, "failed to alloc image data\n");
-    return None;
-  }
-  /* create image */
-  image = XCreateImage (dpy, defVisual, defDepth, ZPixmap, 0, data, width, height, 32, 0 );
-  if (image == NULL) {
-    fprintf (stderr, "create image failed\n");
-    return None;
-  }
-  /* convert ppm to image */
-  (*ppm_to_image)(ppm, width, height, image);
-  /* free ppm data */
-  free (ppm);
-  /* create pixmap */
-  tmp = XCreatePixmap(dpy, win, width, height, defDepth);
-  /* put image */
-  XPutImage (dpy, tmp, gcWindow, image, 0, 0, 0, 0, width, height);
-  /* delete image */
-#ifdef DEBUG_ALLOC
-  Dbg_Vfree (__FILE__, __LINE__, data);
-#endif
-  XDestroyImage (image);
+  /* Check if last character is a path separator "/" */
+  pathLength     = strlen(path);
+  filenameLength = strlen(filename);
+  
+  /* 1 seperator "/" char + 1 string terminating NULL = 2 */
+  absPath = (char *)calloc(pathLength + filenameLength + 2, sizeof(char));
+  if ( !absPath ) {
+    fprintf(stderr, "Could not allocate memory in CatPathAndFile(%s, %s)", path, filename);
+    return NULL;
+  };
+  strcat(absPath, path);
+  strcat(absPath, "/");
+  strcat(absPath, filename);
+  return absPath;
+};
 
-  return tmp;
-} /* ReadRgbPixmap */
 
 /*
- *
+ * library function: AddExtension
+ * description:      Add specified extension to filename.
+ * parameters:       - Filename (without extension)
+ *                   - Extension (duh!)
+ * return value:     Filename + Extension.
  */
-Pixmap 
+char *
+AddExtension(const char *Filename,
+             const char *Extension)
+{
+  char *result;
+  size_t FilenameLength, ExtensionLength;
+  
+  /* Check if last character is a path separator "/" */
+  FilenameLength     = strlen(Filename);
+  ExtensionLength = strlen(Extension);
+  
+  /* 1 "." char + 1 string terminating NULL = 2 */
+  result = (unsigned char *)calloc(FilenameLength + ExtensionLength + 2, sizeof(char));
+  if ( !result ) {
+    fprintf(stderr, "Could not allocate memory in AddExtension(%s, %s)", Filename, Extension);
+    return NULL;
+  };
+  strcat(result, Filename);
+  strcat(result, ".");
+  strcat(result, Extension);
+  return result;
+};
+
+
+/*
+ * library function: ConvertToScreenSurface
+ * description:      Convert a given surface to the same
+ *                   pixel format used by the screen.
+ * parameters:       - Surface to convert.
+ * return value:     Converted surface.
+ */
+static SDL_Surface *
+ConvertToScreenSurface(SDL_Surface *src) {
+  SDL_Surface *bitmap = NULL;
+  bitmap = SDL_ConvertSurface(src, screen->format, SDL_HWSURFACE);
+  if(!bitmap) {
+    fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
+    return NULL;
+  };
+  return bitmap;
+};
+
+
+
+/*
+ * local function: BitmapFromRGBPixel
+ * description:    creates bitmap from  pixel data in  24 bit RGB format
+ * parameters:     data   - 24 bit pixel data (b,g,r!)
+ *                 width  - width of bitmap
+ *                 height - height of bitmap
+ * return value:   handle of bitmap, or NULL on failure
+ */
+static SDL_Surface *
+BitmapFromRGBPixel (unsigned char *data, int width, int height)
+{
+
+  SDL_Surface *temp   = NULL; 
+  SDL_Surface *bitmap = NULL;
+  unsigned char *pixels = NULL;
+
+  // Create new empty surface with correct dimensions
+  temp = SDL_CreateRGBSurface(SDL_HWSURFACE, width, height, 24,
+                                    RMASK, GMASK, BMASK, 0);
+
+  // Copy all pixels from data to surface.
+  SDL_LockSurface(temp);
+  pixels = (unsigned char *)temp->pixels;
+  int i = 0;
+  for(i = 0; i<(3*width*height); i++){
+    *(pixels+i) = *(data+i);
+  };
+  SDL_UnlockSurface(temp);
+
+  bitmap = ConvertToScreenSurface(temp);
+  SDL_FreeSurface(temp);
+  return bitmap;
+
+} /* BitmapFromRGBPixel */
+
+
+
+
+/*
+ * library function: ReadPbmBitmap
+ * description:      create a bitmap from a given pbm-file
+ * parameters:       path     - relative path for image
+ *                   filename - name of image file
+ * return value:     handle of bitmap, or NULL on failure
+ */
+SDL_Surface *
 ReadPbmBitmap (const char *path, const char *filename)
 {
-  int width, height;
-  unsigned char *pbm;
-  Pixmap tmp;
+  SDL_Surface   *temp, *bitmap;
 
-  /* load ppm file */
-  if (NULL == (pbm = ReadPbmFile (path, filename, &width, &height) ) ) {
-    fprintf (stderr, "Failed to load bitmap %s\n", filename);
-    return None;
-  }
-  /* create bitmap data */
-  tmp = XCreateBitmapFromData (dpy, win, (char *)pbm, width, height);
-  /* free ppm data */
-  free (pbm);
+  char *tempAbsFilename, *absFilename;
+  tempAbsFilename = CatPathAndFilename(path, filename);
+  absFilename = AddExtension(tempAbsFilename, "pbm");
 
-  return tmp;
+  temp = IMG_Load(absFilename);
+  if(!temp) {
+    fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
+    return NULL;
+  };
+  
+  bitmap = ConvertToScreenSurface(temp);
+  SDL_FreeSurface(temp);
+  return bitmap;
+
 } /* ReadPbmBitmap */
 
+
 /*
- * convert colorname to value
+ * library function: ReadRgbPixmap
+ * description:      create a bitmap from a ppm file (using rgb values)
+ * parameters:       path     - relative path for image
+ *                   filename - name of image file
+ * return value:     handle of bitmap, or NULL on failure
+ */
+SDL_Surface * 
+ReadRgbPixmap (const char *path, const char *filename)
+{
+
+  SDL_Surface   *temp, *bitmap;
+
+  char *tempAbsFilename, *absFilename;
+  tempAbsFilename = CatPathAndFilename(path, filename);
+  absFilename = AddExtension(tempAbsFilename, "ppm");
+
+  temp = IMG_Load(absFilename);
+  if(!temp) {
+    fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
+    return NULL;
+  };
+  
+  bitmap = ConvertToScreenSurface(temp);
+  SDL_FreeSurface(temp);
+  return bitmap;
+
+} /* ReadRgbPixmap */
+
+
+/*
+ * library function: ReadCchPixmap
+ * description:      create a bitmap from a ppm file (using red as bg, green as add 
+ *                   and white as highlight)
+ * parameters:       path     - relative path for image
+ *                   filename - name of image file
+ *                   fg     - base color (black most of the time)
+ *                   bg     - first color (for red pixels)
+ *                   add    - seconed color (for green pixels)
+ * return value:     handle of bitmap, or NULL on failure
+ */
+SDL_Surface *
+ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, XBColor add)
+{
+  int            width;
+  int            height;
+  unsigned char *ppm;
+  SDL_Surface   *bitmap;
+
+  /* load ppm file */
+  if (NULL == (ppm = ReadPpmFile (path, filename, &width, &height) ) ) {
+    fprintf(stderr, "ReadPpmFile(&s, %s) failed", path, width);
+    return NULL;
+  }
+  /* convert color */
+  CchToPpm (ppm, width, height, fg, bg, add);
+  /* now create bitmap */
+
+  bitmap = BitmapFromRGBPixel(ppm, width, height);
+  if(!bitmap) {
+    fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
+    return NULL;
+  };
+
+  free (ppm);
+  return bitmap;
+} /* ReadCchPixmap */
+
+
+/*
+ * library function: ReadEpmPixmap
+ * description:      create a bitmap from a ppm file (using red as bg, green as add 
+ *                   and white as highlight)
+ * parameters:       path     - relative path for image
+ *                   filename - name of image file
+ *                   n_colors - number of color layers
+ *                   color    - arrays with colors foreach layer
+ * return value:     handle of bitmap, or NULL on failure
+ */
+SDL_Surface *
+ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBColor *color)
+{
+  int            width;
+  int            height;
+  int            depth;
+  unsigned char *epm;
+  unsigned char *ppm;
+  SDL_Surface   *bitmap;
+
+/*   assert (NULL != color); */
+  assert (NULL != path);
+  assert (NULL != filename);
+  /* load ppm file */
+  if (NULL == (epm = ReadEpmFile (path, filename, &width, &height, &depth) ) ) {
+    fprintf(stderr, "ReadEpmFile(%s, %s) failed.", path, filename);
+    return NULL;
+  }
+
+  /* check depth */
+  if (depth < n_colors) {
+    n_colors = depth;
+  }
+  /* create ppm array */
+  ppm = malloc (width * height * 3);
+  assert (ppm != NULL);
+  /* convert color */
+  EpmToPpm (epm, ppm, width, height, n_colors, color);
+
+  bitmap = BitmapFromRGBPixel(ppm, width, height);
+  if(!bitmap) {
+    fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
+    return NULL;
+  };
+  
+  return bitmap;
+} /* ReadEpmPixmap */
+
+
+
+/*
+ * convert colorname to value (not supported for win32)
  */
 XBColor
 GUI_ParseColor (const char *name)
 {
-  XColor color;
-
-  if (! XParseColor (dpy, DefaultColormap(dpy, DefaultScreen(dpy)), name, &color) ) {
-    return COLOR_INVALID;
-  }
-  return SET_COLOR (color.red >> 11, color.green >> 11, color.blue >> 11);
+  return COLOR_INVALID;
 } /* GUI_ParseColor */
 
 /*
- * end of file x11c_image.c
+ * end of file SDL_image.c
  */

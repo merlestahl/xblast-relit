@@ -1,5 +1,5 @@
 /*
- * file x11c_image.h -
+ * file SDL_image.h -
  *
  * $Id$
  *
@@ -20,22 +20,23 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#ifndef _X11_COLOR_IMAGE_H
-#define _X11_COLOR_IMAGE_H
+#ifndef _SDL_IMAGE_H
+#define _SDL_IMAGE_H
 
-#include "x11_common.h"
+#include "SDL_common.h"
+#include <SDL/SDL.h>
+
+#include "xblast.h"
 #include "color.h"
 
-/*
- * global prototypes
- */
-extern XBBool InitImage (void );
-extern Pixmap ReadPbmBitmap (const char *path, const char *filename);
-extern Pixmap ReadRgbPixmap (const char *path, const char *filename);
-extern Pixmap ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, XBColor add);
-extern Pixmap ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBColor *color);
+extern XBBool InitImages (void);
+extern void FinishImages (void);
+extern SDL_Surface *ReadPbmBitmap (const char *path, const char *filename);
+extern SDL_Surface *ReadRgbPixmap (const char *path, const char *filename);
+extern SDL_Surface *ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, XBColor add);
+extern SDL_Surface *ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBColor *color);
 
 #endif
 /*
- * end of file x11c_image.h
+ *
  */

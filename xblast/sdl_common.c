@@ -1,5 +1,5 @@
 /*
- * file x11_common.h -
+ * file SDL_common.c - global variables for Win32 engine
  *
  * $Id$
  *
@@ -20,65 +20,20 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#ifndef XBLAST_X11_COMMON_H
-#define XBLAST_X11_COMMON_H
+#include "SDL_common.h"
 
-#include <X11/X.h>
-#include <X11/Xlib.h>
-#include <X11/Xatom.h>
-#include <X11/Xutil.h>
-#include <X11/cursorfont.h>
-#include <X11/keysym.h>
-#include <X11/Intrinsic.h>
 
-#include "common.h"
-
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/wait.h>
-#ifdef HAVE_FCNTL_H
-#include <fcntl.h>
-#else
-#include <sys/fcntl.h>
-#endif
-#include <netdb.h>
-#include <netinet/in.h>
-#include <signal.h>
-#include <net/if.h>
-#include <sys/ioctl.h>
-#if defined (sun)
-#include <sys/sockio.h>
-#endif
-
-#include "xblast.h"
 /*
- * global constants
+ * global variables
  */
-#define NUM_FONTS 3
+SDL_Surface *screen;
+
+/* HWND     window   = NULL; */
+/* HBITMAP  pix      = NULL; */
+/* HPALETTE palette  = NULL; */
+
+const char *xblastClass = "XBlast";
 
 /*
- * global variables;
- */
-extern 	SDL_Surface *screen;
-extern int       defDepth;
-extern int       bitsPerPixel;
-extern Window    win;
-extern Colormap  cmap;
-extern Visual   *defVisual;
-extern int       whitePixel;
-extern int 	 blackPixel;
-extern int       iconified;
-
-extern char     *xblastResName;
-extern char     *xblastResClass;
-
-extern GC 	 gcFromPix;
-extern GC 	 gcWindow;
-extern GC        gcClearPix;
-
-extern Pixmap    pix;
-
-#endif
-/*
- * end of file common.h
+ * end of file SDL_common.c
  */
