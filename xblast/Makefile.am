@@ -1,4 +1,3 @@
-
 if XBSNDSRV
 soundbinaries =  xbsndsrv
 else
@@ -57,13 +56,10 @@ EXTRA_DIST =  xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
 	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
 	image level sounds
 
-LDADD =
-
 xbsndsrv_SOURCES = xbsndsrv.c snd.h 
 
 game_datadir=@game_datadir@
 
-LDADD=
 
 install-data-local:
 	@$(NORMAL_INSTALL)
