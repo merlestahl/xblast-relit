@@ -51,7 +51,8 @@ extern const XBVersion Ver_Local;
 extern const XBVersion Ver_2_10_1;
 /* slowMotionBurst key in map section added */
 extern const XBVersion Ver_2_10_2;
-/* XBTS_Out introduced, earlier versions assert */
+/* XBTS_Out introduced, earlier versions can't handle it and asert */
+/* bug fix for swapcolor, earlier versions might crash (SMPF) */
 
 /* general tools */
 extern char * Version_ToString(const XBVersion *);
