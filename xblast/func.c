@@ -104,7 +104,7 @@ SpecialKeyRC (BMPlayer *ps)
  * bombs choice extra 
  */
 static  void
-  SpecialExtraChoice (BMPlayer *ps)
+SpecialExtraChoice (BMPlayer *ps)
 {  
   char tutu[40];
   if (ps->choice_bomb_type == NUM_BMT){   
@@ -121,25 +121,24 @@ static  void
 
 
   
- static void
-  SpecialKeyChoice (BMPlayer *ps)
+static void
+SpecialKeyChoice (BMPlayer *ps)
 {
 
-  //fprintf(stderr," %i  %i \n",ps->choice_bomb_type,NUM_BMT);
-    if(ps->choice_bomb_type != NUM_BMT)
-      { 
-        char tutu[40]; int i;
-        i = ps->choice_bomb_type;
-        for(i=((++i) % NUM_BMT);bomb_name_choice[i]==NULL;i=((++i) % NUM_BMT)) ;
-        ps->choice_bomb_type = i;
-        if(ps->local){
-  	    sprintf(tutu,"%s : ", p_string[ps->id].name );
-  	    strcat(tutu,bomb_name_choice[(ps->choice_bomb_type)]);
-          SetMessage(tutu,XBTrue);
+  if(ps->choice_bomb_type != NUM_BMT)
+    { 
+      char tutu[40]; int i;
+      i = ps->choice_bomb_type;
+      for(i=((++i) % NUM_BMT);bomb_name_choice[i]==NULL;i=((++i) % NUM_BMT)) ;
+      ps->choice_bomb_type = i;
+      if(ps->local){
+	sprintf(tutu,"%s : ", p_string[ps->id].name );
+	strcat(tutu,bomb_name_choice[(ps->choice_bomb_type)]);
+	SetMessage(tutu,XBTrue);
   	
-        }
       }
-  }
+    }
+}
 
 /* 
  * Teleport 
@@ -218,7 +217,7 @@ SpecialExtraSpecialBomb (BMPlayer *ps)
 /*
  * Junkie (Garth again)
  */
- void 
+void 
 SpecialExtraJunkie (BMPlayer *ps)
 {
   SND_Play (SND_INJ, ps->x / (PIXW / MAX_SOUND_POSITION));
@@ -257,7 +256,6 @@ SpecialExtraSuck (BMPlayer *ps)
 static void 
 SpecialKeySuck (BMPlayer *ps)
 {
-  //  fprintf(stderr," suking! %i \n",ps->suck_button);
   if ((ps->suck_button > 0) && (ps->lives > 0)) {
     SND_Play (SND_PUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
     DoSuck (ps);
@@ -267,7 +265,7 @@ SpecialKeySuck (BMPlayer *ps)
 /*
  * poison extra
  */
- void
+void
 SpecialExtraPoison (BMPlayer *ps)
 {
   if (! ps->invincible) {
@@ -300,7 +298,7 @@ SpecialExtraSpeed (BMPlayer *ps)
 /*
  * slow extra
  */
- void
+void
 SpecialExtraSlow (BMPlayer *ps)
 {
   SND_Play (SND_SLOW, ps->x / (PIXW / MAX_SOUND_POSITION));
@@ -338,16 +336,16 @@ SpecialExtraHolyGrail (BMPlayer *ps)
 } /* SpecialExtraHolyGrail */
 
 
- /* Added by "Belgium Guys" */ /**/
- /* Added by "Belgium Guys" */ /* steal extra */
- /* Added by "Belgium Guys" */ /**/
- /* Added by "Belgium Guys" */ static void
- /* Added by "Belgium Guys" */ SpecialExtraSteal (BMPlayer *ps)
- /* Added by "Belgium Guys" */ {
- /* Added by "Belgium Guys" */ 
- /* Added by "Belgium Guys" */   ps->bombs += StealBombsOtherPlayers(ps->team);
- /* Added by "Belgium Guys" */   ps->range += StealRangeOtherPlayers(ps->team);
- /* Added by "Belgium Guys" */ }
+/* Added by "Belgium Guys" */ /**/
+/* Added by "Belgium Guys" */ /* steal extra */
+/* Added by "Belgium Guys" */ /**/
+/* Added by "Belgium Guys" */ static void
+/* Added by "Belgium Guys" */ SpecialExtraSteal (BMPlayer *ps)
+     /* Added by "Belgium Guys" */ {
+  /* Added by "Belgium Guys" */ 
+  /* Added by "Belgium Guys" */   ps->bombs += StealBombsOtherPlayers(ps->team);
+  /* Added by "Belgium Guys" */   ps->range += StealRangeOtherPlayers(ps->team);
+  /* Added by "Belgium Guys" */ }
 /*
  * multiple extra 
  */
@@ -401,21 +399,21 @@ SpecialExtraMultiple (BMPlayer *ps)
 /* Electrify */
 /* Written by VVL */ void
 /* Written by VVL */ SpecialExtraElectrify (BMPlayer *ps)
-/* Written by VVL */ {
-/* Written by VVL */   ps->electrify=EXTRA_ELECTRIFY_COUNT;
-/* Written by VVL */ }
- /* Written by VVL */ void
- /* Written by VVL */ SpecialKeyElectrify (BMPlayer *ps)
- /* Written by VVL */ {
- /* Written by VVL */   if ((ps->lives > 0) && (ps->electrify)) {
- /* Written by VVL */      if (ElectrifyOtherPlayers(ps->id)) {
- /* Written by VVL */        /* Success ... another player is hit! :-) */
- /* Written by VVL */        ps->electrify=0;
- /* Written by VVL */      } else {
- /* Written by VVL */        /* Failure ... just try again! :-( */
- /* Written by VVL */        ps->electrify--;
- /* Written by VVL */      }
- /* Written by VVL */   }
+     /* Written by VVL */ {
+  /* Written by VVL */   ps->electrify=EXTRA_ELECTRIFY_COUNT;
+  /* Written by VVL */ }
+/* Written by VVL */ void
+/* Written by VVL */ SpecialKeyElectrify (BMPlayer *ps)
+     /* Written by VVL */ {
+  /* Written by VVL */   if ((ps->lives > 0) && (ps->electrify)) {
+    /* Written by VVL */      if (ElectrifyOtherPlayers(ps->id)) {
+      /* Written by VVL */        /* Success ... another player is hit! :-) */
+      /* Written by VVL */        ps->electrify=0;
+      /* Written by VVL */      } else {
+	/* Written by VVL */        /* Failure ... just try again! :-( */
+	/* Written by VVL */        ps->electrify--;
+	/* Written by VVL */      }
+    /* Written by VVL */   }
  /* Written by VVL */ }
 static void
 SpecialExtraFarter (BMPlayer *ps)
@@ -427,11 +425,11 @@ static void
 SpecialKeyFarter (BMPlayer *ps)
 {
   if(ps!=NULL){
-if ((ps->lives > 0) && (ps->farter)) 
-   {
-     /*     do_bell();*/
-     FartOnOtherPlayers(ps);
-   }
+    if ((ps->lives > 0) && (ps->farter)) 
+      {
+	/*     do_bell();*/
+	FartOnOtherPlayers(ps);
+      }
   }
 } 
 
@@ -441,7 +439,7 @@ static void
 SpecialExtraBfarter (BMPlayer *ps)
 {
   if(ps!=NULL){
-  ps->bfarter=1;
+    ps->bfarter=1;
   }
 }
 
@@ -450,26 +448,26 @@ SpecialExtraBfarter (BMPlayer *ps)
 static void
 SpecialKeyBfarter (BMPlayer *ps)
 {
-if ((ps->lives > 0) && (ps->bfarter)&& ps!=NULL) 
-   {
-     /*     do_bell();*/
-     FartOnOtherPlayers(ps);
-     DoAir(ps);     
-   }
+  if ((ps->lives > 0) && (ps->bfarter)&& ps!=NULL) 
+    {
+      /*     do_bell();*/
+      FartOnOtherPlayers(ps);
+      DoAir(ps);     
+    }
 } 
 
 static void
- SpecialExtraSwapColor (BMPlayer *ps)
- {
-   SwapColorOtherPlayers(ps->team);
+SpecialExtraSwapColor (BMPlayer *ps)
+{
+  SwapColorOtherPlayers(ps->team);
 }
 
- static void
- SpecialExtraSwapPosition (BMPlayer *ps)
+static void
+SpecialExtraSwapPosition (BMPlayer *ps)
 
 {
-   SwapPositionOtherPlayers(ps->team);
- }
+  SwapPositionOtherPlayers(ps->team);
+}
 
 
 /* */
@@ -504,7 +502,7 @@ SpecialKeyCloak (BMPlayer *ps)
 /*
  * pow extra (stun others)
  */
- void 
+void 
 SpecialExtraStunOthers (BMPlayer *ps)
 {
   StunOtherPlayers (ps->team, STUN_TIME*4);
@@ -549,37 +547,37 @@ SpecialKeyStop (BMPlayer *ps)
     StopPlayersBombs(ps);
   }
 }
-static 
-/* Written by Amilhastre */ void
-/* Written by Amilhastre */ SpecialExtraEvilGrail (BMPlayer *ps)
-/* Written by Amilhastre */ {
-/* Written by Amilhastre */     ps->evilill = ILLDEATHTIME;
-/* Written by Amilhastre */ }
 
- /* Written by Amilhastre */ /* phantom extra */
- /* Written by Amilhastre */ /**/ static
- /* Written by Amilhastre */ void
- /* Written by Amilhastre */ SpecialExtraPhantom (BMPlayer *ps)
- /* Written by Amilhastre */ {
- /* Written by Amilhastre */   if (!ps->phantom)
- /* Written by Amilhastre */     ps->phantom = 3*EXTRA_INVISIBLE;
- /* Written by Amilhastre */   else
- /* Written by Amilhastre */     ps->phantom += EXTRA_INVISIBLE;
- /* Written by Amilhastre */ }
- /* Written by Amilhastre */ 
- /* Written by Amilhastre */ 
- /* Written by Amilhastre */ 
- /* Written by Amilhastre */ /**/
- /* Written by Amilhastre */ /* revive extra */
- /* Written by Amilhastre */ /**/  static
- /* Written by Amilhastre */ void
- /* Written by Amilhastre */ SpecialExtraRevive (BMPlayer *ps)
- /* Written by Amilhastre */ {
-   fprintf(stderr," revive %i \n",ps->revive);
- /* Written by Amilhastre */     ps->revive++;
- /* Written by Amilhastre */ }
- /* Written by Amilhastre */ 
- /* Written by Amilhastre */ 
+/* Written by Amilhastre */ static   void
+/* Written by Amilhastre */ SpecialExtraEvilGrail (BMPlayer *ps)
+     /* Written by Amilhastre */ {
+  /* Written by Amilhastre */     ps->evilill = ILLDEATHTIME;
+  /* Written by Amilhastre */ }
+
+/* Written by Amilhastre */ /* phantom extra */
+/* Written by Amilhastre */ /**/ static
+/* Written by Amilhastre */ void
+/* Written by Amilhastre */ SpecialExtraPhantom (BMPlayer *ps)
+     /* Written by Amilhastre */ {
+  /* Written by Amilhastre */   if (!ps->phantom)
+    /* Written by Amilhastre */     ps->phantom = 3*EXTRA_INVISIBLE;
+  /* Written by Amilhastre */   else
+    /* Written by Amilhastre */     ps->phantom += EXTRA_INVISIBLE;
+  /* Written by Amilhastre */ }
+/* Written by Amilhastre */ 
+/* Written by Amilhastre */ 
+/* Written by Amilhastre */ 
+/* Written by Amilhastre */ /**/
+/* Written by Amilhastre */ /* revive extra */
+/* Written by Amilhastre */ /**/  static
+/* Written by Amilhastre */ void
+/* Written by Amilhastre */ 
+SpecialExtraRevive (BMPlayer *ps)
+     /* Written by Amilhastre */ {
+  /* Written by Amilhastre */     ps->revive++;
+  /* Written by Amilhastre */ }
+/* Written by Amilhastre */ 
+/* Written by Amilhastre */ 
 
 
 /* ** Skywalker **
@@ -615,19 +613,19 @@ SpecialKeySnipe (BMPlayer *ps)
 
 /* EPFL */
 
-/*
-void special_extra_jump (BMPlayer *ps) {
-  //  play_sound(SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+
+void SpecialExtraJump (BMPlayer *ps) {
+  SND_Play(SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
   ps->jump_button += 1;
 }
 
-void special_key_jump (BMPlayer *ps) {
+void SpecialKeyJump (BMPlayer *ps) {
   if ((ps->jump_button > 0) && (ps->lives > 0)) {
-    //     play_sound(SND_PUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
-     do_jump(ps);
+    SND_Play(SND_PUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+    DoJump(ps);
   }
 }
-*/
+
 /* END EPFL */
 
 /*
@@ -635,58 +633,60 @@ void special_key_jump (BMPlayer *ps) {
  */
 /* extra pickup functions */
 static DBToData extraTable[] = {
-  { "air",         (void *) SpecialExtraAir },         
- { "bfarter",     (void *) SpecialExtraBfarter},        /* skywalker */  
-{ "choicebombtype",     (void *) SpecialExtraChoice },        /* skywalker */  
-  { "cloak",       (void *) SpecialExtraCloak }, 
-  { "daleif",       (void *) SpecialExtraDaleif }, 
-  {"electrify",       (void *) SpecialExtraElectrify },
-  {  "evilgrail",  (void *) SpecialExtraEvilGrail},
- { "farter",     (void *) SpecialExtraFarter},        /* skywalker */     
-  { "frogger",     (void *) SpecialExtraFrogger },        /* skywalker */     
-  { "holyGrail",   (void *) SpecialExtraHolyGrail },   
-  { "igniteAll",   (void *) SpecialExtraIgniteAll },   
-  { "invincible",  (void *) SpecialExtraInvincible }, 
-  { "junkie",      (void *) SpecialExtraJunkie },      
-  { "kick",        (void *) SpecialExtraKick },        
-  { "life",        (void *) SpecialExtraLife },        
-  { "longStunned", (void *) SpecialExtraLongStunned }, 
-  { "mayhem",      (void *) SpecialExtraMayhem },      
-  { "morph",       (void *) SpecialExtraMorph },   
-  { "multiple",    (void *) SpecialExtraMultiple },     
-  { "phantom",      (void *) SpecialExtraPhantom },     
-  { "poison",      (void *) SpecialExtraPoison },      
-  { "rc",          (void *) SpecialExtraRC },          
-  { "revive",          (void *) SpecialExtraRevive },          
-  { "slow",        (void *) SpecialExtraSlow },        
-  { "snipe",       (void *) SpecialExtraSnipe },          /* skywalker */
-  { "specialBomb", (void *) SpecialExtraSpecialBomb }, 
-  { "speed",       (void *) SpecialExtraSpeed },    
-  { "steal",   (void *) SpecialExtraSteal },      
-  { "stop",         (void *)  SpecialExtraStop}, 
-  { "stunOthers" , (void *) SpecialExtraStunOthers },  
-  { "sucker"       , (void *) SpecialExtraSuck }, 
- { "swapcolor",    (void *) SpecialExtraSwapColor },    /* skywalker */   
-  { "swapposition", (void *) SpecialExtraSwapPosition },      /* skywalker */
-  { "teleport",    (void *) SpecialExtraTeleport },    
+  { "air",                (void *) SpecialExtraAir },         
+  { "bfarter",            (void *) SpecialExtraBfarter},        /* skywalker */  
+  { "choicebombtype",     (void *) SpecialExtraChoice },        /* skywalker */  
+  { "cloak",              (void *) SpecialExtraCloak }, 
+  { "daleif",             (void *) SpecialExtraDaleif }, 
+  {"electrify",           (void *) SpecialExtraElectrify },
+  {  "evilgrail",         (void *) SpecialExtraEvilGrail},
+  { "farter",             (void *) SpecialExtraFarter},        /* skywalker */     
+  { "frogger",            (void *) SpecialExtraFrogger },      /* skywalker */     
+  { "holyGrail",          (void *) SpecialExtraHolyGrail },   
+  { "igniteAll",          (void *) SpecialExtraIgniteAll },   
+  { "invincible",         (void *) SpecialExtraInvincible },
+  { "jump",               (void *) SpecialExtraJump },          /* skywalker */ 
+  { "junkie",             (void *) SpecialExtraJunkie },      
+  { "kick",               (void *) SpecialExtraKick },        
+  { "life",               (void *) SpecialExtraLife },        
+  { "longStunned",        (void *) SpecialExtraLongStunned }, 
+  { "mayhem",             (void *) SpecialExtraMayhem },      
+  { "morph",              (void *) SpecialExtraMorph },   
+  { "multiple",           (void *) SpecialExtraMultiple },     
+  { "phantom",            (void *) SpecialExtraPhantom },     
+  { "poison",             (void *) SpecialExtraPoison },      
+  { "rc",                 (void *) SpecialExtraRC },          
+  { "revive",             (void *) SpecialExtraRevive },          
+  { "slow",               (void *) SpecialExtraSlow },        
+  { "snipe",              (void *) SpecialExtraSnipe },          /* skywalker */
+  { "specialBomb",        (void *) SpecialExtraSpecialBomb }, 
+  { "speed",              (void *) SpecialExtraSpeed },    
+  { "steal",              (void *) SpecialExtraSteal },      
+  { "stop",               (void *) SpecialExtraStop}, 
+  { "stunOthers",         (void *) SpecialExtraStunOthers },  
+  { "sucker",             (void *) SpecialExtraSuck }, 
+  { "swapcolor",          (void *) SpecialExtraSwapColor },    /* skywalker */   
+  { "swapposition",       (void *) SpecialExtraSwapPosition },      /* skywalker */
+  { "teleport",           (void *) SpecialExtraTeleport },    
   { NULL, NULL }
 };
 /* extra key functions */
 static DBToData keyTable[] = {
-  { "air",	     (void *) SpecialKeyAir },       
-  { "bfarter",     (void *)  SpecialKeyBfarter},
-{ "choicebombtype",     (void *) SpecialKeyChoice },        /* skywalker */   
-  { "cloak",	     (void *) SpecialKeyCloak },  
-  {"electrify",       (void *) SpecialKeyElectrify },
- { "farter",     (void *) SpecialKeyFarter},        /* skywalker */   
-  { "frogger",       (void *) SpecialKeyFrogger },          /* skywalker */
-  { "morph",	     (void *) SpecialKeyMorph },       
-  { "rc",            (void *) SpecialKeyRC },          
-  { "snipe",	     (void *) SpecialKeySnipe },         /* skywalker */
-  { "specialBomb",   (void *) SpecialKeySpecialBomb }, 
-  { "stop",          (void *)  SpecialKeyStop},
-  { "sucker"       ,   (void *) SpecialKeySuck }, 
-  { "teleport",	     (void *) SpecialKeyTeleport },    
+  { "air",	          (void *) SpecialKeyAir },       
+  { "bfarter",            (void *)  SpecialKeyBfarter},
+  { "choicebombtype",     (void *) SpecialKeyChoice },        /* skywalker */   
+  { "cloak",	          (void *) SpecialKeyCloak },  
+  { "electrify",          (void *) SpecialKeyElectrify },
+  { "farter",             (void *) SpecialKeyFarter},        /* skywalker */   
+  { "frogger",            (void *) SpecialKeyFrogger },          /* skywalker */
+  { "jump",               (void *) SpecialKeyJump },          /* skywalker */
+  { "morph",	          (void *) SpecialKeyMorph },       
+  { "rc",                 (void *) SpecialKeyRC },          
+  { "snipe",	          (void *) SpecialKeySnipe },         /* skywalker */
+  { "specialBomb",        (void *) SpecialKeySpecialBomb }, 
+  { "stop",               (void *) SpecialKeyStop},
+  { "sucker",             (void *) SpecialKeySuck }, 
+  { "teleport",	          (void *) SpecialKeyTeleport },    
   { NULL, NULL }
 };
 
@@ -721,8 +721,8 @@ ConfigLevelFunc (const DBSection *section)
     AddExtraInfo ("Choice as an extra");
   } else if (specialExtraFunc == SpecialExtraCloak) {
     AddExtraInfo ("Cloak as an extra");
- } else if (specialExtraFunc == SpecialExtraDaleif) {
-   AddExtraInfo ("Daleif as an extra");
+  } else if (specialExtraFunc == SpecialExtraDaleif) {
+    AddExtraInfo ("Daleif as an extra");
   } else if (specialExtraFunc == SpecialExtraElectrify) {
     AddExtraInfo ("Electrify as an extra");
   } else if (specialExtraFunc == SpecialExtraFarter) { /* skywalker */
@@ -735,6 +735,8 @@ ConfigLevelFunc (const DBSection *section)
     AddExtraInfo ("Button as an extra");
   } else if (specialExtraFunc == SpecialExtraInvincible) {
     AddExtraInfo ("Invincibility as an extra");
+  } else if (specialExtraFunc == SpecialExtraJump) {
+    AddExtraInfo ("Jump as an extra");
   } else if (specialExtraFunc == SpecialExtraJunkie) {
     AddExtraInfo ("Junkie virus as an extra");
   } else if (specialExtraFunc == SpecialExtraKick) {

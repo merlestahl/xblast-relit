@@ -120,6 +120,8 @@ typedef struct explosion {
   /** Skywalker **/
   int               isSniping;
   int              stop;
+  /* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */   
+  int jump;
   /** **/
   struct explosion *next;        /* pointer to next bomb in list */
 } Explosion;
@@ -134,6 +136,8 @@ extern XBBool ConfigLevelBombs (const DBSection *section);
 extern void DeleteAllExplosions (void);
 //extern void DoBombs (void);  old
 extern void DoBombs (BMPlayer *ps, int numPlayer);
+/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 
+extern void DoJump (BMPlayer *ps);
 extern int IgnitePlayersBombs (BMPlayer *ps);
 extern int IgniteAllBombs (BMPlayer *ps);
 extern void IgniteBombs (void);
