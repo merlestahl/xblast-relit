@@ -418,7 +418,6 @@ HandleChatKey (XKeyEvent *xkey)
   XBEventCode ev;
   keyCode = xkey->keycode;
   key = bsearch (&keyCode, keyChatTable, numKeyChat, sizeof (GameKeyEvent), CompareKeyCode);
-  fprintf(stderr," %i %p \n",Chat_isListening(),key);
  if (key != NULL && Chat_isListening()) {
 
       if (key->value == XBCE_ESCAPE && Chat_GetCurrentCode() == XBE_NONE) {
