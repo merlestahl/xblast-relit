@@ -118,8 +118,8 @@ C2B_ClearOldGames()
   }
   if (n>0) {
     Dbg_C2B("%i dead game(s) removed\n",n);
+    C2B_MakeGameTextFile();
   }
-  C2B_MakeGameTextFile();
 } /* C2B_ClearOldGames */
 
 /*
@@ -280,12 +280,26 @@ static XBBool
 EventCentral (XBCommBrowse *bComm, XBBrowseEvent ev)
 {
   switch (ev) {
-  case XBBE_Wait:  Dbg_C2B("all datagrams sent\n"); break;
-  case XBBE_Dgram: Dbg_C2B("received invalid datagram, ignoring\n"); break;
-  case XBBE_Browse: Dbg_C2B("received invalid browse, ignoring\n"); break;
-  case XBBE_Write: Dbg_C2B("datagrams wait to be sent\n"); break;
-  case XBBE_Close: Dbg_C2B("browse shutdown complete\n"); break;
-  default: Dbg_C2B("unknown browse event, ignoring!\n");
+  case XBBE_Wait:
+    Dbg_C2B("all datagrams sent\n");
+    break;
+  case XBBE_Dgram:
+    Dbg_C2B("received invalid datagram, ignoring\n");
+    break;
+  case XBBE_Browse:
+    Dbg_C2B("received invalid browse, ignoring\n");
+    break;
+  case XBBE_Write: 
+    /* Dbg_C2B("datagrams wait to be sent\n"); */ 
+    break;
+  case XBBE_Close:
+    Dbg_C2B("browse shutdown complete\n");
+    /* safe to free the XBComm structure now */
+    free (&bComm->comm);
+    break;
+  default:
+    Dbg_C2B("unknown browse event, ignoring!\n");
+    break;
   }
   return XBFalse;
 } /* EventCentral */
@@ -298,9 +312,8 @@ DeleteCentral (XBComm *comm)
 {
   XBCommCentral *rComm = (XBCommCentral *) comm;
   assert (NULL != rComm);
+  /* remove the XBCommBrowse, trigger XBBE_Close */
   Browse_Finish (&rComm->browse);
-  free (rComm);
-  /* inform central, in case this is due to an error ! */
   return XCR_OK;
 } /* DeleteCentral */
 
