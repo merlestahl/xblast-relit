@@ -131,15 +131,19 @@ NewGame_CreateComm (const char *addrDevice, unsigned short port, const char *add
 {
   XBSocket      *pSocket;
   XBCommNewGame *cComm;
-
   assert (NULL != addrBroadcast);
-  /* create socket */
+  /* create socket and bind to given interface */
   pSocket = Net_BindUdp (addrDevice, 0);
   if (NULL == pSocket) {
-    Dbg_Newgame("failed to open udp socket on device %s\n", addrDevice);
+    Dbg_Newgame("failed to open udp socket on device %s\n", (addrDevice==NULL) ? "(auto)" : addrDevice);
     return NULL;
   }
-  Dbg_Newgame("created udp socket on device %s\n", addrDevice);
+  if (!Net_ConnectUdp(pSocket,addrBroadcast, port)) {
+    Socket_Close(pSocket);
+    Dbg_Newgame("failed to connect UDP socket to central %s:%u\n", addrBroadcast, port);
+    return NULL;
+  }
+  Dbg_Newgame("created udp socket on %s:%u to central %s:%u\n", Socket_HostName(pSocket, XBFalse), Socket_HostPort(pSocket, XBFalse), Socket_HostName(pSocket, XBTrue), Socket_HostPort(pSocket, XBTrue));
   /* create communication data structure */
   cComm = calloc (1, sizeof (*cComm));
   assert (NULL != cComm);
