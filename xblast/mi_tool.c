@@ -759,35 +759,6 @@ MouseItem (XBEventCode button, int x, int y)
   }
 } /* MouseItem */
 
-
-static void
-GetPlayerNames(int *players,int *localNumber){
-  int player,i=0;
-  CFGGamePlayers cfgGamePlayers;
-  *localNumber=-1;
-  Dbg_Out("Configuring names\n");
-   if(GetIsServer()){  /* get local player data */
-     *localNumber=0;
-  if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGamePlayers) ) {
-    for (player = 0; player < cfgGamePlayers.num; player ++) {
-     strcpy((char *) playerName[player][0] , GetPlayerName (CT_Local, cfgGamePlayers.player[player])); 
-     Dbg_Out(" player Client %i %i  %i  #%s# \n",player-1,*localNumber,GetHostType (),playerName[player-1][0]);
-    }
-  } 
-  
-  }else{
-     *localNumber=GetHostType ()-XBPH_Client1+1;
-    for (player = 0,i=0; player < MAX_HOSTS; player ++) {
-      if(ATOM_INVALID!=Network_GetPlayer(player,0)){
-	if(GUI_AtomToString (Network_GetPlayer2(player,0)))
-	  strcpy((char *)playerName[i++][0], GUI_AtomToString (Network_GetPlayer2(player,0)));
-	Dbg_Out(" player Client %i %i  %i  #%s# \n",i,*localNumber,GetHostType (),playerName[i-1][0]);
-      }
-    }
-  }
-    *players=i;
-}
-
 /*
  * event handling for menus
  */
