@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  */
@@ -33,6 +33,7 @@
 #define MAX_DGRAM_BUFFER   32
 #define LINK_LOST          10L
 #define NUM_PLAYER_ACTION (GAME_TIME+3)
+#define MAX_MASK_BYTES     4
 
 /*
  * type definitions
@@ -59,7 +60,7 @@ typedef XBBool (*DgramInfoFunc) (XBCommDgram *, XBDgramInfo);
  */
 typedef struct packed {
   size_t        numBytes;
-  unsigned int mask;
+  unsigned char mask[MAX_MASK_BYTES];
   unsigned char action[MAX_PLAYER];
   unsigned char pad;
 } PackedPlayerAction;
@@ -70,6 +71,7 @@ struct _xb_comm_dgram {
   const char *       host;                      /* expected host name for unconnected */
   XBBool             connected;                 /* connect called or not */
   /* extra data for frames */
+  size_t             maskbytes;                 /* byte count for action mask */
   size_t             rcvfirst;                  /* first game time for last rcv */
   size_t             rcvnext;                   /* next game time for last rcv */
   size_t             buffirst;                  /* first game time in buffer */

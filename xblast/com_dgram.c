@@ -28,7 +28,9 @@
  */
 #define GAME_TIME_PING     0xFFFF
 #define GAME_TIME_RESERVED 0xFFFE
-#define PLAYER_MASK_FINISH 0xFFFFFFFF
+
+/* finish player mask as char array */
+static unsigned char PLAYER_MASK_FINISH[MAX_MASK_BYTES] = { 0xFF, 0xFF, 0xFF, 0xFF };
 
 /*
  * local variables
@@ -36,51 +38,63 @@
 static unsigned char buffer[MAX_DGRAM_SIZE];
 
 /*
- * pack player action
+ * pack player action with given number of mask bytes
  */
 static size_t
-PackPlayerAction (PackedPlayerAction *dst, const PlayerAction *src)
+PackPlayerAction (PackedPlayerAction *dst, const PlayerAction *src, size_t mbytes)
 {
   size_t        i, j;
   unsigned char action;
-
+  unsigned int intmask;
   assert (NULL != dst);
   assert (NULL != src);
 
-  dst->mask = 0;
+  /* create packed action data and integer mask */
+  intmask = 0;
   for (i = 0, j = 0; i < MAX_PLAYER; i ++) {
     action = PlayerActionToByte (src + i);
     if (0 != action) {
-      dst->mask      |= (1u << i);
+      intmask      |= (1u << i);
       dst->action[j]  = action;
       j++;
     }
   }
-  dst->numBytes = j + 4;
-  return dst->numBytes;
+  /* number of actions byte to send */
+  dst->numBytes = j;
+  /* convert integer mask to char array, low to high */
+  for (i=0, j=0; i<mbytes; i++, j+=8) {
+    dst->mask[i] = 0xFF & (intmask >> j);
+  }
+  return dst->numBytes + mbytes;
 } /* PackPlayerAction */
 
 /*
- * unpack player action
+ * unpack player action, assume given number of mask bytes
  */
 static size_t
-UnpackPlayerAction (PlayerAction *dst, const unsigned char *buf)
+UnpackPlayerAction (PlayerAction *dst, const unsigned char *buf, size_t mbytes)
 {
   size_t        i, j;
-  unsigned int mask,tmpmask;
-  
+  unsigned int test, intmask;
+
   assert (NULL != dst);
   assert (NULL != buf);
 
-  memcpy(&tmpmask,buf,4);
-  for (i = 0, j = 4, mask = 1; i < MAX_PLAYER; i ++, mask <<= 1u) {
-    if (tmpmask & mask) {
+  /* get integer mask from buffer */
+  intmask = 0;
+  for (i=0, j=0; j<mbytes; i+=8, j++) {
+    intmask += (buf[j] << i);
+  }
+  /* extract player actions using integer mask */
+  for (i = 0, j = mbytes, test = 1; i < MAX_PLAYER; i ++, test <<= 1u) {
+    if (intmask & test) {
       PlayerActionFromByte (dst + i, buf[j]);
       j ++;
     } else {
       PlayerActionFromByte (dst + i, 0x00);
     }
   }
+  /* return number of parsed bytes */
   return j;
 } /* UnpackPlayerAction */
 
@@ -126,7 +140,6 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
 {
   size_t i;
   XBBool ignored;
-  unsigned int tmpmask;
   static PlayerAction playerAction[MAX_PLAYER];
 
   /* this frame is in the future ... */
@@ -145,15 +158,15 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
   */
   dComm->rcvfirst = gameTime;
   i = 0;
-  while (i < len) {
+  while (i + dComm->maskbytes - 1 < len) {
     ignored = XBFalse;
-    memcpy(&tmpmask,data,4);
-    if (PLAYER_MASK_FINISH == tmpmask) {
+    /* extract finish or player action */
+    if (memcmp(PLAYER_MASK_FINISH, data+i, dComm->maskbytes) == 0) {
       Dbg_Dgram("FINISH received for gt=%u\n",gameTime);
       (void) ( (*dComm->infoFunc) (dComm,XBDI_FINISH) );
-      i ++;
+      i += dComm->maskbytes;
     } else {
-      i += UnpackPlayerAction (playerAction, data + i);
+      i += UnpackPlayerAction (playerAction, data + i, dComm->maskbytes);
       if (gameTime != dComm->expect) {
 	Dbg_Dgram ("ignoring action for gt=%u, expected gt=%u\n",gameTime, dComm->expect);
 	dComm->ignore = gameTime;
@@ -171,6 +184,9 @@ HandleFrames (XBCommDgram *dComm, unsigned gameTime, const unsigned char *data, 
     }
     /* ready for next frame */
     gameTime ++;
+  }
+  if (len>i) {
+    Dbg_Dgram("ignoring %u of received bytes\n", len-i);
   }
   dComm->rcvnext = gameTime;
   (void) ((*dComm->infoFunc) (dComm, XBDI_PARSED));
@@ -330,6 +346,7 @@ Dgram_CommInit (XBCommDgram *dComm, XBCommType commType, XBSocket *pSocket,
   dComm->port	 = Net_LocalPort (pSocket);
   dComm->host            = NULL;
   dComm->connected       = XBFalse;
+  dComm->maskbytes       = 1;
   dComm->rcvfirst	 = 0;
   dComm->rcvnext	 = 0;
   dComm->buffirst	 = 0;
@@ -460,9 +477,14 @@ CreateBuffer (XBCommDgram  *dComm, int first, int next)
     if (dComm->ppa[i].numBytes + len > sizeof (buffer) ) {
       break;
     }
-    /* copy to buffer */
-    memcpy (buffer + len, &dComm->ppa[i].mask, dComm->ppa[i].numBytes);
-    len += dComm->ppa[i].numBytes;
+    /* copy action mask to buffer */
+    memcpy(buffer + len, dComm->ppa[i].mask, dComm->maskbytes);
+    len += dComm->maskbytes;
+    /* copy action data, if present */
+    if (dComm->ppa[i].numBytes > 0) {
+      memcpy (buffer + len, dComm->ppa[i].action, dComm->ppa[i].numBytes);
+      len += dComm->ppa[i].numBytes;
+    }
   }
   /* store current buffer parameters */
   dComm->buffirst = first;
@@ -486,8 +508,8 @@ Dgram_SendPlayerAction (XBCommDgram  *dComm, int gameTime, const PlayerAction *p
   assert (playerAction != NULL);
   Dbg_Dgram("queueing data for gt=%u\n",gameTime);
   /* pack data */
-  PackPlayerAction (dComm->ppa + gameTime, playerAction);
-  /* try to send it */
+  PackPlayerAction (dComm->ppa + gameTime, playerAction, dComm->maskbytes);
+  /* update buffer */
   CreateBuffer (dComm, dComm->queue, gameTime+1);
 } /* Dgram_SendPlayerAction */
 
@@ -502,8 +524,8 @@ Dgram_SendFinish (XBCommDgram *dComm, int gameTime)
   assert (gameTime < NUM_PLAYER_ACTION);
   Dbg_Dgram("queueing finish for gt=%u\n",gameTime);
   /* pack data */
-  dComm->ppa[gameTime].numBytes = 4;
-  dComm->ppa[gameTime].mask     = PLAYER_MASK_FINISH;
+  dComm->ppa[gameTime].numBytes = 0;
+  memcpy(dComm->ppa[gameTime].mask, PLAYER_MASK_FINISH, dComm->maskbytes);
   /* try to send it */
   CreateBuffer (dComm, dComm->queue, gameTime+1);
 } /* Dgram_SendFinish */
