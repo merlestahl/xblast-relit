@@ -112,7 +112,7 @@ PollDatagram (const struct timeval *tv)
 	   ( 0 != commList[i]->dgram.lastRcv.tv_sec && dtRcv.tv_sec > LINK_LOST ) ) {
 	/* inform application */
 	Dbg_D2C("client %u timed out\n", i);
-	Server_DgramError (i, XBSC_Timeout);
+	Server_DgramEvent (i, XBSC_Timeout);
       }
     }
   }
@@ -144,7 +144,7 @@ ReceivePing (XBCommDgram *dgram, unsigned clientID, unsigned short pingTime)
 
 /*
  * server encountered some event while parsing
- * return XBTrue will trigger delete handler, i.e. free the allocated mem
+ * return XBTrue will trigger delete handler
  */
 static XBBool
 ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
@@ -153,24 +153,31 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   assert (dComm != NULL);
   switch (info) {
   case XBDI_LOSS:
-    /* server received future frames - async */
     Dbg_D2C("future frames from client %u\n",dComm->id);
-    return(Server_DgramError(dComm->id, XBSC_GameTime));
+    return(Server_DgramEvent(dComm->id, XBSC_GameTime));
+  case XBDI_PARSED:
+    Dbg_D2C("Frames parsed [%u,%u]\n", dgram->rcvfirst, dgram->rcvnext);
+    dgram->queue = dgram->rcvnext;
+    return XBFalse;
+  case XBDI_IGNORE:
+    Dbg_D2C("gametime %u from client %u ignored\n", dgram->ignore, dComm->id);
+    return XBFalse;
   case XBDI_FINISH:
-    /* server received finish */
     Dbg_D2C("Receiving FINISH from client %u\n",dComm->id);
     Server_ReceiveFinish (dComm->id);
     return XBFalse;
-  case XBDI_WRITEERR:
-    /* server failed to write */
-    Dbg_D2C("write error to client %u\n",dComm->id);
-    return(Server_DgramError(dComm->id, XBSC_WriteError));
+  case XBDI_CONSUCC:
+    Dbg_D2C("udp connection established to client %u\n", dComm->id);
+    return XBFalse;
   case XBDI_CONFAIL:
-    /* server failed to establish connection */
     Dbg_D2C("failed to connect to client %u\n",dComm->id);
-    return(Server_DgramError(dComm->id, XBSC_ConnFailed));
-  case XBDI_PARSED:
-    dgram->queue = dgram->rcvnext;
+    return(Server_DgramEvent(dComm->id, XBSC_ConnFailed));
+  case XBDI_WRITEERR:
+    Dbg_D2C("write error to client %u\n",dComm->id);
+    return(Server_DgramEvent(dComm->id, XBSC_WriteError));
+  case XBDI_CLOSE:
+    Dbg_D2C("udp to client %u removed\n", dComm->id);
+    D2C_Clear(dComm->id);
     return XBFalse;
   default:
     return XBFalse;
@@ -184,7 +191,6 @@ static void
 ReceivePlayerAction (XBCommDgram *dgram, int gameTime, const PlayerAction *playerAction)
 {
   XBCommDgramClient *dComm = (XBCommDgramClient *) dgram;
-
   assert (dComm != NULL);
   Dbg_D2C("Receiving action from client %u at gt=%u\n", dComm->id, gameTime);
   Server_ReceivePlayerAction (dComm->id, gameTime, playerAction);
@@ -201,7 +207,6 @@ XBComm *
 D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort)
 {
   XBSocket          *pSocket;
-
   /* sanity checks */
   assert (id > 0);
   assert (id < MAX_HOSTS);
@@ -259,7 +264,7 @@ D2C_Connect (unsigned id, const char *host, unsigned short port)
 } /* D2C_Connect */
 
 /*
- * clear connection data = disconnect without freeing memory
+ * clear connection data
  */
 void
 D2C_Clear (unsigned id) {
@@ -287,7 +292,6 @@ D2C_Disconnect (unsigned id)
   /* we only need to shutdown the socket */
   Dbg_D2C("disconnecting client %u\n",id);
   CommDelete (&commList[id]->dgram.comm);
-  D2C_Clear(id);
 } /* D2C_Disconnect */
 
 /******************

@@ -358,13 +358,10 @@ Server_StreamEvent (unsigned clientID, XBServerConstants code)
 } /* Server_StreamEvent */
 
 /*
- * error on dgram: write error, connection, timeout
- * only for use as shutdown query by com_dg_client.c !
- * return XBTrue for shutdown -> removes dgram
- * local clean up for shutdown: clear com_dgram data, close stream, inform GUI
+ * handle event on dgram
  */
 XBBool
-Server_DgramError (unsigned clientID, XBServerConstants code)
+Server_DgramEvent (unsigned clientID, XBServerConstants code)
 {
   assert (clientID > 0);
   assert (clientID < MAX_HOSTS);
@@ -382,10 +379,8 @@ Server_DgramError (unsigned clientID, XBServerConstants code)
     Dbg_Server("dgram to host #%u timed out, disconnecting\n", clientID);
     break;
   default:
-    Dbg_Server("unknown error (%u) on dgram to host #%u, disconnecting\n",code ,clientID);
+    Dbg_Server("unknown event (%u) on dgram to host #%u, disconnecting\n",code ,clientID);
   }
-  /* only clear data in com_dgram.c, delete handler will free */
-  D2C_Clear (clientID);
   /* initiate disconnection of stream */
   Server_StreamDisconnect(clientID);
   /* clear host data */

@@ -64,7 +64,7 @@ extern void   Server_SendDisconnectAll (void);
 
 /* error handling */
 extern XBBool   Server_StreamEvent (unsigned id, XBServerConstants code);
-extern XBBool   Server_DgramError (unsigned id, XBServerConstants code);
+extern XBBool   Server_DgramEvent (unsigned id, XBServerConstants code);
 
 /* receiving data */
 extern void Server_ReceiveGameConfig (unsigned id, const char *line);
