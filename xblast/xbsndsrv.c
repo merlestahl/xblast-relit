@@ -780,7 +780,6 @@ char **argv;
 	int ret;
 	struct timeval tv;
 	fd_set rs;
-	fd_set es;
 
 	while(1)
 	  {
@@ -788,13 +787,11 @@ char **argv;
 	    tv.tv_sec = tv.tv_usec = 0;
 	    FD_ZERO(&rs);
 	    FD_SET(0, &rs);
-	    FD_ZERO(&es);
-	    FD_SET(0, &es);
 	    
-	    if (select(1, &rs, NULL, &es, &tv) > 0 && FD_ISSET(0, &rs))
+	    if (select(1, &rs, NULL, NULL, &tv) > 0 && FD_ISSET(0, &rs))
 	      {
 		n = read(0, command_buff, 8);
-		if ((n == 0) && FD_ISSET(0, &es)|| (n < 0  && errno == EPIPE)|| ((n == 0)  && errno != EINTR)) {
+		if ((n == 0) || (n < 0  && errno != EINTR)) {
 		  fprintf(stderr, "Parent was killed, bailing out ...\n");
 		  exit(0);
 		}

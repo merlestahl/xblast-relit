@@ -201,7 +201,7 @@ InitWindow (char *winTitle, char *iconTitle)
   xsh->min_height = PIXH+SCOREH;
   xsh->max_height = PIXH+SCOREH;
   XSetWMSizeHints (dpy, win, xsh, XA_WM_NORMAL_HINTS);
-  XFree(xch);
+  XFree(xsh);
   /* create graphics context for window */
   xgcv.foreground = blackPixel;
   xgcv.background = whitePixel;
