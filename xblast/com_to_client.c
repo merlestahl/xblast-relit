@@ -88,13 +88,13 @@ HandleDataNotAvailable (XBCommToClient *toClient, const XBTelegram *tele)
 /*
  *
  */
-static XBCommResult 
+static XBCommResult
 HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
 {
   const void *data;
   size_t      len;
   unsigned    value;
-  
+
   assert (toClient != NULL);
   /* get telegramm data */
   data = Net_TeleData (tele, &len);
@@ -122,11 +122,24 @@ HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
 static XBCommResult
 HandleSpontaneous (XBCommToClient *toClient, const XBTelegram *tele)
 {
+  const char *data;
+  size_t      len;
+  XBTeleIOB   iob;
+  XBChat      *chat;
+
   assert (toClient != NULL);
+  data = Net_TeleData (tele, &len);
+  iob=Net_TeleIOB(tele);
   /* get telegramm data */
   switch (Net_TeleID (tele)) {
   case XBT_ID_Sync:
-    Server_ReceiveSync (toClient->serial, Net_TeleIOB (tele) );
+    Server_ReceiveSync (toClient->serial, iob );
+    return XCR_OK;
+  case XBT_ID_Chat:
+    if (len>2) {
+      chat = Chat_Create(toClient->serial, data[0] & 0x0F, data[1] >> 4, data[1] & 0x0F, iob, data+2);
+      Server_ReceiveChat(chat);
+    }
     return XCR_OK;
   default:
     return XCR_OK;
@@ -558,7 +571,29 @@ S2C_SendLevelSync (unsigned id)
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
   Net_SendTelegram (commList[id]->stream.sndQueue,
 		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_Sync, (XBTeleIOB) ev, NULL, 0));
-} /* S2C_SendLevelOkay */
+} /* S2C_SendLevelSync */
+
+/*
+ * send a chat line to th:tp from fh:fp
+ */
+void
+S2C_SendChat (unsigned id, XBChat *chat)
+{
+  static char data[CHAT_LINE_SIZE+2];
+  /* sanity check */
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+  assert (chat != NULL);
+  /* build chat package */
+  data[0] = 0xFF & ( (chat->fh << 4) + (chat->fp & 0x0F) );
+  data[1] = 0xFF & ( (chat->th << 4) + (chat->tp & 0x0F) );
+  memcpy(data+2, chat->txt, chat->len);
+  /* prepare for writing */
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  Net_SendTelegram (commList[id]->stream.sndQueue,
+		    Net_CreateTelegram (XBT_COT_SendData, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+2));
+} /* S2C_SendChat */
 
 /*
  * end of file com_to_client.c

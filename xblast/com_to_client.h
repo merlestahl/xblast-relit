@@ -28,6 +28,7 @@
 #include "net_socket.h"
 #include "network.h"
 #include "ini_file.h"
+#include "chat.h"
 
 /*
  * global prototypes
@@ -60,6 +61,9 @@ extern void S2C_SendLevelReset (unsigned id);
 /* level async checking */
 extern void S2C_SendLevelAsync (unsigned id);
 extern void S2C_SendLevelSync (unsigned id);
+
+/* chatting */
+extern void S2C_SendChat (unsigned id, XBChat *chat);
 
 #endif
 /*

@@ -26,6 +26,7 @@
 #include "com_base.h"
 #include "cfg_game.h"
 #include "network.h"
+#include "chat.h"
 
 /*
  * global prototypes
@@ -37,6 +38,7 @@ extern void C2S_SendDgramPort (XBComm *, unsigned short);
 extern void C2S_Sync (XBComm *, XBNetworkEvent);
 extern void C2S_SendWinner (XBComm *comm, unsigned team);
 extern void C2S_LevelCheck (XBComm *comm, XBBool rej);
+extern void C2S_SendChat (XBComm *comm, XBChat *chat);
 
 #endif
 /*

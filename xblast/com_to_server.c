@@ -147,6 +147,7 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
   const char *data;
   size_t      len;
   XBTeleIOB   iob;
+  XBChat      *chat;
 
   data = Net_TeleData (tele, &len);
   iob  = Net_TeleIOB (tele);
@@ -160,7 +161,13 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
   case XBT_ID_LevelConfig:
     Client_ReceiveLevelConfig (iob, data);
     break;
-  default: 
+  case XBT_ID_Chat:
+    if (len > 2) {
+      chat = Chat_Create(data[0] >> 4, data[0] & 0x0F, data[1] >> 4, data[1] & 0x0F, iob, data+2);
+      Client_ReceiveChat(chat);
+    }
+    return XCR_OK;
+  default:
     return XCR_OK;
   }
   /* achknowledge reception */
@@ -374,6 +381,33 @@ C2S_SendWinner (XBComm *comm, unsigned team)
 		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_WinnerTeam, team, NULL, 0) );
   Socket_RegisterWrite (CommSocket (&stream->comm) );
 } /* C2S_Sync */
+
+/*
+ * send a chat line to server
+ */
+void
+C2S_SendChat (XBComm *comm, XBChat *chat)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+  static char data[CHAT_LINE_SIZE+2];
+
+  /* sanity check */
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+  assert (chat != NULL);
+  /* build chat package */
+  Dbg_Out("+++CHAT+++ building chat package\n");
+  Dbg_Out("+++CHAT+++ txt=%s, len=%i\n", chat->txt, chat->len);
+  data[0] = 0xFF & ( (chat->fh << 4) + (chat->fp & 0x0F) );
+  data[1] = 0xFF & ( (chat->th << 4) + (chat->tp & 0x0F) );
+  Dbg_Out("+++CHAT+++ txt=%s, len=%i\n", chat->txt, chat->len);
+  memcpy(data+2, chat->txt, chat->len);
+  Dbg_Out("+++CHAT+++ built\n");
+  /* prepare for writing */
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+  Net_SendTelegram (stream->sndQueue,
+		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+2) );
+} /* C2S_SendChat */
 
 /*
  * return address of server in dot-represantation
