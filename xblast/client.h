@@ -31,6 +31,7 @@
  * global types
  */
 typedef struct _xb_network_game {
+  unsigned        id;        /* interface id */
   char           *host;      /* address of server */
   unsigned short  port;      /* port for game */
   int             ping;      /* ping time */
@@ -128,8 +129,8 @@ extern void Client_StartQuery (void);
 extern void Client_StartCentralQuery (void); // XBCC
 extern void Client_RestartQuery (void);
 extern void Client_StopQuery (void);
-extern void Client_ReceiveReply (const char *host, unsigned short port, int ping, const char *version,
-				   const char *game, int numLives , int numWins , int frameRate);
+extern void Client_ReceiveQueryClose(unsigned);
+extern void Client_ReceiveReply (unsigned id, const char *host, unsigned short port, int ping, const char *version, const char *game, int numLives , int numWins , int frameRate);
 extern const XBNetworkGame * Client_NextNetworkGame (void);
 
 #endif

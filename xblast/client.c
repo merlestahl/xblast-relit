@@ -1081,6 +1081,7 @@ Client_StartQuery (void)
   assert (NULL == query);
   inter = Socket_GetInterfaces (&numInter);
   if (NULL == inter) {
+    Dbg_Client("failed to find network interfaces, cancelling LAN query\n");
     return;
   }
   /* alloc maximum possible pointers */
@@ -1089,9 +1090,11 @@ Client_StartQuery (void)
   /* start query on each broadcast device */
   for (i = 0, j = 0; i < numInter; i ++) {
     if (NULL != inter[i].addrBroadcast &&
-	NULL != (query[j] = Query_CreateComm (inter[i].addrDevice, 16168, inter[i].addrBroadcast) ) ) {
-      Dbg_Out ("query %u, %s\n", i, inter[i].addrBroadcast);
+	NULL != (query[j] = Query_CreateComm (i, inter[i].addrDevice, 16168, inter[i].addrBroadcast) ) ) {
+      Dbg_Client ("starting LAN query on #%u to %s\n", i, inter[i].addrBroadcast);
       j ++;
+    } else {
+      Dbg_Client ("failed to start LAN query on #%u to %s\n", i, inter[i].addrBroadcast);
     }
   }
   Client_RestartQuery ();
@@ -1113,28 +1116,24 @@ Client_StartCentralQuery (void)
   assert (NULL == query);
   inter = Socket_GetInterfaces (&numInter);
   if (NULL == inter) {
+    Dbg_Client("failed to find network interfaces, cancelling central query\n");
     return;
   }
   RetrieveCentralSetup (&centralSetup);
   if (NULL == centralSetup.name) {
+    Dbg_Client("failed to find central data, cancelling central query\n");
     return;
   }
-  /* alloc 1 pointer (to central) */
+  /* alloc comm for each interface plus a NULL pointer (to central) */
   query = calloc (1 + numInter, sizeof (XBComm *));
   assert (NULL != query);
-  Dbg_Out("Connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
-  /*  Dbg_Out("Connecting to central %s:%u\n", centralSetup.name, 16168); */
-  /* start query on one device */
-#ifdef W32
-  Dbg_Out("W32\n");
-  for (i = 0, j = 0; i < numInter; i ++) { 
-#else
-  Dbg_Out("Linux\n");
-  for (i = 1, j = 0; i < numInter; i ++) {
-#endif
-    if (NULL != (query[j] = Query_CreateComm (inter[i].addrDevice, centralSetup.port, centralSetup.name) ) ) {
-      Dbg_Out ("query %u, %s\n", i, centralSetup.name);
+  /* start query on all devices */
+  for (i = 0, j = 0; i < numInter; i ++) {
+    if (NULL != (query[j] = Query_CreateComm (i, inter[i].addrDevice, centralSetup.port, centralSetup.name) ) ) {
+      Dbg_Client ("starting central query on #%u to %s\n", i, centralSetup.name);
       j ++;
+    } else {
+      Dbg_Client("failed to start central query on #%u to %s", i, centralSetup.name);
     }
   }
   Client_RestartQuery ();
@@ -1146,8 +1145,8 @@ Client_StartCentralQuery (void)
 void
 Client_RestartQuery (void)
 {
+  unsigned cnt=0;
   DeleteGameList ();
-
   if (NULL != query) {
     struct timeval tv;
     int    i;
@@ -1155,7 +1154,14 @@ Client_RestartQuery (void)
     for (i = 0; query[i] != NULL; i ++) {
       if (! Query_isDeleted(query[i])) {
         Query_Send (query[i], &tv);
+	cnt++;
       }
+    }
+    if (cnt>0) {
+      Dbg_Client("requeued %u central/lan queries\n",cnt);
+    } else {
+      Dbg_Client("no valid queries remaining, freeing memory\n");
+      Client_StopQuery();
     }
   }
 } /* Client_RestartQuery */
@@ -1169,27 +1175,36 @@ Client_StopQuery (void)
   size_t i;
 
   DeleteGameList ();
-
-  /* delete communications */
+  /* return if alredy stopped */
   if (NULL == query) {
     return;
   }
+  /* delete all valid queries */
   for (i = 0; query[i] != NULL; i ++) {
     if (!Query_isDeleted(query[i])) {
       CommDelete (query[i]);
     }
     free(query[i]);
   }
+  /* stop */
   free (query);
   query = NULL;
 } /* Client_StopQuery */
 
 /*
+ * receive a close event on a query socket
+ */
+void
+Client_ReceiveQueryClose(unsigned id)
+{
+  Dbg_Client("query on interface #%u is closed\n", id); /* nothing else to do */
+} /* Client_ReceiveQueryClose */
+
+/*
  * receive reply from a game server on lan or central
  */
 void
-Client_ReceiveReply (const char *host, unsigned short port, int ping, const char *version, 
-		     const char *game, int numLives , int numWins , int frameRate)
+Client_ReceiveReply (unsigned id, const char *host, unsigned short port, int ping, const char *version, const char *game, int numLives , int numWins , int frameRate)
 {
   XBNetworkGameList *ptr;
 
@@ -1197,6 +1212,7 @@ Client_ReceiveReply (const char *host, unsigned short port, int ping, const char
   ptr = calloc (1, sizeof (*ptr));
   assert (NULL != ptr);
   /* fill in data */
+  ptr->game.id        = id;
   ptr->game.host      = DupString (host);
   ptr->game.port      = port;
   ptr->game.ping      = ping;
@@ -1205,7 +1221,6 @@ Client_ReceiveReply (const char *host, unsigned short port, int ping, const char
   ptr->game.numLives  = numLives;
   ptr->game.numWins   = numWins;
   ptr->game.frameRate = frameRate;
- 
   /* append to list */
   if (NULL == lastGame) {
     firstGame = lastGame = nextGame = ptr;
@@ -1213,6 +1228,7 @@ Client_ReceiveReply (const char *host, unsigned short port, int ping, const char
     lastGame->next = ptr;
     lastGame       = ptr;
   }
+  Dbg_Client("received network game data on interface #%u\n", id);
   /* inform application */
   Network_QueueEvent (XBNW_NetworkGame, numGames ++);
 } /* Client_ReceiveReply */
