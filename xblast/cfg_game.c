@@ -809,7 +809,7 @@ GetHostName (CFGType cfgType, XBAtom atom)
 } /* GetRemoteHostName */
 
  /*
-  * store ip history data in database
+  * push a single ip into ip history database
   */
 void
 StoreIpHistory (CFGGameHost *host, XBAtom atom)
@@ -824,46 +824,49 @@ StoreIpHistory (CFGGameHost *host, XBAtom atom)
   /* get old history data */
   assert (NULL != section);
   RetrieveIpHistory(hist, atom);
-  /* rotate */
+  /* push back server data */
   for (i=9; i>0; i--) {
-    hist[i].name = DupString(hist[i-1].name);
-    hist[i].game = DupString(hist[i-1].game);
+    hist[i].name = hist[i-1].name;
     hist[i].port = hist[i-1].port;
   }
   /* store latest host data */
   hist[0].port = host->port;
-  hist[0].game = DupString(host->game);
-  hist[0].name = DupString(host->name);
-  /* store back to database */
-  for (i=0; i<10; i++) {
-    DB_CreateEntryInt (section, atomPorthis[i],	hist[i].port);
+  hist[0].name = host->name;
+  /* store back to database, backwards (important for pointer validity!) */
+  for (i=9; i>=0; i--) {
     if (NULL != hist[i].name) {
       DB_CreateEntryString (section, atomGamehis[i], hist[i].name);
+      DB_CreateEntryInt    (section, atomPorthis[i], hist[i].port);
     } else {
       DB_DeleteEntry (section, atomGamehis[i]);
+      DB_DeleteEntry (section, atomPorthis[i]);
     }
   }
+  RetrieveIpHistory(hist, atom);
 } /* StoreIpHistory */
 
+/*
+ * retrieve all ip history data
+ */
 XBBool
-RetrieveIpHistory (CFGGameHost game[10], XBAtom atom)
+RetrieveIpHistory (CFGGameHost host[10], XBAtom atom)
 {
   const DBSection *section;
-  const char *s;
   int i = 0;
   section = DB_GetSection (GetDB (CT_Local), atom);
-  /* check if there is ip history */
+  /* check if there is section with ip history data */
   if (NULL == section) {
     return XBFalse;
   }
   /* retrieve data */
   for (i=0; i<10; i++) {
-    memcpy (game+i, &defaultGame.host, sizeof (CFGGameHost) );
-    if (DB_GetEntryString (section, atomHost, &s) ) {
-      game[i].name = DupString(s);
-    }
-    (void) DB_GetEntryInt    (section, atomPorthis[i], &game[i].port);
-    (void) DB_GetEntryString (section, atomGamehis[i], &game[i].name);
+    /* first default data for entry */
+    host[i].name = NULL;
+    host[i].game = NULL;
+    host[i].port = 0;
+    /* now update from database */
+    (void) DB_GetEntryString (section, atomGamehis[i], &host[i].name);
+    (void) DB_GetEntryInt    (section, atomPorthis[i], &host[i].port);
   }
   return XBTrue;
 } /* RetrieveIpHistory */

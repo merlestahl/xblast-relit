@@ -73,7 +73,7 @@ static int teamMode = 0;
 static MENU_ID      teamItem[MAX_HOSTS][NUM_LOCAL_PLAYER];
 /* network games */
 static const XBNetworkGame *networkGame[NUM_SEARCH_ROWS];
-static XBNetworkGame **networkGamehis;
+static XBNetworkGame **networkGamehis = NULL;
 static MENU_ID              networkItem[NUM_SEARCH_ROWS];
 static XBAtom               networkAtom;
 /* data for central */
@@ -910,7 +910,7 @@ ButtonServerStart (void *par)
       }
     }
     if (fail > 0) {
-      Dbg_Out("%u hosts fail to handle %u players\n", fail, cfg.num);
+      Dbg_Out("%u hosts fail to handle %u players\n", fail, cfg.players.num);
       GUI_ErrorMessage ("hosts unable to handle all players!\n");
       return XBFalse;
     }
@@ -1369,6 +1369,29 @@ CreateCentralMenu (void *par)
 XBBool CreateHistoryNetGameMenu (void *par);
 
 /*
+ * reset history data
+ */
+static void
+ResetHistoryData()
+{
+  int i;
+  /* check if something to do */
+  if (networkGamehis == NULL) {
+    return;
+  }
+  /* free network games */
+  for (i=0; i<NUM_SEARCH_ROWS; i++) {
+    if (networkGamehis[i] != NULL) {
+      free(networkGamehis[i]);
+      networkGamehis[i] = NULL;
+    }
+  }
+  /* free pointer list */
+  free(networkGamehis);
+  networkGamehis = NULL;
+} /* ResetHistoryData */
+
+/*
  * history entry activated
  */
 static XBBool
@@ -1377,6 +1400,7 @@ ButtonStartLanGamehis (void *par)
   const XBNetworkGame **ptr = par;
   XBBool connect;
   assert (NULL != ptr);
+  /* check if entry data is valid */
   if (NULL == *ptr) {
     return XBFalse;
   }
@@ -1387,23 +1411,14 @@ ButtonStartLanGamehis (void *par)
   StoreGameHost (CT_Local, networkAtom, &cfgServer);
   /* now try connection */
   connect = Client_Connect (&cfgServer);
-  /* clean up */
-  Client_StopQuery ();
-  memset (networkGame, 0, sizeof (networkGame));
   if (! connect) {
     /* connection failed */
     GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
     return CreateHistoryNetGameMenu (&networkAtom);
   }
-  /*
-    free networkgamehis, should be implemented!!!
-    somehow i couldnt...
-for(i=0;i<NUM_SEARCH_ROWS;i++){
-    free((*networkGamehis[i]).host);
-   free(networkGamehis[i]);
- }
- free(networkGamehis);*/
-
+  /* clean up */
+  ResetHistoryData();
+  /* eter client wait menu */
   return CreateClientWaitMenu (&networkAtom);
 } /* ButtonStartLanGamehis */
 
@@ -1413,6 +1428,9 @@ for(i=0;i<NUM_SEARCH_ROWS;i++){
 static XBBool
 ButtonBackLanGamehis ( void *par)
 {
+  /* clean up */
+  ResetHistoryData();
+  /* back to join menu */
   return CreateJoinNetGameMenu (par);
 } /* ButtonBackLanGamehis */
 
@@ -1426,32 +1444,35 @@ CreateHistoryNetGameMenu (void *par)
   int i;
   assert (NULL != atom);
   networkAtom = *atom;
-  /* setup */
-  if (RetrieveIpHistory( cfgServerhis,networkAtom) == XBFalse) {
+  /* reset network ip data */
+  ResetHistoryData();
+  /* get ip history */
+  if (RetrieveIpHistory(cfgServerhis, networkAtom) == XBFalse) {
+    fprintf(stderr, "failed to find history data!\n");
     return XBFalse;
   }
-  networkGamehis = malloc( sizeof (*networkGame)*NUM_SEARCH_ROWS);
-  for (i=0; i<NUM_SEARCH_ROWS; i++) {
-    (networkGamehis[i]) = malloc(sizeof(networkGame));
-    if (i<10) {
-      (*networkGamehis[i]).port=cfgServerhis[i].port;
-      (*networkGamehis[i]).host=malloc(strlen (cfgServerhis[i].name));
-      strcpy ((*networkGamehis[i]).host, cfgServerhis[i].name);
-      fprintf(stderr," %s \n",(*networkGamehis[i]).host);
-      (*networkGamehis[i]).game=" bla";
-      (*networkGamehis[i]).version=" bla";
-    }
-    (*networkGamehis[i]).ping=1;
-    (*networkGamehis[i]).numLives=1;
-    (*networkGamehis[i]).numWins=1;
-    (*networkGamehis[i]).frameRate=1;
+  /* allocate pointer memory for each row */
+  networkGamehis = calloc(NUM_SEARCH_ROWS, sizeof (*networkGame));
+  assert(networkGamehis != NULL);
+  for (i=0; i<NUM_SEARCH_ROWS && i<10 && cfgServerhis[i].name != NULL; i++) {
+    /* allocate network game struct for each valid row */
+    networkGamehis[i] = malloc(sizeof(networkGame));
+    assert(networkGamehis[i] != NULL);
+    networkGamehis[i]->port = cfgServerhis[i].port;
+    networkGamehis[i]->host = cfgServerhis[i].name;
+    networkGamehis[i]->game ="connect";
+    networkGamehis[i]->version ="???";
+    networkGamehis[i]->ping = 1;
+    networkGamehis[i]->numLives = 1;
+    networkGamehis[i]->numWins = 1;
+    networkGamehis[i]->frameRate = 1;
   }
   MenuClear ();
   /* Title */
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "History Ips");
   /* list of games */
   MenuSetActive (MenuAddGameHeader (SEARCH_LEFT, SEARCH_TOP, SEARCH_WIDTH), XBFalse);
-  for (i = 0; i < 10; i ++) {
+  for (i = 0; i < 10 && networkGamehis[i] != NULL; i ++) {
     networkItem[i] = MenuAddGameEntry (SEARCH_LEFT, SEARCH_ROW(i), SEARCH_WIDTH,(const XBNetworkGame **) (networkGamehis)+i, ButtonStartLanGamehis);
     MenuSetActive (networkItem[i], XBTrue);
   }
