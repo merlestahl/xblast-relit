@@ -644,6 +644,21 @@ Network_CreateLocalPlayers(unsigned id)
     /* set player, updates player counts */
     Network_SetPlayer (id, p, GUI_StringToAtom (name) );
     Dbg_Network ("hostPlayer[%u][%d] = %s\n", id, p, name);
+    if (localId == id) {
+      switch (cfg.players.control[p]) {
+      case XBPC_RightKeyboard:
+	Dbg_Network("local player #%u on right keyboard, enabling chat\n");
+	Chat_AddEventCode(p, XBE_KEYB_1);
+	break;
+      case XBPC_LeftKeyboard:
+	Dbg_Network("local player #%u on left keyboard, enabling chat\n");
+	Chat_AddEventCode(p, XBE_KEYB_2);
+	break;
+      default:
+	Dbg_Network("local player #%u has no keyboard control, no chatting\n");
+	break;
+      }
+    }
   }
   Dbg_Network("created %u players, total %u\n", cfg.players.num, players);
   return cfg.players.num;
@@ -729,9 +744,6 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
     }
   } else {
     Dbg_Network ("received player config for %u(%u)\n", id, player);
-  }
-  if (localId == id && player < NUM_KEYB_CONTROLS) {
-    Chat_AddEventCode(player, keyEventType[player]);
   }
   return atom;
 } /* Network_ReceivePlayerConfig */
