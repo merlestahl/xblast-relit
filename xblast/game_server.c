@@ -127,10 +127,10 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	  netEvent == XBNW_Error ||
 	  netEvent == XBNW_Disconnected) {
 	XBPlayerHost host = XBPH_Client1 + id - 1;
-
+#ifdef DEBUG
 	if(waitEvent>=XBNW_P0)
-	  fprintf(stderr," player won here %i remote %i\n",waitEvent,netEvent);
-	
+	  Dbg_Out(" player won here %i remote %i\n",waitEvent,netEvent);
+#endif
 	for (i = 0; i < serverGame.players.num; i ++) {
 	  if (serverGame.players.host[i] == host) {
 	    playerWait[i] = XBFalse;
@@ -143,13 +143,13 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	}
       }else
 	{
-
+	  /* async check */
 	  if(waitEvent>=XBNW_P0){
 	    if(netEvent>=XBNW_P0){
 	      for(j=0;j<MAX_PLAYER+1;j++){/* +1 cause draw */
-		fprintf(stderr,"(not equal) waitEvent %i netEvent %i %i %i\n",waitEvent,netEvent,j,XBNW_MAX-j);
+		Dbg_Out("(not equal) waitEvent %i netEvent %i %i %i\n",waitEvent,netEvent,j,XBNW_MAX-j);
 		if(XBNW_MAX-j==netEvent){
-		  fprintf(stderr," async player won here %i remote %i\n",waitEvent,netEvent);
+		  Dbg_Out(" async player won here %i remote %i\n",waitEvent,netEvent);
 		  async=XBTrue; 
 		  return async;
 		}
@@ -171,9 +171,10 @@ SyncWithClients (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
   if (showMsg) {
     SetMessage ("Waiting for others ...", XBTrue);
   }
+  /* check if async */
   if(WaitForClientEvent (syncEvent, needFlush))
     {
-      fprintf(stderr," sending level ERROR ASYNC\n");
+      Dbg_Out(" sending level ERROR ASYNC\n");
       Server_SendSync ( XBNW_ASYNC);
       return XBFalse;
     }else{
@@ -301,7 +302,8 @@ ServerRunLevel (int numActive, const DBRoot *level)
 	   (numActive > 1 || NumberOfExplosions () != 0) );
   /* tell client game ist over */
   Server_FinishPlayerAction (gameTime + 1);
-  /* calc result etc */
+   /* calc result for async check, XBFalse to not store the game and not cause draws 
+      or false wins */
   LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBFalse);
   event=XBNW_P0;
   if (lastTeam <= MAX_PLAYER) {
@@ -318,8 +320,9 @@ ServerRunLevel (int numActive, const DBRoot *level)
   }
   /* wait for clients to acknowledge */
   // SyncWithClients (XBNW_SyncLevelResult, XBTrue, XBFalse);
-  
-  fprintf(stderr,"Level End  wainting event %i \n",event);
+  /* check if all clients are sync with server, if true store level, else send async 
+      for all and not store level */
+  Dbg_Out("Level End  wainting event %i \n",event);
   if(SyncWithClients (event, XBTrue, XBFalse)){
     msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
     /* show message and winner Animation */
