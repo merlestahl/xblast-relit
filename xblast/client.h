@@ -74,7 +74,6 @@ extern XBBool Client_DgramEvent (XBClientConstants);
 extern void Client_ReceiveGameConfig (unsigned, const char *data);
 extern void Client_ReceivePlayerConfig (unsigned, unsigned, const char *data);
 extern void Client_ReceiveDgramPort (unsigned id, unsigned short);
-extern void Client_ReceiveId (unsigned id);
 extern void Client_ReceivePingTime (unsigned clientID, int ping);
 extern void Client_ReceiveGameConfigReq(unsigned);
 extern void Client_ReceivePlayerConfigReq(unsigned);
@@ -93,7 +92,6 @@ extern void Client_ReceiveAsync(XBBool as);
 extern void Client_ReceiveDisconnect (unsigned);
 
 /* retrieving local data */
-extern unsigned Client_ID();
 extern unsigned Client_GetHostState (unsigned id);
 extern int  Client_GetPingTime (unsigned clientID);
 extern unsigned Client_GetHostState (unsigned id);

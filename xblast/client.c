@@ -69,9 +69,6 @@ static XBNetworkGameList *lastGame  = NULL;
 static XBNetworkGameList *nextGame  = NULL;
 static unsigned           numGames  = 0;
 
-/* server assigned client id, 0xFF for none */
-static unsigned           serial;
-
 /* player actions received for game time and each in-game player */
 /* TODO: check player counts when new clients connect ! */
 static PlayerAction       playerAction[GAME_TIME+1][MAX_PLAYER];
@@ -88,21 +85,6 @@ static XBBool             async;
  */
 static void PollDatagram (const struct timeval *tv);
 
-/*******************
- * initialization  *
- *******************/
-
-/*
- * init client data - local
- */
-static void
-InitLocalData ()
-{
-  Dbg_Client("Initializing client data\n");
-  Chat_Clear();
-  serial = 0xFF;
-} /* InitClient */
-
 /****************************
  * connecting/disconnecting *
  ****************************/
@@ -113,11 +95,10 @@ InitLocalData ()
 XBBool
 Client_Connect (CFGGameHost *cfg)
 {
-  /* inits */
-  InitLocalData();
-  /* clear network data */
-  /* assert (XBNT_None == Network_GetType()); */
+  /* clear network and chat data */
+  Dbg_Client("clearing all network and chat data\n");
   Network_Clear();
+  Chat_Clear();
   /* create communication */
   Dbg_Client("trying to join game at %s:%u\n", cfg->name,cfg->port);
   assert (comm == NULL);
@@ -171,7 +152,6 @@ Client_Disconnect ()
   Client_DgramDisconnect();
   Network_Clear();
   Network_ClearEvents();
-  serial = 0xFF;
 } /* Client_Disconnect */
 
 /***************************
@@ -239,7 +219,6 @@ Client_StreamEvent (XBClientConstants code)
   default:
     Dbg_Client("unknown error (%u) on stream to server, disconnecting\n",code);
   }
-  serial = 0xff;
   Client_DgramDisconnect();
   Network_Clear();
   /* queue event for GUI display */
@@ -271,7 +250,6 @@ Client_DgramEvent (XBClientConstants code)
   default:
     Dbg_Client("unknown event (%u) on dgram to server, disconnecting\n",code);
   }
-  serial = 0xff;
   Network_Clear();
   Client_StreamDisconnect();
   /* queue event for GUI display */
@@ -394,7 +372,7 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
   assert (dgram == NULL);
 
   /* this is the first time we learn our id from server */
-  Client_ReceiveId(id);
+  Network_ReceiveLocalHostId(id);
   /* first check if we are using NAT to get to the server */
   Dbg_Client("receiving dgram port #%u on server\n", port);
   if (id != 0 && id < MAX_HOSTS) {
@@ -426,16 +404,6 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
   Dbg_Client("starting to poll for pings\n");
   GUI_AddPollFunction (PollDatagram);
 } /* Client_ReceiveDgramPort */
-
-/*
- * receive id on server
- */
-void
-Client_ReceiveId(unsigned id)
-{
-  Dbg_Client("received id #%u\n",id);
-  serial = id;
-} /* Client_ReceiveId */
 
 /*
  * received ping time for one client
@@ -478,7 +446,7 @@ Client_ReceivePlayerConfigReq(unsigned player)
 {
   CFGGamePlayers cfgPlayers;
 
-  Dbg_Client("server requests player config for player %u(%u)\n", serial, player);
+  Dbg_Client("server requests player config for player %u(%u)\n", Network_GetLocalId(), player);
   /* check player index */
   if (player >= NUM_LOCAL_PLAYER) {
     Dbg_Client("invalid player number !\n");
@@ -508,7 +476,7 @@ Client_ReceivePlayerConfigReq(unsigned player)
     C2S_PlayerDataNotAvailable(comm, player);
     return;
   }
-  Dbg_Client("successfully queued player config for %u(%u)\n", serial, player);
+  Dbg_Client("successfully queued player config for %u(%u)\n", Network_GetLocalId(), player);
 } /* Client_ReceivePlayerConfigReq */
 
 /*
@@ -678,15 +646,6 @@ Client_ReceiveAsync(unsigned ev)
 /************************
  * local data retrieval *
  ************************/
-
-/*
- * return client id
- */
-unsigned
-Client_ID ()
-{
-  return serial;
-} /* Client_ID */
 
 /*
  * retrieve host state for a host

@@ -44,6 +44,7 @@ static XBNetworkEventQueue *queueLast  = NULL;
 
 /* network type */
 static XBNetworkType nettype = XBNT_None;
+static unsigned char localId = MAX_HOSTS;
 
 /* player atoms and player count */
 static int players = 0;
@@ -104,13 +105,14 @@ Network_ClearHost(unsigned id)
 } /* Network_ClearHost */
 
 /*
- * clear all host and event data
+ * clear all host, event, chat and version data
  */
 void
 Network_Clear()
 {
   unsigned id, pl;
   /* clear data */
+  localId = MAX_HOSTS;
   players = 0;
   memset(hostPlayer, 0, sizeof(hostPlayer));
   memset(hostPlayer2, 0, sizeof(hostPlayer2));
@@ -274,16 +276,22 @@ Network_SetType (XBNetworkType type)
  ************/
 
 /*
+ * receive local host id
+ */
+void
+Network_ReceiveLocalHostId(unsigned id)
+{
+  Dbg_Network("receiving local host id = %u\n", id);
+  localId = id & 0xFF;
+} /* Network_ReceiveLocalHostId*/
+
+/*
  * get local host id
  */
 unsigned char
 Network_LocalHostId()
 {
-  switch (nettype) {
-  case XBNT_Server: return 0;
-  case XBNT_Client: return Client_ID();
-  default: return MAX_HOSTS;
-  }
+  return localId;
 } /* Network_LocalHostId*/
 
 /**************

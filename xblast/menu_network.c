@@ -231,9 +231,9 @@ HostChangeLocal (unsigned id, XBHostState *cur) {
     case XBHS_None: return XBFalse;
     case XBHS_Wait: *cur = XBHS_Out; break;
     case XBHS_Server: *cur = XBHS_Out; break;
-    case XBHS_In: *cur = (id==Client_ID()) ? XBHS_Ready : XBHS_Out; break;
+    case XBHS_In: *cur = (id==Network_LocalHostId()) ? XBHS_Ready : XBHS_Out; break;
     case XBHS_Out: *cur = XBHS_In; break;
-    case XBHS_Ready: *cur = (id==Client_ID()) ? XBHS_In : XBHS_Out; break;
+    case XBHS_Ready: *cur = (id==Network_LocalHostId()) ? XBHS_In : XBHS_Out; break;
     default: break;
     }
     Client_SendHostStateReq(id,*cur);
@@ -402,7 +402,7 @@ HostChangeLocal (unsigned id, XBHostState *cur) {
     Server_ReceiveHostStateReq(0,id,*cur);
     return XBTrue;
   case XBNT_Client:
-    if (id==Client_ID()) {
+    if (id==Network_LocalHostId()) {
       /* request for local host item */
       switch (Network_GetHostState(id)) {
       case XBHS_In:

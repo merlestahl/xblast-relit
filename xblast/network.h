@@ -112,6 +112,7 @@ extern XBNetworkType Network_GetType ();
 extern void Network_SetType (XBNetworkType type);
 
 /* local host id */
+extern void Network_ReceiveLocalHostId(unsigned id);
 extern unsigned char Network_LocalHostId();
 
 /* ping times */

@@ -85,6 +85,8 @@ Server_StartListen (CFGGameHost *cfg)
   Network_Clear();
   Network_ClearEvents();
   Chat_Clear();
+  /* receive local host id */
+  Network_ReceiveLocalHostId(0);
   /* receive local game config */
   if (! Server_ReceiveGameConfig(0, NULL)) {
     Dbg_Server("listen failed, local game config error\n");
@@ -94,6 +96,7 @@ Server_StartListen (CFGGameHost *cfg)
   for (p = 0; p < cfgGame.players.num; p++) {
     if (!Server_ReceivePlayerConfig(0, p, NULL)) {
       Dbg_Server("failed to setup local player #%u\n", p);
+      return XBFalse;
     }
   }
   /* receive ping */
