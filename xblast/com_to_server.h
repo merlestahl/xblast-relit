@@ -35,6 +35,8 @@ extern const char *C2S_ServerName (XBComm *);
 extern const char *C2S_ClientName (XBComm *);
 extern void C2S_SendDgramPort (XBComm *, unsigned short);
 extern void C2S_Sync (XBComm *, XBNetworkEvent);
+extern void C2S_SendWinner (XBComm *comm, unsigned team);
+extern void C2S_LevelCheck (XBComm *comm, XBBool rej);
 
 #endif
 /*

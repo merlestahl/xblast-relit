@@ -34,6 +34,7 @@
  */
 extern XBComm *S2C_CreateComm (const XBSocket *socket);
 extern XBBool S2C_Connected (unsigned id);
+extern void S2C_ShowConnected (void);
 extern const char *S2C_HostName (unsigned id);
 extern const char *S2C_LocalName (unsigned id);
 
@@ -51,6 +52,14 @@ extern void S2C_Sync (unsigned id, XBNetworkEvent event);
 extern void S2C_SendHostState (unsigned id, unsigned hostId, XBBool isIn);
 /* KOEN */
 extern void S2C_SendTeamState (unsigned id, unsigned hostId, unsigned team);
+
+/* level negotiation */
+extern void S2C_SendLevelActivate (unsigned id);
+extern void S2C_SendLevelReset (unsigned id);
+
+/* level async checking */
+extern void S2C_SendLevelAsync (unsigned id);
+extern void S2C_SendLevelSync (unsigned id);
 
 #endif
 /*

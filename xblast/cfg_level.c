@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -22,7 +22,6 @@
  */
 
 #include "cfg_level.h"
-
 #include "atom.h"
 #include "str_util.h"
 #include "util.h"
@@ -884,6 +883,36 @@ SendLevelConfig (XBSndQueue *queue, XBTeleCOT cot, const DBRoot *level)
   assert (tele != NULL);
   Net_SendTelegram (queue, tele);
 } /* SendLevelConfig */
+
+/*
+ * send level data to host
+ */
+void
+DebugLevelConfig (const DBRoot *level)
+{
+  XBTeleIOB        iob;
+  int              j;
+  const DBSection *section;
+  size_t           len;
+  char             buffer[256];
+
+  /* sanity check */
+  assert (level != NULL);
+  /* first send level atom (aka filename) */
+  Dbg_Out("%s\n", GUI_AtomToString (DB_Atom (level) ) );
+  /* iterate sections */
+  for (iob = 0; iob < NUM_IOBS; iob ++) {
+    section = DB_GetSection (level, IOBToSection (iob));
+    if (NULL != section) {
+      /* iterate entries */
+      j = 0;
+      while (0 < (len = DB_PrintEntry (buffer, section, j) ) ) {
+	Dbg_Out("%s\n",buffer);
+	j ++;
+      }
+    }
+  }
+} /* DebugLevelConfig */
 
 /*
  * clear remote level config

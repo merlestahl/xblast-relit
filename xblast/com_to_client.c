@@ -105,6 +105,12 @@ HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
       Server_ReceiveDgramPort (toClient->serial, value);
     }
     return XCR_OK;
+  case XBT_ID_LevelConfig:
+    Server_ReceiveLevelCheck (toClient->serial, Net_TeleIOB(tele) );
+    return XCR_OK;
+  case XBT_ID_WinnerTeam:
+    Server_ReceiveWinnerTeam (toClient->serial, Net_TeleIOB(tele) );
+    return XCR_OK;
   default:
     return XCR_OK;
   }
@@ -235,6 +241,22 @@ S2C_Connected (unsigned id)
   assert (id > 0);
   assert (id < MAX_HOSTS);
   return (commList[id] != NULL);
+} /* S2C_Connected */
+
+/*
+ * output all connected clients
+ */
+void
+S2C_ShowConnected (void)
+{
+  unsigned id;
+  fprintf(stderr,"Connected client id's: ");
+  for (id=1; id<MAX_HOSTS; id++) {
+    if (S2C_Connected(id)) {
+      fprintf(stderr,"%i ",id);
+    }
+  }
+  fprintf(stderr,"\n");
 } /* S2C_Connected */
 
 /*
@@ -487,7 +509,56 @@ S2C_SendTeamState (unsigned id, unsigned hostID, unsigned team)
   Net_SendTelegram (commList[id]->stream.sndQueue, 
 		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChange, (XBTeleIOB) hostID, tmp, strlen (tmp) + 1) );
 
-} /* S2C_SendHostState */
+} /* S2C_SendTeamState */
+
+void
+S2C_SendLevelActivate (unsigned id)
+{
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  Net_SendTelegram (commList[id]->stream.sndQueue,
+		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_LevelConfig, (XBTeleIOB) 1, NULL, 0));
+} /* S2C_SendLevelActivate */
+
+void
+S2C_SendLevelReset (unsigned id)
+{
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  Net_SendTelegram (commList[id]->stream.sndQueue,
+		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_LevelConfig, (XBTeleIOB) 0, NULL, 0));
+} /* S2C_SendLevelReset */
+
+void
+S2C_SendLevelAsync (unsigned id)
+{
+  XBNetworkEvent ev = XBNW_SyncLevelResult;
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  Net_SendTelegram (commList[id]->stream.sndQueue,
+		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_Async, (XBTeleIOB) ev, NULL, 0));
+} /* S2C_SendLevelAsync */
+
+void
+S2C_SendLevelSync (unsigned id)
+{
+  XBNetworkEvent ev = XBNW_SyncLevelResult;
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  Net_SendTelegram (commList[id]->stream.sndQueue,
+		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_Sync, (XBTeleIOB) ev, NULL, 0));
+} /* S2C_SendLevelOkay */
 
 /*
  * end of file com_to_client.c

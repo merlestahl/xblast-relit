@@ -79,6 +79,20 @@ extern void   Client_ReceiveReply (const char *host, unsigned short port, int pi
 				   const char *game, int numLives , int numWins , int frameRate);
 extern const XBNetworkGame * Client_NextNetworkGame (void);
 
+
+extern void Client_LevelRejection(XBBool);
+extern void Client_LevelFix(XBBool);
+extern XBBool Client_RejectsLevel(void);
+extern XBBool Client_FixedLevel(void);
+extern void Client_ActivateLevel (unsigned);
+extern void Client_SendLevelCheck ();
+
+extern void Client_SetLevelAsync(XBBool);
+extern XBBool Client_LevelAsynced(void);
+extern void Client_SendWinner(unsigned team);
+extern void Client_ReceiveAsync(unsigned as);
+
+
 #endif 
 /*
  * end of file client.h

@@ -58,9 +58,11 @@ typedef enum {
   XBT_ID_LevelConfig,       /* level data */
   XBT_ID_DgramPort,         /* port for datagram connection */
   XBT_ID_Sync,              /* synchronisation between client and server */
+  XBT_ID_Async,             /* client and server asynced */
   XBT_ID_HostIsIn,          /* host is in game */
   XBT_ID_HostIsOut,         /* host is out of game */
   XBT_ID_TeamChange,        /* Team Change */
+  XBT_ID_WinnerTeam,        /* Client sends winner team for level */
   XBT_ID_GameStat,          /* Host sends game statistics */
   XBT_ID_PID,               /* Central sends PID */
   /* --- */

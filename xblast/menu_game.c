@@ -54,7 +54,8 @@ static CFGGameSetup gameSetup  = {
   XBFalse,   /* demo on DEMOFIX*/
   XBTM_None, /* team mode */
   XBTrue,    /* XBCC not rated */
-  2,         /* number of rec lives (of valid if 1. XBTrue) */ 
+  XBFalse,   /* bot */
+  2,         /* number of rec lives (valid if 1. XBTrue) */ 
 };
 static MENU_ID idButtonCentral;
 static MENU_ID idButtonStart;
@@ -547,9 +548,8 @@ CreateSetupItems (int x, CFGGameSetup *gameSetup, XBBool networkGame)
   MenuAddComboBool (x-6*CELL_W, MENU_ROW (5), 5*CELL_W, "Recom. Lives:",     2*CELL_W, &gameSetup->ifRecLives);
   }
   else{
-  MenuAddComboBool (x, MENU_ROW (7), 5*CELL_W, "Recom. Lives:",     2*CELL_W, &gameSetup->ifRecLives);
     MenuAddComboBool (x, MENU_ROW (6), 5*CELL_W, "Bot:", 2*CELL_W, &gameSetup->bot);
-
+  MenuAddComboBool (x, MENU_ROW (7), 5*CELL_W, "Recom. Lives:",     2*CELL_W, &gameSetup->ifRecLives);
   }
 } /* CreateSetupItems */
 

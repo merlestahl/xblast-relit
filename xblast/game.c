@@ -526,6 +526,7 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
   XBBool      activeTeams = XBFalse;
   XBBool      outOfTime   = XBFalse;
   XBBool      drawGame    = XBFalse;
+  XBBool      async       = XBFalse;
   int         numWinners  = 0;
   int         numLoosers  = 0;
   double      pointWinner = 0.0;
@@ -535,7 +536,7 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
   /* sanity check */
   assert (lastTeam != NULL);
   /* any player(s) left */
-  *lastTeam = MAX_PLAYER;
+  *lastTeam = -1;
   for (i = 0; i < numPlayers; i ++) {
   if(!store){
     if (player_stat[i].dying) {
@@ -547,7 +548,14 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
     if (won[i]) {
       activeTeams = XBTrue;
       /* increment victories */
+      if(*lastTeam!=-1&&*lastTeam!=player_stat[i].team)
+	{
+	  async=XBTrue;
+	}
+      else
+	{
       *lastTeam   = player_stat[i].team;
+	}
       //KOEN
       //player_stat[i].victories ++;
     }
@@ -594,7 +602,7 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
 	if(won[i]) {
 	  j--;
 	  if(j==0) { 
-	    Dbg_Out("Win msg of %i\n", i);
+	    Dbg_Out("Win msg of %i %s\n", i,msg);
 	    msg = p_string[i].winlevel; 
 	  }
 	}
@@ -613,6 +621,7 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
     StoreLevelStat (DB_Atom (level), atomDrawGame,  drawGame,  0.0);
   }
   /* that's all */
+  if(async)*lastTeam=2<<8;
   return msg;
 } /* LevelResult */
 

@@ -390,7 +390,7 @@ score_bonus (int x, int y)
   bonus = GetBlockExtra (x, y);
  
   if (bonus == BTBomb || bonus == BTRange)
-    bonus = BONUS_SIMPLE;
+    bonus = BONUS_SIMPLE+200;
   else if (bonus == BTSpecial||bonus == BTExtra )
     {
       if(specialExtraFunc !=SpecialExtraPoison){
@@ -745,7 +745,7 @@ calc_laby_perf()
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doBombClick == BombClickRandomdir) {
-	  p->dir = (BMDirection) (int)((float)rand()/(RAND_MAX+1))*MAX_DIR;//(GameRandomNumber1 (4) + 1);
+	  p->dir = (GameRandomNumber1 (4) + 1);
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doBombClick == BombClickRebound) {
@@ -824,7 +824,7 @@ calc_laby_perf()
 	    p->dx = 0;
 	    p->dy = 0;
 	  } else if (doPlayerClick == BombClickRandomdir) {
-	    p->dir = (BMDirection)(int)((float)rand()/(RAND_MAX+1))*MAX_DIR;// (GameRandomNumber1(4) + 1);
+	    p->dir =  (GameRandomNumber1(4) + 1);
 	    p->dx = 0;
 	    p->dy = 0;
 	  } else if (doPlayerClick == BombClickRebound) {
@@ -1053,7 +1053,7 @@ souhaite_poser_bombe (BMPlayer *ps)
     return XBFalse;
 
   /* Aucune raison particulière de poser... au hasard près */
-  if (score == 0 &&(int)(((float)rand()/(RAND_MAX+1))*PROB_POSER)!=0 )// GameRandomNumber1 (PROB_POSER) != 0)
+  if (score == 0 && GameRandomNumber1 (PROB_POSER) != 0)
     return XBFalse;
   
   /* S'il reste au moins un autre joueur vivant, j'essaie de poser */
@@ -1092,7 +1092,7 @@ static int old_dir=0;
   {
     /* Ajout d'un petit bonus aléatoire si la case est sûre */
     if (perf_max[dir] > 10 * LONG_FUSE)
-      perf_max[dir] +=(int)((float)rand()/(RAND_MAX+1))*11; //GameRandomNumber1 (10);
+      perf_max[dir] +=GameRandomNumber1 (10);
     
     /* Je choisis la destination ayant la meilleure performance */
     // if(dir==old_dir && dir!=0) perf_max[dir]+=50;
@@ -1278,7 +1278,7 @@ actions (BMPlayer *ps)
 	i=1;
 	dx=1;
 	conversion_direction (choix_dir, &dx, &dy);
-	if(!CheckBomb(x-olddx,y-olddy))i=0;
+      	if(!CheckBomb(x-olddx,y-olddy))i=0;
 	/* pas verifier si ma position est libre */
 	
 	if(dx-1!= 0 && dy!=0)
@@ -1314,6 +1314,7 @@ actions (BMPlayer *ps)
 	  vote_poser = XBTrue;
 	}
       }
+      //  if(
     }
   }
 

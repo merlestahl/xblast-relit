@@ -71,6 +71,7 @@ extern XBAtom        GetNextLevel  (void);
 extern const DBRoot *LoadLevelFile (XBAtom atom);
 
 extern void 	     SendLevelConfig        (XBSndQueue *queue, XBTeleCOT cot, const DBRoot *level);
+extern void 	     DebugLevelConfig        (const DBRoot *level);
 extern void 	     ClearRemoteLevelConfig (void);
 extern void 	     AddToRemoteLevelConfig (unsigned iob, const char *data);
 extern const DBRoot *GetRemoteLevelConfig   (void);

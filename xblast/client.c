@@ -64,6 +64,10 @@ static unsigned           numGames  = 0;
 static int                pingTime[MAX_HOSTS];
 static PlayerAction       playerAction[GAME_TIME+1][MAX_PLAYER];
 
+static XBBool             rejected;
+static XBBool             async;
+static XBBool             fixed;
+
 /*
  * local prototypes
  */
@@ -187,7 +191,7 @@ Client_ReceiveLevelConfig (unsigned iob, const char *data)
     return;
   }
   /* yes, all data received */
-  Dbg_Out ("server send level config\n");
+  rejected = XBFalse; /* TODO: check remote level config */
   Network_QueueEvent (XBNW_LevelConfig, 0);
 } /* Client_ServerLevelConfig */
 
@@ -637,6 +641,83 @@ Client_NextNetworkGame (void)
   nextGame =  nextGame->next;
   return ptr;
 } /* Client_NextNetworkGame */
+
+void
+Client_LevelRejection(XBBool rej)
+{
+  Dbg_Out("+++LEVEL+++ setting level rejection to %i\n", rej);
+  rejected = rej;
+}
+void
+Client_LevelFix(XBBool fx)
+{
+  Dbg_Out("+++LEVEL+++ setting level fix to %i\n", fx);
+  fixed = fx;
+}
+XBBool
+Client_RejectsLevel(void)
+{
+  Dbg_Out("+++LEVEL+++ querying level rejection = %i\n", rejected);
+  return rejected;
+}
+XBBool
+Client_FixedLevel(void)
+{
+  Dbg_Out("+++LEVEL+++ querying level fix = %i\n", fixed);
+  return fixed;
+}
+void
+Client_ActivateLevel (unsigned how)
+{
+  if (how == 0) {
+    Dbg_Out("+++LEVEL+++ received reset from server\n");
+    Client_LevelRejection(XBTrue);
+    /* clear level config in game_client: LevelFromServer */
+  } else {
+    Dbg_Out("+++LEVEL+++ received activation from server\n");
+    Client_LevelFix(XBTrue);
+  }
+  Network_QueueEvent (XBNW_LevelConfig, how);
+}
+
+void
+Client_SendLevelCheck ()
+{
+  Dbg_Out("+++LEVEL+++ sending LevelCheck(%i)\n",rejected);
+  if (NULL != comm) {
+    C2S_LevelCheck (comm, rejected);
+  }
+} /* Client_SendLevelCheck */
+
+void
+Client_SetLevelAsync(XBBool as)
+{
+  Dbg_Out("+++RESULT+++ setting async to %i\n",as);
+  async = as;
+}
+XBBool
+Client_LevelAsynced(void)
+{
+  Dbg_Out("+++RESULT+++ querying async=%i\n",async);
+  return async;
+}
+
+void
+Client_SendWinner(unsigned team)
+{
+  Dbg_Out("+++RESULT+++ sending winner team =%i\n",team);
+  if (NULL != comm) {
+    C2S_SendWinner (comm, team);
+  }
+}
+
+void
+Client_ReceiveAsync(XBBool as)
+{
+  Dbg_Out("+++RESULT+++ receiving async = %i\n",as);
+  async = as;
+  Network_QueueEvent(XBNW_SyncLevelResult,as);
+}
 
 /*
  * end of file client.c

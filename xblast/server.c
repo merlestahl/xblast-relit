@@ -45,6 +45,8 @@ static XBComm **query       = NULL; // XBCC
 static XBBool  fixedUdpPort = XBFalse;
 static XBBool  allowNat     = XBFalse;
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
+static unsigned  levelStatus[MAX_HOSTS];
+static unsigned   levelWinner[MAX_HOSTS];
 
 /*
  * Start to listen for clients
@@ -117,7 +119,7 @@ Server_StopListen (void)
   }
   if (query!=NULL) {
     /* Server_CloseNewGame(); */
-    /* Server_StopNewGame(); // for some reason if closed now socket does not flush */
+    /* Server_StopNewGame(); for some reason if closed now socket does not flush */
   }
 } /* Server_StopListen */
 
@@ -297,10 +299,10 @@ Server_SendStart (unsigned id)
 } /* Server_StartClient */
 
 /*
- * send level data to clients
+ * send random seed to clients
  */
 void
-Server_SendLevel (const DBRoot *level)
+Server_SendRandomSeed ()
 {
   unsigned client;
   unsigned seed = GetRandomSeed ();
@@ -308,6 +310,22 @@ Server_SendLevel (const DBRoot *level)
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
       S2C_SendRandomSeed (client, seed);
+    }
+  }
+} /* Server_ClientLevelConfig */
+
+/*
+ * send level data to clients
+ */
+void
+Server_SendLevel (const DBRoot *level)
+{
+  unsigned client;
+
+  Dbg_Out("+++LEVEL+++ sending level data to clienta\n");
+  S2C_ShowConnected();
+  for (client = 1; client < MAX_HOSTS; client ++) {
+    if (S2C_Connected (client) ) {
       S2C_SendLevelConfig (client, level);
     }
   }
@@ -596,7 +614,6 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
 #else
   for (i = 1, j = 0; (j == 0) && (i < numInter); i ++) {
 #endif
-
 #else
   Dbg_Out("Linux\n");
   for (i = 1, j = 0; (j == 0) && (i < numInter); i ++) {
@@ -606,7 +623,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
       j ++;
     }
   }
-   Server_RestartNewGame (1,"");
+  Server_RestartNewGame(1,"");
 } /* Server_StartCentralQuery */
 
 /*
@@ -662,6 +679,172 @@ Server_StopNewGame (void)
   free (query);
   query = NULL;
 } /* Server_StopQuery */
+
+
+void
+Server_ClearLevelStatus(void)
+{
+  unsigned i;
+  Dbg_Out("+++LEVEL+++ clearing level status\n");
+  for (i=0; i<MAX_HOSTS; i++) { levelStatus[i] = 255; } /* undefined value */
+}
+
+void
+Server_SetLevelStatus (unsigned id, XBBool val)
+{
+  assert(id < MAX_HOSTS);
+  Dbg_Out("+++LEVEL+++ level is ");
+  if (val) {
+    levelStatus[id] = 1;
+    Dbg_Out("accepted");
+  } else {
+    levelStatus[id] = 0;
+    Dbg_Out("rejected");
+  }
+  Dbg_Out(" by %i\n",id);
+}
+
+XBBool
+Server_LevelApproved(void)
+{
+  unsigned i;
+  Dbg_Out("+++LEVEL+++ querying level status = ");
+  for (i = 0; i<MAX_HOSTS; i++) {
+    if (levelStatus[i] != 255) {
+      if (levelStatus[i] == 0) {
+	Dbg_Out("rejected\n");
+	return XBFalse;
+      }
+    }
+  }
+  Dbg_Out("approved\n");
+  return XBTrue;
+}
+
+
+void
+Server_SendLevelActivate()
+{
+  unsigned clientID;
+  Dbg_Out("+++LEVEL+++ sending activation to clients\n");
+  S2C_ShowConnected();
+  /* to all connected client */
+  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
+    if (S2C_Connected (clientID) ) {
+      S2C_SendLevelActivate (clientID);
+    }
+  }
+}
+
+void
+Server_SendLevelReset()
+{
+  unsigned clientID;
+
+  Dbg_Out("+++LEVEL+++ sending reset to clients\n");
+  S2C_ShowConnected();
+  /* to all connected client */
+  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
+    if (S2C_Connected (clientID) ) {
+      S2C_SendLevelReset (clientID);
+    }
+  }
+}
+
+void
+Server_ReceiveLevelCheck(unsigned id, unsigned stat)
+{
+  Dbg_Out("+++LEVEL+++ receiving level status at %i = %i\n",id,stat);
+  levelStatus[id] = stat;
+  Network_QueueEvent (XBNW_LevelConfig, id);
+}
+
+void
+Server_ClearLevelWinners(void)
+{
+  unsigned i;
+  Dbg_Out("+++RESULT+++ clearing winner list\n");
+  for (i=0; i<MAX_HOSTS; i++) { levelWinner[i] = 255; } /* undefined value */
+}
+
+
+void
+Server_SetLevelWinners (unsigned id, unsigned team)
+{
+  assert(id < MAX_HOSTS);
+  Dbg_Out("+++RESULT+++ set winner at %i to %i\n", id, team);
+  levelWinner[id] = team;
+}
+
+void
+Server_ReceiveWinnerTeam(unsigned id, unsigned team)
+{
+  assert(id > 0);
+  assert(id < MAX_HOSTS);
+  Dbg_Out("+++RESULT+++ receiving winner at %i = %i\n", id, team);
+  levelWinner[id] = team;
+  Network_QueueEvent (XBNW_SyncLevelResult, id);
+}
+
+XBBool
+Server_LevelAsync()
+{
+
+  CFGGame   cfgGame;
+  CFGPlayer cfgPlayer;
+  unsigned i;
+  unsigned win = 255;
+  /* prepare database */
+  /* Step 1: game setup 
+  if (RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
+    StoreGame (CT_Remote, atomLocal, &cfgGame);
+    }*/
+  Dbg_Out("+++RESULT+++ querying level winners = ");
+  for (i = 0; i< MAX_HOSTS; i ++) {
+	 //cfgGame.players.num; i++) {
+    if (levelWinner[i] != 255) {
+      if (win == 255) {
+	win = levelWinner[i];
+      } else if (win != levelWinner[i]) {
+	Dbg_Out("async\n");
+	return XBTrue;
+      }
+    }
+  }
+  Dbg_Out("matching\n");
+  return XBFalse;
+}
+
+void
+Server_SendLevelSync()
+{
+  unsigned clientID;
+
+  /* to all connected client */
+  Dbg_Out("+++RESULT+++ Sending LevelSync to clients\n");
+  S2C_ShowConnected();
+  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
+    if (S2C_Connected (clientID) ) {
+      S2C_SendLevelSync (clientID);
+    }
+  }
+}
+
+void
+Server_SendLevelAsync()
+{
+  unsigned clientID;
+
+  /* to all connected client */
+  Dbg_Out("+++RESULT+++ Sending LevelAsync to clients\n");
+  S2C_ShowConnected();
+  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
+    if (S2C_Connected (clientID) ) {
+      S2C_SendLevelAsync (clientID);
+    }
+  }
+}
+
 
 /*
  * end of file server.c

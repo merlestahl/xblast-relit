@@ -297,9 +297,12 @@ GUI_SubtractPollFunction (XBPollFunction func)
     PollFuncList *ptr;
     for (ptr = pollList; ptr->next != NULL; ptr = ptr->next) {
       if (ptr->next->func == func) {
-	PollFuncList *save = ptr->next;
+		PollFuncList *save = ptr->next;
 	ptr->next = save->next;
-	free (save);
+	free (save);/*
+	ptr->func = NULL;
+	break;*/
+
       }
     }
   }
@@ -424,7 +427,7 @@ HandlePoll (void)
   PollFuncList *ptr,*save;
   struct timeval tv;
   
-  Dbg_Out ("poll begin %x\n", pollList);
+  //Dbg_Out ("poll begin %x\n", pollList);
   /*Dbg_Out ("poll\n");*/
   gettimeofday (&tv, NULL);
   for (ptr = pollList; ptr != NULL; ptr = ptr->next) {
@@ -432,7 +435,7 @@ HandlePoll (void)
     (*ptr->func) (&tv);
   }
 
-  Dbg_Out ("poll end %x\n", pollList);
+  // Dbg_Out ("poll end %x\n", pollList);
 } /* HandlePoll */
 
 /*

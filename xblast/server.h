@@ -41,6 +41,7 @@ extern void Server_SendHostState (unsigned id, XBBool in);
 extern void Server_SendTeamState (unsigned id, unsigned team);
 
 extern void Server_SendStart (unsigned id); 
+extern void Server_SendRandomSeed ();
 extern void Server_SendLevel (const DBRoot *level);
 extern void Server_SendSync (XBNetworkEvent);
 extern void Server_SendPlayerAction (int gameTime, const PlayerAction *action);
@@ -67,6 +68,21 @@ extern void   Server_RestartNewGame (int num, const char *score);
 /* GAMEONFIX */
 extern void   Server_CloseNewGame (void);
 extern void   Server_StopNewGame (void);
+
+void Server_ClearLevelStatus(void);
+void Server_SetLevelStatus (unsigned id, XBBool val);
+XBBool Server_LevelApproved(void);
+void Server_SendLevelActivate(void);
+void Server_SendLevelReset(void);
+void Server_ReceiveLevelCheck(unsigned id, unsigned stat);
+
+void Server_ClearLevelWinners(void);
+void Server_SetLevelWinners (unsigned id, unsigned team);
+void Server_ReceiveWinnerTeam(unsigned id, unsigned team);
+XBBool Server_LevelAsync(void);
+void Server_SendLevelSync(void);
+void Server_SendLevelAsync(void);
+
 
 #endif
 /*

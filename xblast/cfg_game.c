@@ -46,6 +46,7 @@ static CFGGame defaultGame = {
     XBFalse,   /* record demo file */
     XBTM_None, /* no team game */
     XBTrue,    /* XBCC not rated */
+    XBFalse,   /* bot */
     2,         /* number of rec lives (of valid if 1. XBTrue) */ 
   },
   {
@@ -167,7 +168,6 @@ StoreAnyGameSetup (DBRoot *db, XBAtom atom, const CFGGameSetup *game)
   DB_CreateEntryBool (section, atomBot,           game->bot);
   DB_CreateEntryInt  (section, atomInfoTime,      game->infoTime); // LRF
   DB_CreateEntryInt  (section, atomLevelOrder,    game->levelOrder);
-
   /* team mode */
   if (NULL != (key = DB_IntToString (convTeamModeTable, (int) game->teamMode) ) ) {
     DB_CreateEntryString (section, atomTeamMode, key);

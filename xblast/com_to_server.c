@@ -194,10 +194,13 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
   case XBT_ID_DgramPort:
     if (NULL != data && 1 == sscanf (data, "%u", &value) ) {
       Client_ReceiveDgramPort (Net_TeleIOB (tele), value);
-    }    
+    }
     break;
   case XBT_ID_Sync:
     Client_ReceiveSync (Net_TeleIOB (tele));
+    break;
+  case XBT_ID_Async:
+    Client_ReceiveAsync (Net_TeleIOB (tele));
     break;
   case XBT_ID_HostIsIn:
     Client_ReceiveHostState (Net_TeleIOB (tele), XBTrue);
@@ -208,7 +211,10 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
   case XBT_ID_TeamChange:
     if (NULL != data && 1 == sscanf (data, "%u", &value) ) {
       Client_ReceiveTeamState (Net_TeleIOB (tele), value);
-    }    
+    }
+    break;
+  case XBT_ID_LevelConfig:
+    Client_ActivateLevel( Net_TeleIOB (tele));
     break;
   default:
     break;
@@ -340,6 +346,32 @@ C2S_Sync (XBComm *comm, XBNetworkEvent event)
 
   Net_SendTelegram (stream->sndQueue, 
 		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Sync, (XBTeleIOB) event, NULL, 0) );
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+} /* C2S_Sync */
+
+void
+C2S_LevelCheck (XBComm *comm, XBBool rej)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+
+  Net_SendTelegram (stream->sndQueue, 
+		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_LevelConfig, rej? 0 : 1, NULL, 0) );
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+} /* C2S_LevelCheck */
+
+void
+C2S_SendWinner (XBComm *comm, unsigned team)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+
+  Net_SendTelegram (stream->sndQueue,
+		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_WinnerTeam, team, NULL, 0) );
   Socket_RegisterWrite (CommSocket (&stream->comm) );
 } /* C2S_Sync */
 
