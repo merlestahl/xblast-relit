@@ -50,7 +50,7 @@ extern void S2C_StartGame (unsigned id);
 extern void S2C_SendRandomSeed (unsigned id, unsigned seed);
 extern void S2C_SendLevelConfig (unsigned id, const DBRoot *db);
 extern void S2C_Sync (unsigned id, XBNetworkEvent event);
-extern void S2C_SendHostState (unsigned id, unsigned hostId, XBBool isIn);
+extern void S2C_SendHostState (unsigned id, unsigned hostId, unsigned state);
 /* KOEN */
 extern void S2C_SendTeamState (unsigned id, unsigned hostId, unsigned team);
 

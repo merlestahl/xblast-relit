@@ -51,6 +51,7 @@ static XBBool  beep     = XBFalse;
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
 static unsigned  levelStatus[MAX_HOSTS];
 static unsigned   levelWinner[MAX_HOSTS];
+static unsigned   hostState[MAX_HOSTS];
 static XBBool     isServer   = XBFalse;
 
 XBBool GetIsServer(){
@@ -69,7 +70,8 @@ Server_StartListen (CFGGameHost *cfg)
   CFGGame   cfgGame;
   CFGPlayer cfgPlayer;
   int               i;
-  /* prepare database */
+  /* init */
+  memset (hostState, 0xFF, sizeof (hostState));
   /* Step 1: game setup */
   if (RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
     StoreGame (CT_Remote, atomLocal, &cfgGame);
@@ -503,19 +505,40 @@ Server_SendSync (XBNetworkEvent event)
       S2C_Sync (clientID, event);
     }
   }
-} /* Server_SendSyncl */
+} /* Server_SendSync */
+
+/*
+ * receive host state change from client
+ */
+void
+Server_ReceiveHostState (unsigned id, unsigned state)
+{
+  assert(id < MAX_HOSTS);
+  hostState[id] = state;
+  Network_QueueEvent (XBNW_HostChange, id);
+} /* Server_ReceiveHostState */
+
+/*
+ * retrieve host state change from client
+ */
+unsigned
+Server_GetHostState (unsigned id)
+{
+  assert(id < MAX_HOSTS);
+  return hostState[id];
+} /* Server_GetHostState */
 
 /*
  * send host state to all clients
  */
 void
-Server_SendHostState (unsigned id, XBBool isIn)
+Server_SendHostState (unsigned id, unsigned state)
 {
   unsigned clientID;
 
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
-      S2C_SendHostState (clientID, id, isIn);
+      S2C_SendHostState (clientID, id, state);
     }
   }
 } /* Server_SendHostState */

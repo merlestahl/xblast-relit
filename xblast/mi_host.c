@@ -69,6 +69,7 @@ static const char *stateText[NUM_XBHS] = {
   "In",   /* XBHS_In */
   "Out",  /* XBHS_Out */
   "Srv",  /* XBHS_Server */
+  "Go!",  /* XBHS_Ready */
 };
 
 static const char *teamText[NUM_XBTS] = {

@@ -135,18 +135,14 @@ ButtonClientStart (void *par)
 } /* ButtonClientStart */
 
 /*
- * start network game as server
+ * count teams
  */
-static XBBool
-ButtonServerStart (void *par)
+static int
+CountTeams ()
 {
-  int            i, j, k, reinco, N;
-  XBPlayerHost   host;
-  XBAtom         gameAtom;
-  CFGGamePlayers cfgAllPlayers, cfgHostPlayers;
-  CFGGameSetup   cfgSetup;
+  int i, j, k, reinco;
 
-  N=0;
+  k=0;
   if(teamMode) {
     reinco=0;
     for (i = 0; i < MAX_HOSTS; i ++) {
@@ -154,17 +150,35 @@ ButtonServerStart (void *par)
 	if (teamState[i][j] >= XBTS_Red) {
 	  if(!(reinco&(1 << teamState[i][j]))) {
 	    reinco|=1 << teamState[i][j];
-	    N++;
+	    k++;
 	  }
 	}
       }
     }
-    if(N <= 1) { 
-      GUI_ErrorMessage ("Only one team you dumb fuck!");
-      return XBFalse;
+    if (k <= 1) {
+      return(-1);
     }
   }
+  return(k);
+}
+/*
+ * start network game as server
+ */
+static XBBool
+ButtonServerStart (void *par)
+{
+  int            i, j, k;
+  XBPlayerHost   host;
+  XBAtom         gameAtom;
+  CFGGamePlayers cfgAllPlayers, cfgHostPlayers;
+  CFGGameSetup   cfgSetup;
 
+  /* check team count*/
+  j = CountTeams();
+  if (j<0) {
+    GUI_ErrorMessage ("Only one team!");
+    return XBFalse;
+  }
   /* retrieve all player configs */
   j = 0;
   for (i = 0, host = XBPH_Server; i < MAX_HOSTS; i ++, host ++) {
@@ -343,15 +357,17 @@ HandleStartGame (unsigned clientID)
  * Handle network events "host state"
  */
 static void
-HandleHostState (unsigned clientID, XBBool isIn)
+HandleHostState (unsigned clientID, XBBool isServer)
 {
+  unsigned state;
   assert (clientID < MAX_HOSTS);
-  if (isIn) {
-    hostState[clientID] = XBHS_In;
+  if (isServer) {
+    state = Server_GetHostState(clientID);
   } else {
-    hostState[clientID] = XBHS_Out;
+    state = Client_GetHostState(clientID);
   }
-  Dbg_Out ("server changed host %u to %s\n", clientID, isIn ? "in" : "out");
+  hostState[clientID] = (XBHostState) state;
+  Dbg_Out ("server changed host %u to %u\n", clientID, state);
 } /* HandleHostState */
 
 /*
@@ -362,9 +378,9 @@ HandleTeamChange (unsigned clientID, unsigned teamID)
 {
   assert (clientID < MAX_HOSTS*NUM_LOCAL_PLAYER);
   teamState[clientID / NUM_LOCAL_PLAYER][clientID % NUM_LOCAL_PLAYER] = teamID;
-  /*  Dbg_Out ("server changed team %u (host %u, player %u) state to %u\n", clientID, 
-      (clientID / NUM_LOCAL_PLAYER),(clientID % NUM_LOCAL_PLAYER), teamID); */
-} /* HandleHostState */
+  Dbg_Out ("server changed team %u (host %u, player %u) state to %u\n", clientID,
+	   (clientID / NUM_LOCAL_PLAYER),(clientID % NUM_LOCAL_PLAYER), teamID);
+} /* HandleTeamChange */
 
 /*
  * handle network event "ping received"
@@ -396,26 +412,19 @@ HandleNetworkEvents (XBBool isServer)
     case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); 	  break;
     case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); 	  break;
     case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); 	  break;
-      /* game config received */       
+      /* game config received */
     case XBNW_GameConfig:        HandleGameConfig (clientID);      	  break;
-      /* one host has disconnected */	    
+      /* one host has disconnected */
     case XBNW_Disconnected:      HandleShutdown (clientID);        	  break;
-      /* error in connection to host */	      
+      /* error in connection to host */
     case XBNW_Error:             HandleShutdown (clientID);         	  break;
       /* ping received from client */
     case XBNW_PingReceived:      HandlePingReceived (clientID, isServer); break;
       /* server wants to start game */
     case XBNW_StartGame:         HandleStartGame (clientID);              break;
       /* server has changed host state */
-    case XBNW_HostIsIn:          
-      if (! isServer) {
-	HandleHostState (clientID, XBTrue);
-      }
-      break;
-    case XBNW_HostIsOut:          
-      if (! isServer) {
-	HandleHostState (clientID, XBFalse);
-      }
+    case XBNW_HostChange:
+      HandleHostState (clientID, isServer);
       break;
     case XBNW_TeamChange:
       //Dbg_Out("--- Team %u %u %u---\n", clientID, clientTeam, teamID);
@@ -523,10 +532,10 @@ UpdateFocus (void)
 } /* UpdateFocus */
 
 /*
- * send current host/team states on server to clients
+ * send changed team states on server to clients
  */
 static void
-CheckHostStates (void)
+CheckTeamStates (void)
 {
   unsigned i,j;
 
@@ -541,15 +550,20 @@ CheckHostStates (void)
       }
     }
   }
+} /* CheckTeamStates */
+
+/*
+ * send changed hosts states on server to clients
+ */
+static void
+CheckHostStates (void)
+{
+  unsigned i,j;
 
   for (i = 0; i < MAX_HOSTS; i ++) {
     if (oldHostState[i] != hostState[i]) {
       /* inform clients about state change */
-      switch (hostState[i]) {
-      case XBHS_In:  Server_SendHostState (i, XBTrue);  break;
-      case XBHS_Out: Server_SendHostState (i, XBFalse); break;
-      default:       break;
-      }
+      Server_SendHostState (i, (unsigned) hostState[i]);
       oldHostState[i] = hostState[i];
     }
   }
@@ -591,6 +605,7 @@ PollNetwork (void *par)
   /* check host states if server */
   if (isServer) {
     CheckHostStates ();
+    CheckTeamStates ();
   }
   /* check if chat lines have come in */
   CheckChat();
@@ -766,7 +781,7 @@ CreateTeamItems ()
 /*
  * create host items
  */
-static void 
+static void
 CreateHostItems (XBBool server)
 {
 #ifndef SMPF
@@ -900,7 +915,7 @@ CreateServerWaitMenu (void *par)
   CreatePlayerItems ();
   /* Title */
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Waiting for Clients");
- MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
+  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
   /* hosts */
   CreateHostItems (XBTrue);
 
@@ -929,6 +944,27 @@ ButtonClientDisconnect (void *par)
 } /* ButtonDisconnect */
 
 /*
+ * toggle in/ready host state, inform server
+ */
+static XBBool
+ButtonClientToggle (void *par)
+{
+  unsigned id = Client_ID();
+  fprintf(stderr,"+++ toggle id %u\n",id);
+  if (id < MAX_HOSTS) {
+    if (hostState[id] == XBHS_In) {
+      Client_SendHostState(XBHS_Ready);
+    } else if (hostState[id] == XBHS_Ready) {
+      Client_SendHostState(XBHS_In);
+    } else {
+      return XBFalse;
+    }
+    return XBTrue;
+  }
+  return XBFalse;
+} /* ButtonClientToggle */
+
+/*
  *
  */
 static XBBool
@@ -953,7 +989,8 @@ CreateClientWaitMenu (void *par)
 
  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
   /* Buttons */
-  MenuSetAbort (MenuAddHButton (9*CELL_W/2, MENU_BOTTOM, 6*CELL_W, "Disconnect", ButtonClientDisconnect, par) );
+  MenuSetAbort (MenuAddHButton (3*CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Disconnect", ButtonClientDisconnect, par) );
+  MenuSetDefault (MenuAddHButton (19*CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Toggle", ButtonClientToggle, par) );
   /* --- */
   MenuSetLinks ();
   /* that's all*/

@@ -66,6 +66,7 @@ typedef enum {
   XBT_ID_PID,               /* Central sends PID */
   XBT_ID_Async,             /* client and server asynced */
   XBT_ID_Chat,              /* Server/Client sends chat line */
+  XBT_ID_HostChange,        /* host changed state */
   /* --- */
   NUM_XBT_ID
 } XBTeleID;

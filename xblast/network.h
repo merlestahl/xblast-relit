@@ -47,13 +47,14 @@ typedef enum {
   XBNW_SyncLevelResult,   /* sync before level results are calculated */
   XBNW_SyncLevelEnd,      /* sync after level end */
   XBNW_SyncScoreboard,    /* sync after scoreboard 15*/
-  XBNW_HostIsIn,          /* hsot is in game */
+  XBNW_HostIsIn,          /* host is in game */
   XBNW_HostIsOut,         /* host is out of game */
   XBNW_TeamChange,        /* Team Change */
   XBNW_TeamChangeData,    /* Team Change Data*/
   XBNW_Error,             /* error while writung to host 20*/
   XBNW_PingReceived,      /* received ping from client  */
   XBNW_NetworkGame,       /* a new network game was added to the list */
+  XBNW_HostChange,        /* host state changed */
   /* no new message behind this line */
   XBNW_MAX
 } XBNetworkEvent;

@@ -63,8 +63,9 @@ static XBNetworkGameList *lastGame  = NULL;
 static XBNetworkGameList *nextGame  = NULL;
 static unsigned           numGames  = 0;
 static int                pingTime[MAX_HOSTS];
+static unsigned           hostState[MAX_HOSTS];
 static PlayerAction       playerAction[GAME_TIME+1][MAX_PLAYER];
-
+static unsigned           serial;
 static XBBool             rejected;
 static XBBool             async;
 static XBBool             fixed;
@@ -82,6 +83,8 @@ Client_Connect (CFGGameHost *cfg)
 {
   /* inits */
   memset (pingTime, 0xFF, sizeof (pingTime));
+  memset (hostState, 0xFF, sizeof (hostState));
+  serial = 0xFF;
   /* create communincation */
   assert (comm == NULL);
   comm = C2S_CreateComm (cfg);
@@ -90,6 +93,15 @@ Client_Connect (CFGGameHost *cfg)
   }
   return XBTrue;
 } /* Client_Connect */
+
+/*
+ * return client id
+ */
+unsigned
+Client_ID ()
+{
+  return serial;
+} /* Client_ID */
 
 /*
  * disconnect from server
@@ -117,6 +129,7 @@ void
 Client_SetDisconnected ()
 {
   comm = NULL;
+  serial = 0xFF;
 } /* Client_SetDisonnected */
 
 /*
@@ -236,7 +249,7 @@ Client_ReceiveDisconnect (unsigned id)
 } /* Client_ReceiveDisconnect */
 
 /*
- * server had sent datagram port
+ * server has sent datagram port
  */
 void
 Client_ReceiveDgramPort (unsigned id, unsigned short port)
@@ -247,6 +260,7 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
   assert (comm != NULL);
   assert (dgram == NULL);
 
+  serial = id;
   /* first check if we are using NAT to get to the server */
   if (id != 0 && id < MAX_HOSTS) {
     RetrieveGameHost (CT_Remote, atomArrayHost0[id], &cfgHost);
@@ -317,17 +331,34 @@ Client_SendSync (XBNetworkEvent event)
 } /* Client_SendSync */
 
 /*
+ * send host state to server
+ */
+void
+Client_SendHostState (unsigned state)
+{
+  C2S_SendHostState(comm, state);
+} /* Client_SendHostState */
+
+/*
  * server has send host state for a host
  */
 void
-Client_ReceiveHostState (unsigned id, XBBool isIn)
+Client_ReceiveHostState (unsigned id, unsigned state)
 {
-  if (isIn) {
-    Network_QueueEvent (XBNW_HostIsIn, id);
-  } else {
-    Network_QueueEvent (XBNW_HostIsOut, id);
-  }
+  assert( id < MAX_HOSTS);
+  hostState[id] = state;
+  Network_QueueEvent (XBNW_HostChange, id);
 } /* Client_ReceiveHostState */
+
+/*
+ * retrieve host state for a host
+ */
+unsigned
+Client_GetHostState (unsigned id)
+{
+  assert( id < MAX_HOSTS);
+  return hostState[id];
+} /* Client_GetHostState */
 
 /*
  * server has send team state for a host

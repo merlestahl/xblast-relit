@@ -126,6 +126,7 @@ HandleSpontaneous (XBCommToClient *toClient, const XBTelegram *tele)
   size_t      len;
   XBTeleIOB   iob;
   XBChat      *chat;
+  unsigned value;
 
   assert (toClient != NULL);
   data = Net_TeleData (tele, &len);
@@ -134,6 +135,11 @@ HandleSpontaneous (XBCommToClient *toClient, const XBTelegram *tele)
   switch (Net_TeleID (tele)) {
   case XBT_ID_Sync:
     Server_ReceiveSync (toClient->serial, iob );
+    return XCR_OK;
+  case XBT_ID_HostChange:
+    if (NULL != data &&  1 == sscanf (data, "%u", &value) ) {
+      Server_ReceiveHostState (toClient->serial, value );
+    }
     return XCR_OK;
   case XBT_ID_Chat:
     if (len>2) {
@@ -490,20 +496,18 @@ S2C_Sync (unsigned id, XBNetworkEvent event)
  * send host state to clients
  */
 void
-S2C_SendHostState (unsigned id, unsigned hostID, XBBool isIn)
+S2C_SendHostState (unsigned id, unsigned hostID, unsigned state)
 {
+  char tmp[16];
+
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
 
+  sprintf (tmp, "%hu", state);
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
-  if (isIn) {
-    Net_SendTelegram (commList[id]->stream.sndQueue, 
-		      Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostIsIn, (XBTeleIOB) hostID, NULL, 0) );
-  } else {
-    Net_SendTelegram (commList[id]->stream.sndQueue, 
-		      Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostIsOut, (XBTeleIOB) hostID, NULL, 0) );
-  }
+  Net_SendTelegram (commList[id]->stream.sndQueue, 
+		      Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChange, (XBTeleIOB) hostID, tmp, strlen(tmp)+1) );
 } /* S2C_SendHostState */
 
 /*

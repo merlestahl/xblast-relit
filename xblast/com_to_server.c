@@ -210,11 +210,10 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
   case XBT_ID_Async:
     Client_ReceiveAsync (Net_TeleIOB (tele));
     break;
-  case XBT_ID_HostIsIn:
-    Client_ReceiveHostState (Net_TeleIOB (tele), XBTrue);
-    break;
-  case XBT_ID_HostIsOut:
-    Client_ReceiveHostState (Net_TeleIOB (tele), XBFalse);
+  case XBT_ID_HostChange:
+    if (NULL != data && 1 == sscanf(data, "%u", &value) ) {
+      Client_ReceiveHostState (Net_TeleIOB (tele), value);
+    }
     break;
   case XBT_ID_TeamChange:
     if (NULL != data && 1 == sscanf (data, "%u", &value) ) {
@@ -339,7 +338,26 @@ C2S_SendDgramPort (XBComm *comm, unsigned short port)
   Socket_RegisterWrite (CommSocket (&stream->comm));
   Net_SendTelegram (stream->sndQueue, 
 		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_DgramPort, 0, tmp, strlen (tmp) + 1) );
-} /* S2C_SendDgramPort */
+} /* C2S_SendDgramPort */
+
+/*
+ * send host state to server
+ */
+void
+C2S_SendHostState (XBComm *comm, unsigned state)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+  char tmp[16];
+
+  /* sanity check */
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+  /* send state as ascii */
+  sprintf (tmp, "%hu", state);
+  Socket_RegisterWrite (CommSocket (&stream->comm));
+  Net_SendTelegram (stream->sndQueue, 
+		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostChange, 0, tmp, strlen (tmp) + 1) );
+} /* C2S_SendHostState */
 
 /*
  * request synchronisation with server

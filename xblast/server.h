@@ -39,8 +39,7 @@ extern void   Server_NotifyError (unsigned id);
 
 extern void Server_SendDisconnect (unsigned id);
 extern void Server_SendDisconnectAll (void);
-extern void Server_SendHostState (unsigned id, XBBool in);
-
+extern void Server_SendHostState (unsigned id, unsigned state);
 extern void Server_SendTeamState (unsigned id, unsigned team);
 
 extern void Server_SendStart (unsigned id); 
@@ -54,6 +53,8 @@ extern void Server_ReceiveGameConfig (unsigned id, const char *line);
 extern void Server_ReceivePlayerConfig (unsigned id, int player, const char *line);
 extern void Server_ReceiveDisconnect (unsigned id);
 extern void Server_ReceiveDgramPort (unsigned id, unsigned short port);
+extern void Server_ReceiveHostState (unsigned id, unsigned state);
+extern unsigned Server_GetHostState (unsigned id);
 extern void Server_ReceiveSync (unsigned id, XBNetworkEvent);
 extern void Server_ReceiveChat (XBChat *);
 extern void Server_ReceivePlayerAction (unsigned id, int gameTime, const PlayerAction *playerAction);
