@@ -46,6 +46,13 @@ or
 xblast-devel@lists.sourceforge.net
 I will put in my buglist :)
 
+3.1 No Sound
+If you are in Linux:
+ PATH=.:$PATH ./xblast
+xblast starts xbsndsrv normally when not installed (make install) from
+./ so it should be in your PATH. Export it (export PATH=$PATH:.; put it in your
+.bashrc or .profile for not more needing it) if you want only ./xblast.
+
 
 4. Central
 
