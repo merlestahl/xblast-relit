@@ -32,16 +32,13 @@
 #define DEBUG
 #endif
 
-#define Dbg_Out (void)
-#define Dbg_Network (void)
-#define Dbg_Client (void)
-#define Dbg_Server (void)
-#define Dbg_Stream (void)
-#define Dbg_S2C (void)
-#define Dbg_C2S (void)
-#define Dbg_Dgram (void)
-#define Dbg_D2C (void)
-#define Dbg_D2S (void)
+#if defined(__GNUC__) && !defined(DEBUG)
+#define Dbg_Out(const char *fmt, ...) (void)(0)
+#else
+extern void   Dbg_StartClock (void);
+extern time_t Dbg_FinishClock (void);
+extern void   Dbg_Out (const char *fmt, ...);
+#endif
 
 #ifdef DEBUG_ALLOC
 #define malloc(a)   Dbg_Malloc (__FILE__,__LINE__,a)
@@ -53,53 +50,58 @@
  * global prototypes
  */
 #ifdef DEBUG
-#undef Dbg_Out
-extern void   Dbg_StartClock (void);
-extern time_t Dbg_FinishClock (void);
-extern void   Dbg_Out (const char *fmt, ...);
 
-#ifdef DEBUG_NETWORK
-#undef Dbg_Network
+#if defined(__GNUC__) && !defined(DEBUG_NETWORK)
+#define Dbg_Network(fmt,...)  (void)0
+#else
 extern void   Dbg_Network (const char *fmt, ...);
 #endif
 
-#ifdef DEBUG_CLIENT
-#undef Dbg_Client
-extern void   Dbg_Client (const char *fmt, ...);
-#endif
-
-#ifdef DEBUG_SERVER
-#undef Dbg_Server
+#if defined(__GNUC__) && !defined(DEBUG_SERVER)
+#define Dbg_Server(fmt,...)  (void)0
+#else
 extern void   Dbg_Server (const char *fmt, ...);
 #endif
 
-#ifdef DEBUG_STREAM
-#undef Dbg_Stream
+#if defined(__GNUC__) && !defined(DEBUG_CLIENT)
+#define Dbg_Client(fmt,...)  (void)0
+#else
+extern void   Dbg_Client (const char *fmt, ...);
+#endif
+
+#if defined(__GNUC__) && !defined(DEBUG_STREAM)
+#define Dbg_Stream(fmt,...)  (void)0
+#else
 extern void   Dbg_Stream (const char *fmt, ...);
 #endif
 
-#ifdef DEBUG_S2C
-#undef Dbg_S2C
+#if defined(__GNUC__) && !defined(DEBUG_S2C)
+#define Dbg_S2C(fmt,...)  (void)0
+#else
 extern void   Dbg_S2C (const char *fmt, ...);
 #endif
 
-#ifdef DEBUG_C2S
-#undef Dbg_C2S
+#if defined(__GNUC__) && !defined(DEBUG_C2S)
+#define Dbg_C2S(fmt,...)  (void)0
+#else
 extern void   Dbg_C2S (const char *fmt, ...);
 #endif
 
-#ifdef DEBUG_DGRAM
-#undef Dbg_Dgram
+#if defined(__GNUC__) && !defined(DEBUG_DGRAM)
+#define Dbg_Dgram(fmt,...)  (void)0
+#else
 extern void   Dbg_Dgram (const char *fmt, ...);
 #endif
 
-#ifdef DEBUG_D2C
-#undef Dbg_D2C
+#if defined(__GNUC__) && !defined(DEBUG_D2C)
+#define Dbg_D2C(fmt,...)  (void)0
+#else
 extern void   Dbg_D2C (const char *fmt, ...);
 #endif
 
-#ifdef DEBUG_D2S
-#undef Dbg_D2S
+#if defined(__GNUC__) && !defined(DEBUG_D2S)
+#define Dbg_D2S(fmt,...)  (void)0
+#else
 extern void   Dbg_D2S (const char *fmt, ...);
 #endif
 

@@ -54,6 +54,7 @@ typedef struct {
 /* start value for timer */
 static struct timeval timeStart;
 #endif
+
 #ifdef DEBUG_ALLOC
 static int count           = 0;
 static FILE *fout          = NULL;
@@ -63,7 +64,7 @@ static size_t currentAlloc = 0;
 static size_t maxAlloc     = 0;
 #endif
 
-#ifdef DEBUG
+#if defined(DEBUG) || !defined(__GNUC__)
 /*
  * global function: Dbg_StartClock
  * description:     start millisec for profiling
@@ -71,8 +72,11 @@ static size_t maxAlloc     = 0;
 void
 Dbg_StartClock (void)
 {
+#ifdef DEBUG
   gettimeofday (&timeStart, NULL);
+#endif
 } /* Dbg_StartClock */
+#endif
 
 /*
  * global function: Dbg_FinishClock
@@ -81,11 +85,13 @@ Dbg_StartClock (void)
 time_t
 Dbg_FinishClock (void)
 {
+#ifdef DEBUG
   struct timeval timeEnd;
 
   gettimeofday (&timeEnd, NULL);
   return (timeEnd.tv_sec - timeStart.tv_sec) * 1000 + (timeEnd.tv_usec - timeStart.tv_usec) / 1000;
 } /* Dbg_FinishClock */
+#endif
 
 /*
  * global function: Dbg_Out
@@ -96,6 +102,7 @@ Dbg_FinishClock (void)
 void
 Dbg_Out (const char *fmt, ...)
 {
+#ifdef DEBUG
   va_list argList;
 #ifdef W32
   static int init=1;
@@ -106,126 +113,146 @@ Dbg_Out (const char *fmt, ...)
     init=0;
   }
 #endif
-
-
   va_start (argList, fmt);
 #ifdef W32
-
   vfprintf (fp, fmt, argList);
 #else
   vfprintf (stderr, fmt, argList);
 #endif
   va_end (argList);
+#endif
 } /* Dbg_Out */
 
-#ifdef DEBUG_NETWORK
+
+/*
+ * debug outputs for certain sections
+ * for gcc: use of variadic macro to define away, use -std=c99 with -pedantic
+ * for other: use empty routines which should be optimized away
+ */
+#if defined(DEBUG_NETWORK) || !defined(__GNUC__)
 void
 Dbg_Network(const char *fmt, ...)
 {
+#ifdef DEBUG_NETWORK
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"NETWORK: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
+#endif
 }
 #endif
 
-#ifdef DEBUG_CLIENT
-void
-Dbg_Client(const char *fmt, ...)
-{
-  va_list argList;
-  va_start (argList, fmt);
-  fprintf(stderr,"CLIENT: ");
-  vfprintf(stderr, fmt, argList);
-  va_end (argList);
-}
-#endif
-
-#ifdef DEBUG_SERVER
+#if defined(DEBUG_SERVER) || !defined(__GNUC__)
 void
 Dbg_Server(const char *fmt, ...)
 {
+#ifdef DEBUG_SERVER
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"SERVER: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
+#endif
 }
 #endif
 
-#ifdef DEBUG_STREAM
+#if defined(DEBUG_CLIENT) || !defined(__GNUC__)
+void
+Dbg_Client(const char *fmt, ...)
+{
+#ifdef DEBUG_CLIENT
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"CLIENT: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
+#if defined(DEBUG_STREAM) || !defined(__GNUC__)
 void
 Dbg_Stream(const char *fmt, ...)
 {
+#ifdef DEBUG_STREAM
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"STREAM: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
+#endif
 }
 #endif
 
-#ifdef DEBUG_S2C
+#if defined(DEBUG_S2C) || !defined(__GNUC__)
 void
 Dbg_S2C(const char *fmt, ...)
 {
+#ifdef DEBUG_S2C
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"S2C: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
+#endif
 }
 #endif
 
-#ifdef DEBUG_C2S
+#if defined(DEBUG_C2S) || !defined(__GNUC__)
 void
 Dbg_C2S(const char *fmt, ...)
 {
+#ifdef DEBUG_C2S
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"C2S: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
+#endif
 }
 #endif
 
-#ifdef DEBUG_DGRAM
+#if defined(DEBUG_DGRAM) || !defined(__GNUC__)
 void
-Dbg_D2C(const char *fmt, ...)
+Dbg_Dgram(const char *fmt, ...)
 {
+#ifdef DEBUG_DGRAM
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"DGRAM: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
+#endif
 }
 #endif
 
-#ifdef DEBUG_D2C
+#if defined(DEBUG_D2C) || !defined(__GNUC__)
 void
 Dbg_D2C(const char *fmt, ...)
 {
+#ifdef DEBUG_D2C
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"D2C: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
+#endif
 }
 #endif
 
-#ifdef DEBUG_D2S
+#if defined(DEBUG_D2S) || !defined(__GNUC__)
 void
 Dbg_D2S(const char *fmt, ...)
 {
+#ifdef DEBUG_D2S
   va_list argList;
   va_start (argList, fmt);
   fprintf(stderr,"D2S: ");
   vfprintf(stderr, fmt, argList);
   va_end (argList);
-}
 #endif
-
+}
 #endif
 
 #ifdef DEBUG_ALLOC
