@@ -30,9 +30,9 @@
  */
 typedef struct {
   XBComm comm;
+  XBBool shutdown;
+  XBBool central;
 } XBCommListen;
-
-XBBool isCentral = XBFalse;
 
 /*
  * handle readability = connection on listen socket
@@ -40,7 +40,8 @@ XBBool isCentral = XBFalse;
 static XBCommResult
 ReadListen (XBComm *comm)
 {
-  if (isCentral) {
+  XBCommListen *lComm = (XBCommListen *) comm;
+  if (lComm->central) {
     if (NULL != (C2X_CreateComm (comm->socket) ) ) {
       Dbg_Listen("central user has connected\n");
     }
@@ -67,13 +68,14 @@ WriteListen (XBComm *comm)
 static XBCommResult
 DeleteListen (XBComm *comm)
 {
-  Dbg_Listen("removing listen socket on port %u\n", Net_LocalPort(comm->socket));
-  if (isCentral) {
+  XBCommListen *lComm = (XBCommListen *) comm;
+  Dbg_Listen("removing listen socket on port %u, %s\n", Net_LocalPort(comm->socket), lComm->shutdown : "expected" : "unexpected");
+  if (lComm->central) {
     /* implement this to catch errors on listen socket!
-    User_ReceiveListenClose();
+    User_ReceiveListenClose(lComm->shutdown);
     */
   } else {
-    Server_ReceiveListenClose();
+    Server_ReceiveListenClose(lComm->shutdown);
   }
   CommFinish (comm);
   free (comm);
@@ -81,13 +83,13 @@ DeleteListen (XBComm *comm)
 } /* DeleteListen */
 
 /*
- * create listening tcp  socket
+ * create listening tcp socket
  */
 XBComm *
 CommCreateListen (const CFGGameHost *cfg, XBBool central)
 {
   XBSocket     *pSocket;
-  XBCommListen *lCom;
+  XBCommListen *lComm;
   assert (cfg != NULL);
   /* create listen socket */
   pSocket = Net_ListenInet (cfg->port);
@@ -96,16 +98,30 @@ CommCreateListen (const CFGGameHost *cfg, XBBool central)
     return NULL;
   }
   /* create communication data structure */
-  lCom = calloc (1, sizeof (XBCommListen) );
-  assert (NULL != lCom);
+  lComm = calloc (1, sizeof (XBCommListen) );
+  assert (NULL != lComm);
   /* set values */
-  CommInit (&lCom->comm, COMM_Listen, pSocket, ReadListen, WriteListen, DeleteListen);
-  /* store type of listen socket */
-  isCentral=central;
+  CommInit (&lComm->comm, COMM_Listen, pSocket, ReadListen, WriteListen, DeleteListen);
+  /* store type of listen socket, shutdown flag */
+  lComm->central = central;
+  lComm->shutdown = XBFalse;
   /* that's all */
   Dbg_Listen("listening on port %u now (%s)\n", Net_LocalPort(pSocket), central ? "central" : "server");
-  return &lCom->comm;
+  return &lComm->comm;
 } /* CommCreateListen */
+
+/*
+ * finish listen socket regularly
+ */
+void
+CommFinishListen (XBComm *comm)
+{
+  XBCommListen *lComm = (XBCommListen *) comm;
+  /* mark for shutdown */
+  lComm->shutdown = XBTrue;
+  /*  now delete */
+  DeleteListen(comm);
+} /* CommFinishListen */
 
 /*
  * end of file com_listen.c

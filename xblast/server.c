@@ -164,7 +164,7 @@ Server_StopListen (void)
 {
   /* delete listen port */
   assert (NULL != listenComm);
-  CommDelete (listenComm);
+  CommFinishListen (listenComm);
   /* should trigger Server_ReceiveListenClose() */
   assert( listenComm == NULL);
   /* delete reply socket */
@@ -179,10 +179,15 @@ Server_StopListen (void)
  * listen socket is closed down
  */
 void
-Server_ReceiveListenClose()
+Server_ReceiveListenClose(XBBool exp)
 {
-  Dbg_Server("stopped listening for clients\n");
   listenComm = NULL;
+  if (exp) {
+    Dbg_Server("stopped listening for clients\n");
+  } else {
+    Dbg_Server("unexpected shutdown of listen socket\n");
+    /* do something appropriate */
+  }
 } /* Server_ReceiveListenClose */
 
 /****************************
@@ -201,7 +206,7 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   assert (hostName != NULL);
   assert (id > 0);
   assert (id < MAX_HOSTS);
-  /* produce beep if wanted*/
+  /* produce beep if wanted */
   time(&ltime);
   if (beep) {
     fprintf (stderr,"\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);

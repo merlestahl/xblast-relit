@@ -34,7 +34,7 @@
  * global prototypes
  */
 extern XBComm *CommCreateListen (const CFGGameHost *, XBBool central);
-extern void CommDeleteListen (XBComm *);
+extern void CommFinishListen (XBComm *);
 
 #endif
 /*
