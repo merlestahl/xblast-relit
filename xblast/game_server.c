@@ -35,6 +35,7 @@
 #include "server.h"
 #include "status.h"
 #include "bot.h"
+#include "snd.h"
 
 #include "user.h"   // XBCC
 
@@ -255,6 +256,10 @@ ServerRunLevel (int numActive, const DBRoot *level)
   GUI_SetTimer (frameTime, XBTrue);
   GUI_SetKeyboardMode (KB_XBLAST);
   GUI_SetMouseMode (XBFalse);
+  if(serverGame.setup.Music){
+  SND_Load (SND_SNG1);
+  SND_Play (SND_SNG1, SOUND_MIDDLE_POSITION);
+  }
   /* now start */
   /* GAMEONFIX */
   Server_RestartNewGame(0,CurrentResult());
@@ -336,6 +341,9 @@ ServerRunLevel (int numActive, const DBRoot *level)
     if (! LevelEnd (serverGame.players.num, lastTeam, msg, XBTrue)) {
       lastTeam = -1;
     }
+  }
+  if(serverGame.setup.Music){
+  SND_Stop(SND_SNG1);
   }
 
   /* clean up */

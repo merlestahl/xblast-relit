@@ -34,6 +34,7 @@
 #include "level.h"
 #include "player.h"
 #include "status.h"
+#include "snd.h"
 
 /*
  * local variables
@@ -83,6 +84,10 @@ LocalRunLevel (int numActive, const DBRoot *level)
   GUI_SetTimer (frameTime, XBTrue);
   GUI_SetKeyboardMode (KB_XBLAST);
   GUI_SetMouseMode (XBFalse);
+  if(localGame.setup.Music){
+  SND_Load (SND_SNG1);
+  SND_Play (SND_SNG1,SOUND_MIDDLE_POSITION);
+  }
   /* now start */
   do {
     if (pauseStatus != -1) {
@@ -170,6 +175,9 @@ LocalRunLevel (int numActive, const DBRoot *level)
   if (! LevelEnd (localGame.players.num, lastTeam, msg, XBFalse) ) {
     /* abort */
     lastTeam = -1;
+  }
+  if(localGame.setup.Music){
+  SND_Stop(SND_SNG1);
   }
   /* clean up */
  Exit:

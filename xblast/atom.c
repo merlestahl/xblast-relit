@@ -122,6 +122,7 @@ XBAtom atomMsgLoser;
 XBAtom atomMsgWelcome;
 XBAtom atomMsgWinGame;
 XBAtom atomMsgWinLevel;
+XBAtom atomMusic;
 XBAtom atomName;
 XBAtom atomNastyGentle;
 XBAtom atomNastyRange;
@@ -323,6 +324,7 @@ InitDefaultAtoms (void)
   atomMsgWelcome        = GUI_StringToAtom ("msgWelcome");
   atomMsgWinGame        = GUI_StringToAtom ("msgWinGame");
   atomMsgWinLevel       = GUI_StringToAtom ("msgWinLevel");
+  atomMusic             = GUI_StringToAtom ("music");
   atomName          	= GUI_StringToAtom ("name");
   atomNastyGentle     	= GUI_StringToAtom ("nastyGentle");
   atomNastyRange     	= GUI_StringToAtom ("nastyRange");

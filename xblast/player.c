@@ -1358,6 +1358,7 @@ DoWalk (BMPlayer *ps, int gameTime)
 	case GoUp:    WalkUp    (ps, flag, mazeX, mazeY); break;
 	default:      break;
 	}
+	//SND_Play (SND_STEP1, ps->x / (PIXW / MAX_SOUND_POSITION));
       }
       MoveSprite (ps->sprite, ps->x, ps->y);
 

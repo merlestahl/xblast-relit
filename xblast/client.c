@@ -167,6 +167,7 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
 	cfgRemote.recordDemo = cfgLocal.recordDemo;
 	cfgRemote.bot = cfgLocal.bot;
 	cfgRemote.beep = cfgLocal.beep;
+	cfgRemote.Music = cfgLocal.Music;
 	StoreGameSetup (CT_Remote, atom, &cfgRemote);
       }
     }

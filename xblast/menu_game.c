@@ -540,7 +540,8 @@ CreateSetupItems (int x, CFGGameSetup *gameSetup, XBBool networkGame)
   //MenuAddComboBool (x, MENU_ROW (4), 5*CELL_W, "Random Position:", 2*CELL_W, &gameSetup->randomPlayers);
   MenuAddComboInt  (x, MENU_ROW (3), 5*CELL_W, "Level Order:",     2*CELL_W, &gameSetup->levelOrder, levelOrderList);
   MenuAddComboInt  (x, MENU_ROW (4), 5*CELL_W, "Info screen:",     2*CELL_W, &gameSetup->infoTime, waitInfoList);
-  MenuAddComboBool (x, MENU_ROW (5), 5*CELL_W, "Record Demo:",     2*CELL_W, &gameSetup->recordDemo);
+  MenuAddComboBool (x, MENU_ROW (5), 5*CELL_W, "Record Demo:",     2*CELL_W, &gameSetup->recordDemo); 
+  MenuAddComboBool (x-6*CELL_W, MENU_ROW (6), 5*CELL_W, "Music:",     2*CELL_W, &gameSetup->Music);
   if(networkGame) {
     MenuAddComboInt  (x, MENU_ROW (6), 5*CELL_W, "Team Mode:",       2*CELL_W, (int *) &gameSetup->teamMode, teamModeList);
     MenuAddComboBool (x, MENU_ROW (7), 5*CELL_W, "Rated Game:",      2*CELL_W, &gameSetup->rated); // XBCC
@@ -702,6 +703,7 @@ CreateJoinNetGameMenu (void *par)
 /* bot */
   MenuAddComboBool (8*CELL_W, MENU_ROW (1), 5*CELL_W, "bot:", 2*CELL_W, &gameSetup.bot);
   MenuAddComboBool (8*CELL_W, MENU_ROW (2), 5*CELL_W, "Beep at start:", 2*CELL_W, &gameSetup.beep);
+  MenuAddComboBool (8*CELL_W, MENU_ROW (3), 5*CELL_W, "Music:",     2*CELL_W, &gameSetup.Music);
   /* Buttons */
   MenuSetAbort    (MenuAddHButton ( 4 * CELL_W/2, MENU_BOTTOM, 5*CELL_W, "Back",        ButtonMainMenu,    NULL) );
   idButtonCentral= MenuAddHButton (17 * CELL_W/2, MENU_ROW(6), 5*CELL_W, "Search Central",ButtonSearchCentral, par);

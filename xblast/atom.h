@@ -118,6 +118,7 @@ extern XBAtom atomMsgLoser;
 extern XBAtom atomMsgWelcome;
 extern XBAtom atomMsgWinGame;
 extern XBAtom atomMsgWinLevel;
+extern XBAtom atomMusic;
 extern XBAtom atomName;
 extern XBAtom atomNastyGentle;
 extern XBAtom atomNastyRange;

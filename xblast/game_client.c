@@ -33,6 +33,7 @@
 #include "status.h"
 #include "geom.h"
 #include "bot.h"
+#include "snd.h"
 
 /*
  * local variables
@@ -231,6 +232,10 @@ ClientRunLevel (int numActive, const DBRoot *level)
   GUI_SetTimer (0, XBFalse);
   GUI_SetKeyboardMode (KB_XBLAST);
   GUI_SetMouseMode (XBFalse);
+  if(clientGame.setup.Music){
+  SND_Load (SND_SNG1);
+  SND_Play (SND_SNG1, SOUND_MIDDLE_POSITION);
+  }
   /* now start */
   do {
     /*
@@ -291,6 +296,9 @@ ClientRunLevel (int numActive, const DBRoot *level)
 
  Finish:
   Dbg_Out("End of Level \n");
+  if(clientGame.setup.Music){
+  SND_Stop(SND_SNG1);
+  }
   /* send finish message */
   Client_FinishPlayerAction (gameTime + 1);
   /* wait for server to acknowledge */ 

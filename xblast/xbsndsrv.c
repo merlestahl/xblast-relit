@@ -125,6 +125,7 @@ static struct _sound_name {
   {SND_OUCH,     "xb_ouch.raw", NULL, 0, FALSE, FALSE}, /* player lost life */
   {SND_INTRO,    "xb_intro.raw", NULL, 0, FALSE, FALSE},/* intro fanfare */
   {SND_APPL,     "xb_appl.raw", NULL, 0, FALSE, FALSE}, /* applause */
+  {SND_APPL,     "xb_app2.raw", NULL, 0, FALSE, FALSE}, /* applause */
   {SND_BUTT,     "xb_butt.raw", NULL, 0, FALSE, TRUE},  /* triggered button */
   {SND_SHOOT,    "xb_shoot.raw", NULL, 0, FALSE, FALSE},/* using rem. ctrl. */
   {SND_INVIS,    "xb_nvis.raw", NULL, 0, FALSE, FALSE}, /* player invisible */
@@ -154,6 +155,12 @@ static struct _sound_name {
   {SND_LIFE,     "xblife.raw", NULL, 0, FALSE, TRUE},   /* extra life */
   {SND_NEWCLOAK, "xbcloakx.raw", NULL, 0, FALSE, TRUE}, /* new cloak extra */
   {SND_BOMBMORPH,"xb_bombmorph.raw", NULL, 0, FALSE, TRUE }, /* bomb morph */
+  {SND_STEP1,     "xbstep1.raw", NULL, 0,  FALSE, TRUE },  /* Backgr. song #1 */
+  {SND_STEP2,     "xbstep2.raw", NULL, 0, FALSE, TRUE },    /* Backgr. song #2 */
+  {SND_STEP3,     "xbstep3.raw", NULL, 0, FALSE, TRUE },    /* Backgr. song #3 */
+  {SND_STEP4,     "xbstep4.raw", NULL, 0, FALSE, TRUE },   /* Backgr. song #4 */
+  {SND_STEP5,     "xbstep5.raw", NULL, 0, FALSE, TRUE },    /* Backgr. song #5 */
+  {SND_STEP6,     "xbstep6.raw", NULL, 0, FALSE, TRUE },    /* Backgr. song #6 */
   {SND_SNG1,     "xbsng1.raw", NULL, 0, TRUE, FALSE},   /* Backgr. song #1 */
   {SND_SNG2,     "xbsng2.raw", NULL, 0, TRUE, FALSE},   /* Backgr. song #2 */
   {SND_SNG3,     "xbsng3.raw", NULL, 0, TRUE, FALSE},   /* Backgr. song #3 */

@@ -49,6 +49,7 @@ static CFGGame defaultGame = {
     XBTrue,    /* XBCC not rated */
     XBFalse,   /* bot */
     XBFalse,   /* beep */
+    XBFalse,   /* Music */
     2,         /* number of rec lives (of valid if 1. XBTrue) */ 
   },
   {
@@ -67,6 +68,7 @@ static CFGGame defaultGame = {
     XBTrue,      /* allow NAT for clients */
     XBTrue,      /* connect to central */
     XBFalse,      /* beep if new client */
+    XBFalse,      /* Music */
     "unnamed",   /* name of the game */
   }
 };
@@ -169,7 +171,8 @@ StoreAnyGameSetup (DBRoot *db, XBAtom atom, const CFGGameSetup *game)
   DB_CreateEntryBool (section, atomRecordDemo,    game->recordDemo);
   DB_CreateEntryBool (section, atomRatedGame,     game->rated);
   DB_CreateEntryBool (section, atomBot,           game->bot);
-  DB_CreateEntryBool (section, atomBeep,           game->beep);
+  DB_CreateEntryBool (section, atomBeep,          game->beep);
+  DB_CreateEntryBool (section, atomMusic,         game->Music);
   DB_CreateEntryInt  (section, atomInfoTime,      game->infoTime); // LRF
   DB_CreateEntryInt  (section, atomLevelOrder,    game->levelOrder);
   /* team mode */
@@ -344,8 +347,9 @@ RetrieveAnyGameSetup (const DBRoot *db, XBAtom atom, CFGGameSetup *game)
   (void) DB_GetEntryBool (section, atomRatedGame,     &game->rated);
   (void) DB_GetEntryInt  (section, atomInfoTime,      &game->infoTime); // LRF
   (void) DB_GetEntryInt  (section, atomLevelOrder,    &game->levelOrder);
-  (void) DB_GetEntryBool (section, atomBot,    &game->bot);
-  (void) DB_GetEntryBool (section, atomBeep,    &game->beep);
+  (void) DB_GetEntryBool (section, atomBot,           &game->bot);
+  (void) DB_GetEntryBool (section, atomBeep,          &game->beep);
+  (void) DB_GetEntryBool (section, atomMusic,         &game->Music);
 
   /* team mode */
   if (! DB_ConvertEntryInt (section, atomTeamMode, (int *) &game->teamMode, convTeamModeTable) ) {

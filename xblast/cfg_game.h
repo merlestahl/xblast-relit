@@ -116,6 +116,7 @@ typedef struct {
   XBBool     rated; // XBCC
   XBBool     bot;
   XBBool     beep;
+  XBBool     Music;
   int        recLives;
 } CFGGameSetup;
 
@@ -128,6 +129,7 @@ typedef struct {
   XBBool      allowNat;
   XBBool      central;  // XBCC
   XBBool      beep;
+  XBBool     Music;
   const char *game;
 } CFGGameHost;
 
