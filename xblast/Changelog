@@ -1,3 +1,72 @@
+2004-10-10 23:08  lodott
+
+	* client.c, client.h, com_dg_client.c, menu_network.c, network.c,
+	  network.h, server.c, server.h: moving ping time data to network.c
+
+2004-10-10 23:07  lodott
+
+	* mi_host.c: defining out team state Invalid for standard/SMPF
+
+2004-10-10 22:29  lodott
+
+	* mi_host.c, mi_tool.h: sensible starting values for host/team
+	  items
+
+2004-10-10 22:21  lodott
+
+	* com_to_server.c: fix for sending team requests
+
+2004-10-10 20:02  lodott
+
+	* client.c, menu_network.c, network.c, network.h, server.c: moving
+	  state data to network, adding network types
+
+2004-10-10 16:31  lodott
+
+	* menu_network.c, mi_tool.c, mi_tool.h, mi_host.c, mi_host.h: added
+	  focus handler for host/team items (-DSTATES)
+
+2004-10-09 21:30  lodott
+
+	* menu_network.c, mi_host.c, mi_host.h, mi_tool.c, mi_tool.h:
+	  variant wait menu for client/server with -DSTATES (not finished);
+	  completely separated from -DSMPF and standard now
+
+2004-10-09 15:49  lodott
+
+	* menu_network.c, mi_host.c: trivial requests exchange for hosts
+	  implemented
+
+2004-10-09 15:47  lodott
+
+	* com_dg_client.c: allow to check connectedness of server just as
+	  for a host
+
+2004-10-09 15:45  lodott
+
+	* server.c, server.h: proper data initialization, prototypef for
+	  state retrieval
+
+2004-10-09 15:44  lodott
+
+	* client.c, client.h: proper data initialization, state data
+	  retrieval unified
+
+2004-10-08 23:31  lodott
+
+	* client.c, client.h, com_to_server.c, com_to_server.h: client
+	  send/rcv facilities for host/team state requests
+
+2004-10-08 22:34  lodott
+
+	* com_to_client.c, net_tele.h: send/rcv facilities for server for
+	  host/team state requests
+
+2004-10-08 21:37  lodott
+
+	* mi_host.c, menu_network.c, mi_host.h, mi_tool.c, mi_tool.h:
+	  display for host/team states (with -DSTATES)
+
 2004-10-07 01:33  lodott
 
 	* com_to_client.c, com_to_client.h, menu_network.c, server.c,
