@@ -178,8 +178,9 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   case XBDI_CLOSE:
     Dbg_D2C("udp to client %u removed\n", dComm->id);
     D2C_Clear(dComm->id);
-    return XBFalse;
+    return(Server_DgramEvent(dComm->id, XBSC_DgramClosed));
   default:
+    Dbg_D2C("ignoring unknown dgram event (%u)\n", info);
     return XBFalse;
   }
 } /* ReceiveInfo */
