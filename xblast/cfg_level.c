@@ -948,6 +948,9 @@ CheckRemoteLevelConfig() {
  */
 XBBool
 CheckAnyLevelConfig(const DBRoot *level) {
+  if (!ParseLevel(level)) {
+    return XBFalse;
+  }
   if (GetWarningCount() > 0) {
     return XBFalse;
   }
