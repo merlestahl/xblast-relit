@@ -386,7 +386,7 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
     Dbg_Client("local ip for stream connection = %s\n", C2S_ClientName(comm));
     Dbg_Client("peer ip for stream connection = %s\n", C2S_ServerName(comm));
     if (0 == strcmp (cfgHost.name, C2S_ServerName (comm))) {
-      Dbg_Client ("server ip = peer ip -> NAT detected!\n", cfgHost.name, C2S_ServerName(comm));
+      Dbg_Client ("server ip = peer ip -> NAT detected!\n");
       usingNat = XBTrue;
     }
   }

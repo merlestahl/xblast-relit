@@ -26,7 +26,7 @@
 #include "client.h"
 #include "gui.h"
 #include "str_util.h"
-
+#include "timeval.h"
 
 /*
  * local types
@@ -106,16 +106,10 @@ ReceiveQuery (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host, u
 static XBBool
 EventQuery (XBCommBrowse *bComm, XBBrowseEvent ev)
 {
-#ifdef DEBUG_QUERY
+#if defined(DEBUG_QUERY) || defined(WMS)
   XBCommQuery *qComm = (XBCommQuery *) bComm;
   unsigned id = qComm->id;
 #endif
-  /* WMS need declaration */
-#ifdef WMS
-  XBCommQuery *qComm = (XBCommQuery *) bComm;
-  unsigned id = qComm->id;
-#endif
-
   switch (ev) {
   case XBBE_Wait:  Dbg_Query("all data sent on #%u\n",id); break;
   case XBBE_Dgram: Dbg_Query("received invalid datagram on #%u, ignoring\n",id); break;

@@ -194,6 +194,21 @@ CheckConnections()
 } /* CheckConnections */
 
 /*
+ * output flag array
+ */
+static char *
+ShowPlayerFlags(XBBool *arr)
+{
+  static char tmp[MAX_PLAYER+1];
+  int i;
+  memset(tmp,0,sizeof(tmp));
+  for (i=0; i<serverGame.players.num; i++) {
+    tmp[i] = arr[i] ? 'x' : '-';
+  }
+  return tmp;
+} /* ShowPlayerFlags */
+
+/*
  * server waits until all clients sent given event
  */
 static XBBool
@@ -208,6 +223,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 
   /* determine for which players we have to wait */
   memcpy (playerWait, playerLinked, sizeof (playerWait));
+  Dbg_Game("linked hosts  |%s|\n",ShowPlayerFlags(playerLinked));
   /* set timer, disable keys/mouse */
   GUI_SetTimer (FRAME_TIME, XBTrue);
   GUI_SetKeyboardMode (KB_NONE);
@@ -221,6 +237,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	num ++;
       }
     }
+    Dbg_Game("waiting hosts |%s|, still waiting for %u\n",ShowPlayerFlags(playerWait),num);
     /* update window */
     GameUpdateWindow ();
     /* check for network events when timer triggers */
@@ -244,11 +261,11 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	    /* unlink if disconnected */
 	    switch (netEvent) {
 	    case XBNW_Error:
-	      Dbg_Game("unlinked player at host %i, network error\n");
+	      Dbg_Game("unlinked player at host %i, network error\n",i);
 	      playerLinked[i] = XBFalse;
 	      break;
 	    case XBNW_Disconnected: break;
-	      Dbg_Game("unlinked player at host %i, disconnected\n");
+	      Dbg_Game("unlinked player at host %i, disconnected\n",i);
 	      playerLinked[i] = XBFalse;
 	      break;
 	    default: break;
@@ -329,7 +346,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
 
   /* sanity check */
   assert (level != NULL);
-  /* necesary inits */
+  /* necessary inits */
   winner      = -1;
   gameTime    = 0;
   pauseStatus = -1;
@@ -353,6 +370,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
     goto Exit;
   }
   /* wait for clients to show level info */
+  Dbg_Game("waiting for clients to show level intro\n");
   SyncWithClients (XBNW_SyncLevelIntro, XBFalse, XBTrue);
   Dbg_Game("clients show level intro\n");
   /* clean up player actions */
@@ -527,7 +545,9 @@ RunServerGame (void)
   /* mark external hosts */
   InitPlayerLink ();
   /* wait for clients to initialize game */
+  Dbg_Game("waiting for clients to init game\n");
   SyncWithClients (XBNW_SyncEndOfInit, XBFalse, XBFalse);
+  Dbg_Game("clients have initialized game\n");
   UpdatePlayerLink();
   /* game loop */
   maxNumWins = 0;
@@ -598,7 +618,9 @@ RunServerGame (void)
       goto Exit;
     }
     /* wait for clients to show scoreboard */
+    Dbg_Game("waiting for clients to show score\n");
     SyncWithClients (XBNW_SyncScoreboard, XBFalse, XBTrue);
+    Dbg_Game("clients show score\n");
     /* determine number of active players */
     GetActivePlayers(pa, &numActive, &teamActive);
   } while (numActive > 1 && teamActive > 1 && maxNumWins < serverGame.setup.numWins);

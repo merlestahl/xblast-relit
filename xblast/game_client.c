@@ -391,7 +391,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   /* wait for server to send response */
   Dbg_Game("waiting for server result sync\n");
   if (!WaitForServerEvent (XBNW_SyncLevelResult, XBFalse)) {
-    Dbg_Game("sync failed");
+    Dbg_Game("sync failed\n");
     goto Exit;
   }
   /* check if async was responded */
