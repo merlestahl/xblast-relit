@@ -394,6 +394,20 @@ Dbg_Query(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_CENTRAL) || !defined(__GNUC__)
+void
+Dbg_Central(const char *fmt, ...)
+{
+#ifdef DEBUG_CENTRAL
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"CENTRAL: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_SOCKET) || !defined(__GNUC__)
 void
 Dbg_Socket(const char *fmt, ...)
