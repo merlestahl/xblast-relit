@@ -464,6 +464,20 @@ Dbg_Central(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_COMM) || !defined(__GNUC__)
+void
+Dbg_Comm(const char *fmt, ...)
+{
+#ifdef DEBUG_COMM
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"COMM: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_SOCKET) || !defined(__GNUC__)
 void
 Dbg_Socket(const char *fmt, ...)

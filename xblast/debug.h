@@ -190,6 +190,12 @@ extern void   Dbg_Query (const char *fmt, ...);
 extern void   Dbg_Central (const char *fmt, ...);
 #endif
 
+#if defined(__GNUC__) && !defined(DEBUG_COMM)
+#define Dbg_Comm(fmt,...)  (void)0
+#else
+extern void   Dbg_Comm (const char *fmt, ...);
+#endif
+
 #if defined(__GNUC__) && !defined(DEBUG_SOCKET)
 #define Dbg_Socket(fmt,...)  (void)0
 #else
