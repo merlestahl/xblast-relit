@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Nooo !!! F%*#ing walls ! 2
+author=Skywalker
+hint=Be very careful
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Nooo !!! F%*#ing walls !
-author=EPFL - disun : Yves Bresson
-hint=Be very careful
-gameMode=R23456STDL
 
 [shrink]
 type=spiral
@@ -20,8 +20,8 @@ type=spiral
 
 
 [func]
-extra=rc
-key=rc
+extra=specialBomb
+key=specialBomb
 
 [player]
 bombs=2
@@ -33,6 +33,7 @@ pos3=1 6
 pos4=13 6
 pos5=1 9
 pos6=13 9
+initVirus=bomb
 initExtra=kick
 reviveExtra=kick
 
@@ -42,16 +43,16 @@ special=renovation
 
 [graphics]
 block00=karo_light		#000000 #8B0000 #000000
-block01=karo_light		#000000 #8B0000 #000000
+block01=karo_light_X		#000000 #8B0000 #000000
 block02=karo_light		#000000 #8B0000 #000000
-block03=karo_light		#000000 #FF0000 #000000
+block03=karo_light		#000000 #8B0000 #000000
 block04=extra		#000000 #FFA500 #FF4500
-block05=extra_O		#000000 #FFA500 #000000
+block05=extra_O		#000000 #FFA500 #FF4500
 block06=bomb
 block07=range
 block08=trap
 block09=remote_control
-block10=score_floor		#4169E1 #4169E1 #4169E1
+block10=score_floor
 
 [map]
 extraDistribution=get

@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Tous aux abris ! 3
+author=Skywalker
+hint=Rapidite et maitrise.
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Tous aux abris !
-author=Thomas CORNET
-hint=Rapidite et maitrise.
-gameMode=R23456STDL
 
 [shrink]
 type=quad
@@ -20,6 +20,7 @@ type=quad
 
 
 [func]
+extra=rc
 key=rc
 
 [player]
@@ -37,10 +38,14 @@ initExtra=rc kick
 reviveExtra=rc kick
 
 [bombs]
+bombClick=contact
+wallClick=contact
+playerClick=contact
+special=threebombs
 
 [graphics]
 block00=dark_way		#000000 #008000 #000000
-block01=dark_way		#000000 #008000 #000000
+block01=dark_way_X		#000000 #008000 #000000
 block02=r_i_p		#000000 #000000 #008000
 block03=r_i_p_R		#000000 #000000 #008000
 block04=pumpkin		#000000 #DAA520 #008000
@@ -49,7 +54,7 @@ block06=bomb
 block07=range
 block08=trap
 block09=bomb
-block10=score_floor		#000000 #000000 #4169E1
+block10=score_floor
 
 [map]
 extraDistribution=single

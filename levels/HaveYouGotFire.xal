@@ -36,7 +36,8 @@ reviveExtra=kick
 
 [bombs]
 nastyGentle=1
-nastyRange=1
+nastyRange=99
+nextNasty=50
 
 [graphics]
 block00=expl0f		#000000 #F4A460 #000000

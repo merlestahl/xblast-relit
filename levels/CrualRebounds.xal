@@ -9,8 +9,8 @@
 major=2
 minor=9
 patch=23
-name=Crual Rebounds
-author=Cyril Maestraggi
+name=Crual Rebounds 3
+author=Skywalker
 hint=Enter is the key
 gameMode=R23456STDL
 
@@ -35,7 +35,7 @@ reviveExtra=rc kick
 
 [bombs]
 bombClick=contact
-wallClick=clockwise
+wallClick=split
 
 [graphics]
 block00=iron_floor		#000000 #CD5C5C #FFFF00

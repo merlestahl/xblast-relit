@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Closet Psycho 2
+author=Skywalker
+hint=Remember that the pump works around corners
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Closet Psycho
-author=Garth Denley
-hint=Remember that the pump works around corners
-gameMode=R23456STDL
 
 [shrink]
 type=spiral
@@ -34,26 +34,32 @@ pos5=7 5
 pos6=7 7
 
 [bombs]
+bombClick=split
+wallClick=rebound
+default=napalm
+special=trianglebombs
+hidden=mine
 
 [graphics]
 block00=chess_floor		#000000 #FA8072 #000000
-block01=chess_floor		#000000 #FA8072 #000000
+block01=chess_floor_X		#000000 #FA8072 #000000
 block02=book_shelf		#000000 #191970 #DEB887
-block03=book_shelf		#000000 #4169E1 #FFFFFF
+block03=book_shelf		#000000 #191970 #DEB887
 block04=chess_sphere		#000000 #FA8072 #2E8B57
 block05=chess_sphere_O		#000000 #FA8072 #2E8B57
 block06=bomb
 block07=range
 block08=trap
 block09=air_pump
-block10=score_floor		#4169E1 #4169E1 #4169E1
+block10=score_floor
 
 [map]
 extraDistribution=all
-probBomb=32
-probRange=32
-probVirus=8
-probSpecial=19
+probBomb=16
+probRange=16
+probVirus=4
+probSpecial=16
+probHidden=48
 row00=BBBBBBBBBBBBBBB
 row01=BBXBXXB_BXXBXBB
 row02=BX_X__X_X__X_XB

@@ -16,6 +16,7 @@ type=spiral
 extra=poison
 
 [player]
+reclives=2
 bombs=0
 range=2
 pos1= 1  1

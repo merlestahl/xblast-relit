@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Chain Reaction 2
+author=Skywalker
+hint=Drop a bomb and STAND CLEAR!
+gameMode=R234--STDL
 major=2
 minor=9
 patch=23
-name=Chain Reaction
-author=Garth Denley
-hint=Drop a bomb and STAND CLEAR!
-gameMode=R234--STDL
 
 [shrink]
 type=compoundExtra
@@ -21,6 +21,7 @@ type=compoundExtra
 
 [func]
 extra=igniteAll
+key=teleport
 
 [player]
 bombs=1
@@ -31,12 +32,14 @@ pos3=12 10
 pos4=2 10
 pos5=-1 -1
 pos6=-1 -1
+initExtra=teleport
+reviveExtra=teleport
 
 [bombs]
 
 [graphics]
 block00=dark_way		#000000 #6A5ACD #00FF7F
-block01=dark_way		#000000 #6A5ACD #00FF7F
+block01=dark_way_X		#000000 #6A5ACD #00FF7F
 block02=r_i_p		#000000 #2E8B57 #6A5ACD
 block03=r_i_p_R		#000000 #2E8B57 #6A5ACD
 block04=pumpkin		#000000 #FF4500 #6A5ACD
@@ -45,14 +48,12 @@ block06=bomb
 block07=range
 block08=trap
 block09=ignite
-block10=score_floor		#4169E1 #4169E1 #4169E1
+block10=score_floor
 
 [map]
-probBomb=19
-probRange=2
-probVirus=2
-probSpecial=5
-probHidden=68
+probBomb=24
+probSpecial=6
+probHidden=71
 row00=BBBBBBBBBBBBBBB
 row01=B__XX_XBX_XX__B
 row02=B__XXBXXXBXX__B

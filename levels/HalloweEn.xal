@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Hallowe'en 2
+author=Skywalker
+hint=Mind the buttons
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Hallowe'en
-author=Oliver Vogel
-hint=Mind the buttons
-gameMode=R23456STDL
 
 [shrink]
 type=spiral3
@@ -21,11 +21,12 @@ type=spiral3
 [scrambleDel]
 time=0.75
 numBlocks=2
-pos000=8 6
-pos001=6 6
+pos000=6 6
+pos001=8 6
 
 [func]
-extra=igniteAll
+extra=snipe
+key=snipe
 
 [player]
 bombs=1
@@ -36,12 +37,15 @@ pos3=11 9
 pos4=3 9
 pos5=5 5
 pos6=9 7
+initExtra=snipe
+reviveExtra=snipe
+specialBombs=255
 
 [bombs]
 
 [graphics]
 block00=dark_way		#000000 #008000 #000000
-block01=dark_way		#000000 #008000 #000000
+block01=dark_way_X		#000000 #008000 #000000
 block02=r_i_p		#000000 #000000 #008000
 block03=r_i_p_R		#000000 #000000 #008000
 block04=pumpkin		#000000 #DAA520 #008000
@@ -50,15 +54,15 @@ block06=bomb
 block07=range
 block08=trap
 block09=ignite
-block10=score_floor		#000000 #000000 #4169E1
+block10=score_floor
 
 [map]
 extraDistribution=get
 probBomb=25
 probRange=25
-probVirus=13
-probSpecial=16
-probHidden=13
+probVirus=12
+probSpecial=12
+probHidden=12
 row00=BBBBBBBBBBBBBBB
 row01=B_X___X_X___X_B
 row02=BXBXBXBXBXBXBXB

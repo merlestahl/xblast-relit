@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Spider Web 2
+author=SKywalker
+hint=The Best Is In The Middle
+gameMode=R234--STDL
 major=2
 minor=9
 patch=23
-name=Spider Web
-author=Stn
-hint=The Best Is In The Middle
-gameMode=R234--STDL
 
 [shrink]
 type=spiral
@@ -21,14 +21,14 @@ type=spiral
 [scrambleDel]
 time=0.6
 numBlocks=8
-pos000=4 3
-pos001=10 3
-pos002=3 4
-pos003=11 4
-pos004=3 8
-pos005=11 8
-pos006=4 9
-pos007=10 9
+pos000=3 4
+pos001=3 8
+pos002=4 3
+pos003=4 9
+pos004=10 3
+pos005=10 9
+pos006=11 4
+pos007=11 8
 
 [func]
 extra=rc
@@ -46,27 +46,28 @@ pos6=7 11
 
 [bombs]
 fuseTime=long
+special=threebombs
+hidden=firecracker2
 
 [graphics]
 block00=karo_light		#000000 #6A5ACD #4682B4
-block01=karo_light		#000000 #6A5ACD #4682B4
+block01=karo_light_X		#000000 #6A5ACD #4682B4
 block02=pyramid		#000000 #DAA520 #DAA520
-block03=pyramid_R		#000000 #DAA520 #000000
+block03=pyramid_R		#000000 #DAA520 #DAA520
 block04=extra		#000000 #A0522D #FFA500
 block05=extra_O		#000000 #A0522D #FFA500
 block06=bomb
 block07=range
 block08=trap
 block09=remote_control
-block10=score_floor		#4169E1 #4169E1 #4169E1
+block10=score_floor
 
 [map]
 extraDistribution=all
-probBomb=2
-probRange=30
-probVirus=16
-probSpecial=24
-probHidden=3
+probRange=18
+probVirus=9
+probSpecial=18
+probHidden=55
 row00=BBBBBBBBBBBBBBB
 row01=BBBBBX___XBBBBB
 row02=BBBX_XB_BX_XBBB

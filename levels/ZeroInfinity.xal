@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Zero Infinity
 author=EPFL - cosun : Yves Bresson
 hint=run for your life
 gameMode=R23456STDL
+major=2
+minor=9
+patch=23
 
 [shrink]
 
@@ -42,9 +42,9 @@ nastyRange=1
 
 [graphics]
 block00=sphere_half		#000000 #000000 #0000FF
-block01=sphere_half		#000000 #000000 #0000FF
+block01=sphere_half_X		#000000 #000000 #0000FF
 block02=sphere_dark		#000000 #000000 #000000
-block03=sphere_dark		#000000 #000000 #FFFFFF
+block03=sphere_dark		#000000 #000000 #000000
 block04=sphere_dark		#000000 #000000 #000000
 block05=sphere_dark		#000000 #000000 #000000
 block06=bomb
@@ -55,18 +55,18 @@ block10=score_floor		#4682B4 #4682B4 #4169E1
 
 [map]
 extraDistribution=all
-probSpecial=24
-probHidden=60
+probSpecial=25
+probHidden=50
 row00=BBBBBBBBBBBBBBB
-row01=B_____________B
-row02=B_q_________q_B
-row03=B__XXXXXXXXX__B
-row04=B__Xr_____bX__B
-row05=B__X_b___r_X__B
-row06=B__X_______X__B
-row07=B__X_r___b_X__B
-row08=B__Xb_____rX__B
-row09=B__XXXXXXXXX__B
-row10=B_q_________q_B
-row11=B_____________B
+row01=BXXXXXXXXXXXXXB
+row02=BXqXXXXXXXXXqXB
+row03=BXXXXXXXXXXXXXB
+row04=BXXXr_____bXXXB
+row05=BXXX_b___r_XXXB
+row06=BXXX_______XXXB
+row07=BXXX_r___b_XXXB
+row08=BXXXb_____rXXXB
+row09=BXXXXXXXXXXXXXB
+row10=BXqXXXXXXXXXqXB
+row11=BXXXXXXXXXXXXXB
 row12=BBBBBBBBBBBBBBB

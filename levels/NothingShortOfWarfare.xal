@@ -20,7 +20,7 @@ type=spiral
 
 
 [func]
-key=specialBomb
+key=choicebombtype
 
 [player]
 bombs=3
@@ -32,13 +32,12 @@ pos3=13 11
 pos4=1 11
 pos5=7 5
 pos6=7 7
-initExtra=kick
-reviveExtra=kick
+initExtra=kick choicebombtype
+reviveExtra=kick choicebombtype
 
 [bombs]
 playerClick=thru
 default=napalm
-special=firecracker
 
 [graphics]
 block00=rock_floor		#000000 #F4A460 #000000

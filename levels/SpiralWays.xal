@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Spiral Ways 2
+author=Skywalker
+hint=Choose your way
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Spiral Ways
-author=EPFL - cosun : Yves Bresson
-hint=Choose your way
-gameMode=R23456STDL
 
 [shrink]
 type=spiral
@@ -27,44 +27,45 @@ key=rc
 bombs=1
 range=1
 pos1=1 1
-pos2=2 1
-pos3=1 2
-pos4=2 2
-pos5=1 3
-pos6=2 3
+pos2=1 1
+pos3=1 1
+pos4=1 1
+pos5=1 1
+pos6=1 1
 initExtra=rc kick
 reviveExtra=rc kick
 
 [bombs]
+special=threebombs
 
 [graphics]
 block00=rock_floor		#000000 #F4A460 #000000
-block01=rock_floor		#000000 #F4A460 #000000
+block01=rock_floor_X		#000000 #F4A460 #000000
 block02=weight		#000000 #F0FFFF #FFD700
-block03=weight_R		#000000 #B0C4DE #000000
+block03=weight_R		#000000 #F0FFFF #FFD700
 block04=bricks		#000000 #6B8E23 #000000
 block05=brick_O		#000000 #6B8E23 #000000
 block06=bomb
 block07=range
 block08=trap
 block09=invincible
-block10=score_floor		#4169E1 #4169E1 #4169E1
+block10=score_floor
 
 [map]
 extraDistribution=get
-probBomb=32
-probRange=32
-probVirus=32
+probBomb=25
+probRange=25
+probVirus=25
 row00=BBBBBBBBBBBBBBB
 row01=B__B__r_______B
-row02=B__B___b______B
-row03=B__B__BBBBXB__B
+row02=B__B__Bb___B__B
+row03=BB_B_BBBBBXBB_B
 row04=B__B__B___XB__B
-row05=B__B__XqB__BrbB
-row06=B__BX_BBB__BbrB
-row07=B__BX_____XB__B
+row05=B_BB__XqB__BrbB
+row06=B__BXBBBBB_BbrB
+row07=BB_BX_B_B_XB__B
 row08=B__BXXX__XXB__B
-row09=B__BXBBBBBXB__B
-row10=B_b___b_____b_B
+row09=B_BBXBBBBBXBB_B
+row10=B_bB_Bb_____b_B
 row11=Br____r______rB
 row12=BBBBBBBBBBBBBBB

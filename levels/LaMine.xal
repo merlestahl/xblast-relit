@@ -115,7 +115,7 @@ pos091=8 10
 
 
 [func]
-extra=holyGrail
+extra=life
 key=rc
 
 [player]
@@ -127,8 +127,8 @@ pos3=1 5
 pos4=13 7
 pos5=4 11
 pos6=10 11
-initExtra=rc kick
-reviveExtra=rc kick
+initExtra=rc
+reviveExtra=rc
 
 [bombs]
 hidden=construction
@@ -143,7 +143,7 @@ block05=extra_O		#DAA520 #000000 #000000
 block06=bomb
 block07=range
 block08=trap
-block09=holygrail
+block09=life
 block10=score_floor		#4682B4 #4682B4 #4169E1
 
 [map]

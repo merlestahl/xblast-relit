@@ -1,3 +1,5 @@
+;BUG GY
+
 [info]
 major=2
 minor=9
@@ -5,7 +7,7 @@ patch=23
 name=Dungeon Master
 author=mariu
 hint=If you want the trasures, you must be the dungeon master
-gameMode=R23456S---
+gameMode=R23456STDL
 
 [shrink]
 

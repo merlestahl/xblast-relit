@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Take a friend with you 2
+author=Skywalker
+hint=Nee reinco!
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Take a friend with you
-author=Koen
-hint=Nee reinco!
-gameMode=R23456STDL
 
 [shrink]
 
@@ -35,7 +35,8 @@ initExtra=kick
 reviveExtra=kick
 
 [bombs]
-hidden=close
+special=threebombs
+hidden=short
 
 [graphics]
 block00=karo_light		#000000 #FFFFFF #808080
@@ -48,21 +49,21 @@ block06=bomb
 block07=range
 block08=trap
 block09=remote_control
-block10=score_floor		#000000 #FFFFFF #808080
+block10=score_floor
 
 [map]
 probSpecial=12
 probHidden=75
 row00=BBBBBBBBBBBBBBB
 row01=B__X___X___X__B
-row02=B_X_X_X_X_X_X_B
+row02=B_XsX_XsX_XsX_B
 row03=BX___X___X___XB
-row04=B_X_X_X_X_X_X_B
+row04=B_XsX_XsX_XsX_B
 row05=B__X___X___X__B
 row06=BX___X___X___XB
 row07=B__X___X___X__B
-row08=B_X_X_X_X_X_X_B
+row08=B_XsX_XsX_XsX_B
 row09=BX___X___X___XB
-row10=B_X_X_X_X_X_X_B
+row10=B_XsX_XsX_XsX_B
 row11=B__X___X___X__B
 row12=BBBBBBBBBBBBBBB

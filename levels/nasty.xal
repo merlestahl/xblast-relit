@@ -36,8 +36,8 @@ reviveExtra=kick
 [bombs]
 bombClick=randomdir
 wallClick=clockwise
-nastyGentle=2
-nastyRange=2
+nastyGentle=4
+nastyRange=3
 
 [graphics]
 block00=city_free		#000000 #000000 #000000

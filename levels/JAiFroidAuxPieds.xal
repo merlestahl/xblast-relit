@@ -9,8 +9,8 @@
 major=2
 minor=9
 patch=23
-name=J'ai froid aux pieds
-author=EPFL - cosun : Yves Bresson
+name=J'ai froid aux pieds 2
+author=Skywalker
 hint=Bouger pour ne pas mourir de froid
 gameMode=R23456STDL
 
@@ -32,6 +32,7 @@ pos5=1 9
 pos6=1 11
 initVirus=slow
 reviveVirus=run
+reclives=2
 
 [bombs]
 bombClick=contact
@@ -39,6 +40,9 @@ wallClick=contact
 playerClick=rebound
 direction=right
 hidden=blastnow
+nastyGentle=1
+nastyRange=1
+nastyCeil=1
 
 [graphics]
 block00=kick_bomb		#6495ED #6495ED #6495ED

@@ -9,8 +9,8 @@
 major=2
 minor=9
 patch=23
-name=Fungus Fun
-author=Keith Gillow
+name=Fungus Fun 2
+author=Skywalker
 hint=Create havoc for your opponents with fungus bombs
 gameMode=R23456STDL
 
@@ -66,7 +66,7 @@ reviveExtra=kick
 bombClick=contact
 wallClick=contact
 playerClick=thru
-special=fungus
+special=renovation
 
 [graphics]
 block00=iron_floor		#000000 #6495ED #FF4500

@@ -9,8 +9,8 @@
 major=2
 minor=9
 patch=23
-name=Creeping Death
-author=NL : The Master Himself
+name=Creeping Death 2
+author=Skywalker
 hint=Die by my hand...
 gameMode=R23456STDL
 
@@ -37,6 +37,8 @@ reviveExtra=kick
 [bombs]
 bombClick=snooker
 fuseTime=long
+nastyGentle=2
+nastyRange=3
 
 [graphics]
 block00=bomb_floor		#000000 #4682B4 #2F4F4F

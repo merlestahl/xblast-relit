@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,20 +6,21 @@
 ; XBlast TNT level
 
 [info]
+name=Shrinking Arena 2
+author=Skywalker
+hint=Never forget it  this level shrinks
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Shrinking Arena
-author=Christophe Kalt and Pierre Ramet
-hint=Never forget it  this level shrinks
-gameMode=R23456STDL
 
 [shrink]
-type=compound
+type=
 
 
 
 [func]
+extra=rc
 key=rc
 
 [player]
@@ -35,19 +36,21 @@ initExtra=rc kick
 reviveExtra=rc kick
 
 [bombs]
+default=trianglebombs
+special=threebombs
 
 [graphics]
 block00=sphere_half		#000000 #9ACD32 #FF0000
-block01=sphere_half		#000000 #9ACD32 #FF0000
+block01=sphere_half_X		#000000 #9ACD32 #FF0000
 block02=sphere_dark		#000000 #FF4500 #000000
-block03=sphere_light		#000000 #FFFF00 #000000
+block03=sphere_dark		#000000 #FF4500 #000000
 block04=sphere_light		#000000 #FF4500 #000000
 block05=sphere_light_O		#000000 #FF4500 #000000
 block06=bomb
 block07=range
 block08=trap
 block09=bomb
-block10=sphere_half		#000000 #4169E1 #FF0000
+block10=sphere_half
 
 [map]
 row00=BBBBBBBBBBBBBBB

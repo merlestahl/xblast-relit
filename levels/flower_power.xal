@@ -28,12 +28,12 @@ pos6= 7 10
 [bombs]
 
 [graphics]
-;block00=flowers         #000000 #C0C0C0 #FFFF00
-;block01=flowers         #000000 #C0C0C0 #FFFF00
+,block00=flowers         #ff0000 #C0C0C0 #FFFF00
+;block01=flowers         #ff0000 #C0C0C0 #FFFF00
 ;block02=peace           #000000 #C0C0C0 #228B22
 ;block03=wall_R          #000000 #C0C0C0 #228B22
-;block04=smiley          #000000 #C0C0C0 #FFFF00
-;block05=smiley_O        #000000 #C0C0C0 #FFFF00
+;block04=smiley          #00ffff #C0C0C0 #FFFF00
+;block05=smiley_O        #00ffff #C0C0C0 #FFFF00
 block00=hex              #000000 #C0C0C0 #FFFF00
 block01=hex_X            #000000 #C0C0C0 #FFFF00
 block02=jizz             #000000 #C0C0C0 #228B22

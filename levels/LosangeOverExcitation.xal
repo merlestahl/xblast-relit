@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Losange Over-excitation 2
+author=Skywalker
+hint=Getting kick bombs will help
+gameMode=R234--ST-L
 major=2
 minor=9
 patch=23
-name=Losange Over-excitation
-author=Joachim Kaltz
-hint=Getting kick bombs will help
-gameMode=R234--ST-L
 
 [shrink]
 type=spiralPlus
@@ -21,17 +21,17 @@ type=spiralPlus
 [scrambleDel]
 time=0.75
 numBlocks=8
-pos000=6 4
-pos001=5 5
-pos002=6 8
-pos003=5 7
+pos000=5 5
+pos001=5 7
+pos002=6 4
+pos003=6 8
 pos004=8 4
-pos005=9 5
-pos006=8 8
+pos005=8 8
+pos006=9 5
 pos007=9 7
 
 [func]
-extra=kick
+extra=speed2
 
 [player]
 bombs=1
@@ -44,26 +44,27 @@ pos5=-1 -1
 pos6=-1 -1
 
 [bombs]
+hidden=destruction
 
 [graphics]
 block00=hex		#000000 #FF6347 #FF0000
-block01=hex		#000000 #FF6347 #FF0000
+block01=hex_X		#000000 #FF6347 #FF0000
 block02=hex_wall		#000000 #FF6347 #FF4500
-block03=hex_extra		#000000 #FF6347 #FFA500
+block03=hex_wall		#000000 #FF6347 #FF4500
 block04=hex_extra		#000000 #FF6347 #FFFF00
 block05=hex_extra_O		#000000 #FF6347 #FFFF00
 block06=bomb
 block07=range
 block08=trap
-block09=kick_bomb
-block10=hex		#000000 #FF6347 #4169E1
+block09=speed
+block10=hex
 
 [map]
 extraDistribution=all
 probBomb=25
 probRange=25
-probSpecial=13
-probHidden=32
+probSpecial=12
+probHidden=25
 row00=vvvvvBBBBBvvvvv
 row01=vvvvBB___BBvvvv
 row02=vvvBBXX_XXBBvvv

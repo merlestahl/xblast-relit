@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Hexagon Excitation 2
+author=Skywalker
+hint=Get the kick bomb extra
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Hexagon Excitation
-author=Oliver Vogel
-hint=Get the kick bomb extra
-gameMode=R23456STDL
 
 [shrink]
 type=spiral
@@ -31,28 +31,30 @@ pos3=13 11
 pos4=1 11
 pos5=7 3
 pos6=7 9
+initExtra=daleif
+reviveExtra=daleif
 
 [bombs]
 
 [graphics]
 block00=hex		#000000 #2E8B57 #8A2BE2
-block01=hex		#000000 #2E8B57 #8A2BE2
+block01=hex_X		#000000 #2E8B57 #8A2BE2
 block02=hex_wall		#000000 #2E8B57 #000000
-block03=hex_extra		#000000 #2E8B57 #4169E1
+block03=hex_wall		#000000 #2E8B57 #000000
 block04=hex_extra		#000000 #2E8B57 #00FF7F
 block05=hex_extra_O		#000000 #2E8B57 #00FF7F
 block06=bomb
 block07=range
 block08=trap
 block09=kick_bomb
-block10=score_floor		#4169E1 #4169E1 #4169E1
+block10=score_floor
 
 [map]
 extraDistribution=all
 probBomb=25
-probRange=51
+probRange=50
 probVirus=6
-probSpecial=13
+probSpecial=12
 row00=BBBBBBBBBBBBBBB
 row01=B___X_XXX_X___B
 row02=B_BXBXBXBXBXB_B

@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Tall Poppy 2
+author=Skywalker
+hint=Remember, only ONE Life
+gameMode=R234--ST-L
 major=2
 minor=9
 patch=23
-name=Tall Poppy
-author=The Adelaide Group
-hint=Remember, only ONE Life
-gameMode=R234--ST-L
 
 [shrink]
 type=spiral
@@ -23,6 +23,7 @@ type=spiral
 extra=poison
 
 [player]
+reclives=2
 bombs=0
 range=2
 pos1=1 1
@@ -38,29 +39,29 @@ reviveExtra=kick
 
 [graphics]
 block00=hex		#000000 #000000 #FFFFFF
-block01=hex		#000000 #000000 #FFFFFF
+block01=hex_X		#000000 #000000 #FFFFFF
 block02=jizz		#000000 #000000 #FFFFFF
-block03=jizz		#000000 #000000 #FFFFFF
+block03=hole_floor		#000000 #000000 #FFFFFF
 block04=extra		#000000 #000000 #FFFFFF
 block05=extra_O		#000000 #000000 #FFFFFF
 block06=bomb
 block07=range
 block08=trap
 block09=poison
-block10=score_floor		#000000 #000000 #FFFFFF
+block10=score_floor
 
 [map]
 extraDistribution=get
 row00=BBBBBBBBBBBBBBB
-row01=BqXbX_XBX_XbXqB
-row02=BbBX_XBXBX_XBbB
-row03=BXb_________bXB
-row04=BXB_BXBXBXB_BXB
-row05=B_X_XsssssX_X_B
-row06=BXB_BssBssB_BXB
-row07=B_X_XsssssX_X_B
-row08=BXB_BXBXBXB_BXB
-row09=BXb_________bXB
-row10=BbBX_XBXBX_XBbB
-row11=BqXbX_XBX_XbXqB
+row01=BqXbXqXBXqXbXqB
+row02=BbBXqXBXBXqXBbB
+row03=BXbqqqqqqqqqbXB
+row04=BXBqBXBXBXBqBXB
+row05=BqXqXsssssXqXqB
+row06=BXBqBssBssBqBXB
+row07=BqXqXsssssXqXqB
+row08=BXBqBXBXBXBqBXB
+row09=BXbqqqqqqqqqbXB
+row10=BbBXqXBXBXqXBbB
+row11=BqXbXqXBXqXbXqB
 row12=BBBBBBBBBBBBBBB

@@ -9,8 +9,8 @@
 major=2
 minor=9
 patch=23
-name=Dig Dug Nostalgy
-author=EPFL - cosun : Yves Bresson
+name=Dig Dug Nostalgy 3
+author=Skywalker
 hint=Dig your way
 gameMode=R23456STDL
 
@@ -23,6 +23,7 @@ type=down
 extra=igniteAll
 
 [player]
+reclives=3
 bombs=2
 range=2
 pos1=1 1
@@ -36,11 +37,12 @@ reviveExtra=kick
 
 [bombs]
 direction=down
-hidden=fungus
+hidden=pyro
+
 
 [graphics]
 block00=rock_floor		#000000 #F4A460 #000000
-block01=rock_floor		#000000 #F4A460 #000000
+block01=rock_floor_X		#000000 #F4A460 #000000
 block02=weight		#000000 #F0FFFF #FFD700
 block03=weight_R		#000000 #B0C4DE #000000
 block04=bricks		#000000 #6B8E23 #000000

@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Sky Show 2
+author=Skywalker
+hint=Block pyro bombs with normal ones
+gameMode=R234--STDL
 major=2
 minor=9
 patch=23
-name=Sky Show
-author=Garth Denley
-hint=Block pyro bombs with normal ones
-gameMode=R234--STDL
 
 [shrink]
 type=lazyCompoundF
@@ -26,8 +26,8 @@ pos001=7 6
 pos002=7 7
 
 [func]
-extra=specialBomb
-key=specialBomb
+extra=choicebombtype
+key=choicebombtype
 
 [player]
 bombs=1
@@ -43,11 +43,11 @@ reviveExtra=kick
 
 [bombs]
 wallClick=rebound
-special=pyro
+special=grenade
 
 [graphics]
 block00=ghost		#000000 #FFDAB9 #191970
-block01=ghost		#000000 #FFDAB9 #191970
+block01=ghost_X		#000000 #FFDAB9 #191970
 block02=ghost_sq		#000000 #FFDAB9 #FFFF00
 block03=ghost_sq_R		#000000 #FFDAB9 #FFFF00
 block04=ghost_ci		#000000 #FFDAB9 #FF1493
@@ -55,24 +55,24 @@ block05=ghost_ci_R		#000000 #FFDAB9 #FF1493
 block06=bomb
 block07=range
 block08=trap
-block09=firecracker
-block10=ghost		#000000 #FFDAB9 #191970
+block09=doom
+block10=ghost
 
 [map]
 extraDistribution=special
-probBomb=32
-probRange=16
-probVirus=21
-probSpecial=27
+probBomb=25
+probRange=12
+probVirus=25
+probSpecial=25
 row00=BBBBBBBBBBBBBBB
 row01=B____BX_XB____B
 row02=B__X_B_X_B_X__B
 row03=B____BBXBB____B
-row04=BBBBXX_X_XXBBXB
-row05=BX_BXX_B_XXB_XB
-row06=B_XXXBXBXBXXX_B
-row07=BX_BXX_B_XXB_XB
-row08=BBBBXX_X_XXBBXB
+row04=BBBBXXBX_XXBBXB
+row05=BX_BXX_B_BBB_XB
+row06=B_XXXBXXXBXXX_B
+row07=BX_BBB_B_XXB_XB
+row08=BBBBXX_XBXXBBXB
 row09=B____BBXBB____B
 row10=B__X_B_X_B_X__B
 row11=B____BX_XB____B

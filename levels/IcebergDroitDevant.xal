@@ -9,8 +9,8 @@
 major=2
 minor=9
 patch=23
-name=Iceberg droit devant !
-author=EPFL - cosun : Yves Bresson
+name=Iceberg droit devant ! 2
+author=Skywalker
 hint=Les femmes et les enfants d'abord
 gameMode=R23456STDL
 
@@ -33,14 +33,14 @@ pos4=4 7
 pos5=5 7
 pos6=6 7
 initVirus=slow
-reviveVirus=run
+reviveVirus=reverse2
 initExtra=rc kick
 reviveExtra=rc kick
 
 [bombs]
 playerClick=thru
 fuseTime=short
-hidden=construction
+hidden=pyro2
 
 [graphics]
 block00=kick_bomb		#6495ED #6495ED #6495ED

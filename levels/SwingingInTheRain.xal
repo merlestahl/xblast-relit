@@ -38,6 +38,7 @@ playerClick=contact
 direction=down
 nastyGentle=1
 nastyRange=1
+nastyCeil=1
 
 [graphics]
 block00=iron_floor		#B22222 #FFC0CB #FFFFFF

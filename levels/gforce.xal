@@ -9,8 +9,8 @@
 major=2
 minor=9
 patch=23
-name=G Force
-author=EPFL - cosun : Yves Bresson
+name=G Force 2
+author=Skywalker
 hint=Feel the power blast
 gameMode=R23456STDL
 
@@ -22,9 +22,9 @@ gameMode=R23456STDL
 key=specialBomb
 
 [player]
-bombs=3
+bombs=5
 range=7
-specialBombs=12
+specialBombs=255
 pos1=2 2
 pos2=12 2
 pos3=7 5
@@ -41,7 +41,7 @@ bombClick=contact
 wallClick=contact
 playerClick=contact
 fuseTime=long
-special=grenade
+special=lucky
 
 [graphics]
 block00=ghost		#000000 #90EE90 #000000
