@@ -856,7 +856,9 @@ calc_laby_perf()
 	p->dy -= dy * BLOCK_HEIGHT;
 	p->y += dy;
       }
-      
+      if(p->x<0)p->x=0;
+      if(p->y<0)p->y=0;
+
       /* On aime pas tres bien etre sur la trajectoire d'une bombe */
       laby_perf[p->x][p->y] = MIN(laby_perf[p->x][p->y], 50 * LONG_FUSE - 500 + temps * 4);
       
