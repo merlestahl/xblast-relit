@@ -219,13 +219,13 @@ ClientRunLevel (int numActive, const DBRoot *level)
   if (! LevelIntro (clientGame.players.num, level, clientGame.setup.infoTime)) {
     goto Exit;
   }
-  LevelBegin (GetLevelName (level));
   /* sync with server */
   Client_ResetPlayerAction ();
   Dbg_Out(" synclevelintro \n");
   if (!SyncWithServer (XBNW_SyncLevelIntro, XBFalse, XBTrue) ) {
     goto Exit;
   }
+  LevelBegin (GetLevelName (level));
   /* Set status bar to new level */
   ResetStatusBar (player_stat, GetLevelName (level), XBTrue);
   /* init events */

@@ -43,6 +43,8 @@ static   XBBool CreateShrinkMenu(void *par);
 static   XBBool SaveLevel(void *par);
 static   XBBool SetInfo(void *par);
 static   XBBool SetShrink(void *par);
+static   XBBool SetBombs(void *par);
+static   XBBool SetNasty(void *par);
 static   XBBool ReturnFromMap(void *par);
 static   XBBool MapToolClicked(void *par);
 static   XBBool MapSquareClicked(void *par);
