@@ -396,7 +396,11 @@ MarkMaze (int x1, int y1, int x2, int y2)
 {
   int x, y;
 
+#ifdef SMPF
+  for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H+2); y ++) {
+#else
   for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H+1); y ++) {
+#endif
     if (y < MAZE_H) {
       for (x = MAX (x1, 0); x <= MIN (x2, MAZE_W-1); x ++) {
 	redrawMaze[y] |= (1<<x);
@@ -415,7 +419,7 @@ MarkMaze (int x1, int y1, int x2, int y2)
 void
 MarkMazeTile (int x, int y)
 {
-  if (y < MAZE_H) {
+  if (-1<y && y < MAZE_H) {
     redrawMaze[y] |= (1<<x);
   } else {
     redrawStat[y-MAZE_H] |= (1<<x);
