@@ -1,3 +1,12 @@
+2005-01-06 01:17  alfie
+
+	* server.h: GetTeamState should return TeamState and GetHostState
+	  should return HostState. :)
+
+2005-01-05 19:20  lodott
+
+	* cfg_level.c: removing check for level version entries
+
 2005-01-05 18:14  alfie
 
 	* Makefile.am, configure, version.h: Bumped version for release,
