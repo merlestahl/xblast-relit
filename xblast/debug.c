@@ -269,6 +269,20 @@ Dbg_Browse(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_NEWGAME) || !defined(__GNUC__)
+void
+Dbg_Newgame(const char *fmt, ...)
+{
+#ifdef DEBUG_NEWGAME
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"NEWGAME: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #ifdef DEBUG_ALLOC
 /*
  *
