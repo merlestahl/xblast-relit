@@ -242,7 +242,7 @@ GUI_AddStatRectangle (int x, int y)
 /* GUI_AddStatRectangle */
 /* Added by VVL (Chat) 12/11/99 : Begin */
 void 
-AddChatRectangle (int x, int y)
+GUI_AddChatRectangle (int x, int y)
 {  
   int i=0,j=1;
   RECT rect;
@@ -263,7 +263,7 @@ AddChatRectangle (int x, int y)
 /* GUI_AddStatRectangle */
 /* Added by VVL (Chat) 12/11/99 : Begin */
 void 
-AddTilesRectangle (int x, int y)
+GUI_AddTilesRectangle (int x, int y)
 {  
   int i=0,j=0;
   RECT rect;

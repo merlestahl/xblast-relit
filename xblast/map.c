@@ -36,14 +36,14 @@
  */
 
 /* extra distribution */
-typedef enum {
+enum BMExtraDistribution {
   DEnone = 0, 
   DEsingle, 
   DEall, 
   DEspecial, 
   DEget, 
   DEdouble
-} BMExtraDistribution;
+} ;
 /* one maze column */
 typedef unsigned short col[MAZE_H];
 /* extra probabilities */
@@ -72,7 +72,6 @@ static unsigned explOldDirty;
 static unsigned redrawMaze[MAZE_H];
 static unsigned redrawStat[STAT_H];
 static Sprite *bombSprites[MAZE_W][MAZE_H];
-static XBBool evilMaze[MAZE_W][MAZE_H];
 
 static BMMapTile maze[MAZE_W+1][MAZE_H+1];
 static BMMapTile extra[MAZE_W][MAZE_H];
@@ -85,7 +84,7 @@ static unsigned redrawChat;
 static unsigned redrawTiles;
 static XBBool mapMode=XBFalse;
 
-static BMExtraDistribution distribExtras;
+static int distribExtras;
 
 static BMExtraProb extraProb;
 
@@ -255,7 +254,7 @@ ParseLevelMap (const DBSection *section)
   assert (section != NULL);
   /* extra distribution */
   Dbg_Out("+++LEVEL+++ entry %s...", GUI_AtomToString(atomExtraDistribution) );
-  if (! DB_ConvertEntryInt (section, atomExtraDistribution, (int *) &distribExtras, distribExtraTable) ) {
+  if (! DB_ConvertEntryInt (section, atomExtraDistribution, (int *)&(distribExtras), distribExtraTable) ) {
     Dbg_Out("defaulting...");
     distribExtras = DEnone;
   }
@@ -415,7 +414,6 @@ void
 DrawMaze (void)
 {
   int x, y;
-  int height;
 
   ClearRedrawMap ();
   for (x = 0; x < MAZE_W; x ++) {
@@ -473,7 +471,7 @@ SetRedrawRectangles (void)
   if(redrawTiles){
     for (x=0; x<STAT_W; x++) {
       if (redrawTiles & (1<<x)) {
-	AddTilesRectangle(x, 0);
+	GUI_AddTilesRectangle(x, 0);
       }
     }
   }
@@ -481,7 +479,7 @@ SetRedrawRectangles (void)
   if (redrawTiles) {
     for (x=0; x<STAT_W; x++) {
       if (redrawTiles & (1<<x)) {
-	AddTilesRectangle(x, 0);
+	GUI_AddTilesRectangle(x, 0);
       }
     }
   }
@@ -489,7 +487,7 @@ SetRedrawRectangles (void)
   if (redrawChat) {
     for (x=0; x<STAT_W; x++) {
       if (redrawChat & (1<<x)) {
-	AddChatRectangle(x, STAT_H);
+	GUI_AddChatRectangle(x, STAT_H);
       }
     }
   }
@@ -642,7 +640,6 @@ void
 UpdateMaze (void)
 {
   int x, y;
-  int height=0;
   /*if(mapMode){
     height=MAZE_H+1;
   }

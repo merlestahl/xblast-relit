@@ -335,7 +335,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  actionTable[code]->away=XBFalse;
 	  actionTable[code]->looser = XBTrue; 
 	 	 
-	    SetMsgLoser(counter);
+	  SetMsgLoser(counter);
 	    //SetMessage("Hooo NOOoo !!",XBFalse);
 	    break;
 	  case XBGK_BOT:	
@@ -409,7 +409,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  case XBGK_CHAT_CHANGE_RECEIVER:
 	    target++;
 	    Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
-	    sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
+	    sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
 	    SetGet(temp,XBTrue);
 	   
 	    break;
@@ -559,7 +559,6 @@ PauseEvalAction (int numPlayer, PlayerAction *playerAction, int pauseStatus)
 int
 GameEvalAction (int numPlayer, PlayerAction *playerAction)
 {
-  unsigned char chattingKey;
   int    player;
   int    result  = -1;
   XBBool checkAbort = XBFalse;

@@ -82,9 +82,6 @@ static int num_chat = 0;
 static int first_chat;
 /* Added by VVL (Chat) 12/11/99 */
 static char chat_queue[MAX_MSG][CHAT_LEN+128];
-static int msg_delay[MAX_MSG+1] = {
-  -1, 50, 40, 20, 12, 7, 7, 7, 7
-};
 /* Added by VVL (Chat) 12/11/99 : Begin */
 static int chat_delay[MAX_MSG+1] = {
   -1, 200, 80, 40, 20, 15, 10, 7, 7
@@ -614,11 +611,10 @@ SetMessage (const char *msg, XBBool perm)
 /* Added by VVL (Chat) 12/11/99 : Begin */
 /**/
 /* public function set_get
-/**/
+ */
 
 void
 SetGet (char *msg, int perm)
-
 {
 
     GUI_DrawTextbox(msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
@@ -629,7 +625,7 @@ SetGet (char *msg, int perm)
 /* Added by VVL (Chat) 12/11/99 : Begin */
 /**/
 /* public function set_chat
-/**/
+*/
 void
 SetChat (char *msg, int perm)
 {

@@ -104,6 +104,9 @@ extern int   CheckMazePhantomWall (int x,int y);
 extern int   CheckMazeGhost (int ghost,int x, int y);
 extern BMMapTile GetMazeBlock (int x, int y); 
 extern void DeleteAllBombSprites(void);
+extern void DeleteAllMapBombSprites(void);
+extern void SetXBMapMode(XBBool mode);
+extern XBBool GetXBMapMode(void);
 #endif
 /*
  * end of file map.h

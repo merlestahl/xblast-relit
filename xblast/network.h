@@ -118,7 +118,9 @@ extern void Network_ReceivePing (unsigned id, int ping);
 
 /* player atoms */
 extern XBAtom Network_GetPlayer (unsigned id, int player);
+extern XBAtom Network_GetPlayer2 (unsigned id, int player);
 extern void Network_SetPlayer (unsigned id, int player, XBAtom atom);
+extern void Network_SetPlayer2 (unsigned id, int player, XBAtom atom);
 
 /* game configs */
 extern XBAtom Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg);

@@ -73,7 +73,7 @@ extern Explosion *bombMaze[MAZE_W][MAZE_H];
 extern Explosion *explList;
 
 /* Tableau des bombes */
-static Explosion *laby_bomb[MAZE_W][MAZE_H];
+/*static Explosion *laby_bomb[MAZE_W][MAZE_H];*/
 /* Liste des bombes */
 static Explosion bombes_tmp[100];
 /* Tableau des cases dangereuses : temps avant explosion */
@@ -318,7 +318,7 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 	developpe_bombe_tmp (range/(ABS(i)+1), mazex, mazey+i, BMTnormal, count);
     }
   
-  if (type == BMTgrenade)
+  if (type == BMTgrenade){
     if (range == 1) {
       developpe_bombe_tmp(0, mazex-1, mazey-1, BMTblastnow, count);
       developpe_bombe_tmp(0, mazex+1, mazey-1, BMTblastnow, count);
@@ -331,6 +331,7 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 	}
       }
     }
+  }
 }
 
 /* Traduit une direction en dx et dy */
@@ -360,19 +361,25 @@ def_score_extra (BMPlayer *ps)
 {
   bonus_extra = BONUS_EXTRA;
   /* La tortue */
-  if ( specialExtraFunc ==SpecialExtraSlow)
-    if (!ps->iniextra_flags)
+  if ( specialExtraFunc ==SpecialExtraSlow){
+    if (!ps->iniextra_flags){
       bonus_extra = -BONUS_SIMPLE / 2;
-  else if(!ps->revextra_flags)
+    }
+    else{ if(!ps->revextra_flags)
       bonus_extra = -BONUS_SIMPLE / 2;
     else bonus_extra = 0; /* Si je suis déjà lent, reprendre une tortue ne change rien */
+    }
+  }
   /* Le "bonus" invisible qui fait tourner */
-  if ( specialExtraFunc == SpecialExtraStunOthers)
+  if ( specialExtraFunc == SpecialExtraStunOthers){
     bonus_extra = -2 * BONUS_SIMPLE;
+  }
   /* La seringue */
   if ( specialExtraFunc == SpecialExtraJunkie &&
-      ps->junkie == 0) /* Si j'y ai déjà touché, j'ai intérêt à en reprendre... */
+      ps->junkie == 0){
+    /* Si j'y ai déjà touché, j'ai intérêt à en reprendre... */
     bonus_extra = -5 * BONUS_SIMPLE;
+  }
   /* La mort immédiate */
   if ( specialExtraFunc == SpecialExtraPoison)
     {
@@ -484,7 +491,7 @@ score_tue (int x, int y, int portee_bombe)
 
       /* Si le joueur a une mauvaise mort (poseuse, lenteur, mini, non-poseuse,
 	 malfunction, teleport, ou *seringue*), je dois l'éviter */
-      if ((x == jx) && (y == jy))
+      if ((x == jx) && (y == jy)){
 	if ((ps->illness == IllBomb) ||
 	    (ps->illness == IllSlow) ||
 	    (ps->illness == IllMini) ||
@@ -493,6 +500,7 @@ score_tue (int x, int y, int portee_bombe)
 	    (ps->illness == IllTeleport) ||
 	    (ps->junkie))
 	  tue -= BONUS_SIMPLE;
+      }
       /* sinon, j'essaie toujours de m'en approcher (s'il n'est pas mon partenaire) */
 	else tue += points;
     }
@@ -745,7 +753,7 @@ calc_laby_perf()
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doBombClick == BombClickRandomdir) {
-	  p->dir = (GameRandomNumber1 (4) + 1);
+	  p->dir =(int)(((float)rand()/(RAND_MAX+1.0))*(4))+1;
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doBombClick == BombClickRebound) {
@@ -824,7 +832,7 @@ calc_laby_perf()
 	    p->dx = 0;
 	    p->dy = 0;
 	  } else if (doPlayerClick == BombClickRandomdir) {
-	    p->dir =  (GameRandomNumber1(4) + 1);
+	    p->dir = (int)(((float)rand()/(RAND_MAX+1.0))*(4))+1;
 	    p->dx = 0;
 	    p->dy = 0;
 	  } else if (doPlayerClick == BombClickRebound) {
@@ -1053,7 +1061,7 @@ souhaite_poser_bombe (BMPlayer *ps)
     return XBFalse;
 
   /* Aucune raison particulière de poser... au hasard près */
-  if (score == 0 && GameRandomNumber1 (PROB_POSER) != 0)
+  if (score == 0 && (int)(((float)rand()/(RAND_MAX+1.0))*(PROB_POSER))  != 0)
     return XBFalse;
   
   /* S'il reste au moins un autre joueur vivant, j'essaie de poser */
@@ -1084,8 +1092,7 @@ static void
 choix_direction (int *choix_dir, int *max_perf)
 {
   int dir=0,dir1=0;
-static int old_dir=0;
- static int init=1;
+  static int old_dir=0;
   *choix_dir = STOP;
   *max_perf = 0;
   for (dir = 0; dir < NB_DIR; dir++)

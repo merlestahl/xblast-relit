@@ -34,6 +34,7 @@
 #include "menu.h"
 #include "random.h"
 #include "socket.h"
+#include "menu_game.h"
 
 #if defined(XBLAST_SOUND)
 #include "snd.h"

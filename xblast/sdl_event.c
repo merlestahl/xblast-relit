@@ -689,13 +689,13 @@ GUI_PeekEvent (XBEventData *data)
 		  &u2, &u2, &x, &y, &mask);
     HandleX11Event (&xev);
   }
-  if (SelectSockets (keyboardMode, timeout)) {
+  /* if (SelectSockets (keyboardMode, timeout)) {
     int num_queued = XEventsQueued (dpy, QueuedAfterReading);
     for (i = 0; i < num_queued; i ++) {
       XNextEvent (dpy, &xev);
       HandleX11Event (&xev);
     }
-  }
+    }*/
   /* we have check everything now return event if any */
   return NextEvent (data);
 } /* WaitEvent */

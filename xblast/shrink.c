@@ -77,7 +77,7 @@ typedef struct {
 /*
  * local variables - retrieved from level data
  */
-static XBShrinkType shrinkType;
+static int shrinkType;
 static char* stVoidName = "No Shrink";
 
 /*

@@ -152,8 +152,8 @@ static int         minRange;
 static int         minBombs;
 static int         recLives;
 static int         specialBombs;
-static BMHealth    reviveHealth;
-static BMHealth    initHealth;
+static int         reviveHealth;
+static int         initHealth;
 static unsigned    initFlags;
 static unsigned    revFlags;
 static BMPosition  pos0[MAX_PLAYER];
@@ -1031,7 +1031,6 @@ WalkStop (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkUp (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  int oldy=ps->y;
   if ( !(flag && CheckMazeGhost(ps->ghost,mazex, mazey-1))||(!((ps->phantom)?CheckMazePhantomWall(mazex, mazey-1):CheckMaze(mazex, mazey-1))&&(mazey > 1))) {
     ps->y -= STEP_VERT;
     if(ps->y<0) ps->y = PIXH-BLOCK_HEIGHT*2; // 02-05-2002
@@ -1092,7 +1091,6 @@ WalkUp (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  int oldx=ps->x;
   if ( !(flag && CheckMazeGhost(ps->ghost,mazex -1, mazey) )||
        (!((ps->phantom)?CheckMazePhantomWall(mazex-1, mazey):CheckMaze(mazex-1, mazey))&&(mazex > 1))) {
     ps->x -= STEP_HORI;
@@ -1156,7 +1154,6 @@ WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkDown (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  int oldy=ps->y;
   if ( !(flag && CheckMazeGhost(ps->ghost,mazex, mazey+1) )||
        (!((ps->phantom)?CheckMazePhantomWall(mazex, mazey+1):CheckMaze(mazex, mazey+1))&&(mazey < (MAZE_H-2)))) {
     ps->y += STEP_VERT;
@@ -1216,7 +1213,6 @@ WalkDown (BMPlayer *ps, int flag, int mazex, int mazey)
 static void 
 WalkRight (BMPlayer *ps, int flag, int mazex, int mazey)
 {
-  int oldx=ps->x;
   if ( !(flag && CheckMazeGhost(ps->ghost,mazex +1, mazey))||
        (!((ps->phantom)?CheckMazePhantomWall(mazex+1, mazey):CheckMaze(mazex+1, mazey))&&(mazex < (MAZE_W-2)))) {
     ps->x += STEP_HORI;

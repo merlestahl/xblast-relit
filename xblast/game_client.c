@@ -196,7 +196,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   int          gameTime;
   int          pauseStatus;
   int          lastTeam, counter,winner;
-  BMPlayer         *ps;
+  BMPlayer         *ps=NULL;
   const char  *msg;
   int  away=1;
   XBEventData  data;

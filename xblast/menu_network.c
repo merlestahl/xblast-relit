@@ -89,6 +89,7 @@ XBBool autoCentral2=XBFalse;
  * shared functions for client and server wait menu *
  ****************************************************/
 
+static XBBool ButtonRefreshSearchCentral (void *par);
 /*
  * free hostnames, only use after ServerInit or ClientInit
  */

@@ -23,6 +23,8 @@
 #include "menu_edit.h"
 
 #include "atom.h"
+#include "bomb.h"
+#include "func.h"
 #include "geom.h"
 #include "info.h"
 #include "intro.h"
@@ -35,14 +37,14 @@
 #include "menu_extras.h"
 #include "mi_button.h"
 #include "mi_int.h"
+#include "mi_map.h"
 #include "mi_label.h"
 #include "mi_string.h"
 #include "mi_tool.h"
 #include "shrink.h"
-#include "bomb.h"
-#include "func.h"
+#include "status.h"
+#include "str_util.h"
 #include "util.h"
-
 
 
 
@@ -58,7 +60,6 @@ static char fileName[STRING_LENGTH];
 static char title[STRING_LENGTH];
 static char author[STRING_LENGTH];
 static char hint[STRING_LENGTH];
-static MENU_ID bombComboID;
 static int specialKeyDefaultComboValue;
 static int specialExtraDefaultComboValue;
 static int bombDefaultComboValue;
@@ -72,7 +73,6 @@ static XBBool bombsNastyWalls;
 static int bombsNastyGentle;
 static int bombsNastyRange;
 static XBComboEntryList* xbcel,*xbcel1;
-static MENU_ID shrinkComboID;
 static int shrinkComboValue;
 static XBBool shrinkUseDraw;
 static int scrambleDrawTime=66;
@@ -110,15 +110,23 @@ static char* graphics[] = {
 }; 
 static MENU_ID drawButton;
 static MENU_ID deleteButton;
-static MENU_ID timeButton=0;
 static XBDir      *ppmList;
-static const char *buttons[13]={"bo","ra","fs","so","bb","vb","se","il",
-				"sb","sd","sl","",""};
+/*static const char *buttons[13]={"bo","ra","fs","so","bb","vb","se","il",
+  "sb","sd","sl","",""};*/
 static XBBool SetExtras(void *par);
 static XBBool SaveGraphics(void *par);
 static XBBool FreeBlockMenu(void *par);
 static XBBool CreateGraphicsMenu(void *par);
 static XBBool BuildColorsMenu(void *par);
+static XBBool SaveLevel(void *par);
+static XBBool ReturnFromMap(void *par);
+static XBBool SetBombs(void *par);
+static XBBool CreateLevel(void *par);
+static XBBool CreateLevelMenu(void *par);
+static XBBool CreateBombsMenu(void *par);
+static XBBool CreateBombsGSMenu(void *par);
+static XBBool CreateSpecialExtrasMenu(void *par);
+
 /*
  * Save a level file using a new name
  */
@@ -140,7 +148,7 @@ XBBool CreateSaveAsMenu(void *par) {
 /*
  * Save a level file
  */
-XBBool SaveLevel(void *par) {
+static XBBool SaveLevel(void *par) {
   const DBSection *section;
   int i;
   section = DB_GetSection (level, atomInfo);
@@ -181,7 +189,6 @@ XBBool SaveLevel(void *par) {
 XBBool SetInfo(void *par) {
 
   const DBSection* infoSection;
-  const DBSection *section;
   char temp[STRING_LENGTH];
   int i,j;
   
@@ -257,7 +264,7 @@ XBBool CreateInfoMenu(void *par) {
 /*
  * Set the level info in the level database. 
  */
-XBBool SetBombs(void *par) {
+static XBBool SetBombs(void *par) {
 
   const DBSection *section;
   char bombType[STRING_LENGTH];
@@ -289,7 +296,7 @@ XBBool SetBombs(void *par) {
 /*
  * Edit the general bomb settings
  */
-XBBool CreateBombsGSMenu(void *par) {
+static XBBool CreateBombsGSMenu(void *par) {
   const DBSection* bombSection;
   const char* currentDefaultBomb;
   const char* currentSpecialBomb;
@@ -398,7 +405,7 @@ XBBool SetExtras(void *par) {
  * Edit the general special extra settings
  */
 
-XBBool CreateSpecialExtrasMenu(void *par) {
+static XBBool CreateSpecialExtrasMenu(void *par) {
   const DBSection* specialSection;
   const char* currentDefaultSpecialExtra;
   const char* currentDefaultSpecialKey;
@@ -522,7 +529,7 @@ XBBool CreateNastyWallsMenu(void *par) {
 /*
  * Edit the bomb settings
  */
-XBBool CreateBombsMenu(void *par) {
+static XBBool CreateBombsMenu(void *par) {
   
   const DBSection* bombSection;
   bombSection = DB_GetSection(level,atomBombs);
@@ -553,8 +560,7 @@ XBBool SetShrink(void *par) {
   const DBSection *section;
   char shrinkType[STRING_LENGTH];
   BMPosition pValue;
-  double     fTime;
-  int x,y,numTemp;
+  int x,y,numTemp=0;
   
   /* copy values to database */
   section = DB_GetSection(level,atomShrink);
@@ -752,7 +758,7 @@ XBBool CreateShrinkMenu(void *par) {
 /*
  * This is called when the user presses the abort button in the map editor
  */
-XBBool ReturnFromMap(void *par) {
+static XBBool ReturnFromMap(void *par) {
   int x,y;
   const DBSection* section;
   blockSelected=0;
@@ -805,6 +811,19 @@ XBBool ReturnFromMap(void *par) {
 	  case BTBackground:
 	    mazeSaveChar[y][x]='V' ;
 	    break;
+	  case BTBurned:
+	    mazeSaveChar[y][x]='_' ;
+	    break;	    
+	  case BTExtraOpen:
+	    mazeSaveChar[y][x]='_' ;
+	    break;
+	  case BTNUM:
+	    mazeSaveChar[y][x]='_' ;
+	    break;	        
+	   default:
+	    mazeSaveChar[y][x]='_' ;
+	    break;
+	    
 	
 	  }
       
@@ -840,15 +859,18 @@ XBBool
 SetToBlockFree(){
   tempBlock=blockSelected;
   blockSelected=0;
+  return XBTrue;
 }
 
 
 XBBool SetBlockGraphics(int block){
   tempBlock=blockSelected;
   blockSelected=block;
+  return XBTrue;
 }
 XBBool SetOldBlock(){
   blockSelected=tempBlock;
+  return XBTrue;
 }
 
 /*
@@ -890,12 +912,9 @@ static void ChangeBlock( char* name){
 
 
 }
-static void ResetBlock(void){
-
-}
 static
 XBBool BlockGraphicToolClicked(void *par) {
-  block=block++;
+  block=block+1;
   
   if(dirBlockName==NULL)dirBlockName=ppmList;
   dirBlockName=dirBlockName->next;
@@ -940,7 +959,7 @@ XBBool MapSquareClicked(void *par) {
   return XBTrue;
 } /* ButtonMapSquare */
 
-
+/*
 static
 XBBool RedrawMapMaze(void){
   int i,j;
@@ -952,9 +971,9 @@ XBBool RedrawMapMaze(void){
       }
     }
   UpdateMaze ();
+  return XBTrue;
 
-
-}
+  }*/
 static
 void
 RedMapEditMaze0(void){
@@ -1161,7 +1180,7 @@ XBBool SetFg (void *par){
 
 static XBBool SaveGraphics(void *par){
   const DBSection* section;
-  int i,temp;
+  int temp;
   char tempString[256];
   temp=blockSelected;
   section = DB_GetSection(level,atomGraphics);
@@ -1386,8 +1405,6 @@ static XBBool CreateGraphicsMenu(void *par) {
   
 }
 
-static XBBool FreeBlock
-(void *par){}
 
 
 static XBBool 
@@ -1423,6 +1440,8 @@ BuildColorsMenu(void *par){
 		    2*CELL_W, &useFg[blockSelected]);
   GUI_DrawBlock (10,9,blockSelected );
   MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Apply", ApplyGraphics        , par)  ;
+
+  return XBFalse;
 }
 /*
  * Edit the map
@@ -1551,7 +1570,7 @@ XBBool CreateMapMenu(void *par) {
 /*
  * Create the Edit Level menu
  */
-XBBool CreateLevelMenu(void *par) {
+static XBBool CreateLevelMenu(void *par) {
 
   MenuClear ();
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Level");

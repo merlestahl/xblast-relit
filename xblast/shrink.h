@@ -34,6 +34,7 @@ extern XBBool ConfigLevelShrink (const DBSection *);
 extern void FinishLevelShrink (void);
 extern void DoShrink (int g_time);
 extern void DoShrinkMapEdit (int g_time);
+extern XBBool ParseLevelShrink (const DBSection *section) ;
 
 /* generic shrink data */
 typedef struct {

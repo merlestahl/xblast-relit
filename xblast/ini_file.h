@@ -94,6 +94,7 @@ extern XBBool DB_CreateEntryTime   (DBSection *section, XBAtom atom, time_t valu
 extern XBBool DB_CreateEntryFloat  (DBSection *section, XBAtom atom, double value);
 extern XBBool DB_CreateEntryGameResult (DBSection *section, XBAtom atom, int score);
 extern XBBool DB_CreateEntryPlayerRating(DBSection *section, XBAtom atom, int PID, float rating);
+extern XBBool DB_CreateEntryPos (DBSection *section, XBAtom atom,BMPosition *pValue );
 
 extern XBBool DB_GetEntryString (const DBSection *section, XBAtom atom, const char **pString);
 extern XBBool DB_GetEntryAtom   (const DBSection *section, XBAtom atom, XBAtom *pAtom);

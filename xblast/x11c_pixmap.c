@@ -133,7 +133,7 @@ GUI_AddStatRectangle (int x, int y)
 } /* GUI_AddStatRectangle */
 /* Added by VVL (Chat) 12/11/99 : Begin */
 void 
-AddChatRectangle (int x, int y)
+GUI_AddChatRectangle (int x, int y)
 {  
 #ifdef SMPF
   int i=2;
@@ -160,7 +160,7 @@ AddChatRectangle (int x, int y)
 /* Added by VVL (Chat) 12/11/99 : End */
 /* Added by VVL (Chat) 12/11/99 : Begin */
 void 
-AddTilesRectangle (int x, int y)
+GUI_AddTilesRectangle (int x, int y)
 {  
 #ifdef SMPF
   int i=0;

@@ -97,6 +97,8 @@ extern void GUI_SubtractPollFunction (XBPollFunction func);
 /* pixmap */
 extern void GUI_AddMazeRectangle (int x, int y);
 extern void GUI_AddStatRectangle (int x, int y);
+extern void GUI_AddChatRectangle (int x, int y);
+extern void GUI_AddTilesRectangle (int x, int y);
 extern void GUI_FlushPixmap (XBBool flag);
 extern void GUI_FlushScoreBoard (void);
 extern void GUI_ClearPixmap (void);

@@ -260,7 +260,7 @@ CreateIconSprite (int x, int y, unsigned anime, int mode)
  */
 void
 DeleteSprite (Sprite *spr)
-{AnySprite *ptr;
+{
 
   /* check for non-dirty sprites to be redrawn */
   if (NULL == spr->any.prev) {

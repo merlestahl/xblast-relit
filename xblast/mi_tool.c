@@ -40,6 +40,8 @@
 #include "mi_tag.h"
 #include "mi_toggle.h"
 #include "menu_edit.h"
+#include "menu_game.h"
+#include "status.h"
 
 /*
  * local variables
@@ -60,7 +62,6 @@ static XBComboEntryList yesNoTable[] = {
   { NULL,  0, NULL},
 };
 static const char  playerName[MAX_HOSTS][NUM_LOCAL_PLAYER][256];
-static XBPlayerHost lhostType;
 /*
  * delete any menu item
  */
@@ -313,7 +314,7 @@ MenuAddLabel2 (int x, int y, int w, const char *text)
   return MenuAdd (MenuCreateLabel2 (x, y, w, text) );
 } /* MenuAddLabel */
 
-/*
+
 /*
  * a simple combobox to menu
  */
@@ -757,19 +758,15 @@ MouseItem (XBEventCode button, int x, int y)
 
 static void
 GetPlayerNames(int *players,int *localNumber){
-  int player,i;
-  char           tmp[256];
+  int player,i=0;
   CFGGamePlayers cfgGamePlayers;
-  CFGGame cfgGame;
-  XBAtom         atom;
-  XBAtom playerAtom;
   *localNumber=-1;
- Dbg_Out("Configuring names\n");
+  Dbg_Out("Configuring names\n");
    if(GetIsServer()){  /* get local player data */
      *localNumber=0;
   if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGamePlayers) ) {
     for (player = 0; player < cfgGamePlayers.num; player ++) {
-     strcpy( playerName[player][0] , GetPlayerName (CT_Local, cfgGamePlayers.player[player])); 
+     strcpy((char *) playerName[player][0] , GetPlayerName (CT_Local, cfgGamePlayers.player[player])); 
      Dbg_Out(" player Client %i %i  %i  #%s# \n",player-1,*localNumber,GetHostType (),playerName[player-1][0]);
     }
   } 
@@ -779,8 +776,8 @@ GetPlayerNames(int *players,int *localNumber){
     for (player = 0,i=0; player < MAX_HOSTS; player ++) {
       if(ATOM_INVALID!=Network_GetPlayer(player,0)){
 	if(GUI_AtomToString (Network_GetPlayer2(player,0)))
-	strcpy(playerName[i++][0], GUI_AtomToString (Network_GetPlayer2(player,0)));
-      Dbg_Out(" player Client %i %i  %i  #%s# \n",i,*localNumber,GetHostType (),playerName[i-1][0]);
+	  strcpy((char *)playerName[i++][0], GUI_AtomToString (Network_GetPlayer2(player,0)));
+	Dbg_Out(" player Client %i %i  %i  #%s# \n",i,*localNumber,GetHostType (),playerName[i-1][0]);
       }
     }
   }
@@ -797,7 +794,7 @@ MenuEventLoop (void)
   XBEventCode event;
   XBEventData data;
   int recr=0;
-  int chatLen;
+  int chatLen=-1;
   char temp[40];
   char sendMsg[40];
   int local,localNumber=-1;

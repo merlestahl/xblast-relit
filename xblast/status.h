@@ -31,6 +31,9 @@ extern void ResetStatusBar (const BMPlayer *ps,  const char *msg, XBBool flag);
 extern void UpdateStatusBar (const BMPlayer *ps, int g_time);
 extern void SetMessage (const char *msg, XBBool perm);
 extern void ResetMessage (void);
+extern void SetGet (char *msg, int perm);
+extern void SetChat (char *msg, int perm);
+
 
 #endif
 /*

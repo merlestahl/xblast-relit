@@ -176,11 +176,12 @@ extern int StunOtherPlayers (int team, int time);
 extern XBBool CheckPlayerNear (int x, int y);
 extern void DoAllPlayers (int game_time, int *active_player);
 extern void CheckPlayerHit (void);
-extern  void DoEvilIll (void);
+extern void DoEvilIll (void);
 extern int ElectrifyOtherPlayers(int nplayer);
 extern int StealBombsOtherPlayers (int team);
-extern  int StealRangeOtherPlayers (int team);
-
+extern int StealRangeOtherPlayers (int team);
+extern void SetMsgLoser  (int player);
+extern void SetMsgLaola  (int player);
 extern int FartOnOtherPlayers (BMPlayer *ps);
 extern void SwapColorOtherPlayers (int team);
 extern void SwapPositionOtherPlayers (int team);

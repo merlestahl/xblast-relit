@@ -54,7 +54,7 @@ LocalRunLevel (int numActive, const DBRoot *level)
   int 	       frameTime;
   int          oldaction;
   int          winner,counter;
-  BMPlayer         *ps;
+  BMPlayer         *ps=NULL;
   const char  *msg;
   int  away=1;
   XBEventData  eData;
