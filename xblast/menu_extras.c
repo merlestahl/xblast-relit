@@ -31,6 +31,7 @@
 #include "user.h" // XBCC
 #include "cfg_xblast.h" // XBCC
 #include "dat_rating.h" // XBCC
+#include "menu_edit.h"
 
 /*
  * local vriables
