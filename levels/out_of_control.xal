@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Out of Control
 author=Peel & Killer
 hint=There can only be one Master

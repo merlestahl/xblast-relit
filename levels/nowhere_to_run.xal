@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Nowhere to run
 author=Garth Denley (Adelaide) / Joachim Kaltz
 hint=Time your bombs... no-one will come to you

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Rock around the Clock
 author=Sebastian Sager
 hint=Clockwise madness...

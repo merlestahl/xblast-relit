@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=ExtraGhost
 author=Belgium : ?
 hint=Keep cool and get to the center
@@ -17,6 +20,7 @@ type=compound
 
 
 [func]
+extra=ghost
 
 [player]
 bombs=2
@@ -40,7 +44,7 @@ block05=box		#000000 #FF69B4 #FF0000
 block06=bomb
 block07=range
 block08=trap
-block09=null
+block09=extraghost
 block10=score_floor		#FF0000 #FF0000 #4169E1
 
 [map]

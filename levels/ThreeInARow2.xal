@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Three in a Row 2
 author=Peter Riede
 hint=3 Bomb without Snooker

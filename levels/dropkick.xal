@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Drop & Kick
 author=Stn
 hint=Kick the bombs but don't hurt your toe

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Tricky runner
 author=Tor Andræ
 hint=Be patient

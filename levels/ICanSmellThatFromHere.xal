@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=I Can Smell That From Here
 author=old EPFL : Adelaide
 hint=Dave - Whoops - timers' dream level.

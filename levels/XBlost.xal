@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=XBlost
 author=LORIA : Le Grisvard
 hint=Et PAF le chien !
@@ -280,6 +283,7 @@ pos112=13 11
 
 [func]
 key=rc
+extra=ghost
 
 [player]
 bombs=1
@@ -307,7 +311,7 @@ block05=chess_sphere_O		#000000 #FFEFD5 #6495ED
 block06=bomb
 block07=range
 block08=trap
-block09=null
+block09=extraghost
 block10=score_floor		#000000 #4169E1 #4169E1
 
 [map]

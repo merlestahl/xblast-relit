@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Ring Of Fire
 author=EPFL - insun : Yves Bresson
 hint=Burn baby, Burn !

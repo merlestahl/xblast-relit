@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=The All-Seeing Bombs
 author=Bremen : Miru
 hint=They see more than you do!

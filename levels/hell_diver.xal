@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Hell diver
 author=mariu
 hint=Do as you would not be done by

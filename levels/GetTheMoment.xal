@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Get the moment
 author=Peter Riede
 hint=TIMING!!! Leave right Side!!!

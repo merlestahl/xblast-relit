@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Flames of Fury
 author=Tobias Johansson
 hint=Run for your lives

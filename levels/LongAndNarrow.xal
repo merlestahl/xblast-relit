@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Long and narrow
 author=Sebastian Sager
 hint=Place your bombs carefully!

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Creeping Death
 author=Daniel Schobben
 hint=Die by my hand...

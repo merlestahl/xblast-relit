@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Pot Luck
 author=Keith Gillow
 hint=Find a timer if you can

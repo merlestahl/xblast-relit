@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Genocide
 author=xblasat : Stefan Stiasny
 hint=You can push chains of snooker bombs

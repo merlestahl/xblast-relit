@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=L'Arene des Infos
 author=old EPFL : RBwaBD
 hint=Don't push me or I'll kill you!!!

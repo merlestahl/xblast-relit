@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Up'n'down
 author=Tobias Johansson
 hint=It's bouncing...

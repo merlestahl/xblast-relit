@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Check Mate
 author=Hugo Meinedo -> INESC
 hint=Prove you're a Chess Master

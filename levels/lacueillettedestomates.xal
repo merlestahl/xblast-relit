@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=La cueillette des tomates
 author=Jose O'Mouann
 hint=Toooooomates

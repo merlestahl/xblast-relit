@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Immobilisation fatale
 author=LORIA : Pierre 'in your back' Laroche
 hint=Immobilisé ? Enseveli !

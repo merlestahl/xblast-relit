@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Grisvard's Nightmare
 author=LORIA : P. Laroche et C. Cerisara
 hint=Te planquer ? Don't even think about it !

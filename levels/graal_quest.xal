@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Graal Quest
 author=EPFL - cosun : Yves Bresson
 hint=Dig a way to the Graal

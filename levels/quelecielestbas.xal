@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Que le ciel est bas!
 author=Belgium : vvl
 hint=Qu'est-ce que ca tombe!

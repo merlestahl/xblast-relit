@@ -5,6 +5,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=The Ducks
 author=Tor Andræ
 hint=Run for a kick

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=King of Moul Levels
 author=LORIA : Pierre 'in your back' Laroche
 hint=Take YOUR chance, MoulMan !

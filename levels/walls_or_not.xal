@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Walls or Not ?
 author=EPFL - disun : Yves Bresson
 hint=These walls are strange...

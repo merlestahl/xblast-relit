@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Spooky
 author=Stn
 hint=Be a Ghost
@@ -27,6 +30,7 @@ pos005=9 7
 pos006=9 8
 
 [func]
+extra=ghost
 
 [player]
 bombs=1
@@ -53,7 +57,7 @@ block05=extra_O		#000000 #A0522D #FFA500
 block06=bomb
 block07=range
 block08=trap
-block09=null
+block09=extraghost
 block10=score_floor		#4169E1 #4169E1 #4169E1
 
 [map]

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Ninja Warriors
 author=mariu
 hint=You are Ninja Warriors.

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Running Man
 author=Oliver Vogel
 hint=Drop - Run - Ignition

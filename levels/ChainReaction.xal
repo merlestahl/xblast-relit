@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Chain Reaction
 author=Garth Denley
 hint=Drop a bomb and STAND CLEAR!

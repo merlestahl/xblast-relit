@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Opportunisme
 author=Jose O'Mouann
 hint=Penser a consulter la notice

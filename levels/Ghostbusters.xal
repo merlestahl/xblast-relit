@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Ghostbusters
 author=Belgium : VVL & GartZen
 hint=
@@ -16,6 +19,7 @@ gameMode=R23456STDL
 
 
 [func]
+extra=ghost
 
 [player]
 bombs=2
@@ -44,7 +48,7 @@ block05=ghost_ci_R		#000000 #228B22 #4169E1
 block06=bomb
 block07=range
 block08=trap
-block09=null
+block09=extraghost
 block10=score_floor		#000000 #000000 #000000
 
 [map]

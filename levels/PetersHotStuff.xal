@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Peters Hot Stuff
 author=Peter Riede
 hint=Kick bombs into the long-lasting explosions

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=La Mine
 author=EPFL - disun : Yves Bresson
 hint=Ca s'effondre !!

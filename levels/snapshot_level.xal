@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Snapshot level
 author=EPFL - disun : Yves Bresson
 hint=This level was made to make snapshots

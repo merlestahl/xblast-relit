@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Seek'n Destroy
 author=Oliver Vogel
 hint=The classical one ...

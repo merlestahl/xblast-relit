@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Shrinking World
 author=Oliver Vogel
 hint=Just get to the center  quick!

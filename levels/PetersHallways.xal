@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Peters Hallways
 author=Peter Riede
 hint=90 Degrees turned!

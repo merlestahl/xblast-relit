@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Gravitational Rotation
 author=Stn
 hint=Fallen Bombgs Will Not Stay Down

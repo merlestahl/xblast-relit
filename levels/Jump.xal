@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Jump
 author=Belgium : Fofolle Compagny
 hint=Live or Die ?
@@ -16,6 +19,8 @@ gameMode=R23456STDL
 
 
 [func]
+key=jump
+extra=jump
 
 [player]
 bombs=1
@@ -39,7 +44,7 @@ block05=extra_O		#000000 #FFD700 #FF4500
 block06=bomb
 block07=range
 block08=trap
-block09=null
+block09=jump
 block10=score_floor		#000000 #FFFFFF #808080
 
 [map]

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Jedi Power
 author=EPFL - cosun : Yves Bresson
 hint=You need the force

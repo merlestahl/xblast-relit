@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Agoraphobia 2
 author=Biel:Skywalker
 hint=Packed like sardines...(really?)

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Ka Boom
 author=Fred Lagrange
 hint=Don't believe what you see

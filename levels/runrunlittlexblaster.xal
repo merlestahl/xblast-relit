@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Run, Run, little XBlaster
 author=ISTY : Cyril MAESTRAGGI
 hint=Get the extras  but don't let the bombs hit you.

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=King of the oysters
 author=LORIA : J. Moulman
 hint=Enfin un tableau qui ne dure pas longtemps !

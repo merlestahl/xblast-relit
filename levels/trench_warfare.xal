@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Trench Warfare
 author=The Adelaide Group
 hint=Don't think you're having all the fun.

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Space Balls
 author=old EPFL : EPFL
 hint=Zero step forward, one backward

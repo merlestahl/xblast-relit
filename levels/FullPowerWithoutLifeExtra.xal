@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Full Power without Life Extra
 author=Peter Riede
 hint=Kick the Napalm Bombs!!

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Shrinking Arena
 author=Christophe Kalt and Pierre Ramet
 hint=Never forget it  this level shrinks

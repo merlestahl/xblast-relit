@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=When I was Your Age
 author=Garth Denley
 hint=Use the long fuses to set up traps

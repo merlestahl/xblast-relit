@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Closet Psycho
 author=Garth Denley (Adelaide)
 hint=Remember that the pump works around corners

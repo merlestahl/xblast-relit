@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Maze Runner
 author=Peel & Killer
 hint=Don't try to hide

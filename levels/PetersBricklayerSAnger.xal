@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Peters Bricklayer's Anger
 author=Peter Riede
 hint=Keep an eye on disappearing bricks

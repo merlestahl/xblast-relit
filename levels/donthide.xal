@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Don't Hide
 author=Koen
 hint=Hiding's a shame

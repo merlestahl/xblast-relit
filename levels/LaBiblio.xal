@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=La Biblio
 author=EPFL - insun : Yves Bresson
 hint=Ca vas etre dur de trianguler...
@@ -17,6 +20,7 @@ type=spiral
 
 
 [func]
+extra=through
 
 [player]
 bombs=3
@@ -40,7 +44,7 @@ block05=chess_sphere_O		#000000 #000000 #FFD700
 block06=bomb
 block07=range
 block08=trap
-block09=null
+block09=extrathrough
 block10=score_floor		#4169E1 #4169E1 #4169E1
 
 [map]

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Toutencarton
 author=Laurent Marsan
 hint=Getting the Remote Control is imperative

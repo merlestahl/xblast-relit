@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Nowhere To Run II
 author=Stn
 hint=Build Your Own Walls

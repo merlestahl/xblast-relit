@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=ENTER The Dragon
 author=Hugo Meinedo -> INESC
 hint=Fight like Bruce Lee

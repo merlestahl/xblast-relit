@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Illusion
 author=EPFL - cosun : Yves Bresson
 hint=Don't trust your eyes

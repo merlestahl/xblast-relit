@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Hexagon Excitation
 author=Oliver Vogel
 hint=Get the kick bomb extra

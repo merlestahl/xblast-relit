@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=You can run but you can't hide
 author=old EPFL : STriX
 hint=You should kick the bombs...

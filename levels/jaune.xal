@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Jaune
 author=Jose O'Mouann
 hint=Comme c'est joli !

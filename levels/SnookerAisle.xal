@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Snooker Aisle
 author=Sebastian Sager
 hint=This level should not last very long...

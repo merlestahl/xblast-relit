@@ -6,8 +6,11 @@
 ; XBlast TNT level
 
 [info]
-name=Black Zone
-author=EPFL - disun : Yves Bresson
+major=2
+minor=9
+patch=23
+name=Black Zone 2
+author=Skywalker
 hint=Black is Deadly
 gameMode=R23456STDL
 
@@ -95,10 +98,11 @@ pos5=7 10
 pos6=12 10
 
 [bombs]
+default=search
 
 [graphics]
 block00=rock_floor		#000000 #228B22 #000000
-block01=rock_floor		#000000 #228B22 #000000
+block01=rock_floor_X		#000000 #228B22 #000000
 block02=weight		#000000 #228B22 #000000
 block03=weight_R		#000000 #228B22 #000000
 block04=weight		#000000 #9ACD32 #000000

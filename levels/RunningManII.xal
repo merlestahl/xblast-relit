@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Running Man II
 author=The Adelaide Group
 hint=Use the cloak wisely, don't waste it.

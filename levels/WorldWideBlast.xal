@@ -5,6 +5,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=World Wide Blast
 author=Glaset
 hint=The Walls are klicking

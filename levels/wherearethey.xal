@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Where are they ?
 author=ISTY : Jean-Christophe PUPIN
 hint=Time your bombs... no-one will come to you

@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Space Head
 author=Garth Denley (Adelaide)
 hint=Get the extras, but don't let the bombs hit you.

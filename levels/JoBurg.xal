@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Jo'burg
 author=Penfold
 hint=The safest areas in Jo'burg might not be safe enough...

@@ -5,6 +5,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Surprise
 author=Tobias Johansson
 hint=Beware of hidden bombs!

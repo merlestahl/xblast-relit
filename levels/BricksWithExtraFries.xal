@@ -6,8 +6,11 @@
 ; XBlast TNT level
 
 [info]
-name=Bricks with extra fries
-author=Garth Denley
+major=2
+minor=9
+patch=23
+name=Bricks with extra fries 2
+author=Skywalker
 hint=Use construction bombs to control the other bombs
 gameMode=R234--STDL
 
@@ -16,6 +19,7 @@ gameMode=R234--STDL
 
 
 [func]
+extra=phantom
 key=specialBomb
 
 [player]
@@ -28,8 +32,8 @@ pos3=12 7
 pos4=6 11
 pos5=-1 -1
 pos6=-1 -1
-initExtra=kick
-reviveExtra=kick
+initExtra=kick phantom
+reviveExtra=kick phantom
 
 [bombs]
 bombClick=randomdir
@@ -39,7 +43,7 @@ special=construction
 
 [graphics]
 block00=iron_floor		#000000 #DEB887 #00FF7F
-block01=iron_floor		#000000 #DEB887 #00FF7F
+block01=iron_floor_X		#000000 #DEB887 #00FF7F
 block02=dark_block		#000000 #00FF7F #4682B4
 block03=dark_block_R		#000000 #00FF7F #4682B4
 block04=bricks		#000000 #000000 #000000

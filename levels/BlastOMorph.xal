@@ -6,8 +6,11 @@
 ; XBlast TNT level
 
 [info]
-name=Blast O Morph
-author=Oliver Vogel
+major=2
+minor=9
+patch=23
+name=Blast O Morph 2
+author=Skywalker
 hint=Be one with the bomb ...
 gameMode=R23456STDL
 
@@ -33,10 +36,11 @@ initExtra=kick
 reviveExtra=kick
 
 [bombs]
+hidden=napalm
 
 [graphics]
 block00=ghost		#000000 #000000 #000000
-block01=ghost		#000000 #000000 #000000
+block01=ghost_X		#000000 #000000 #000000
 block02=ghost_sq		#000000 #000000 #000000
 block03=ghost_sq_R		#000000 #000000 #000000
 block04=ghost_ci		#000000 #000000 #7FFFD4
@@ -50,6 +54,7 @@ block10=score_floor		#4169E1 #4169E1 #4169E1
 [map]
 extraDistribution=all
 probBomb=19
+probHidden=16
 probRange=38
 probSpecial=38
 row00=BBBBBBBBBBBBBBB

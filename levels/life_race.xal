@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Life Race
 author=EPFL - cosun : Yves Bresson
 hint=Run for your Life !

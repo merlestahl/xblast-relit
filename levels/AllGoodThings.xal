@@ -6,9 +6,12 @@
 ; XBlast TNT level
 
 [info]
-name=All Good Things
-author=Keith Gillow and Mark Shepherd
-hint=Find a timer before everyone gets one
+major=2
+minor=9
+patch=23
+name=All Good Things 2
+author=Skywalker
+hint=You know this level? read the inst.
 gameMode=R234--STDL
 
 [shrink]
@@ -24,7 +27,7 @@ pos002=12 2
 pos003=12 10
 
 [func]
-extra=rc
+extra=ghost
 key=rc
 
 [player]
@@ -36,8 +39,8 @@ pos3=12 6
 pos4=7 11
 pos5=7 1
 pos6=7 11
-initExtra=kick
-reviveExtra=kick
+initExtra=kick rc
+reviveExtra=kick rc
 
 [bombs]
 playerClick=thru

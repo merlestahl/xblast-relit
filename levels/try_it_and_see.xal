@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Try It And See
 author=Chris Doherty (Adelaide)
 hint=Multiple pickups - they're a bit of a gamble

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Treasure Hunt
 author=Oliver Vogel
 hint=Equip your self properly and then blast them

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=EUH...OÙ ÇA ??
 author=old EPFL : Romano Christian
 hint=aimez-vous les uns les autres bordel de merde !!!!

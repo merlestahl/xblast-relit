@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Take care of yourself
 author=mariu
 hint=He laughs best who laughs last.

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Close Quarters
 author=Oliver Vogel
 hint=Use your fast bombs wisely

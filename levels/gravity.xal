@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Gravity
 author=The Adelaide Group (lscamero)
 hint=I was up above it but now I'm down in it.

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=XBlast 2000
 author=Oliver Vogel
 hint=Trap your foe  while you are invincible

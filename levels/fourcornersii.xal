@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Four Corners II
 author=Garth Denley (modified by KAG)
 hint=Don't hide too far in the corner

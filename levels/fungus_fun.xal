@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Fungus Fun
 author=Keith Gillow
 hint=Create havoc for your opponents with fungus bombs

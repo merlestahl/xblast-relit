@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Hall of Snooker
 author=Garth Denley
 hint=You can push chains of snooker bombs

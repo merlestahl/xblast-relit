@@ -5,6 +5,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=G.I.T.B.B.
 author=Glaset
 hint=You will find out

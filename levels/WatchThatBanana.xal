@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Watch that Banana
 author=Rob & Simon & tristan
 hint=It's yellow and bendy!

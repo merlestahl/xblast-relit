@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Pinball Dreams
 author=Chris Doherty & Lachlan Cameron Smith (Adelaide)
 hint=Kick a shitload of bombs and RUN!

@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Mr. Beam
 author=Patrick Durish
 hint=Lay a trap and beam away

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=loria
 author=LORIA : Marc Lejeune
 hint=Mais si il y a plein de poste, il y en a 5 !

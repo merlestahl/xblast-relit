@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=La Ruee Vers L'Or
 author=Laurent Marsan
 hint=Teamwork might be useful

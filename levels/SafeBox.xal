@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name="Safe" box
 author=Tor Andræ
 hint=Try if you dare

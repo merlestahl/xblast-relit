@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Nowhere to shrink : Full P. LegoLand
 author=ISTY : Olivier GLADIN
 hint=Time your bombs... no-one will come to you

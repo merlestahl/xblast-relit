@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Human Bombs
 author=EPFL - disun : Yves Bresson
 hint=What the f.. they turn into BOMBS !!

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=center
 author=LORIA : Marc Lejeune
 hint=Are you sure you want to stay in the corners ?

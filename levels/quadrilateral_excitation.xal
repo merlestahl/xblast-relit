@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Quadrilateral Excitation
 author=Chris Doherty (Adelaide)
 hint=Just stay alive 'til the end and don't get ghouled

@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Temple Of Doom
 author=Mark Black (Adelaide)
 hint=Who cares for a tip, just play the damn level

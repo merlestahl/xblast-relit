@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Remember: No Kicking
 author=Bremen : Miru
 hint=Find the airpumps before level shrinks

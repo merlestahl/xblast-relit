@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Would ya' likes t'be some Junkie?
 author=Garth Denley
 hint=If you want that power you'll have to become a junkie

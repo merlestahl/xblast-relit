@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Full Power Level
 author=Oliver Vogel
 hint=A simple one: stay clear of the explosions

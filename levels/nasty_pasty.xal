@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Nasty Pasty
 author=Chris Doherty (Adelaide)
 hint=Don't get caught on the outside 'cos you'll get b'trayed

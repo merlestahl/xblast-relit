@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Desert Storm
 author=EPFL - cosun : Yves Bresson
 hint=Make'em believe !

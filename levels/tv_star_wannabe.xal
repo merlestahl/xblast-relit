@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=TV Star Wannabe
 author=EPFL - cosun : Yves Bresson
 hint=Hit the Screen, baby

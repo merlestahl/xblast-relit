@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Duel
 author=LORIA : Marc Lejeune
 hint=the error is so classic

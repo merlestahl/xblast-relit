@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Ho Chi Mayhem
 author=Chris Doherty (Adelaide)
 hint=Yee haa, a mayhem level with a result

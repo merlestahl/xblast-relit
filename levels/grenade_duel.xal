@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Grenade Duel
 author=EPFL - cosun : Yves Bresson
 hint=No One Escapes...

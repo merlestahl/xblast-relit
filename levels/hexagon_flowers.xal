@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Hexagon Flowers
 author=EPFL - cosun : Yves Bresson
 hint=Once more, RC showtime !

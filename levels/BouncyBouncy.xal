@@ -6,8 +6,11 @@
 ; XBlast TNT level
 
 [info]
-name=Bouncy Bouncy
-author=Rob & Simon & Tristan
+major=2
+minor=9
+patch=23
+name=Bouncy Bouncy 2
+author=Skywalker
 hint=And up again...
 gameMode=R23456STDL
 
@@ -36,13 +39,13 @@ bombClick=snooker
 wallClick=rebound
 playerClick=thru
 direction=down
-default=fungus
+default=search
 special=napalm
 hidden=fungus
 
 [graphics]
 block00=iron_floor		#000000 #CD5C5C #FFFF00
-block01=iron_floor		#000000 #CD5C5C #FFFF00
+block01=iron_floor_X		#000000 #CD5C5C #FFFF00
 block02=dark_block		#000000 #6A5ACD #00FFFF
 block03=dark_block_R		#000000 #6A5ACD #000000
 block04=extra		#000000 #8B4513 #000000

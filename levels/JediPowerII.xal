@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Jedi Power II
 author=EPFL - cosun : Yves Bresson
 hint=Peace & Love ? Let me laugh !

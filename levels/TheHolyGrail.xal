@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=The Holy Grail
 author=The Adelaide Group
 hint=Run like shit to get the grail.

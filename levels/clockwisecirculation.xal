@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Clockwise Circulation
 author=Bremen : Miru
 hint=Better survive with two lives left

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Welcome in Corsica
 author=Bocal : Benjamin DRIEU
 hint=If you eat, you're hit !

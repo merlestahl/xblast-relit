@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Mirage Walls
 author=LORIA : Pierre 'in your back' Laroche
 hint=Don't hide behind void !

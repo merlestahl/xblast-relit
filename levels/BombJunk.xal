@@ -6,8 +6,11 @@
 ; XBlast TNT level
 
 [info]
-name=Bomb junk
-author=mariu
+major=2
+minor=9
+patch=23
+name=Bomb junk 2
+author=Skywalker
 hint=Junk box of bombs
 gameMode=R23456STDL
 
@@ -31,6 +34,7 @@ pos4=7 6
 pos5=7 6
 pos6=7 6
 initVirus=malfunction
+reviveVirus=malfunction
 
 [bombs]
 bombClick=snooker
@@ -40,7 +44,7 @@ special=threebombs
 
 [graphics]
 block00=iron_floor		#000000 #000000 #0000FF
-block01=iron_floor		#000000 #000000 #0000FF
+block01=iron_floor_X		#000000 #000000 #0000FF
 block02=dark_block		#000000 #228B22 #000000
 block03=dark_block_R		#000000 #00FF7F #FFFFFF
 block04=extra		#000000 #000000 #000000

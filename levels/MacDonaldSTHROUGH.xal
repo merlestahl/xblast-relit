@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Mac Donald's THROUGH
 author=EPFL - cosun : Yves Bresson
 hint=Ronald ???
@@ -16,6 +19,8 @@ gameMode=R23456STDL
 
 
 [func]
+key=through
+extra=through
 
 [player]
 bombs=4
@@ -44,7 +49,7 @@ block05=brick_O		#FFFF00 #FFFF00 #000000
 block06=bomb
 block07=range
 block08=trap
-block09=null
+block09=extrathrough
 block10=score_floor		#FFFF00 #FFFF00 #4169E1
 
 [map]

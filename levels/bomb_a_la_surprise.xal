@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Bomb A La Surprise
 author=Stn
 hint=Watch For Hidden Bombs

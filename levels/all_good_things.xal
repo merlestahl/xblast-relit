@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=All Good Things
 author=Keith Gillow and Mark Shepherd
 hint=Find a timer before everyone gets one

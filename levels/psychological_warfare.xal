@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Psychological Warfare
 author=Gnat (Adelaide)
 hint=It's very easy to get crushed by the shrink in this level

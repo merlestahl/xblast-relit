@@ -5,6 +5,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Framework
 author=Tobias Johansson
 hint=Empty playground

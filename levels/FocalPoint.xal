@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Focal Point
 author=The Adelaide Group
 hint=Gee, I wonder...

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Too Hard For Me
 author=EPFL - disun : Yves Bresson
 hint=Swap Position is Driving me Crazy !

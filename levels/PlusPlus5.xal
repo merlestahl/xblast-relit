@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Plus Plus 5
 author=EPFL - insun : Yves Bresson
 hint=There is no escape...

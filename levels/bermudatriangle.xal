@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Bermuda Triangle
 author=Hugo Meinedo -> INESC
 hint=Watchout for the triangle move...

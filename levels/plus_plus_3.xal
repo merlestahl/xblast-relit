@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Plus Plus 3
 author=EPFL - cosun : Yves Bresson
 hint=Plus Again and Again

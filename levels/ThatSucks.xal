@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=that sucks!
 author=Bocal : Naoko
 hint=save your life, if you can...

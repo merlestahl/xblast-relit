@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Full Power Level.
 author=Chris Doherty (Adelaide)
 hint=Like 'Full Power Level', but with blast-thru walls

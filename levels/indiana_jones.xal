@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Indiana Jones
 author=Rob Hite
 hint=Make sure you get those easy flames

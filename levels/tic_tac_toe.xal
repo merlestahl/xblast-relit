@@ -1,4 +1,7 @@
 [info]
+major=2
+minor=9
+patch=23
 name=Tic Tac Toe
 author=Laurent Marsan
 hint=Be lucky

@@ -6,8 +6,11 @@
 ; XBlast TNT level
 
 [info]
-name=Born To Be Killed
-author=Laurent Marsan
+major=2
+minor=9
+patch=23
+name=Born To Be Killed 2
+author=Skywalker
 hint=Be very careful at the start
 gameMode=R23456STDL
 
@@ -17,7 +20,7 @@ type=spiral
 
 
 [func]
-extra=rc
+extra=ghost
 key=rc
 
 [player]
@@ -30,13 +33,13 @@ pos4=7 6
 pos5=7 6
 pos6=7 6
 initExtra=kick
-reviveExtra=kick
+reviveExtra=kick rc
 
 [bombs]
 
 [graphics]
 block00=karo_light		#000000 #377F50 #FA8072
-block01=karo_light		#000000 #377F50 #FA8072
+block01=karo_light_X		#000000 #377F50 #FA8072
 block02=pyramid		#000000 #6A5ACD #000000
 block03=pyramid_R		#000000 #000000 #000000
 block04=extra		#000000 #4682B4 #FF4500
@@ -44,7 +47,7 @@ block05=extra_O		#000000 #B0C4DE #000000
 block06=bomb
 block07=range
 block08=trap
-block09=remote_control
+block09=extraghost
 block10=score_floor		#4169E1 #4169E1 #4169E1
 
 [map]

@@ -6,6 +6,9 @@
 ; XBlast TNT level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Dungeon Master
 author=mariu
 hint=If you want the trasures, you must be the dungeon master

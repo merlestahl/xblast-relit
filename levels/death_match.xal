@@ -1,6 +1,9 @@
 ; XBlast TNT Adelaide level
 
 [info]
+major=2
+minor=9
+patch=23
 name=Death Match
 author=Mark Black (Adelaide)
 hint=Watch out for the pussies who throw timers
