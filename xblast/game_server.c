@@ -348,6 +348,9 @@ ServerRunLevel (int numActive, const DBRoot *level)
 
   /* clean up */
  Exit:
+  if(serverGame.setup.Music){
+  SND_Stop(SND_SNG1);
+  }
   FinishLevel ();
   DeleteAllExplosions ();
   /* fade out image */

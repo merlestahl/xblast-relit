@@ -186,8 +186,18 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   time(&ltime);
 
   /* produce beep if wanted*/
-  if (beep)
-    Dbg_Out ("\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
+  if (beep){
+#ifdef W32
+    fprintf (stderr,"\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
+    
+#else  
+Dbg_Out ("\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
+
+#endif
+  }
+  else{
+    Dbg_Out ("\n%s client adr=%s:%u id=%u connected \n",ctime(&ltime),hostName, port, id);
+  }
   /* clear host entry in database */
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   /* store in database */

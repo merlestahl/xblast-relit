@@ -181,6 +181,9 @@ LocalRunLevel (int numActive, const DBRoot *level)
   }
   /* clean up */
  Exit:
+  if(localGame.setup.Music){
+  SND_Stop(SND_SNG1);
+  }
   FinishLevel ();
   DeleteAllExplosions ();
   /* fade out image */

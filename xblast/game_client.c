@@ -328,7 +328,10 @@ ClientRunLevel (int numActive, const DBRoot *level)
   }
   /* clean up */
  Exit:
-  fprintf(stderr," exiting!!!!!!!!!!!!!!\n");
+  fprintf(stderr," exiting!!!!!!!!!!!!!!\n"); 
+  if(clientGame.setup.Music){
+  SND_Stop(SND_SNG1);
+  }
   DeleteAllExplosions ();
   FinishLevel ();
   /* fade out image */
@@ -356,7 +359,11 @@ RunClientGame (XBPlayerHost hostType)
     goto Exit;
   }
   if(clientGame.setup.beep){
+#ifdef W32
+    fprintf(stderr,"\a");
+#else
     Dbg_Out("\a");
+#endif
   }
   /* common inits */
   if (! InitGame (hostType, CT_Remote, &clientGame, clientAction)) {
