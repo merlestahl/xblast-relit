@@ -1,3 +1,67 @@
+2005-01-11 15:00  alfie
+
+	* game_server.c: Made MAX_REJECTS a define and default to 50.
+
+2005-01-08 06:17  lodott
+
+	* menu_network.c, server.c: fixing server override of client Go!
+	  requests
+
+2005-01-08 00:36  lodott
+
+	* server.c: eliminating superfluous host/team state changes, some
+	  output corrections
+
+2005-01-08 00:34  lodott
+
+	* menu_network.c: deactivating host button after disconnect
+
+2005-01-07 20:06  lodott
+
+	* mi_host.c: host button correctly cleared now, when client
+	  disconnects
+
+2005-01-07 01:43  lodott
+
+	* game_server.c: react to disconnect's between game start and first
+	  level
+
+2005-01-07 00:50  alfie
+
+	* version.h: Mark 2.10.0 as CVS version in VERSION_STRING.
+
+2005-01-07 00:09  lodott
+
+	* cfg_level.c: actually call level parser when checking the level..
+
+2005-01-06 23:36  alfie
+
+	* config.guess, config.sub: Updated to more current versions.
+
+2005-01-06 23:34  lodott
+
+	* menu_game.c: song choice also in "join network" menu
+
+2005-01-06 23:27  lodott
+
+	* game_client.c, game_local.c, game_server.c: stop the correct song
+	  on level end
+
+2005-01-06 22:44  lodott
+
+	* com_query.c, intro.c, network.c: some more warnings removed
+
+2005-01-06 22:42  lodott
+
+	* cfg_game.c, cfg_game.h, game_client.c, game_local.c,
+	  game_server.c, menu_game.c: music choice via combobox instead of
+	  boolean toggle
+
+2005-01-06 19:28  lodott
+
+	* ini_file.c, ini_file.h, menu_network.c, mi_host.c: removing some
+	  compiler warnings, thanks to jlh
+
 2005-01-06 01:17  alfie
 
 	* server.h: GetTeamState should return TeamState and GetHostState
