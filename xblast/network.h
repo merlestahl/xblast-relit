@@ -100,9 +100,11 @@ typedef enum {
  */
 
 /* init */
+extern void Network_ClearHost(unsigned id);
 extern void Network_Clear();
 
 /* events */
+extern void Network_ClearEvents();
 extern XBNetworkEvent Network_GetEvent (unsigned *pId);
 extern void Network_QueueEvent (XBNetworkEvent msg, unsigned id);
 

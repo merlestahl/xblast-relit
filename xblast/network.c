@@ -65,16 +65,44 @@ static XBTeamState   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
  ******************/
 
 /*
- * clear data
+ * clear host data
+ */
+void
+Network_ClearHost(unsigned id)
+{
+  unsigned host;
+  unsigned pl;
+  /* clear data for host id */
+  hostPing[id] = -1;
+  hostState[id] = XBHS_None;
+  for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
+    hostPlayer[id][pl] = ATOM_INVALID;
+    hostPlayer2[id][pl] = ATOM_INVALID;
+#ifdef STATES
+    teamState[id][pl] = XBTS_Invalid;
+#endif
+  }
+  for (host = 0; host<MAX_HOSTS; host++) {
+    hostStateReq[id][host] = XBHS_None;
+    hostStateReq[host][id] = XBHS_None;
+    for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
+#ifdef STATES
+      teamStateReq[id][pl][host] = XBTS_Invalid;
+      teamStateReq[host][pl][id] = XBTS_Invalid;
+#endif
+    }
+  }
+  DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+  Dbg_Out("cleared host data #%u\n",id);
+} /* Network_Clear */
+
+/*
+ * clear all host and event data
  */
 void
 Network_Clear()
 {
-  unsigned id = 0;
-  /* clear events */
-  while (NULL != queueFirst) {
-    (void) Network_GetEvent(&id);
-  }
+  unsigned id;
   /* clear data */
   memset(hostPlayer, 0, sizeof(hostPlayer));
   memset(hostPlayer2, 0, sizeof(hostPlayer2));
@@ -83,6 +111,10 @@ Network_Clear()
   memset(hostStateReq, 0, sizeof(hostStateReq));
   memset(teamState, 0, sizeof(teamState));
   memset(teamStateReq, 0, sizeof(teamStateReq));
+  /* clear remote game configs in database */
+  for (id = 1; id < MAX_HOSTS; id++) {
+    DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+  }
 } /* Network_Clear */
 
 /************************************
@@ -122,6 +154,18 @@ EventName (XBNetworkEvent msg)
   }
 } /* EventName */
 #endif
+
+/*
+ * clear event queue
+ */
+void
+Network_ClearEvents()
+{
+  unsigned id;
+  while (NULL != queueFirst) {
+    (void) Network_GetEvent(&id);
+  }
+} /* Network_ClearEvents */
 
 /*
  * add event to queue
@@ -312,6 +356,7 @@ Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
   char           name[256];
   char           tmp[256];
   /* init player configs */
+  Dbg_Out("expecting %u players\n", cfg->num);
   for (i = 0; i < cfg->num; i ++) {
     assert (ATOM_INVALID != cfg->player[i]);
     strcpy (name, GUI_AtomToString (cfg->player[i]) );
