@@ -657,43 +657,55 @@ void
 Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState state)
 {
   unsigned i, p;
-  if (Network_ReceiveTeamStateReq (id, host, player, state) ) {
-    /* send request data to all hosts */
-    Server_SendTeamStateReq(id, host, player, state);
-    /* process request */
-    if (Server_GrantsTeamRequest(id, host, player, state)) {
-      Dbg_Server("team #%u(%u) changed to %u, mode %s\n",host,player,state, cfgGame.setup.teamMode ? "teams" : "chaos");
-      /* check for mode change */
-      if (cfgGame.setup.teamMode && (state == XBTS_None) ) {
-	/* change to chaos, first set new team defaults */
-	Network_SetDefaultTeams(host,player);
-	for (i=0; i<MAX_HOSTS; i++) {
-	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
-	    if (Network_GetTeamState(i,p) > XBTS_None) {
-	      Server_ReceiveTeamState(i, p, XBTS_None);
-	    }
-	  }
-	}
-	Dbg_Server("changed to chaos mode!\n");
-	cfgGame.setup.teamMode = XBFalse;
-      } else if (!cfgGame.setup.teamMode && (state > XBTS_None) ) {
-	/* change to default teams */
-	for (i=0; i<MAX_HOSTS; i++) {
-	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
-	    if (Network_GetTeamState(i,p) == XBTS_None) {
-	      Server_ReceiveTeamState(i, p, Network_GetDefaultTeam(i,p));
-	    }
-	  }
-	}
-	Dbg_Server("changed to team mode!\n");
-	cfgGame.setup.teamMode = XBTrue;
-      } else {
-	Server_ReceiveTeamState(host, player, state);
-      }
-    }
-  } else {
+  /* first check for valid request */
+  if (! Network_ReceiveTeamStateReq (id, host, player, state) ) {
     Dbg_Server("received invalid team state request\n");
   }
+  /* send valid request data to all hosts */
+  Server_SendTeamStateReq(id, host, player, state);
+  /* process request */
+  if (! Server_GrantsTeamRequest(id, host, player, state)) {
+    Dbg_Server("team request #%u: #%u(%u)->%u denied\n", id, host, player, state);
+    return;
+  }
+  /* check if player is requested out, no mode change */
+  if (state == XBTS_Out) {
+    Dbg_Server("setting player %u(%u) out\n");
+    Server_ReceiveTeamState(host, player, state);
+    return;
+  }
+  /* check for change to chaos mode */
+  if (cfgGame.setup.teamMode && (state == XBTS_None) ) {
+    /* change to chaos, first set new team defaults */
+    Network_SetDefaultTeams(host,player);
+    for (i=0; i<MAX_HOSTS; i++) {
+      for (p=0; p<NUM_LOCAL_PLAYER; p++) {
+	if (Network_GetTeamState(i,p) > XBTS_None) {
+	  Server_ReceiveTeamState(i, p, XBTS_None);
+	}
+      }
+    }
+    Dbg_Server("changed to chaos mode!\n");
+    cfgGame.setup.teamMode = XBFalse;
+    return;
+  }
+  /* check for change to team mode*/
+  if (!cfgGame.setup.teamMode && (state > XBTS_None) ) {
+    /* change to default teams */
+    for (i=0; i<MAX_HOSTS; i++) {
+      for (p=0; p<NUM_LOCAL_PLAYER; p++) {
+	if (Network_GetTeamState(i,p) == XBTS_None) {
+	  Server_ReceiveTeamState(i, p, Network_GetDefaultTeam(i,p));
+	}
+      }
+    }
+    Dbg_Server("changed to team mode!\n");
+    cfgGame.setup.teamMode = XBTrue;
+    return;
+  }
+  /* no team mode change */
+  Dbg_Server("setting player %u(%u) = %u\n", host, player, state);
+  Server_ReceiveTeamState(host, player, state);
 } /* Server_ReceiveTeamStateReq */
 
 /*
