@@ -63,11 +63,7 @@ static DBRoot *db_list[NUM_DT] = {
 /* path for database file */
 static const char *db_path[NUM_DT] = {
   "config",
-#ifdef GAME_DATADIR
   GAME_DATADIR"/level",
-#else
-  "level",
-#endif
   "demo",
   "central",  // XBCC
 };
