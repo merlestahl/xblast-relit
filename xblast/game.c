@@ -536,7 +536,7 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
   /* sanity check */
   assert (lastTeam != NULL);
   /* any player(s) left */
-  *lastTeam = -1;
+  *lastTeam = MAX_PLAYER;
   for (i = 0; i < numPlayers; i ++) {
   if(!store){
     if (player_stat[i].dying) {
@@ -544,11 +544,12 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
     }
   }
     /* any one still alive */
-    won[i] = (player_stat[i].lives > 0);
+    won[i] = (player_stat[i].lives > 0); 
+    Dbg_Out(" player %i won %i\n",i,won[i]);
     if (won[i]) {
       activeTeams = XBTrue;
       /* increment victories */
-      if(*lastTeam!=-1&&*lastTeam!=player_stat[i].team)
+      if(*lastTeam!=MAX_PLAYER&&*lastTeam!=player_stat[i].team)
 	{
 	  async=XBTrue;
 	}
@@ -566,6 +567,8 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
 	numLoosers ++;
       }
     }
+      Dbg_Out("async bla %i nbum of winners %i \n", async);
+  
   /* Sync Sky */
     for (i = 0; i < numPlayers; i ++) {
       if(*lastTeam == player_stat[i].team) {
@@ -621,7 +624,8 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
     StoreLevelStat (DB_Atom (level), atomDrawGame,  drawGame,  0.0);
   }
   /* that's all */
-  if(async)*lastTeam=2<<8;
+  /* checking for async... */
+  if(async)*lastTeam=254;
   return msg;
 } /* LevelResult */
 
