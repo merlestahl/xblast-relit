@@ -28,7 +28,9 @@
 /*
  * local constants
  */
+#ifndef XBLAST_SOUND_SERVER
 #define XBLAST_SOUND_SERVER "xbsndsrv"
+#endif
 
 /* client/server commands */
 #define SND_LOAD_SOUND      0
