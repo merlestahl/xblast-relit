@@ -56,6 +56,14 @@ case "${enableval}" in
   *) AC_MSG_ERROR(bad value ${enableval} for --enable-mini) ;;
 esac],mini=false)
 AC_MSG_RESULT("mini compilation ... $mini")
+AC_ARG_ENABLE([SMPF],[ --enable-SMPF, enable compilation with -DSMPF (for 16 players)!], [
+case "${enableval}" in
+  yes) CFLAGS="$CFLAGS -DSMPF" 
+  smpf=true;;
+  no) smpf=false  ;;
+  *) AC_MSG_ERROR(bad value ${enableval} for --enable-smpf) ;;
+esac],smpf=false)
+AC_MSG_RESULT("SMPF compilation ... $smpf")
 dnl AC_DEFINE_UNQUOTED(XBSNDSRV, "$xbsndsrv")
 
 dnl CFLAGS="$(CFLAGS)" -DDATADIR="$(datadir)"
