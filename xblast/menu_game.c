@@ -713,7 +713,7 @@ CreateJoinNetGameMenu (void *par)
 /* bot */
   MenuAddComboBool (8*CELL_W, MENU_ROW (1), 5*CELL_W, "bot:", 2*CELL_W, &gameSetup.bot);
   MenuAddComboBool (8*CELL_W, MENU_ROW (2), 5*CELL_W, "Beep at start:", 2*CELL_W, &gameSetup.beep);
-  MenuAddComboBool (8*CELL_W, MENU_ROW (3), 5*CELL_W, "Music:",     2*CELL_W, &gameSetup.Music);
+  MenuAddComboInt (8*CELL_W, MENU_ROW (3), 5*CELL_W, "Music:",     2*CELL_W, (int *) &gameSetup.Music, musicList);
   /* Buttons */
   MenuSetAbort    (MenuAddHButton ( 4 * CELL_W/2, MENU_BOTTOM, 5*CELL_W, "Back",        ButtonMainMenu,    NULL) );
   idButtonCentral= MenuAddHButton (17 * CELL_W/2, MENU_ROW(6), 5*CELL_W, "Search Central",ButtonSearchCentral, par);
