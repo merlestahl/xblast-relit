@@ -76,7 +76,6 @@ Dbg_StartClock (void)
   gettimeofday (&timeStart, NULL);
 #endif
 } /* Dbg_StartClock */
-#endif
 
 /*
  * global function: Dbg_FinishClock
@@ -90,8 +89,8 @@ Dbg_FinishClock (void)
 
   gettimeofday (&timeEnd, NULL);
   return (timeEnd.tv_sec - timeStart.tv_sec) * 1000 + (timeEnd.tv_usec - timeStart.tv_usec) / 1000;
-} /* Dbg_FinishClock */
 #endif
+} /* Dbg_FinishClock */
 
 /*
  * global function: Dbg_Out
@@ -122,6 +121,7 @@ Dbg_Out (const char *fmt, ...)
   va_end (argList);
 #endif
 } /* Dbg_Out */
+#endif
 
 
 /*

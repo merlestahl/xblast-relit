@@ -33,7 +33,7 @@
 #endif
 
 #if defined(__GNUC__) && !defined(DEBUG)
-#define Dbg_Out(const char *fmt, ...) (void)(0)
+#define Dbg_Out(fmt, ...) (void)0
 #else
 extern void   Dbg_StartClock (void);
 extern time_t Dbg_FinishClock (void);
@@ -49,7 +49,6 @@ extern void   Dbg_Out (const char *fmt, ...);
 /*
  * global prototypes
  */
-#ifdef DEBUG
 
 #if defined(__GNUC__) && !defined(DEBUG_NETWORK)
 #define Dbg_Network(fmt,...)  (void)0
@@ -109,8 +108,6 @@ extern void   Dbg_D2S (const char *fmt, ...);
 #define Dbg_Browse(fmt,...)  (void)0
 #else
 extern void   Dbg_Browse (const char *fmt, ...);
-#endif
-
 #endif
 
 #ifdef DEBUG_ALLOC
