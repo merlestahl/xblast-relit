@@ -562,10 +562,11 @@ CheckHostStates (void)
 static void
 CheckChat()
 {
-  const char *chat;
+  XBChat *chat;
   chat = Chat_Pop();
   if ( chat != NULL ) {
-    Dbg_Out("+++CHAT+++ one chat line in menu\n");
+    Dbg_Out("+++GUI+++ %s\n",chat->txt);
+    free(chat);
   }
 } /* CheckChat */
 
