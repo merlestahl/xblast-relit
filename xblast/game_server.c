@@ -306,6 +306,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
   int	       gameTime;
   int	       pauseStatus;
   int	       lastTeam, counter,winner;
+  int          remainingTeams;
   int	       frameTime;
   BMPlayer     *ps;
   XBBool       async;
@@ -350,6 +351,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
     GUI_ErrorMessage ("Only one team left after level-intro sync!");
     goto Exit;
   }
+  remainingTeams = teamActive;
   /* show level map */
   LevelBegin (GetLevelName (level));
   /* set timer for frames */
@@ -383,7 +385,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
     /* server bot */
     Player_BotAction(serverAction);
     /* handle game turn */
-    GameTurn (gameTime, serverGame.players.num, &numActive);
+    GameTurn (gameTime, serverGame.players.num, &remainingTeams);
     /* insert any data received from clients */
     InsertClientAction (&serverGame.players, serverAction);
     /* trigger suicides for disconnected clients */
@@ -399,8 +401,8 @@ ServerRunLevel (int numActive, const DBRoot *level)
     /* update window */
     GameUpdateWindow ();
   } while (gameTime < GAME_TIME &&
-	   numActive > 0 &&
-	   (numActive > 1 || NumberOfExplosions () != 0) );
+	   remainingTeams > 0 &&
+	   (remainingTeams > 1 || NumberOfExplosions () != 0) );
   /* tell client game is over */
   Server_FinishPlayerAction (gameTime + 1);
   /* check/reset away flags, make away bots */
