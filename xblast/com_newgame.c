@@ -113,6 +113,8 @@ DeleteNewGame (XBComm *comm)
   Browse_Finish (&qComm->browse);
   assert (NULL != qComm->addrBroadcast);
   free (qComm->addrBroadcast);
+  assert (NULL != qComm->game);
+  free (qComm->game);
   free (qComm);
   Dbg_Newgame("comm instance removed\n");
   /* tell server to null query socket */
@@ -244,7 +246,6 @@ NewGame_Close (XBComm *comm, const struct timeval *tv)
   qComm->shutdown = XBTrue;
   Dbg_Newgame("queued close #%u to central at %s:%hu, marking for shutdown\n",qComm->serial,qComm->addrBroadcast, qComm->port);
 } /* NewGame_Poll */
-
 
 /*
  * end of file com_newGame.c

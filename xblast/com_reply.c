@@ -106,6 +106,8 @@ DeleteReply (XBComm *comm)
   XBCommReply *rComm = (XBCommReply *) comm;
   assert (NULL != rComm);
   Browse_Finish (&rComm->browse);
+  assert (NULL != rComm->game);
+  free (rComm->game);
   free (rComm);
   Dbg_Reply("comm instance removed\n");
   return XCR_OK;
