@@ -259,7 +259,7 @@ MenuHostPoll (XBMenuItem *ptr)
   assert (NULL != host);
   assert (NULL != host->tSprite);
   assert (NULL != host->sSprite);
-  if ( (*host->upFunc) (host->id, &host->cState, &host->cStateReq[0], &host->cPing) && host->cState != XBHS_None) {
+  if ( (*host->upFunc) (host->id, &host->cState, &host->cStateReq[0], &host->cPing)) {
     assert (host->cState < NUM_XBHS);
     /* create requests and ping */
     if (host->cState == XBHS_None) {
