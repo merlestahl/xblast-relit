@@ -531,6 +531,7 @@ RunServerGame (void)
   }
   /* Connect to central */
   if (serverGame.setup.rated) {
+    SetMessage("Connecting to central...", XBTrue);
     Dbg_Game("rated game requested\n");
     RetrieveCentralSetup (&central);
     if (User_Connect(&central)) {
@@ -572,8 +573,13 @@ RunServerGame (void)
     SyncWithClients (XBNW_SyncLevelEnd, XBFalse, XBTrue);
     /* send level stats to central if rated game */
     if (centralConnect) {
-      Dbg_Game ("sending level results to central\n");
-      User_SendGameStat(serverGame.players.num, player_stat, pa);
+      if (User_Connected()) {
+	Dbg_Game ("sending level results to central\n");
+	User_SendGameStat(serverGame.players.num, player_stat, pa);
+      } else {
+	Dbg_Game("connection to central has broken down, no more ratings will be sent\n");
+	centralConnect = XBFalse;
+      }
     }
     /* deactivate unlinked players during level */
     UpdatePlayerLink ();
