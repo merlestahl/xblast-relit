@@ -231,7 +231,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   /* init events */
   GUI_SetTimer (0, XBFalse);
   GUI_SetKeyboardMode (KB_XBLAST);
-  GUI_SetMouseMode (XBFalse);
+  GUI_SetMouseMode (XBTrue);
   if(clientGame.setup.Music){
   SND_Load (SND_SNG1);
   SND_Play (SND_SNG1, SOUND_MIDDLE_POSITION);

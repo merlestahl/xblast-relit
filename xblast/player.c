@@ -475,14 +475,12 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->cloaking       = (LF_Cloak     == iniplayerflags) ? -GAME_TIME : 0;
     ps->stop           = (LF_Stop      == iniplayerflags) ? XBTrue : XBFalse;
     ps->phantom        = (LF_Phantom   == iniplayerflags) ? GAME_TIME : XBFalse;
-    Dbg_Out(" phantom %i \n",ps->phantom );
     ps->electrify      = (LF_Electrify == iniplayerflags) ?  EXTRA_ELECTRIFY_COUNT : XBFalse;
     ps->revive         = (LF_Revive    == iniplayerflags) ? XBTrue : XBFalse;
     ps->suck_button    = (LF_Suck      == iniplayerflags) ? XBTrue : XBFalse;
     ps->num_extras     = (LF_Snipe     == iniplayerflags) ? 1000:((LF_Morph  ==iniplayerflags) ? 1000 :0);
     ps->speed=0;
     ps->daleif         = (LF_Daleif    == iniplayerflags) ? XBTrue:XBFalse; /* Daleif illness (galatius) */
-    Dbg_Out(" Daleif %i \n",ps->daleif   );
     ps->farted         = (LF_Fart      == iniplayerflags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
     ps->bfarter        = (LF_Bfart     == iniplayerflags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
     ps->num_snipe      = (LF_Snipe     == iniplayerflags) ? 1000:0;
@@ -496,7 +494,6 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     /* Written by VVL */ 
     ps->through        = (LF_Through   == iniplayerflags) ? XBTrue:XBFalse;
     ps->throughCount = ps->through ? 255:0;
-    Dbg_Out(" thogu %i %i \n",ps->through,ps->throughCount);
     ps->evilill = 0;
     /** Skywalker **/
     ps->sniping= 0;

@@ -277,6 +277,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     target=numOfPlayers;
     init=1;
   }
+  GUI_SetMouseMode (XBTrue);
   while (waitCode != (code = GUI_WaitEvent (data) ) ) {
     if (code == XBE_XBLAST) {
       return XBTrue;
@@ -373,7 +374,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  case XBGK_CHAT_CANCEL:
 	   
 	    ps->chatmode=3;
-	    //  Dbg_Out("Chat Cancel!");
+	    // Dbg_Out("Chat Cancel!");
 	    SetGet("Canceling Chat",XBTrue);
 	    ps->chatmode=0;
 	    // actionTable[code]->chatmode=XBFalse;
