@@ -927,6 +927,9 @@ static XBBool
 ButtonServerStart (void *par)
 {
   CFGGame cfg;
+  unsigned id;
+  unsigned fail = 0;
+  unsigned max;
   /* get previous server game config */
   if (! RetrieveGame(CT_Remote, SERVERGAMECONFIG, &cfg)) {
     GUI_ErrorMessage("error retrieving server game config, please report\n");
@@ -941,6 +944,21 @@ ButtonServerStart (void *par)
     GUI_ErrorMessage ("Need at least two teams/players!\n");
     return XBFalse;
   case XBGC_Global:
+    for (id = 1; id < MAX_HOSTS; id++) {
+      if (Network_HostIsIn(id)) {
+	max = Network_HostPlayerMax(id);
+	if (max < cfg.players.num) {
+	  Server_ReceiveHostStateReq(0, id, XBHS_Out);
+	  Dbg_Out("host #%u handles at most %u players\n", max);
+	  fail++;
+	}
+      }
+    }
+    if (fail > 0) {
+      Dbg_Out("%u hosts fail to handle %u players\n", fail, cfg.num);
+      GUI_ErrorMessage ("hosts unable to handle all players!\n");
+      return XBFalse;
+    }
     break;
   default:
     GUI_ErrorMessage("invalid result of game config, please report\n");
