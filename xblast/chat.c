@@ -478,22 +478,21 @@ Chat_NextTarget(unsigned int local) {
 void
 Chat_Backspace()
 {
-  int p;
   assert (initialized);
   if (active < 0) {
     Dbg_Chat("no active input, backspace failed\n");
     return;
   }
   assert(active <= NUM_LOCAL_PLAYER);
-  if (input[p] != NULL && input[p]->status == XBCS_Input) {
-    size_t len = input[p]->len;
+  if (input[active] != NULL && input[active]->status == XBCS_Input) {
+    size_t len = input[active]->len;
     if (len > 0) {
-      input[p]->txt[--len] = (char) 0;
-      input[p]->len = len;
-      Dbg_Chat("backspacing chat input #%u\n", p);
-      SetGet(input[p]->txt, XBTrue);
+      input[active]->txt[--len] = (char) 0;
+      input[active]->len = len;
+      Dbg_Chat("backspacing chat input #%u\n", active);
+      SetGet(input[active]->txt, XBTrue);
     } else {
-      Dbg_Chat("chat input #%u empty, backspace failed\n", p);
+      Dbg_Chat("chat input #%u empty, backspace failed\n", active);
     }
     return;
   }
@@ -505,7 +504,6 @@ Chat_Backspace()
 XBBool
 Chat_AddAscii(char ascii)
 {
-  int p;
   assert (initialized);
   if (active < 0) {
     Dbg_Chat("no active input, failed to add char\n");
