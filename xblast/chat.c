@@ -224,6 +224,7 @@ Chat_Receive(XBChat *chat)
     break;
   case XBCM_System:
     sprintf(snd, "SYS");
+    sprintf(snd0, "SYS");
     sprintf(sep, "-");
     sprintf(trg, "#%u", chat->fh);
     break;
