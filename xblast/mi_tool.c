@@ -766,6 +766,7 @@ MenuEventLoop (void)
     }
     /* get event from gui */
     while (XBE_TIMER != (event = GUI_WaitEvent (&data) ) ) {
+      //Dbg_Out("event %i value %i\n",event,data.value);
       switch (event) {
 	/* Keyboard events */
       case  XBE_MENU:
@@ -835,12 +836,28 @@ MenuEventLoop (void)
 	switch(data.value) {
 	case XBCK_BACKSPACE:
 	  temp[--chatLen]=0;
-	      SetGet(temp,XBTrue);
+	  SetGet(temp,XBTrue);
 	  break;
 	case XBCK_ESCAPE :
 	  SelectItem (abortItem);          
 	  break;
-	case XBCK_RETURN:
+	case XBCK_RETURN: 
+	  GUI_SetKeyboardMode (KB_MENU);
+	    chatMode=2; 
+	    GetPlayerNames(&local,&localNumber);
+	    //	    temp[chatLen]=;
+	    if(localNumber)
+	    fprintf(stderr,"Sendind msg from %i %s \n",localNumber,playerName[localNumber][0]);
+	    else
+	      Dbg_Out("Config error!\n");
+	    //  fprintf(stderr,"Sendind msg from %s %i\n",playerName[localNumber][0],localNumber);
+	    sprintf(sendMsg,"%s: %s",playerName[localNumber][0],temp);
+	    Client_SendChat(0,0,0,255,
+		      sendMsg);
+	    Server_SendChat(0,0,0,255,
+		      sendMsg);
+	    SetChat(sendMsg,XBTrue);
+	    chatMode=0;
 	  break;
 	case XBCK_INSERT :
 	    GUI_SetKeyboardMode (KB_ASCII);
@@ -884,8 +901,14 @@ MenuEventLoop (void)
 	}
 	break;
       case XBE_ASCII:
-	//	    Dbg_Out("chat ascii %c\n",data.value);
+	//g_Out("chat ascii %c\n",data.value);
 	if(chatMode==1){
+	  if(data.value==8){
+
+	  temp[--chatLen]=0;
+	      SetGet(temp,XBTrue);
+
+	  }else{
 	    if(chatLen<CHAT_LEN-strlen(playerName[localNumber][0])-2){
 	      temp[chatLen++]=data.value;
 	      SetGet(temp,XBTrue);
@@ -905,10 +928,11 @@ MenuEventLoop (void)
 	      chatMode=1;
 	      temp[chatLen++]=data.value;
 	    }
+	  }
 	    
 	    
 	}
-	
+	break;
       case XBE_MOUSE_1:
       case XBE_MOUSE_2:
       case XBE_MOUSE_3:

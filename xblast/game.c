@@ -149,8 +149,8 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
   /* chat */
   /* for (i = 0; i < gamePlayers->num; i ++) { ;
 
-    strcpy (name[i], GUI_AtomToString (gamePlayers->player[i]) );  
-    }*/
+  strcpy (name[i], GUI_AtomToString (gamePlayers->player[i]) );  
+  }*/
   /* set controls for each player */
   for (i = 0; i < gamePlayers->num; i ++) {
     sprintf(chatNames[i],"%s",p_string[i].name);
@@ -198,8 +198,8 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
     }
   }
   numOfMessages=gamePlayers->num;
-    sprintf(chatNames[numOfMessages++],"Public");
-    sprintf(chatNames[numOfMessages++],"Team");
+  sprintf(chatNames[numOfMessages++],"Public");
+  sprintf(chatNames[numOfMessages++],"Team");
 } /* InitPlayerInput */
 
 /*
@@ -263,8 +263,8 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
   assert (data != NULL);
   /* wait for specific event */
   if(init==0){
-  target=numOfPlayers;
-  init=1;
+    target=numOfPlayers;
+    init=1;
   }
   while (waitCode != (code = GUI_WaitEvent (data) ) ) {
     if (code == XBE_XBLAST) {
@@ -273,199 +273,225 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     
     if (NULL != actionTable[code]) { 
 
-for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
-  {
-	  if (ps->local) {
-	    break;
-      	  }
-  }
-if(ps->chatmode!=1)
-   {  
-     switch (data->value) {
-      
- 
-     /* simple ones */
-      case XBGK_GO_UP:        actionTable[code]->dir     = GoUp;       	 break;
-      case XBGK_GO_DOWN:      actionTable[code]->dir     = GoDown;     	 break;
-      case XBGK_GO_LEFT:      actionTable[code]->dir     = GoLeft;     	 break;
-      case XBGK_GO_RIGHT:     actionTable[code]->dir     = GoRight;    	 break;
-      case XBGK_BOMB:         actionTable[code]->bomb    = XBTrue;     	 break;
-      case XBGK_SPECIAL:      actionTable[code]->special = XBTrue;     	 break;
-      case XBGK_PAUSE:        actionTable[code]->pause   = XBTrue;       break; 
-      case XBGK_ABORT:        actionTable[code]->abort   = ABORT_TRUE; 	 break;
-      case XBGK_ABORT_CANCEL: actionTable[code]->abort   = ABORT_CANCEL; break;
-	/* more complex ones */ 
-/* Skywalker */
-      case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
-	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
+      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
+	{
 	  if (ps->local) {
 	    break;
       	  }
 	}
-	SetMsgLaola(counter);
-	//SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
-	break;
-      case XBGK_LOOSER:actionTable[code]->looser = XBTrue; 
+      if(ps->chatmode!=1)
+	{  
+	  switch (data->value) {
+      
+ 
+	    /* simple ones */
+	  case XBGK_GO_UP:        actionTable[code]->dir     = GoUp;       	 break;
+	  case XBGK_GO_DOWN:      actionTable[code]->dir     = GoDown;     	 break;
+	  case XBGK_GO_LEFT:      actionTable[code]->dir     = GoLeft;     	 break;
+	  case XBGK_GO_RIGHT:     actionTable[code]->dir     = GoRight;    	 break;
+	  case XBGK_BOMB:         actionTable[code]->bomb    = XBTrue;     	 break;
+	  case XBGK_SPECIAL:      actionTable[code]->special = XBTrue;     	 break;
+	  case XBGK_PAUSE:        actionTable[code]->pause   = XBTrue;       break; 
+	  case XBGK_ABORT:        actionTable[code]->abort   = ABORT_TRUE; 	 break;
+	  case XBGK_ABORT_CANCEL: actionTable[code]->abort   = ABORT_CANCEL; break;
+	    /* more complex ones */ 
+	    /* Skywalker */
+	  case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
+	    for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
+	      if (ps->local) {
+		break;
+	      }
+	    }
+	    SetMsgLaola(counter);
+	    //SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
+	    break;
+	  case XBGK_LOOSER:actionTable[code]->looser = XBTrue; 
 	 	 
-	SetMsgLoser(counter);
-	//SetMessage("Hooo NOOoo !!",XBFalse);
-	break;
-      case XBGK_BOT:	
+	    SetMsgLoser(counter);
+	    //SetMessage("Hooo NOOoo !!",XBFalse);
+	    break;
+	  case XBGK_BOT:	
 
 
    
-	if(	ps->bot == XBTrue){
-	  SetMessage("Bot Deactivated",XBFalse);
-	  fprintf(stderr," bot activated \n");
-	  ps->bot = XBFalse;     		  
-	}
-	else{
-	  ps->bot = XBTrue;     	
-	}
-	  break;
-    /* */
-      case XBGK_STOP_ALL: 
-	if (useStopKey[code]) {
-	  actionTable[code]->dir = GoStop;  
-	}
-	break;
-      case XBGK_STOP_UP: 
-      case XBGK_STOP_DOWN: 
-      case XBGK_STOP_LEFT: 
-      case XBGK_STOP_RIGHT: 
-	if (! useStopKey[code]) {
-	  actionTable[code]->dir = GoStop;  
-	}
-	break;
+	    if(	ps->bot == XBTrue){
+	      SetMessage("Bot Deactivated",XBFalse);
+	      fprintf(stderr," bot activated \n");
+	      ps->bot = XBFalse;     		  
+	    }
+	    else{
+	      ps->bot = XBTrue;     	
+	    }
+	    break;
+	    /* */
+	  case XBGK_STOP_ALL: 
+	    if (useStopKey[code]) {
+	      actionTable[code]->dir = GoStop;  
+	    }
+	    break;
+	  case XBGK_STOP_UP: 
+	  case XBGK_STOP_DOWN: 
+	  case XBGK_STOP_LEFT: 
+	  case XBGK_STOP_RIGHT: 
+	    if (! useStopKey[code]) {
+	      actionTable[code]->dir = GoStop;  
+	    }
+	    break;
  
-    case XBGK_CHAT_START:
-      // Dbg_Out("Chat Start!");
+	  case XBGK_CHAT_START:
+	    // Dbg_Out("Chat Start!");
      
      
-      ps->chatmode=1;
-      ps->chatlen=0;
+	    ps->chatmode=1;
+	    ps->chatlen=0;
 	    memset(ps->chatstring,0,CHAT_LEN-1);
 	    ps->chatstring[CHAT_LEN-1]=(char)0;
-      SetGet("Start Chatting",XBTrue);
-      if(ps->lives==0){
-	//  actionTable[code]->chatmode=XBTrue;
-      }
-      break;
-    case XBGK_CHAT_SEND:
-      Dbg_Out("Chat Send! %s\n",ps->chatstring);
+	    SetGet("Start Chatting",XBTrue);
+	    if(ps->lives==0){
+	      //  actionTable[code]->chatmode=XBTrue;
+	    }
+	    break;
+	  case XBGK_CHAT_SEND:
+	    Dbg_Out("Chat Send! %s\n",ps->chatstring);
         
-      ps->chatmode=2;
-      Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
-		      ps->chatstring);
-      Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
-		      ps->chatstring);
-      SetChat(ps->chatstring,XBTrue);
+	    ps->chatmode=2;
+	    Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			    ps->chatstring);
+	    Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			    ps->chatstring);
+	    SetChat(ps->chatstring,XBTrue);
 	    memset(ps->chatstring,0,CHAT_LEN-1);
 	    ps->chatstring[CHAT_LEN-1]=(char)0;
-      if(ps->lives==0){
-	//    actionTable[code]->chatmode=XBFalse;
-      }
+	    ps->chatmode=0;
       
-      break;
-         case XBGK_CHAT_CANCEL:
+	    break;
+	  case XBGK_CHAT_CANCEL:
 	   
-      ps->chatmode=3;
-      //  Dbg_Out("Chat Cancel!");
-      SetGet("Canceling Chat",XBTrue);
-      // actionTable[code]->chatmode=XBFalse;
-      break;
-     case XBGK_CHAT_CHANGE_RECEIVER:
-     target++;
-     Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
-     sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
-      SetGet(temp,XBTrue);
+	    ps->chatmode=3;
+	    //  Dbg_Out("Chat Cancel!");
+	    SetGet("Canceling Chat",XBTrue);
+	    ps->chatmode=0;
+	    // actionTable[code]->chatmode=XBFalse;
+	    break;
+	  case XBGK_CHAT_CHANGE_RECEIVER:
+	    target++;
+	    Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
+	    sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
+	    SetGet(temp,XBTrue);
 	   
-	   break;
-      }
-   }
- else{
-   switch (data->value) { 
+	    break;
+	  }
+	}
+      else{
+	switch (data->value) { 
 
-   case XBGK_CHAT_START:
-     // Dbg_Out("Chat Start!");
+	case XBGK_CHAT_START:
+	  // Dbg_Out("Chat Start!");
      
      
-      ps->chatmode=1;
-      SetGet("Start Chatting",XBTrue);
-      if(ps->lives==0){
-	//  actionTable[code]->chatmode=XBTrue;
-      }
-      break;
-    case XBGK_CHAT_SEND:
+	  ps->chatmode=1;
+	  SetGet("Start Chatting",XBTrue);
+	
+	  break;
+	case XBGK_CHAT_SEND:
         
-      ps->chatmode=2; 
-      sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
-       Dbg_Out("Chat Send! %s \n",temp);
-      Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
-		      temp);
-      Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
-		      temp);
-      SetChat(temp,XBTrue);
-	    memset(ps->chatstring,0,CHAT_LEN-1);
-      if(ps->lives==0){
-	//    actionTable[code]->chatmode=XBFalse;
-      }
+	  ps->chatmode=2; 
+	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
+	  //  Dbg_Out("Chat Send! %s \n",temp);
+	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			  temp);
+	  Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			  temp);
+	  SetChat(temp,XBTrue);
+	  memset(ps->chatstring,0,CHAT_LEN-1);
+     
+	  ps->chatmode=0; 
       
-      break;
-         case XBGK_CHAT_CANCEL:
+	  break;
+	case XBGK_CHAT_CANCEL:
 	   
-      ps->chatmode=3;
-      // Dbg_Out("Chat Cancel!");
-      SetGet("Canceling Chat",XBTrue);
-      // actionTable[code]->chatmode=XBFalse;
-      break;
-   case XBGK_CHAT_CHANGE_RECEIVER:
-     target++;
-     Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
-     sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
-      SetGet(temp,XBTrue);
+	  ps->chatmode=3;
+	  SetGet("Canceling Chat",XBTrue);
+	  ps->chatmode=0;
+	  break;
+	case XBGK_CHAT_CHANGE_RECEIVER:
+	  target++;
+	  Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
+	  sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
+	  SetGet(temp,XBTrue);
 	   
-	   break;
+	  break;
+	}
       }
-}
     }
     if(code==XBE_CTRL){
-      if(XBCK_ESCAPE==data->value){
+      switch(data->value){
+      case XBCK_ESCAPE:
 	data->value=XBXK_EXIT;
 	Dbg_Out("exiting \n");
 	return XBTrue;
-      }
-    }
-    if(code== XBE_ASCII){
-      	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
+	break;
+      case XBCK_BACKSPACE:
+	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; 
+	     ps ++,counter++) {
 	  if (ps->local) {
 	    break;
       	  }
 	}
-	if(ps->chatmode==1){
-	  if(ps->chatlen<CHAT_LEN-strlen(p_string[counter].name+4)){
-	    ps->chatstring[ps->chatlen++]=data->value;
-      SetGet(ps->chatstring,XBTrue);
-	  }else{
-	    ps->chatmode=2;
-	    ps->chatstring[CHAT_LEN-1]=(char)0;
-	     SetChat(ps->chatstring,XBTrue);
-      Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
-		      temp);
-      Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
-		      temp);
-	    ps->chatlen=0;
-	    memset(ps->chatstring,0,CHAT_LEN-1);
-	    ps->chatstring[CHAT_LEN-1]=(char)0;
-	    ps->chatmode=1;
-	    ps->chatstring[ps->chatlen++]=data->value;
-	  }
+	ps->chatstring[--ps->chatlen]=0;
+	SetGet(ps->chatstring,XBTrue);
+	break;
+      case XBCK_RETURN:
+	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; 
+	     ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+      	  }
+	}    ps->chatmode=2; 
+	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
+	  //  Dbg_Out("Chat Send! %s \n",temp);
+	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			  temp);
+	  Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			  temp);
+	  SetChat(temp,XBTrue);
+	  memset(ps->chatstring,0,CHAT_LEN-1);
+     
+	  ps->chatmode=0; 
+      
+	  break;
+	break;
+	
+      }
+    }
+    if(code== XBE_ASCII){
+      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
+	if (ps->local) {
+	  break;
 	}
-	  
-	//  Dbg_Out(" AsCIIIII %i %c\n",data->value,data->value);
+      }
+      if(ps->chatmode==1){
+	if(ps->chatlen<CHAT_LEN-strlen(p_string[counter].name+4)){
+	  ps->chatstring[ps->chatlen++]=data->value;
+	  SetGet(ps->chatstring,XBTrue);
+	}else{
+	  ps->chatmode=2;
+	  ps->chatstring[CHAT_LEN-1]=(char)0;
+	  SetChat(ps->chatstring,XBTrue);
+	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			  temp);
+	  Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+			  temp);
+	  ps->chatlen=0;
+	  memset(ps->chatstring,0,CHAT_LEN-1);
+	  ps->chatstring[CHAT_LEN-1]=(char)0;
+	  ps->chatmode=1;
+	  ps->chatstring[ps->chatlen++]=data->value;
+	}
+      }
     }
   }
-    return XBFalse;
+  return XBFalse;
 } /* GameEvent */
 
 /*
@@ -685,11 +711,11 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
   /* any player(s) left */
   *lastTeam = MAX_PLAYER;
   for (i = 0; i < numPlayers; i ++) {
-  if(!store){
-    if (player_stat[i].dying) {
-      player_stat[i].lives --;
+    if(!store){
+      if (player_stat[i].dying) {
+	player_stat[i].lives --;
+      }
     }
-  }
     /* any one still alive */
     won[i] = (player_stat[i].lives > 0); 
     Dbg_Out(" player %i won %i\n",i,won[i]);
@@ -702,29 +728,29 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
 	}
       else
 	{
-      *lastTeam   = player_stat[i].team;
+	  *lastTeam   = player_stat[i].team;
 	}
       //KOEN
       //player_stat[i].victories ++;
     }
     /* count number of players in winner team */
-      if (*lastTeam == player_stat[i].team) {
-	numWinners ++;
-      } else {
-	numLoosers ++;
-      }
+    if (*lastTeam == player_stat[i].team) {
+      numWinners ++;
+    } else {
+      numLoosers ++;
     }
-      Dbg_Out("async bla %i nbum of winners %i \n", async);
+  }
+  Dbg_Out("async bla %i nbum of winners %i \n", async);
   
   /* Sync Sky */
-    for (i = 0; i < numPlayers; i ++) {
-      if(*lastTeam == player_stat[i].team) {
-	if(store){
+  for (i = 0; i < numPlayers; i ++) {
+    if(*lastTeam == player_stat[i].team) {
+      if(store){
 	player_stat[i].victories ++;
-	}
-	won[i]=XBTrue;
       }
-    } 
+      won[i]=XBTrue;
+    }
+  } 
   /* determine message  */
   msg="Test";
   if (gameTime >= (GAME_TIME-1)) {
@@ -886,7 +912,7 @@ GameTurn (int gameTime, int numPlayer, int *numActive)
   InfectOtherPlayers(numActive);
 
   /*evil grail */
- DoEvilIll();
+  DoEvilIll();
   /* do junkie countdown  */
   DoJunkie ();
   /* check if player was hit by any explosions */

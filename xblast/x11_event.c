@@ -360,7 +360,7 @@ HandleMenuKey (XKeyEvent *xkey)
   keyCode = xkey->keycode;
   key = bsearch (&keyCode, keyMenuTable, numKeyMenu, sizeof (GameKeyEvent), CompareKeyCode);
   if (NULL != key) {
-    Dbg_Out("code %i value %c \n",key->code, key->value);
+    //Dbg_Out("code %i value %c \n",key->code, key->value);
     QueueEventValue (key->code, key->value);
   }
 } /* HandleMenuKey */
@@ -402,17 +402,21 @@ HandleAsciiKey (XKeyEvent *xkey)
   int len;
   
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
-  // Dbg_Out("especial key %i %c %i %i %i %i\n",buf[0],xkey->keycode,sizeof (buf),len,keySym,XK_End);
+  //  Dbg_Out("especial key %i %c %i %i %i %i %i\n",buf[0],xkey->keycode,sizeof (buf),len,keySym,XK_End,XK_BackSpace);
   if (len == 1) {
     if (isprint (buf[0])) {
       /* printable character */
       QueueEventValue (XBE_ASCII, buf[0]);
     } else if (iscntrl (buf[0]) ) {
       /* control key */
-      switch (buf[0]) {
-      case  8: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
-      case 27: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
-      case 13: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
+      
+      switch (keySym) {
+      case  XK_BackSpace: 
+	QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
+      case XK_Escape: 
+	QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
+      case XK_Return: 
+	QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
 	/*    case 71: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
       case 79: QueueEventValue (XBE_CTRL, XBCK_END);    break;
       case 127: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
@@ -421,6 +425,7 @@ HandleAsciiKey (XKeyEvent *xkey)
       default: break;
       }
     }
+
   }
   else{
     if(keySym==XK_End){
@@ -487,7 +492,8 @@ HandleX11Event (XEvent *xev)
     /* a key was pressed */
   case KeyPress:
     switch (keyboardMode) {
-    case KB_MENU:   
+    case KB_MENU:
+      
       if(GetChatMode()>0)
 	HandleAsciiKey (&xev->xkey); 
       else
