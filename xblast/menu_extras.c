@@ -70,7 +70,7 @@ static BMSpriteAnimation allAnime[4] = { // XBCC
 static BMSpriteAnimation bigAnime[1]    = { SpriteWinner }; // XBCC
 static XBBool centralDat;
 
-char stat0[256];
+static int received;
 
 /***************************
  * generic statistics menu *
@@ -486,34 +486,57 @@ CreateDemoMenu (void *par)
  *****************************/
 
 /*
- * abort the update
+ * back to extras
  */
 static XBBool
 ButtonAbortUpdate (void *par) {
-  User_Disconnect();
+  if (User_Connected()) {
+    User_Disconnect();
+  }
   return CreateExtrasMenu (NULL);
 } /* ButtonAbortUpdate */
 
 /*
- * update the display with current receive count
+ * polling for network events
  */
 static void
-PollForPlayers (void *par)
+PollNetwork (void *par)
 {
-  int n = User_Received();
-  sprintf(stat0,"Received %i player(s)", n);
-  if (User_Complete()) {
-    SavePlayerCentral();
-    MenuClear();
-    MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Update statistics");
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, "All players updated, press OK to continue.");
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, stat0);
-    MenuSetDefault(MenuAddHButton ( 8*CELL_W/2, MENU_ROW(7), 7*CELL_W, "OK", ButtonAbortUpdate, par) );
-    MenuSetLinks ();
-  } else {
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, stat0);
+  XBNetworkEvent msg;
+  unsigned int id;
+  unsigned int cnt = 0;
+  char buf[25];
+  /* check network events */
+  while (XBNW_None != (msg = Network_GetEvent (&id) ) ) {
+    switch (msg) {
+    case XBNW_RightPlayerConfig:
+    case XBNW_LeftPlayerConfig:
+    case XBNW_Joy1PlayerConfig:
+    case XBNW_Joy2PlayerConfig:
+      cnt ++;
+      break;
+    case XBNW_Disconnected:
+      MenuAddLabel  (5*CELL_W/2, MENU_ROW(5), 10*CELL_W, "Update finished!");
+      SavePlayerCentral();
+      break;
+    case XBNW_Error:
+      sprintf(buf,"network error = %i", id);
+      MenuAddLabel  (5*CELL_W/2, MENU_ROW(5), 10*CELL_W, buf);
+      /* restoring old data */
+      LoadPlayerCentral(XBFalse);
+      break;
+    default:
+      /* anything else */
+      fprintf(stderr, "unexpected network event %u, %u\n", msg, id);
+      break;
+    }
   }
-} /* PollForPlayers */
+  /* update player config count */
+  if (cnt>0) {
+    Dbg_Out("%u player configs received\n", cnt);
+    received = User_Received();
+  }
+} /* PollNetwork */
 
 /*
  * create the update menu
@@ -522,22 +545,25 @@ static XBBool
 CreateCentralUpdateMenu (void *par)
 {
   CFGCentralSetup central;
-
+  /* clear menu */
   MenuClear ();
   /* Title */
   MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Update statistics");
   /* connect to central */
   RetrieveCentralSetup (&central);
   if (User_Connect(&central)) {
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, "Please wait...");
-    sprintf(stat0,"Received %i player(s)",0);
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, stat0);
-    MenuSetAbort  (MenuAddHButton ( 8*CELL_W/2, MENU_BOTTOM, 7*CELL_W, "Abort Update", ButtonAbortUpdate, par) );
-    /* poll function */
+    /* request update from central */
     User_RequestUpdate();
-    MenuAddCyclic (PollForPlayers, par);
+    /* build menu items */
+    received = 0;
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(2), 10*CELL_W, "Connected...");
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, "Receiving players...");
+    MenuAddIntTag (12*CELL_W/2, MENU_ROW(4), 6*CELL_W/2, &received);
+    MenuSetAbort  (MenuAddHButton ( 8*CELL_W/2, MENU_BOTTOM, 7*CELL_W, "Back", ButtonAbortUpdate, par) );
+    /* poll function */
+    MenuAddCyclic (PollNetwork, par);
   } else {
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, "Unable to connect to central.");
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(2), 10*CELL_W, "Unable to connect to central.");
     MenuSetAbort  (MenuAddHButton ( 8*CELL_W/2, MENU_BOTTOM, 7*CELL_W, "Damn", CreateExtrasMenu, par) );
   }
   /* */
@@ -555,7 +581,6 @@ CreateCentralUpdateMenu (void *par)
  */
 static XBBool
 ButtonExitExtras (void *par) {
-  User_Disconnect();
   FinishPlayerCentral();
   return CreateMainMenu (NULL);
 } /* ButtonExitExtras */

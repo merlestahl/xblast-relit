@@ -801,17 +801,13 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
     return ATOM_INVALID;
   }
   /* all data received */
-  if (cfgType != CT_Central) {
-    Dbg_Network ("received player config for %u(%u)\n", id, player);
-    switch (player) {
-    case 0:  Network_QueueEvent (XBNW_RightPlayerConfig, id); break;
-    case 1:  Network_QueueEvent (XBNW_LeftPlayerConfig,  id); break;
-    case 2:  Network_QueueEvent (XBNW_Joy1PlayerConfig,  id); break;
-    case 3:  Network_QueueEvent (XBNW_Joy2PlayerConfig,  id); break;
-    default: break;
-    }
-  } else {
-    Dbg_Network ("received player config for %u(%u)\n", id, player);
+  Dbg_Network ("received player config for %u(%u)\n", id, player);
+  switch (player) {
+  case 0:  Network_QueueEvent (XBNW_RightPlayerConfig, id); break;
+  case 1:  Network_QueueEvent (XBNW_LeftPlayerConfig,  id); break;
+  case 2:  Network_QueueEvent (XBNW_Joy1PlayerConfig,  id); break;
+  case 3:  Network_QueueEvent (XBNW_Joy2PlayerConfig,  id); break;
+  default: break;
   }
   return atom;
 } /* Network_ReceivePlayerConfig */
