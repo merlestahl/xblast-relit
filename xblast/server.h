@@ -107,6 +107,7 @@ extern void Server_SendHostState (unsigned id, unsigned state);
 extern void Server_SendTeamState (unsigned id, unsigned team);
 extern void Server_SendHostStateReq (unsigned id, unsigned host, unsigned state);
 extern void Server_SendTeamStateReq (unsigned id, unsigned hp, unsigned state);
+extern void Server_SendDisconnectInfo(unsigned clientID);
 extern void Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt);
 extern void Server_ReSendChat (XBChat *chat);
 extern void Server_SendStart (unsigned id);

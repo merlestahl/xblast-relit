@@ -258,15 +258,9 @@ Server_DgramDisconnect (unsigned clientID)
 void
 Server_SendDisconnect (unsigned clientID)
 {
-  unsigned id;
   Server_StreamDisconnect(clientID);
   Server_DgramDisconnect(clientID);
-  /* send disconnect message to other clients */
-  for (id = 1 ; id < MAX_HOSTS; id ++) {
-    if (S2C_Connected (id) ) {
-      S2C_HostDisconnected (id, clientID);
-    }
-  }
+  Server_SendDisconnectInfo(clientID);
 } /* Server_SendDisconnect */
 
 /*
@@ -277,7 +271,7 @@ Server_SendDisconnectAll (void)
 {
   unsigned clientID;
 
-  /* disconnect from client */
+  /* disconnect from clients */
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     Server_StreamDisconnect (clientID);
     Server_DgramDisconnect (clientID);
@@ -356,8 +350,8 @@ Server_StreamError (unsigned clientID, XBServerConstants code)
     break;
   case XBSC_UnexpectedEOF: /* stream closed already! */
     Dbg_Server("unexpected eof on stream to host #%u, disconnecting\n", clientID);
-    Server_SendDisconnect(clientID); /* removes dgram, informs others */
-    return XBFalse;
+    Server_SendDisconnectInfo(clientID); /* inform other clients */
+    break;
   case XBSC_ExpectedEOF: /* stream closed already! */
     Dbg_Server("expected eof on stream to host #%u - fully disconnected now\n", clientID);
     return XBFalse;
@@ -1036,7 +1030,6 @@ void
 Server_SendHostState (unsigned id, unsigned state)
 {
   unsigned clientID;
-
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendHostState (clientID, id, state);
@@ -1052,7 +1045,6 @@ void
 Server_SendTeamState (unsigned id, unsigned team)
 {
   unsigned clientID;
-
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendTeamState (clientID, id, team);
@@ -1078,6 +1070,25 @@ Server_SendTeamStateReq (unsigned id, unsigned hp, unsigned state)
 } /* Server_SendTeamStateReq */
 
 /*
+ * send disconnect info to clients
+ */
+void
+Server_SendDisconnectInfo(unsigned clientID)
+{
+  unsigned id;
+  unsigned cnt = 0;
+  for (id = 1 ; id < MAX_HOSTS; id ++) {
+    if (S2C_Connected (id) ) {
+      cnt ++;
+      S2C_HostDisconnected (id, clientID);
+    }
+  }
+  if (cnt) {
+    Dbg_Server("queued disconnect of host #%u to %u hosts\n",clientID, cnt);
+  }
+} /* SendDisconnectInfo*/
+
+/*
  * send start game to single client
  */
 void
@@ -1099,7 +1110,6 @@ Server_SendRandomSeed ()
 {
   unsigned client;
   unsigned seed = GetRandomSeed ();
-
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
       S2C_SendRandomSeed (client, seed);
@@ -1136,7 +1146,7 @@ Server_SendLevelActivate()
       S2C_SendLevelActivate (clientID);
     }
   }
-  Dbg_Server("queued level activation to clients\n");
+  Dbg_Server("queued level activation to hosts\n");
 } /* Server_SendLevelActivate */
 
 /*
@@ -1146,14 +1156,13 @@ void
 Server_SendLevelReset()
 {
   unsigned clientID;
-
   /* to all connected client */
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendLevelReset (clientID);
     }
   }
-  Dbg_Server("queued level reset to clients\n");
+  Dbg_Server("queued level reset to hosts\n");
 } /* Server_SendLevelReset */
 
 /*
@@ -1168,7 +1177,7 @@ Server_SendPlayerAction (int gameTime, const PlayerAction *playerAction)
       D2C_SendPlayerAction (client, gameTime, playerAction);
     }
   }
-  Dbg_Server("queued actions for gt=%u to all hosts\n", gameTime);
+  Dbg_Server("queued actions for gt=%u to hosts\n", gameTime);
 } /* Server_SendPlayerAction */
 
 /*
@@ -1178,7 +1187,6 @@ void
 Server_FinishPlayerAction (int gameTime)
 {
   unsigned client;
-
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (D2C_Connected (client) ) {
       D2C_SendFinish (client, gameTime);
