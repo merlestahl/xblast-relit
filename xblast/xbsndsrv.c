@@ -25,74 +25,7 @@
  *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.
- * 675 Mass Ave, Cambridge, MA 02139, USA.
- * 
- * $Log$
- * Revision 1.3  1999/08/25 16:27:23  xblast
- * should now work for FreeBSD too
- *
- * Revision 1.2  1999/08/07 20:02:11  xblast
- * Sound for morph bomb implemented
- *
- * Revision 1.1  1998/10/18 12:30:04  xblast
- * Initial revision
- *
- * Revision 2.0  1997/07/23 20:13:52  norbert
- * Complete new version. Now calculates max. number of sim. playable sounds. Changed to a fixed table scheme instead of doing thousands of mallocs. This should
- * run much better on machines with less powerful CPUs.
- *
- * Revision 1.13  1996/11/21 21:23:20  norbert
- * Server error messages nicer.
- *
- * Revision 1.12  1996/11/21 21:16:01  norbert
- * Revision info.
- *
- * Revision 1.11  1996/11/21 21:08:52  norbert
- * Mono mode implemented. Fixed a minor problem with the sample rate. The rate
- * is now set after the setting of the number of sound channels.
- *
- * Revision 1.10  1996/11/19 21:50:03  norbert
- * Simple protocol to control proper sound server start established.
- *
- * Revision 1.9  1996/09/09 21:39:07  norbert
- * New method of stereo mixing introduced.
- *
- * Revision 1.8  1996/09/06 22:19:26  norbert
- * New function unload_sound to free sample memory. The argument of
- * the function stop_sound now is evaluated. Reading the command pipe is now
- * optimized for the play_sound command (now processed first).
- *
- * Revision 1.7  1996/09/06 21:41:28  norbert
- * Several new sounds added. Shrinking sounds now working.
- *
- * Revision 1.6  1996/08/13 21:08:07  norbert
- * Now the sound server is execed as a seperate process.
- *
- * Revision 1.6  1996/08/13 20:46:25  norbert
- * New sliding bomb sound introduced. Shrinking wall sounds still not
- * implemented.
- * -
- *
- * Revision 1.5  1996/08/12 21:34:21  norbert
- * Some RCS cosmetics.
- *
- * Revision 1.4  1996/08/12 21:29:43  norbert
- * This version now supports mono samples which can be positioned in the
- * stereo panorama with an additional argument to the client's play_sound()
- * function. Stereo channel flipping now fixed with dsp_syncs where possible.
- *
- * Revision 1.3  1996/08/02 13:36:33  norbert
- * Incorrect termination of sound server on ioctl errors fixed. Now some
- * ioctl errors are simply ignored, on other ones the server now terminates
- * correctly without disturbing the parent.
- *
- * Revision 1.2  1996/08/01 19:14:22  norbert
- * Statistics implemented, repeating of songs ready. TODO: shrinking still
- * incomplete.
- *
- * Revision 1.1  1996/08/01 08:32:21  norbert
- * Initial revision
- *
+ * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
 

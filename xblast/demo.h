@@ -18,23 +18,7 @@
  *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.
- * 675 Mass Ave, Cambridge, MA 02139, USA.
- *
- * $Log$
- * Revision 1.5  2001/04/14 09:09:37  xblast
- * nearly finished reorganizing "running a game"
- *
- * Revision 1.4  2001/03/01 20:54:19  xblast
- * demo playback implemented
- *
- * Revision 1.3  2001/01/26 21:43:23  xblast
- * whole demo recorded in one file
- *
- * Revision 1.2  2001/01/24 21:08:28  xblast
- * demo recording: saving of player data and keys implemented
- *
- * Revision 1.1  2000/07/15 12:33:31  xblast
- * Initial revision
+ * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
 #ifndef _DEMO_H
