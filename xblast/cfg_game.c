@@ -22,9 +22,9 @@
  */
 
 #include "cfg_game.h"
-
 #include "atom.h"
 #include "ini_file.h"
+#include "str_util.h"
 
 /*
  * local variables
@@ -809,7 +809,7 @@ GetHostName (CFGType cfgType, XBAtom atom)
 } /* GetRemoteHostName */
 
  /*
-  *
+  * store ip history data in database
   */
 void
 StoreIpHistory (CFGGameHost *host, XBAtom atom)
@@ -820,61 +820,54 @@ StoreIpHistory (CFGGameHost *host, XBAtom atom)
   /* sanity check */
   assert (ATOM_INVALID != atom);
   assert (NULL != host);
-  section = (DBSection *)DB_GetSection ((DBRoot *)GetDB (CT_Local), atom);
-  /* create new game section */
+  section = (DBSection *) DB_GetSection (GetDB (CT_Local), atom);
+  /* get old history data */
   assert (NULL != section);
-  RetrieveIpHistory(hist,atom);
-   for(i=9;i>0;i--){
-    hist[i].name=malloc(strlen( hist[i-1].name));
-    strcpy((char*)hist[i].name, hist[i-1].name);
-    hist[i].game=malloc(strlen( hist[i-1].game));
-    strcpy((char*)hist[i].game, hist[i-1].game);
-  hist[i].port=hist[i-1].port;
+  RetrieveIpHistory(hist, atom);
+  /* rotate */
+  for (i=9; i>0; i--) {
+    hist[i].name = DupString(hist[i-1].name);
+    hist[i].game = DupString(hist[i-1].game);
+    hist[i].port = hist[i-1].port;
   }
-  hist[0].port=host->port; 
-    hist[0].game=malloc(strlen( host->game));
-    strcpy((char*)hist[0].game, host->game);
-    hist[0].name=malloc(strlen( host->name));
-    strcpy((char*)hist[0].name, host->name);
-
-  /* other stats */
-
-  for(i=0;i<10;i++){
-   DB_CreateEntryInt    (section, 
-			atomPorthis[i],
-			hist[i].port);
-  if (NULL != hist[i].name) {
-    DB_CreateEntryString (section, atomGamehis[i],      hist[i].name);
-  } else {
-    DB_DeleteEntry (section, atomGamehis[i]);
+  /* store latest host data */
+  hist[0].port = host->port;
+  hist[0].game = DupString(host->game);
+  hist[0].name = DupString(host->name);
+  /* store back to database */
+  for (i=0; i<10; i++) {
+    DB_CreateEntryInt (section, atomPorthis[i],	hist[i].port);
+    if (NULL != hist[i].name) {
+      DB_CreateEntryString (section, atomGamehis[i], hist[i].name);
+    } else {
+      DB_DeleteEntry (section, atomGamehis[i]);
+    }
   }
-  }
-} /* StoreGameHost */
+} /* StoreIpHistory */
 
-XBBool RetrieveIpHistory
-(CFGGameHost game[10], XBAtom atom)
+XBBool
+RetrieveIpHistory (CFGGameHost game[10], XBAtom atom)
 {
-const DBSection *section;
+  const DBSection *section;
   const char *s;
- int i=0;
-section = DB_GetSection (GetDB (CT_Local), atom);
-
+  int i = 0;
+  section = DB_GetSection (GetDB (CT_Local), atom);
+  /* check if there is ip history */
   if (NULL == section) {
     return XBFalse;
   }
-  for (i=0; i<10;i++){
-  /* get host data */
-  memcpy (&(game[i]), &defaultGame.host, sizeof (CFGGameHost) );
-
-   if (DB_GetEntryString (section, atomHost, &s) ) {
-     game[i].name=  malloc(strlen(s));
-      sprintf((char*)game[i].name,"%s",s);
-  } 
-  (void) DB_GetEntryInt    (section, atomPorthis[i],         &game[i].port);
-  (void) DB_GetEntryString (section, atomGamehis[i],         &game[i].name);
-}
+  /* retrieve data */
+  for (i=0; i<10; i++) {
+    memcpy (game+i, &defaultGame.host, sizeof (CFGGameHost) );
+    if (DB_GetEntryString (section, atomHost, &s) ) {
+      game[i].name = DupString(s);
+    }
+    (void) DB_GetEntryInt    (section, atomPorthis[i], &game[i].port);
+    (void) DB_GetEntryString (section, atomGamehis[i], &game[i].name);
+  }
   return XBTrue;
-}
+} /* RetrieveIpHistory */
+
 /*
  * end of file cfg_game.c
  */
