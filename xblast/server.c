@@ -50,6 +50,7 @@ static XBComm **query       = NULL;  /* XBCommNewGame - UDP connection to centra
 static XBBool  fixedUdpPort = XBFalse;  /* UDP range in 16168+ ? */
 static XBBool  allowNat     = XBFalse;  /* allow clients with NAT ?*/
 static XBBool  beep         = XBFalse;  /* beep on connect ? */
+static XBBool  teamMode     = XBFalse;  /* start in team mode? */
 
 /* player actions received for expected gametime */
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
@@ -71,11 +72,31 @@ static XBBool     isServer   = XBFalse;
  * init local server data
  */
 static void
-InitLocalData()
+InitServerData(CFGGame *cfgGame)
 {
-  Dbg_Server("initializing server data\n");
-  isServer = XBTrue;
-} /* InitServer */
+  CFGPlayer cfgPlayer;
+  unsigned id;
+  /* network data */
+  Dbg_Server("clearing all host data\n");
+  Network_Clear();
+  Network_ClearEvents();
+  /* local game config and host state */
+  Dbg_Server("setting up server game config\n");
+  StoreGameVersion(CT_Remote, atomLocal);
+  Server_ReceiveHostStateReq(0,0, XBHS_Server);
+  /* local players and teamstates */
+  Dbg_Server("setting up server players\n");
+  teamMode = cfgGame->setup.teamMode;
+  for (id = 0; id < cfgGame->players.num; id ++) {
+    Network_SetPlayer (0, id, cfgGame->players.player[id]);
+    if (ATOM_INVALID != cfgGame->players.player[id]) {
+      if (RetrievePlayer (CT_Local, cfgGame->players.player[id], cfgGame->players.teamColor[id], &cfgPlayer)) {
+	StorePlayer (CT_Remote, cfgGame->players.player[id], &cfgPlayer);
+	Server_ReceiveTeamStateReq(0,0,id, teamMode ? XBTS_Red : XBTS_None);
+      }
+    }
+  }
+} /* InitServerData */
 
 /***************************
  * starting/closing server *
@@ -88,32 +109,16 @@ XBBool
 Server_StartListen (CFGGameHost *cfg)
 {
   CFGGame   cfgGame;
-  CFGPlayer cfgPlayer;
-  int               i;
-  /* init */
-  InitLocalData();
-  /* clear shared network data */
-  /* assert( XBNT_None == Network_GetType() ); */
-  Network_Clear();
-  /* copying game setup from Local/Server database */
+  /* get game data */
   if (RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
     StoreGame (CT_Remote, atomLocal, &cfgGame);
   }
-  /* add version info */
-  StoreGameVersion(CT_Remote, atomLocal);
-  /* setup players */
-  for (i = 0; i < cfgGame.players.num; i ++) {
-    Network_SetPlayer (0, i, cfgGame.players.player[i]);
-    if (ATOM_INVALID != cfgGame.players.player[i]) {
-      if (RetrievePlayer (CT_Local, cfgGame.players.player[i], cfgGame.players.teamColor[i], &cfgPlayer)) {
-	StorePlayer (CT_Remote, cfgGame.players.player[i], &cfgPlayer);
-      }
-    }
-  }
-  for (; i < NUM_LOCAL_PLAYER; i ++) {
-    Network_SetPlayer (0, i, ATOM_INVALID);
-  }
-  Dbg_Server("local game/players are set up\n");
+  /* set server options from cfg */
+  fixedUdpPort = cfg->fixedUdpPort;
+  allowNat     = cfg->allowNat;
+  beep         = cfg->beep;
+  /* init */
+  InitServerData(&cfgGame);
   /* listen on tcp-port for clients */
   assert (listenComm == NULL);
   listenComm = CommCreateListen (cfg, XBFalse);
@@ -122,7 +127,7 @@ Server_StartListen (CFGGameHost *cfg)
     return XBFalse;
   }
   Dbg_Server("listening for clients on port %u\n", cfg->port);
-  /* allow client to browse for games */
+  /* allow clients to browse for games */
   if (cfg->browseLan) {
     assert (NULL == replyComm);
     replyComm = Reply_CreateComm (16168, cfg, &cfgGame.setup);
@@ -141,12 +146,11 @@ Server_StartListen (CFGGameHost *cfg)
     Dbg_Server("attempting to register game\n");
     Server_StartCentralNewGame(cfg, &cfgGame.setup);
   }
-  /* set server options from cfg */
-  fixedUdpPort = cfg->fixedUdpPort;
-  allowNat     = cfg->allowNat;
-  beep         = cfg->beep;
-  /* that's all */
+  Dbg_Server("marking as server\n");
+  isServer = XBTrue; /* needed for old code, remove some time */
+  assert( XBNT_None == Network_GetType() );
   Network_SetType(XBNT_Server);
+  /* that's all */
   return XBTrue;
 } /* Server_StartListen */
 
@@ -189,38 +193,36 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   assert (hostName != NULL);
   assert (id > 0);
   assert (id < MAX_HOSTS);
-  time(&ltime);
   /* produce beep if wanted*/
+  time(&ltime);
   if (beep) {
     fprintf (stderr,"\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
   } else {
-    Dbg_Server ("\n%s client adr=%s:%u id=%u connected \n",ctime(&ltime),hostName, port, id);
+    Dbg_Server ("%s client adr=%s:%u id=%u connected\n",ctime(&ltime),hostName, port, id);
   }
-  /* clear host entry in database */
-  DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   /* store in database */
+  Dbg_Server("setting up initial game config for host #%u\n", id);
   memset (&cfg, 0, sizeof (cfg));
   cfg.name = hostName;
   cfg.port = port;
   StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
-  /* inform GUI */
-  Network_QueueEvent (XBNW_Accepted, id);
-  /* queue all current game data to client */
-  Server_SendAllConfigs(id);
-  /* create udp connection for client and inform client */
+  /* attempt to start dgram */
   if (NULL == D2C_CreateComm (id, S2C_LocalName (id), fixedUdpPort) ) {
     Dbg_Server("failed to create udp socket for host #%u, disconnecting !!\n", id);
     Server_StreamDisconnect(id);
     return;
   }
   Dbg_Server("created udp socket for host #%u on port %u\n", id, D2C_Port(id));
+  /* respond to client now */
+  Server_SendAllConfigs(id);
   Server_SendDgramPort(id);
-  /* request game config from client */
   Server_QueryGameConfig (id);
+  Network_QueueEvent (XBNW_Accepted, id);
 } /* Server_Accept */
 
 /*
- * initiate stream close if still connected
+ * initiate stream shut down - send the disconnect signal and mark waiting EOF
+ * the stream and its host slot will be freed on receivng eof/error
  */
 void
 Server_StreamDisconnect (unsigned clientID)
@@ -234,7 +236,8 @@ Server_StreamDisconnect (unsigned clientID)
 } /* Server_StreamDisconnect */
 
 /*
- * remove dgram if connected
+ * makes dgram slot available for new clients
+ * the dgram data structure is completely removed
  */
 void
 Server_DgramDisconnect (unsigned clientID)
@@ -248,7 +251,8 @@ Server_DgramDisconnect (unsigned clientID)
 } /* Server_DgramDisconnect */
 
 /*
- * initiate stream close, remove dgram, inform others
+ * active freeing of the client slot
+ * informs other clients and local GUI
  */
 void
 Server_SendDisconnect (unsigned clientID)
@@ -256,26 +260,33 @@ Server_SendDisconnect (unsigned clientID)
   Server_StreamDisconnect(clientID);
   Server_DgramDisconnect(clientID);
   Server_SendDisconnectInfo(clientID);
+  Network_ClearHost(clientID);
+  Network_QueueEvent(XBNW_Disconnected, clientID);
 } /* Server_SendDisconnect */
 
 /*
- * initiate stream close, remove dgram for all remaining clients
+ * active shutdown of server
+ * all slots are cleared
  */
 void
 Server_SendDisconnectAll (void)
 {
   unsigned clientID;
-
   /* disconnect from clients */
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     Server_StreamDisconnect (clientID);
     Server_DgramDisconnect (clientID);
+  }
+  Network_Clear();
+  if (listenComm == NULL) {
+    Network_SetType(XBNT_None);
   }
 } /* Server_SendDisconnectAll */
 
 /******************
  * error handling *
  ******************/
+
 /*
  * possible close paths:
  *
@@ -283,16 +294,19 @@ Server_SendDisconnectAll (void)
  * - remove dgram if necessary
  * - queue disconnect sequence on stream
  * - mark waitingeof (appears as disconnected for server)
+ * - clear host data
  * - inform other clients of disconnect
  * - wait for EOF
  * I/O-ERROR: triggers error handler in com_to_client.c
  * - inform server via Server_StreamError
  * - remove dgram if necessary
  * - mark waitingeof
+ * - clear host data
  * - delete handler triggered in com_stream.c, goto EOF
  * PARSE ERROR: triggers Server_StreamError
  * - remove dgram if necessary
  * - mark waitingeof
+ * - clear host data
  * - delete handler triggered in com_stream.c, goto EOF
  * EOF: triggers delete handler in com_to_client.c
  * - remove stream
@@ -304,6 +318,7 @@ Server_SendDisconnectAll (void)
  *   : inform server via Server_StreamError
  *   : remove dgram if necessary
  *   : inform others
+ * - clear host data
  * - remove dgram (unless marked disconnected)
  * - inform other clients of disconnect (unless marked disconnected)
  * DGRAM ERROR: triggers Server_DgramError
@@ -316,11 +331,10 @@ Server_SendDisconnectAll (void)
 
 /*
  * error on stream: i/o error, parse errors
- * only for use as notification by com_to_client.c !
- *
- * return XBTrue for shutdown -> removes stream (and dgram, because of eof)
- *
- * TODO: add eof notification !
+ * only for use as shutdown query by com_to_client.c !
+ * com_to_client.c will shutdown stream if XBTrue is returned, otherwise it continues
+ * exception: UnexpectedEOF will always shutdown the stream (client disconnected)
+ * local clean up for shutdown: dgram removed, clear host data, inform GUI
  */
 XBBool
 Server_StreamError (unsigned clientID, XBServerConstants code)
@@ -340,14 +354,17 @@ Server_StreamError (unsigned clientID, XBServerConstants code)
   case XBSC_MissingData:
     Dbg_Server("host #%u has not requested data\n", clientID);
     return XBFalse;
-  case XBSC_IOError: /* will shutdown in any event, do not return XBFalse! */
+  case XBSC_IOError:
+    /* stream will be shutdown */
     Dbg_Server("i/o error on stream to host #%u, disconnecting\n", clientID);
     break;
-  case XBSC_UnexpectedEOF: /* stream closed already! */
+  case XBSC_UnexpectedEOF:
+    /* client closed stream spontaneously, local stream shutdown to follow*/
     Dbg_Server("unexpected eof on stream to host #%u, disconnecting\n", clientID);
-    Server_SendDisconnectInfo(clientID); /* inform other clients */
+     /* inform other clients */
+    Server_SendDisconnectInfo(clientID);
     break;
-  case XBSC_ExpectedEOF: /* stream closed already! */
+  case XBSC_ExpectedEOF: /* stream is shutdown */
     Dbg_Server("expected eof on stream to host #%u - fully disconnected now\n", clientID);
     return XBFalse;
   default:
@@ -355,6 +372,8 @@ Server_StreamError (unsigned clientID, XBServerConstants code)
   }
   /* remove dgram if still there */
   Server_DgramDisconnect(clientID);
+  /* clear host data */
+  Network_ClearHost(clientID);
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, clientID); /* more info for GUI */
   return XBTrue;
@@ -362,8 +381,9 @@ Server_StreamError (unsigned clientID, XBServerConstants code)
 
 /*
  * error on dgram: write error, connection, timeout
+ * only for use as shutdown query by com_dg_client.c !
  * return XBTrue for shutdown -> removes dgram
- * only for use as notification by com_dg_client.c !
+ * local clean up for shutdown: clear com_dgram data, close stream, inform GUI
  */
 XBBool
 Server_DgramError (unsigned clientID, XBServerConstants code)
@@ -386,34 +406,16 @@ Server_DgramError (unsigned clientID, XBServerConstants code)
   default:
     Dbg_Server("unknown error (%u) on dgram to host #%u, disconnecting\n",code ,clientID);
   }
-  /* only clear, delete handler will free*/
+  /* only clear data in com_dgram.c, delete handler will free */
   D2C_Clear (clientID);
   /* initiate disconnection of stream */
   Server_StreamDisconnect(clientID);
+  /* clear host data */
+  Network_ClearHost(clientID);
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, clientID);
   return XBTrue;
 } /* Server_DgramDisconnect */
-
-/*
- * deal with i/o error on client-server tcp connection
- * only for use as notification by com_to_client.c !
- * TODO: rename, add reasons, as for dgram
- */
-void
-Server_NotifyError (unsigned clientID)
-{
-  assert (clientID > 0);
-  assert (clientID < MAX_HOSTS);
-  if (S2C_Connected (clientID) ) {
-    S2C_Disconnect (clientID);
-  }
-  if (D2C_Connected (clientID) ) {
-    D2C_Disconnect (clientID);
-  }
-  /* inform application */
-  Network_QueueEvent (XBNW_Error, clientID);
-} /* Server_NotifyError */
 
 /******************
  * receiving data *
@@ -422,7 +424,7 @@ Server_NotifyError (unsigned clientID)
 /*
  * check version of connecting client, local
  */
-XBBool
+static XBBool
 CheckRemoteVersionServer(unsigned id, XBAtom atom) {
   int maj, min, pat;
 
@@ -475,6 +477,8 @@ Server_ReceivePlayerConfig (unsigned id, int player, const char *line)
     Dbg_Server("player config for host #%u:%u received\n",id,player);
     /* send player config of id to other clients */
     Server_SendPlayerConfig(id, player);
+    /* initial team state */
+    Server_ReceiveTeamStateReq(0,id,player, teamMode ? XBTS_Red : XBTS_None);
   }
 } /* Server_ReceivePlayerConfig */
 
@@ -521,6 +525,7 @@ void
 Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 {
   if (Network_ReceiveHostStateReq (id, host, state) ) {
+    Server_SendHostStateReq(id, host, state);
     if (id==0) {
       Dbg_Server("granting server request: #%u->%u\n", host, state);
       Server_ReceiveHostState(host, state);
@@ -550,6 +555,7 @@ void
 Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState state)
 {
   if (Network_ReceiveTeamStateReq (id, host, player, state) ) {
+    Server_SendTeamStateReq(id, host, player, state);
     if (id==0) {
       Dbg_Server("granting server request: #%u(%u)->%u\n", host, player, state);
       Server_ReceiveTeamState(host, player, state);
@@ -650,7 +656,7 @@ Server_ReceivePlayerAction (unsigned id, int gameTime, const PlayerAction *keys)
   assert (id < MAX_HOSTS);
   assert (playerAction != NULL);
 
-  Dbg_Server("received action from host #%u\n", id);
+  /* Dbg_Server("received action from host #%u\n", id); */
   for (i = 0; i < MAX_PLAYER; i ++) {
     if (keys[i].dir != GoDefault) {
       playerAction[id][i].dir     = keys[i].dir;
@@ -908,7 +914,7 @@ Server_ClearPlayerAction (void)
       playerAction[id][player].abort   = ABORT_NONE;
     }
   }
-  Dbg_Server("cleared action for all hosts\n");
+  /* Dbg_Server("cleared action for all hosts\n"); */
 } /* Server_ClearPlayerAction */
 
 /*
@@ -918,7 +924,7 @@ void
 Server_ClearLevelWinners(void)
 {
   unsigned i;
-  Dbg_Out("+++RESULT+++ clearing winner list\n");
+  Dbg_Server("clearing winner list\n");
   for (i=0; i<MAX_HOSTS; i++) { levelWinner[i] = 255; } /* undefined value */
 } /* Server_ClearLevelWinners */
 
@@ -929,7 +935,7 @@ void
 Server_SetLevelWinners (unsigned id, unsigned team)
 {
   assert(id < MAX_HOSTS);
-  Dbg_Out("+++RESULT+++ set winner at %u to %u\n", id, team);
+  Dbg_Server("winner at %u set to %u\n", id, team);
   levelWinner[id] = team;
 } /* Server_SetLevelWinners */
 
@@ -946,6 +952,9 @@ Server_SendAllConfigs (unsigned id)
 {
   unsigned    client;
   unsigned    player;
+  unsigned    rclient;
+  XBHostState  *hReq;
+  XBTeamState  *tReq;
   XBAtom      atom;
   assert (id > 0);
   assert (id < MAX_HOSTS);
@@ -953,11 +962,29 @@ Server_SendAllConfigs (unsigned id)
     if (client == 0 || S2C_Connected (client) ) {
       /* send game configs to client */
       S2C_SendGameConfig (id, client, client ? atomArrayHost0[client] : atomLocal);
+#ifdef STATES
+      S2C_SendHostState(id, client, Network_GetHostState(client));
+      hReq = Network_GetHostStateReq(client);
+      for (rclient=0; rclient<MAX_HOSTS; rclient++) {
+	if (rclient == 0|| S2C_Connected(rclient)) {
+	  S2C_SendHostStateReq(id, rclient, client, hReq[rclient]);
+	}
+      }
+#endif
       /* send player configs to client*/
       for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
 	atom = Network_GetPlayer (client, player);
 	if (ATOM_INVALID != atom) {
 	  S2C_SendPlayerConfig (id, client, player, atom);
+#ifdef STATES
+	  S2C_SendTeamState(id, client, player, Network_GetTeamState(client,player));
+	  tReq = Network_GetTeamStateReq(client,player);
+	  for (rclient=0; rclient<MAX_HOSTS; rclient++) {
+	    if (rclient == 0|| S2C_Connected(rclient)) {
+	      S2C_SendTeamStateReq(id, rclient, client, player, tReq[rclient]);
+	    }
+	  }
+#endif
 	}
       }
       Dbg_Server("Queued data for host #%u to %u\n", client, id);
@@ -1117,7 +1144,6 @@ Server_SendHostStateReq (unsigned id, unsigned host, XBHostState state)
   unsigned clientID;
   assert(id < MAX_HOSTS);
   assert(host < MAX_HOSTS);
-  Server_ReceiveHostStateReq(id, host, state);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendHostStateReq (clientID, id, host, state);
@@ -1136,7 +1162,6 @@ Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamStat
   assert(id < MAX_HOSTS);
   assert(host < MAX_HOSTS);
   assert(player < MAX_HOSTS);
-  Server_ReceiveTeamStateReq(id, host, player, team);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendTeamStateReq (clientID, id, host, player, team);
@@ -1153,7 +1178,7 @@ Server_SendDisconnectInfo(unsigned clientID)
 {
   unsigned id;
   unsigned cnt = 0;
-  for (id = 1 ; id < MAX_HOSTS; id ++) {
+  for (id = 1; id < MAX_HOSTS; id ++) {
     if (S2C_Connected (id) ) {
       cnt ++;
       S2C_HostDisconnected (id, clientID);
@@ -1162,7 +1187,7 @@ Server_SendDisconnectInfo(unsigned clientID)
   if (cnt) {
     Dbg_Server("queued disconnect of host #%u to %u hosts\n",clientID, cnt);
   }
-} /* SendDisconnectInfo*/
+} /* SendDisconnectInfo */
 
 /*
  * queue start game to single client
@@ -1172,7 +1197,7 @@ Server_SendStart (unsigned id)
 {
   /* send game config to client */
   S2C_SendGameConfig (id, 0, atomArrayHost0[0]);
-  Dbg_Server("requeued local game config to host #%u\n",id);
+  Dbg_Server("queued final game config to host #%u\n",id);
   /* send start signal to client */
   S2C_StartGame (id);
   Dbg_Server("queued start to host #%u\n",id);
@@ -1253,7 +1278,7 @@ Server_SendPlayerAction (int gameTime, const PlayerAction *playerAction)
       D2C_SendPlayerAction (client, gameTime, playerAction);
     }
   }
-  Dbg_Server("queued actions for gt=%u to hosts\n", gameTime);
+  /* Dbg_Server("queued actions for gt=%u to hosts\n", gameTime); */
 } /* Server_SendPlayerAction */
 
 /*
