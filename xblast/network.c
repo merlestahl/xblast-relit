@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -117,6 +117,7 @@ Network_Clear()
   for (id = 1; id < MAX_HOSTS; id++) {
     DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   }
+  Network_SetType(XBNT_None);
 #ifdef DEBUG_NETWORK
   Dbg_Network("cleared all host data\n");
 #endif
@@ -142,8 +143,8 @@ NWEventName (XBNetworkEvent msg)
   case XBNW_Joy1PlayerConfig:  return "Joy1PlayerConfig";
   case XBNW_Joy2PlayerConfig:  return "Joy2PlayerConfig";
   case XBNW_Disconnected:      return "Disconnected";
-  case XBNW_StartGame: 	       return "StartGame";
-  case XBNW_EndOfInit: 	       return "EndOfInit";
+  case XBNW_StartGame:	       return "StartGame";
+  case XBNW_EndOfInit:	       return "EndOfInit";
   case XBNW_LevelConfig:       return "LevelConfig";
   case XBNW_SyncEndOfInit:     return "SyncEndOfInit";
   case XBNW_SyncLevelIntro:    return "SyncLevelIntro";
