@@ -93,9 +93,10 @@ static DBToInt distribExtraTable[] = {
   { "all",     (int) DEall },
   { "double",  (int) DEdouble },
   { "get",     (int) DEget },
+  { "none",    (int) DEnone },
   { "single",  (int) DEsingle },
   { "special", (int) DEspecial },
-  { NULL,      (int) DEnone },
+  { NULL, -1 },
 };
 
 /*
