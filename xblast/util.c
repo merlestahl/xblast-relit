@@ -42,7 +42,7 @@ static char *pathList[NUM_XBLAST_PATH] = {
   NULL,
   NULL,
   ".",
-  ".",
+  "/",
 };
 static char zeile [1024];
 
