@@ -612,7 +612,7 @@ PollServerWaitMenu (void *par)
 {
   XBNetworkEvent msg;
   unsigned       clientID;
-  static char skip=0;
+  static char skip=1;
   XBAtom *atom = par;
   assert (atom != NULL);
 
@@ -838,7 +838,7 @@ PollClientWaitMenu (void *par)
 {
   XBNetworkEvent msg;
   unsigned       clientID;
-  static char skip=0;
+  static char skip=1;
   XBAtom *atom = par;
   assert (atom != NULL);
 
