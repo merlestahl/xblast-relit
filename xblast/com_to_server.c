@@ -399,7 +399,9 @@ C2S_SendChat (XBComm *comm, XBChat *chat)
   data[0] = 0xFF & ( (chat->fh << 4) + (chat->fp & 0x0F) );
   data[1] = 0xFF & ( (chat->th << 4) + (chat->tp & 0x0F) );
   memcpy(data+2, chat->txt, chat->len);
+  data[chat->len+2]=(char)'\0';
   /* prepare for writing */
+  Dbg_Out(" sending %s %i \n",data+2,chat->fh);
   Socket_RegisterWrite (CommSocket (&stream->comm) );
   Net_SendTelegram (stream->sndQueue,
 		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+3) );

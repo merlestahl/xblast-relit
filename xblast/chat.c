@@ -101,7 +101,7 @@ Chat_Create(unsigned fh, unsigned fp, unsigned th, unsigned tp, unsigned how, co
     dat->len = CHAT_LINE_SIZE-1;
   }
   memcpy(dat->txt, chat, dat->len);
-  memset(dat->txt + dat->len, 0, 1);
+  dat->txt[dat->len]=(char)'\0';// memset(dat->txt + dat->len-1, 0, 1);
   if (listLast == NULL) {
     listFirst = dat;
   } else {

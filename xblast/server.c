@@ -49,7 +49,17 @@ static XBBool  allowNat     = XBFalse;
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
 static unsigned  levelStatus[MAX_HOSTS];
 static unsigned   levelWinner[MAX_HOSTS];
+static XBBool     isServer   = XBFalse;
 
+
+
+XBBool GetIsServer(){
+  return isServer;
+}
+
+void SetIsServer(XBBool value){
+  isServer=value;
+}
 /*
  * server starts to listen for clients
  */
@@ -374,7 +384,7 @@ Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
   unsigned client;
 
     chat = Chat_Create(0x00,fp,th,tp,how,txt);
-  Dbg_Out("+++CHAT+++ sending line to clients ");
+  Dbg_Out("+++CHAT+++ sending line to clients %s",chat->txt);
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
       Dbg_Out("%i ",client);
@@ -624,7 +634,7 @@ void Server_ReceiveChat(XBChat *chat){
   int counter=0,team=0;
   numOfPlayers=  GetNumOfPlayers();
   Dbg_Out("seetin  ting chat mode %i\n",chat->how); 
-    if(chat->how!=numOfPlayers) {
+    if(chat->how!=numOfPlayers && chat->how<255) {
     if(chat->how>numOfPlayers){
       /*team msg */
       for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 

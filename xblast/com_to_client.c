@@ -590,6 +590,7 @@ S2C_SendChat (unsigned id, XBChat *chat)
   data[0] = 0xFF & ( (chat->fh << 4) + (chat->fp & 0x0F) );
   data[1] = 0xFF & ( (chat->th << 4) + (chat->tp & 0x0F) );
   memcpy(data+2, chat->txt, chat->len);
+  data[chat->len+2]=(char)'\0';
   /* prepare for writing */
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
   Net_SendTelegram (commList[id]->stream.sndQueue,

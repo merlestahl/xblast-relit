@@ -257,11 +257,15 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
   XBEventCode code;
   BMPlayer         *ps;
   int counter=0;
-  static unsigned int target=0;
+  static unsigned int target=0,init=0;
   char temp[40];
 
   assert (data != NULL);
   /* wait for specific event */
+  if(init==0){
+  target=numOfPlayers;
+  init=1;
+  }
   while (waitCode != (code = GUI_WaitEvent (data) ) ) {
     if (code == XBE_XBLAST) {
       return XBTrue;
@@ -348,12 +352,12 @@ if(ps->chatmode!=1)
       }
       break;
     case XBGK_CHAT_SEND:
-      Dbg_Out("Chat Send!");
+      Dbg_Out("Chat Send! %s\n",ps->chatstring);
         
       ps->chatmode=2;
-      Client_SendChat(counter,target,0,target%numOfMessages,
+      Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
 		      ps->chatstring);
-      Server_SendChat(counter,target,0,target%numOfMessages,
+      Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
 		      ps->chatstring);
       SetChat(ps->chatstring,XBTrue);
 	    memset(ps->chatstring,0,CHAT_LEN-1);
@@ -372,14 +376,17 @@ if(ps->chatmode!=1)
       break;
      case XBGK_CHAT_CHANGE_RECEIVER:
      target++;
-     sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
+     Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
+     sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
       SetGet(temp,XBTrue);
 	   
 	   break;
       }
    }
  else{
-   switch (data->value) { case XBGK_CHAT_START:
+   switch (data->value) { 
+
+   case XBGK_CHAT_START:
      // Dbg_Out("Chat Start!");
      
      
@@ -390,13 +397,13 @@ if(ps->chatmode!=1)
       }
       break;
     case XBGK_CHAT_SEND:
-       Dbg_Out("Chat Send!");
         
       ps->chatmode=2; 
       sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
-      Client_SendChat(counter,target,0,target%numOfMessages,
+       Dbg_Out("Chat Send! %s \n",temp);
+      Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
 		      temp);
-      Server_SendChat(counter,target,0,target%numOfMessages,
+      Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
 		      temp);
       SetChat(temp,XBTrue);
 	    memset(ps->chatstring,0,CHAT_LEN-1);
@@ -414,12 +421,20 @@ if(ps->chatmode!=1)
       break;
    case XBGK_CHAT_CHANGE_RECEIVER:
      target++;
+     Dbg_Out(temp,"Sendind msg to %s  %i %i %i",chatNames[target%(numOfMessages)],target,numOfMessages,target%(numOfMessages));
      sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
       SetGet(temp,XBTrue);
 	   
 	   break;
       }
 }
+    }
+    if(code==XBE_CTRL){
+      if(XBCK_ESCAPE==data->value){
+	data->value=XBXK_EXIT;
+	Dbg_Out("exiting \n");
+	return XBTrue;
+      }
     }
     if(code== XBE_ASCII){
       	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
@@ -435,6 +450,10 @@ if(ps->chatmode!=1)
 	    ps->chatmode=2;
 	    ps->chatstring[CHAT_LEN-1]=(char)0;
 	     SetChat(ps->chatstring,XBTrue);
+      Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+		      temp);
+      Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
+		      temp);
 	    ps->chatlen=0;
 	    memset(ps->chatstring,0,CHAT_LEN-1);
 	    ps->chatstring[CHAT_LEN-1]=(char)0;
@@ -924,7 +943,7 @@ InitGame (XBPlayerHost hostType, CFGType cfgType, const CFGGame *cfgGame, Player
   /* init players sprites and status icons */
   InitPlayers (hostType, cfgGame, cfgPlayer);
   /* init status bar at bottom of screen */
-    InitStatusBar (cfgGame->players.num);
+  InitStatusBar (cfgGame->players.num);
   /* setup scorboard (between levels ) */
   InitScoreBoard (cfgGame->players.num, cfgGame->setup.numWins);
   /* setup key mappings */

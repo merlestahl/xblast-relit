@@ -150,6 +150,7 @@ main (int argc, char *argv[])
   while (XBPH_None != (hostType = DoMenu (autoCentral) ) ) {
     /* save current configurations */
     SaveConfig ();
+    SetHostType(hostType);
     /* run selected game  */
     switch (hostType) {
     case XBPH_Local:  RunLocalGame ();          break;

@@ -21,7 +21,9 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "mi_tool.h"
+#include "atom.h"
 
+#include  "server.h"
 #include "map.h"
 #include "mi_button.h"
 #include "mi_color.h"
@@ -48,12 +50,14 @@ static XBBool      execFlag        = XBTrue;
 static XBBool      fadeFlag        = XBFalse;
 static XBMenuItem *defaultItem     = NULL;
 static XBMenuItem *abortItem       = NULL;
+static  int         chatMode           = 0;
 static XBComboEntryList yesNoTable[] = {
   { "no",  0, NULL},
   { "yes", 1, NULL},
   { NULL,  0, NULL},
 };
-
+static const char  playerName[MAX_HOSTS][NUM_LOCAL_PLAYER][256];
+static XBPlayerHost lhostType;
 /*
  * delete any menu item
  */
@@ -81,6 +85,10 @@ DeleteMenuItem (XBMenuItem *item)
   free (item);
 } /* DeleteMenuItem */
 
+int
+GetChatMode(){
+  return chatMode;
+}
 /*
  * clear total menu
  */
@@ -681,6 +689,38 @@ MouseItem (XBEventCode button, int x, int y)
   }
 } /* MouseItem */
 
+
+static void
+GetPlayerNames(int *players,int *localNumber){
+  int player,i;
+  char           tmp[256];
+  CFGGamePlayers cfgGamePlayers;
+  CFGGame cfgGame;
+  XBAtom         atom;
+  XBAtom playerAtom;
+  *localNumber=-1;
+ Dbg_Out("Configuring names\n");
+   if(GetIsServer()){  /* get local player data */
+     *localNumber=0;
+  if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGamePlayers) ) {
+    for (player = 0; player < cfgGamePlayers.num; player ++) {
+     strcpy( playerName[player][0] , GetPlayerName (CT_Local, cfgGamePlayers.player[player])); 
+     Dbg_Out(" player Client %i %i  %i  #%s# \n",player-1,*localNumber,GetHostType (),playerName[player-1][0]);
+    }
+  } 
+  
+  }else{
+     *localNumber=GetHostType ()-XBPH_Client1+1;
+    for (player = 0,i=0; player < MAX_HOSTS; player ++) {
+      if(ATOM_INVALID!=Network_GetPlayer(player,0)){
+	strcpy(playerName[i++][0], GUI_AtomToString (Network_GetPlayer2(player,0)));
+      Dbg_Out(" player Client %i %i  %i  #%s# \n",i,*localNumber,GetHostType (),playerName[i-1][0]);
+      }
+    }
+  }
+    *players=i;
+}
+
 /*
  * event handling for menus
  */
@@ -690,15 +730,27 @@ MenuEventLoop (void)
   int result;
   XBEventCode event;
   XBEventData data;
+  int recr=0;
+  int chatLen;
+  char temp[40];
+  char sendMsg[40];
+  int local,localNumber=-1;
 
   /* load background graphics */
   MenuLoadTiles ();
   /* wait for kb event */
   GUI_SetTimer (FRAME_TIME, XBTrue);
   GUI_SetKeyboardMode (KB_MENU);
-  GUI_SetMouseMode (XBTrue);
+  GUI_SetMouseMode (XBTrue); 
+  
+
+//  playerAtom                    = Network_GetPlayer (clientID, player);
+//  playerName[clientID][0]  = GetPlayerName (CT_Remote, playerAtom);
+
+  
   /* event loop */
   while (1) {
+ 
     /* update window contents */
     MenuUpdateWindow ();
     /* exec any delayed functions */
@@ -735,11 +787,117 @@ MenuEventLoop (void)
 	case XBMK_DEFAULT: 
 	  SelectItem (defaultItem);          
 	  break;
+	  case XBMK_STARTCHAT:
+	    chatMode=1;
+	    chatLen=0;
+	    memset(temp,0,CHAT_LEN-1);
+	    temp[CHAT_LEN-1]=(char)0;
+	    Dbg_Out("chat %i\n",chatMode);
+	    SetGet("Start Chatting",XBTrue);
+	    break;
+	  case XBMK_SENDCHAT:
+	    chatMode=2;  
+	    GetPlayerNames(&local,&localNumber);
+	    if(localNumber)
+	    fprintf(stderr,"Sendind msg from %i %s \n",localNumber,playerName[localNumber][0]);
+	    else
+	      Dbg_Out("Config error!\n");
+	    sprintf(sendMsg,"%s: %s",playerName[localNumber][0],temp);
+	    Client_SendChat(0,recr,0,255,
+		      sendMsg);
+	    Server_SendChat(0,recr,0,255,
+		      sendMsg);
+	    SetChat(sendMsg,XBTrue);
+	    Dbg_Out("chat %i to %s\n",chatMode);
+	    break;
+	  case XBMK_CANCELCHAT:
+	    SetGet("Canceling Chat",XBTrue);
+	   
+	    chatMode=0;
+	    Dbg_Out("chat %i\n",chatMode);
+	    break; 
+	case XBMK_CHANGECHATMODE:
+	  recr++;
+	  SetGet("Changing to blA",XBTrue);
+	    Dbg_Out("chat %i\n",recr++); 
+	    break; 
+	  
 	default:
 	  break;
 	}
 	break;
 	/* mouse button events */
+      case XBE_CTRL:
+	switch(data.value) {
+	case XBCK_BACKSPACE:
+	  break;
+	case XBCK_ESCAPE :
+	  SelectItem (abortItem);          
+	  break;
+	case XBCK_RETURN:
+	  break;
+	case XBCK_INSERT :
+	    chatMode=1;
+	    chatLen=0;
+	    memset(temp,0,CHAT_LEN-1);
+	    temp[CHAT_LEN-1]=(char)0;
+	    Dbg_Out("chat %i\n",chatMode);
+	    SetGet("Start Chatting",XBTrue);
+	  break;
+	case XBCK_END:
+	    chatMode=2; 
+	    GetPlayerNames(&local,&localNumber);
+	    //	    temp[chatLen]=;
+	    if(localNumber)
+	    fprintf(stderr,"Sendind msg from %i %s \n",localNumber,playerName[localNumber][0]);
+	    else
+	      Dbg_Out("Config error!\n");
+	    //  fprintf(stderr,"Sendind msg from %s %i\n",playerName[localNumber][0],localNumber);
+	    sprintf(sendMsg,"%s: %s",playerName[localNumber][0],temp);
+	    Client_SendChat(0,0,0,255,
+		      sendMsg);
+	    Server_SendChat(0,0,0,255,
+		      sendMsg);
+	    SetChat(sendMsg,XBTrue);
+	    Dbg_Out("chat %i %s\n",chatMode,temp);
+	  break;
+	case XBCK_DELETE:
+	    SetGet("Canceling Chat",XBTrue);
+	    chatMode=0;
+	    Dbg_Out("chat %i\n",chatMode);
+	  break;
+	case XBCK_HOME:	 
+	  recr++;
+	    Dbg_Out("chat %i\n",recr++);
+	  SetGet("Changing to blA",XBTrue); 
+	  break;
+	}
+	break;
+      case XBE_ASCII:
+	if(chatMode==1){
+	    if(chatLen<CHAT_LEN-strlen(playerName[localNumber][0])-2){
+	      temp[chatLen++]=data.value;
+	      SetGet(temp,XBTrue);
+	    }
+	    else{
+	      chatMode=2;
+	      temp[CHAT_LEN-1]=(char)0;
+	    sprintf(sendMsg,"%s: %s",playerName[localNumber][0],temp);
+	      SetChat(sendMsg,XBTrue);
+	    Client_SendChat(0,recr,0,255,
+		      sendMsg);
+	    Server_SendChat(0,recr,0,255,
+		      sendMsg);
+	      chatLen=0;
+	      memset(temp,0,CHAT_LEN-1);
+	      temp[CHAT_LEN-1]=(char)0;
+	      chatMode=1;
+	      temp[chatLen++]=data.value;
+	    }
+	    
+	    
+	}
+	
       case XBE_MOUSE_1:
       case XBE_MOUSE_2:
       case XBE_MOUSE_3:

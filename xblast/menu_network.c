@@ -642,6 +642,7 @@ ButtonServerDisconnect (void *par)
   int i;
   /* close port for listening */
   Server_StopListen ();
+  SetIsServer(XBFalse);
   /* finish communication with clients */
   Server_SendDisconnectAll ();
   /* clean up */
@@ -910,6 +911,7 @@ CreateServerWaitMenu (void *par)
   MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Start",      ButtonServerStart,      NULL) );
   /* --- */
   MenuSetLinks ();
+  SetIsServer(XBTrue);
   /* that's all*/
   return XBFalse;
 } /* CreateServerWaitMenu */
@@ -944,7 +946,7 @@ CreateClientWaitMenu (void *par)
   /* players */
   CreatePlayerItems ();
   /* Title */
-  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Game Setup by Server");
+  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Game Setup by Server"); 
   /* hosts */
   teamMode=0;
   CreateHostItems (XBFalse);

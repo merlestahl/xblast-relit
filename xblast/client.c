@@ -244,6 +244,8 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
     /* send "any port" to notify use of n.a.t.  */
     C2S_SendDgramPort (comm, 0);
   }
+  Dbg_Out(" client id is %i\n",id);
+  SetHostType (XBPH_Client1 + id - 1);
   /* poll connection */
   GUI_AddPollFunction (PollDatagram);
 } /* Client_ReceiveDgramPort */
@@ -321,7 +323,7 @@ void Client_ReceiveChat(XBChat *chat)
   int counter=0,team=0;
   numOfPlayers=  GetNumOfPlayers();
   Dbg_Out("seetin  ting chat mode %i\n",chat->how); 
-  if(chat->how!=numOfPlayers) {
+  if(chat->how!=numOfPlayers&& chat->how<255) {
     if(chat->how>numOfPlayers){
       /*team msg */
       for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
@@ -817,7 +819,7 @@ Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
   XBChat *chat;
   if (NULL != comm) {
     chat = Chat_Create(0x00,fp,th,tp,how,txt);
-    Dbg_Out("+++CHAT+++ sending line to server\n");
+    Dbg_Out("+++CHAT+++ sending line to server %s\n",chat->txt);
     C2S_SendChat(comm, chat);
   }else{
     Dbg_Out("+++CHAT+++ sending NO line to server\n");

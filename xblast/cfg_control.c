@@ -52,6 +52,10 @@ static CFGKeyTable menuKeyTable[] = {
   { "space",  	 XBE_MENU, XBMK_SELECT },
   { "Return", 	 XBE_MENU, XBMK_DEFAULT },
   { "Escape", 	 XBE_MENU, XBMK_ABORT },
+  { "Insert", 	 XBE_MENU, XBMK_STARTCHAT },
+  { "End", 	 XBE_MENU, XBMK_SENDCHAT },
+  { "Delete", 	 XBE_MENU, XBMK_CANCELCHAT },
+  { "Home", 	 XBE_MENU, XBMK_CHANGECHATMODE },
   /* end of data */
   { NULL,        XBE_NONE, XBMK_NONE },
 };

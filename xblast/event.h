@@ -64,16 +64,21 @@ typedef enum {
  * menu key events
  */
 typedef enum {
-  XBMK_NONE,    /* nothing */
-  XBMK_PREV,    /* goto to previous field */
-  XBMK_NEXT,    /* goto to next field */
-  XBMK_LEFT,    /* goto left field */
-  XBMK_RIGHT,   /* goto right field */
-  XBMK_UP,      /* goto upper field */
-  XBMK_DOWN,    /* goto lower field */
-  XBMK_SELECT,  /* select current field */
-  XBMK_DEFAULT, /* select default button */
-  XBMK_ABORT    /* abort current menu */
+  XBMK_NONE,       /* nothing */
+  XBMK_PREV,       /* goto to previous field */
+  XBMK_NEXT,       /* goto to next field */
+  XBMK_LEFT,       /* goto left field */
+  XBMK_RIGHT,      /* goto right field */
+  XBMK_UP,         /* goto upper field */
+  XBMK_DOWN,       /* goto lower field */
+  XBMK_SELECT,     /* select current field */
+  XBMK_DEFAULT,    /* select default button */
+  XBMK_ABORT,      /* abort current menu */
+  XBMK_STARTCHAT,  /*  start a chat, in wait client menu */
+  XBMK_SENDCHAT,   /* send a chat, in wait client menu */  
+  XBMK_CANCELCHAT, /* cancel a chat, in wait client menu */
+  XBMK_CHANGECHATMODE, /* change chat mode */
+  NUM_XBMENUKEY
 } XBMenuKey;
 
 /*
@@ -83,7 +88,11 @@ typedef enum {
   XBCK_NONE,      /* nothing */
   XBCK_RETURN,    /* return key or similar */
   XBCK_ESCAPE,    /* escape key or similar */
-  XBCK_BACKSPACE  /* backspace key or similar */
+  XBCK_BACKSPACE,  /* backspace key or similar */
+  XBCK_INSERT,  /* INSERT key or similar */
+  XBCK_END,  /* END key or similar */
+  XBCK_DELETE,  /* DELETE key or similar */
+  XBCK_HOME,  /* HOME key or similar */
 } XBCtrlKey;
 
 typedef enum {

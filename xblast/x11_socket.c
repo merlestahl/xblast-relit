@@ -808,7 +808,7 @@ void
 Socket_RegisterWrite (XBSocket *pSocket)
 {
   assert (NULL != pSocket);
-
+  assert (NULL != pSocket->fd);
   if (pSocket->fd > socketMax) {
     socketMax = pSocket->fd;
   }

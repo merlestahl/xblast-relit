@@ -30,6 +30,8 @@
 /*
  * global prototypes
  */
+extern XBBool GetIsServer();
+extern void   SetIsServer(XBBool value);
 extern XBBool Server_StartListen (CFGGameHost *);
 extern void   Server_StopListen (void);
 extern void   Server_Accept (unsigned id, const char *host, unsigned port);

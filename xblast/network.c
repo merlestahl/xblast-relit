@@ -40,6 +40,7 @@ typedef struct _network_event {
 static XBNetworkEventQueue *queueFirst = NULL;
 static XBNetworkEventQueue *queueLast  = NULL;
 static XBAtom hostPlayer[MAX_HOSTS][MAX_PLAYER];
+static XBAtom hostPlayer2[MAX_HOSTS][MAX_PLAYER];
 
 #ifdef DEBUG_NETWORK
 /*
@@ -143,6 +144,18 @@ Network_GetPlayer (unsigned id, int player)
 } /* Network_GetPlayer */
 
 /*
+ * get player atom
+ */
+XBAtom
+Network_GetPlayer2 (unsigned id, int player)
+{
+  assert (id < MAX_HOSTS);
+  assert (player < MAX_PLAYER);
+  
+  return hostPlayer2[id][player];
+} /* Network_GetPlayer */
+
+/*
  * set player atom
  */
 void
@@ -152,6 +165,18 @@ Network_SetPlayer (unsigned id, int player, XBAtom atom)
   assert (player < MAX_PLAYER);
   
   hostPlayer[id][player] = atom;
+} /* Network_GetPlayer */
+
+/*
+ * set player atom
+ */
+void
+Network_SetPlayer2 (unsigned id, int player, XBAtom atom)
+{
+  assert (id < MAX_HOSTS);
+  assert (player < MAX_PLAYER);
+  
+  hostPlayer2[id][player] = atom;
 } /* Network_GetPlayer */
 
 /*
@@ -188,6 +213,7 @@ Network_ReceiveGameConfig (unsigned id, const char *data, int *pNum)
       strcat (tmp, GetHostName (CT_Remote, atom) );
     }
     Network_SetPlayer (id, i, GUI_StringToAtom (tmp) );
+    Network_SetPlayer2 (id, i, GUI_StringToAtom (name) );
     Dbg_Out ("hostPlayer[%u][%d] = \"%s\" \"%s\"\n", id, i, tmp, name);
     /* set name */
   }

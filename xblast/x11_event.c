@@ -360,6 +360,7 @@ HandleMenuKey (XKeyEvent *xkey)
   keyCode = xkey->keycode;
   key = bsearch (&keyCode, keyMenuTable, numKeyMenu, sizeof (GameKeyEvent), CompareKeyCode);
   if (NULL != key) {
+    Dbg_Out("code %i value %c \n",key->code, key->value);
     QueueEventValue (key->code, key->value);
   }
 } /* HandleMenuKey */
@@ -401,6 +402,7 @@ HandleAsciiKey (XKeyEvent *xkey)
   int len;
   
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
+  // Dbg_Out("especial key %i %c %i %i %i %i\n",buf[0],xkey->keycode,sizeof (buf),len,keySym,XK_End);
   if (len == 1) {
     if (isprint (buf[0])) {
       /* printable character */
@@ -411,10 +413,32 @@ HandleAsciiKey (XKeyEvent *xkey)
       case  8: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
       case 27: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
       case 13: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
+	/*    case 71: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
+      case 79: QueueEventValue (XBE_CTRL, XBCK_END);    break;
+      case 127: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
+      case 129: QueueEventValue (XBE_CTRL, XBCK_HOME);    break;*/
+
       default: break;
       }
     }
   }
+  else{
+    if(keySym==XK_End){
+      QueueEventValue (XBE_CTRL, XBCK_END);
+    }
+    if(keySym==XK_Home){
+      QueueEventValue (XBE_CTRL, XBCK_HOME);
+    }
+    if(keySym==XK_Insert){
+      QueueEventValue (XBE_CTRL, XBCK_INSERT);
+    }
+    if(keySym==XK_Delete){
+      QueueEventValue (XBE_CTRL, XBCK_DELETE);
+    }
+    
+  }
+    
+  
 } /* HandleAsciiKey */
 
 /*
@@ -463,7 +487,12 @@ HandleX11Event (XEvent *xev)
     /* a key was pressed */
   case KeyPress:
     switch (keyboardMode) {
-    case KB_MENU:   HandleMenuKey   (&xev->xkey); break;
+    case KB_MENU:   
+      if(GetChatMode()>0)
+	HandleAsciiKey (&xev->xkey); 
+      else
+	HandleMenuKey   (&xev->xkey); 
+      break;
     case KB_XBLAST:  
       numofplayers=GetNumOfPlayers();
       for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {

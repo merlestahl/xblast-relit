@@ -400,6 +400,9 @@ HandleAsciiKey (UINT message, UINT wParam, UINT lParam)
     case  8: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
     case 27: QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
     case 13: QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
+    case 71: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
+    case 79: QueueEventValue (XBE_CTRL, XBCK_END);    break;
+    case 83: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
     }
   }
 } /* HandleAsciiKey */
@@ -508,7 +511,12 @@ WindowProc (HWND window, UINT message, UINT wParam, LONG lParam)
     /* handle keypress events */
   case WM_KEYDOWN:
     switch (keyboardMode) {
-    case KB_MENU:   HandleMenuKey   (message, wParam, lParam); break;
+    case KB_MENU:   
+      if(GetChatMode()>0)
+	HandleAsciiKey (message, wParam, lParam); 
+      else
+      HandleMenuKey   (message, wParam, lParam); 
+      break;
     case KB_XBLAST: 
       numofplayers=GetNumOfPlayers();
       for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
