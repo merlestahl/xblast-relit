@@ -26,6 +26,7 @@
 #include "str_util.h"
 #include "util.h"
 #include "random.h"
+#include "version.h"
 
 /*
  * level info structure
@@ -957,6 +958,36 @@ AddToRemoteLevelConfig (unsigned iob, const char *data)
     }
   }
 } /* AddToRemoteLevelConfig */
+
+/*
+ * check if received level config matches game version
+ # major, minor and patch are required in Info section
+ * major and minor must coincide
+ */
+XBBool
+CheckRemoteLevelConfig() {
+  int maj, min, pat;
+  assert (levelRemote != NULL);
+  if (! DB_GetEntryInt (DB_GetSection (levelRemote, atomInfo), atomLevelMajor, &maj) ) {
+    return(XBFalse);
+  }
+  if (! DB_GetEntryInt (DB_GetSection (levelRemote, atomInfo), atomLevelMinor, &min) ) {
+    return(XBFalse);
+  }
+  if (! DB_GetEntryInt (DB_GetSection (levelRemote, atomInfo), atomLevelPatch, &pat) ) {
+    return(XBFalse);
+  }
+  if (maj != VERSION_MAJOR ) {
+    return(XBFalse);
+  }
+  if (min != VERSION_MINOR ) {
+    return(XBFalse);
+  }
+  if (pat > VERSION_PATCH) {
+    return(XBFalse);
+  }
+  return(XBTrue);
+}
 
 /*
  * retrieve remote level config

@@ -98,7 +98,10 @@ XBAtom atomLastPlayed; // LRF
 XBAtom atomLeft;
 XBAtom atomLeftKeyboard;
 XBAtom atomLevel;
+XBAtom atomLevelMajor;
+XBAtom atomLevelMinor;
 XBAtom atomLevelOrder; // LRF
+XBAtom atomLevelPatch;
 XBAtom atomLevelShuffled;
 XBAtom atomLevelSorted;
 XBAtom atomLevelStat;
@@ -291,7 +294,10 @@ InitDefaultAtoms (void)
   atomLeft              = GUI_StringToAtom ("left");
   atomLeftKeyboard      = GUI_StringToAtom ("leftKeyboard");
   atomLevel             = GUI_StringToAtom ("level");
+  atomLevelMajor        = GUI_StringToAtom ("major");
+  atomLevelMinor        = GUI_StringToAtom ("minor");
   atomLevelOrder        = GUI_StringToAtom ("levelOrder"); // LRF
+  atomLevelPatch        = GUI_StringToAtom ("patch");
   atomLevelShuffled    	= GUI_StringToAtom ("levelShuffled");
   atomLevelSorted     	= GUI_StringToAtom ("levelSorted");
   atomLevelStat     	= GUI_StringToAtom ("levelStat");

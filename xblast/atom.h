@@ -98,7 +98,10 @@ extern XBAtom atomLastPlayed;  // LRF Better random leves (hopefully)
 extern XBAtom atomLeft;
 extern XBAtom atomLeftKeyboard;
 extern XBAtom atomLevel;
+extern XBAtom atomLevelMajor;
+extern XBAtom atomLevelMinor;
 extern XBAtom atomLevelOrder; // LRF
+extern XBAtom atomLevelPatch;
 extern XBAtom atomLevelShuffled;
 extern XBAtom atomLevelSorted;
 extern XBAtom atomLevelStat;

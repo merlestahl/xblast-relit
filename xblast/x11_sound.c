@@ -245,7 +245,7 @@ SND_Finish (void)
 {
   int wait_status;
 
-  if (serverPid != -1) {
+  if (soundInitialized && serverPid != -1) {
     kill (serverPid, SIGINT);
     wait (&wait_status);
     UnregisterSound (ackPipe[0]);

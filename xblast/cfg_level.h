@@ -74,6 +74,7 @@ extern void 	     SendLevelConfig        (XBSndQueue *queue, XBTeleCOT cot, cons
 extern void 	     DebugLevelConfig        (const DBRoot *level);
 extern void 	     ClearRemoteLevelConfig (void);
 extern void 	     AddToRemoteLevelConfig (unsigned iob, const char *data);
+extern XBBool 	     CheckRemoteLevelConfig (void);
 extern const DBRoot *GetRemoteLevelConfig   (void);
 
 #endif

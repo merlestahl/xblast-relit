@@ -191,7 +191,7 @@ Client_ReceiveLevelConfig (unsigned iob, const char *data)
     return;
   }
   /* yes, all data received */
-  rejected = XBFalse; /* TODO: check remote level config */
+  rejected = !CheckRemoteLevelConfig();
   Network_QueueEvent (XBNW_LevelConfig, 0);
 } /* Client_ServerLevelConfig */
 
@@ -712,11 +712,12 @@ Client_SendWinner(unsigned team)
 }
 
 void
-Client_ReceiveAsync(XBBool as)
+Client_ReceiveAsync(unsigned ev)
 {
-  Dbg_Out("+++RESULT+++ receiving async = %i\n",as);
-  async = as;
-  Network_QueueEvent(XBNW_SyncLevelResult,as);
+  /* ev always equal to XBNW_SyncLevelResult */
+  Dbg_Out("+++RESULT+++ receiving level result async\n",ev);
+  async = XBTrue;
+  Network_QueueEvent(ev,XBTrue);
 }
 
 /*

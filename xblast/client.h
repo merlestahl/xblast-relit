@@ -90,7 +90,7 @@ extern void Client_SendLevelCheck ();
 extern void Client_SetLevelAsync(XBBool);
 extern XBBool Client_LevelAsynced(void);
 extern void Client_SendWinner(unsigned team);
-extern void Client_ReceiveAsync(unsigned as);
+extern void Client_ReceiveAsync(XBBool as);
 
 
 #endif 

@@ -38,6 +38,7 @@ typedef int XBAtom;
 typedef enum {
   XBE_NONE,    	    /* no event */
   XBE_TIMER,   	    /* timer event */
+  XBE_POLL,         /* it was undefined... */
   XBE_SOCKET_READ,  /* socket has become readable */
   XBE_SOCKET_WRITE, /* socket has become writable */
   XBE_MENU,    	    /* menu key was pressed */
@@ -112,7 +113,7 @@ typedef enum {
     /* Skywalker */
   XBGK_LAOLA, /*  activate laola */
   XBGK_LOOSER, /* activate looser */
-  XBGK_BOT /* activate looser */
+  XBGK_BOT, /* activate looser */
     /* */
 } XBGameKey;
 

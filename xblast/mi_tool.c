@@ -574,25 +574,25 @@ MoveFocus (XBMenuKey dir)
       /* arrow keys */
     case XBMK_LEFT:  
       newFocus = itemFocus->left;  
-      while (newFocus->flags & MIF_DEACTIVATED) {
+      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->left;
       }
       break;
     case XBMK_RIGHT: 
       newFocus = itemFocus->right; 
-      while (newFocus->flags & MIF_DEACTIVATED) {
+      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->right;
       }
       break;
     case XBMK_UP:    
       newFocus = itemFocus->up;    
-      while (newFocus->flags & MIF_DEACTIVATED) {
+      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->up;
       }
       break;
     case XBMK_DOWN:  
       newFocus = itemFocus->down;  
-      while (newFocus->flags & MIF_DEACTIVATED) {
+      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
 	newFocus = newFocus->down;
       }
       break;
