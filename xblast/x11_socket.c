@@ -371,7 +371,14 @@ XBBool
 Socket_SetBroadcast (XBSocket *pSocket, XBBool enable)
 {
   int flag = enable ? 1: 0;
-  return (0 ==  setsockopt (pSocket->fd, SOL_SOCKET, SO_BROADCAST, &flag, sizeof (flag) ) );
+  if (0 ==  setsockopt (pSocket->fd, SOL_SOCKET, SO_BROADCAST, &flag, sizeof (flag) ) ) {
+    Dbg_Socket("successfully %s broadcast flag on socket fd=%u\n", enable ? "set" : "cleared", pSocket->fd);
+    return XBTrue;
+  } else {
+    perror("Socket_SetBroadcast");
+    Dbg_Socket("failed to %s broadcast flag on socket fd=%u\n", enable ? "set" : "cleared", pSocket->fd);
+    return XBFalse;
+  }
 } /* Socket_SetBroadcast */
 
 /*
@@ -446,6 +453,7 @@ Socket_Open (XBSocket *pSocket, int type)
   assert (pSocket != NULL);
   /* now create a stream socket */
   if (-1 == (pSocket->fd = socket (pSocket->sock.addr->sa_family, type, 0) ) ) {
+    perror("Socket_Open");
     Dbg_Socket("failed to open socket of type=%i", type);
     return XBFalse;
   }
@@ -464,6 +472,7 @@ Socket_Close (XBSocket *pSocket)
     return;
   }
   if (0 != close (pSocket->fd) ) {
+    perror("Socket_Close");
     Dbg_Socket ("error while closing socket fd=%u\n", pSocket->fd);
   } else {
     pSocket->shutDown = XBTrue;
@@ -482,6 +491,7 @@ Socket_ShutdownWrite (XBSocket *pSocket)
     return;
   }
   if (0 != shutdown (pSocket->fd, SHUT_WR) ) {
+    perror("Socket_ShutdownWrite");
     Dbg_Socket ("error while shutting down socket fd=%u: ", pSocket->fd);
   } else {
     Dbg_Socket ("socket fd=%u shutdown write\n", pSocket->fd);
@@ -499,13 +509,15 @@ Socket_Connect (XBSocket *pSocket)
   /* try to connect, set timeout */
   alarm (CONNECT_TIMEOUT);
   if (-1 == connect (pSocket->fd, pSocket->peer.addr, pSocket->peer.len) ) {
+    perror("Socket_Connect");
     alarm (0);
-    Dbg_Socket("failed to connect socket fd=%u to %s:%u\n", Socket_HostName(pSocket, XBTrue), Socket_HostPort(pSocket, XBTrue));
+    Dbg_Socket("failed to connect socket fd=%u to %s:%u\n", pSocket->fd, Socket_HostName(pSocket, XBTrue), Socket_HostPort(pSocket, XBTrue));
     return XBFalse;
   }
   alarm (0);
   /* now get adress assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
   if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *) &pSocket->sock.len) ) {
+    perror("Socket_Connect(getsockname)");
     Dbg_Socket("failed to get local address of socket fd=%u after connecting\n", pSocket->fd);
     return XBFalse;
   }
@@ -521,11 +533,13 @@ Socket_Bind (XBSocket *pSocket)
 {
   /* bind to port */
   if (-1 == bind (pSocket->fd, pSocket->sock.addr, pSocket->sock.len) ) {
+    perror("Socket_Bind");
     Dbg_Socket("failed to bind socket fd=%u\n",pSocket->fd);
     return XBFalse;
   }
   /* now get adress assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
   if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *) &pSocket->sock.len) ) {
+    perror("Socket_Bind(getsockname)");
     Dbg_Socket("failed to get local address of socket fd=%u after binding\n", pSocket->fd);
     return XBFalse;
   }
@@ -545,14 +559,15 @@ Socket_Accept (XBSocket *pSocket, const XBSocket *pListen)
   /* try to accept, set timeout */
   alarm (ACCEPT_TIMEOUT);
   if (-1 == (pSocket->fd = accept (pListen->fd, pSocket->peer.addr, (void *) &pSocket->peer.len) ) ) {
+    perror("Socket_Accept");
     alarm (0);
     Dbg_Socket("failed to accept from socket fd=%u\n", pListen->fd);
     return XBFalse;
   }
   alarm (0);
-  Dbg_Out ("accept socket %d\n", pSocket->fd);
   /* now retrieve local adresse */
   if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *) &pSocket->sock.len) ) {
+    perror("Socket_Accept(getsockname)");
     Dbg_Socket("failed to get local address from accepted socket fd=%u\n", pListen->fd);
     return XBFalse;
   }
@@ -570,6 +585,7 @@ Socket_Listen (XBSocket *pSocket)
   assert (pSocket != NULL);
   /* now listen for client to connect */
   if (0 != listen (pSocket->fd, LISTENQ) ) {
+    perror("Socket_Listen");
     Dbg_Socket("failed to listen on socket fd=%u (%s:%u)\n", pSocket->fd, Socket_HostName (pSocket, XBFalse), Socket_HostPort (pSocket, XBFalse));
     return XBFalse;
   }
@@ -589,11 +605,12 @@ Socket_Send (const XBSocket *pSocket, const void *buf, size_t len)
   /* try to write */
   result = send (pSocket->fd, buf, len, MSG_DONTWAIT);
   if (result < 0) {
+    perror("Socket_Send");
     if (EAGAIN == errno) {
-      Dbg_Socket ("send on fd=%u would block\n", errno, pSocket->fd);
+      Dbg_Socket ("send on fd=%u would block\n", pSocket->fd);
       return XB_SOCKET_WOULD_BLOCK;
     } else {
-      Dbg_Socket ("send error %u on fd=%u\n", errno, pSocket->fd);
+      Dbg_Socket ("send error %u on fd=%u\n", pSocket->fd);
       return XB_SOCKET_ERROR;
     }
   }
@@ -619,11 +636,12 @@ Socket_SendTo (XBSocket *pSocket, const void *buf, size_t len, const char *host,
   /* now try to write data */
   result = sendto (pSocket->fd, buf, len, MSG_DONTWAIT, pSocket->peer.addr, pSocket->peer.len);
   if (result < 0) {
+    perror("Socket_SendTo");
     if (EAGAIN == errno) {
-      Dbg_Socket ("sendto on fd=%u would block\n", errno, pSocket->fd);
+      Dbg_Socket ("sendto on fd=%u would block\n", pSocket->fd);
       return XB_SOCKET_WOULD_BLOCK;
     } else {
-      Dbg_Socket ("sendto error %u on fd=%u\n", errno, pSocket->fd);
+      Dbg_Socket ("sendto error on fd=%u\n", pSocket->fd);
       return XB_SOCKET_ERROR;
     }
   }
@@ -643,11 +661,12 @@ Socket_Receive (const XBSocket *pSocket, void *buf, size_t len)
   /* try to read */
   result = recv (pSocket->fd, buf, len, 0);
   if (result < 0) {
+    perror("Socket_Receive");
     if (EAGAIN == errno) {
-      Dbg_Socket ("receive on fd=%u would block\n", errno, pSocket->fd);
+      Dbg_Socket ("receive on fd=%u would block\n", pSocket->fd);
       return XB_SOCKET_WOULD_BLOCK;
     } else {
-      Dbg_Socket ("receive error %u on fd=%u\n", errno, pSocket->fd);
+      Dbg_Socket ("receive on fd=%u\n", pSocket->fd);
       return XB_SOCKET_ERROR;
     }
   }
@@ -672,14 +691,15 @@ Socket_ReceiveFrom (XBSocket *pSocket, void *buf, size_t len, const char **host,
     *host = Socket_HostName (pSocket, XBTrue);
     *port = Socket_HostPort (pSocket, XBTrue);
   } else {
+    perror("Socket_ReceiveFrom");
     *host = NULL;
     *port = 0;
     if (numRead < 0) {
       if (EAGAIN == errno) {
-	Dbg_Socket ("receivefrom on fd=%u would block\n", errno, pSocket->fd);
+	Dbg_Socket ("receivefrom on fd=%u would block\n", pSocket->fd);
 	return XB_SOCKET_WOULD_BLOCK;
       } else {
-	Dbg_Socket ("receivefrom error %u on fd=%u\n", errno, pSocket->fd);
+	Dbg_Socket ("receivefrom on fd=%u\n", pSocket->fd);
 	return XB_SOCKET_ERROR;
       }
     }
