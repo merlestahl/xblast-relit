@@ -282,6 +282,7 @@ StoreAnyGameHost (DBRoot *db, XBAtom atom, const CFGGameHost *host)
   DB_CreateEntryBool   (section, atomBrowseLan,    host->browseLan);
   DB_CreateEntryBool   (section, atomAllowNat,     host->allowNat);
   DB_CreateEntryBool   (section, atomCentral,      host->central);
+  DB_CreateEntryBool   (section, atomBeep,         host->beep);
   if (NULL != host->game) {
     DB_CreateEntryString (section, atomGame,      host->game);
   } else {
@@ -529,13 +530,14 @@ RetrieveAnyGameHost (const DBRoot *db, XBAtom atom, CFGGameHost *game)
   memcpy (game, &defaultGame.host, sizeof (CFGGameHost) );
   if (DB_GetEntryString (section, atomHost, &s) ) {
     game->name = s;
-  } 
+  }
   (void) DB_GetEntryInt    (section, atomPort,         &game->port);
   (void) DB_GetEntryBool   (section, atomFixedUdpPort, &game->fixedUdpPort);
   (void) DB_GetEntryBool   (section, atomBrowseLan,    &game->browseLan);
   (void) DB_GetEntryBool   (section, atomAllowNat,     &game->allowNat);
   (void) DB_GetEntryBool   (section, atomCentral,      &game->central);
   (void) DB_GetEntryString (section, atomGame,         &game->game);
+  (void) DB_GetEntryBool   (section, atomBeep,         &game->beep);
   return XBTrue;
 } /* RetrieveGameHost */
 
