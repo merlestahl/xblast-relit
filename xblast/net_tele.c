@@ -190,6 +190,7 @@ Net_CreateTelegram (XBTeleCOT cot, XBTeleID id, XBTeleIOB iob, const void *buf, 
   if (buf != NULL && len != 0) {
     tele->len  = len;
     tele->data = malloc (len);
+    assert(tele->data != NULL);
     memcpy (tele->data, buf, len);
   }
   return tele;
@@ -459,21 +460,25 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
   size_t i, len;
   XBTelegram *tele;
   assert (list != NULL);
-  /* check if data has to be read to complete */
+  /* check if more input is needed */
   if (list->rFlag) {
     XBTeleResult result;
+    /* try tp read from socket into buffer */
     if (XBT_R_Continue != (result = ReadBuffer (list, pSocket) ) ) {
       return result;
     }
+    /* assume we will complete the telegram */
     list->rFlag = XBFalse;
   }
-  /* parse read buffer until empty */
+  /* parse read buffer until empty or parse error */
   while (1) {
     switch (list->rState) {
-    case PS_Start:
+    case PS_Start: /* we need a start byte */
+
       do {
-	/* try to get start byte */
+	/* try to get first start byte in buffer */
 	if (! GetByte (list, 0)) {
+	  /* failed, mark for input and return */
 	  list->rFlag = XBTrue;
 	  return XBT_R_Continue;
 	}
@@ -481,58 +486,70 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 	fputc ('{', stderr);
 #endif
       } while (list->tBuf[0] != START_BYTE);
+      /* restart loop needing length byte */
       list->rState = PS_Len;
       break;
-    case PS_Len:
+    case PS_Len: /* we need a length byte */
       /* try to get len byte */
       if (! GetByte (list, 1)) {
+	/* failed, mark for more input and return */
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
       }
 #ifdef DEBUG_TELE
       fputc ('L', stderr);
 #endif
+      /* restart loop needing COT */
       list->rState = PS_COT;
       break;
-    case PS_COT:
-      /* try to rea COT */
+    case PS_COT: /* we need COT */
+      /* try to read COT */
       if (! GetByte (list, 2)) {
+	/* failed, mark for more input and return */
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
       }
 #ifdef DEBUG_TELE
       fputc ('C', stderr);
 #endif
+      /* need signal id now */
       list->rState = PS_ID;
       break;
-    case PS_ID:
+    case PS_ID: /* need signal id */
       /* try to read id byte */
       if (! GetByte (list, 3)) {
+	/* failed, mark for more input and return */
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
       }
 #ifdef DEBUG_TELE
       fputc ('I', stderr);
 #endif
+      /* need IOB now */
       list->rState = PS_IOB;
       break;
-    case PS_IOB:
+    case PS_IOB: /* need IOB */
       /* try to get IOB byte */
       if (! GetByte (list, 4) ) {
+	/* failed, mark for more input and return */
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
       }
 #ifdef DEBUG_TELE
       fputc ('i', stderr);
 #endif
+      /* need data now, no data so far */
       list->rState = PS_Data;
       list->dCount = 0;
       break;
-    case PS_Data:
-      /* try to read data byte by byte */
+    case PS_Data: /* need data */
+      /* data length needed */
       len = list->tBuf[1];
+      /* try to read data byte by byte */
       for (i = list->dCount; i < len; i ++) {
+	/* try to get it */
 	if (! GetByte (list, MAX_HEADER_SIZE + i)) {
+	  /* failed, mark for more input, update data count so far and return */
 	  list->rFlag  = XBTrue;
 	  list->dCount = i;
 	  return XBT_R_Continue;
@@ -544,36 +561,40 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 #ifdef DEBUG_TELE
       fputc ('D', stderr);
 #endif
+      /* need stop now */
       list->rState = PS_Stop;
       break;
-    case PS_Stop:
+    case PS_Stop: /* need stop */
       /* try to read stop byte */
       len = list->tBuf[1];
       if (! GetByte (list, MAX_HEADER_SIZE + len)) {
+	/* failed, mark for more input and return */
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
       }
+      /* we will need start byte next, in any case */
+      list->rState = PS_Start;
       /* check stop byte */
       if (STOP_BYTE != list->tBuf[MAX_HEADER_SIZE + len]) {
-	list->rState = PS_Start;
+	/* wrong byte, return parse error */
 	return XBT_R_TeleError;
       }
 #ifdef DEBUG_TELE
       Dbg_Out ("}\n");
 #endif
-      /* telegram is now complete */
+      /* telegram is now complete, create the structurre */
       tele = Net_CreateTelegram (list->tBuf[2], list->tBuf[3], list->tBuf[4], list->tBuf + MAX_HEADER_SIZE, len);
       assert (NULL != tele);
 #ifdef DEBUG_TELE
       Dbg_Out (" < rcv ");
 #endif
+      /* add it to the queue */
       AddTelegram (&list->any, tele);
-      /* start from the beginning */
-      list->rState = PS_Start;
+      /* continue to parse buffer for more telegrams */
     }
   }
   return XBT_R_TeleError;
-} /* Net_ReadTelegram */
+} /* Net_Receive */
 
 /*
  * get first telegram in receive queue
