@@ -59,7 +59,7 @@ HandleReply (XBCommQuery *qComm, const XBBrowseTeleReply *tele, const char *host
   sprintf (version, "V%u.%u.%u", (unsigned) tele->version[0], (unsigned) tele->version[1], (unsigned) tele->version[2]);
   /* check if it is response to latest query */
   if ( tele->any.serial != qComm->serial ) {
-    Dbg_Query("received reply ignored, expected serial %u\n", tele->any.serial, qComm->serial);
+    Dbg_Query("received reply ignored, got serial %u, expected serial %u\n", tele->any.serial, qComm->serial);
     return;
   }
   /* check version and source, inform client */
@@ -97,7 +97,7 @@ ReceiveQuery (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host, u
   assert (NULL != host);
   switch (tele->type) {
   case XBBT_Reply: HandleReply ((XBCommQuery *) bComm, &tele->reply, host); break;
-  default: Dbg_Query("receiving invalid signal, ignoring\n"); break;
+  default: Dbg_Query("receiving invalid signal %u, ignoring\n", tele->type); break;
   }
 } /* ReceiveQuery */
 
