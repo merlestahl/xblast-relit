@@ -1654,7 +1654,7 @@ ButtonServerStart (void *par)
 
   /* check team count */
   j = CountTeams();
-  if (j<0) {
+  if (j==0 || j==1) {
     GUI_ErrorMessage ("Only one team!");
     return XBFalse;
   }
