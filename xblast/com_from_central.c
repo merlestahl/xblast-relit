@@ -26,7 +26,6 @@
 #include "central.h"
 #include "com_stream.h"
 #include "net_tele.h"
-#include "server.h"
 #include "cfg_level.h"
 
 /*
@@ -41,70 +40,69 @@ typedef struct {
  * local variables
  */
 static XBCommFromCentral *commList[MAX_HOSTS] = {
-  /* up to 6 clients can coonect */
-  NULL, NULL, NULL, NULL, NULL, NULL,
+  /* this entry is never used (server) */
+  NULL,
+  /* up to 5 clients can connect */
+  NULL, NULL, NULL, NULL, NULL,
 };
 
 /*
- * a client requests rankings
+ * handle registration request
  */
 static void
-HandleRequestPlayerConfig (XBSndQueue *sndQueue, const char *line)
+HandleRegistration(unsigned id, const char *data)
 {
-  XBAtom atom;
-  unsigned int    i,j,k,l=0;
-
-  assert (NULL != sndQueue);
-  /* get player atom from config  */
-  j=GetNumPlayerConfigs (CT_Central);
-  for (i=0; i<j; i++) {
-    atom=GetPlayerAtom (CT_Central, i);
-    if (atom == ATOM_INVALID) {
-      Dbg_C2X("invalid player atom, cancelling reply\n");
-      return;
-    }
-    k=GUI_AtomToInt(atom);
-    if (k>0) {
-      Dbg_C2X("Sending player config of player %u\n", k);
-      if (! SendPlayerConfig (CT_Central, sndQueue, XBT_COT_DataAvailable, 0, atom, XBFalse) ) {
-	Dbg_C2X("Unable to send player config of player %u\n", k);
-      } else {
-	l++;
-      }
-    }
+  int pid;
+  pid = Central_ReceivePlayerConfig (id, data);
+  switch (pid) {
+  case XBPV_Incomplete: break;
+  default:
+    C2X_QueueUserPID(id, pid);
   }
-  /* that's all */
-  Dbg_C2X("%u players queued\n",l);
-  /* data not available means no more entries */
-  Net_SendTelegram (sndQueue, Net_CreateTelegram (XBT_COT_DataNotAvailable, XBT_ID_PlayerConfig, 0, NULL, 0) );
-  /* send now */
-  return;
-} /* HandleRequestPlayerConfig */
+} /* HandleRegistration */
 
 /*
- * client requests data
+ * handle game stat
+ */
+static void
+HandleGameStat(unsigned id, const char *data)
+{
+  switch (Central_ReceiveGameStat (data)) {
+  case XBGS_Error:
+    Dbg_C2X("invalid game stat\n");
+    C2X_QueueDisconnect(id);
+    break;
+  case XBGS_Complete:
+    Dbg_C2X("game stat complete\n");
+    C2X_QueueDisconnect(id);
+    break;
+  case XBGS_Level:
+    Dbg_C2X("level stat applied\n");
+    break;
+  default: break;
+  }
+} /* HandleGameStat */
+
+/*
+ * user requests data
  */
 static XBCommResult
 HandleRequestData (XBCommFromCentral *fromCentral, const XBTelegram *tele)
 {
-  const char *data;
-  size_t      len;
-  data = Net_TeleData (tele, &len);
-  /* now retrieve data */
   switch (Net_TeleID (tele)) {
-  case XBT_ID_PlayerConfig:
-    Dbg_C2X("client %u requests players\n", fromCentral->serial);
-    HandleRequestPlayerConfig (fromCentral->stream.sndQueue, data);
-    Socket_RegisterWrite (CommSocket (&commList[fromCentral->serial]->stream.comm));
+  case XBT_ID_PlayerConfig: /* user requests rankings */
+    Dbg_C2X("User %i requests player rankings\n", fromCentral->serial);
+    C2X_QueuePlayerRankings (fromCentral->serial);
     break;
   default:
+    Dbg_C2X("User %i sent unknown request\n", fromCentral->serial);
     break;
   }
   return XCR_OK;
 } /* HandleRequestData */
 
 /*
- * client sends data
+ * user sends data
  */
 static XBCommResult
 HandleSendData (XBCommFromCentral *fromCentral, const XBTelegram *tele)
@@ -112,64 +110,68 @@ HandleSendData (XBCommFromCentral *fromCentral, const XBTelegram *tele)
   const char *data;
   size_t      len;
   XBTeleIOB   iob;
+  /* get pointer to data */
   data = Net_TeleData (tele, &len);
+  /* get iob */
   iob  = Net_TeleIOB (tele);
   switch (Net_TeleID (tele)) {
-  case XBT_ID_PlayerConfig:
-    Dbg_C2X("client %u registers player\n", fromCentral->serial);
-    Central_ReceivePlayerConfig (fromCentral->serial, data);
-    /* TODO: check if there is data to send! */
-    Socket_RegisterWrite (CommSocket (&commList[fromCentral->serial]->stream.comm));
+  case XBT_ID_PlayerConfig: /* user sends player data to register */
+    /* Dbg_C2X("user %u registers player\n", fromCentral->serial); */
+    HandleRegistration(fromCentral->serial, data);
     break;
-  case XBT_ID_GameStat:
-    Dbg_C2X("client %u sends game stat\n", fromCentral->serial);
-    Central_ReceiveGameStat (data);
+  case XBT_ID_GameStat: /* user sends level/game result */
+    Dbg_C2X("user %u sends game stat\n", fromCentral->serial);
+    HandleGameStat(fromCentral->serial, data);
     break;
-  default:
+  default: /* user sends unknown data */
+    Dbg_C2X("user %u sends unknown data\n", fromCentral->serial);
     return XCR_OK;
   }
   return XCR_OK;
 } /* HandleSendData */
 
 /*
- * client sends command
+ * user sends command
  */
 static XBCommResult
 HandleActivate (XBCommFromCentral *fromCentral, const XBTelegram *tele)
 {
   const void *data;
   size_t      len;
+  /*   unsigned    value; */
+
   data = Net_TeleData (tele, &len);
   switch (Net_TeleID (tele)) {
-  case XBT_ID_RequestDisconnect:
-    /* just close the socket */
-    Dbg_C2X("client %u requests disconnect\n", fromCentral->serial);
+  case XBT_ID_RequestDisconnect: /* user has shutdown, expects eof  */
+    Dbg_C2X("user %u requests disconnect\n", fromCentral->serial);
     return XCR_Finished;
-  default:
+  default: /* user sends other command */
+    Dbg_C2X("user %u sends unknown command\n", fromCentral->serial);
     break;
   }
   return XCR_OK;
 } /* HandleActivate */
 
 /*
- * client sends spontaneous info
+ * user sends spontaneous event
  */
 static XBCommResult
 HandleSpontaneous (XBCommFromCentral *fromCentral, const XBTelegram *tele)
 {
   switch (Net_TeleID (tele)) {
   case XBT_ID_HostDisconnected:
-    Dbg_C2X("client %u prepares to disconnect\n", fromCentral->serial);
+    Dbg_C2X("user %u starts disconnect announcement\n", fromCentral->serial);
     Central_ReceiveDisconnect (fromCentral->serial);
     return XCR_OK;
   default:
+    Dbg_C2X("user %u sends unknown event\n", fromCentral->serial);
     break;
   }
   return XCR_OK;
 } /* HandleSpontaneous */
 
 /*
- * handle client telegrams
+ * handle telegrams from users
  */
 static XBCommResult
 HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
@@ -177,25 +179,22 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
   XBCommFromCentral *fromCentral = (XBCommFromCentral *) stream;
   assert (fromCentral != NULL);
   switch (Net_TeleCOT (tele)) {
-    /* user requests data from central */
-  case XBT_COT_RequestData:
+  case XBT_COT_RequestData: /* user requests data from central */
     return HandleRequestData (fromCentral, tele);
-    /* user sends data to central */
-  case XBT_COT_SendData:
+  case XBT_COT_SendData: /* user sends data to central */
     return HandleSendData (fromCentral, tele);
-    /* server activate command on client */
-  case XBT_COT_Activate:
+  case XBT_COT_Activate: /* server activate command on client */
     return HandleActivate (fromCentral, tele);
-    /* server send spontaneous status change */
-  case XBT_COT_Spontaneous:
+  case XBT_COT_Spontaneous: /* server send spontaneous status change */
     return HandleSpontaneous (fromCentral, tele);
   default:
+    Dbg_C2X("user %u sends unknown signal, disconnect\n", fromCentral->serial);
     return XCR_Error;
   }
 } /* HandleTelegram */
 
 /*
- * delete handler
+ * XBComm delete handler
  */
 static XBCommResult
 DeleteFromCentral (XBComm *comm)
@@ -205,38 +204,48 @@ DeleteFromCentral (XBComm *comm)
   assert (fromcentral == commList[fromcentral->serial]);
   /* unmark client */
   commList[fromcentral->serial] = NULL;
-  /* clean up */
+  /* clean comm stream, triggers close event */
   Stream_CommFinish (&fromcentral->stream);
-  /* make sure application is informed */
-  Central_ReceiveDisconnect (fromcentral->serial);
-  /* free memory */
-  Dbg_C2X("tcp connection to client %u is removed\n", fromcentral->serial);
-  free (comm);
   return XCR_OK;
 } /* DeleteFromCentral */
 
 /*
- * handle stream events
+ * XBCommStream event handler
  */
 static XBBool
 EventFromCentral (XBCommStream *comm, const XBStreamEvent ev)
 {
+  XBCommFromCentral *fromcentral = (XBCommFromCentral *) comm;
   switch (ev) {
-  case XBST_IOREAD: return XBTrue; break;
-  case XBST_IOWRITE: return XBTrue; break;
-  case XBST_EOF: return XBTrue; break;
-  case XBST_WAIT: return XBFalse; break;
-  case XBST_BUSY: return XBFalse; break;
-  case XBST_CLOSE: return XBFalse; break;
-  default: return XBFalse;
+  case XBST_IOREAD:
+    Dbg_C2X("Read error to user %u, removing\n", fromcentral->serial);
+    return XBTrue;
+  case XBST_IOWRITE:
+    Dbg_C2X("Write error to user %u, removing\n", fromcentral->serial);
+    return XBTrue;
+  case XBST_EOF:
+    Dbg_C2X("Unexpected eof to user %u, removing\n", fromcentral->serial);
+    return XBTrue;
+  case XBST_WAIT:
+    Dbg_C2X("send queue to user %u emptied\n", fromcentral->serial);
+    return XBFalse;
+  case XBST_BUSY:
+    /* Dbg_C2X("data remains to be sent to user %u\n", fromcentral->serial); */
+    return XBFalse;
+  case XBST_CLOSE:
+    /* inform parent layer of close */
+    Central_ConnectionClosed(fromcentral->serial);
+    /* now XBComm memory can be safely freed */
+    free (comm);
+    return XBFalse;
+  default:
+    Dbg_C2X("unknown stream event to user %u\n", fromcentral->serial);
+    return XBFalse;
   }
-  /* TODO: implement this!
-  return Central_StreamEvent(code);
-  */
 } /* EventFromCentral */
 
 /*
- * create listeneing communication
+ * accept a TCP connection from a listen socket
  */
 XBComm *
 C2X_CreateComm (const XBSocket *socket)
@@ -244,34 +253,35 @@ C2X_CreateComm (const XBSocket *socket)
   unsigned        serial;
   XBSocket       *pSocket;
   XBCommFromCentral *fromcentral;
-
   assert (socket != NULL);
   /* get free serial */
-  for (serial = 0; serial < MAX_HOSTS; serial ++) {
+  for (serial = 1; serial < MAX_HOSTS; serial ++) {
     if (NULL == commList[serial]) {
       break;
     }
   }
+  /* check validity of serial */
   if (serial >= MAX_HOSTS) {
-    Dbg_C2X("failed to find serial, rejecting connection\n");
+    Dbg_C2X("no free serial, disconnecting user\n");
     return NULL;
   }
-  Dbg_C2X("assigned serial %u\n", serial);
-  /* create listen socket */
+  /* accept tcp socket */
   pSocket = Net_Accept (socket);
   if (NULL == pSocket) {
-    Dbg_C2X("failed to accept socket, rejecting connection\n");
+    Dbg_C2X("failed to accept connection, disconnecting user\n");
     return NULL;
   }
+  Dbg_C2X("accepted user #%u\n", serial);
   /* create communication data structure */
   fromcentral = calloc (1, sizeof (XBCommFromCentral) );
   assert (NULL != fromcentral);
-  /* set values */
+  /* create XBCommStream */
   Stream_CommInit (&fromcentral->stream, COMM_FromCentral, pSocket, HandleTelegram, EventFromCentral, DeleteFromCentral);
+  /* set XBCommFromCentral specific data */
   fromcentral->serial = serial;
-  /* add to inernal list */
+  /* add to list of current connections */
   commList[serial] = fromcentral;
-  /* inform application */
+  /* inform parent layer */
   Central_Accept (serial, Net_RemoteName (pSocket), Net_RemotePort (pSocket));
   /* that's all */
   return &fromcentral->stream.comm;
@@ -287,16 +297,18 @@ C2X_CreateComm (const XBSocket *socket)
 XBBool
 C2X_Connected (unsigned id)
 {
+  assert (id > 0);
   assert (id < MAX_HOSTS);
   return (commList[id] != NULL);
 } /* C2X_Connected */
 
 /*
- * hostname of client
+ * host address of user
  */
 const char *
 C2X_HostName (unsigned id)
 {
+  assert (id > 0);
   assert (id <= MAX_HOSTS);
   assert (commList[id] != NULL);
   /* get name from socket */
@@ -304,11 +316,12 @@ C2X_HostName (unsigned id)
 } /* C2X_HostName */
 
 /*
- * hostname of client
+ * local address to user
  */
 const char *
 C2X_LocalName (unsigned id)
 {
+  assert (id > 0);
   assert (id <= MAX_HOSTS);
   assert (commList[id] != NULL);
   /* get name from socket */
@@ -320,68 +333,90 @@ C2X_LocalName (unsigned id)
  **************/
 
 /*
- * send game config to client
+ * queue player rankings to user
  */
 void
-C2X_SendPlayerConfig (unsigned id, unsigned hostId, int player, XBAtom atom)
+C2X_QueuePlayerRankings (unsigned id)
 {
-  XBTeleIOB iob;
+  XBAtom atom;
+  unsigned int count;
+  unsigned int rank;
+  unsigned int sent = 0;
+  unsigned int i;
+  /* sanity checks */
+  assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
   assert (commList[id]->stream.sndQueue != NULL);
-  /* convert id and player to iob */
-  iob = ((XBTeleIOB) hostId << 4) + (XBTeleIOB) player;
-  /* send database section */
+  /* get player count in database and check validity of atoms */
+  count = GetNumPlayerConfigs (CT_Central);
+  for (i=0; i<count; i++) {
+    /* get ranking atom */
+    atom = GetPlayerAtom (CT_Central, i);
+    if (atom == ATOM_INVALID) {
+      Dbg_C2X("database player %u has no valid ranking\n", i);
+      continue;
+    }
+    /* extract position */
+    rank = GUI_AtomToInt(atom);
+    if (rank > 0) {
+      Dbg_C2X("Sending player config at rank %u\n", rank);
+      if (! SendPlayerConfig (CT_Central, commList[id]->stream.sndQueue, XBT_COT_DataAvailable, 0, atom, XBFalse) ) {
+	Dbg_C2X("Unable to queue player data at rank %u\n", rank);
+      } else {
+	sent++;
+      }
+    }
+  }
+  Dbg_C2X("%u players queued\n", sent);
+  /* queue end of data */
+  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_DataNotAvailable, XBT_ID_PlayerConfig, 0, NULL, 0) );
+  /* mark socket for writing */
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
-  SendPlayerConfig (CT_Remote, commList[id]->stream.sndQueue, XBT_COT_SendData, iob, atom, XBFalse);
-} /* C2X_SendPlayerConfig */
+  return;
+} /* HandleRequestPlayerConfig */
 
 /*
- * send random seed to client
+ * queue pid to user
  */
 void
-C2X_SendUserPID (unsigned id, int PID)
+C2X_QueueUserPID (unsigned id, int PID)
 {
   char          tmp[16];
   /* sanity check */
+  assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
   assert (commList[id]->stream.sndQueue != NULL);
-  /* send seed as ascii */
+  /* send pid as ascii */
   sprintf (tmp, "%i", PID);
-  /* send data */
-  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  /* queue data */
   Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_DataAvailable, XBT_ID_PID, 0, tmp, strlen (tmp) + 1) );
-} /* S2C_SendUserPID */
-
-/*
- * send disconnect message to client
- */
-void
-C2X_HostDisconnected (unsigned id, unsigned hostID)
-{
-  assert (id < MAX_HOSTS);
-  assert (commList[id] != NULL);
+  Dbg_C2X("pid = %i queued to user %u\n", PID, id);
+  /* mark socket for writing */
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
-  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostDisconnected, hostID, NULL, 0) );
-} /* C2X_HostDisconnected */
+} /* C2X_SendUserPID */
 
 /*
  * send request for disconnect to given client
  */
 void
-C2X_Disconnect (unsigned id)
+C2X_QueueDisconnect (unsigned id)
 {
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
-  /* inform host about disconnect request */
-  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  /* queue disconnect announcement */
   Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostDisconnected, 0, NULL, 0) );
   Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_RequestDisconnect, 0, NULL, 0) );
-  /* clear slot, prepare to finish */
+  Dbg_C2X("disconnect announcement queued to user %u\n", id);
+  /* mark socket for writing */
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  /* remove socket when queue empty */
   commList[id]->stream.prepFinish = XBTrue;
-  commList[id]=NULL;
-} /* C2X_Disconnect */
+  /* socket can be cleared already */
+  commList[id] = NULL;
+  Dbg_C2X("user slot %u available again\n", id);
+} /* C2X_QueueDisconnect */
 
 /*
  * end of file com_from_central.c

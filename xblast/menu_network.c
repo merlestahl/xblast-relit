@@ -1207,7 +1207,7 @@ ButtonCentralStop (void *par)
   /* finish communication to server */
   Central_StopListen ();
   /* finish communication with clients */
-  Central_SendDisconnectAll ();
+  Central_QueueDisconnectAll ();
   /* back to connection menu */
   return CreateCentralMenu (par);
 } /* ButtonDisconnect */

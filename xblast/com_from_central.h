@@ -33,19 +33,17 @@
 /*
  * global prototypes
  */
-
-/* constructor */
 extern XBComm *C2X_CreateComm (const XBSocket *socket);
 
-/* local data */
+/* get data */
 extern XBBool C2X_Connected (unsigned id);
 extern const char *C2X_HostName (unsigned id);
 extern const char *C2X_LocalName (unsigned id);
 
 /* queue data */
-extern void C2X_SendPlayerConfig (unsigned id, unsigned hostId, int player, XBAtom);
-extern void C2X_Disconnect (unsigned id);
-extern void C2X_SendUserPID (unsigned id, int PID);
+extern void C2X_QueuePlayerRankings (unsigned id);
+extern void C2X_QueueUserPID (unsigned id, int PID);
+extern void C2X_QueueDisconnect (unsigned id);
 
 #endif
 /*
