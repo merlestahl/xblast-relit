@@ -501,7 +501,10 @@ Network_CreateGlobalGameConfig(CFGGame *cfg)
     }
     /* add each player */
     for (pl = 0; pl < localcfg.num; pl ++) {
-      assert(p < MAX_PLAYER);
+      if (p >= MAX_PLAYER) {
+	Dbg_Network("more players than I can handle (=%u)!\n", MAX_PLAYER);
+	return XBGC_TooManyPlayers;
+      }
       team = Network_GetTeamState(id,pl);
       cfg->players.player[p] = Network_GetPlayer (id, pl);
       if (ATOM_INVALID == cfg->players.player[p]) {

@@ -943,13 +943,18 @@ ButtonServerStart (void *par)
   case XBGC_SingleTeam:
     GUI_ErrorMessage ("Need at least two teams/players!\n");
     return XBFalse;
+  case XBGC_TooManyPlayers:
+    GUI_ErrorMessage ("Too many players, kick some!\n");
+    return XBFalse;
   case XBGC_Global:
     for (id = 1; id < MAX_HOSTS; id++) {
       if (Network_HostIsIn(id)) {
 	max = Network_HostPlayerMax(id);
 	if (max < cfg.players.num) {
+#ifndef SMPF
 	  Server_ReceiveHostStateReq(0, id, XBHS_Out);
-	  Dbg_Out("host #%u handles at most %u players\n", max);
+#endif
+	  fprintf(stdout, "host #%u handles at most %u players\n", max);
 	  fail++;
 	}
       }
