@@ -34,6 +34,7 @@ typedef struct {
   Sprite           	   *sprite;
   const CFGPlayerGraphics **ptrConfig;
   const CFGPlayerGraphics  *oldConfig;
+  XBColor                   oldTeam;
   unsigned long     	    animeMask;
   int               	    cntAnime;
   int               	    numAnime;
@@ -55,10 +56,18 @@ MenuPlayerPoll (XBMenuItem *ptr)
     player->oldConfig = *(player->ptrConfig);
     if (NULL != player->oldConfig) {
       SetSpriteMode (player->sprite, SPM_MAPPED);
+      player->oldTeam   = player->oldConfig->bodySave;
       player->animeMask = 0;
       player->cntAnime  = 0;
     } else {
       player->cntAnime = -1;
+    }
+  } else if (player->oldConfig != NULL) {
+    /* check if team color has changed */
+    if ( player->oldConfig->body != player->oldTeam) {
+      player->oldTeam = player->oldConfig->body;
+      player->animeMask = 0;
+      player->cntAnime  = 0;
     }
   }
   if (player->cntAnime >= 0) {
@@ -87,7 +96,7 @@ XBMenuItem *
 MenuCreatePlayer (int x, int y, int w, int id, const CFGPlayerGraphics **ptrConfig, 
 		  int numAnime, BMSpriteAnimation *anime)
 {
-  XBMenuPlayerItem *player; 
+  XBMenuPlayerItem *player;
 
   assert (ptrConfig != NULL);
   assert (anime != NULL);
@@ -99,6 +108,7 @@ MenuCreatePlayer (int x, int y, int w, int id, const CFGPlayerGraphics **ptrConf
   player->id        = id;
   player->ptrConfig = ptrConfig;
   player->oldConfig = NULL;
+  player->oldTeam   = COLOR_INVALID;
   player->sprite    = CreatePlayerSprite (id, (x + (CELL_W - w)/2 ) * BASE_X, (y - 1) * BASE_Y, SpriteStopDown, SPM_UNMAPPED);
   player->cntAnime  = -1;
   player->numAnime  = numAnime;

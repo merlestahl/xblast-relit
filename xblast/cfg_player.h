@@ -48,6 +48,8 @@ typedef struct {
   XBColor armsLegs;
   XBColor backpack;
   XBColor white; /* needed for convenience */
+  XBColor bodySave;
+  XBColor handsFeetSave;
 } CFGPlayerGraphics;
 
 /* player messages */

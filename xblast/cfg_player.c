@@ -249,11 +249,14 @@ RetrieveAnyPlayerGraphics (const DBRoot *db, XBAtom atom, XBColor teamColor, CFG
   (void) DB_GetEntryColor  (section, atomBackpack,  &gfx->backpack);
   /* set white color */
   gfx->white = COLOR_WHITE;
+  /* save original colors */
+  gfx->bodySave = gfx->body;
+  gfx->handsFeetSave = gfx->handsFeet;
   /* set team colors */
   if (teamColor != COLOR_INVALID) {
-    // KOEN
-    //gfx->helmet    = teamColor;
-    gfx->body      = teamColor;  
+    /* KOEN */
+    /* gfx->helmet    = teamColor; */
+    gfx->body      = teamColor;
     gfx->handsFeet = teamColor;
   }
   /* that's all */

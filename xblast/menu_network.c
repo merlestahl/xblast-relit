@@ -266,7 +266,28 @@ TeamStateUpdate (unsigned id, unsigned player, XBTeamState *cur, XBTeamState *re
   newteam = Network_GetTeamState(id,player);
   newreq = Network_GetTeamStateReq(id,player);
   if (*cur != newteam) {
+    /* team change, set team colors */
     *cur = newteam;
+    switch (newteam) {
+    case XBTS_Red:
+      playerGfx[id][player].body = COLOR_RED;
+      playerGfx[id][player].handsFeet = COLOR_RED;
+      break;
+    case XBTS_Green:
+      playerGfx[id][player].body = COLOR_GREEN;
+      playerGfx[id][player].handsFeet = COLOR_GREEN;
+      break;
+    case XBTS_Blue:
+      playerGfx[id][player].body = COLOR_BLUE;
+      playerGfx[id][player].handsFeet = COLOR_BLUE;
+      break;
+    case XBTS_None:
+      playerGfx[id][player].body = playerGfx[id][player].bodySave;
+      playerGfx[id][player].handsFeet = playerGfx[id][player].handsFeetSave;
+      break;
+    default:
+      break;
+    }
     chg = XBTrue;
   }
   for (i=0; i<MAX_HOSTS; i++) {
@@ -477,11 +498,6 @@ HandlePlayerConfig (unsigned clientID, int player)
   playerName[clientID][player]  = GetPlayerName (CT_Remote, playerAtom);
   playerValid[clientID][player] = XBTrue;
   RetrievePlayerGraphics (CT_Remote, playerAtom, COLOR_INVALID, &playerGfx[clientID][player]);
-  /* setup teams as server */
-  if (Network_GetType() == XBNT_Server) {
-    team = teamMode ? XBTS_Red : XBTS_None;
-    Server_ReceiveTeamStateReq(0, clientID, player, team);
-  }
   MenuSetActive (teamItem[clientID][player], XBTrue);
   /* check completeness */
   hostComplete[clientID] &= ~ (1 << player);
