@@ -22,9 +22,11 @@
  */
 #ifndef XBLAST_NET_SOCKET_H
 #define XBLAST_NET_SOCKET_H
+#ifdef W32
 /* only WMS need it here */
 #ifndef WMS
 #include <winsock2.h>
+#endif
 #endif
 #include "socket.h"
 
