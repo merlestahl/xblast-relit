@@ -45,12 +45,30 @@ typedef struct _xb_socket_interface {
 /*
  * prototypes
  */
+
+/* managing sockets */
 extern XBBool Socket_Init (void);
 extern void   Socket_Finish (void);
 
+/* data */
+extern int         Socket_Fd       (const XBSocket *);
+extern int         Socket_Family   (const XBSocket *);
+extern const char *Socket_HostName (const XBSocket *pSocket, XBBool peer);
+extern unsigned    Socket_HostPort (const XBSocket *pSocket, XBBool peer);
+
+/* construct */
 extern XBSocket *Socket_Alloc (int family);
 extern void      Socket_Free  (XBSocket *);
 
+extern XBBool      Socket_SetAddressInet (XBSocket *pSocket, XBBool peer, const char *hostName, unsigned short port);
+extern XBBool      Socket_SetBroadcast   (XBSocket *pSocket, XBBool enable);
+
+extern void Socket_RegisterWrite   (XBSocket *);
+extern void Socket_RegisterRead    (XBSocket *);
+extern void Socket_UnregisterWrite (XBSocket *);
+extern void Socket_UnregisterRead  (XBSocket *);
+
+/* bsd calls */
 extern XBBool Socket_Open     	   (XBSocket *pSocket, int type);
 extern XBBool Socket_Connect  	   (XBSocket *pSocket);
 extern XBBool Socket_Bind     	   (XBSocket *pSocket);
@@ -64,20 +82,9 @@ extern int    Socket_Receive     (const XBSocket *pSocket, void *buf, size_t len
 extern int    Socket_SendTo      (XBSocket *pSocket, const void *buf, size_t len, const char *host, unsigned short port);
 extern int    Socket_ReceiveFrom (XBSocket *pSocket, void *buf, size_t len, const char **host, unsigned short *port);
 
-extern int         Socket_Fd       (const XBSocket *);
-extern int         Socket_Family   (const XBSocket *);
-extern const char *Socket_HostName (const XBSocket *pSocket, XBBool peer);
-extern unsigned    Socket_HostPort (const XBSocket *pSocket, XBBool peer);
-
-extern XBBool      Socket_SetAddressInet (XBSocket *pSocket, XBBool peer, const char *hostName, unsigned short port);
-extern XBBool      Socket_SetBroadcast   (XBSocket *pSocket, XBBool enable);
-
-extern void Socket_RegisterWrite   (XBSocket *);
-extern void Socket_RegisterRead    (XBSocket *);
-extern void Socket_UnregisterWrite (XBSocket *);
-extern void Socket_UnregisterRead  (XBSocket *);
-
+/* interfaces */
 extern const XBSocketInterface *Socket_GetInterfaces (size_t *);
+extern const char *Socket_GetAutoInterface (XBSocket *, const char *);
 
 #endif
 /*
