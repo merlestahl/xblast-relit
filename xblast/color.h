@@ -23,6 +23,11 @@
 #ifndef _COLOR_H
 #define _COLOR_H
 
+#ifndef HAVECONFIG_H
+#include "config.h"
+#define HAVECONFIG_H
+#endif
+
 /*
  * type definitions
  */

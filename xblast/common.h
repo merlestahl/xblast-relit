@@ -23,8 +23,14 @@
 #ifndef XBLAST_COMMON_H
 #define XBLAST_COMMON_H
 
-#ifdef HAVE_CONFIG
+#ifndef HAVECONFIG_H
 #include "config.h"
+#define HAVECONFIG_H
+#endif
+
+#ifdef HAVE_CONFIG
+#include "xbconfig.h"
+#define HAVE_CONFIG
 #endif/*
 #ifndef __USE_W32_SOCKETS
 #include <sys/types.h>
