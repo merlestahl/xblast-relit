@@ -445,6 +445,25 @@ Network_GetNextOtherPlayer(unsigned char id, unsigned char pl, unsigned char *h,
   return XBFalse;
 } /* Network_GetNextOtherPlayer */
 
+/*************
+ * host data *
+ *************/
+
+/*
+ * return player max for host, for check against global game config
+ */
+unsigned
+Network_HostPlayerMax(unsigned id)
+{
+  CFGGameConst con;
+  unsigned max = -1;
+  assert(id < MAX_HOSTS);
+  (void) RetrieveGameConst(CT_Remote, LOCALGAMECONFIG(id), &con);
+  max = 8 * con.maxbytes - 1;
+  max = (max < con.maxplayers) ? max : con.maxplayers;
+  return max;
+} /* Network_HostPlayerMax */
+
 /***************
  * game config *
  ***************/
@@ -482,6 +501,7 @@ Network_CreateGlobalGameConfig(CFGGame *cfg)
     }
     /* add each player */
     for (pl = 0; pl < localcfg.num; pl ++) {
+      assert(p < MAX_PLAYER);
       team = Network_GetTeamState(id,pl);
       cfg->players.player[p] = Network_GetPlayer (id, pl);
       if (ATOM_INVALID == cfg->players.player[p]) {
@@ -500,8 +520,9 @@ Network_CreateGlobalGameConfig(CFGGame *cfg)
       t[team] += 1;
     }
   }
-  Dbg_Network("--- Results of game config creation ---\n");
   cfg->players.num = p;
+  cfg->setup.maskBytes = (int) (1+p/8);
+  Dbg_Network("--- Results of game config creation ---\n");
   /* check for invalid teams */
   if (t[XBTS_Invalid] > 0) {
     Dbg_Network("%u invalid teams were assigned, failure", t[XBTS_Invalid]);
@@ -571,6 +592,11 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
     return XBGC_Empty;
   }
   Dbg_Network("game config contains %u players\n", cfg.num);
+  /* check for too many players */
+  if (cfg.num > MAX_PLAYER) {
+    Dbg_Network("too many players found\n");
+    return XBGC_TooManyPlayers;
+  }
   /* extract constants, should not fail */
   if (! RetrieveGameConst(CT_Remote, atom, &con ) ) {
     Dbg_Network("failed to get constants\n");
@@ -625,11 +651,6 @@ Network_CreateLocalPlayers(unsigned id)
   /* check local player max */
   if (cfg.players.num > NUM_LOCAL_PLAYER) {
     Dbg_Network("create failed, too many local players\n");
-    return NUM_LOCAL_PLAYER;
-  }
-  /* check max player */
-  if (players + cfg.players.num > MAX_PLAYER + localPlayers[id]) {
-    Dbg_Network("create failed, too many global players\n");
     return NUM_LOCAL_PLAYER;
   }
   /* clear local data */
@@ -691,8 +712,13 @@ Network_CreateGlobalPlayers(unsigned id)
     return MAX_PLAYER;
   }
   /* check max player */
-  if (players > MAX_PLAYER) {
+  if (globalcfg.players.num > MAX_PLAYER) {
     Dbg_Network("create failed, too many global players\n");
+    return MAX_PLAYER;
+  }
+  /* check mask bytes */
+  if (globalcfg.setup.maskBytes > MAX_MASK_BYTES) {
+    Dbg_Network("create failed, too many mask bytes\n");
     return MAX_PLAYER;
   }
   /* now link with local */
@@ -719,6 +745,19 @@ Network_CreateGlobalPlayers(unsigned id)
   global = XBTrue;
   return globalcfg.players.num;
 } /* Network_CreateGlobalPlayers */
+
+/*
+ * getting current mask bytes
+ */
+unsigned
+Network_GetMaskBytes()
+{
+  /* no mask bytes if no global game config */
+  if (! global) {
+    return 0;
+  }
+  return globalcfg.setup.maskBytes;
+} /* Network_GetMaskBytes */
 
 /*****************
  * player config *

@@ -104,6 +104,7 @@ typedef enum {
   XBGC_Unfinished,       /* still waiting for data */
   XBGC_HostInvalid,      /* invalid host id */
   XBGC_Empty,            /* game config with no players received */
+  XBGC_TooManyPlayers,   /* game config contains too many players to handle */
   XBGC_NoVersion,        /* no version found */
   XBGC_Local,            /* local game config received */
   XBGC_Global,           /* global game config with all players received */
@@ -143,12 +144,15 @@ extern void Network_SetPlayer (unsigned id, int player, XBAtom atom);
 extern void Network_SetPlayer2 (unsigned id, int player, XBAtom atom);
 extern XBBool Network_GetFirstOtherPlayer(unsigned char id, unsigned char pl, unsigned char *host, unsigned char *player);
 extern XBBool Network_GetNextOtherPlayer(unsigned char id, unsigned char pl, unsigned char *host, unsigned char *player);
+/* host data */
+extern unsigned Network_HostPlayerMax(unsigned);
 
 /* game configs */
 extern XBGameConfigResult Network_CreateGlobalGameConfig(CFGGame *cfg);
 extern XBGameConfigResult Network_ReceiveGameConfig (unsigned id, const char *data);
 extern unsigned Network_CreateLocalPlayers(unsigned);
 extern unsigned Network_CreateGlobalPlayers(unsigned);
+extern unsigned Network_GetMaskBytes();
 
 /* player configs */
 extern XBAtom Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const char *line);
