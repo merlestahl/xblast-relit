@@ -1033,6 +1033,7 @@ MenuEventLoop (void)
 	  SetEditMapBlock(data.pos.x,data.pos.y);
 	}
 	SetMousePosition (data.pos.x, data.pos.y);
+	UpdateMaze();
 	break;
       default:
 	continue;
