@@ -186,6 +186,8 @@ ButtonServerStart (void *par)
       gameAtom = atomLocal;
     } else if (hostState[i] == XBHS_In) {
       gameAtom = atomArrayHost0[i];
+    } else if (hostState[i] == XBHS_Ready) {
+      gameAtom = atomArrayHost0[i];
     } else {
       continue;
     }
@@ -223,6 +225,9 @@ ButtonServerStart (void *par)
   for (i = 1; i < MAX_HOSTS; i ++) {
     switch (hostState[i]) {
     case XBHS_In:
+      Server_SendStart (i);
+      break;
+    case XBHS_Ready:
       Server_SendStart (i);
       break;
     default:
@@ -583,15 +588,40 @@ CheckChat()
   }
 } /* CheckChat */
 
+/* count players who are in or ready*/
+static int
+CountPlayers()
+{
+  static char i,j,k;
+  XBPlayerHost   host;
+  CFGGamePlayers cfgHostPlayers;
+  XBAtom         gameAtom;
+
+  j = 0;
+  for (i = 0, host = XBPH_Server; i < MAX_HOSTS; i++, host++) {
+    if (i == 0) {
+      gameAtom = atomLocal;
+    } else if (hostState[i] == XBHS_In) {
+	gameAtom = atomArrayHost0[i];
+    } else if (hostState[i] == XBHS_Ready) {
+      gameAtom = atomArrayHost0[i];
+    } else {
+      continue;
+    }
+    if (! RetrieveGamePlayers (CT_Remote, gameAtom, &cfgHostPlayers) ) {
+      continue;
+    }
+    j += cfgHostPlayers.num;
+  }
+  return j;
+} /* count current players */
+
 /*
  * deal with network events and other stuff, that has to be checked regularly
  */
 static void
 PollNetwork (void *par)
 {
-  XBAtom         gameAtom;
-  CFGGamePlayers cfgHostPlayers;
-  XBPlayerHost   host;
   XBBool isServer;
   static char skip=0;
   XBAtom *atom = par;
@@ -609,43 +639,12 @@ PollNetwork (void *par)
   }
   /* check if chat lines have come in */
   CheckChat();
-  // if(cfgServer.central && (i++ ==0)) { // XBCC retransmit game up
-/* GAMEONFIX */
-    //  Server_RestartNewGame("");
-/* GAMEONFIX */
-  // }
-  //Kunis Patch!
-  if(cfgServer.central && (skip++ ==0)) { // XBCC retransmit game up
-    /* GAMEONFIX */
-    /* count local players */
-
-    static char old,i,j,k;
-
-    old=j;
-    j = 0;
-    for (i = 0, host = XBPH_Server; i < MAX_HOSTS; i++, host++) {
-      if (i == 0) {
-	gameAtom = atomLocal;
-      } else if (hostState[i] == XBHS_In) {
-	gameAtom = atomArrayHost0[i];
-      } else {
-	continue;
-      }
-      if (! RetrieveGamePlayers (CT_Remote, gameAtom, &cfgHostPlayers) ) {
-	continue;
-      }
-      for (k = 0; k < cfgHostPlayers.num; k ++) {
-	j ++;
-      }
-    }
-    if (old != j) {
-      printf("waiting = #%d\n",j);
-    }
-
-    Server_RestartNewGame(j,"");
- /* GAMEONFIX */
-   }
-  // end of kunis patch
+  /* Kuni/Rado Patch : retransmit newgame with current player number */
+  if (cfgServer.central && (skip++ ==0)) {
+    fprintf(stderr,"players=%u\n",CountPlayers());
+    Server_RestartNewGame(CountPlayers() & 0xFF,"");
+  }
+  /* end of Kuni/Rado patch */
 } /* PollNetwork */
 
 /*
