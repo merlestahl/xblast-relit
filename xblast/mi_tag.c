@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -21,9 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "mi_tag.h"
-
 #include "mi_map.h"
-
 #include "gui.h"
 #include "sprite.h"
 
@@ -70,8 +68,7 @@ MenuCreateTag (int x, int y, int w, const char **pText)
   tag->pText  = pText;
   tag->cText  = *pText;
   /* sprite showing text*/
-  tag->sprite = CreateTextSprite (tag->cText, (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X, (CELL_H/2) * BASE_Y,
-				  FF_Small | FF_White | FF_Center, SPM_MAPPED);
+  tag->sprite = CreateTextSprite (tag->cText, (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X, (CELL_H/2) * BASE_Y, FF_Small | FF_White | FF_Center, SPM_MAPPED);
   /* graphics */
   MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
   return &tag->item;
