@@ -81,7 +81,7 @@ SplitString (const char *string, int *largc)
   size   = 0;
   length = strlen (string);
   for (i=0; i<length; i++) {
-    if (isspace (string[i])) {
+    if (isspace ((unsigned char) string[i])) {
       space = XBTrue;
     } else {
       if (space) {
@@ -100,7 +100,7 @@ SplitString (const char *string, int *largc)
   argc = 0;
   space= XBTrue;
   for (i=0; i<length; i++) {
-    if (isspace(string[i])) {
+    if (isspace( (unsigned char) string[i])) {
       if (*largc <= argc)
 	break;
       if (!space) {

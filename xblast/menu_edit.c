@@ -198,7 +198,7 @@ XBBool SetInfo(void *par) {
   j=0;
   while(fileName[i]!=0&& i<STRING_LENGTH){
     fprintf(stderr," %s : %s : %i \n",fileName,temp,i);
-    if(isspace(fileName[i])){
+    if(isspace((unsigned char) fileName[i])){
     }else{
       temp[j]=fileName[i];
       j++;

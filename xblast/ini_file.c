@@ -141,7 +141,7 @@ ParseSection (const char *line)
   static char result[256];
 
   /* check left side */
-  for (left = line; *left != 0 && isspace (*left); left ++) continue;
+  for (left = line; *left != 0 && isspace ((unsigned char) *left); left ++) continue;
   if (*left != '[') {
     return NULL;
   }
@@ -234,7 +234,7 @@ ParseEntryValue (const char *line)
     return NULL;
   }
   src ++;
-  while (isspace (*src) ) {
+  while (isspace ((unsigned char) *src) ) {
     src ++;
   }
   while ((!XB_iniEOL(*src)) && (*src != '\0')) {
@@ -243,7 +243,7 @@ ParseEntryValue (const char *line)
     src ++;
   }
 
-  while (isspace (*(dst-1)) ) {
+  while (isspace ((unsigned char) *(dst-1)) ) {
     --dst;
   }
   *dst = 0;
