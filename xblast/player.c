@@ -2545,11 +2545,11 @@ void
 Player_ActivateBot(BMPlayer *ps, XBBool activate)
 {
   assert(ps != NULL);
+  ps->away = activate;
   if (ps->bot == activate) {
     return;
   }
   ps->bot = activate;
-  ps->away = activate;
   if (activate) {
     SetMessage("Bot Activated",XBFalse);
   } else {

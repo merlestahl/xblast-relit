@@ -38,19 +38,13 @@
 /*
  * local variables
  */
-typedef struct {
-  BMPlayer *ps;   /* player stat pointer */
-  int cnt;        /* player stat index */
-} BotData;
-
 static CFGGame      clientGame;
 static PlayerAction clientAction[MAX_PLAYER];
 static XBBool       playerLinked[MAX_PLAYER];
 static int          pa[MAX_PLAYER];
 static int          teamActive;
 static int          numActive;
-
-static BotData      bot;
+static XBBool       autoPress;
 static char         exitMsg[100];
 /*
  * initialize linked players
@@ -113,41 +107,6 @@ GetActivePlayers (int *pa, int *pl, int *tm)
   }
   Dbg_Game("%i active player, %i active teams (%s mode)\n", *pl, *tm, clientGame.setup.teamMode ? "team" : "chaos");
 } /* GetActivePlayers */
-
-/*
- * determine local player
- */
-static void
-InitBotData ()
-{
-  for (bot.ps = player_stat, bot.cnt = 0; bot.ps < player_stat + clientGame.players.num; bot.ps ++, bot.cnt++) {
-    if (bot.ps->local) {
-      return;
-    }
-  }
-  bot.cnt = -1;
-} /* InitBotData */
-
-/*
- * get action for server bot, if necessary
- */
-static void
-PlayBot(int *away)
-{
-  /* check if we have a local player at all */
-  if (bot.cnt < 0) {
-    return;
-  }
-  /* clear away flag and deactivate bot, if player pressed a key */
-  if (! clientAction[bot.cnt].away) {
-    *away = 0;
-    bot.ps->bot=XBFalse;
-  }
-  /* determine bot action if requested */
-  if (clientGame.setup.bot || bot.ps->bot == XBTrue) {
-    gestionBot (player_stat,clientAction, bot.cnt, clientGame.players.num);
-  }
-} /* PlayBot */
 
 /*
  * wait for an event from server
@@ -278,7 +237,6 @@ ClientRunLevel (int numActive, const DBRoot *level)
   int          pauseStatus;
   int          lastTeam, winner;
   const char  *msg;
-  int  away=1;
   XBEventData  data;
   /* sanity check */
   assert (NULL != level);
@@ -300,10 +258,9 @@ ClientRunLevel (int numActive, const DBRoot *level)
   /* clear actions */
   Client_ResetPlayerAction ();
   Client_ClearPlayerAction ();
-  InitBotData();
   Dbg_Game("cleared client game data\n");
   /* show level info */
-  if (! LevelIntro (clientGame.players.num, level, bot.ps->bot ? -1 : clientGame.setup.infoTime)) {
+  if (! LevelIntro (clientGame.players.num, level, autoPress ? -1 : clientGame.setup.infoTime)) {
     Dbg_Game("game aborted in level intro\n");
     goto Exit;
   }
@@ -362,7 +319,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* increment game clock */
     gameTime ++;
     /* bot */
-    PlayBot(&away);
+    Player_BotAction(clientAction);
     /* handle game turn */
     GameTurn (gameTime, clientGame.players.num, &numActive);
     /* send own keys to server */
@@ -386,8 +343,11 @@ ClientRunLevel (int numActive, const DBRoot *level)
     SND_Stop(clientGame.setup.Music);
   }
   /* activate bot if client was idle */
-  if (away==1) {
-    bot.ps->bot=XBTrue;
+  Player_CheckLocalAway();
+  /* now update autoPress */
+  autoPress = Player_CheckLocalBot();
+  if (autoPress) {
+    Dbg_Out("AUTOPRESS!!!\n");
   }
   /* send finish message */
   Dbg_Game("sending level finish\n");
@@ -418,7 +378,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* now store result */
     msg = LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBTrue);
     /* show message and winner Animation */
-    if (! LevelEnd (clientGame.players.num, lastTeam, msg, bot.ps->bot ? -1 : 1) ) {
+    if (! LevelEnd (clientGame.players.num, lastTeam, msg, autoPress ? -1 : 1) ) {
       Dbg_Game("aborted game during winner animation\n");
       lastTeam = -1;
     }
@@ -465,6 +425,7 @@ RunClientGame (XBPlayerHost hostType)
   maxNumWins = 0;
   numActive  = 0;
   teamActive = 0;
+  autoPress = Player_CheckLocalBot();
   /* init player link flags */
   InitPlayerLink ();
   /* clear level data for next run */
@@ -517,7 +478,7 @@ RunClientGame (XBPlayerHost hostType)
     }
     Dbg_Game("level-end sync received\n");
     /* show scores */
-    if (! ShowScoreBoard (lastTeam, maxNumWins, clientGame.players.num, player_stat, bot.ps->bot ? -1 : 1)) {
+    if (! ShowScoreBoard (lastTeam, maxNumWins, clientGame.players.num, player_stat, autoPress ? -1 : 1)) {
       Dbg_Game("game aborted during scoreboard\n");
       goto Exit;
     }
