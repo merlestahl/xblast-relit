@@ -164,7 +164,7 @@ typedef enum {
  SBDead=4,
  SBSick=4+MAX_PLAYER,
  SBPlayer=4+2*MAX_PLAYER,
-  SBAbort=4+3*MAX_PLAYER,
+ SBAbort=4+3*MAX_PLAYER,
  SBSickAbort=4+4*MAX_PLAYER,
  MAX_SCORE_TILES=4+5*MAX_PLAYER
 
