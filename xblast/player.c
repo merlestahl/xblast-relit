@@ -1,4 +1,4 @@
-*
+/*
  * file player.c - ingame player mangment 
  *
  * $Id$
