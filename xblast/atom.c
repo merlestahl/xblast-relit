@@ -30,6 +30,7 @@ XBAtom atomAllowNat;
 XBAtom atomArmsLegs;
 XBAtom atomAuthor;
 XBAtom atomBackpack;
+XBAtom atomBeep;
 XBAtom atomBody;
 XBAtom atomBombClick;
 XBAtom atomBombs;
@@ -222,6 +223,7 @@ InitDefaultAtoms (void)
   atomAuthor        	= GUI_StringToAtom ("author");
   atomAuthor        	= GUI_StringToAtom ("author");
   atomBackpack      	= GUI_StringToAtom ("backpack");
+  atomBeep         	= GUI_StringToAtom ("beep");
   atomBody          	= GUI_StringToAtom ("body");
   atomBombClick       	= GUI_StringToAtom ("bombClick");
   atomBombs         	= GUI_StringToAtom ("bombs");

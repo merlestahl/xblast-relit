@@ -115,6 +115,7 @@ typedef struct {
   XBTeamMode teamMode;
   XBBool     rated; // XBCC
   XBBool     bot;
+  XBBool     beep;
   int        recLives;
 } CFGGameSetup;
 

@@ -347,6 +347,9 @@ RunClientGame (XBPlayerHost hostType)
   if (! RetrieveGame (CT_Remote, atomArrayHost0[0], &clientGame) ) {
     goto Exit;
   }
+  if(clientGame.setup.beep){
+    Dbg_Out("\a");
+  }
   /* common inits */
   if (! InitGame (hostType, CT_Remote, &clientGame, clientAction)) {
     goto Exit;

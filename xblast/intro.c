@@ -217,7 +217,7 @@ DoIntro (void)
   GUI_SetTimer (FRAME_TIME, XBTrue);
   GUI_SetKeyboardMode (KB_MENU);
   GUI_SetMouseMode (XBTrue);
-
+  SND_Play (SND_INTRO,SOUND_MIDDLE_POSITION);
   for (count = 0; count < INTRO_LENGTH; count ++) {
     if (! (count % CHAR_ANIME) ) {
       SND_Play (SND_EXPL, (count/CHAR_ANIME)*3+1);

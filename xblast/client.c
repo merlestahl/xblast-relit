@@ -166,6 +166,7 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
 	  RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
 	cfgRemote.recordDemo = cfgLocal.recordDemo;
 	cfgRemote.bot = cfgLocal.bot;
+	cfgRemote.beep = cfgLocal.beep;
 	StoreGameSetup (CT_Remote, atom, &cfgRemote);
       }
     }

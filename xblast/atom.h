@@ -34,6 +34,7 @@ extern XBAtom atomArmsLegs;
 extern XBAtom atomAuthor;
 extern XBAtom atomAuthor;
 extern XBAtom atomBackpack;
+extern XBAtom atomBeep;
 extern XBAtom atomBody;
 extern XBAtom atomBombClick;
 extern XBAtom atomBombs;

@@ -314,6 +314,7 @@ int number;
 	{
 	  sprintf(fname, "%s/%s/%s", path_list[i], "sounds", 
 		  sound_name[number].name);
+	  //	  fprintf(stderr," opening %s \n",fname);
 	  if ((f = open(fname, O_RDONLY)) >= 0)
 	    {
 	      int sound_size;
