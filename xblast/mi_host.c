@@ -594,16 +594,22 @@ MenuTeamSelect (XBMenuItem *ptr)
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
 
   assert (NULL != team);
+#ifdef STATES
+  /* first local request, init to current */
+  if (team->lTeam == XBTS_Invalid) {
+    team->lTeam = team->cTeam;
+  }
+  /* get next reasonable local request */
   if ( (*team->chgFunc) (team->id, team->player, &team->lTeam) ) {
     assert (team->lTeam < NUM_XBTS);
-#ifdef STATES
+    /* no display if equal to current or invalid */
     if (team->cTeam == team->lTeam || team->lTeam == XBTS_Invalid) {
       SetSpriteText(team->lSprite, "");
     } else {
       SetSpriteText(team->lSprite, teamText[team->lTeam]);
     }
-#endif
   }
+#endif
 } /* MenuTeamSelect */
 
 /*
@@ -628,7 +634,6 @@ MenuTeamPoll (XBMenuItem *ptr)
   assert (NULL != team);
   assert (NULL != team->upFunc);
   if ( (*team->upFunc) ( team->id, team->player, &team->cTeam, team->cTeamReq) ) {
-    Dbg_Out("Updating team state of %u(%u), data changed\n", team->id, team->player);
     /* update state */
     assert (team->cTeam < NUM_XBTS);
     SetSpriteText (team->sSprite, teamText[team->cTeam]);
