@@ -487,41 +487,41 @@ Client_ReceiveGameConfigReq(unsigned id)
  * receive request for game config
  */
 void
-Client_ReceivePlayerConfigReq(unsigned id)
+Client_ReceivePlayerConfigReq(unsigned player)
 {
   CFGGamePlayers cfgPlayers;
 
-  Dbg_Client("server requests player config for player %u(%u)\n", serial, id);
+  Dbg_Client("server requests player config for player %u(%u)\n", serial, player);
   /* check player index */
-  if (id >= NUM_LOCAL_PLAYER) {
+  if (player >= NUM_LOCAL_PLAYER) {
     Dbg_Client("invalid player number !\n");
-    C2S_PlayerDataNotAvailable(comm, id);
+    C2S_PlayerDataNotAvailable(comm, player);
     return;
   }
   /* get player atom from config */
   if (! RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers) ) {
     Dbg_Client("no local players !\n");
-    C2S_PlayerDataNotAvailable(comm, id);
+    C2S_PlayerDataNotAvailable(comm, player);
     return;
   }
   /* check player */
-  if (id >= cfgPlayers.num) {
+  if (player >= cfgPlayers.num) {
     Dbg_Client("only %u local players !\n", cfgPlayers.num);
-    C2S_PlayerDataNotAvailable(comm, id);
+    C2S_PlayerDataNotAvailable(comm, player);
     return;
   }
-  if (ATOM_INVALID == cfgPlayers.player[id]) {
+  if (ATOM_INVALID == cfgPlayers.player[player]) {
     Dbg_Client("player config empty !\n");
-    C2S_PlayerDataNotAvailable(comm, id);
+    C2S_PlayerDataNotAvailable(comm, player);
     return;
   }
   /* send config from database */
-  if (! C2S_SendPlayerConfig(comm, CT_Local, cfgPlayers.player[id], XBFalse) ) {
+  if (! C2S_SendPlayerConfig(comm, CT_Local, cfgPlayers.player[player], player, XBFalse) ) {
     Dbg_Client("failed to queue !\n");
-    C2S_PlayerDataNotAvailable(comm, id);
+    C2S_PlayerDataNotAvailable(comm, player);
     return;
   }
-  Dbg_Client("successfully queued player config for %u(%u)\n", serial, id);
+  Dbg_Client("successfully queued player config for %u(%u)\n", serial, player);
 } /* Client_ReceivePlayerConfigReq */
 
 /*
@@ -651,7 +651,7 @@ void Client_ReceiveChat(XBChat *chat)
       }
   } else {
     /* public */
-    Dbg_Client("seetin  ting chat0\n"); 
+    Dbg_Client("seetin  ting chat0\n");
     SetChat(chat->txt,XBTrue);
     Chat_Receive(chat);
   }

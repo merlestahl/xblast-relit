@@ -437,14 +437,14 @@ C2S_PlayerDataNotAvailable(XBComm *comm, unsigned id)
  * queue player config to client
  */
 XBBool
-C2S_SendPlayerConfig (XBComm *comm, CFGType cfgType, XBAtom atom, XBBool how)
+C2S_SendPlayerConfig (XBComm *comm, CFGType cfgType, XBAtom atom, unsigned player, XBBool how)
 {
   XBCommStream *stream = (XBCommStream *) comm;
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
   /* send data */
-  if (! SendPlayerConfig(cfgType, stream->sndQueue, XBT_COT_DataAvailable, 0, atom, how)) {
+  if (! SendPlayerConfig(cfgType, stream->sndQueue, XBT_COT_DataAvailable, player, atom, how)) {
     Dbg_C2S("failed to queue player config!\n");
     return XBFalse;
   }
