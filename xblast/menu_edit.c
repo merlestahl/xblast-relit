@@ -995,7 +995,7 @@ RedMapEditMaze(void){
  */
 void  SetEditMapBlock(int x, int y){
   char timeString[3];
-  int p;
+  int p,i;
   BMRectangle get_box = {
     69 * CELL_W,79*CELL_H,
     STAT_WIDTH*13,  2*STAT_HEIGHT/3,
@@ -1007,7 +1007,7 @@ void  SetEditMapBlock(int x, int y){
       GUI_DrawBlock ((BTNUM+2), 13,2 );
       GUI_DrawBlock ( x/CELL_W,y/CELL_H,blockSelected);
       mazeSave[y/CELL_H][x/CELL_W]=BTFree ;
-      for (p = 0; p < (4*MAZE_W) *scrambleDeleteTime/100; p ++) {
+      for (p = 0; p < (4*MAZE_W *scrambleDeleteTime)/100; p ++) {
 	GUI_DrawTimeLed (p, 1);
       }
       for (; p < (4*MAZE_W); p ++) {
@@ -1035,14 +1035,14 @@ void  SetEditMapBlock(int x, int y){
       GUI_DrawBlock ((BTNUM+2), 13,2 );    
       GUI_DrawBlock ( x/CELL_W,y/CELL_H,blockSelected);
       mazeSave[y/CELL_H][x/CELL_W]=BTFree;
-      for (p = 0; p < (4*MAZE_W) *scrambleDrawTime/100; p ++) {
+      for (p = 0; p < (4*MAZE_W *scrambleDrawTime)/100; p ++) {
 	GUI_DrawTimeLed (p, 1);
       }
       for (; p < (4*MAZE_W); p ++) {
 	GUI_DrawTimeLed (p, 0);
       }
-      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
-      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
+      GUI_DrawTimeLed ((4*MAZE_W *scrambleDrawTime)/100,3);
+      GUI_DrawTimeLed ((4*MAZE_W *scrambleDeleteTime)/100,4);
       GUI_DrawTextbox(timeString,FF_Small |FF_White,&get_box);
       
       if(!mazeScrambleDraw[y/CELL_H][x/CELL_W]){
@@ -1061,7 +1061,6 @@ void  SetEditMapBlock(int x, int y){
     }else{
       if(blockSelected==-2)
 	{
-	  fprintf(stderr,"seeting evil %i %i \n",y/CELL_H,x/CELL_W);
 	  mazeSaveEvil[y/CELL_H][x/CELL_W]=XBTrue;
 	}
       if(mazeScrambleDraw[y/CELL_H][x/CELL_W]){
@@ -1078,19 +1077,31 @@ void  SetEditMapBlock(int x, int y){
   }else{
     if(y>111&& y<115){
       
-      fprintf(stderr,"seeting led %i %i \n",y,x); 
       for (p = 0; p < x/2; p ++) {
 	GUI_DrawTimeLed (p, 1);
       }
       for (; p < (4*MAZE_W); p ++) {
 	GUI_DrawTimeLed (p, 0);
       }
-      gameTime=x/2;
+      gameTime=(x*50)/(4*MAZE_W);
+      fprintf(stderr,"seeting led %i %i %i \n",y,x,gameTime); 
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
       GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
       //  RedrawMapMaze();
       RedMapEditMaze();
-      DoShrinkMapEdit((GAME_TIME)-((GAME_TIME*gameTime)/(4*MAZE_W)));
+      
+      DoShrinkMapEdit((GAME_TIME)-((GAME_TIME*gameTime)/(100)));
+
+      p=-1;
+      while (p!=0) {
+	p=getShrinkTimes(p);
+	if(p!=0) {
+	  if((p >=0) && (p < GAME_TIME)) {
+	    i=4*MAZE_W-(p / TIME_STEP); // inverse 
+	    GUI_DrawTimeLed(i, 2);
+	  }
+	}
+      }
       UpdateMaze ();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
       GUI_FlushPixmap(XBFalse); 
@@ -1397,7 +1408,7 @@ BuildColorsMenu(void *par){
  * Edit the map
  */
 XBBool CreateMapMenu(void *par) {
-  int i,j;
+  int i,j,p;
   static int  init =1;
   BMRectangle get_box = {
     2*STAT_WIDTH/12, 
@@ -1491,6 +1502,17 @@ XBBool CreateMapMenu(void *par) {
   for (i=0; i < (4*MAZE_W); i ++) {
     GUI_DrawTimeLed (i, 1);
   }
+
+      p=-1;
+      while (p!=0) {
+	p=getShrinkTimes(p);
+	if(p!=0) {
+	  if((p >=0) && (p < GAME_TIME)) {
+	    i=4*MAZE_W-(p / TIME_STEP); // inverse 
+	    GUI_DrawTimeLed(i, 2);
+	  }
+	}
+      }
   GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
   GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
   GUI_DrawTextbox(msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
