@@ -17,6 +17,7 @@ type=constrictWave
 
 [func]
 extra=poison
+key=morph
 
 [player]
 bombs=3
