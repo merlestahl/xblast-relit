@@ -122,6 +122,12 @@ extern void   Dbg_X2C (const char *fmt, ...);
 extern void   Dbg_C2X (const char *fmt, ...);
 #endif
 
+#if defined(__GNUC__) && !defined(DEBUG_C2B)
+#define Dbg_C2B(fmt,...)  (void)0
+#else
+extern void   Dbg_C2B (const char *fmt, ...);
+#endif
+
 #if defined(__GNUC__) && !defined(DEBUG_DGRAM)
 #define Dbg_Dgram(fmt,...)  (void)0
 #else

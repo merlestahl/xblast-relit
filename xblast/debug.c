@@ -296,6 +296,20 @@ Dbg_C2X(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_C2B) || !defined(__GNUC__)
+void
+Dbg_C2B(const char *fmt, ...)
+{
+#ifdef DEBUG_C2B
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"C2B: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_DGRAM) || !defined(__GNUC__)
 void
 Dbg_Dgram(const char *fmt, ...)
