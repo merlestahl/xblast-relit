@@ -153,7 +153,6 @@ XBBool SaveLevel(void *par) {
     DB_CreateEntryString((DBSection *)section,atomArrayPos0[i+1], "7 6");
   section = DB_CreateSection(level,atomFunc);
   DB_CreateEntryString((DBSection *)section,atomExtra, "invincibility");
-  SetShrink(NULL);
   section =DB_CreateSection (level, atomInfo) ;
   DB_CreateEntryString((DBSection *)section,atomName, title);
   DB_CreateEntryString((DBSection *)section,atomAuthor, author);
@@ -561,6 +560,7 @@ XBBool SetShrink(void *par) {
   }
   fprintf(stderr," use draw %i\n",shrinkUseDraw);
   if(shrinkUseDraw){
+    if(numShDrBlocks>-1){
     section = DB_GetSection(level,atomScrambleDraw);
   
     if(section ==NULL)section = DB_CreateSection(level,atomScrambleDraw);
@@ -577,19 +577,45 @@ if(mazeScrambleDraw[x][y]){
 	  pValue.x=x;
 	  pValue.y=y;
 	  numShDrBlocks--;
+	  if(numShDrBlocks>-1)
 	  DB_CreateEntryPos ((DBSection *)section,atomArrayPos000[numShDrBlocks],
 			     &pValue );
 
 	  
 	}
       }
+      }
+
+      DB_CreateEntryInt (section, atomNumBlocks, numTemp);
+      numShDrBlocks=numTemp;
+      DB_CreateEntryFloat((DBSection *)section,atomTime,
+			  (float)scrambleDrawTime/100 );
     }
+  else{
+   if(numShDrBlocks<0)DB_GetEntryInt (section, atomNumBlocks, &numShDrBlocks);
+      numTemp=numShDrBlocks;
+for (y = 0; y < MAZE_H; y++) {
+      for (x = 0; x < MAZE_W; x++) {
+	
+if(mazeScrambleDraw[x][y]){
+	  pValue.x=x;
+	  pValue.y=y;
+	  numShDrBlocks--;
+	  if(numShDrBlocks>-1)
+	  DB_CreateEntryPos ((DBSection *)section,atomArrayPos000[numShDrBlocks],
+			     &pValue );
+
+	  
+	}
+      }
+      }
 
       DB_CreateEntryInt (section, atomNumBlocks, numTemp);
       DB_CreateEntryFloat((DBSection *)section,atomTime,
 			  (float)scrambleDrawTime/100 );
-  }
   
+  }
+  }
   /* back to edit level menu */
   if(recreate){
     return XBTrue;
@@ -647,7 +673,7 @@ XBBool CreateShrinkMenu(void *par) {
  
   MenuAddInteger    (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, "Scramble Draw Time (%)",
 		     2*CELL_W, &scrambleDrawTime,0,GAME_TIME);
-  MenuAddComboBool (DLG_LEFT, MENU_ROW (3),DLG_WIDTH , "Use Scramble Draw",   
+  MenuAddComboBool (DLG_LEFT, MENU_ROW (3),DLG_WIDTH , "Use Scramble Delete",   
 		    2*CELL_W, &shrinkUseDelete);
   MenuAddInteger    (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Scramble DeleteTime (%)",
 		     2*CELL_W, &scrambleDeleteTime,0,GAME_TIME);
