@@ -43,7 +43,14 @@
 #include <sys/stat.h>
 #include <sys/ioctl.h>
 #include <sys/time.h>
+
 #ifdef __sun__
+/* format for pids on sun */
+#define PID_FORMAT "%lu"
+/* needed for bzero(), open()*/
+#include <strings.h>
+#include <fcntl.h>
+/* sun-specific audio includes */
 #ifdef HAVE_SYS_AUDIO_H
 #include <sys/audio.h>
 #else
@@ -51,6 +58,9 @@
 #include <sys/stropts.h>
 #endif
 #else
+/* format for pids, non-sun */
+#define PID_FORMAT "%u"
+/* non-sun audio includes */
 #ifdef __FreeBSD__
 #include <machine/soundcard.h>
 #else
@@ -489,18 +499,18 @@ int RunningInstances(void){
   ptr=fopen(userPath ,"r+");
   if(ptr==NULL){
     ptr=fopen(userPath ,"w+");
-    sprintf(tmp,"%u",getpid());
+    sprintf(tmp, PID_FORMAT, getpid());
     fwrite(tmp,1,strlen(tmp),ptr);
     fclose(ptr);
     return 0;
 
   }
-  fscanf(ptr,"%u",&pid);
-  fprintf(stderr," %i \n",pid);
+  fscanf(ptr, PID_FORMAT, &pid);
+  fprintf(stderr," "PID_FORMAT" \n",pid);
   if(kill(pid,0)==-1 || pid<=0)
     {
       fseek(ptr,0,SEEK_SET);
-      sprintf(tmp,"%u",getpid());
+      sprintf(tmp, PID_FORMAT, getpid());
       fwrite(tmp,1,strlen(tmp),ptr);
       fclose(ptr);
       return 0;
