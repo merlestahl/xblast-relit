@@ -608,14 +608,13 @@ int   CheckMazeGhost (int ghost,int x,
   		 int y)
   {
     if(!ghost) { return CheckMaze(x,y); }
-    return( (maze[x][y]==BTVoid )  /*
-				     original ghost map
+    return( (maze[x][y]==BTVoid )  				  
 	    || (maze[x][y]<0)
 	    || (x<=0)  
 	    || (y<=0)
 	    || (x>MAZE_H )
 	    || (y>MAZE_W-4 )
-				   */);
+				  );
   }
 XBBool 
 CheckMazeSolid (int x, int y)
