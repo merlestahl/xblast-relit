@@ -619,7 +619,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	    }
 	  }
 	}
-	Dbg_Server("changed to chaos mode!");
+	Dbg_Server("changed to chaos mode!\n");
 	teamMode = XBFalse;
       } else {
 	for (i=0; i<MAX_HOSTS; i++) {
