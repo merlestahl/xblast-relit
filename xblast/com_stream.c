@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -25,7 +25,7 @@
 /*
  * try to read telegrams from server
  */
-static XBCommResult 
+static XBCommResult
 ReadStream (XBComm *comm)
 {
   XBTeleResult  result;
@@ -80,9 +80,9 @@ ReadStream (XBComm *comm)
 /*
  * XBComm write handler for XBCommStream
  */
-static XBCommResult 
+static XBCommResult
 WriteStream (XBComm *comm)
-{ 
+{
   XBTeleResult result;
   XBCommStream *stream = (XBCommStream *) comm;
   unsigned fd;
@@ -151,7 +151,7 @@ Stream_CommFinish (XBCommStream *stream)
 {
   /* debug output before socket is freed */
   Dbg_Stream("removing stream on fd=%u\n", Socket_Fd (stream->comm.socket));
-  /* remove XBComm from internal list*/
+  /* remove XBComm from internal list, socket is freed */
   CommFinish (&stream->comm);
   /* free up queues */
   Net_DeleteSndQueue (stream->sndQueue);
