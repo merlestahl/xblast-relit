@@ -39,7 +39,7 @@ typedef struct _xb_rcv_queue XBRcvQueue;
 /* cause of transmission */
 typedef enum {
   XBT_COT_Activate,         /* server demands activation */
-  XBT_COT_Spontaneous,      /* client message */       
+  XBT_COT_Spontaneous,      /* client message */
   XBT_COT_SendData,         /* send data to client */
   XBT_COT_RequestData,      /* request data from client */
   XBT_COT_DataNotAvailable, /* client does not have data */
@@ -65,6 +65,7 @@ typedef enum {
   XBT_ID_WinnerTeam,        /* Client sends winner team for level */
   XBT_ID_GameStat,          /* Host sends game statistics */
   XBT_ID_PID,               /* Central sends PID */
+  XBT_ID_Chat,              /* Server/Client sends chat line */
   /* --- */
   NUM_XBT_ID
 } XBTeleID;
