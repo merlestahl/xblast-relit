@@ -68,6 +68,12 @@ extern void   Dbg_Server (const char *fmt, ...);
 extern void   Dbg_Client (const char *fmt, ...);
 #endif
 
+#if defined(__GNUC__) && !defined(DEBUG_LISTEN)
+#define Dbg_Listen(fmt,...)  (void)0
+#else
+extern void   Dbg_Listen (const char *fmt, ...);
+#endif
+
 #if defined(__GNUC__) && !defined(DEBUG_STREAM)
 #define Dbg_Stream(fmt,...)  (void)0
 #else
