@@ -32,6 +32,7 @@
 #include "info.h"
 #include "intro.h"
 #include "menu.h"
+#include "menu_level.h"
 #include "random.h"
 #include "socket.h"
 #include "menu_game.h"
@@ -59,7 +60,10 @@ Finish (void)
   /* save and delete current configuration */
   SaveConfig ();
   FinishConfig ();
+  /* finish all remaining databases */
   DB_Finish ();
+  /* finish level selection, if necessary */
+  FinishLevelSelection();
 #ifdef DEBUG_ALLOC
   Dbg_FinishAlloc ();
 #endif

@@ -251,7 +251,12 @@ void
 FinishLevelGraphics (void)
 {
   int i;
-
+  for (i = 0; i< MAX_BLOCK; i++) {
+    if (NULL != tile[i].name) {
+      free((void *) tile[i].name);
+      tile[i].name = NULL;
+    }
+  }
   for (i = 0; i< MAX_TILE; i++) {
     GUI_FreeBlock (i);
   }

@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -62,9 +62,7 @@ CreateLevelSelection (int *pNumLevels)
   XBLevelSelection *list;
   int               i;
   XBAtom            atom;
-
   assert (pNumLevels != NULL);
-
   /* how many levels do we have */
   *pNumLevels = GetNumLevels ();
   /* alloc data field */
@@ -93,7 +91,6 @@ static XBBool
 ButtonLevelSelectAll (void *par)
 {
   int i;
-  
   for (i = 0; i < numLevels; i ++) {
     selectList[i].newSelect = XBTrue;
   }
@@ -107,7 +104,6 @@ static XBBool
 ButtonLevelSelectNone (void *par)
 {
   int i;
-
   for (i = 0; i < numLevels; i ++) {
     selectList[i].newSelect = XBFalse;
   }
@@ -134,7 +130,6 @@ ButtonContinue (void *par)
 {
   int i;
   XBMenuLevelPar *mlp = par;
-
   assert (mlp != NULL);
   /* store level selection */
   for (i = 0; i < numLevels; i ++) {
@@ -168,7 +163,6 @@ CreateLevelMenu (void *par)
 {
   int i, c, r;
   XBMenuLevelPar *mlp = par;
-
   /* get parameter */
   assert (mlp != NULL);
   /* init level selection */
@@ -211,6 +205,18 @@ CreateLevelMenu (void *par)
   /* that's all*/
   return XBFalse;
 } /* CreateLevelMenu */
+
+/*
+ * finish list with all levels configs
+ */
+void
+FinishLevelSelection ()
+{
+  if (NULL != selectList) {
+    free(selectList);
+    selectList = NULL;
+  }
+} /* FinishLevelSelection */
 
 /*
  * end of file menu_level.h
