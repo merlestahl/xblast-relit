@@ -1,55 +1,58 @@
-2004-09-16 14:27  lodott
+2004-09-20 12:00  alfie
 
-	* simatom.c: Crude atom simulation without X11
+	* cfg_xblast.c: Changed default central to xblast.debian.net.
 
-2004-09-15 21:21  iskywalker
+2004-09-17 22:15  lodott
 
-	* mi_tool.c, sdl_pixmap.c, sdl_text.c, sdl_tile.c: show fonts and
-	  blocks
+	* atom.c, atom.h: Added atoms for result and ratings file name
 
-2004-09-15 19:59  iskywalker
+2004-09-17 21:50  lodott
 
-	* sdl_pixmap.c, sdl_tile.c: blocks are shown now, but not good
+	* central.c: create rating/result files for central, better
+	  comments
 
-2004-09-15 13:12  iskywalker
+2004-09-17 20:56  lodott
 
-	* sdl_init.c, sdl_pixmap.c, sdl_text.c, sdl_tile.c: corrected
-	  sdl_tile blocks declaration
+	* cfg_player.c, cfg_player.h: Added functions to append game
+	  results and time+rating to config files
 
-2004-09-15 06:23  tenderflake
+2004-09-17 20:54  lodott
 
-	* sdl_init.c: Commited changes sent by iskywalker and set default
-	  pixel format to be the same as the screen.
+	* ini_file.c, ini_file.h: Added function to append database entries
+	  to config files
 
-2004-09-15 06:21  tenderflake
+2004-09-17 20:05  lodott
 
-	* sdl_pixmap.c: Commited changes sent by iskywalker in
-	  GUI_ClearPixmap
+	* central.c: Added name check for player registration, code cleanup
 
-2004-09-15 06:19  tenderflake
+2004-09-17 19:59  lodott
 
-	* sdl_event.c: Added support for a few sdl events.
+	* cfg_player.c, cfg_player.h: Added function to find player name
+	  doubles
 
-2004-09-14 21:06  iskywalker
+2004-09-17 17:25  lodott
 
-	* Makefile.am, Makefile.in, aclocal.m4, action.h, atom.c, atom.h,
-	  bomb.c, bomb.h, cfg_game.c, cfg_game.h, cfg_player.c,
-	  cfg_player.h, configure, configure.in, func.c, func.h, gui.h,
-	  info.c, info.h, level.c, map.c, map.h, player.c, player.h,
-	  scramble.c, sdl_event.c, sdl_image.c, sdl_image.h, sdl_init.c,
-	  sdl_msgbox.c, sdl_pixmap.c, sdl_socket.c, sdl_sprite.c,
-	  sdl_text.c, sdl_tile.c, shrink.c, shrink.h, sprite.c, status.c,
-	  x11_sound.c: sdl xblast, window works
+	* com_central.c: Central checks received gameID and host:port now -
+	  formatting, comments
 
-2004-09-14 17:19  tenderflake
+2004-09-17 14:42  lodott
 
-	* sdl_atom.c, sdl_common.c, sdl_common.h, sdl_config.c,
-	  sdl_config.h, sdl_event.c, sdl_event.h, sdl_image.c, sdl_image.h,
-	  sdl_init.c, sdl_joystick.c, sdl_joystick.h, sdl_keysym.c,
-	  sdl_keysym.h, sdl_msgbox.c, sdl_pixmap.c, sdl_pixmap.h,
-	  sdl_ppm.c, sdl_socket.c, sdl_socket.h, sdl_sprite.c,
-	  sdl_sprite.h, sdl_text.c, sdl_text.h, sdl_tile.c, sdl_tile.h:
-	  Added sdl files to sdl branch.
+	* com_newgame.c, com_query.c: Better debug output for debugging
+	  central messages
+
+2004-09-16 22:32  lodott
+
+	* net_tele.h: Fixed telegram id order to allow registering in
+	  central
+
+2004-09-16 22:14  iskywalker
+
+	* bomb.c, map.c, menu.c, menu_edit.c: central default button,
+	  ringoffire corrected, menu_edit extended
+
+2004-09-16 17:22  lodott
+
+	* com_query.c: Better debug output for -DDEBUG
 
 2004-09-14 00:33  tenderflake
 
@@ -1081,55 +1084,6 @@
 2004-05-09 20:23  alfie
 
 	* version.h_norm[DEAD]: Not used, removed it.
-
-2004-05-05 17:58  alfie
-
-	* action.c, action.h, atom.c, atom.h, bomb.c, bomb.h, browse.c,
-	  browse.h, central.c, central.h, cfg_control.c, cfg_control.h,
-	  cfg_demo.c, cfg_demo.h, cfg_game.c, cfg_game.h, cfg_level.c,
-	  cfg_level.h, cfg_main.c, cfg_main.h, cfg_player.c, cfg_player.h,
-	  cfg_stat.c, cfg_stat.h, cfg_xblast.c, cfg_xblast.h, client.c,
-	  Imakefile, Imakefile.norm, Imakefile.smpf, client.h, color.c,
-	  color.h, com.c, com.h, com_base.c, com_base.h, com_browse.c,
-	  com_browse.h, com_central.c, com_central.h, com_dg_client.c,
-	  com_dg_client.h, com_dg_server.c, com_dg_server.h, com_dgram.c,
-	  com_dgram.h, com_from_central.c, com_from_central.h,
-	  com_listen.c, com_listen.h, com_newgame.c, com_newgame.h,
-	  com_query.c, com_query.h, com_reply.c, com_reply.h, com_stream.c,
-	  com_stream.h, com_to_central.c, com_to_central.h,
-	  com_to_client.c, com_to_client.h, com_to_server.c,
-	  com_to_server.h, common.h, config.h, dat_rating.c, dat_rating.h,
-	  debug.c, debug.h, demo.c, demo.h, event.c, event.h, func.c,
-	  func.h, game.c, game.h, game_client.c, game_client.h,
-	  game_demo.c, game_demo.h, game_local.c, game_local.h,
-	  game_server.c, game_server.h, geom.h, gui.h, image.c, image.h,
-	  Makefile.16, Makefile.16.mini, Makefile.mini, Makefile.normal,
-	  info.c, info.h, ini_file.c, ini_file.h, intro.c, intro.h,
-	  introdat.c, introdat.h, level.c, level.h, makeepfl.bat, map.c,
-	  map.h, menu.c, menu.h, menu_control.c, menu_control.h,
-	  menu_extras.c, menu_extras.h, menu_game.c, menu_game.h,
-	  menu_layout.h, menu_level.c, menu_level.h, menu_network.c,
-	  menu_network.h, menu_player.c, menu_player.h, mi_base.c,
-	  mi_base.h, mi_button.c, mi_button.h, mi_color.c, mi_color.h,
-	  mi_combo.c, mi_combo.h, mi_cyclic.c, mi_cyclic.h, mi_host.c,
-	  mi_host.h, mi_int.c, mi_int.h, mi_keysym.c, mi_keysym.h,
-	  mi_label.c, mi_label.h, mi_map.c, mi_map.h, mi_player.c,
-	  mi_player.h, mi_stat.c, mi_stat.h, mi_string.c, mi_string.h,
-	  mi_tag.c, mi_tag.h, mi_toggle.c, mi_toggle.h, mi_tool.c,
-	  mi_tool.h, net_dgram.c, net_dgram.h, net_socket.c, net_socket.h,
-	  net_tele.c, net_tele.h, network.c, network.h, player.c, player.h,
-	  random.c, random.h, randomlib.c, randomlib.h, rating.h,
-	  scramble.c, scramble.h, server.c, server.h, shrink.c, shrink.h,
-	  shrinkdat.h, snd.h, socket.h, sprite.c, sprite.h, status.c,
-	  status.h, str_util.c, str_util.h, try.c, user.c, user.h, util.c,
-	  util.h, version.h, version.h_norm, x11_atom.c, x11_common.c,
-	  x11_common.h, x11_config.c, x11_config.h, x11_event.c,
-	  x11_event.h, x11_joystick.c, x11_joystick.h, x11_msgbox.c,
-	  x11_socket.c, x11_socket.h, x11_sound.c, x11_sound.h,
-	  x11c_image.c, x11c_image.h, x11c_init.c, x11c_pixmap.c,
-	  x11c_pixmap.h, x11c_sprite.c, x11c_sprite.h, x11c_text.c,
-	  x11c_text.h, x11c_tile.c, x11c_tile.h, INSTALL, xblast.c,
-	  xblast.h: 2.9.14 import.
 
 2004-05-05 17:58  alfie
 
