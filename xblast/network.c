@@ -78,7 +78,7 @@ Network_ClearHost(unsigned id)
   for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
     hostPlayer[id][pl] = ATOM_INVALID;
     hostPlayer2[id][pl] = ATOM_INVALID;
-#ifdef STATES
+#ifndef OLDMENUS
     teamState[id][pl] = XBTS_Invalid;
 #endif
   }
@@ -86,7 +86,7 @@ Network_ClearHost(unsigned id)
     hostStateReq[id][host] = XBHS_None;
     hostStateReq[host][id] = XBHS_None;
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
-#ifdef STATES
+#ifndef OLDMENUS
       teamStateReq[id][pl][host] = XBTS_Invalid;
       teamStateReq[host][pl][id] = XBTS_Invalid;
 #endif
@@ -486,9 +486,10 @@ Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team)
 {
   if (host < MAX_HOSTS && player < MAX_PLAYER) {
     teamState[host][player] = team;
-    /* TODO: get rid of these events, not needed for -DSTATES */
+#ifdef OLDMENUS
     Network_QueueEvent (XBNW_TeamChange, host * NUM_LOCAL_PLAYER + player);
     Network_QueueEvent (XBNW_TeamChangeData, team);
+#endif OLDMENUS
     return XBTrue;
   }
   return XBFalse;

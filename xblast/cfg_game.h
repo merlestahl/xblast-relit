@@ -71,7 +71,7 @@ typedef enum {
 
 /*player teams */
 typedef enum {
-#ifdef STATES
+#ifndef OLDMENUS
   XBPT_Invalid,
 #endif
   XBPT_None,

@@ -72,7 +72,6 @@ extern void Server_ReceiveGameConfig (unsigned id, const char *line);
 extern void Server_ReceivePlayerConfig (unsigned id, int player, const char *line);
 extern void Server_ReceiveDisconnect (unsigned id);
 extern void Server_ReceiveDgramPort (unsigned id, unsigned short port);
-extern void Server_ReceiveHostState (unsigned id, XBHostState state);
 extern void Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state);
 extern void Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState state);
 extern void Server_ReceiveChat (XBChat *);

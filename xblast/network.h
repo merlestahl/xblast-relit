@@ -73,7 +73,7 @@ typedef enum {
 /* client state */
 typedef enum {
   XBHS_None,
-  XBHS_Wait,   /* waiting for client to send player data */ 
+  XBHS_Wait,   /* waiting for client to send player data */
   XBHS_In,     /* client is in the game */
   XBHS_Out,    /* client is out of the game */
   XBHS_Server, /* host is server */
@@ -84,7 +84,7 @@ typedef enum {
 
 /* team state */
 typedef enum {
-#ifdef STATES
+#ifndef OLDMENUS
   XBTS_Invalid,  /* invalid team tag */
 #endif
   XBTS_None,  /* no team tag */

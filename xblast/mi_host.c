@@ -53,13 +53,12 @@ typedef struct {
   char          tPing[16];             /* currently displayer ping string */
   Sprite       *pSprite;               /* host ping text sprite */
 
-  /* host state requests, for -DSTATES */
+  /* host state requests */
   unsigned id;                         /* host id */
   XBHSFocusFunc focusFunc;             /* handler for state focus changes */
   XBHSChangeFunc chgFunc;              /* handler for local state changes */
   XBHSUpdateFunc upFunc;               /* handler for ping/state updates */
   /* locally requested state */
-  XBBool lNone;                        /* init flag for local request */
   XBHostState lState;                  /* current local requested state */
   Sprite *lSprite;                     /* local request text sprite */
   /* requests known to server */
@@ -74,7 +73,7 @@ typedef struct {
   XBTeamState  *pTeam;                 /* link to current team state*/
   XBTeamState   cTeam;                 /* displayed team state */
   Sprite       *sSprite;               /* team state text sprite */
-  /* team state requests, for -DSTATES */
+  /* team state requests */
   unsigned id;                         /* host id */
   unsigned player;                     /* player id */
   XBTSFocusFunc focusFunc;             /* handler for team focus changes */
@@ -103,7 +102,7 @@ static const char *stateText[NUM_XBHS] = {
 };
 
 static const char *teamText[NUM_XBTS] = {
-#ifdef STATES
+#ifndef OLDMENUS
   "",        /* XBHS_Invalid*/
   "None",    /* XBHS_None */
 #else
@@ -228,7 +227,7 @@ MenuHostSelect (XBMenuItem *ptr)
   assert (host->id < MAX_HOSTS);
   if ((*host->chgFunc) (host->id, &host->lState) ) {
     /* update the local request sprite */
-    if (host->lState == host->cState || host->lNone) {
+    if (host->lState == host->cState || host->lState == XBHS_None) {
       SetSpriteText(host->lSprite, "");
     } else {
       SetSpriteText(host->lSprite, stateText[host->lState]);
@@ -260,38 +259,36 @@ MenuHostPoll (XBMenuItem *ptr)
   assert (NULL != host->sSprite);
   if ( (*host->upFunc) (host->id, &host->cState, &host->cStateReq[0], &host->cPing) && host->cState != XBHS_None) {
     assert (host->cState < NUM_XBHS);
-    /* update requests text */
-    for (i=0; i<MAX_HOSTS; i++) {
-      host->tRequests[i] = *stateText[host->cStateReq[i]];
-    }
-    host->tRequests[MAX_HOSTS] = (char) 0;
-    SetSpriteText (host->rSprite, host->tRequests);
-    /* update ping text */
-    if (host->cPing < 0) {
-      host->tPing[0] = (char) 0; /* ping undefined, display nothing */
+    /* create requests and ping */
+    if (host->cState == XBHS_None) {
+      host->tRequests[0] = (char) 0;
+      host->tPing[0] = (char) 0;
     } else {
-      sprintf (host->tPing, "%u ms", host->cPing);
+#ifdef REQUESTS
+      /* update requests text */
+      for (i=0; i<MAX_HOSTS; i++) {
+	host->tRequests[i] = *stateText[host->cStateReq[i]];
+      }
+      host->tRequests[MAX_HOSTS] = (char) 0;
+#endif
+      /* update ping text */
+      if (host->cPing < 0) {
+	host->tPing[0] = (char) 0; /* ping undefined, display nothing */
+      } else {
+	sprintf (host->tPing, "%u ms", host->cPing);
+      }
     }
-    /* try init for local request, if necessary */
-    if (host->lNone && host->cStateReq[host->id] != XBHS_None) {
-      host->lState = host->cStateReq[host->id];
-      host->lNone = XBFalse;
-      SetSpriteText(host->lSprite, stateText[host->lState]);
-    }
+    /* display requests, ping, current */
+#ifdef REQUESTS
+    SetSpriteText (host->rSprite, host->tRequests);
+#endif
+    SetSpriteText (host->sSprite, stateText[host->cState]);
+    SetSpriteText (host->pSprite, host->tPing);
   }
-  if (host->cState == XBHS_None) {
-    /* clear text if host empty */
-    host->tRequests[0] = (char) 0;
-    host->tPing[0] = (char) 0;
-  }
-  /* current state sprite */
-  SetSpriteText (host->sSprite, stateText[host->cState]);
-  /* clear local request sprite if it coincides with current state */
-  if (host->lState == host->cState) {
+  /* clear local request sprite if it coincides with current state or not set */
+  if (host->lState == XBHS_None || host->lState == host->cState) {
     SetSpriteText(host->lSprite, "");
   }
-  /* ping sprite */
-  SetSpriteText (host->pSprite, host->tPing);
   /* check name change, direct link */
   if ( *(host->pText + host->id) != host->cText) {
     host->cText = *(host->pText + host->id);
@@ -319,7 +316,6 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSFo
   host->cState =  XBHS_None;
   host->sSprite = CreateTextSprite (stateText[host->cState], (x + 1) * BASE_X, (y+1) * BASE_Y, (w/4) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* set initial local request info */
-  host->lNone = XBTrue;
   host->lState =  XBHS_None;
   host->lSprite = CreateTextSprite ("", (x + w/5) * BASE_X, (y+1) * BASE_Y, (w/4) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* set initial requests info */
@@ -594,7 +590,7 @@ MenuTeamSelect (XBMenuItem *ptr)
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
 
   assert (NULL != team);
-#ifdef STATES
+#ifndef OLDMENUS
   /* first local request, init to current */
   if (team->lTeam == XBTS_Invalid) {
     team->lTeam = team->cTeam;
@@ -642,11 +638,13 @@ MenuTeamPoll (XBMenuItem *ptr)
       SetSpriteText(team->lSprite, "");
     }
     /* update requests */
+#ifdef REQUESTS
     for (i=0; i<MAX_HOSTS; i++) {
       team->tRequests[i] = *teamText[team->cTeamReq[i]];
     }
     team->tRequests[MAX_HOSTS] = (char) 0;
     SetSpriteText (team->rSprite, team->tRequests);
+#endif
   }
 } /* MenuTeamPoll */
 
@@ -668,12 +666,12 @@ MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc
   team->chgFunc = chgFunc;
   team->upFunc = upFunc;
   /* team state */
-#ifdef STATES
+#ifndef OLDMENUS
   team->cTeam = XBTS_Invalid;
 #endif
   team->sSprite = CreateTextSprite (teamText[team->cTeam], (x + 1) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* team state request */
-#ifdef STATES
+#ifndef OLDMENUS
   team->lTeam = XBTS_Invalid;
 #endif
   team->lSprite = CreateTextSprite (teamText[team->lTeam], (x + w/4) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);

@@ -484,17 +484,42 @@ Server_ReceiveDgramPort (unsigned id, unsigned short port)
 } /* Server_ReceiveDgramPort */
 
 /*
- * receive host state changes locally
- * currently also used by standard's toggle feature
+ * receive and resend host state changes, local use only
  */
-void
+static void
 Server_ReceiveHostState (unsigned id, XBHostState state)
 {
   if (Network_ReceiveHostState (id, state) ) {
+    Server_SendHostState(id, state);
   } else {
     Dbg_Server("received invalid host state\n");
   }
 } /* Server_ReceiveHostState */
+
+/*
+ * return if host state request from id for host to state is granted
+ */
+static XBBool
+Server_GrantsHostRequest(unsigned id, unsigned host, XBHostState state)
+{
+  /* never grant the None request */
+  if (state == XBHS_None) {
+    return XBFalse;
+  }
+  /* distinguish server and client requests */
+  if (id==0) {
+    /* grant any server request unless request equals current */
+    return (Network_GetHostState(host)!=state);
+  } else if (id == host) {
+    /* grant certain client requests for self */
+    switch (Network_GetHostState(host)) {
+    case XBHS_Ready: return (state == XBHS_In);
+    case XBHS_In:  return (state == XBHS_Ready);
+    default: return XBFalse;
+    }
+  }
+  return XBFalse;
+} /* Server_GrantsHostRequest */
 
 /*
  * receive host state request from id for host to state
@@ -502,27 +527,21 @@ Server_ReceiveHostState (unsigned id, XBHostState state)
 void
 Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 {
-  XBBool grant;
+  XBHostState *req;
+  /* check if request is valid */
   if (Network_ReceiveHostStateReq (id, host, state) ) {
+    /* first send request data to all clients */
     Server_SendHostStateReq(id, host, state);
-    if (id==0) {
-      /* grant any server request, make sure it makes sense in HostChangeLocal */
-      Dbg_Server("granting server request: #%u->%u\n", host, state);
+    /* check if request is granted */
+    if (Server_GrantsHostRequest(id,host,state)) {
+      Dbg_Server("granting host request #%u: #%u->%u\n", id, host, state);
       Server_ReceiveHostState(host, state);
-      Server_SendHostState(host, state);
-    } else if (id == host) {
-      /* grant certain client requests for self */
-      grant = XBFalse;
-      switch (Network_GetHostState(host)) {
-      case XBHS_Ready: grant = (state == XBHS_In); break;
-      case XBHS_In:  grant = (state == XBHS_Ready); break;
-      default: break;
-      }
-      if (grant) {
-	Dbg_Server("granting client request: #%u->%u\n", host, state);
-	Server_ReceiveHostState(host, state);
-	Server_SendHostState(host, state);
-      }
+    }
+    /* reprocess host's request */
+    req = Network_GetHostStateReq(host);
+    if (Server_GrantsHostRequest(host,host,req[host])) {
+      Dbg_Server("granting host request #%u: #%u->%u\n", host, host, req[host]);
+      Server_ReceiveHostState(host, state);
     }
     /* clients agree on a host state */
     if (Network_HostReqClientsAgree(host,state)) {
@@ -544,16 +563,37 @@ Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 } /* Server_ReceiveHostStateReq */
 
 /*
- * receive team state change locally
+ * receive and resend team state change, local use only
  */
 static void
 Server_ReceiveTeamState (unsigned id, unsigned player, XBTeamState state)
 {
   if (Network_ReceiveTeamState (id, player, state) ) {
+    Server_SendTeamState(id, player, state);
   } else {
     Dbg_Server("received invalid team state\n");
   }
 } /* Server_ReceiveTeamState */
+
+/*
+ * return if team request from id for host to state is granted
+ */
+static XBBool
+Server_GrantsTeamRequest(unsigned id, unsigned host, unsigned player, XBTeamState state)
+{
+  if (id==0) {
+    /* grant any server request for server */
+    Dbg_Server("granting team request #%u: #%u(%u)->%u\n", id, host, player, state);
+    Server_ReceiveTeamState(host, player, state);
+    return XBTrue;
+  } else if (Network_TeamReqClientsAgree(host,player,state)) {
+    /* grant client request if they agree */
+    Dbg_Server("granting joint team request #%u(%u)->%u\n", host, player, state);
+    Server_ReceiveTeamState(host, player, state);
+    return XBTrue;
+  }
+  return XBFalse;
+} /* Server_GrantsTeamRequest */
 
 /*
  * receive team state request from id for host:player to state
@@ -561,30 +601,20 @@ Server_ReceiveTeamState (unsigned id, unsigned player, XBTeamState state)
 void
 Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState state)
 {
-  XBTeamState old, new;
   XBTeamState *req;
   unsigned i, p;
   if (Network_ReceiveTeamStateReq (id, host, player, state) ) {
+    /* send request data to all hosts */
     Server_SendTeamStateReq(id, host, player, state);
-    old = Network_GetTeamState(host,player);
-    new = old;
-    if (id==0) {
-      /* grant any server request for server */
-      Dbg_Server("granting server request: #%u(%u)->%u\n", host, player, state);
+    /* process request */
+    if (Server_GrantsTeamRequest(id, host, player, state)) {
+      /* send new team data */
       Server_ReceiveTeamState(host, player, state);
       Server_SendTeamState(host, player, state);
-      new = state;
-    } else if (Network_TeamReqClientsAgree(host,player,state)) {
-      /* grant client request if they agree */
-      Dbg_Server("granting client request: #%u(%u)->%u\n", host, player, state);
-      Server_ReceiveTeamState(host, player, state);
-      Server_SendTeamState(host, player, state);
-      new = state;
-    }
-#ifdef STATES
-    /* check for mode change */
-    if (new != old && (new == XBTS_None || old <= XBTS_None) ) {
-      if (new == XBTS_None) {
+      Dbg_Server("team #%u(%u) changed to %u, mode %s\n",host,player,state, teamMode ? "teams" : "chaos");
+      /* check for mode change */
+      if (teamMode && (state == XBTS_None) ) {
+	/* change to chaos */
 	for (i=0; i<MAX_HOSTS; i++) {
 	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
 	    if (Network_GetTeamState(i,p) != XBTS_Invalid) {
@@ -595,7 +625,8 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	}
 	Dbg_Server("changed to chaos mode!\n");
 	teamMode = XBFalse;
-      } else {
+      } else if (!teamMode && (state > XBTS_None) ) {
+	/* change to teams */
 	for (i=0; i<MAX_HOSTS; i++) {
 	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
 	    if (Network_GetTeamState(i,p) != XBTS_Invalid) {
@@ -609,7 +640,6 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	teamMode = XBTrue;
       }
     }
-#endif
   } else {
     Dbg_Server("received invalid team state request\n");
   }
@@ -991,7 +1021,6 @@ Server_SendAllConfigs (unsigned id)
     if (client == 0 || S2C_Connected (client) ) {
       /* send game configs to client */
       S2C_SendGameConfig (id, client, client ? atomArrayHost0[client] : atomLocal);
-#ifdef STATES
       S2C_SendHostState(id, client, Network_GetHostState(client));
       hReq = Network_GetHostStateReq(client);
       for (rclient=0; rclient<MAX_HOSTS; rclient++) {
@@ -999,13 +1028,11 @@ Server_SendAllConfigs (unsigned id)
 	  S2C_SendHostStateReq(id, rclient, client, hReq[rclient]);
 	}
       }
-#endif
       /* send player configs to client*/
       for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
 	atom = Network_GetPlayer (client, player);
 	if (ATOM_INVALID != atom) {
 	  S2C_SendPlayerConfig (id, client, player, atom);
-#ifdef STATES
 	  S2C_SendTeamState(id, client, player, Network_GetTeamState(client,player));
 	  tReq = Network_GetTeamStateReq(client,player);
 	  for (rclient=0; rclient<MAX_HOSTS; rclient++) {
@@ -1013,7 +1040,6 @@ Server_SendAllConfigs (unsigned id)
 	      S2C_SendTeamStateReq(id, rclient, client, player, tReq[rclient]);
 	    }
 	  }
-#endif
 	}
       }
       Dbg_Server("Queued data for host #%u to %u\n", client, id);
