@@ -791,7 +791,7 @@ char **argv;
 	    if (select(1, &rs, NULL, NULL, &tv) > 0 && FD_ISSET(0, &rs))
 	      {
 		n = read(0, command_buff, 8);
-		if ((n == 0) || (n < 0  && errno != EINTR)) {
+		if ((n == 0) || (n < 0 && errno != EINTR && errno != EAGAIN)) {
 		  fprintf(stderr, "Parent was killed, bailing out ...\n");
 		  exit(0);
 		}
@@ -875,7 +875,7 @@ char **argv;
 		      {
 			server_unload_sound(*++cmd);
 			write(1, cmd, 1);
-		      }
+[6~		      }
 		    n -= 2 * sizeof(int);
 		    cmd++;
 		  }
