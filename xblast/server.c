@@ -340,7 +340,7 @@ Server_StreamEvent (unsigned clientID, XBServerConstants code)
     Dbg_Server("all queued data sent to host #%u\n", clientID);
     return XBFalse;
   case XBSC_StreamBusy:
-    Dbg_Server("partial send of queued data to host #%u\n", clientID);
+    /* Dbg_Server("data waits to be sent to host #%u\n", clientID); */
     return XBFalse;
   case XBSC_StreamClosed:
     Dbg_Server("stream to host #%u fully disconnected\n", clientID);
@@ -378,11 +378,15 @@ Server_DgramEvent (unsigned clientID, XBServerConstants code)
   case XBSC_Timeout:
     Dbg_Server("dgram to host #%u timed out, disconnecting\n", clientID);
     break;
+  case XBSC_DgramClosed:
+    Dbg_Server("dgram to host #%u removed\n", clientID);
+    return XBFalse;
   default:
     Dbg_Server("unknown event (%u) on dgram to host #%u, disconnecting\n",code ,clientID);
   }
   /* initiate disconnection of stream */
   Server_StreamDisconnect(clientID);
+  Server_SendDisconnectInfo(clientID);
   /* clear host data */
   Network_ClearHost(clientID);
   /* queue event for GUI display */
@@ -600,7 +604,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	    }
 	  }
 	}
-	Dbg_Server("changed to team mode!");
+	Dbg_Server("changed to team mode!\n");
 	teamMode = XBTrue;
       }
     }

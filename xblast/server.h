@@ -45,6 +45,7 @@ typedef enum {
   XBSC_StreamWaiting,   /* all queued data sent on stream */
   XBSC_StreamBusy,      /* queued data on stream partially sent */
   XBSC_StreamClosed,    /* stream has been removed */
+  XBSC_DgramClosed,     /* dgram has been removed */
 } XBServerConstants;
 /*
  * global prototypes
