@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -36,7 +36,6 @@
  */
 typedef struct {
   XBCommStream stream;
-  unsigned     serial;
 } XBCommToCentral;
 
 /*
@@ -44,22 +43,23 @@ typedef struct {
  */
 
 /*
- *
+ * central sends data
  */
-static XBCommResult 
+static XBCommResult
 HandleDataAvailable (XBCommStream *toCentral, const XBTelegram *tele)
 {
   const void     *data;
   size_t          len;
-
   assert (toCentral != NULL);
   /* get telegramm data */
   data = Net_TeleData (tele, &len);
   switch (Net_TeleID (tele)) {
   case XBT_ID_PlayerConfig:
+    /* Dbg_X2C("receiving player config from central\n"); */
     User_ReceivePlayerConfig (data);
     break;
   case XBT_ID_PID:
+    Dbg_X2C("receiving pid from central\n");
     User_ReceivePlayerPID (data);
     break;
   default:
@@ -69,14 +69,14 @@ HandleDataAvailable (XBCommStream *toCentral, const XBTelegram *tele)
 } /* HandleDataAvailable */
 
 /*
- *
+ * central sends end of data
  */
-static XBCommResult 
+static XBCommResult
 HandleDataNotAvailable (XBCommStream *toCentral, const XBTelegram *tele)
 {
   switch (Net_TeleID (tele)) {
   case XBT_ID_PlayerConfig:
-    Dbg_Out("No more players disconnecting\n");
+    Dbg_X2C("No more players, disconnecting\n");
     User_NoMorePlayers();
     User_SendDisconnect();
     break;
@@ -91,7 +91,7 @@ HandleDataNotAvailable (XBCommStream *toCentral, const XBTelegram *tele)
 /*
  * handle telegrams from central
  */
-static XBCommResult 
+static XBCommResult
 HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
 {
   assert (stream != NULL);
@@ -103,14 +103,14 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
   case XBT_COT_DataNotAvailable:
     return HandleDataNotAvailable (stream, tele);
   default:
-    return XCR_Error; 
+    return XCR_Error;
   }
 } /* HandleTelegram */
 
 /*
- *
+ * delete handler
  */
-static XBCommResult 
+static XBCommResult
 DeleteToCentral (XBComm *comm)
 {
   /* delete communication */
@@ -119,21 +119,32 @@ DeleteToCentral (XBComm *comm)
   free (comm);
   /* inform application */
   User_SetDisconnected ();
+  Dbg_Out("X2C: tcp connection to central removed\n");
   return XCR_OK;
 } /* DeleteToCentral */
 
 /*
- * 
+ * handle stream events
  */
-static void
-ErrorToCentral (XBCommStream *comm)
+static XBBool
+EventToCentral (XBCommStream *comm, const XBStreamEvent ev)
 {
-  /* inform application */
-  User_NotifyError ();
-} /* ErrorToCentral */
+  switch (ev) {
+  case XBST_IOREAD: return XBTrue; break;
+  case XBST_IOWRITE: return XBTrue; break;
+  case XBST_EOF: return XBTrue; break;
+  case XBST_WAIT: return XBFalse; break;
+  case XBST_BUSY: return XBFalse; break;
+  case XBST_CLOSE: return XBFalse; break;
+  default: return XBFalse;
+  }
+  /* TODO: implement this!
+  return User_StreamEvent(code);
+  */
+} /* EventFromCentral */
 
 /*
- * 
+ * create a tcp connection to central
  */
 XBComm *
 X2C_CreateComm (const CFGCentralSetup *cfg)
@@ -145,16 +156,44 @@ X2C_CreateComm (const CFGCentralSetup *cfg)
   /* create connection to server */
   pSocket = Net_ConnectInet (cfg->name, cfg->port);
   if (NULL == pSocket) {
+    Dbg_X2C("failed to create tcp socket\n");
     return NULL;
   }
+  Dbg_X2C("tcp connection to central %s:%u established\n", cfg->name, cfg->port);
   /* create communication data structure */
   toCentral = calloc (1, sizeof (*toCentral));
   assert (NULL != toCentral);
   /* set values */
-  Stream_CommInit (&toCentral->stream, COMM_ToCentral, pSocket, HandleTelegram, ErrorToCentral, DeleteToCentral);
-  /* that'S all */
+  Stream_CommInit (&toCentral->stream, COMM_ToCentral, pSocket, HandleTelegram, EventToCentral, DeleteToCentral);
+  /* that's all */
   return &toCentral->stream.comm;
 } /* CommCreateToServer */
+
+/**************
+ * local data *
+ **************/
+
+/*
+ * return remote address in dot-representation
+ */
+const char *
+X2C_CentralName (XBComm *comm)
+{
+  return Net_RemoteName (comm->socket);
+} /* X2C_CentralName */
+
+/*
+ * return local address in dot-representation
+ */
+const char *
+X2C_LocalName (XBComm *comm)
+{
+  return Net_LocalName (comm->socket);
+} /* X2C_LocalName */
+
+/**************
+ * queue data *
+ **************/
 
 /*
  * query player config from central
@@ -169,8 +208,7 @@ X2C_QueryPlayerConfig (XBComm *comm)
   assert (stream->sndQueue != NULL);
   /* send data */
   Socket_RegisterWrite (CommSocket (&stream->comm));
-  Net_SendTelegram (stream->sndQueue, 
-		    Net_CreateTelegram (XBT_COT_RequestData, XBT_ID_PlayerConfig, 0, NULL, 0) );
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_RequestData, XBT_ID_PlayerConfig, 0, NULL, 0) );
 } /* X2C_QueryPlayerConfig */
 
 /*
@@ -183,10 +221,10 @@ X2C_SendPlayerConfig (XBComm *comm, XBAtom atom)
 
   /* sanity check */
   assert (stream != NULL);
-  assert (stream->sndQueue != NULL);  
+  assert (stream->sndQueue != NULL);
   /* send database section */
   Socket_RegisterWrite (CommSocket (&stream->comm));
-  SendPlayerConfig (CT_Local, stream->sndQueue, XBT_COT_SendData, 0, atom, XBTrue); // XBCC to central
+  SendPlayerConfig (CT_Local, stream->sndQueue, XBT_COT_SendData, 0, atom, XBTrue);
 } /* X2C_SendPlayerConfig */
 
 /*
@@ -198,10 +236,9 @@ X2C_SendGameStat (XBComm *comm, int numPlayers, int *PID, int *Score)
   XBCommStream *stream = (XBCommStream *) comm;
   char          tmp[256];
   int           i;
-
   /* sanity check */
   assert (stream != NULL);
-  assert (stream->sndQueue != NULL);  
+  assert (stream->sndQueue != NULL);
   /* send shit */
   memcpy(tmp,&numPlayers,4);
   for(i=0;i<numPlayers;i++) {
@@ -209,8 +246,7 @@ X2C_SendGameStat (XBComm *comm, int numPlayers, int *PID, int *Score)
     memcpy(tmp+8+i*8,Score+i,4);
   }
   Socket_RegisterWrite (CommSocket (&stream->comm));
-  Net_SendTelegram (stream->sndQueue, 
-		    Net_CreateTelegram (XBT_COT_SendData, XBT_ID_GameStat, 0, tmp, 4+numPlayers*8) );
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_SendData, XBT_ID_GameStat, 0, tmp, 4+numPlayers*8) );
 } /* X2C_SendGameStat */
 
 /*
@@ -223,30 +259,12 @@ X2C_SendDisconnect (XBComm *comm)
 
   /* inform host about disconnect request */
   Socket_RegisterWrite (CommSocket (&stream->comm));
-  Net_SendTelegram (stream->sndQueue, 
-		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostDisconnected, 0, NULL, 0) );
-  Net_SendTelegram (stream->sndQueue, 
-		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_RequestDisconnect, 0, NULL, 0) );
-} /* S2C_Disconnect */
-
-
-/*
- * return address of server in dot-represantation
- */
-const char *
-X2C_CentralName (XBComm *comm)
-{
-  return Net_RemoteName (comm->socket);
-} /* C2S_ServerName */
-
-/*
- * return address of client (local host) in dot-represantation
- */
-const char *
-X2C_LocalName (XBComm *comm)
-{
-  return Net_LocalName (comm->socket);
-} /* C2S_ClientName */
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostDisconnected, 0, NULL, 0) );
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_RequestDisconnect, 0, NULL, 0) );
+  /* clear the communication, prepare for automatic shutdown */
+  User_SetDisconnected();
+  stream->prepFinish = XBTrue;
+} /* X2C_SendDisconnect */
 
 /*
  * end of file com_to_central.c
