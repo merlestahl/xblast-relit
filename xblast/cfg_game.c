@@ -49,15 +49,18 @@ static CFGGame defaultGame = {
     XBFalse,   /* bot */
     XBFalse,   /* beep */
     XBFalse,   /* Music */
-    2,         /* number of rec lives (of valid if 1. XBTrue) */ 
+    2,         /* number of rec lives (of valid if 1. XBTrue) */
+    1,         /* mask bytes for dgram */
   },
   {
-    0,
-    { ATOM_INVALID, ATOM_INVALID, ATOM_INVALID, ATOM_INVALID, ATOM_INVALID, ATOM_INVALID, }, 
-    { XBPC_None, XBPC_None, XBPC_None, XBPC_None, XBPC_None, XBPC_None, },
-    { XBPH_None, XBPH_None, XBPH_None, XBPH_None, XBPH_None, XBPH_None, },
-    { XBPT_None, XBPT_None, XBPT_None, XBPT_None, XBPT_None, XBPT_None, },
-    { COLOR_INVALID, COLOR_INVALID, COLOR_INVALID, COLOR_INVALID, COLOR_INVALID, COLOR_INVALID, },
+    0,         /* num of players */
+    { ATOM_INVALID, },     /* player name atom */
+    { XBPC_None, },        /* player control */
+    { XBPH_None, },        /* player host */
+    { XBPT_Invalid, },     /* player team */
+    { COLOR_INVALID, },    /* player team color */
+    { 0, },                /* player PID */
+    { 0, },                /* player id */
   },
   {
     "localhost", /* hostname */
@@ -69,7 +72,14 @@ static CFGGame defaultGame = {
     XBFalse,     /* beep if new client */
     0,           /* Music */
     "unnamed",   /* name of the game */
-  }
+  },
+  {
+    6,           /* max hosts */
+    6,           /* max players */
+    6,           /* num local players */
+    1,           /* max mask bytes */
+    { 0,0,0 },   /* version */
+  },
 };
 /* conversion table for player control (alphanumeric sort by key) */
 static DBToInt convControlTable[XBPC_NUM+1] = {
@@ -112,10 +122,10 @@ static DBToInt convHostTable[XBPH_NUM+1] = {
 };
 /* conversion table for player teams (alphanumeric sort by key) */
 static DBToInt convTeamTable[XBPT_NUM+1] = {
-  { "Blue",   XBPT_Blue,  },
-  { "Green",  XBPT_Green, },
-  { "None",   XBPT_None,  },
-  { "Red",    XBPT_Red,   },
+  { "Blue",      XBPT_Blue,  },
+  { "Green",     XBPT_Green, },
+  { "None",      XBPT_None,  },
+  { "Red",       XBPT_Red,   },
   /* terminator */
   { NULL,     XBPT_NUM,   },
 };
@@ -174,6 +184,7 @@ StoreAnyGameSetup (DBRoot *db, XBAtom atom, const CFGGameSetup *game)
   DB_CreateEntryInt  (section, atomMusic,         game->Music);
   DB_CreateEntryInt  (section, atomInfoTime,      game->infoTime); // LRF
   DB_CreateEntryInt  (section, atomLevelOrder,    game->levelOrder);
+  DB_CreateEntryInt  (section, atomMaskBytes,     game->maskBytes);
   /* team mode */
   if (NULL != (key = DB_IntToString (convTeamModeTable, (int) game->teamMode) ) ) {
     DB_CreateEntryString (section, atomTeamMode, key);
@@ -253,7 +264,6 @@ static void
 StoreAnyGameHost (DBRoot *db, XBAtom atom, const CFGGameHost *host)
 {
   DBSection *section;
-  
   /* sanity check */
   assert (db != NULL);
   assert (ATOM_INVALID != atom);
@@ -318,7 +328,55 @@ StoreGameVersion (CFGType cfgType, XBAtom atom, const XBVersion *ver)
 } /* StoreGameVersion */
 
 /*
- *
+ * store constants in any database
+ */
+extern void
+StoreAnyGameConst (DBRoot *db, XBAtom atom, const CFGGameConst *con)
+{
+  DBSection *section;
+  /* sanity check */
+  assert (db != NULL);
+  assert (ATOM_INVALID != atom);
+  assert (NULL != con);
+  /* create new game section */
+  section = DB_CreateSection (db, atom);
+  assert (NULL != section);
+  /* store version data */
+  DB_CreateEntryInt  (section, atomMaxHosts, con->maxhosts);
+  DB_CreateEntryInt  (section, atomMaxPlayers, con->maxplayers);
+  DB_CreateEntryInt  (section, atomMaxLocals, con->maxlocals);
+  DB_CreateEntryInt  (section, atomMaxMaskBytes, con->maxbytes);
+  DB_CreateEntryInt  (section, atomVersionMajor, (int) con->version.major);
+  DB_CreateEntryInt  (section, atomVersionMinor, (int) con->version.minor);
+  DB_CreateEntryInt  (section, atomVersionPatch, (int) con->version.patch);
+} /* StoreAnyGameConst */
+
+/*
+ * store constants in config database
+ */
+void
+StoreGameConst (CFGType cfgType, XBAtom atom, const CFGGameConst *con)
+{
+  StoreAnyGameConst (GetDB (cfgType), atom, con);
+} /* StoreGameConst */
+
+/*
+ * store local constants in config database
+ */
+void
+StoreGameConstLocal (CFGType cfgType, XBAtom atom)
+{
+  CFGGameConst con;
+  con.maxhosts = MAX_HOSTS;
+  con.maxplayers = MAX_PLAYER;
+  con.maxlocals = NUM_LOCAL_PLAYER;
+  con.maxbytes = MAX_MASK_BYTES;
+  memcpy(&con.version, &Ver_Local, sizeof(XBVersion));
+  StoreAnyGameConst (GetDB (cfgType), atom, &con);
+} /* StoreGameConstLocal */
+
+/*
+ * retrieve game setup from any database
  */
 XBBool
 RetrieveAnyGameSetup (const DBRoot *db, XBAtom atom, CFGGameSetup *game)
@@ -350,7 +408,7 @@ RetrieveAnyGameSetup (const DBRoot *db, XBAtom atom, CFGGameSetup *game)
   (void) DB_GetEntryBool (section, atomBot,           &game->bot);
   (void) DB_GetEntryBool (section, atomBeep,          &game->beep);
   (void) DB_GetEntryInt  (section, atomMusic,         (int *) &game->Music);
-
+  (void) DB_GetEntryInt  (section, atomMaskBytes,     &game->maskBytes);
   /* team mode */
   if (DCR_Okay != DB_ConvertEntryInt (section, atomTeamMode, (int *) &game->teamMode, convTeamModeTable) ) {
     game->teamMode = XBTM_None;
@@ -360,13 +418,34 @@ RetrieveAnyGameSetup (const DBRoot *db, XBAtom atom, CFGGameSetup *game)
 } /* RetrieveGameConfig */
 
 /*
- *
+ * retrieve game setup from config database
  */
 XBBool
 RetrieveGameSetup (CFGType cfgType, XBAtom atom, CFGGameSetup *game)
 {
   return RetrieveAnyGameSetup (GetDB (cfgType), atom, game);
-} /* RetrieveLocalGameSetup */
+} /* RetrieveGameSetup */
+
+/*
+ * fill default player data, call only once when accessing game players
+ */
+static void
+DefaultPlayerData()
+{
+  static int init = 0;
+  int p;
+  if (init == 0) {
+    for (p = 1; p < MAX_PLAYER; p++) {
+      defaultGame.players.player[p] = defaultGame.players.player[0];
+      defaultGame.players.control[p] = defaultGame.players.control[0];
+      defaultGame.players.host[p] = defaultGame.players.host[0];
+      defaultGame.players.team[p] = defaultGame.players.team[0];
+      defaultGame.players.PID[p] = defaultGame.players.PID[0];
+      defaultGame.players.playerID[p] = defaultGame.players.playerID[0];
+    }
+    init = 1;
+  }
+} /* DefaultPlayerData */
 
 /*
  * copy GamePlayers data from any database to struct
@@ -377,10 +456,10 @@ RetrieveAnyGamePlayers (const DBRoot *db, XBAtom atom, CFGGamePlayers *game)
   int i;
   const DBSection *section;
   const char *s;
-
   assert (NULL != db);
   assert (NULL != game);
   /* set defaults */
+  DefaultPlayerData();
   memcpy (game, &defaultGame.players, sizeof (CFGGamePlayers));
   /* find according db section */
   section = DB_GetSection (db, atom);
@@ -409,7 +488,7 @@ RetrieveAnyGamePlayers (const DBRoot *db, XBAtom atom, CFGGamePlayers *game)
       game->host[i] = XBPH_None;
     }
     if (DCR_Okay != DB_ConvertEntryInt (section, atomArrayTeam0[i], (int *) &game->team[i], convTeamTable) ) {
-      game->team[i] = XBPT_None;
+      game->team[i] = XBPT_Invalid;
     }
     switch (game->team[i]) {
     case XBPT_Red:   game->teamColor[i] = COLOR_RED;   	 break;
@@ -510,7 +589,53 @@ RetrieveGameVersion (CFGType cfgType, XBAtom atom, XBVersion *ver)
 } /* RetrieveGameVersion */
 
 /*
- * save game config at once 
+ * get game constants any database
+ */
+extern XBBool
+RetrieveAnyGameConst (const DBRoot *db, XBAtom atom, CFGGameConst *con)
+{
+  const DBSection *section;
+  int maj, min, pat;
+  assert(NULL != con);
+  /* set default */
+  memcpy(con, &defaultGame.constants, sizeof(CFGGameConst));
+  /* find according db section */
+  section = DB_GetSection (db, atom);
+  if (NULL == section) {
+    return XBFalse;
+  }
+  /* extract constants */
+  (void) DB_GetEntryInt (section, atomMaxHosts, &con->maxhosts);
+  (void) DB_GetEntryInt (section, atomMaxPlayers, &con->maxplayers);
+  (void) DB_GetEntryInt (section, atomMaxLocals, &con->maxlocals);
+  (void) DB_GetEntryInt (section, atomMaxMaskBytes, &con->maxbytes);
+  /* now extract version data */
+  if (! DB_GetEntryInt (section, atomVersionMajor, &maj) ) {
+    return XBTrue;
+  }
+  if (! DB_GetEntryInt (section, atomVersionMinor, &min) ) {
+    return XBTrue;
+  }
+  if (! DB_GetEntryInt (section, atomVersionPatch, &pat) ) {
+    return XBTrue;
+  }
+  con->version.major = maj & 0xFF;
+  con->version.minor = min & 0xFF;
+  con->version.patch = pat & 0xFF;
+  return XBTrue;
+} /* RetrieveAnyGameConst */
+
+/*
+ * get game constants from config database
+ */
+XBBool
+RetrieveGameConst (CFGType cfgType, XBAtom atom, CFGGameConst *con)
+{
+  return RetrieveAnyGameConst (GetDB (cfgType), atom, con);
+} /* RetrieveGameConst */
+
+/*
+ * save game config at once
  */
 void
 StoreGame (CFGType cfgType, XBAtom atom, const CFGGame *cfg)
@@ -520,12 +645,13 @@ StoreGame (CFGType cfgType, XBAtom atom, const CFGGame *cfg)
   StoreGameSetup   (cfgType, atom, &cfg->setup);
   StoreGamePlayers (cfgType, atom, &cfg->players);
   StoreGameHost    (cfgType, atom, &cfg->host);
+  StoreGameConst   (cfgType, atom, &cfg->constants);
 } /* StoreGame */
 
 /*
- * load game config at once
+ * retrieve game config at once
  */
-XBBool 
+XBBool
 RetrieveGame (CFGType cfgType, XBAtom atom, CFGGame *cfg)
 {
   XBBool result = XBTrue;
@@ -541,12 +667,12 @@ RetrieveGame (CFGType cfgType, XBAtom atom, CFGGame *cfg)
   if (! RetrieveGameHost (cfgType, atom, &cfg->host)) {
     result = XBFalse;
   }
+  (void) RetrieveGameConst (cfgType, atom, &cfg->constants);
   return result;
 } /* RetrieveGame */
 
-
 /*
- * 
+ * load game config from file
  */
 void
 LoadGameConfig (void)
@@ -561,6 +687,7 @@ LoadGameConfig (void)
     return;
   }
   /* set default values */
+  DefaultPlayerData();
   StoreGame (CT_Local, atomLocal,  &defaultGame);
   StoreGame (CT_Local, atomServer, &defaultGame);
   StoreGame (CT_Local, atomClient, &defaultGame);

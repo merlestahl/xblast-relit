@@ -85,13 +85,13 @@ typedef enum {
 /* game player config  */
 typedef struct {
   int             num;
-  int             PID[MAX_PLAYER];
-  int             playerID[MAX_PLAYER];
   XBAtom          player[MAX_PLAYER];
   XBPlayerControl control[MAX_PLAYER];
   XBPlayerHost    host[MAX_PLAYER];
   XBPlayerTeam    team[MAX_PLAYER];
   XBColor         teamColor[MAX_PLAYER];
+  int             PID[MAX_PLAYER];
+  int             playerID[MAX_PLAYER];
 } CFGGamePlayers;
 
 /* team modes */
@@ -121,6 +121,7 @@ typedef struct {
   XBBool     beep;
   SND_Id     Music;
   int        recLives;
+  int        maskBytes;
 } CFGGameSetup;
 
 /* connection to host */
@@ -136,14 +137,24 @@ typedef struct {
   const char *game;
 } CFGGameHost;
 
+/* host constants */
+typedef struct {
+  int           maxhosts;
+  int           maxplayers;
+  int           maxlocals;
+  int           maxbytes;
+  XBVersion     version;
+} CFGGameConst;
+
 /* all in one */
 typedef struct {
   CFGGameSetup   setup;
   CFGGamePlayers players;
   CFGGameHost    host;
+  CFGGameConst   constants;
 } CFGGame;
 
-/* 
+/*
  * global prototypes
  */
 extern void LoadGameConfig (void);
@@ -155,6 +166,9 @@ extern void StoreGameHost    (CFGType, XBAtom atom, const CFGGameHost *);
 extern void StoreGameSetup   (CFGType, XBAtom atom, const CFGGameSetup *);
 extern void StoreGamePlayers (CFGType, XBAtom atom, const CFGGamePlayers *);
 extern void StoreGameVersion (CFGType cfgType, XBAtom atom, const XBVersion *ver);
+extern void StoreGameConst   (CFGType cfgType, XBAtom atom, const CFGGameConst *con);
+
+extern void StoreGameConstLocal (CFGType cfgType, XBAtom atom);
 
 extern XBBool RetrieveGame        (CFGType, XBAtom atom, CFGGame *);
 extern XBBool RetrieveGamePlayers (CFGType, XBAtom atom, CFGGamePlayers *);
