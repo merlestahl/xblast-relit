@@ -102,11 +102,12 @@ static const char *stateText[NUM_XBHS] = {
 };
 
 static const char *teamText[NUM_XBTS] = {
-  "",        /* XBHS_Invalid*/
-  "None",    /* XBHS_None */
-  "Red", /* "Team: Red" */
-  "Green", /* "Team: Green" */
-  "Blue", /* "Team: Blue" */
+  "",        /* XBTS_Invalid */
+  "None",    /* XBTS_None */
+  "Red",     /* XBTS_Red */
+  "Green",   /* XBTS_Green */
+  "Blue",    /* XBTS_Blue */
+  "Out",     /* XBTS_Out */
 };
 
 /*******************
@@ -588,7 +589,7 @@ MenuTeamSelect (XBMenuItem *ptr)
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
 
   assert (NULL != team);
-  /* first local request, init to current */
+  /* first local request, init to current, if necessary */
   if (team->lTeam == XBTS_Invalid) {
     team->lTeam = team->cTeam;
   }
@@ -629,6 +630,7 @@ MenuTeamPoll (XBMenuItem *ptr)
 #endif
   assert (NULL != team);
   assert (NULL != team->upFunc);
+  /* update team data */
   if ( (*team->upFunc) ( team->id, team->player, &team->cTeam, team->cTeamReq) ) {
     assert (team->cTeam < NUM_XBTS);
     /* reset local request if state invalid */

@@ -83,7 +83,7 @@ static XBTeamState   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
 
 /* constant team color assignment for team states */
 const XBColor teamColors[NUM_XBTS] = {
-  COLOR_INVALID, COLOR_INVALID, COLOR_RED, COLOR_GREEN, COLOR_BLUE,
+  COLOR_INVALID, COLOR_INVALID, COLOR_RED, COLOR_GREEN, COLOR_BLUE, COLOR_INVALID,
 };
 
 /***************
@@ -481,7 +481,7 @@ Network_CreateGlobalGameConfig(CFGGame *cfg)
 {
   CFGGamePlayers localcfg;
   unsigned char t[NUM_XBTS];
-  unsigned char p;
+  unsigned char p, save;
   XBTeamState team = XBTS_Invalid;
   unsigned char id, pl, host;
   assert(cfg != NULL);
@@ -505,12 +505,17 @@ Network_CreateGlobalGameConfig(CFGGame *cfg)
       return XBGC_Error;
     }
     /* add each player */
+    save = p;
     for (pl = 0; pl < localcfg.num; pl ++) {
+      team = Network_GetTeamState(id,pl);
+      if (team == XBTS_Out) {
+	Dbg_Network("player %u(%u) is out, ignoring\n");
+	continue;
+      }
       if (p >= MAX_PLAYER) {
 	Dbg_Network("more players than I can handle (=%u)!\n", MAX_PLAYER);
 	return XBGC_TooManyPlayers;
       }
-      team = Network_GetTeamState(id,pl);
       cfg->players.player[p] = Network_GetPlayer (id, pl);
       if (ATOM_INVALID == cfg->players.player[p]) {
 	Dbg_Network("player #%u(%u) has no name, failure\n", id, pl);
@@ -526,6 +531,9 @@ Network_CreateGlobalGameConfig(CFGGame *cfg)
       Dbg_Network("adding player #%u(%u)=%s, team %u\n", id, pl, GUI_AtomToString(cfg->players.player[p]), team);
       p += 1;
       t[team] += 1;
+    }
+    if (save == p) {
+      Dbg_Network("host %u has no active players, will only watch/chat!\n");
     }
   }
   cfg->players.num = p;
