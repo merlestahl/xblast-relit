@@ -232,12 +232,11 @@ ClearPlayerAction (PlayerAction *playerAction)
     playerAction[player].bomb    = XBFalse;
     playerAction[player].special = XBFalse;
     playerAction[player].pause   = XBFalse;
+    playerAction[player].suicide = XBFalse;
     playerAction[player].abort   = ABORT_NONE;
-    /* Skywalker */
     playerAction[player].laola = XBFalse;
     playerAction[player].looser = XBFalse;
     playerAction[player].away = XBTrue;
-    /* */
   }
 } /* ClearPlayerAction */
 
