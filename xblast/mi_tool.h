@@ -96,6 +96,7 @@ extern MENU_ID MenuAddHButton (int x, int y, int w, const char *text, MIC_button
 extern MENU_ID MenuAddVButton (int x, int y, int h, const char *text, MIC_button func, void *funcData);
 extern MENU_ID MenuAddToggle (int x, int y, int w, const char *text, XBBool *pState);
 extern MENU_ID MenuAddLabel (int x, int y, int w, const char *text);
+extern MENU_ID MenuAddLabel2 (int x, int y, int w, const char *text);
 extern MENU_ID MenuAddComboInt (int x, int y, int w_text, const char *text, int w,
 				int *value, XBComboEntryList *table);
 extern MENU_ID MenuAddComboBool (int x, int y, int w_text, const char *text, int w, XBBool *value);
