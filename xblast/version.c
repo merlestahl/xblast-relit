@@ -91,7 +91,6 @@ Version_Reset()
 {
   Dbg_Version("Resetting joint version\n");
   jointVersion = localVersion;
-  Version_ShowData();
 } /* Version_Reset */
 
 /*
@@ -131,7 +130,6 @@ Version_Join(const XBVersion *ver)
     if (Version_Compare(ver,&jointVersion)<0) {
       jointVersion = *ver;
     }
-    Version_ShowData();
   }
 } /* Version_Join */
 

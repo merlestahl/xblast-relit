@@ -1384,7 +1384,7 @@ Server_SendSync (XBNetworkEvent event)
       S2C_Sync (clientID, event);
     }
   }
-  Dbg_Out("queued sync %u to hosts\n", event);
+  Dbg_Server("queued sync %u to hosts\n", event);
 } /* Server_SendSync */
 
 /*

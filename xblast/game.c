@@ -713,7 +713,7 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
     }
     /* still alive, then local winner */
     won[i] = (player_stat[i].lives > 0);
-    Dbg_Game(" player %i, team %i \n",i,player_stat[i].team, won[i] ? "won" : "lost");
+    Dbg_Game(" player %i, team %i -> %s\n",i,player_stat[i].team, won[i] ? "won" : "lost");
     /* update winner counts */
     if (won[i]) {
       numWinners++;
