@@ -1,3 +1,136 @@
+2005-01-17 17:21  lodott
+
+	* com_dg_client.c: server bases udp timeout for clients only on
+	  receive interval now
+
+2005-01-17 17:17  lodott
+
+	* client.c, com_query.c, game_client.c, game_server.c: some minor
+	  output changes, removing a compiler warning
+
+2005-01-16 09:48  iskywalker
+
+	* net_socket.h: forgot a ifdef
+
+2005-01-15 18:41  iskywalker
+
+	* action.c, com_listen.c, com_query.c, common.h, net_socket.h,
+	  time.c, timeval.h, w32_joystick.c, w32_socket.c, xblastc.dsp:
+	  memory leak in joystick, abort loser problem correctted, cygwin,
+	  wms and mingw compatible now
+
+2005-01-15 13:48  lodott
+
+	* client.c: removing accidentally checked in line, adding a comment
+
+2005-01-15 13:40  lodott
+
+	* client.c, com_dgram.c, com_newgame.c, com_query.c, common.h,
+	  debug.c, server.c, timeval.h, util.c, w32_event.c: removing some
+	  more compiler warnings
+
+2005-01-15 10:41  iskywalker
+
+	* bot.c: fixed memory leak
+
+2005-01-14 23:20  iskywalker
+
+	* map.c: memory leak fixed
+
+2005-01-14 20:57  lodott
+
+	* cfg_level.c, cfg_stat.c: removing compiler warnings
+
+2005-01-14 14:46  lodott
+
+	* client.c, menu_network.c, server.c, w32_event.c, w32_image.c,
+	  w32_pixmap.c: removing some minor compiler warnings
+
+2005-01-14 14:20  alfie
+
+	* configure, configure.in: Updated version in configure.in also.
+
+2005-01-13 19:58  lodott
+
+	* map.c, version.c, version.h: activating slowMotionBurst for
+	  version 2.10.1
+
+2005-01-13 19:52  lodott
+
+	* debug.c, debug.h: debug output for version stuff
+
+2005-01-13 12:40  lodott
+
+	* str_util.c: fixing split error for strings with trailing spaces -
+	  from
+	  http://luc.saillard.free.fr/XBlast-TNT/patches/XBlast-TNT-str_util-memleak.patch
+
+2005-01-12 16:50  lodott
+
+	* client.c, network.c, network.h, server.c, version.c, version.h:
+	  calculate joint(=min) version of all connected hosts
+
+2005-01-12 16:48  lodott
+
+	* bomb.c, map.c: deactivating slowMotionBurst for release
+
+2005-01-12 14:21  alfie
+
+	* Makefile.am, Makefile.in, config.h.in: Added version.c to
+	  Makefile.am (rest is auto generated).
+
+2005-01-12 14:02  alfie
+
+	* Makefile.in, configure: Updated the generated files.
+
+2005-01-12 01:20  lodott
+
+	* cfg_game.c, cfg_game.h, client.c, network.c, network.h, server.c,
+	  version.c, version.h: basic version management for network games
+
+2005-01-11 23:44  lodott
+
+	* atom.c, atom.h, bomb.c, func.c, info.c, map.c, player.c,
+	  shrink.c: checking existence of level sections, adding missing
+	  default for ceilNasty
+
+2005-01-11 20:48  iskywalker
+
+	* atom.c, atom.h, bomb.c, bomb.h, map.c: slowmotionflame request
+	  from zorgzorg2
+
+2005-01-11 18:58  iskywalker
+
+	* config.h[DEAD]: delete old config
+
+2005-01-11 18:51  iskywalker
+
+	* mi_tool.c, random.c: new configure method with config.h, old fix
+	  for leveleditor
+
+2005-01-11 18:37  lodott
+
+	* client.c, client.h, game_client.c: clearing player actions at
+	  client before each level
+
+2005-01-11 18:33  iskywalker
+
+	* configure.in, color.h, common.h: new configure method with
+	  config.h
+
+2005-01-11 18:32  iskywalker
+
+	* xbconfig.h: oldconfig.h
+
+2005-01-11 18:30  iskywalker
+
+	* config.h[DEAD], config.h: changed old coinfig.h to configure
+	  config.h
+
+2005-01-11 16:33  lodott
+
+	* game.c: clear suicide flag for next player action
+
 2005-01-11 15:00  alfie
 
 	* game_server.c: Made MAX_REJECTS a define and default to 50.
