@@ -311,6 +311,20 @@ Dbg_Query(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_SOCKET) || !defined(__GNUC__)
+void
+Dbg_Socket(const char *fmt, ...)
+{
+#ifdef DEBUG_SOCKET
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"SOCKET: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #ifdef DEBUG_ALLOC
 /*
  *
