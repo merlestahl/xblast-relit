@@ -2,8 +2,8 @@
  * net_tele.h - telegrams for cleint/server communication
  *
  * $Id$
- * 
- * Program XBLAST 
+ *
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -21,13 +21,13 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #ifndef _NET_TELE_H
-#define _NET_TELE_H 
+#define _NET_TELE_H
 
 #include "xblast.h"
 #include "net_socket.h"
 
 /*
- * type declaratations
+ * type declarations
  */
 typedef struct _xb_telegram  XBTelegram;
 typedef struct _xb_snd_queue XBSndQueue;
@@ -36,6 +36,7 @@ typedef struct _xb_rcv_queue XBRcvQueue;
 /*
  * type definitions
  */
+
 /* cause of transmission */
 typedef enum {
   XBT_COT_Activate,         /* server demands activation */
@@ -47,6 +48,7 @@ typedef enum {
   /* --- */
   NUM_XBT_COT
 } XBTeleCOT;
+
 /* telegram object id */
 typedef enum {
   XBT_ID_GameConfig,        /* game data */
@@ -72,14 +74,16 @@ typedef enum {
   /* --- */
   NUM_XBT_ID
 } XBTeleID;
+
 /* result of i/o operations */
 typedef enum {
   XBT_R_IOError,   /* an error has occured during i/o operation */
   XBT_R_TeleError, /* an error has occured during parsing */
   XBT_R_Continue,  /* telegram has been partially send/received */
   XBT_R_Complete,  /* telegram has been completely send/received */
-  XBT_R_EndOfFile  /* stream was closed */ 
+  XBT_R_EndOfFile  /* stream was closed */
 } XBTeleResult;
+
 /* information object adress */
 typedef unsigned char XBTeleIOB;
 
@@ -89,12 +93,12 @@ typedef unsigned char XBTeleIOB;
 extern XBTelegram *Net_CreateTelegram (XBTeleCOT cot, XBTeleID id, XBTeleIOB iob, const void *data, size_t len);
 extern void        Net_DeleteTelegram (XBTelegram *tele);
 
-extern XBSndQueue  *Net_CreateSndQueue (XBBool server); 
+extern XBSndQueue  *Net_CreateSndQueue (XBBool server);
 extern void         Net_DeleteSndQueue (XBSndQueue *list);
 extern XBTeleResult Net_Send           (XBSndQueue *list, const XBSocket *pSocket);
 extern void         Net_SendTelegram   (XBSndQueue *list, XBTelegram *tele);
 
-extern XBRcvQueue  *Net_CreateRcvQueue  (XBBool server); 
+extern XBRcvQueue  *Net_CreateRcvQueue  (XBBool server);
 extern void         Net_DeleteRcvQueue  (XBRcvQueue *list);
 extern XBTeleResult Net_Receive         (XBRcvQueue *list, const XBSocket *pSocket);
 extern XBTelegram  *Net_ReceiveTelegram (XBRcvQueue *list);

@@ -1,9 +1,9 @@
 /*
- * net_tele.c - telegrams for cleint/server communication 
+ * net_tele.c - telegrams for cleint/server communication
  *
  * $Id$
- * 
- * Program XBLAST 
+ *
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -39,6 +39,7 @@
 typedef int (*WriteFunc) (const XBSocket *, const void *, size_t);
 typedef int (*ReadFunc)  (const XBSocket *, void *, size_t);
 
+/* details the parse state of a telegram */
 typedef enum {
   PS_Start,
   PS_Len,
@@ -49,6 +50,7 @@ typedef enum {
   PS_Stop
 } ParseState;
 
+/* extracted telegram information */
 struct _xb_telegram {
   XBTeleCOT       cot;
   XBTeleID        id;
@@ -58,27 +60,30 @@ struct _xb_telegram {
   XBTelegram     *next;
 };
 
+/* telegram queue */
 typedef struct _xb_any_queue {
   XBTelegram *first;
   XBTelegram *last;
 } XBAnyQueue;
 
+/* for sending */
 struct _xb_snd_queue {
   XBAnyQueue  any;
-  size_t      wIndex;
-  size_t      wLen;
-  char        wBuf[MAX_TOTAL_SIZE];
+  size_t      wIndex;                   /* next byte to write */
+  size_t      wLen;                     /* bytes to write */
+  char        wBuf[MAX_TOTAL_SIZE];     /* data to write */
 };
 
+/* for receiving */
 struct _xb_rcv_queue {
   XBAnyQueue  any;
-  size_t      rIndex;
-  size_t      rLen;
-  XBBool      rFlag;
-  ParseState  rState;
-  size_t      dCount;
-  char        rBuf[MAX_TOTAL_SIZE];
-  char        tBuf[MAX_TOTAL_SIZE];
+  size_t      rIndex;                   /* next byte to read */
+  size_t      rLen;                     /* length to be read */
+  XBBool      rFlag;                    /* flag to read more data */
+  ParseState  rState;                   /* current state of reading */
+  size_t      dCount;                   /* length of read data block */
+  char        rBuf[MAX_TOTAL_SIZE];     /* buffer read from socket */
+  char        tBuf[MAX_TOTAL_SIZE];     /* extracted telegram */
 };
 
 /*------------------------------------------------------------------------*
@@ -88,20 +93,27 @@ struct _xb_rcv_queue {
  *------------------------------------------------------------------------*/
 
 #ifdef DEBUG_TELE
+
+/*
+ * translate COT codes
+ */
 const char *
 StringCOT (XBTeleCOT cot)
 {
   switch (cot) {
   case XBT_COT_Activate:         return "act";
   case XBT_COT_Spontaneous:      return "spont";
-  case XBT_COT_SendData:         return "snd_dat";         
+  case XBT_COT_SendData:         return "snd_dat";
   case XBT_COT_RequestData:      return "req_dat";
   case XBT_COT_DataNotAvailable: return "dat_not";
   case XBT_COT_DataAvailable:    return "dat_ava";
   default:                       return "???";
   }
-} /* StringID */
+} /* StringCOT */
 
+/*
+ * translate ID codes
+ */
 const char *
 StringID (XBTeleID id)
 {
@@ -117,18 +129,26 @@ StringID (XBTeleID id)
   case XBT_ID_Sync:              return "sync";
   case XBT_ID_HostIsIn:          return "hst_in";
   case XBT_ID_HostIsOut:         return "hst_out";
-  case XBT_ID_TeamChange:  return "tm_cng";
+  case XBT_ID_TeamChange:        return "tm_cng";
+  case XBT_ID_GameStat:          return "gm_stat";
+  case XBT_ID_PID:,              return "pid";
+  case XBT_ID_WinnerTeam:,       return "win_tm";
+  case XBT_ID_Async:             return "async";
+  case XBT_ID_Chat:              return "chat";
+  case XBT_ID_HostChange:        return "hst_chg";
+  case XBT_ID_HostChangeReq:     return "hst_req";
+  case XBT_ID_TeamChangeReq:     return "tm_req";
   default:                       return "???";
   }
 } /* StringID */
 
 /*
- * debugouput
+ * output telegram
  */
 static void
 DebugTelegram (FILE *fout, const XBTelegram *tele)
 {
-  fprintf (fout, "%s %s %03u (%03u Bytes)", 
+  fprintf (fout, "%s %s %03u (%03u Bytes)",
 	   StringID (tele->id), StringCOT (tele->cot), (unsigned) tele->iob, (unsigned) tele->len);
   if (tele->len > 0) {
     size_t i;
@@ -154,15 +174,13 @@ DebugTelegram (FILE *fout, const XBTelegram *tele)
  *------------------------------------------------------------------------*/
 
 /*
- * create a new telgramm
+ * create a new telegram from given data
  */
 XBTelegram *
 Net_CreateTelegram (XBTeleCOT cot, XBTeleID id, XBTeleIOB iob, const void *buf, size_t len)
 {
   XBTelegram *tele;
-
   assert (len < MAX_DATA_SIZE);
-
   tele = calloc (1, sizeof (XBTelegram));
   assert (tele != NULL);
   tele->cot = cot;
@@ -175,7 +193,7 @@ Net_CreateTelegram (XBTeleCOT cot, XBTeleID id, XBTeleIOB iob, const void *buf, 
     memcpy (tele->data, buf, len);
   }
   return tele;
-} /* CreateTelegram */
+} /* Net_CreateTelegram */
 
 /*
  * delete a telegram
@@ -191,13 +209,12 @@ Net_DeleteTelegram (XBTelegram *tele)
 } /* Net_DeleteTelegram */
 
 /*
- * write telegram to buffer
+ * write telegram to a given buffer, return size
  */
 static size_t
 WriteTelegram (const XBTelegram *tele, char *buf)
 {
   char *ptr = buf;
-
   /* write header */
   *ptr ++ = START_BYTE;
   *ptr ++ = tele->len;
@@ -223,11 +240,13 @@ WriteTelegram (const XBTelegram *tele, char *buf)
  *
  *------------------------------------------------------------------------*/
 
+/*
+ * delete a queue completely
+ */
 static void
 DeleteAnyQueue (XBAnyQueue *list)
 {
   XBTelegram *teleNext;
-
   for ( ; list->first != NULL; list->first = teleNext) {
     teleNext = list->first->next;
     Net_DeleteTelegram (list->first);
@@ -235,14 +254,13 @@ DeleteAnyQueue (XBAnyQueue *list)
 } /* DeleteAnyQueue */
 
 /*
- * add telegram to list
+ * add telegram to to a queue
  */
 static void
 AddTelegram (XBAnyQueue *list, XBTelegram *tele)
 {
   assert (list != NULL);
   assert (tele != NULL);
-
   if (NULL == list->last) {
     list->first      = tele;
   } else {
@@ -254,23 +272,22 @@ AddTelegram (XBAnyQueue *list, XBTelegram *tele)
   DebugTelegram (stderr, tele);
   fputc ('\n', stderr);
 #endif
-} /* Net_AddTelegram */
+} /* AddTelegram */
 
 /*
- * get first telegram from list
+ * get first telegram from queue
  */
 static XBTelegram *
 GetTelegram (XBAnyQueue *list)
 {
   XBTelegram *tele;
-
   assert (list != NULL);
   /* first element from list */
   tele = list->first;
   /* update list if needed */
   if (list->first != NULL) {
     list->first = list->first->next;
-  } 
+  }
   if (list->first == NULL) {
     list->last = NULL;
   }
@@ -284,7 +301,7 @@ GetTelegram (XBAnyQueue *list)
  *------------------------------------------------------------------------*/
 
 /*
- * create write queue
+ * create a snd queue
  */
 XBSndQueue *
 Net_CreateSndQueue (XBBool server)
@@ -295,7 +312,7 @@ Net_CreateSndQueue (XBBool server)
 } /* Net_CreateSndQueue */
 
 /*
- * delete telegram list
+ * delete a sndqueue
  */
 void
 Net_DeleteSndQueue (XBSndQueue *list)
@@ -305,17 +322,15 @@ Net_DeleteSndQueue (XBSndQueue *list)
 } /* Net_DeleteSndQueue */
 
 /*
- * socket has become writeable
+ * write a first telegram fro queue to socket
  */
 XBTeleResult
 Net_Send (XBSndQueue *list, const XBSocket *pSocket)
 {
   int         result;
   XBTelegram *tele;
-
   assert (list    != NULL);
-
-  /* check if new telegram must written to buffer */
+  /* check if new telegram must be written to buffer */
   if (0    == list->wLen &&
       NULL != (tele = GetTelegram (&list->any) ) ) {
 #ifdef DEBUG_TELE
@@ -324,7 +339,7 @@ Net_Send (XBSndQueue *list, const XBSocket *pSocket)
     list->wLen   = WriteTelegram (tele, list->wBuf);
     list->wIndex = 0;
     Net_DeleteTelegram (tele);
-  } 
+  }
   /* check if any unwritten bytes are left in the buffer */
   if (list->wIndex < list->wLen) {
     result = Socket_Send (pSocket, list->wBuf + list->wIndex, list->wLen - list->wIndex);
@@ -341,20 +356,21 @@ Net_Send (XBSndQueue *list, const XBSocket *pSocket)
       break;
     }
     list->wIndex += result;
+    /* mark as complete send */
     if (list->wIndex == list->wLen) {
       list->wLen = list->wIndex = 0;
-    }    
-  } 
+    }
+  }
   /* check if we need to call write again */
   if (list->wLen > 0 || list->any.first != NULL) {
     return XBT_R_Continue;
   } else {
     return XBT_R_Complete;
   }
-} /* Net_TeleWrite */
+} /* Net_Send */
 
 /*
- * queue telegramm for sending
+ * add a telegram to the send queue
  */
 void
 Net_SendTelegram (XBSndQueue *list, XBTelegram *tele)
@@ -372,7 +388,7 @@ Net_SendTelegram (XBSndQueue *list, XBTelegram *tele)
  *------------------------------------------------------------------------*/
 
 /*
- * create telegram list
+ * create rcv queue
  */
 XBRcvQueue *
 Net_CreateRcvQueue (XBBool server)
@@ -382,20 +398,20 @@ Net_CreateRcvQueue (XBBool server)
   list->rState   = PS_Start;
   list->rFlag    = XBTrue;
   return list;
-} /* Net_CreateSndQueue */
+} /* Net_CreateRcvQueue */
 
 /*
- * delete telegram list
+ * delete rcv queue
  */
 void
 Net_DeleteRcvQueue (XBRcvQueue *list)
 {
   DeleteAnyQueue (&list->any);
   free (list);
-} /* Net_DeleteSndQueue */
+} /* Net_DeleteRcvQueue */
 
 /*
- * read buffer from socket
+ * fill read buffer from socket
  */
 static XBTeleResult
 ReadBuffer (XBRcvQueue *list, const XBSocket *pSocket)
@@ -405,13 +421,11 @@ ReadBuffer (XBRcvQueue *list, const XBSocket *pSocket)
 #else
   ssize_t result;
 #endif
-
-
   result = Socket_Receive (pSocket, list->rBuf, MAX_TOTAL_SIZE);
   switch (result) {
   case XB_SOCKET_ERROR:
     return XBT_R_IOError;
-  case XB_SOCKET_END_OF_FILE:    
+  case XB_SOCKET_END_OF_FILE:
     return XBT_R_EndOfFile;
   case XB_SOCKET_WOULD_BLOCK:
     result = 0;
@@ -437,16 +451,15 @@ GetByte (XBRcvQueue *list, size_t tIndex)
 } /* GetByte */
 
 /*
- * socket has become readable
+ * read telegram data from socket
  */
 XBTeleResult
 Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 {
   size_t i, len;
   XBTelegram *tele;
-
   assert (list != NULL);
-  /* do we need to read bytes */
+  /* check if data has to be read to complete */
   if (list->rFlag) {
     XBTeleResult result;
     if (XBT_R_Continue != (result = ReadBuffer (list, pSocket) ) ) {
@@ -454,14 +467,12 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
     }
     list->rFlag = XBFalse;
   }
-  /* look for start byte */
+  /* parse read buffer until empty */
   while (1) {
     switch (list->rState) {
-      /* 
-       * read start byte 
-       */
     case PS_Start:
       do {
+	/* try to get start byte */
 	if (! GetByte (list, 0)) {
 	  list->rFlag = XBTrue;
 	  return XBT_R_Continue;
@@ -472,10 +483,8 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
       } while (list->tBuf[0] != START_BYTE);
       list->rState = PS_Len;
       break;
-      /*
-       * read len byte
-       */
     case PS_Len:
+      /* try to get len byte */
       if (! GetByte (list, 1)) {
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
@@ -485,10 +494,8 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 #endif
       list->rState = PS_COT;
       break;
-      /*
-       * read cause of transmission
-       */
     case PS_COT:
+      /* try to rea COT */
       if (! GetByte (list, 2)) {
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
@@ -498,10 +505,8 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 #endif
       list->rState = PS_ID;
       break;
-      /*
-       * read telegramm id
-       */
     case PS_ID:
+      /* try to read id byte */
       if (! GetByte (list, 3)) {
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
@@ -511,10 +516,8 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 #endif
       list->rState = PS_IOB;
       break;
-      /*
-       * read telegram info object address
-       */
     case PS_IOB:
+      /* try to get IOB byte */
       if (! GetByte (list, 4) ) {
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
@@ -525,10 +528,8 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
       list->rState = PS_Data;
       list->dCount = 0;
       break;
-      /* 
-       * read telegram data 
-       */
     case PS_Data:
+      /* try to read data byte by byte */
       len = list->tBuf[1];
       for (i = list->dCount; i < len; i ++) {
 	if (! GetByte (list, MAX_HEADER_SIZE + i)) {
@@ -545,15 +546,14 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 #endif
       list->rState = PS_Stop;
       break;
-      /*
-       * check stop byte
-       */
     case PS_Stop:
+      /* try to read stop byte */
       len = list->tBuf[1];
       if (! GetByte (list, MAX_HEADER_SIZE + len)) {
 	list->rFlag = XBTrue;
 	return XBT_R_Continue;
       }
+      /* check stop byte */
       if (STOP_BYTE != list->tBuf[MAX_HEADER_SIZE + len]) {
 	list->rState = PS_Start;
 	return XBT_R_TeleError;
@@ -577,7 +577,7 @@ Net_Receive (XBRcvQueue *list, const XBSocket *pSocket)
 
 /*
  * get first telegram in receive queue
- */ 
+ */
 XBTelegram *
 Net_ReceiveTelegram (XBRcvQueue *list)
 {
@@ -585,7 +585,7 @@ Net_ReceiveTelegram (XBRcvQueue *list)
 } /* Net_ReceiveTelegram */
 
 /*
- * get caus of telegram transmission
+ * get cause of telegram transmission
  */
 XBTeleCOT
 Net_TeleCOT  (const XBTelegram *tele)
@@ -615,7 +615,7 @@ Net_TeleIOB (const XBTelegram *tele)
 } /* Net_TeleIOB */
 
 /*
- * get telegram data 
+ * get telegram data
  */
 const void *
 Net_TeleData (const XBTelegram *tele, size_t *len)
@@ -628,6 +628,4 @@ Net_TeleData (const XBTelegram *tele, size_t *len)
 
 /*
  * end of file net_tele.c
- */ 
-
-
+ */

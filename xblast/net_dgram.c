@@ -67,7 +67,7 @@ Net_CreateDatagram (const void *data, size_t len)
 } /* Net_CreateDatagram */
 
 /*
- * delete datagram 
+ * delete datagram
  */
 void
 Net_DeleteDatagram (XBDatagram *ptr)
@@ -79,7 +79,7 @@ Net_DeleteDatagram (XBDatagram *ptr)
 } /* Net_DeleteDatagram */
 
 /*
- * write datagramm to buffer
+ * write datagram to buffer
  */
 static void
 MakeDatagram (const XBDatagram *ptr)
@@ -119,7 +119,6 @@ Net_SendDatagram (const XBDatagram *ptr, const XBSocket *pSocket)
     return XBTrue;
   }
 #endif
-  
   result = Socket_Send (pSocket, buffer, ptr->len + 3);
   switch (result) {
   case XB_SOCKET_END_OF_FILE:
