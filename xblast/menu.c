@@ -156,7 +156,7 @@ CreateMainMenu (void *par)
   (void) MenuAddHButton (MENU_LEFT, MENU_TOP + 6*CELL_H, MENU_WIDTH, "Start Central",       ButtonStartCentral,  NULL);
   /* exit game */
 
-MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "to talk to others go to http://IRC.xblast-center.com/");
+MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "to talk to others go to http://xblast.sf.net/irc/");
 MenuAddLabel1 (10,63 , TITLE_WIDTH+60, "visit http://xblast.sf.net/");
   MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM,  MENU_WIDTH, "Quit",                ButtonMainQuit,      NULL) );
   /* audience */

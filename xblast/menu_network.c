@@ -1052,7 +1052,7 @@ CreateServerWaitMenu (void *par)
   CreatePlayerItems ();
   /* Title */
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Waiting for Clients");
-  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
+  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://xblast.sf.net/irc/");
   /* build host slots */
   CreateHostItems (XBTrue);
   /* Buttons */
@@ -1171,7 +1171,7 @@ CreateClientWaitMenu (void *par)
   /* hosts */
   teamMode=0;
   CreateHostItems (XBFalse);
-  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
+  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://xblast.sf.net/irc/");
   /* Buttons */
   MenuSetAbort (MenuAddHButton (3*CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Disconnect", ButtonClientDisconnect, par) );
   /* --- */
@@ -2044,7 +2044,7 @@ CreateServerWaitMenu (void *par)
   CreatePlayerItems ();
   /* Title */
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Waiting for Clients");
-  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
+  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://xblast.sf.net/irc/");
   /* build host slots */
   CreateHostItems (XBTrue);
   /* Buttons */
@@ -2115,7 +2115,7 @@ CreateClientWaitMenu (void *par)
   /* hosts */
   teamMode=0;
   CreateHostItems (XBFalse);
- MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
+ MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://xblast.sf.net/irc/");
   /* Buttons */
   MenuSetAbort (MenuAddHButton (3*CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Disconnect", ButtonClientDisconnect, par) );
   MenuSetDefault (MenuAddHButton (19*CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Toggle", ButtonClientToggle, par) );
@@ -2781,7 +2781,7 @@ CreateSearchCentralMenu (void *par)
   /* build menu */
   MenuClear ();
   /* Title */
-  MenuAddLabel2 (TITLE_LEFT-25, TITLE_TOP-15, TITLE_WIDTH+50, "Lamer Rado waits for you in http://irc.xblast-center.com");
+  MenuAddLabel2 (TITLE_LEFT-25, TITLE_TOP-15, TITLE_WIDTH+50, "Lamer Rado waits for you in http://xblast.sf.net/irc/");
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Central Games");
   /* list of games */
   MenuSetActive (MenuAddGameHeader (SEARCH_LEFT, SEARCH_TOP, SEARCH_WIDTH), XBFalse);
