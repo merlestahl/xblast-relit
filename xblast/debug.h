@@ -33,6 +33,7 @@
 #endif
 
 #define Dbg_Out (void)
+#define Dbg_Network (void)
 #define Dbg_Client (void)
 #define Dbg_Server (void)
 #define Dbg_Stream (void)
@@ -56,6 +57,11 @@
 extern void   Dbg_StartClock (void);
 extern time_t Dbg_FinishClock (void);
 extern void   Dbg_Out (const char *fmt, ...);
+
+#ifdef DEBUG_NETWORK
+#undef Dbg_Network
+extern void   Dbg_Network (const char *fmt, ...);
+#endif
 
 #ifdef DEBUG_CLIENT
 #undef Dbg_Client

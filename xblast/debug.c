@@ -118,6 +118,18 @@ Dbg_Out (const char *fmt, ...)
   va_end (argList);
 } /* Dbg_Out */
 
+#ifdef DEBUG_NETWORK
+void
+Dbg_Network(const char *fmt, ...)
+{
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"NETWORK: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+}
+#endif
+
 #ifdef DEBUG_CLIENT
 void
 Dbg_Client(const char *fmt, ...)
