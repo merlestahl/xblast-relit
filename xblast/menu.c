@@ -265,7 +265,7 @@ CreateCentralSetupMenu (void* par)
   /* ok and cancel */
   MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Cancel", CreateOptionsMenu, NULL) );
   MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Ok",     ButtonSaveCentral, &centralSetup) );
-  MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Select from Default", CreateDefaultCentralMenu, NULL);
+  MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Select Central", CreateDefaultCentralMenu, NULL);
   /* escape */
   MenuSetLinks ();
   /* that's all*/
@@ -287,7 +287,7 @@ CreateDefaultCentralMenu (void* par)
   if (NULL != centralSetup.name) {
     strncpy (centralname, centralSetup.name, MSG_LENGTH);
   }
- MenuAddCombo (DLG_LEFT,MSG_TOP,DLG_WIDTH,"Hostname:" , 4*CELL_W,
+ MenuAddCombo (DLG_LEFT,MSG_TOP,DLG_WIDTH,"Hostname List:" , 4*CELL_W,
 		&defaultCentral,NULL,NULL,
 		(void *) centralList);
   MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "TCP-Port:", 4*CELL_W, &centralSetup.port, 4096, 65535);
@@ -296,8 +296,9 @@ CreateDefaultCentralMenu (void* par)
 
   /* leave menu */
   /* ok and cancel */
-  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Cancel", CreateOptionsMenu, NULL) );
-  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Ok",     ButtonSaveDefaultCentral, &centralSetup) );
+  MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Cancel", CreateOptionsMenu, NULL) );
+  MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Enter Manually",CreateCentralSetupMenu , NULL) ;
+  MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Ok",     ButtonSaveDefaultCentral, &centralSetup) );
   /* escape */
   MenuSetLinks ();
   /* that's all*/
@@ -318,7 +319,7 @@ CreateOptionsMenu (void *par)
   MenuAddHButton (MENU_LEFT, MENU_ROW(0), MENU_WIDTH, "Players",  CreatePlayerOptionsMenu, NULL);
   MenuAddHButton (MENU_LEFT, MENU_ROW(1), MENU_WIDTH, "Controls", CreateConfigControlMenu, NULL);
   MenuAddHButton (MENU_LEFT, MENU_ROW(2), MENU_WIDTH, "Sound",    CreateSoundMenu,         NULL);
-  MenuAddHButton (MENU_LEFT, MENU_ROW(3), MENU_WIDTH, "Central",  CreateCentralSetupMenu,  NULL); // XBCC
+  MenuAddHButton (MENU_LEFT, MENU_ROW(3), MENU_WIDTH, "Central",  CreateDefaultCentralMenu,  NULL); // XBCC
   /* leave menu */
   MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Main Menu", CreateMainMenu, NULL) );
   /* escape */
