@@ -254,6 +254,7 @@ C2X_CreateComm (const XBSocket *socket)
   XBSocket       *pSocket;
   XBCommFromCentral *fromcentral;
   assert (socket != NULL);
+  Dbg_C2X("attempted connection\n");
   /* get free serial */
   for (serial = 1; serial < MAX_HOSTS; serial ++) {
     if (NULL == commList[serial]) {
@@ -265,6 +266,7 @@ C2X_CreateComm (const XBSocket *socket)
     Dbg_C2X("no free serial, disconnecting user\n");
     return NULL;
   }
+  Dbg_C2X("free slot found, trying to accept\n");
   /* accept tcp socket */
   pSocket = Net_Accept (socket);
   if (NULL == pSocket) {
@@ -340,7 +342,7 @@ C2X_QueuePlayerRankings (unsigned id)
 {
   XBAtom atom;
   unsigned int count;
-  unsigned int rank;
+  unsigned int pid;
   unsigned int sent = 0;
   unsigned int i;
   /* sanity checks */
@@ -351,18 +353,18 @@ C2X_QueuePlayerRankings (unsigned id)
   /* get player count in database and check validity of atoms */
   count = GetNumPlayerConfigs (CT_Central);
   for (i=0; i<count; i++) {
-    /* get ranking atom */
+    /* get pid atom */
     atom = GetPlayerAtom (CT_Central, i);
     if (atom == ATOM_INVALID) {
-      Dbg_C2X("database player %u has no valid ranking\n", i);
+      Dbg_C2X("database player %u has no valid pid\n", i);
       continue;
     }
     /* extract position */
-    rank = GUI_AtomToInt(atom);
-    if (rank > 0) {
-      Dbg_C2X("Sending player config at rank %u\n", rank);
+    pid = GUI_AtomToInt(atom);
+    if (pid > 0) {
+      Dbg_C2X("Sending player config pid %u\n", pid);
       if (! SendPlayerConfig (CT_Central, commList[id]->stream.sndQueue, XBT_COT_DataAvailable, 0, atom, XBFalse) ) {
-	Dbg_C2X("Unable to queue player data at rank %u\n", rank);
+	Dbg_C2X("Unable to queue player data pid %u\n", pid);
       } else {
 	sent++;
       }
