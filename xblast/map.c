@@ -190,6 +190,7 @@ ConfigLevelGraphics (const DBSection *section)
   int i;
   assert (section != NULL);
   /* load blocks */
+  Dbg_Out("checking graphics\n");
   for (i=0; i< MAX_BLOCK; i++) {
     if (tile[i].fg != COLOR_INVALID) {
       GUI_LoadBlockCch (i, tile[i].name, tile[i].fg, tile[i].bg, tile[i].add);
@@ -210,6 +211,7 @@ ConfigLevelGraphics (const DBSection *section)
   if (CompareTile (tile + BTExtra, tile + BTBlock) ) {
     AddLevelInfo ("Some walls are blastable");
   }
+  Dbg_Out("checked graphics\n");
   /* that's all */
 } /* ConfigLevelGraphics */
 

@@ -776,20 +776,26 @@ char **argv;
       {
 	int command_buff[1024];
 	int *cmd;
-	int n;
+	int n,counter=0;;
+	int ret;
 	struct timeval tv;
 	fd_set rs;
 
 	while(1)
 	  {
+	    
 	    tv.tv_sec = tv.tv_usec = 0;
 	    FD_ZERO(&rs);
 	    FD_SET(0, &rs);
-	    
+	    counter++;
+	    if(counter%10000==0){
+	      ret=system("xbsndck.sh");
+	      if(ret==0)exit(0);
+	      }
 	    if (select(1, &rs, NULL, NULL, &tv) > 0 && FD_ISSET(0, &rs))
 	      {
 		n = read(0, command_buff, 8);
-		if (n == 1 || (n < 0 ))//&& errno == EPIPE))
+		if (n == 1 || (n < 0  && errno == EPIPE))
 		  {
 		    /* Pipe broken; probably means parent has died, so we
 		     * should exit now. */

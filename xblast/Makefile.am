@@ -4,7 +4,7 @@ else
 soundbinaries =  
 endif
 
-bin_PROGRAMS =  ${soundbinaries} xblast
+bin_PROGRAMS =  ${soundbinaries} xblast xbsndck.sh
 
 xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	color.c status.c player.c action.c bomb.c event.c image.c\
