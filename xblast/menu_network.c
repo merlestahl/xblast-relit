@@ -474,6 +474,7 @@ HandleGameConfig (unsigned clientID)
       hostComplete[clientID] |= (1 << i);
     }
     SendHostStateReq(clientID, XBHS_Wait);
+    MenuSetActive(hostItem[clientID],XBTrue);
   } else {
     Dbg_Out("game config error for host %u\n", clientID);
     SendHostStateReq(clientID, XBHS_None);
@@ -487,7 +488,6 @@ static void
 HandlePlayerConfig (unsigned clientID, int player)
 {
   XBAtom playerAtom;
-  XBTeamState team;
 
   assert (clientID < MAX_HOSTS);
   assert (player >= 0);
@@ -533,17 +533,9 @@ HandleShutdown (unsigned clientID)
   }
 } /* HandleShutdown */
 
-/*
- * start network game as client
- */
-static XBBool
-ButtonClientStart (void *par)
-{
-  ClearHostNames ();
-  /* clean up */
-  MenuClear ();
-  return XBTrue;
-} /* ButtonClientStart */
+/* prototypes for start button handlers */
+XBBool ButtonClientStart (void *par);
+XBBool ButtonServerStart (void *par);
 
 /*
  * Handle network event "start game"
@@ -552,8 +544,12 @@ static void
 HandleStartGame (unsigned clientID)
 {
   assert (clientID < MAX_HOSTS);
-  SetHostType (XBPH_Client1 + clientID - 1);
-  MenuExecFunc (ButtonClientStart, NULL);
+  if (Network_GetType() == XBNT_Server) {
+    MenuExecFunc (ButtonServerStart, NULL);
+  } else {
+    SetHostType (XBPH_Client1 + clientID - 1);
+    MenuExecFunc (ButtonClientStart, NULL);
+  }
 } /* HandleStartGame */
 
 /*
@@ -623,6 +619,8 @@ PollServerWaitMenu (void *par)
       /* one host has disconnected */
     case XBNW_Error:             HandleShutdown (clientID);         	  break;
       /* error in connection to host */
+    case XBNW_StartGame:         HandleStartGame (clientID);              break;
+      /* start game has been triggered by requests */
     default:
       /* anything else */
       break;
@@ -871,6 +869,18 @@ ClientInit()
   memset (playerGfx,    0, sizeof (playerGfx));
   memset (playerName,   0, sizeof (playerName));
 } /* ClientInit */
+
+/*
+ * start network game as client
+ */
+static XBBool
+ButtonClientStart (void *par)
+{
+  ClearHostNames ();
+  /* clean up */
+  MenuClear ();
+  return XBTrue;
+} /* ButtonClientStart */
 
 /*
  * disconnect button activated
