@@ -215,7 +215,9 @@ D2S_Connected (const XBComm *comm)
 void
 D2S_SendConnect (XBComm *comm)
 {
-  Dgram_SendPing ((XBCommDgram *) comm);
+  if (comm != NULL) {
+    Dgram_SendPing ((XBCommDgram *) comm);
+  }
 } /* D2S_SendConnect */
 
 /*
@@ -224,8 +226,10 @@ D2S_SendConnect (XBComm *comm)
 void
 D2S_SendPlayerAction (XBComm  *comm, int gameTime, const PlayerAction *playerAction)
 {
-  Dbg_D2S("queueing action for gt=%u to server\n", gameTime);
-  Dgram_SendPlayerAction ((XBCommDgram *) comm, gameTime, playerAction);
+  if (comm != NULL) {
+    Dbg_D2S("queueing action for gt=%u to server\n", gameTime);
+    Dgram_SendPlayerAction ((XBCommDgram *) comm, gameTime, playerAction);
+  }
 } /* D2C_SendPlayerAction */
 
 /*
@@ -234,8 +238,10 @@ D2S_SendPlayerAction (XBComm  *comm, int gameTime, const PlayerAction *playerAct
 void
 D2S_SendFinish (XBComm *comm, int gameTime)
 {
-  Dbg_D2S("queueing FINISH for server\n");
-  Dgram_SendFinish ((XBCommDgram *) comm, gameTime);
+  if (comm != NULL) {
+    Dbg_D2S("queueing FINISH for server\n");
+    Dgram_SendFinish ((XBCommDgram *) comm, gameTime);
+  }
 } /* D2S_SendFinish */
 
 /*
