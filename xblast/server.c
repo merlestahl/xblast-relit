@@ -502,11 +502,11 @@ Server_ReceiveDgramPort (unsigned id, unsigned short port)
 } /* Server_ReceiveDgramPort */
 
 /*
- * receive host state change from client
- * TODO: replace by two receives below, clients only request!!
+ * receive host state changes locally
+ * currently also used by standard's toggle feature
  */
 void
-Server_ReceiveHostState (unsigned id, unsigned state)
+Server_ReceiveHostState (unsigned id, XBHostState state)
 {
   if (Network_ReceiveHostState (id, state) ) {
   } else {
@@ -518,21 +518,43 @@ Server_ReceiveHostState (unsigned id, unsigned state)
  * receive host state request from id for host to state
  */
 void
-Server_ReceiveHostStateReq (unsigned id, unsigned host, unsigned state)
+Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state)
 {
   if (Network_ReceiveHostStateReq (id, host, state) ) {
+    if (id==0) {
+      Dbg_Server("granting server request: #%u->%u\n", host, state);
+      Server_ReceiveHostState(host, state);
+      Server_SendHostState(host, state);
+    }
   } else {
     Dbg_Server("received invalid host state request\n");
   }
 } /* Server_ReceiveHostStateReq */
 
 /*
+ * receive team state change locally
+ */
+static void
+Server_ReceiveTeamState (unsigned id, unsigned player, XBTeamState state)
+{
+  if (Network_ReceiveTeamState (id, player, state) ) {
+  } else {
+    Dbg_Server("received invalid team state\n");
+  }
+} /* Server_ReceiveTeamState */
+
+/*
  * receive team state request from id for host:player to state
  */
 void
-Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned state)
+Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState state)
 {
   if (Network_ReceiveTeamStateReq (id, host, player, state) ) {
+    if (id==0) {
+      Dbg_Server("granting server request: #%u(%u)->%u\n", host, player, state);
+      Server_ReceiveTeamState(host, player, state);
+      Server_SendTeamState(host, player, state);
+    }
   } else {
     Dbg_Server("received invalid team state request\n");
   }
@@ -585,12 +607,12 @@ Server_ReceiveChat(XBChat *chat) {
 } /* Server_ReceiveChat */
 
 /*
- * ping received => inform application, stored in comm
+ * ping received, tell network
  */
 void
 Server_ReceivePing (unsigned id, int ping)
 {
-  Dbg_Server("received ping from %u\n",id);
+  Dbg_Server("received ping from host #%u\n",id);
   Network_ReceivePing(id,ping);
 } /* Server_ReceivePing */
 
@@ -728,7 +750,7 @@ void SetIsServer(XBBool value){
 /*
  * retrieve host state from client
  */
-unsigned
+XBHostState
 Server_GetHostState (unsigned id)
 {
   return Network_GetHostState(id);
@@ -737,7 +759,7 @@ Server_GetHostState (unsigned id)
 /*
  * retrieve host state requests for client
  */
-unsigned *
+XBHostState *
 Server_GetHostStateReq (unsigned id)
 {
   return Network_GetHostStateReq(id);
@@ -746,7 +768,7 @@ Server_GetHostStateReq (unsigned id)
 /*
  * retrieve team state form client, player
  */
-unsigned
+XBTeamState
 Server_GetTeamState (unsigned id, unsigned player)
 {
   return Network_GetTeamState(id,player);
@@ -755,7 +777,7 @@ Server_GetTeamState (unsigned id, unsigned player)
 /*
  * retrieve host state requests from client
  */
-unsigned *
+XBTeamState *
 Server_GetTeamStateReq (unsigned id, unsigned player)
 {
   return Network_GetTeamStateReq(id,player);
@@ -1055,7 +1077,7 @@ Server_ReSendChat (XBChat *chat)
  * queue host state to all clients and sync local data
  */
 void
-Server_SendHostState (unsigned id, unsigned state)
+Server_SendHostState (unsigned id, XBHostState state)
 {
   unsigned clientID;
   assert(id < MAX_HOSTS);
@@ -1072,7 +1094,7 @@ Server_SendHostState (unsigned id, unsigned state)
  * queue team state to all clients and sync local data
  */
 void
-Server_SendTeamState (unsigned id, unsigned player, unsigned team)
+Server_SendTeamState (unsigned id, unsigned player, XBTeamState team)
 {
   unsigned clientID;
   assert(id < MAX_HOSTS);
@@ -1083,19 +1105,19 @@ Server_SendTeamState (unsigned id, unsigned player, unsigned team)
       S2C_SendTeamState (clientID, id, player, team);
     }
   }
-  Dbg_Server("queued team state %u for host %u:%u to hosts\n", team, id, player);
+  Dbg_Server("queued team state %u for host %u(%u) to hosts\n", team, id, player);
 } /* Server_SendTeamState */
 
 /*
  * queue host state request from id for host to state and sync local data
  */
 void
-Server_SendHostStateReq (unsigned id, unsigned host, unsigned state)
+Server_SendHostStateReq (unsigned id, unsigned host, XBHostState state)
 {
   unsigned clientID;
   assert(id < MAX_HOSTS);
   assert(host < MAX_HOSTS);
-  Network_ReceiveHostStateReq(id, host, state);
+  Server_ReceiveHostStateReq(id, host, state);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendHostStateReq (clientID, id, host, state);
@@ -1108,19 +1130,19 @@ Server_SendHostStateReq (unsigned id, unsigned host, unsigned state)
  * queue team state request from id for host:player to state and sync local data
  */
 void
-Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, unsigned team)
+Server_SendTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState team)
 {
   unsigned clientID;
   assert(id < MAX_HOSTS);
   assert(host < MAX_HOSTS);
   assert(player < MAX_HOSTS);
-  Network_ReceiveTeamStateReq(id, host, player, team);
+  Server_ReceiveTeamStateReq(id, host, player, team);
   for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
     if (S2C_Connected (clientID) ) {
       S2C_SendTeamStateReq (clientID, id, host, player, team);
     }
   }
-  Dbg_Server("queued requested team state by %u for player %u:%u to team %u to hosts\n", id, host, player, team);
+  Dbg_Server("queued requested team state by %u for player %u(%u) to team %u to hosts\n", id, host, player, team);
 } /* Server_SendTeamStateReq */
 
 /*
