@@ -396,17 +396,13 @@ C2S_SendChat (XBComm *comm, XBChat *chat)
   assert (stream->sndQueue != NULL);
   assert (chat != NULL);
   /* build chat package */
-  Dbg_Out("+++CHAT+++ building chat package\n");
-  Dbg_Out("+++CHAT+++ txt=%s, len=%i\n", chat->txt, chat->len);
   data[0] = 0xFF & ( (chat->fh << 4) + (chat->fp & 0x0F) );
   data[1] = 0xFF & ( (chat->th << 4) + (chat->tp & 0x0F) );
-  Dbg_Out("+++CHAT+++ txt=%s, len=%i\n", chat->txt, chat->len);
   memcpy(data+2, chat->txt, chat->len);
-  Dbg_Out("+++CHAT+++ built\n");
   /* prepare for writing */
   Socket_RegisterWrite (CommSocket (&stream->comm) );
   Net_SendTelegram (stream->sndQueue,
-		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+2) );
+		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+3) );
 } /* C2S_SendChat */
 
 /*

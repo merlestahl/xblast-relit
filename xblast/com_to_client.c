@@ -137,6 +137,7 @@ HandleSpontaneous (XBCommToClient *toClient, const XBTelegram *tele)
     return XCR_OK;
   case XBT_ID_Chat:
     if (len>2) {
+      Dbg_Out("%s (%i)\n",data+2,strlen(data+2));
       chat = Chat_Create(toClient->serial, data[0] & 0x0F, data[1] >> 4, data[1] & 0x0F, iob, data+2);
       Server_ReceiveChat(chat);
     }
@@ -592,7 +593,7 @@ S2C_SendChat (unsigned id, XBChat *chat)
   /* prepare for writing */
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
   Net_SendTelegram (commList[id]->stream.sndQueue,
-		    Net_CreateTelegram (XBT_COT_SendData, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+2));
+		    Net_CreateTelegram (XBT_COT_SendData, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+3));
 } /* S2C_SendChat */
 
 /*
