@@ -768,8 +768,7 @@ ParseLevelFunc (const DBSection *section, DBSection *warn)
   }
   /* check for swap extras, buggy for < 2.10.2 */
   if (! Version_AtLeast(VERSION_JOINT, &Ver_2_10_2)) {
-    if (specialExtraFunc == SpecialExtraSwapColor ||
-	specialExtraFunc == SpecialExtraSwapPosition) {
+    if (specialExtraFunc == SpecialExtraSwapColor) {
       /* add warning and reject level */
       DB_CreateEntryString(warn,atomExtra, DB_DataToString(extraTable, specialExtraFunc));
       return XBFalse;
