@@ -18,7 +18,7 @@
  *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.
- * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 #include "w32_pixmap.h"
 #include "gui.h"
@@ -226,12 +226,11 @@ GUI_AddStatRectangle (int x, int y)
 
   rect.left   = STAT_WIDTH *  x ;
   rect.right  = STAT_WIDTH * (x + 1);
-  if (y == 0) {
-    rect.top    = MAZE_H * BLOCK_HEIGHT;
-    rect.bottom = MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT;
+  rect.top    = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT;
+  if (++y < STAT_H) {
+    rect.bottom = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT;
   } else {
-    rect.top    = MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT;
-    rect.bottom = MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT + LED_HEIGHT;
+    rect.bottom = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT + LED_HEIGHT;
   }
 
   InvalidateRect (window, &rect, FALSE);

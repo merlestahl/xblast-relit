@@ -65,6 +65,7 @@ typedef struct _poll_func_list {
 /* MM-Timer */
 static UINT     idTimer = 0;
 static TIMECAPS timeCaps;
+static int polling = 0;
 
 /* Polling */
 static UINT          pollTimer = 0;
@@ -285,7 +286,19 @@ void
 GUI_SubtractPollFunction (XBPollFunction func)
 {
   assert (pollList != NULL);
-
+ if (pollList->func == func) {
+    pollList = pollList->next;
+  } else {
+    PollFuncList *ptr;
+    for (ptr = pollList; ptr->next != NULL; ptr = ptr->next) {
+      if (ptr->next->func == func) {
+	PollFuncList *save = ptr->next;
+	ptr->next = save->next;
+	free (save);
+      }
+    }
+  }
+  /*
   if (pollList->func == func) {
     free (pollList);
     pollList = NULL;
@@ -304,6 +317,7 @@ GUI_SubtractPollFunction (XBPollFunction func)
       }
     }
   }
+  */
 } /* GUI_SubtractPollFunction */
 
 /*
@@ -422,15 +436,44 @@ HandleKeysymKey (UINT message, UINT wParam, UINT lParam)
 static void
 HandlePoll (void)
 {
-  PollFuncList *ptr;
+  PollFuncList *ptr,*save;
   struct timeval tv;
+  polling++;
   
-  Dbg_Out ("poll\n");
+  Dbg_Out ("poll begin %x\n", pollList);
+  /*Dbg_Out ("poll\n");*/
   gettimeofday (&tv, NULL);
   for (ptr = pollList; ptr != NULL; ptr = ptr->next) {
-    assert (NULL != ptr->func);
-    (*ptr->func) (&tv);
+    if (ptr->func) {
+      //   assert (NULL != ptr->func);
+      (*ptr->func) (&tv);
+    }
   }
+  polling--;
+
+  if (!polling && pollList) {
+    while (pollList && !pollList->func) {
+      save = pollList;
+      pollList = pollList->next;
+      free(save);
+    }
+    if (pollList) {
+      ptr = pollList;
+      while (ptr->next) {
+	if (!ptr->next->func) {
+	  save = ptr->next;
+	  ptr->next = ptr->next->next;
+	  free(save);
+	}
+	ptr = ptr->next;
+      }
+    }
+  }
+  if (pollTimer && !pollList) {
+    KillTimer (window, pollTimer);
+    pollTimer = 0;
+  }
+  Dbg_Out ("poll end %x\n", pollList);
 } /* HandlePoll */
 
 /*
