@@ -149,12 +149,13 @@ Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, S
 void
 Stream_CommFinish (XBCommStream *stream)
 {
+  /* debug output before socket is freed */
+  Dbg_Stream("removing stream on fd=%u\n", Socket_Fd (stream->comm.socket));
   /* remove XBComm from internal list*/
   CommFinish (&stream->comm);
   /* free up queues */
   Net_DeleteSndQueue (stream->sndQueue);
   Net_DeleteRcvQueue (stream->rcvQueue);
-  Dbg_Stream("removed stream on fd=%u\n", Socket_Fd (stream->comm.socket));
   /* close event to parent layer */
   assert (stream->eventFunc != NULL);
   (void) (*stream->eventFunc) (stream, XBST_CLOSE);
