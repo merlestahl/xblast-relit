@@ -36,7 +36,7 @@ reviveExtra=kick
 [bombs]
 bombClick=snooker
 wallClick=rebound
-playerClick=null
+playerClick=none
 
 [graphics]
 block00=iron_floor		#000000 #B0C4DE #00FF7F

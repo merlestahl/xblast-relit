@@ -67,8 +67,8 @@ pos5=7 5
 pos6=7 7
 initVirus=healthy
 reviveVirus=healthy
-initExtra=airpumpkick
-reviveExtra=airpumpkick
+initExtra=airpump kick
+reviveExtra=airpump kick
 
 [bombs]
 hidden=grenade

@@ -34,7 +34,7 @@ pos5=13 1
 pos6=7 11
 
 [bombs]
-special=farpyro
+special=farpyro2
 
 [graphics]
 block00=iron_floor		#000000 #000000 #0000FF

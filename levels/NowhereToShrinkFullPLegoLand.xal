@@ -15,7 +15,7 @@ hint=Time your bombs... no-one will come to you
 gameMode=R23456STDL
 
 [shrink]
-type=
+type=void
 
 [scrambleDraw]
 time=0.25

@@ -30,8 +30,8 @@ pos3=11 2
 pos4=3 10
 pos5=7 4
 pos6=7 8
-initExtra=airpumpkick
-reviveExtra=airpumpkick
+initExtra=airpump kick
+reviveExtra=airpump kick
 
 [bombs]
 

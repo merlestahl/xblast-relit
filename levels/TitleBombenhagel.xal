@@ -35,7 +35,7 @@ reviveExtra=rc kick
 
 [bombs]
 bombClick=snooker
-wallClick=null
+wallClick=none
 default=grenade
 
 [graphics]

@@ -31,8 +31,8 @@ pos4=10 7
 pos5=1 9
 pos6=13 11
 initVirus=run
-initExtra=airpumpkick
-reviveExtra=airpumpkick
+initExtra=airpump kick
+reviveExtra=airpump kick
 
 [bombs]
 hidden=threebombs

@@ -34,7 +34,7 @@ initExtra=rc kick
 reviveExtra=rc kick
 
 [bombs]
-playerClick=null
+playerClick=none
 
 [graphics]
 block00=iron_floor		#000000 #CD5C5C #FFFF00

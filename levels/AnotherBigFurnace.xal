@@ -34,9 +34,9 @@ initExtra=kick stop
 reviveExtra=kick stop
 
 [bombs]
-bombClick=null
+bombClick=none
 wallClick=contact
-playerClick=null
+playerClick=none
 fuseTime=long
 default=napalm
 
