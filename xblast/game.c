@@ -356,12 +356,12 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
   for (player=0; player < numPlayer; player++) {
     BMPlayer     *ps = player_stat + player;
     PlayerAction *pa = playerAction + player;
-
     /* toggle pause mode */
     if (ps->lives > 0 && 
 	pa->pause) {
       result = player;
     }
+    if (ps->lives > 0) {
     /* drop bomb if needed */
     if (pa->bomb) {
       DropBomb (ps, BMTdefault);
@@ -384,7 +384,6 @@ SetMessage("Hooo NOOoo !!",XBFalse);
     }
     /* */
     /* try to abort game if needed */
-    if (ps->lives > 0) {
       if (pa->abort == ABORT_CANCEL) {
 	if (ps->abort != ABORT_NONE) {
 	  SetMessage (p_string[player].abortcancel, XBFalse);
@@ -448,6 +447,7 @@ SetMessage("Hooo NOOoo !!",XBFalse);
 	break;
       }
     }
+    
   }
   if (checkAbort) {
     XBBool doAbort = XBTrue;

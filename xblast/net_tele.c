@@ -117,7 +117,7 @@ StringID (XBTeleID id)
   case XBT_ID_Sync:              return "sync";
   case XBT_ID_HostIsIn:          return "hst_in";
   case XBT_ID_HostIsOut:         return "hst_out";
-  case XBT_ID_TeamChange;        return "tm_cng";
+  case XBT_ID_TeamChange:  return "tm_cng";
   default:                       return "???";
   }
 } /* StringID */

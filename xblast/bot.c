@@ -1205,7 +1205,7 @@ actions (BMPlayer *ps)
   x = ps->x / BLOCK_WIDTH;
   y = ps->y / BLOCK_HEIGHT + 1;
   portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
-  type_bombe = defaultBMT;
+  type_bombe = BMTdefault;
   def_score_extra (ps);
 
   /* Remplissage du tableau my_maze */

@@ -71,7 +71,6 @@ typedef enum {
   XBNW_P13,             
   XBNW_P14,            
   XBNW_P15,            
-  XBNW_P16,  
   XBNW_P16,    /* 40 */
 #endif                 
 

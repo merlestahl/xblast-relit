@@ -160,7 +160,7 @@ CreateTableItem (int x, int y, int w, MIC_button func, void *funcData, TablePoll
   /* callback */
   table->func     = func;
   table->funcData = funcData;
-  /* polling */
+    /* polling */
   table->pollFunc = pollFunc;
   table->pollPtr  = pollPtr;
   table->pollData = NULL;  

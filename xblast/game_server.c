@@ -123,7 +123,6 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
       }
       /* check for nework events */
       netEvent = Network_GetEvent (&id);
-	  fprintf(stderr," Event here %i remote %i\n",waitEvent,netEvent);
       if (netEvent == waitEvent ||
 	  netEvent == XBNW_Error ||
 	  netEvent == XBNW_Disconnected) {
@@ -144,11 +143,9 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	}
       }else
 	{
-	  fprintf(stderr,"(not equal) waitEvent %i netEvent %i\n",waitEvent,netEvent);
+
 	  if(waitEvent>=XBNW_P0){
-	    fprintf(stderr,"(not equal) waitEvent %i>=XBNW_P0 ",waitEvent,netEvent);
 	    if(netEvent>=XBNW_P0){
-	    fprintf(stderr,"(not equal) netEvent %i>=XBNW_P0 \n",waitEvent,netEvent);
 	      for(j=0;j<MAX_PLAYER+1;j++){/* +1 cause draw */
 		fprintf(stderr,"(not equal) waitEvent %i netEvent %i %i %i\n",waitEvent,netEvent,j,XBNW_MAX-j);
 		if(XBNW_MAX-j==netEvent){
@@ -177,7 +174,8 @@ SyncWithClients (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
     SetMessage ("Waiting for others ...", XBTrue);
   }
   if(WaitForClientEvent (syncEvent, needFlush))
-    {	fprintf(stderr," sending level ERROR \n");
+    {
+	fprintf(stderr," sending level ERROR ASYNC\n");
       Server_SendSync ( XBNW_ASYNC);
       return XBFalse;
     }else{

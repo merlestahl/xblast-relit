@@ -71,6 +71,7 @@ main (int argc, char *argv[])
 #if defined(XBLAST_SOUND)
   CFGSoundSetup  soundSetup;
 #endif
+  CFGGameHost cfgServermain;
   XBPlayerHost   hostType;
   XBBool         autoCentral;
   XBBool   nsound;
@@ -84,13 +85,18 @@ main (int argc, char *argv[])
       
 	autoCentral = XBTrue;
 	i++;
+	  continue;
       }
       else 
-      
+	{
 	if(0==strcmp("-ns",argv[i])) {
       
 	  nsound = XBTrue;
 	  i++;
+	  continue;
+	}else{
+	  break;
+	}
 	}
        
     }
@@ -110,7 +116,8 @@ main (int argc, char *argv[])
 #if defined(XBLAST_SOUND)
   SND_Init (&soundSetup);
 #endif
-  }
+  } 
+ 
   /* Initiliaze graphics engine */
   if (! GUI_Init (argc, argv) ) {
     Finish ();
@@ -121,7 +128,7 @@ main (int argc, char *argv[])
   SeedRandom (time (NULL));
   /* Call intro */
   DoIntro ();
-  
+ 
   /* main loop until quit */
   while (XBPH_None != (hostType = DoMenu (autoCentral) ) ) {
     /* save current configurations */
