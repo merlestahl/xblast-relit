@@ -54,7 +54,7 @@ xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	common.h menu_layout.h
 
 EXTRA_DIST =  xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
-	*.coff xblast.rc w32* time.c timeval.h Makefile.dist
+	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile
 
 LDADD =
 
