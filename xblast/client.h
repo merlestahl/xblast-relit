@@ -94,7 +94,7 @@ extern XBBool Client_LevelAsynced(void);
 extern void Client_SendWinner(unsigned team);
 extern void Client_ReceiveAsync(XBBool as);
 
-extern void Client_SendChat(unsigned th, unsigned tp, unsigned fp, unsigned how, char *chat);
+extern void Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *chat);
 #endif 
 /*
  * end of file client.h
