@@ -18,7 +18,7 @@
  *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.
- * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ * 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 #ifndef XBLAST_VERSION_H
 #define XBLAST_VERSION_H
@@ -26,10 +26,10 @@
 /*
  * global macros
  */
-#define VERSION_STRING "2.9.18 (Central,epfl,Sky)"
+#define VERSION_STRING "2.9.19 (Central,epfl,Sky)"
 #define VERSION_MAJOR  2
 #define VERSION_MINOR  9
-#define VERSION_PATCH  18
+#define VERSION_PATCH  19
 #define COPYRIGHT_YEAR "1993-2004"
 
 #endif
