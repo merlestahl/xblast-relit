@@ -65,7 +65,7 @@ LINK32=link.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_CONSOLE" /D "_MBCS" /YX /FD /GZ /c
-# ADD CPP /nologo /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_CONSOLE" /D "_MBCS" /D "WMS" /D "W32" /YX /FD /GZ /c
+# ADD CPP /nologo /w /W0 /Gm /GX /ZI /Od /D "WIN32" /D "_MBCS" /D "WMS" /D "W32" /D "WINMS32" /D "DEBUG_NAT" /D "_WINDOWS" /FR /YX /FD /D /D /GZ /c
 # ADD BASE RSC /l 0x407 /d "_DEBUG"
 # ADD RSC /l 0x407 /d "_DEBUG"
 BSC32=bscmake.exe
@@ -73,7 +73,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /nologo /subsystem:console /debug /machine:I386 /pdbtype:sept
-# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib  winmm.lib Ws2_32.lib /nologo /subsystem:windows /debug /machine:I386 /pdbtype:sept
+# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib winmm.lib Ws2_32.lib /nologo /subsystem:windows /debug /machine:I386 /pdbtype:sept
 # SUBTRACT LINK32 /pdb:none
 
 !ENDIF 
@@ -140,6 +140,10 @@ SOURCE=D:\games\xbtntexp\xblast\cfg_stat.c
 # Begin Source File
 
 SOURCE=D:\games\xbtntexp\xblast\cfg_xblast.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\chat.c
 # End Source File
 # Begin Source File
 
@@ -291,6 +295,10 @@ SOURCE=D:\games\xbtntexp\xblast\menu_control.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\menu_edit.c
+# End Source File
+# Begin Source File
+
 SOURCE=D:\games\xbtntexp\xblast\menu_extras.c
 # End Source File
 # Begin Source File
@@ -423,19 +431,15 @@ SOURCE=D:\games\xbtntexp\xblast\str_util.c
 # End Source File
 # Begin Source File
 
-SOURCE=D:\games\xbtntexp\xblast\time.c
-# End Source File
-# Begin Source File
-
-SOURCE=D:\games\xbtntexp\xblast\try.c
-# End Source File
-# Begin Source File
-
 SOURCE=D:\games\xbtntexp\xblast\user.c
 # End Source File
 # Begin Source File
 
 SOURCE=D:\games\xbtntexp\xblast\util.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\version.c
 # End Source File
 # Begin Source File
 
@@ -564,6 +568,10 @@ SOURCE=D:\games\xbtntexp\xblast\cfg_stat.h
 # Begin Source File
 
 SOURCE=D:\games\xbtntexp\xblast\cfg_xblast.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\chat.h
 # End Source File
 # Begin Source File
 
@@ -728,6 +736,10 @@ SOURCE=D:\games\xbtntexp\xblast\menu.h
 # Begin Source File
 
 SOURCE=D:\games\xbtntexp\xblast\menu_control.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\menu_edit.h
 # End Source File
 # Begin Source File
 

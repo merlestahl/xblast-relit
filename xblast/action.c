@@ -131,7 +131,8 @@ PlayerActionFromByte (PlayerAction *playerAction, unsigned char value)
   /* pause keys */
   playerAction->laola    = (value & PA_LAOLA)   ? XBTrue : XBFalse;
   /* abort 6-7 */
-  if (value & PA_LOSER) {
+  if (value & PA_ABORT_TRUE && 
+      value & PA_ABORT_CANCEL ) {
     playerAction->looser = XBTrue;
   } else {
     playerAction->looser = XBFalse;

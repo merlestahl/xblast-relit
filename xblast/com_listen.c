@@ -69,7 +69,7 @@ static XBCommResult
 DeleteListen (XBComm *comm)
 {
   XBCommListen *lComm = (XBCommListen *) comm;
-  Dbg_Listen("removing listen socket on port %u, %s\n", Net_LocalPort(comm->socket), lComm->shutdown : "expected" : "unexpected");
+  Dbg_Listen("removing listen socket on port %u, %s\n", Net_LocalPort(comm->socket), (lComm->shutdown) ? "expected" : "unexpected");
   if (lComm->central) {
     /* implement this to catch errors on listen socket!
     User_ReceiveListenClose(lComm->shutdown);

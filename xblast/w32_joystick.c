@@ -92,7 +92,7 @@ InitJoystick (void)
   static JOYCAPS joyCaps;
 
   memset (joystick, 0, sizeof (joystick));
-  for (i = 0, j = 0; i < joyGetNumDevs () && j < MAX_JOYSTICK; i ++) {
+  for (i = 0, j = 0; i < joyGetNumDevs () && i<MAX_JOYSTICK&& j < MAX_JOYSTICK; i ++) {
     /* get device */
     if (JOYERR_NOERROR != joyGetDevCaps (joyDevice[i], &joyCaps, sizeof (joyCaps) ) ) {
       continue;
