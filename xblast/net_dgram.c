@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST
+ * Program XBLAST 
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of 
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -35,6 +35,7 @@ struct _xb_datagram {
  */
 #define DGRAM_START    0x68
 #define DGRAM_STOP     0x16
+
 
 /*
  * local variables
@@ -65,7 +66,7 @@ Net_CreateDatagram (const void *data, size_t len)
 } /* Net_CreateDatagram */
 
 /*
- * delete datagram
+ * delete datagram 
  */
 void
 Net_DeleteDatagram (XBDatagram *ptr)
@@ -117,7 +118,6 @@ Net_SendDatagram (const XBDatagram *ptr, const XBSocket *pSocket)
     return XBTrue;
   }
 #endif
-  /* send */
   result = Socket_Send (pSocket, buffer, ptr->len + 3);
   switch (result) {
   case XB_SOCKET_END_OF_FILE:
@@ -126,12 +126,12 @@ Net_SendDatagram (const XBDatagram *ptr, const XBSocket *pSocket)
   case XB_SOCKET_WOULD_BLOCK:
     return XBTrue;
   default:
-    return (ptr->len + 3 == result);
+    return (ptr->len + 3 == (size_t) result);
   }
 } /* Net_SendDatagram */
 
 /*
- * send datagram on socket to specified peer and broadcast option
+ * send datagram to specified peer with given broadcast option
  */
 XBBool
 Net_SendDatagramTo (const XBDatagram *ptr, XBSocket *pSocket, const char *host, unsigned short port, XBBool broadcast)
@@ -144,7 +144,6 @@ Net_SendDatagramTo (const XBDatagram *ptr, XBSocket *pSocket, const char *host, 
     Dbg_Out("failed to set broadcast flag on socket!\n");
     return XBFalse;
   }
-  /* send */
   result = Socket_SendTo (pSocket, buffer, ptr->len + 3, host, port);
   switch (result) {
   case XB_SOCKET_END_OF_FILE:
@@ -153,7 +152,7 @@ Net_SendDatagramTo (const XBDatagram *ptr, XBSocket *pSocket, const char *host, 
   case XB_SOCKET_WOULD_BLOCK:
     return XBTrue;
   default:
-    return (ptr->len + 3 == result);
+    return (ptr->len + 3 == (size_t) result);
   }
 } /* Net_SendDatagram */
 
@@ -178,7 +177,7 @@ ParseDatagram (size_t len)
     return NULL;
   }
   /* check length stop */
-  if (buffer[1] + 3 != len) {
+  if (buffer[1] + 3 != (unsigned char) len) {
     return NULL;
   }
   /* check stop */
@@ -210,6 +209,7 @@ Net_ReceiveDatagram (const XBSocket *pSocket)
 #else
   ssize_t len;
 #endif
+
   len = Socket_Receive (pSocket, buffer, sizeof (buffer) );
   return ParseDatagram (len);
 } /* Net_ReceiveDatagram */
