@@ -66,7 +66,9 @@ typedef enum {
   XBT_ID_WinnerTeam,        /* Client sends winner team for level */
   XBT_ID_Async,             /* client and server asynced */
   XBT_ID_Chat,              /* Server/Client sends chat line */
-  XBT_ID_HostChange,        /* host changed state */
+  XBT_ID_HostChange,        /* host state change by server */
+  XBT_ID_HostChangeReq,     /* host change request */
+  XBT_ID_TeamChangeReq,     /* team change request */
   /* --- */
   NUM_XBT_ID
 } XBTeleID;

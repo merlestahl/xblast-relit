@@ -112,13 +112,16 @@ HandleDataNotAvailable (XBCommToClient *toClient, const XBTelegram *tele)
 static XBCommResult
 HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
 {
-  const void *data;
+  const char *data;
   size_t      len;
+  unsigned    iob;
   unsigned    value;
 
   assert (toClient != NULL);
+  assert (tele != NULL);
   /* get telegramm data */
   data = Net_TeleData (tele, &len);
+  iob = Net_TeleIOB(tele);
   switch (Net_TeleID (tele)) {
   case XBT_ID_DgramPort:
     /* inform application */
@@ -135,17 +138,35 @@ HandleActivate (XBCommToClient *toClient, const XBTelegram *tele)
     return XCR_OK;
   case XBT_ID_LevelConfig:
     Dbg_S2C("receive level check from host #%u\n", toClient->serial);
-    Server_ReceiveLevelCheck (toClient->serial, Net_TeleIOB(tele) );
+    Server_ReceiveLevelCheck (toClient->serial, iob );
     return XCR_OK;
   case XBT_ID_WinnerTeam:
     Dbg_S2C("receive winner team from host #%u\n", toClient->serial);
-    Server_ReceiveWinnerTeam (toClient->serial, Net_TeleIOB(tele) );
+    Server_ReceiveWinnerTeam (toClient->serial, iob );
     return XCR_OK;
-  case XBT_ID_HostChange:
-    Dbg_S2C("TODO! host #%u requests host state change\n");
+  case XBT_ID_HostChangeReq:
+    if (len == 2) {
+      Dbg_S2C("host #%u requests host state change\n", toClient->serial);
+      Server_ReceiveHostStateReq(toClient->serial, data[0], data[1] );
+    } else {
+      Dbg_S2C("host #%u sends invalid host request data!\n", toClient->serial);
+      if (Server_StreamError(toClient->serial, XBSC_DataInvalid) ) {
+	toClient->waitingeof = XBTrue;
+	return XCR_Error;
+      }
+    }
     return XCR_OK;
-  case XBT_ID_TeamChange:
-    Dbg_S2C("TODO! host #%u requests team state change\n");
+  case XBT_ID_TeamChangeReq:
+    if (len == 3) {
+      Dbg_S2C("host #%u requests team state change\n", toClient->serial);
+      Server_ReceiveTeamStateReq(toClient->serial, data[0], data[1], data[2] );
+    } else {
+      Dbg_S2C("host #%u sends invalid team request data!\n", toClient->serial);
+      if (Server_StreamError(toClient->serial, XBSC_DataInvalid) ) {
+	toClient->waitingeof = XBTrue;
+	return XCR_Error;
+      }
+    }
     return XCR_OK;
   default:
     Dbg_S2C("unrecognized request from host #%u!\n", toClient->serial);
@@ -499,7 +520,7 @@ S2C_SendHostState (unsigned id, unsigned hostID, unsigned state)
   sprintf (tmp, "%hu", state);
   Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
   Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChange, (XBTeleIOB) hostID, tmp, strlen(tmp)+1) );
-  Dbg_S2C("queued host state to host #%u\n", id);
+  Dbg_S2C("queued host state to host #%u:%u to host #%u\n", hostID, state, id);
 } /* S2C_SendHostState */
 
 /*
@@ -528,10 +549,16 @@ S2C_SendTeamState (unsigned id, unsigned host, unsigned player, unsigned team)
 void
 S2C_SendHostStateReq (unsigned id, unsigned who, unsigned hostID, unsigned state)
 {
+  unsigned char tmp[3];
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
-  Dbg_S2C("TODO! queued host state request to host #%u\n", id);
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  tmp[0] = who & 0xff;
+  tmp[1] = hostID & 0xff;
+  tmp[2] = state & 0xff;
+  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChangeReq, (XBTeleIOB) id, tmp, sizeof(tmp) ) );
+  Dbg_S2C("queued host state request #%u:#%u->%u to host #%u\n", who, hostID, state, id);
 } /* S2C_SendHostStateReq */
 
 /*
@@ -540,10 +567,17 @@ S2C_SendHostStateReq (unsigned id, unsigned who, unsigned hostID, unsigned state
 void
 S2C_SendTeamStateReq (unsigned id, unsigned who, unsigned hostID, unsigned player, unsigned team)
 {
+  unsigned char tmp[4];
   assert (id > 0);
   assert (id < MAX_HOSTS);
   assert (commList[id] != NULL);
-  Dbg_S2C("TODO! queued team state request to host #%u\n", id);
+  Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
+  tmp[0] = who & 0xff;
+  tmp[1] = hostID & 0xff;
+  tmp[2] = player & 0xff;
+  tmp[3] = team & 0xff;
+  Net_SendTelegram (commList[id]->stream.sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChangeReq, (XBTeleIOB) id, tmp, sizeof(tmp) ) );
+  Dbg_S2C("queued team state request to host #%u:#%u(%u)->%u to host #%u\n", who, hostID, player, team, id);
 
 } /* S2C_SendTeamStateReq */
 
