@@ -266,6 +266,23 @@ ReceiveCentral (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host,
 } /* ReceiveCentral */
 
 /*
+ * handle browse event
+ */
+static XBBool
+EventCentral (XBCommBrowse *bComm, XBBrowseEvent ev)
+{
+  switch (ev) {
+  case XBBE_Wait:  Dbg_Out("all data sent on #%u\n"); break;
+  case XBBE_Dgram: Dbg_Out("received invalid datagram on #%u, ignoring\n"); break;
+  case XBBE_Browse: Dbg_Out("received invalid browse on #%u, ignoring\n"); break;
+  case XBBE_Write: Dbg_Out("new data waits to be sent on #%u\n"); break;
+  case XBBE_Close: Dbg_Out("browse shutdown complete for #%u\n"); break;
+  default: Dbg_Out("unknown browse event on #%u, ignoring!\n");
+  }
+  return XBFalse;
+} /* EventCentral */
+
+/*
  * XBComm delete handler for i/o errors
  */
 static XBCommResult
@@ -275,6 +292,7 @@ DeleteCentral (XBComm *comm)
   assert (NULL != rComm);
   Browse_Finish (&rComm->browse);
   free (rComm);
+  /* inform central, in case this is due to an error ! */
   return XCR_OK;
 } /* DeleteCentral */
 
@@ -304,7 +322,7 @@ Central_CreateComm (unsigned short port)
   }
   nextFreeSlot=0;
   /* set handlers */
-  Browse_CommInit (&rComm->browse, COMM_NewGameOK, pSocket, ReceiveCentral, NULL, DeleteCentral);
+  Browse_CommInit (&rComm->browse, COMM_NewGameOK, pSocket, ReceiveCentral, EventCentral, DeleteCentral);
   /* that's all ? */
 
   /* init messages */
