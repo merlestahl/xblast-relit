@@ -42,19 +42,11 @@ struct _shape_list {
  */
 
 /* search paths */
-#ifdef GAME_DATADIR
 const char *imgPathBlock  = GAME_DATADIR"/image/block";
 const char *imgPathExpl   = GAME_DATADIR"/image/explosion";
 const char *imgPathMisc   = GAME_DATADIR"/image/misc";
 const char *imgPathScore  = GAME_DATADIR"/image/score";
 const char *imgPathSprite = GAME_DATADIR"/image/sprite";
-#else
-const char *imgPathBlock  = "/image/block";
-const char *imgPathExpl   = "/image/explosion";
-const char *imgPathMisc   = "/image/misc";
-const char *imgPathScore  = "/image/score";
-const char *imgPathSprite = "/image/sprite";
-#endif
 
 /* background pixmaps */
 const char *imgFileTitle  = "title";
@@ -77,6 +69,9 @@ const char *imgFileScorePlayer[] = {
   "player_dead",
   "player_sick",
   "player",
+  "player_abort",
+  "player_sick_abort",
+
 };
 /* bomb images */
 const char *imgFileBomb[MAX_BOMBS][MAX_BOMB_ANIME] = {

@@ -82,6 +82,7 @@ SetDefaultLeftKeyboard (CFGControlKeyboard *cfg)
     /* Skywalker */
   cfg->keyLaola       = GUI_StringToAtom ("F1");
   cfg->keyLooser      = GUI_StringToAtom ("F2");
+  cfg->keyBot     = GUI_StringToAtom ("F5");
     /* */
 } /* SetDefaultLeftKeyboard */
 
@@ -106,6 +107,7 @@ SetDefaultRightKeyboard (CFGControlKeyboard *cfg)
     /* Skywalker */
   cfg->keyLaola       = GUI_StringToAtom ("F3");
   cfg->keyLooser      = GUI_StringToAtom ("F4");
+  cfg->keyBot      = GUI_StringToAtom ("F6");
     /* */
 } /* SetDefaultLeftKeyboard */
 
@@ -166,6 +168,7 @@ StoreControlKeyboard (XBEventCode type, const CFGControlKeyboard *cfg)
     /* Skywalker */
   StoreEntry (section, atomKeyLaola,  	   cfg->keyLaola);
   StoreEntry (section, atomKeyLooser,  	   cfg->keyLooser);
+  StoreEntry (section, atomKeyBot,  	   cfg->keyBot);
     /* */
 } /* StoreControlKeyboard */
 
@@ -218,6 +221,7 @@ RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard *cfg)
     /* Skywalker */
   RetrieveEntry (section, atomKeyLaola,       &cfg->keyLaola);
   RetrieveEntry (section, atomKeyLooser,       &cfg->keyLooser);
+  RetrieveEntry (section, atomKeyBot,       &cfg->keyBot);
     /* */
   return XBTrue;
 } /* RetrieveControlKeyboard */
@@ -316,6 +320,7 @@ GetGameKeyPressTable (void)
 /* Skywalker */
       num += PutEntry (keyTable + num, type, XBGK_LAOLA,        section, atomKeyLaola);
       num += PutEntry (keyTable + num, type, XBGK_LOOSER,        section, atomKeyLooser); 
+      num += PutEntry (keyTable + num, type, XBGK_BOT,        section, atomKeyBot); 
     /* */
     }
   }

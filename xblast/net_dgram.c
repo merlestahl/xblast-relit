@@ -206,7 +206,11 @@ ParseDatagram (size_t len)
 XBDatagram *
 Net_ReceiveDatagram (const XBSocket *pSocket)
 {
-  ssize_t len;
+#ifdef W32
+  long len;
+#else
+ssize_t len;
+#endif
 
   len = Socket_Receive (pSocket, buffer, sizeof (buffer) );
   return ParseDatagram (len);
@@ -218,8 +222,11 @@ Net_ReceiveDatagram (const XBSocket *pSocket)
 XBDatagram *
 Net_ReceiveDatagramFrom (XBSocket *pSocket, const char **host, unsigned short *port)
 {
-  ssize_t len;
-
+#ifdef W32
+  long len;
+#else
+ssize_t len;
+#endif
   len = Socket_ReceiveFrom (pSocket, buffer, sizeof (buffer), host, port);
   return ParseDatagram (len);
 } /* Net_ReceiveDatagram */

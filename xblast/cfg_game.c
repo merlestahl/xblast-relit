@@ -595,6 +595,73 @@ GetHostName (CFGType cfgType, XBAtom atom)
   return txt;
 } /* GetRemoteHostName */
 
+ /*
+  *
+  */
+void
+StoreIpHistory (CFGGameHost *host, XBAtom atom)
+{
+  DBSection *section;
+  CFGGameHost hist[10];
+  int i=0;
+  /* sanity check */
+  assert (ATOM_INVALID != atom);
+  assert (NULL != host);
+  section = (DBSection *)DB_GetSection ((DBRoot *)GetDB (CT_Local), atom);
+  /* create new game section */
+  assert (NULL != section);
+  RetrieveIpHistory(hist,atom);
+   for(i=9;i>0;i--){
+    hist[i].name=malloc(strlen( hist[i-1].name));
+    strcpy((char*)hist[i].name, hist[i-1].name);
+    hist[i].game=malloc(strlen( hist[i-1].game));
+    strcpy((char*)hist[i].game, hist[i-1].game);
+  hist[i].port=hist[i-1].port;
+  }
+  hist[0].port=host->port; 
+    hist[0].game=malloc(strlen( host->game));
+    strcpy((char*)hist[0].game, host->game);
+    hist[0].name=malloc(strlen( host->name));
+    strcpy((char*)hist[0].name, host->name);
+
+  /* other stats */
+
+  for(i=0;i<10;i++){
+   DB_CreateEntryInt    (section, 
+			atomPorthis[i],
+			hist[i].port);
+  if (NULL != hist[i].name) {
+    DB_CreateEntryString (section, atomGamehis[i],      hist[i].name);
+  } else {
+    DB_DeleteEntry (section, atomGamehis[i]);
+  }
+  }
+} /* StoreGameHost */
+
+XBBool RetrieveIpHistory
+(CFGGameHost game[10], XBAtom atom)
+{
+const DBSection *section;
+  const char *s;
+ int i=0;
+section = DB_GetSection (GetDB (CT_Local), atom);
+
+  if (NULL == section) {
+    return XBFalse;
+  }
+  for (i=0; i<10;i++){
+  /* get host data */
+  memcpy (&(game[i]), &defaultGame.host, sizeof (CFGGameHost) );
+
+   if (DB_GetEntryString (section, atomHost, &s) ) {
+     game[i].name=  malloc(strlen(s));
+      sprintf((char*)game[i].name,"%s",s);
+  } 
+  (void) DB_GetEntryInt    (section, atomPorthis[i],         &game[i].port);
+  (void) DB_GetEntryString (section, atomGamehis[i],         &game[i].name);
+}
+  return XBTrue;
+}
 /*
  * end of file cfg_game.c
  */

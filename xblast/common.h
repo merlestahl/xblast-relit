@@ -42,7 +42,9 @@
 #include <time.h>
 #ifndef __USE_W32_SOCKETS
 #include <sys/time.h>
+#ifndef W32
 #include <sys/socket.h>
+#endif
 #endif
 
 #include "debug.h"

@@ -45,6 +45,7 @@ typedef struct {
     /* Skywalker */
   XBAtom keyLaola;
   XBAtom keyLooser;
+  XBAtom keyBot;
     /* */
 } CFGControlKeyboard;
 

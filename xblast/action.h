@@ -47,6 +47,7 @@ typedef struct {
     /* Skywalker */
   XBBool      laola;
   XBBool      looser;
+  XBBool      bot;
     /* */
 } PlayerAction;
 

@@ -619,6 +619,7 @@ InitPlayerStat (BMPlayer *ps, int player, int ctrl, XBPlayerTeam team, int PID, 
   ps->number    = player;
   ps->disp      = local ? SPM_MAPPED : SPM_UNMAPPED;
   ps->local = local;
+  ps->bot=XBFalse;
   ps->sprite    = CreatePlayerSprite (ps->number, 0, 0, 0, SPM_UNMAPPED); 
 
   fprintf(stderr," sprite player %i %i",((ps->sprite)->player).player,ps->id);
@@ -970,8 +971,9 @@ WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
        MoveBomb(mazex, mazey, GoRight);
        
        break;
-     default: 
+     default:
        break;
+       
      }
      ps->d_soll = GoStop;
      /* end added by Galatius */

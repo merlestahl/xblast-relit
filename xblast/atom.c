@@ -61,6 +61,7 @@ XBAtom atomFrames;
 XBAtom atomFunc;
 XBAtom atomFuseTime;
 XBAtom atomGame;
+XBAtom atomGamehis[10];
 XBAtom atomGameMode;
 XBAtom atomGeneral;
 XBAtom atomGeometry;
@@ -81,6 +82,7 @@ XBAtom atomKeyAbortCancel;
     /* Skywalker */
 XBAtom atomKeyLaola; 
 XBAtom atomKeyLooser;
+XBAtom atomKeyBot;
     /* */
 XBAtom atomKeyBomb;
 XBAtom atomKeyDown;
@@ -126,6 +128,7 @@ XBAtom atomPlayerClick;
 XBAtom atomPlayerRating; // XBCC
 XBAtom atomPlayerStat;
 XBAtom atomPort;
+XBAtom atomPorthis[10];
 XBAtom atomProbBomb;
 XBAtom atomProbHidden;
 XBAtom atomProbRange;
@@ -199,6 +202,7 @@ void
 InitDefaultAtoms (void)
 {
   int  i;
+  char *string;
 
   /* skalars */
   atomAllLevels      	= GUI_StringToAtom ("allLevels");
@@ -239,6 +243,14 @@ InitDefaultAtoms (void)
   atomFunc          	= GUI_StringToAtom ("func");
   atomFuseTime     	= GUI_StringToAtom ("fuseTime");
   atomGame              = GUI_StringToAtom ("game");
+  string=malloc(strlen("game10"));
+  for(i=0;i<10;i++){
+    sprintf(string,"game%i",i);
+    atomGamehis[ i]             = GUI_StringToAtom (string);
+    sprintf(string,"port%i",i);
+    atomPorthis[i]    = GUI_StringToAtom (string);
+  }
+
   atomGameMode      	= GUI_StringToAtom ("gameMode");
   atomGeneral      	= GUI_StringToAtom ("general");
   atomGeometry      	= GUI_StringToAtom ("geometry");
@@ -259,6 +271,7 @@ InitDefaultAtoms (void)
     /* Skywalker */
   atomKeyLaola 	     	= GUI_StringToAtom ("keyLaola");
   atomKeyLooser	     	= GUI_StringToAtom ("keyLooser");
+  atomKeyBot	     	= GUI_StringToAtom ("keyBot");
     /* */
   atomKeyBomb  	     	= GUI_StringToAtom ("keyBomb");
   atomKeyDown  	     	= GUI_StringToAtom ("keyDown");

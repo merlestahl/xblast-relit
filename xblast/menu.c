@@ -142,6 +142,8 @@ CreateMainMenu (void *par)
   (void) MenuAddHButton (MENU_LEFT, MENU_TOP + 4*CELL_H, MENU_WIDTH, "Extras",              CreateExtrasMenu,    NULL);
   (void) MenuAddHButton (MENU_LEFT, MENU_TOP + 6*CELL_H, MENU_WIDTH, "Start Central",       ButtonStartCentral,  NULL);
   /* exit game */
+
+MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "to talk to others go to http://IRC.xblast-center.com/");
   MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM,  MENU_WIDTH, "Quit",                ButtonMainQuit,      NULL) );
   /* audience */
   for (i = 0; i < NUM_DEFAULT_PLAYERS; i ++) {

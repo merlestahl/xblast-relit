@@ -58,6 +58,7 @@ static PlayerAction *actionTable[NUM_XBE];
 static XBBool        useStopKey[NUM_XBE];
 static int           turnX[MAX_PLAYER];
 static int           turnY[MAX_PLAYER];
+static int           numofplayers;
 /* sounds to play */
 static SND_Id levelSounds[] = {
   SND_BAD,
@@ -243,6 +244,8 @@ static  XBBool
 GameEvent (XBEventCode waitCode, XBEventData *data)
 {
   XBEventCode code;
+  BMPlayer         *ps;
+  int counter=0;
 
   assert (data != NULL);
   /* wait for specific event */
@@ -267,6 +270,24 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
       case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
 	SetMessage("OOOlllAAaaooOOLllaa",XBFalse);break;
       case XBGK_LOOSER:actionTable[code]->looser = XBTrue;     	 break;
+      case XBGK_BOT:	
+
+	for (ps = player_stat,counter=1; ps < player_stat + numofplayers; ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+	  fprintf(stderr," bot activated \n");
+
+	  }
+	}
+	if(	ps->bot == XBTrue){
+	  fprintf(stderr," bot activated \n");
+	ps->bot = XBFalse;     	
+
+}
+	else{
+	ps->bot = XBTrue;     	
+	}
+	  break;
     /* */
       case XBGK_STOP_ALL: 
 	if (useStopKey[code]) {
@@ -353,6 +374,9 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
     if(pa->laola){
       ps->laola=6;
  SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
+    }
+    if(pa->bot){
+      ps->bot=XBTrue;
     }
     if(pa->looser){
 SetMessage("Hooo NOOoo !!",XBFalse);
@@ -699,11 +723,12 @@ InitGame (XBPlayerHost hostType, CFGType cfgType, const CFGGame *cfgGame, Player
 {
   int       i;
   CFGPlayer cfgPlayer[MAX_PLAYER];
-
+  
   /* sanity check */
   assert (XBPH_None != hostType);
   assert (NULL      != cfgGame);
   assert (NULL      != playerAction);
+  numofplayers=cfgGame->players.num;
   /* get player graphics */
   for (i = 0; i < cfgGame->players.num; i ++) {
     if (! RetrievePlayer (cfgType, 

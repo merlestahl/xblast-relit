@@ -264,6 +264,20 @@ MenuAddLabel (int x, int y, int w, const char *text)
   return MenuAdd (MenuCreateLabel (x, y, w, text) );
 } /* MenuAddLabel */
 
+
+MENU_ID
+MenuAddLabel1 (int x, int y, int w, const char *text)
+{
+  return MenuAdd (MenuCreateLabel1 (x, y, w, text) );
+} /* MenuAddLabel */
+
+MENU_ID
+MenuAddLabel2 (int x, int y, int w, const char *text)
+{
+  return MenuAdd (MenuCreateLabel2 (x, y, w, text) );
+} /* MenuAddLabel */
+
+/*
 /*
  * a simple combobox to menu
  */

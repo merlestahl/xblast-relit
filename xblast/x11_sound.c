@@ -263,7 +263,7 @@ HandleSound (int fd)
     int cmd[2];
     read (ackPipe[0], cmd, 1);
     /* TODO: ack auswerten */
-    Dbg_Out ("sound ack\n");
+    //   Dbg_Out ("sound ack\n");
   }
 } /* HandleSound */
 

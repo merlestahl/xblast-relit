@@ -541,7 +541,7 @@ Socket_Receive (const XBSocket *pSocket, void *buf, size_t len)
 int
 Socket_ReceiveFrom (XBSocket *pSocket, void *buf, size_t len, const char **host, unsigned short *port)
 {
-  ssize_t         numRead;
+  long        numRead;
   
   assert (NULL != pSocket);
   assert (NULL != buf);

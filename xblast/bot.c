@@ -57,12 +57,12 @@
 #include "bot.h"
 #include "geom.h"
 #include "scramble.h"
-#include "random.h"
+
 
 typedef struct coord {
-  int x,y;
-  int temps;
-  int malus;
+  short x,y;
+  short temps;
+  short malus;
   struct coord *suivant;
 } coord;
 
@@ -281,7 +281,8 @@ developpe_bombe (int range, int mazex, int mazey, int type)
 void
 developpe_bombe_tmp (int range, int mazex, int mazey, int type)
 {
-  int i,j;
+  Explosion *p;
+  int i,j, k;
   
   /* right */
   for (i = 1; (i <= range) && CheckMazeOpen(mazex+i-1,mazey) ; i ++) 
@@ -316,7 +317,7 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type)
 	developpe_bombe_tmp (range/(ABS(i)+1), mazex, mazey+i, BMTnormal);
     }
   
-  if (type == BMTgrenade) {
+  if (type == BMTgrenade)
     if (range == 1) {
       developpe_bombe_tmp(0, mazex-1, mazey-1, BMTblastnow);
       developpe_bombe_tmp(0, mazex+1, mazey-1, BMTblastnow);
@@ -329,7 +330,6 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type)
 	}
       }
     }
-  }
 }
 
 /* Traduit une direction en dx et dy */
@@ -556,14 +556,15 @@ teste_case (coord *c, int dir_init, BMPlayer *ps)
 	)
     {
       if(!ps->kick){
-	if(CheckBomb (c->x + dx, c->y + dy)){
-	  enfiler (c->x + dx, c->y + dy, c->temps + duree_deplacement + tourne, malus);
-	  laby_visit[c->x + dx][c->y + dy] = 1;
-	}	
+	if(     ! CheckBomb (c->x + dx, c->y + dy) ){
+      enfiler (c->x + dx, c->y + dy, c->temps + duree_deplacement + tourne, malus);
+      laby_visit[c->x + dx][c->y + dy] = 1;
+	}
+	
       }else{
-	enfiler (c->x + dx, c->y + dy, c->temps + duree_deplacement + tourne, malus);
-	laby_visit[c->x + dx][c->y + dy] = 1;
-      }
+	   enfiler (c->x + dx, c->y + dy, c->temps + duree_deplacement + tourne, malus);
+      laby_visit[c->x + dx][c->y + dy] = 1;
+	}
     }
   }
 }
@@ -732,7 +733,7 @@ calc_laby_perf()
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doBombClick == BombClickRandomdir) {
-	  p->dir = (BMDirection) (int)(float)(rand()/(RAND_MAX+1))*4+1;//(GameRandomNumber1 (4) + 1);
+	  p->dir = (BMDirection) (int)((float)rand()/(RAND_MAX+1))*MAX_DIR;//(GameRandomNumber1 (4) + 1);
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doBombClick == BombClickRebound) {
@@ -766,7 +767,7 @@ calc_laby_perf()
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doWallClick == BombClickRandomdir) {
-	  p->dir = (BMDirection)(int)(float)(rand()/(RAND_MAX+1))*4+1; (GameRandomNumber1(4) + 1);
+	  p->dir = (BMDirection)(int)((float)rand()/(RAND_MAX+1))*MAX_DIR; (GameRandomNumber1(4) + 1);
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doWallClick == BombClickRebound) {
@@ -811,7 +812,7 @@ calc_laby_perf()
 	    p->dx = 0;
 	    p->dy = 0;
 	  } else if (doPlayerClick == BombClickRandomdir) {
-	    p->dir = (BMDirection)(int)(float)(rand()/(RAND_MAX+1))*4+1;// (GameRandomNumber1(4) + 1);
+	    p->dir = (BMDirection)(int)((float)rand()/(RAND_MAX+1))*MAX_DIR;// (GameRandomNumber1(4) + 1);
 	    p->dx = 0;
 	    p->dy = 0;
 	  } else if (doPlayerClick == BombClickRebound) {
@@ -910,7 +911,7 @@ init_laby_perf ()
 void
 init_laby_perf_pose (int x, int y, int range, int count, int type)
 {
-  int i;
+  int i, j;
   int mazex, mazey;
   Explosion *p;
   
@@ -991,7 +992,8 @@ parcours_par_niveau (BMPlayer *ps)
     init_laby_visit (x, y);
     /* Eviter mur et shrink immédiat */
     if (!CheckMaze (x + dx, y + dy) && score_shrink (x + dx, y + dy, ps->stunned) > MALUS_MORT)
-      if (CheckBomb (x + dx, y + dy)) {
+      if (!CheckBomb (x + dx, y + dy) )
+      {
 	malus = MIN (0, score_bonus (x + dx, y + dy));
 	enfiler (x + dx, y + dy, duree_deplacement + ps->stunned, malus);
 	while (file)
@@ -1011,6 +1013,7 @@ souhaite_poser_bombe (BMPlayer *ps)
   int score;
   int mazex,mazey;
   int portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
+  int j;
   
   mazex = ps->x / BLOCK_WIDTH;
   mazey = ps->y / BLOCK_HEIGHT + 1;
@@ -1018,7 +1021,7 @@ souhaite_poser_bombe (BMPlayer *ps)
   /* Est-il possible de poser ? */
 
   /* Pas de bombe sur la case */
-  if (CheckBomb (mazex, mazey))
+  if (CheckBomb (mazex, mazey) )
     return XBFalse;
   
   /* Je n'ai ni la non poseuse, ni la téléporte, ni la mal-function */
@@ -1037,7 +1040,7 @@ souhaite_poser_bombe (BMPlayer *ps)
     return XBFalse;
 
   /* Aucune raison particulière de poser... au hasard près */
-  if (score == 0 &&(int)(float)((rand()/(RAND_MAX+1))*PROB_POSER)!=0 )// GameRandomNumber1 (PROB_POSER) != 0)
+  if (score == 0 &&(int)(((float)rand()/(RAND_MAX+1))*PROB_POSER)!=0 )// GameRandomNumber1 (PROB_POSER) != 0)
     return XBFalse;
   
   /* S'il reste au moins un autre joueur vivant, j'essaie de poser */
@@ -1068,7 +1071,7 @@ static int old_dir;
   {
     /* Ajout d'un petit bonus aléatoire si la case est sûre */
     if (perf_max[dir] > 10 * LONG_FUSE)
-      perf_max[dir] +=(int)(float)(rand()/(RAND_MAX+1))*11; //GameRandomNumber1 (10);
+      perf_max[dir] +=(int)((float)rand()/(RAND_MAX+1))*11; //GameRandomNumber1 (10);
     
     /* Je choisis la destination ayant la meilleure performance */
     // if(dir==old_dir && dir!=0) perf_max[dir]+=50;
@@ -1110,7 +1113,7 @@ static int old_dir;
   old_dir=*choix_dir;
  if (init){
    while(old_dir==0){
-     old_dir=(int)(float)(rand()/(RAND_MAX+1))*6;//GameRandomNumber1 (5);
+     old_dir=(int)((float)rand()/(RAND_MAX+1))*6;//GameRandomNumber1 (5);
    }
    init=0;
  }
@@ -1192,6 +1195,7 @@ test_swap (BMPlayer *ps, int perf)
 void
 actions (BMPlayer *ps)
 {
+  int i,j;
   int dir;
   int max_perf;
   int choix_dir, prec_choix_dir;
@@ -1420,7 +1424,7 @@ gestionBot (BMPlayer *player_stat, PlayerAction *player_action, int numero_bot, 
       if (CheckBomb (mazex + 1, mazey)&& !ps->kick)
 	pa->dir = decoince (GoLeft);
       break;
-    default: break;
+      default: break;
     }
     /* Si je meurs, je pose */
     if (ps->dying)

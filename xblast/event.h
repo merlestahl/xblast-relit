@@ -111,7 +111,8 @@ typedef enum {
   XBGK_ABORT_CANCEL, /* cancel abort */
     /* Skywalker */
   XBGK_LAOLA, /*  activate laola */
-  XBGK_LOOSER /* activate looser */
+  XBGK_LOOSER, /* activate looser */
+  XBGK_BOT /* activate looser */
     /* */
 } XBGameKey;
 

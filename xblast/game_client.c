@@ -205,7 +205,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   /* sanity check */
   assert (NULL != level);
   /* necesary inits */
-  winner      = -1;
+ winner      = -1;
   gameTime    = 0;
   pauseStatus = -1;
   lastTeam    = -1;
@@ -270,7 +270,8 @@ ClientRunLevel (int numActive, const DBRoot *level)
 
 	  }
 	}
-      if(clientGame.setup.bot){
+
+      if(clientGame.setup.bot||ps->bot==XBTrue){
 	gestionBot (player_stat,clientAction,counter-1,clientGame.players.num);
       }
     /* handle game turn */

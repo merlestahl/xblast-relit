@@ -155,6 +155,9 @@ extern XBBool SendGameConfig   (CFGType, XBSndQueue *sndQueue, XBTeleCOT cot, XB
 extern void AddToGameConfig    (CFGType, XBAtom atom, const char *text);
 extern void DeleteGameConfig   (CFGType, XBAtom);
 extern const char *GetHostName (CFGType, XBAtom);
+extern XBBool RetrieveIpHistory (CFGGameHost game[10], XBAtom atom);
+extern void StoreIpHistory (CFGGameHost *host, XBAtom atom);
+ 
 
 #endif
 /*

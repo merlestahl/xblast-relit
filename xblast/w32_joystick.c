@@ -23,7 +23,7 @@
 #include "w32_joystick.h"
 #include "gui.h"
 
-#include "w32_mm.h"
+//#include "w32_mm.h"
 
 /*
  * local macros

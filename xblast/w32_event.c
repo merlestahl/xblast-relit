@@ -23,7 +23,7 @@
 #include "w32_event.h"
 #include "gui.h"
 
-#include "w32_mm.h"
+//#include "w32_mm.h"
 
 #include "w32_pixmap.h"
 #include "w32_keysym.h"

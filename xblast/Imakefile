@@ -9,14 +9,16 @@ XBLASTDIR=$(LIBDIR)/xblast
  * Libraries needed for XBlast 
  * (The Solaris setting is very conservative)
  */
+/*
 #ifdef SOLARIS
 DEPLIBS=$(DEPXTOOLLIB) $(DEPXLIB)
 LOCAL_LIBRARIES=$(XTOOLLIB) $(XLIB) -lSM -lICE 
-#else
+#else*/
 DEPLIBS=$(DEPXLIB)
 LOCAL_LIBRARIES=$(XLIB) -lm
+/*
 #endif
-
+*/
 /*
  * compiler specifc flags (uncomment and edit if needed)
  */

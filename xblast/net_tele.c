@@ -400,7 +400,12 @@ Net_DeleteRcvQueue (XBRcvQueue *list)
 static XBTeleResult
 ReadBuffer (XBRcvQueue *list, const XBSocket *pSocket)
 {
-  ssize_t result;
+#ifdef W32
+  long result;
+#else
+ssize_t result;
+#endif
+
 
   result = Socket_Receive (pSocket, list->rBuf, MAX_TOTAL_SIZE);
   switch (result) {

@@ -105,6 +105,7 @@ typedef struct _bmplayer {
   int frogger;
   int laola;
   int looser;
+  XBBool bot;
   int num_snipe;
   int sniping;int daleif; /* Player will daleif (galatius,sky)*/
   int daleifing; /* Player has daleifed (galatius,sky)*/

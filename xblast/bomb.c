@@ -1395,7 +1395,7 @@ SpecialBombConstruction (Explosion *ptr)
   if (ptr->count == 1) {
     x = ptr->x;
     y = ptr->y;
-    // DelExplosion(ptr);
+     DelExplosion(ptr);
     if (! CheckPlayerNear (x,y) ) {
       SetMazeBlock (x, y, BTExtra);
       SetBlockExtra (x, y, BTFree);
@@ -1491,7 +1491,7 @@ SpecialBombDestruction (Explosion *ptr)
   x = ptr->x;
   y = ptr->y;
   if (ptr->count == 1) {
-    DelExplosion(ptr);
+       DelExplosion(ptr);
     for (i = -1; i<=1; i++) {
       if ( (x+i < (MAZE_W-1)) && 
 	   CheckMaze(x+i,y) && 

@@ -75,6 +75,12 @@ typedef enum {
   SND_LIFE,
   SND_NEWCLOAK,
   SND_BOMBMORPH,
+  SND_SNG1,
+  SND_SNG2,
+  SND_SNG3,
+  SND_SNG4,
+  SND_SNG5,
+  SND_SNG6,
   /*---*/
   SND_MAX
 } SND_Id;

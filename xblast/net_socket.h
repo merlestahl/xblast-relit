@@ -22,9 +22,13 @@
  */
 #ifndef XBLAST_NET_SOCKET_H
 #define XBLAST_NET_SOCKET_H
+#ifdef W32
+#include <winsock2.h>
 
 #include "socket.h"
-
+#else
+#include "socket.h"
+#endif
 /*
  * global prototypes
  */

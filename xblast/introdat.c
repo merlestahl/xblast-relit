@@ -128,6 +128,11 @@ IntroTextBox titleBox [] = {
     NULL,
     FF_White | FF_Boxed | FF_Large,
     { 5*BLOCK_WIDTH/2, 67*BLOCK_HEIGHT/6, 10*BLOCK_WIDTH,  2*BLOCK_HEIGHT/3,}
+  }, 
+  {
+    "chat with rado The lamest at http://irc.xblast-center.com/",
+    FF_White | FF_Boxed | FF_Small,
+    { 8*BLOCK_WIDTH/2, 73*BLOCK_HEIGHT/6, 7*BLOCK_WIDTH,  2*BLOCK_HEIGHT/3,}
   },
   /* end of array */
   {

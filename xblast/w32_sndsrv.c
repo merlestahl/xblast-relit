@@ -23,7 +23,7 @@
 #include "w32_sndsrv.h"
 #include "snd.h"
 
-#include "w32_mm.h"
+//#include "w32_mm.h"
 
 #include "util.h"
 

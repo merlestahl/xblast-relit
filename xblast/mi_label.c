@@ -28,6 +28,8 @@
  * local macros
  */
 #define FF_LABEL (FF_Large | FF_White | FF_Center | FF_Boxed )
+#define FF_LABEL1 (FF_Small | FF_White | FF_Center  )
+#define FF_LABEL2 (FF_Small | FF_White | FF_Center | FF_Boxed  )
 
 /* 
  *  local types
@@ -52,6 +54,41 @@ MenuCreateLabel (int x, int y, int w, const char *text)
   label->text   = text;
   label->sprite = CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y, (w - 2) * BASE_X, (CELL_H - 2) *BASE_Y,
 				    FF_LABEL, SPM_MAPPED);
+  return &label->item;
+} /* CreateMenuLabel */
+
+/*
+ * 
+ */
+XBMenuItem *
+MenuCreateLabel1 (int x, int y, int w, const char *text)
+{
+  /* create item */
+  XBMenuLabelItem *label = calloc (1, sizeof (XBMenuLabelItem) );
+  assert (label != NULL);
+  MenuSetItem (&label->item, MIT_Label, x, y, w, CELL_H, NULL, NULL, NULL, NULL);
+  /* set item specific data */
+  label->text   = text;
+  label->sprite = CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y+6, (w - 2) * BASE_X, (CELL_H - 2) *BASE_Y,
+				 FF_LABEL1   , SPM_MAPPED);
+  MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, (y+1) / CELL_H);
+  return &label->item;
+} /* CreateMenuLabel */
+
+/*
+ * 
+ */
+XBMenuItem *
+MenuCreateLabel2 (int x, int y, int w, const char *text)
+{
+  /* create item */
+  XBMenuLabelItem *label = calloc (1, sizeof (XBMenuLabelItem) );
+  assert (label != NULL);
+  MenuSetItem (&label->item, MIT_Label, x, y, w, CELL_H, NULL, NULL, NULL, NULL);
+  /* set item specific data */
+  label->text   = text;
+  label->sprite = CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y+6, (w - 2) * BASE_X, (CELL_H - 2) *BASE_Y,
+				 FF_LABEL2   , SPM_MAPPED);
   return &label->item;
 } /* CreateMenuLabel */
 

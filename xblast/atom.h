@@ -65,6 +65,7 @@ extern XBAtom atomFrames;
 extern XBAtom atomFunc;
 extern XBAtom atomFuseTime;
 extern XBAtom atomGame;
+extern XBAtom atomGamehis[10];
 extern XBAtom atomGameMode;
 extern XBAtom atomGameMode;
 extern XBAtom atomGeneral;
@@ -127,6 +128,7 @@ extern XBAtom atomPlayerClick;
 extern XBAtom atomPlayerRating; // XBCC
 extern XBAtom atomPlayerStat;
 extern XBAtom atomPort;
+extern XBAtom atomPorthis[10];
 extern XBAtom atomProbBomb;
 extern XBAtom atomProbHidden;
 extern XBAtom atomProbRange;
@@ -187,6 +189,7 @@ extern XBAtom atomXblast;
     /* Skywalker */
 extern XBAtom atomKeyLaola 	 ;
 extern XBAtom atomKeyLooser	  ;
+extern XBAtom atomKeyBot	  ;
     /* */
 extern XBAtom atomArrayBlock00[MAX_BLOCK];
 extern XBAtom atomArrayControl0[MAX_PLAYER+1];

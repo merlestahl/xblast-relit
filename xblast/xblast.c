@@ -34,7 +34,9 @@
 #include "random.h"
 #include "socket.h"
 
+#if defined(XBLAST_SOUND)
 #include "snd.h"
+#endif
 
 /*
  * going down gracefully
@@ -44,7 +46,9 @@ Finish (void)
 {
   Dbg_Out ("Finish\n");
   /* shutdown sound */
+#if defined(XBLAST_SOUND)
   SND_Finish ();
+#endif
   /* shutdown network */
   Socket_Finish ();
   /* clean up some modules */
@@ -64,11 +68,15 @@ Finish (void)
 int
 main (int argc, char *argv[])
 {
+#if defined(XBLAST_SOUND)
   CFGSoundSetup  soundSetup;
+#endif
   XBPlayerHost   hostType;
   XBBool         autoCentral;
-int i,nsound=0;
+  XBBool   nsound;
+  int i;
   autoCentral = XBFalse;
+  nsound = XBFalse;
   if(argc>1){
     i=1;
     while(i<argc){
@@ -95,9 +103,13 @@ int i,nsound=0;
     return -1;
   }
   /* Init Sound support */
+#if defined(XBLAST_SOUND)
   RetrieveSoundSetup (&soundSetup); 
+#endif
   if(!nsound){
+#if defined(XBLAST_SOUND)
   SND_Init (&soundSetup);
+#endif
   }
   /* Initiliaze graphics engine */
   if (! GUI_Init (argc, argv) ) {

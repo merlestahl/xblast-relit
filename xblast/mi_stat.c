@@ -177,7 +177,7 @@ static void
 UpdateTableCell (XBMenuTableItem *table, size_t cell, const char *fmt, ...)
 {
   va_list argList;
-  char    tmp[256];
+  char    tmp[512];
 
   /* sanity checks */
   assert (NULL != table);

@@ -63,6 +63,17 @@ InitPaths (void)
   } else {
     sprintf (userPath, "%s/.xblast_tnt", home);
   }
+#ifdef W32
+
+  mkdir (userPath);
+  /* config subdirs */
+  sprintf (tmp, "%s/config", userPath);
+  mkdir (tmp);
+  sprintf (tmp, "%s/demo", userPath);
+  mkdir (tmp);
+  sprintf (tmp, "%s/central", userPath);
+  mkdir (tmp);
+#else
   mkdir (userPath, 0755);
   /* config subdirs */
   sprintf (tmp, "%s/config", userPath);
@@ -71,6 +82,7 @@ InitPaths (void)
   mkdir (tmp, 0700);
   sprintf (tmp, "%s/central", userPath);
   mkdir (tmp, 0700);
+#endif
   /* set user path as first path to load from */
   pathList[0] = userPath;
   /* check environment for xblast search path */
