@@ -102,12 +102,8 @@ static const char *stateText[NUM_XBHS] = {
 };
 
 static const char *teamText[NUM_XBTS] = {
-#ifndef OLDMENUS
   "",        /* XBHS_Invalid*/
   "None",    /* XBHS_None */
-#else
-  "",    /* XBHS_None */
-#endif
   "Red", /* "Team: Red" */
   "Green", /* "Team: Green" */
   "Blue", /* "Team: Blue" */
@@ -592,7 +588,6 @@ MenuTeamSelect (XBMenuItem *ptr)
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
 
   assert (NULL != team);
-#ifndef OLDMENUS
   /* first local request, init to current */
   if (team->lTeam == XBTS_Invalid) {
     team->lTeam = team->cTeam;
@@ -609,7 +604,6 @@ MenuTeamSelect (XBMenuItem *ptr)
     }
 #endif
   }
-#endif
 } /* MenuTeamSelect */
 
 /*
@@ -672,14 +666,10 @@ MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc
   team->chgFunc = chgFunc;
   team->upFunc = upFunc;
   /* team state */
-#ifndef OLDMENUS
   team->cTeam = XBTS_Invalid;
-#endif
   team->sSprite = CreateTextSprite (teamText[team->cTeam], (x + 1) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* team state request */
-#ifndef OLDMENUS
   team->lTeam = XBTS_Invalid;
-#endif
   team->lSprite = CreateTextSprite (teamText[team->lTeam], (x + w/4) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* team requests */
   memset(team->cTeamReq, 0, sizeof(team->cTeamReq));

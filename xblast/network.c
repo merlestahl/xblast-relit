@@ -84,9 +84,7 @@ Network_ClearHost(unsigned id)
   for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
     hostPlayer[id][pl] = ATOM_INVALID;
     hostPlayer2[id][pl] = ATOM_INVALID;
-#ifndef OLDMENUS
     teamState[id][pl] = XBTS_Invalid;
-#endif
   }
   Version_Clear(&hostVersion[id]);
   Version_Reset();
@@ -95,11 +93,9 @@ Network_ClearHost(unsigned id)
     hostStateReq[host][id] = XBHS_None;
     Version_Join(&hostVersion[host]);
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
-#ifndef OLDMENUS
       defTeam[id][pl] = XBTS_Red;
       teamStateReq[id][pl][host] = XBTS_Invalid;
       teamStateReq[host][pl][id] = XBTS_Invalid;
-#endif
     }
   }
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
@@ -504,10 +500,6 @@ Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team)
 {
   if (host < MAX_HOSTS && player < MAX_PLAYER) {
     teamState[host][player] = team;
-#ifdef OLDMENUS
-    Network_QueueEvent (XBNW_TeamChange, host * NUM_LOCAL_PLAYER + player);
-    Network_QueueEvent (XBNW_TeamChangeData, team);
-#endif
     return XBTrue;
   }
   return XBFalse;

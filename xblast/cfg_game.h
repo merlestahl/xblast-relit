@@ -73,9 +73,7 @@ typedef enum {
 
 /*player teams */
 typedef enum {
-#ifndef OLDMENUS
   XBPT_Invalid,
-#endif
   XBPT_None,
   XBPT_Red,
   XBPT_Green,

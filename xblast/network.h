@@ -85,9 +85,7 @@ typedef enum {
 
 /* team state */
 typedef enum {
-#ifndef OLDMENUS
   XBTS_Invalid,  /* invalid team tag */
-#endif
   XBTS_None,  /* no team tag */
   XBTS_Red,   /* unknown if this is good */
   XBTS_Green,
