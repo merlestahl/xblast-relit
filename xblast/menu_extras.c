@@ -37,16 +37,25 @@
 static XBStatData *datStat   = NULL;
 static XBCentralData *datCentral   = NULL;
 static size_t      numStat   = 0;
+#ifdef W32
+
+static long     firstStat = 0;
+static long     lastStat  = 0;
+static long       firstDemo = 0;
+static long       lastDemo  = 0;
+#else
 static ssize_t     firstStat = 0;
 static ssize_t     lastStat  = 0;
+static ssize_t       firstDemo = 0;
+static ssize_t       lastDemo  = 0;
 
+
+#endif
 static MIC_button  exitFunc   = NULL;
 static MIC_button  selectFunc = NULL;
 
 static CFGDemoEntry *demoList  = NULL;
 static size_t        numDemos  = 0;
-static ssize_t       firstDemo = 0;
-static ssize_t       lastDemo  = 0;
 
 static CFGPlayerGraphics gfxPlayer[4]; // XBCC
 static const CFGPlayerGraphics *pGfxPlayer[4] = {
