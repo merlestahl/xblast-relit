@@ -167,7 +167,7 @@ SyncWithServer (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
     SetMessage ("Waiting for others ...", XBTrue);
   }
   Client_SendSync (syncEvent);
-  
+  /* check for async */
   result = WaitForServerEvent (syncEvent, XBFalse);
   if( result ==1) {
     Dbg_Out("Lost connection to server\n");
