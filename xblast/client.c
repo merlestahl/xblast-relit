@@ -301,8 +301,10 @@ CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
     return XBFalse;
   }
   Dbg_Client("host %u version = %s\n", id, Version_ToString(&ver));
-  Network_ReceiveVersion(id, &ver);
-  Network_ShowVersions();
+  if (Version_Join(id & 0xFF, &ver)) {
+    Version_Get(VERSION_JOINT, &ver);
+    Dbg_Client("joint version updated to %s\n", Version_ToString(&ver));
+  }
   return XBTrue;
 } /* CheckRemoteVersion */
 
@@ -457,7 +459,7 @@ Client_ReceiveGameConfigReq(unsigned id)
   (void) RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers);
   StoreGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
   /* copy local version to Remote/Local */
-  Version_Get(XBV_Local, &ver);
+  Version_Get(VERSION_LOCAL, &ver);
   StoreGameVersion (CT_Remote, atomLocal, &ver);
   /* send filtered config from database */
   if (! C2S_SendGameConfig (comm, CT_Remote, atomLocal) ) {

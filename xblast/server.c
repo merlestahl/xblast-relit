@@ -390,9 +390,11 @@ CheckRemoteVersionServer(unsigned id, XBAtom atom) {
     Dbg_Server("host #%u sent no version, is < 2.10\n", id);
     return XBFalse;
   }
-  Network_ReceiveVersion(id,&ver);
   Dbg_Server("host #%u version = %s\n", id, Version_ToString(&ver));
-  Network_ShowVersions();
+  if (Version_Join(id & 0xFF, &ver)) {
+    Version_Get(VERSION_JOINT, &ver);
+    Dbg_Server("joint version updated to %s\n", Version_ToString(&ver));
+  }
   return XBTrue;
 } /* CheckRemoteVersion */
 
@@ -414,7 +416,7 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
     }
     StoreGame (CT_Remote, atomArrayHost0[0], &cfgGame);
     /* add version */
-    Version_Get(XBV_Local, &ver);
+    Version_Get(VERSION_LOCAL, &ver);
     StoreGameVersion(CT_Remote, atomArrayHost0[0], &ver);
     /* game config complete */
     line = NULL;

@@ -42,10 +42,9 @@ typedef struct {
 } XBVersion;
 
 /* version types */
-typedef enum {
-  XBV_Local,
-  XBV_Joint,
-} XBVerType;
+typedef unsigned char XBVerType;
+#define VERSION_LOCAL 0xFF
+#define VERSION_JOINT 0xFE
 
 /* constant version strings, please document incompatibility issues here */
 extern const XBVersion Ver_2_10_1;
@@ -61,9 +60,10 @@ extern int Version_Compare(const XBVersion *v1, const XBVersion *v2);
 extern void Version_Get(XBVerType, XBVersion *);
 extern XBBool Version_AtLeast(const XBVersion *);
 
-/* modifying joint version */
+/* modifying host versions */
 extern void Version_Reset();
-extern void Version_Join(const XBVersion *);
+extern XBBool Version_Join(unsigned char, const XBVersion *);
+extern XBBool Version_Remove(unsigned char);
 
 #endif
 /*

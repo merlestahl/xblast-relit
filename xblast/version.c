@@ -32,8 +32,14 @@ static XBVersion jointVersion = {
   VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
 };
 
+/* special constant version string */
+const XBVersion noVersion = {0,0,0};
+
 /* constant version strings for version checks */
-const XBVersion Ver_2_10_1= {2,10,1};
+const XBVersion Ver_2_10_1 = {2,10,1};
+
+/* version table for hosts */
+static XBVersion hostVersion[MAX_HOSTS];
 
 /*************************************
  * general tools for version structs *
@@ -45,7 +51,7 @@ const XBVersion Ver_2_10_1= {2,10,1};
 char *
 Version_ToString(const XBVersion *ver) {
   static char tmp[20];
-  sprintf(tmp,"%i.%i.%i",ver->major,ver->minor,ver->patch);
+  sprintf(tmp,"V%i.%i.%i",ver->major,ver->minor,ver->patch);
   return tmp;
 } /* Version_ToString */
 
@@ -56,9 +62,7 @@ void
 Version_Clear(XBVersion *ver)
 {
   assert (NULL != ver);
-  ver->major = 0;
-  ver->minor = 0;
-  ver->patch = 0;
+  memcpy(ver, &noVersion, sizeof(XBVersion));
 } /* Version_Clear */
 
 /*
@@ -68,11 +72,11 @@ XBBool
 Version_isDefined(const XBVersion *ver)
 {
   assert (NULL != ver);
-  return ( ver->major != 0 || ver->minor!=0 || ver->patch!=0);
+  return (memcmp(ver, &noVersion, sizeof(XBVersion)) != 0);
 } /* Version_isDefined */
 
 /*
- * compare two versions
+ * compare two versions, return sign of v1-v2
  */
 int
 Version_Compare(const XBVersion *v1, const XBVersion *v2) {
@@ -107,9 +111,12 @@ void
 Version_Get(XBVerType type, XBVersion *ver) {
   assert(NULL != ver);
   switch (type) {
-  case XBV_Local: *ver = localVersion; return;
-  case XBV_Joint: *ver = jointVersion; return;
-  default: Dbg_Version("invalid version type requested\n"); return;
+  case VERSION_LOCAL: memcpy(ver, &localVersion, sizeof(XBVersion)); return;
+  case VERSION_JOINT: memcpy(ver, &jointVersion, sizeof(XBVersion)); return;
+  default:
+    assert(type < MAX_HOSTS);
+    memcpy(ver, hostVersion + type, sizeof(XBVersion));
+    return;
   }
 } /* Version_Get */
 
@@ -123,33 +130,77 @@ Version_AtLeast(const XBVersion *ver)
 } /* Version_AtLeast */
 
 /***************************
- * modifying joint version *
+ * modifying host version *
  ***************************/
 
 /*
- * reset joint version
+ * reset host versions
  */
 void
 Version_Reset()
 {
-  Dbg_Version("Resetting joint version\n");
+  unsigned char id;
+  for (id = 0; id < MAX_HOSTS; id++) {
+    Version_Clear(hostVersion+id);
+  }
+  Dbg_Version("Resetting host version\n");
   jointVersion = localVersion;
 } /* Version_Reset */
 
 /*
- * join another version number (if defined) to jointVersion
+ * set a host version and modify to joint version, return change
  */
-void
-Version_Join(const XBVersion *ver)
+XBBool
+Version_Join(unsigned char id, const XBVersion *ver)
 {
   assert(NULL != ver);
+  assert(id < MAX_HOSTS);
   if (Version_isDefined(ver)) {
-    Dbg_Version("Joining version %s\n", Version_ToString(ver));
-    if (Version_Compare(ver,&jointVersion)<0) {
+    Dbg_Version("Current joint version %s\n", Version_ToString(&jointVersion));
+    Dbg_Version("Joining version %s for host #%u\n", Version_ToString(ver), id);
+    memcpy(hostVersion + id, ver, sizeof(XBVersion));
+    if (Version_Compare(ver, &jointVersion) < 0) {
       jointVersion = *ver;
+      Dbg_Version("Updating joint version\n");
+      return XBTrue;
     }
+  } else {
+    Dbg_Version("Ignoring undefined version for host #%u\n", id);
   }
+  return XBFalse;
 } /* Version_Join */
+
+/*
+ * remove a single host version, return change
+ */
+XBBool
+Version_Remove(unsigned char id)
+{
+  unsigned char h;
+  assert(id < MAX_HOSTS);
+  if (Version_isDefined(hostVersion + id)) {
+    Dbg_Version("Current joint version %s\n", Version_ToString(&jointVersion));
+    /*  first calculate joint version without the host version to be removed */
+    memcpy(&jointVersion, &localVersion, sizeof(XBVersion));
+    for (h = 0; h < MAX_HOSTS; h++) {
+      if (h != id && Version_isDefined(hostVersion + h) &&
+	  Version_Compare(hostVersion + h, &jointVersion) < 0) {
+	memcpy(&jointVersion, hostVersion + h, sizeof(XBVersion));
+      }
+    }
+    if (Version_Compare(&jointVersion, hostVersion + id) > 0) {
+      Dbg_Version("removing version fo host #%u, joint version update to %s", id, Version_ToString(&jointVersion));
+      Version_Clear(hostVersion + id);
+      return XBTrue;
+    } else {
+      Dbg_Version("removing version for host #%u\n", id);
+      Version_Clear(hostVersion + id);
+    }
+  } else {
+    Dbg_Version("version for host #%u is already removed\n", id);
+  }
+  return XBFalse;
+} /* Version_Remove */
 
 /*
  * end of file com.c

@@ -64,9 +64,6 @@ static XBTeamState defTeam[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static XBHostState   hostStateReq[MAX_HOSTS][MAX_HOSTS];
 static XBTeamState   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
 
-/* host versions */
-static XBVersion hostVersion[MAX_HOSTS];
-
 /******************
  * initialization *
  ******************/
@@ -90,12 +87,10 @@ Network_ClearHost(unsigned id)
     hostPlayer2[id][pl] = ATOM_INVALID;
     teamState[id][pl] = XBTS_Invalid;
   }
-  Version_Clear(&hostVersion[id]);
-  Version_Reset();
+  Version_Remove(id);
   for (host = 0; host<MAX_HOSTS; host++) {
     hostStateReq[id][host] = XBHS_None;
     hostStateReq[host][id] = XBHS_None;
-    Version_Join(&hostVersion[host]);
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
       defTeam[id][pl] = XBTS_Red;
       teamStateReq[id][pl][host] = XBTS_Invalid;
@@ -127,7 +122,6 @@ Network_Clear()
   /* clear remote game configs and versions in database */
   for (id = 0; id < MAX_HOSTS; id++) {
     DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
-    Version_Clear(&hostVersion[id]);
     for (pl=0; pl<NUM_LOCAL_PLAYER; pl++) {
       defTeam[id][pl] = XBTS_Red;
     }
@@ -733,36 +727,6 @@ Network_TeamReqClientsAgree(unsigned host, unsigned player, unsigned state)
   }
   return (count>1);
 } /* Network_TeamReqClientsAgree */
-
-/************
- * versions *
- ************/
-
-/*
- * show currently stored versions
- */
-void
-Network_ShowVersions()
-{
-  unsigned id;
-  for (id=0; id<MAX_HOSTS; id++) {
-    if (Version_isDefined(&hostVersion[id])) {
-      fprintf(stderr,"host version #%2u: %s\n", id, Version_ToString(&hostVersion[id]));
-    }
-  }
-} /* Network_ShowVersions */
-
-/*
- * receive version data from a host
- */
-void
-Network_ReceiveVersion(unsigned host, const XBVersion *ver)
-{
-  assert(host<MAX_HOSTS);
-  hostVersion[host] = *ver;
-  Version_Join(ver);
-  Dbg_Network("receive version for host %u\n", host);
-} /* Network_ReceiveVersion */
 
 /*
  * end of file network.c

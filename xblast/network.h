@@ -148,10 +148,6 @@ extern XBBool Network_HostReqClientsAgree(unsigned host, XBHostState state);
 extern XBBool Network_ClientsReady();
 extern XBBool Network_TeamReqClientsAgree(unsigned host, unsigned player, unsigned state);
 
-/* version data */
-extern void Network_ReceiveVersion(unsigned host, const XBVersion *ver);
-extern void Network_ShowVersions();
-
 #endif
 /*
  * end of file network.h
