@@ -69,9 +69,8 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   switch (info) {
   case XBDI_LOSS:
     /* client received future frames - data loss */
-    Client_DgramError(XBCC_Loss);
     Dbg_D2S("data loss from server!\n");
-    return XBFalse;
+    return( Client_DgramError(XBCC_Loss) );
   case XBDI_FINISH:
     /* client received finish */
     Dbg_D2S("receive FINISH from server!\n");
@@ -80,13 +79,11 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
   case XBDI_WRITEERR:
     /* client failed to write */
     Dbg_D2S("write error to server!\n");
-    Client_DgramError(XBCC_WriteError);
-    return XBTrue;
+    return( Client_DgramError(XBCC_WriteError) );
   case XBDI_CONFAIL:
     /* failed to establish connection */
     Dbg_D2S("failed to connect to server!\n");
-    Client_DgramError(XBCC_ConnFailed);
-    return XBTrue;
+    return( Client_DgramError(XBCC_ConnFailed) );
   case XBDI_PARSED:
     /* data from server is parsed */
     dgram->queue = dgram->rcvfirst;

@@ -61,17 +61,20 @@ extern void Client_SetDisconnected (XBBool);
 
 /* error handling */
 extern XBBool Client_StreamError (XBClientConstants);
-extern void Client_DgramError (XBClientConstants);
+extern XBBool Client_DgramError (XBClientConstants);
 extern void Client_NotifyError (void);
 
 /* receiving data */
 extern void Client_ReceiveGameConfig (unsigned, const char *data);
 extern void Client_ReceivePlayerConfig (unsigned, unsigned, const char *data);
 extern void Client_ReceiveDgramPort (unsigned id, unsigned short);
+extern void Client_ReceiveId (unsigned id);
+extern void Client_ReceivePingTime (unsigned clientID, int pingTime);
+extern void Client_ReceiveGameConfigReq(unsigned);
+extern void Client_ReceivePlayerConfigReq(unsigned);
 extern void Client_ReceiveHostState (unsigned, XBBool);
 extern void Client_ReceiveTeamState (unsigned, unsigned);
 extern void Client_ReceiveChat(XBChat *);
-extern void Client_ReceivePingTime (unsigned clientID, int pingTime);
 extern void Client_ReceiveStart (unsigned);
 extern void Client_ReceiveSync (XBNetworkEvent);
 extern void Client_ReceiveLevelConfig (unsigned, const char *data);
@@ -98,6 +101,9 @@ extern void Client_ActivateLevel (unsigned);
 extern void Client_SetLevelAsync(XBBool);
 
 /* queueing data */
+extern void Client_SendDgramPort(XBBool nat);
+extern void Client_SendGameConfig();
+extern void Client_SendPlayerConfigs();
 extern void Client_SendChat(unsigned fp, unsigned th, unsigned tp, unsigned how, char *chat);
 extern void Client_SendSync (XBNetworkEvent);
 extern void Client_SendLevelCheck ();
