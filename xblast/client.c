@@ -278,6 +278,7 @@ OverrideGameConfig()
   /* set correct server name */
   if (RetrieveGameHost (CT_Remote, SERVERGAMECONFIG, &cfgHost) ) {
     cfgHost.name = C2S_ServerName (comm);
+    Dbg_Client("setting server name to %s\n", cfgHost.name);
     StoreGameHost (CT_Remote, SERVERGAMECONFIG, &cfgHost);
   }
   /* set local overrides to game setup */
@@ -325,16 +326,15 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
     return XBFalse;
   case XBGC_Local:
     Dbg_Client("server sent local game config for host #%u\n", id);
+    if (id == 0) {
+      OverrideGameConfig();
+    }
     num = Network_CreateLocalPlayers(id);
     if (num > NUM_LOCAL_PLAYER) {
       Dbg_Client("failed to create local players, disconnect\n", id);
       Client_Disconnect();
       Network_QueueEvent (XBNW_Error, 0);
       return XBFalse;
-    }
-    if (id == 0) {
-      Dbg_Client("adding local options to server game config\n");
-      OverrideGameConfig();
     }
     Dbg_Client("created %u players at host #%u\n", num, id);
     Network_QueueEvent (XBNW_GameConfig, id);
@@ -347,6 +347,7 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
       DeleteGameConfig(CT_Remote, LOCALGAMECONFIG(id));
       return XBFalse;
     }
+    OverrideGameConfig();
     num = Network_CreateGlobalPlayers(id);
     if (num > MAX_PLAYER) {
       Dbg_Client("failed to create global players, disconnect\n", id);
@@ -448,14 +449,13 @@ void
 Client_ReceiveGameConfigReq(unsigned id)
 {
   CFGGamePlayers cfgPlayers;
-  XBVersion ver;
+  CFGGameConst   cfgConst;
   Dbg_Client("server requests game config\n");
-  /* copy game players from Local/Client to Remote/Local */
+  /* copy game players and constants from Local/Client to Remote/Local */
   (void) RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers);
   StoreGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
-  /* copy local version to Remote/Local */
-  Version_Get(VERSION_LOCAL, &ver);
-  StoreGameVersion (CT_Remote, atomLocal, &ver);
+  (void) RetrieveGameConst (CT_Local, atomClient, &cfgConst);
+  StoreGameConst (CT_Remote, atomLocal, &cfgConst);
   /* send filtered config from database */
   if (! C2S_SendGameConfig (comm, CT_Remote, atomLocal) ) {
     Dbg_Client("failed to queue game config!\n");

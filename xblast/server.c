@@ -73,7 +73,6 @@ XBBool
 Server_StartListen (CFGGameHost *cfg)
 {
   unsigned char p;
-  XBVersion ver;
   /* init network/chat */
   Dbg_Server("clearing all network and chat data\n");
   Network_Clear();
@@ -82,9 +81,6 @@ Server_StartListen (CFGGameHost *cfg)
   Chat_Listen(XBTrue);
   /* receive local host id */
   Network_ReceiveLocalHostId(0);
-  /* update local game config with version, move to menu_game! */
-  Version_Get(VERSION_LOCAL, &ver);
-  StoreGameVersion(CT_Local, atomServer, &ver);
   /* get game config data from database Local/Server */
   if (!RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
     Dbg_Server("failed to get local game config!\n");
@@ -92,7 +88,6 @@ Server_StartListen (CFGGameHost *cfg)
   }
   /* simulate game config receive from network */
   StoreGame(CT_Remote, SERVERGAMECONFIG, &cfgGame);
-  StoreGameVersion(CT_Remote, SERVERGAMECONFIG, &ver);
   /* now receive terminator like client */
   if (! Server_ReceiveGameConfig(0, NULL)) {
     Dbg_Server("listen failed, local game config error\n");
@@ -301,7 +296,7 @@ Server_SendDisconnectOut()
   unsigned id;
   for (id = 1; id < MAX_HOSTS; id++) {
     if (! Network_HostIsIn(id)) {
-      Dbg_Server("disconnecting host #%i, is out\n");
+      Dbg_Server("disconnecting host #%i, is out\n", id);
       Server_SendDisconnect(id);
     }
   }

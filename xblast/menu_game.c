@@ -319,6 +319,7 @@ StoreGameConfig (XBAtom atom)
   /* set and store game config */
   StoreGameSetup   (CT_Local, atom, &gameSetup);
   StoreGamePlayers (CT_Local, atom, &gamePlayers);
+  StoreGameConstLocal (CT_Local, atom);
 } /* StoreGameConfig */
 
 /*

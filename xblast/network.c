@@ -543,6 +543,7 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
 {
   XBAtom         atom;
   CFGGamePlayers cfg;
+  CFGGameConst   con;
   XBVersion      ver;
   XBBool         loc;
   unsigned char  p;
@@ -559,7 +560,7 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
   }
   /* game config complete */
   Dbg_Network ("received game config from host #%u\n", id);
-  /* extract data in struct, shouldn't fail */
+  /* extract player data in struct, shouldn't fail */
   if (!RetrieveGamePlayers (CT_Remote, atom, &cfg)) {
     Dbg_Network("error in game config\n");
     return XBGC_Error;
@@ -570,13 +571,19 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
     return XBGC_Empty;
   }
   Dbg_Network("game config contains %u players\n", cfg.num);
-  /* check for version */
-  if (! RetrieveGameVersion(CT_Remote, atom, &ver ) ) {
-    Dbg_Network("no version found\n");
+  /* extract constants, should not fail */
+  if (! RetrieveGameConst(CT_Remote, atom, &con ) ) {
+    Dbg_Network("failed to get constants\n");
+    return XBGC_Error;
+  }
+  /* check for existing version */
+  if (! Version_isDefined(&con.version)) {
+    Dbg_Network("no version sent\n");
     return XBGC_NoVersion;
   }
+  Dbg_Network("remote constants: MH=%u, MP=%u, ML=%u, MB=%u\n", con.maxhosts, con.maxplayers, con.maxlocals, con.maxbytes);
   /* register version */
-  if (Version_Join(id & 0xFF, &ver)) {
+  if (Version_Join(id & 0xFF, &con.version)) {
     Version_Get(VERSION_JOINT, &ver);
     Dbg_Network("joint version updated to %s\n", Version_ToString(&ver));
   }
