@@ -87,6 +87,7 @@ static SND_Id shrinkSound     	     	= SND_SPIRAL;
 static XBBool soundFlipflop    	     	= XBTrue;
 static XBBool playShrink       	     	= XBTrue;
 static ShrinkGeneric *shrink_ptr    	= NULL;
+static ShrinkGeneric *shrink_ptr1    	= NULL;
 static ShrinkGeneric *shrink_data   	= NULL;
 static ShrinkGeneric shrink_data_none[] = {
   /* terminator */
@@ -214,8 +215,9 @@ DoShrink (int g_time)
   if (g_time == shrink_ptr->time - SHRINK_WARN_OFFSET) {
     SND_Play (SND_WARN, SOUND_MIDDLE_POSITION);
   }
-
+  fprintf(stderr," time %i %s \n",g_time,GetShrinkName(shrinkType));
   while ( (g_time) == shrink_ptr->time ) {
+  fprintf(stderr," %i %i \n",shrink_ptr->x, shrink_ptr->y);
     /* set block */
     SetMazeBlock(shrink_ptr->x, shrink_ptr->y, shrink_ptr->block);
 
@@ -239,6 +241,36 @@ DoShrink (int g_time)
   playShrink = XBTrue;
 } /* DoShrink */
 
+void
+DoShrinkMapEdit (int g_time)
+{
+  if (g_time == shrink_ptr->time - SHRINK_WARN_OFFSET) {
+    SND_Play (SND_WARN, SOUND_MIDDLE_POSITION);
+  }
+  shrink_ptr=shrink_ptr1;
+  while ( (g_time) != shrink_ptr->time && shrink_ptr->time!=0&& shrink_ptr->time<g_time  ) {
+       /* set block */
+    SetMazeBlock(shrink_ptr->x, shrink_ptr->y, shrink_ptr->block);
+
+    if (playShrink) {
+      if (soundFlipflop) {
+	SND_Play (shrinkSound, (shrink_ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
+	soundFlipflop = XBFalse;
+	playShrink    = XBFalse;
+      } else {
+	soundFlipflop = XBTrue;
+      }
+    }
+    
+    /* for solid blocks kill players and delete bombs */
+    if ( (shrink_ptr->block == BTVoid) ||(shrink_ptr->block == BTBlock) || (shrink_ptr->block == BTExtra) ) {
+      KillPlayerAtGhost(shrink_ptr->block,shrink_ptr->x, shrink_ptr->y);
+      DeleteBombAt(shrink_ptr->x,shrink_ptr->y);
+    }
+    shrink_ptr ++;
+  }
+  playShrink = XBTrue;
+} /* DoShrink */
 /*
  *  Generic shrink function 
  */
@@ -359,6 +391,7 @@ CreateGenericShrink (shri_data *data, shri_xoff_data *xoffdata, int startlevel, 
   acelm++;
   SortShrinkArray (shrink_data, acelm);
   shrink_ptr = shrink_data;
+  shrink_ptr1 = shrink_ptr;
 } /* CreateShrinkGeneric */
 
 /*
