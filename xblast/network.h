@@ -25,6 +25,7 @@
 
 #include "event.h"
 #include "cfg_main.h" // XBCC
+#include "cfg_game.h"
 
 /*
  * type definition
@@ -65,8 +66,9 @@ extern void Network_QueueEvent (XBNetworkEvent msg, unsigned id);
 extern XBAtom Network_GetPlayer (unsigned id, int player);
 extern void Network_SetPlayer (unsigned id, int player, XBAtom atom);
 
+extern XBAtom Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg);
+extern void Network_ApplyGameConfig (unsigned id, XBAtom atom, CFGGamePlayers *cfg);
 extern XBAtom Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const char *line);
-extern XBAtom Network_ReceiveGameConfig (unsigned id, const char *data, int *numPlayers);
 
 #endif
 /*

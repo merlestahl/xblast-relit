@@ -180,42 +180,40 @@ Network_SetPlayer2 (unsigned id, int player, XBAtom atom)
 } /* Network_GetPlayer */
 
 /*
- * receive game config from server
+ * store game config from server or client in database
  */
 XBAtom
-Network_ReceiveGameConfig (unsigned id, const char *data, int *pNum)
+Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg)
 {
-  CFGGamePlayers cfgPlayers;
   XBAtom         atom;
-  unsigned       i;
-  char           name[256];
-  char           tmp[256];
-  int            maj, min, pat;
 
   assert (id < MAX_HOSTS);
-  assert (pNum != NULL);
+  assert (cfg != NULL);
 
   atom = atomArrayHost0[id];
   if (NULL != data) {
-    *pNum = -1;
     AddToGameConfig (CT_Remote, atom, data);
     return ATOM_INVALID;
-  } 
-  /* yes, all data received */
-  Dbg_Out ("Client %u sent game config\n", id);
-  /* version check */
-  *pNum = 0;
-  if (! RetrieveGameVersion( CT_Remote, atom, &maj, &min, &pat ) ) {
-    Dbg_Out("client %u sent no version, is probably < 2.10\n", id);
-    return ATOM_INVALID;
   }
-  Dbg_Out("client %u version = %i-%i-%i, okay\n", id, maj, min, pat);
-  (void) RetrieveGamePlayers (CT_Remote, atom, &cfgPlayers);
-  *pNum = cfgPlayers.num;
+  /* yes, all data received, extract to cfg */
+  (void) RetrieveGamePlayers (CT_Remote, atom, cfg);
+  Dbg_Out ("Client %u sent game config\n", id);
+  return atom;
+}
+
+/*
+ * configure game data from game config struct
+ */
+void
+Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
+{
+  unsigned       i;
+  char           name[256];
+  char           tmp[256];
   /* init player configs */
-  for (i = 0; i < *pNum; i ++) {
-    assert (ATOM_INVALID != cfgPlayers.player[i]);
-    strcpy (name, GUI_AtomToString (cfgPlayers.player[i]) );
+  for (i = 0; i < cfg->num; i ++) {
+    assert (ATOM_INVALID != cfg->player[i]);
+    strcpy (name, GUI_AtomToString (cfg->player[i]) );
     strcpy (tmp, name);
     if (id != 0) {
       strcat (tmp, "@");

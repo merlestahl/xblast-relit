@@ -88,7 +88,6 @@ Client_Connect (CFGGameHost *cfg)
   if (NULL == comm) {
     return XBFalse;
   }
-  /* send version - since version 2.10 */
   return XBTrue;
 } /* Client_Connect */
 
@@ -140,6 +139,27 @@ Client_NotifyError (void)
 } /* Client_NotifyError */
 
 /*
+ * check version of remote client
+ */
+XBBool
+Client_CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
+  int maj, min, pat;
+
+  /* check if initial game config from server - no version info here */
+  if (cfg->num == 0) {
+    Dbg_Out("Initial game config, ignoring version\n");
+    return XBTrue;
+  }
+  /* otherwise check for existing version */
+  if (! RetrieveGameVersion( CT_Remote, atom, &maj, &min, &pat ) ) {
+    Dbg_Out("client %u sent no version, is < 2.10\n", id);
+    return XBFalse;
+  }
+  Dbg_Out("client %u version = %i-%i-%i\n", id, maj, min, pat);
+  return XBTrue;
+} /* Server_CheckRemoteVersion */
+
+/*
  * receive game config from server
  */
 void
@@ -148,28 +168,34 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
   CFGGameHost    cfgHost;
   CFGGameSetup   cfgLocal;
   CFGGameSetup   cfgRemote;
+  CFGGamePlayers cfg;
   XBAtom         atom;
-  int            numPlayers;
-
-  atom = Network_ReceiveGameConfig (id, data, &numPlayers);
-  /* check if dat is complete */
+  
+  atom = Network_ReceiveGameConfig (id, data, &cfg);
+  /* check if data is complete */
   if (ATOM_INVALID != atom) {
-    /* changes for server game config */
-    if (id == 0) {
-      /* set correct hostname for server */
-      if (RetrieveGameHost (CT_Remote, atom, &cfgHost) ) {
-	cfgHost.name = C2S_ServerName (comm);
-	StoreGameHost (CT_Remote, atom, &cfgHost);
+    if (Client_CheckRemoteVersion(id, atom, &cfg)) {
+      Network_ApplyGameConfig(id, atom, &cfg);
+      /* changes for server game config */
+      if (id == 0) {
+	/* set correct hostname for server */
+	if (RetrieveGameHost (CT_Remote, atom, &cfgHost) ) {
+	  cfgHost.name = C2S_ServerName (comm);
+	  StoreGameHost (CT_Remote, atom, &cfgHost);
+	}
+	/* set local overrides to game setup */
+	if (RetrieveGameSetup (CT_Remote, atom,       &cfgRemote) &&
+	    RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
+	  cfgRemote.recordDemo = cfgLocal.recordDemo;
+	  cfgRemote.bot = cfgLocal.bot;
+	  cfgRemote.beep = cfgLocal.beep;
+	  cfgRemote.Music = cfgLocal.Music;
+	  StoreGameSetup (CT_Remote, atom, &cfgRemote);
+	}
       }
-      /* set local overrides to game setup */
-      if (RetrieveGameSetup (CT_Remote, atom,       &cfgRemote) &&
-	  RetrieveGameSetup (CT_Local,  atomClient, &cfgLocal) ) {
-	cfgRemote.recordDemo = cfgLocal.recordDemo;
-	cfgRemote.bot = cfgLocal.bot;
-	cfgRemote.beep = cfgLocal.beep;
-	cfgRemote.Music = cfgLocal.Music;
-	StoreGameSetup (CT_Remote, atom, &cfgRemote);
-      }
+    } else {
+      Dbg_Out("Disconnecting from server\n");
+      Network_QueueEvent (XBNW_Disconnected, 0);
     }
   }
 } /* Client_ReceiveGameConfig */
@@ -228,8 +254,6 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
       usingNat = XBTrue;
     }
   }
-  /* player 0F sends to host 0, player 15 */
-  Client_SendChat(0x0F,0,0x0F,0,"Received Dgramport");
 #ifdef DEBUG_NAT
   usingNat = XBTrue;
 #endif

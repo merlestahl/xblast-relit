@@ -219,6 +219,21 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
 } /* Server_Accept */
 
 /*
+ * check version of client
+ */
+XBBool
+Server_CheckRemoteVersion(unsigned id, XBAtom atom) {
+  int maj, min, pat;
+
+  if (! RetrieveGameVersion( CT_Remote, atom, &maj, &min, &pat ) ) {
+    Dbg_Out("client %u sent no version, is < 2.10\n", id);
+    return XBFalse;
+  }
+  Dbg_Out("client %u version = %i-%i-%i\n", id, maj, min, pat);
+  return XBTrue;
+} /* Server_CheckRemoteVersion */
+
+/*
  * game config received from client
  */
 void
@@ -226,24 +241,29 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
 {
   XBAtom   atom;
   unsigned client;
-  int      player, numPlayers;
+  int      player;
+  CFGGamePlayers cfg;
 
-  atom = Network_ReceiveGameConfig (id, line, &numPlayers);
+  atom = Network_ReceiveGameConfig (id, line, &cfg);
   /* check if data is complete */
   if (ATOM_INVALID != atom) {
-    for (client = 1; client < MAX_HOSTS; client ++) {
-      if (S2C_Connected (client) ) {
-	/* 1. send game config to other clients */
-	S2C_SendGameConfig (client, id, atom);
+    if (Server_CheckRemoteVersion(id, atom)) {
+      Network_ApplyGameConfig(id, atom, &cfg);
+      /* 1. send game config to other clients */
+      for (client = 1; client < MAX_HOSTS; client ++) {
+	if (S2C_Connected (client) ) {
+	  S2C_SendGameConfig (client, id, atom);
+	}
       }
+      /* 2. query player config */
+      for (player = 0; player < cfg.num; player ++) {
+	DeletePlayerConfig (CT_Demo, Network_GetPlayer (id, player));
+	S2C_QueryPlayerConfig (id, player);
+      }
+    } else {
+      Dbg_Out("Disconnecting client %u !\n", id);
+      Server_SendDisconnect(id);
     }
-    /* 2. query player config */
-    for (player = 0; player < numPlayers; player ++) {
-      DeletePlayerConfig (CT_Demo, Network_GetPlayer (id, player));
-      S2C_QueryPlayerConfig (id, player);
-    }
-  } else if (numPlayers == 0) {
-    Server_SendDisconnect(id);
   }
 } /* Server_ReceiveGameConfig */
 
