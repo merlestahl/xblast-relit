@@ -1270,7 +1270,7 @@ PollNetworkGame (void *par)
   static struct timeval old;
   struct timeval tv;
   gettimeofday(&tv,NULL);
-  if(tv.tv_sec-old.tv_sec>=1){
+  if(tv.tv_sec-old.tv_sec>=5){
     ButtonRefreshSearchCentral(NULL);
     old=tv;
   }
@@ -1279,7 +1279,7 @@ PollNetworkGame (void *par)
     if (msg == XBNW_NetworkGame) {
       const XBNetworkGame *game = Client_NextNetworkGame ();
       if (gameID < NUM_SEARCH_ROWS) {
-	networkGame[gameID] =( XBNetworkGame *)game;
+	networkGame[gameID] =( XBNetworkGame *)game;	
 	MenuSetActive (networkItem [gameID], ((NULL != game) && (game->frameRate!=0)&& (game->frameRate!=255)));
       } 
     }
