@@ -63,7 +63,7 @@ extern int    Server_GetPingTime (unsigned id);
 
 extern void   Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup);
 /* GAMEONFIX */
-extern void   Server_RestartNewGame (const char *busy);
+extern void   Server_RestartNewGame (int num, const char *score);
 /* GAMEONFIX */
 extern void   Server_CloseNewGame (void);
 extern void   Server_StopNewGame (void);

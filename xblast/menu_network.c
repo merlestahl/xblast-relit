@@ -561,8 +561,11 @@ CheckHostStates (void)
 static void
 PollNetwork (void *par)
 {
+  XBAtom         gameAtom;
+  CFGGamePlayers cfgHostPlayers;
+  XBPlayerHost   host;
   XBBool isServer;
-  static char i=0;
+  static char skip=0;
   XBAtom *atom = par;
   assert (atom != NULL);
 
@@ -575,11 +578,43 @@ PollNetwork (void *par)
   if (isServer) {
     CheckHostStates ();
   }
-  if(cfgServer.central && (i++ ==0)) { // XBCC retransmit game up
+  // if(cfgServer.central && (i++ ==0)) { // XBCC retransmit game up
 /* GAMEONFIX */
-    Server_RestartNewGame("");
+    //  Server_RestartNewGame("");
 /* GAMEONFIX */
-  }
+  // }
+  //Kunis Patch!
+  if(cfgServer.central && (skip++ ==0)) { // XBCC retransmit game up
+    /* GAMEONFIX */
+    /* count local players */
+
+    static char old,i,j,k;
+
+    old=j;
+    j = 0;
+    for (i = 0, host = XBPH_Server; i < MAX_HOSTS; i++, host++) {
+      if (i == 0) {
+	gameAtom = atomLocal;
+      } else if (hostState[i] == XBHS_In) {
+	gameAtom = atomArrayHost0[i];
+      } else {
+	continue;
+      }
+      if (! RetrieveGamePlayers (CT_Remote, gameAtom, &cfgHostPlayers) ) {
+	continue;
+      }
+      for (k = 0; k < cfgHostPlayers.num; k ++) {
+	j ++;
+      }
+    }
+    if (old != j) {
+      printf("waiting = #%d\n",j);
+    }
+
+    Server_RestartNewGame(j,"");
+ /* GAMEONFIX */
+   }
+  // end of kunis patch
 } /* PollNetwork */
 
 /*

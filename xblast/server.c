@@ -116,8 +116,8 @@ Server_StopListen (void)
     replyComm = NULL;
   }
   if (query!=NULL) {
-    Server_CloseNewGame();
-    // Server_StopNewGame(); // for some reason if closed now socket does not flush
+    /* Server_CloseNewGame(); */
+    /* Server_StopNewGame(); // for some reason if closed now socket does not flush */
   }
 } /* Server_StopListen */
 
@@ -591,7 +591,12 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
   /* FIXXX used to be i=1 worked on linux */
 #ifdef W32
   Dbg_Out("W32\n");
+#ifdef CYG
   for (i = 0, j = 0; (j == 0) && (i < numInter); i ++) {
+#else
+  for (i = 1, j = 0; (j == 0) && (i < numInter); i ++) {
+#endif
+
 #else
   Dbg_Out("Linux\n");
   for (i = 1, j = 0; (j == 0) && (i < numInter); i ++) {
@@ -601,7 +606,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
       j ++;
     }
   }
-  // Server_RestartNewGame ()x;
+   Server_RestartNewGame (1,"");
 } /* Server_StartCentralQuery */
 
 /*
@@ -609,14 +614,14 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
  */
 /* GAMEONFIX */
 void
-Server_RestartNewGame (const char *busy)
+Server_RestartNewGame (int num, const char *score)
 {
   if (NULL != query) {
     struct timeval tv;
     int    i;
     gettimeofday (&tv, NULL);
     for (i = 0; query[i] != NULL; i ++) {
-      NewGame_Send (query[i], &tv, busy);
+      NewGame_Send (query[i], &tv, num, score);
     }
   }
 } /* Server_RestartQuery */
