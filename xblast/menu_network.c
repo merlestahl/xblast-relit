@@ -412,7 +412,7 @@ HostStateUpdate (unsigned id, XBHostState *cur, XBHostState *req, int *ping) {
     }
   }
   return chg;
-} /* HostChangeLocal */
+} /* HostStateUpdate  */
 
 /*
  * focus changed to host item

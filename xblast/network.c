@@ -93,7 +93,9 @@ Network_ClearHost(unsigned id)
     }
   }
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+#ifdef DEBUG_NETWORK
   Dbg_Network("cleared host data #%u\n",id);
+#endif
 } /* Network_Clear */
 
 /*
@@ -115,7 +117,9 @@ Network_Clear()
   for (id = 1; id < MAX_HOSTS; id++) {
     DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   }
+#ifdef DEBUG_NETWORK
   Dbg_Network("cleared all host data\n");
+#endif
 } /* Network_Clear */
 
 /************************************
@@ -127,7 +131,7 @@ Network_Clear()
  * network event to string
  */
 static const char *
-EventName (XBNetworkEvent msg)
+NWEventName (XBNetworkEvent msg)
 {
   switch (msg) {
   case XBNW_None:              return "None";
@@ -169,7 +173,9 @@ Network_ClearEvents()
   while (NULL != queueFirst) {
     (void) Network_GetEvent(&id);
   }
+#ifdef DEBUG_NETWORK
   Dbg_Network("clearing all network events\n");
+#endif
 } /* Network_ClearEvents */
 
 /*
@@ -192,7 +198,7 @@ Network_QueueEvent (XBNetworkEvent msg, unsigned id)
   }
   queueLast = ptr;
 #ifdef DEBUG_NETWORK
-  Dbg_Network ("queue network event %s %u\n", EventName (msg), id);
+  Dbg_Network ("queue network event %s %u\n", NWEventName (msg), id);
 #endif
 } /* QueueEvent */
 
@@ -219,7 +225,7 @@ Network_GetEvent (unsigned *pId)
   msg  = ptr->msg;
   *pId = ptr->id;
 #ifdef DEBUG_NETWORK
-  Dbg_Network ("get network event %s %u\n", EventName (msg), *pId);
+  Dbg_Network ("get network event %s %u\n", NWEventName (msg), *pId);
 #endif
   /* free element */
   free (ptr);
@@ -247,7 +253,9 @@ void
 Network_SetType (XBNetworkType type)
 {
   nettype = type;
+#ifdef DEBUG_NETWORK
   Dbg_Network("setting type to %u\n", type);
+#endif
 } /* Network_SetType */
 
 /**************
@@ -347,7 +355,9 @@ Network_ReceiveGameConfig (unsigned id, const char *data, CFGGamePlayers *cfg)
   }
   /* yes, all data received, extract to cfg */
   (void) RetrieveGamePlayers (CT_Remote, atom, cfg);
+#ifdef DEBUG_NETWORK
   Dbg_Network ("received game config from host #%u\n", id);
+#endif
   return atom;
 }
 
@@ -361,7 +371,9 @@ Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
   char           name[256];
   char           tmp[256];
   /* init player configs */
+#ifdef DEBUG_NETWORK
   Dbg_Network("expecting %u players\n", cfg->num);
+#endif
   for (i = 0; i < cfg->num; i ++) {
     assert (ATOM_INVALID != cfg->player[i]);
     strcpy (name, GUI_AtomToString (cfg->player[i]) );
@@ -372,7 +384,9 @@ Network_ApplyGameConfig(unsigned id, XBAtom atom, CFGGamePlayers *cfg)
     }
     Network_SetPlayer (id, i, GUI_StringToAtom (tmp) );
     Network_SetPlayer2 (id, i, GUI_StringToAtom (name) );
+#ifdef DEBUG_NETWORK
     Dbg_Network ("hostPlayer[%u][%d] = \"%s\" \"%s\"\n", id, i, tmp, name);
+#endif
     /* set name */
   }
   /* clear other players */
@@ -414,7 +428,9 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
   /* all data received */
   /* create message */
   if(cfgType!=CT_Central) {
+#ifdef DEBUG_NETWORK
     Dbg_Network ("received player config for %u(%u)\n", id, player);
+#endif
     switch (player) {
     case 0:  Network_QueueEvent (XBNW_RightPlayerConfig, id); break;
     case 1:  Network_QueueEvent (XBNW_LeftPlayerConfig,  id); break;
@@ -423,7 +439,9 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
     default: break;
     }
   } else {
+#ifdef DEBUG_NETWORK
     Dbg_Network ("received player config for %u(%u)\n", id, player);
+#endif
   }
   return atom;
 } /* Network_ReceivePlayerConfig */
