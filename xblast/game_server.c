@@ -597,8 +597,6 @@ RunServerGame (void)
     /* determine number of active players */
     GetActivePlayers(pa, &numActive, &teamActive);
   } while (numActive > 1 && teamActive > 1 && maxNumWins < serverGame.setup.numWins);
-  /* close connection to clients */
-  Server_SendDisconnectAll ();
   /* and the winner is ... */
   if (maxNumWins >= serverGame.setup.numWins) {
     Dbg_Game("team #%i won the game!\n", winner);
@@ -621,21 +619,8 @@ RunServerGame (void)
     Dbg_Game("game finished, too few players - current winner %i\n", winner);
     GUI_ErrorMessage ("Not enough players/teams left in the game");
   }
-  /* that's all */
-  if (centralConnect) {
-    Dbg_Game("disconnecting result link to central\n");
-    User_SendDisconnect();
-    User_Disconnect();
-    centralConnect=XBFalse;
-  }
-  Dbg_Game("closing game entry in central\n");
-  Server_CloseNewGame();
-  FinishGame (&serverGame);
-  return;
-
  Exit:
   FinishGame (&serverGame);
-
  Disconnect:
   Dbg_Game("disconnecting all clients\n");
   Server_SendDisconnectAll ();

@@ -202,6 +202,9 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	  }
 	}
       }
+      if (waitEvent == XBNW_None) {
+	return XBTrue;
+      }
     }
   }
   return XBFalse;
@@ -516,23 +519,18 @@ RunClientGame (XBPlayerHost hostType)
     GetActivePlayers(pa,&numActive,&teamActive);
   } while (numActive > 1 && teamActive > 1 &&
 	   maxNumWins < clientGame.setup.numWins);
-  Dbg_Game("game ended, waiting for server to shutdown!\n");
+  Dbg_Game("game ended\n");
   SetMessage ("Waiting for server", XBTrue);
-  /* wait till network queue is cleared */
-  (void) WaitForServerEvent (XBNW_None, XBFalse);
-  /* showwinner */
+  /* show winner */
   InitWinner (clientGame.players.num);
   ShowWinner (lastTeam, clientGame.players.num, player_stat);
-  /* that's all */
-  FinishGame (&clientGame);
-  return;
-
+  /* wait till network queue is cleared */
+  Dbg_Game("waiting for server to shutdown!\n");
+  (void) WaitForServerEvent (XBNW_None, XBFalse);
  Exit:
   FinishGame (&clientGame);
  Disconnect:
-  if (Client_ID() > 0) {
-    Client_Disconnect ();
-  }
+  Client_Disconnect ();
   if (strlen(exitMsg)>0) {
     GUI_ErrorMessage(exitMsg);
   }
