@@ -21,39 +21,99 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "common.h"
+#include "chat.h"
 
-static size_t count = 0;
+static XBChat *listFirst = NULL;
+static XBChat *listLast = NULL;
 
 /*
  * clear all stored lines
  */
 void
 Chat_Clear() {
-  count = 0;
+  XBChat *next;
+  Dbg_Out("+++CHAT+++ Clearing");
+  while (listFirst != NULL) {
+    Dbg_Out("*");
+    next = listFirst->next;
+    free(listFirst);
+    listFirst = next;
+  }
+  Dbg_Out("\n");
+  listLast = NULL;
 } /* Chat_Clear*/
 
 /*
- * store another line
+ * flush out all messages with status 0
  */
 void
-Chat_Push(const char *line)
-{
-  count ++;
-} /* Chat_Push */
+Chat_Flush () {
+  XBChat *next;
+  while (listFirst != NULL) {
+    if (listFirst->status != 0) {
+      return;
+    }
+    next = listFirst->next;
+    free(listFirst);
+    listFirst = next;
+  }
+  if (listFirst == NULL) {
+    listLast = NULL;
+  }
+} /* Chat_Flush */
 
 /*
  * remove and return first line
  */
-const char *
+XBChat *
 Chat_Pop() {
-  if (count == 0) {
-    return(NULL);
-  } else {
-    count --;
-    return "x";
+  XBChat *ret = NULL;
+  Chat_Flush();
+  if (listFirst != NULL) {
+    ret = listFirst;
+    listFirst = listFirst->next;
+    if (listFirst == NULL) {
+      listLast = NULL;
+    }
   }
+  return(ret);
 } /* Chat_Pop */
+
+/*
+ * create a chat structure
+ */
+XBChat *
+Chat_Create(unsigned th, unsigned tp, unsigned fh, unsigned fp, unsigned how, const char *chat)
+{
+  XBChat *dat;
+  Dbg_Out("+++CHAT+++ creating a chat\n");
+  dat = calloc(1,sizeof(XBChat));
+  assert (dat != NULL);
+  dat->fh = fh;
+  dat->fp = fp;
+  dat->th = th;
+  dat->tp = tp;
+  dat->how = how;
+  dat->status = 0;
+  dat->len = strlen(chat);
+  if (dat->len > CHAT_LINE_SIZE-1) {
+    dat->len = CHAT_LINE_SIZE-1;
+  }
+  memcpy(dat->txt, chat, dat->len);
+  memset(dat->txt + dat->len, 0, 1);
+} /* Chat_Create */
+
+/*
+ * make a chat line visible
+ */
+void
+Chat_Receive(XBChat *chat)
+{
+  assert(NULL != chat);
+  Dbg_Out("+++CHAT+++ received a chat from %i:%i to %i:%, mode %i: %s",
+	  chat->fh,chat->fp,chat->th,chat->tp,chat->how,chat->txt);
+  chat->status = 1;
+} /* Chat_Receive */
 
 /*
  * end of file com.c

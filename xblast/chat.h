@@ -23,13 +23,34 @@
 #ifndef XBLAST_CHAT_H
 #define XBLAST_CHAT_H
 
+#define CHAT_LINE_SIZE 40
+
+#include "common.h"
+
+/*
+ * type declarations
+ */
+typedef struct _xb_chat XBChat;
+struct _xb_chat {
+  XBChat     *next;
+  unsigned   fh;
+  unsigned   fp;
+  unsigned   th;
+  unsigned   tp;
+  unsigned   how;
+  char       txt[CHAT_LINE_SIZE];
+  size_t     len;
+  unsigned   status;
+};
+
 /*
  * global prototypes
  */
 
 extern void Chat_Clear();
-extern void Chat_Push(const char *);
-const char * Chat_Pop();
+extern XBChat * Chat_Pop();
+extern XBChat * Chat_Create(unsigned fh, unsigned fp, unsigned th, unsigned tp, unsigned how, const char *chat);
+extern void Chat_Receive(XBChat *);
 
 #endif
 /*
