@@ -282,31 +282,31 @@ ParseLevelMap (const DBSection *section, DBSection *warn)
   }
   /* ProbRange has default */
   if (DB_GetEntryInt (section, atomProbRange, &prob) ) {
-    extraProb.range = 64 * prob / 100;
+    extraProb.range = extraProb.bomb + 64 * prob / 100;
   } else {
     Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbRange));
-    extraProb.range = 0;
+    extraProb.range = extraProb.bomb;
   }
   /* ProbVirus has default */
   if (DB_GetEntryInt (section, atomProbVirus, &prob) ) {
-    extraProb.ill = 64 * prob / 100;
+    extraProb.ill = extraProb.range + 64 * prob / 100;
   } else {
     Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbVirus));
-    extraProb.ill = 0;
+    extraProb.ill = extraProb.range;
   }
   /* ProbSpecial has default */
   if (DB_GetEntryInt (section, atomProbSpecial, &prob) ) {
-    extraProb.invinc = 64 * prob / 100;
+    extraProb.invinc = extraProb.ill + 64 * prob / 100;
   } else {
     Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbSpecial));
-    extraProb.invinc = 0;
+    extraProb.invinc = extraProb.ill;
   }
   /* ProbHidden has default */
   if (DB_GetEntryInt (section, atomProbHidden, &prob) ) {
-    extraProb.evil = 64 * prob / 100;
+    extraProb.evil = extraProb.invinc + 64 * prob / 100;
   } else {
     Dbg_Level("default for %s\n", DB_SectionEntryString(section,atomProbHidden));
-    extraProb.evil = 0;
+    extraProb.evil = extraProb.invinc;
   }
   /* the layout */
   for (y = 0; y < MAZE_H; y ++) {
