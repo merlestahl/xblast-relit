@@ -1,3 +1,46 @@
+2004-12-01 13:40  lodott
+
+	* map.c: correcting extra probabilities
+
+2004-11-29 18:32  lodott
+
+	* bomb.c, player.c: complete conversion tables
+
+2004-11-29 17:55  lodott
+
+	* map.c: add non-NULL entry for no extra Distribution in levels
+
+2004-11-29 17:49  iskywalker
+
+	* menu_edit.c: [no log message]
+
+2004-11-29 15:48  lodott
+
+	* random.c: formatting
+
+2004-11-29 15:46  lodott
+
+	* cfg_game.c: adapting to new conversion routines
+
+2004-11-29 15:44  lodott
+
+	* bomb.c, bomb.h, func.c, func.h, info.c, info.h, level.c, map.c,
+	  map.h, player.c, player.h, scramble.c, scramble.h, shrink.c,
+	  shrink.h: improved level parsing, unknown strings are stored as
+	  warnings
+
+2004-11-29 15:41  lodott
+
+	* ini_file.c, ini_file.h: some functions to deal with databases
+
+2004-11-29 15:40  lodott
+
+	* xblast.c: whitespaces, return -2 when -check fails
+
+2004-11-27 03:34  iskywalker
+
+	* introdat.c, menu.c: change default central, publicitys spams
+
 2004-11-26 12:27  alfie
 
 	* Changelog[DEAD]: This file didn't contain anything useful and
