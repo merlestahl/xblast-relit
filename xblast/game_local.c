@@ -190,13 +190,13 @@ LocalRunLevel (int numActive, const DBRoot *level)
     /* abort */
     lastTeam = -1;
   }
-  if(localGame.setup.Music){
-  SND_Stop(SND_SNG1);
+  if (localGame.setup.Music){
+    SND_Stop(localGame.setup.Music);
   }
   /* clean up */
  Exit:
   if(localGame.setup.Music){
-  SND_Stop(SND_SNG1);
+  SND_Stop(localGame.setup.Music);
   }
   FinishLevel ();
   DeleteAllExplosions ();

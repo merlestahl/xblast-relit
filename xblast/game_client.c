@@ -372,7 +372,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   Dbg_Game("level ended\n");
   /* stop music if necessary */
   if (clientGame.setup.Music){
-    SND_Stop(SND_SNG1);
+    SND_Stop(clientGame.setup.Music);
   }
   /* activate bot if client was idle */
   if (away==1) {
@@ -412,7 +412,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
  Exit:
   /* stop music if necessary */
   if (clientGame.setup.Music){
-    SND_Stop(SND_SNG1);
+    SND_Stop(clientGame.setup.Music);
   }
   DeleteAllExplosions ();
   FinishLevel ();

@@ -446,7 +446,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
  Exit:
   /* stop music if necessary */
   if (serverGame.setup.Music) {
-    SND_Stop(SND_SNG1);
+    SND_Stop(serverGame.setup.Music);
   }
   FinishLevel ();
   DeleteAllExplosions ();
