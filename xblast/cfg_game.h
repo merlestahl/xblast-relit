@@ -102,6 +102,7 @@ typedef enum {
 
 /* game parameters */
 typedef struct {
+  XBBool     ifRecLives;
   int        numLives;
   int        numWins;
   int        frameRate;
@@ -114,6 +115,7 @@ typedef struct {
   XBTeamMode teamMode;
   XBBool     rated; // XBCC
   XBBool     bot;
+  int        recLives;
 } CFGGameSetup;
 
 /* connection to host */

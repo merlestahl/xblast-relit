@@ -268,8 +268,22 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	/* more complex ones */ 
 /* Skywalker */
       case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
-	SetMessage("OOOlllAAaaooOOLllaa",XBFalse);break;
-      case XBGK_LOOSER:actionTable[code]->looser = XBTrue;     	 break;
+	for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+      	  }
+	}
+	SetMsgLaola(counter);
+	//SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
+	break;
+      case XBGK_LOOSER:actionTable[code]->looser = XBTrue; 	for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+      	  }
+	}    	 
+	SetMsgLoser(counter);
+	//SetMessage("Hooo NOOoo !!",XBFalse);
+	break;
       case XBGK_BOT:	
 
 	for (ps = player_stat,counter=1; ps < player_stat + numofplayers; ps ++,counter++) {
@@ -373,13 +387,15 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
     /* Skywalker */
     if(pa->laola){
       ps->laola=6;
- SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
+      SetMsgLaola(player);
+      //SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
     }
     if(pa->bot){
       ps->bot=XBTrue;
     }
     if(pa->looser){
-SetMessage("Hooo NOOoo !!",XBFalse);
+      SetMsgLoser(player);
+      //SetMessage("Hooo NOOoo !!",XBFalse);
       ps->looser=10;
     }
     /* */

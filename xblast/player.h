@@ -132,6 +132,8 @@ typedef struct {
   char *loselife;
   char *loselevel;
   char *gloat;
+  char *loser;
+  char *laola;
   char *welcome;
   char *abort;
   char *abortcancel;
@@ -158,6 +160,8 @@ extern void InfectOtherPlayers (int *active_player);
 extern void KillPlayerAtGhost (int block,int x, int y);
 extern void KillPlayerAt (int x, int y);
 extern int KillOtherPlayers (int team);
+extern void SetMsgLaola  (int player);
+extern void SetMsgLaola  (int player);
 extern int StunOtherPlayers (int team, int time);
 extern XBBool CheckPlayerNear (int x, int y);
 extern void DoAllPlayers (int game_time, int *active_player);

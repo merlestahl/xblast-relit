@@ -77,6 +77,7 @@ extern XBAtom atomHelmet;
 extern XBAtom atomHidden;
 extern XBAtom atomHint;
 extern XBAtom atomHost;
+extern XBAtom atomIfRecLives;
 extern XBAtom atomInfo;
 extern XBAtom atomInfoTime; // LRF
 extern XBAtom atomInitExtra;
@@ -109,8 +110,10 @@ extern XBAtom atomMap;
 extern XBAtom atomMedium;
 extern XBAtom atomMode;
 extern XBAtom atomMsgGloat;
+extern XBAtom atomMsgLaola;
 extern XBAtom atomMsgLoseLevel;
 extern XBAtom atomMsgLoseLife;
+extern XBAtom atomMsgLoser;
 extern XBAtom atomMsgWelcome;
 extern XBAtom atomMsgWinGame;
 extern XBAtom atomMsgWinLevel;
@@ -139,6 +142,7 @@ extern XBAtom atomRandomPlayers;
 extern XBAtom atomRandomSeed;
 extern XBAtom atomRange;
 extern XBAtom atomRatedGame; // XBCC
+extern XBAtom atomRecLives;
 extern XBAtom atomRecordDemo;
 extern XBAtom atomRecorded;
 extern XBAtom atomRemote;

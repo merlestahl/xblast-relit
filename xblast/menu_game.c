@@ -42,6 +42,7 @@ static XBPlayerHost hostType;
 static XBMenuLevelPar mlp;
 /* game config */
 static CFGGameSetup gameSetup  = {
+  XBFalse,   /* respect the number of lives dictated by level */
   1,         /* number of lives */
   9,         /* number victories */
   30,        /* frame rate */
@@ -52,7 +53,8 @@ static CFGGameSetup gameSetup  = {
   15,        /* info wait time */  
   XBFalse,   /* demo on DEMOFIX*/
   XBTM_None, /* team mode */
-  XBTrue,   /* XBCC not rated */
+  XBTrue,    /* XBCC not rated */
+  2,         /* number of rec lives (of valid if 1. XBTrue) */ 
 };
 static MENU_ID idButtonCentral;
 static MENU_ID idButtonStart;
@@ -541,8 +543,11 @@ CreateSetupItems (int x, CFGGameSetup *gameSetup, XBBool networkGame)
   if(networkGame) {
     MenuAddComboInt  (x, MENU_ROW (6), 5*CELL_W, "Team Mode:",       2*CELL_W, (int *) &gameSetup->teamMode, teamModeList);
     MenuAddComboBool (x, MENU_ROW (7), 5*CELL_W, "Rated Game:",      2*CELL_W, &gameSetup->rated); // XBCC
+
+  MenuAddComboBool (x-6*CELL_W, MENU_ROW (5), 5*CELL_W, "Recom. Lives:",     2*CELL_W, &gameSetup->ifRecLives);
   }
   else{
+  MenuAddComboBool (x, MENU_ROW (7), 5*CELL_W, "Recom. Lives:",     2*CELL_W, &gameSetup->ifRecLives);
     MenuAddComboBool (x, MENU_ROW (6), 5*CELL_W, "Bot:", 2*CELL_W, &gameSetup->bot);
 
   }

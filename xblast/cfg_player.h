@@ -56,6 +56,8 @@ typedef struct {
   const char *msgWinGame;
   const char *msgLoseLife;
   const char *msgLoseLevel;
+  const char *msgLaola;
+  const char *msgLoser;
   const char *msgGloat;
   const char *msgWelcome;
 } CFGPlayerMessages;

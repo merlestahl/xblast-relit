@@ -70,6 +70,8 @@ static char msgWinLevel[MSG_LENGTH];
 static char msgWinGame[MSG_LENGTH];
 static char msgLoseLife[MSG_LENGTH];
 static char msgLoseLevel[MSG_LENGTH];
+static char msgLaola[MSG_LENGTH];
+static char msgLoser[MSG_LENGTH];
 static char msgGloat[MSG_LENGTH];
 static char msgWelcome[MSG_LENGTH];
 
@@ -306,11 +308,13 @@ ButtonSaveMessages (void *par)
   assert (atom != NULL);
   /* get player messages */
   playerMsg.msgWinLevel  = (0 != msgWinLevel[0])  ? msgWinLevel  : NULL;
-  playerMsg.msgWinGame   = (0 != msgWinGame[0])   ? msgWinGame   : NULL;;
-  playerMsg.msgLoseLife  = (0 != msgLoseLife[0])  ? msgLoseLife  : NULL;;
-  playerMsg.msgLoseLevel = (0 != msgLoseLevel[0]) ? msgLoseLevel : NULL;;
-  playerMsg.msgGloat     = (0 != msgGloat[0])     ? msgGloat     : NULL;;
-  playerMsg.msgWelcome   = (0 != msgWelcome[0])   ? msgWelcome   : NULL;;
+  playerMsg.msgWinGame   = (0 != msgWinGame[0])   ? msgWinGame   : NULL;
+  playerMsg.msgLoseLife  = (0 != msgLoseLife[0])  ? msgLoseLife  : NULL;
+  playerMsg.msgLoseLevel = (0 != msgLoseLevel[0]) ? msgLoseLevel : NULL;
+  playerMsg.msgGloat     = (0 != msgGloat[0])     ? msgGloat     : NULL;
+  playerMsg.msgLaola     = (0 != msgLaola[0])     ? msgLaola     : NULL;
+  playerMsg.msgLoser     = (0 != msgLoser[0])     ? msgLoser     : NULL;
+  playerMsg.msgWelcome   = (0 != msgWelcome[0])   ? msgWelcome   : NULL;
   /* store it */
   StorePlayerMessages (CT_Local, *atom, &playerMsg);
   return CreateEditPlayerMenu (par);
@@ -353,6 +357,16 @@ CreatePlayerMessageMenu (void *par)
   } else {
     msgGloat[0] = 0;
   }
+  if (NULL != playerMsg.msgLaola) {
+    strncpy (msgLaola, playerMsg.msgLaola, MSG_LENGTH);
+  } else {
+    msgLaola[0] = 0;
+  }
+  if (NULL != playerMsg.msgLoser) {
+    strncpy (msgLoser, playerMsg.msgLoser, MSG_LENGTH);
+  } else {
+    msgLoser[0] = 0;
+  }
   if (NULL != playerMsg.msgWelcome) {
     strncpy (msgWelcome, playerMsg.msgWelcome, MSG_LENGTH);
   } else {
@@ -369,7 +383,9 @@ CreatePlayerMessageMenu (void *par)
   MenuAddString (MSG_LEFT, MSG_TOP + 2*CELL_H, MSG_WIDTH, "Win Game:",   MSG_EDIT, msgWinGame,   MSG_LENGTH);
   MenuAddString (MSG_LEFT, MSG_TOP + 3*CELL_H, MSG_WIDTH, "Lose Life:",  MSG_EDIT, msgLoseLife,  MSG_LENGTH);
   MenuAddString (MSG_LEFT, MSG_TOP + 4*CELL_H, MSG_WIDTH, "Lose Level:", MSG_EDIT, msgLoseLevel, MSG_LENGTH);
-  MenuAddString (MSG_LEFT, MSG_TOP + 5*CELL_H, MSG_WIDTH, "Gloat:",      MSG_EDIT, msgGloat,     MSG_LENGTH);
+  MenuAddString (MSG_LEFT, MSG_TOP + 5*CELL_H, MSG_WIDTH, "Gloat:",      MSG_EDIT, msgGloat,     MSG_LENGTH); 
+  MenuAddString (MSG_LEFT, MSG_TOP + 6*CELL_H, MSG_WIDTH, "Laola:",      MSG_EDIT, msgLaola,     MSG_LENGTH); 
+    MenuAddString (MSG_LEFT, MSG_TOP + 7*CELL_H, MSG_WIDTH, "Loser:",      MSG_EDIT, msgLoser,     MSG_LENGTH);
   /* sprite */
   if (RetrievePlayerGraphics (CT_Local, *atom, COLOR_INVALID, gfxPlayer) ) {
     pGfxPlayer[0] = gfxPlayer;

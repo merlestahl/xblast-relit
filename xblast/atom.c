@@ -72,6 +72,7 @@ XBAtom atomHelmet;
 XBAtom atomHidden;
 XBAtom atomHint;
 XBAtom atomHost;
+XBAtom atomIfRecLives;
 XBAtom atomInfo;
 XBAtom atomInfoTime; // LRF
 XBAtom atomInitExtra;
@@ -109,8 +110,10 @@ XBAtom atomMap;
 XBAtom atomMedium;
 XBAtom atomMode;
 XBAtom atomMsgGloat;
+XBAtom atomMsgLaola;
 XBAtom atomMsgLoseLevel;
 XBAtom atomMsgLoseLife;
+XBAtom atomMsgLoser;
 XBAtom atomMsgWelcome;
 XBAtom atomMsgWinGame;
 XBAtom atomMsgWinLevel;
@@ -139,6 +142,7 @@ XBAtom atomRandomPlayers;
 XBAtom atomRandomSeed;
 XBAtom atomRange;
 XBAtom atomRatedGame; // XBCC
+XBAtom atomRecLives;
 XBAtom atomRecordDemo;
 XBAtom atomRecorded;
 XBAtom atomRemote;
@@ -261,6 +265,7 @@ InitDefaultAtoms (void)
   atomHidden       	= GUI_StringToAtom ("hidden");
   atomHint          	= GUI_StringToAtom ("hint");
   atomHost          	= GUI_StringToAtom ("host");
+  atomIfRecLives        = GUI_StringToAtom ("ifRecLives");
   atomInfo          	= GUI_StringToAtom ("info");
   atomInfoTime     	= GUI_StringToAtom ("infoTime");
   atomInitExtra         = GUI_StringToAtom ("initExtra");
@@ -298,8 +303,10 @@ InitDefaultAtoms (void)
   atomMedium            = GUI_StringToAtom ("medium");
   atomMode              = GUI_StringToAtom ("mode");
   atomMsgGloat          = GUI_StringToAtom ("msgGloat");
+  atomMsgLaola          = GUI_StringToAtom ("msgLaola");
   atomMsgLoseLevel      = GUI_StringToAtom ("msgLoseLevel");
   atomMsgLoseLife       = GUI_StringToAtom ("msgLoseLife");
+  atomMsgLoser          = GUI_StringToAtom ("msgLoser");
   atomMsgWelcome        = GUI_StringToAtom ("msgWelcome");
   atomMsgWinGame        = GUI_StringToAtom ("msgWinGame");
   atomMsgWinLevel       = GUI_StringToAtom ("msgWinLevel");
@@ -327,6 +334,7 @@ InitDefaultAtoms (void)
   atomRandomSeed 	= GUI_StringToAtom ("randomSeed");
   atomRatedGame 	= GUI_StringToAtom ("ratedGame"); // XBCC
   atomRange         	= GUI_StringToAtom ("range");
+  atomRecLives          = GUI_StringToAtom ("reclives");
   atomRecordDemo     	= GUI_StringToAtom ("recordDemo");
   atomRecorded     	= GUI_StringToAtom ("recorded");
   atomRemote     	= GUI_StringToAtom ("remote");

@@ -34,6 +34,7 @@ static DBRoot *dbRemote;
 
 static CFGGame defaultGame = {
   {
+    0,         /* ifreclives  */
     1, 	       /* number of lives */
     9, 	       /* number of victories */
     20,        /* frames per seconed */
@@ -41,10 +42,11 @@ static CFGGame defaultGame = {
     XBTrue,    /* random level order */
     XBTrue,    /* random player positions */
     0,         /* level order */
-    15,        /* info wait time */
+    8,         /* info wait time */
     XBFalse,   /* record demo file */
     XBTM_None, /* no team game */
     XBTrue,    /* XBCC not rated */
+    2,         /* number of rec lives (of valid if 1. XBTrue) */ 
   },
   {
     0,
@@ -153,6 +155,8 @@ StoreAnyGameSetup (DBRoot *db, XBAtom atom, const CFGGameSetup *game)
   assert (NULL != section);
   /* other stats */
   DB_CreateEntryInt  (section, atomLives,         game->numLives);
+  DB_CreateEntryInt  (section, atomRecLives,      game->recLives);
+  DB_CreateEntryBool (section, atomIfRecLives,    game->ifRecLives);
   DB_CreateEntryInt  (section, atomWins,          game->numWins);
   DB_CreateEntryInt  (section, atomFrameRate,     game->frameRate);
   DB_CreateEntryBool (section, atomAllLevels,     game->allLevels);
@@ -160,10 +164,9 @@ StoreAnyGameSetup (DBRoot *db, XBAtom atom, const CFGGameSetup *game)
   DB_CreateEntryBool (section, atomRandomPlayers, game->randomPlayers);
   DB_CreateEntryBool (section, atomRecordDemo,    game->recordDemo);
   DB_CreateEntryBool (section, atomRatedGame,     game->rated);
-  DB_CreateEntryBool (section, atomBot,    game->bot);
-
-  DB_CreateEntryInt  (section, atomInfoTime,     game->infoTime); // LRF
-  DB_CreateEntryInt  (section, atomLevelOrder,     game->levelOrder);
+  DB_CreateEntryBool (section, atomBot,           game->bot);
+  DB_CreateEntryInt  (section, atomInfoTime,      game->infoTime); // LRF
+  DB_CreateEntryInt  (section, atomLevelOrder,    game->levelOrder);
 
   /* team mode */
   if (NULL != (key = DB_IntToString (convTeamModeTable, (int) game->teamMode) ) ) {
@@ -298,6 +301,8 @@ RetrieveAnyGameSetup (const DBRoot *db, XBAtom atom, CFGGameSetup *game)
   }
   /* copy values */
   (void) DB_GetEntryInt  (section, atomLives,         &game->numLives);
+  (void) DB_GetEntryInt  (section, atomRecLives,      &game->recLives);
+  (void) DB_GetEntryBool (section, atomIfRecLives,    &game->ifRecLives);
   (void) DB_GetEntryInt  (section, atomWins,          &game->numWins);
   (void) DB_GetEntryInt  (section, atomFrameRate,     &game->frameRate);
   (void) DB_GetEntryBool (section, atomAllLevels,     &game->allLevels);
@@ -305,8 +310,8 @@ RetrieveAnyGameSetup (const DBRoot *db, XBAtom atom, CFGGameSetup *game)
   (void) DB_GetEntryBool (section, atomRandomPlayers, &game->randomPlayers);
   (void) DB_GetEntryBool (section, atomRecordDemo,    &game->recordDemo);
   (void) DB_GetEntryBool (section, atomRatedGame,     &game->rated);
-  (void) DB_GetEntryInt (section, atomInfoTime,      &game->infoTime); // LRF
-  (void) DB_GetEntryInt (section, atomLevelOrder,    &game->levelOrder);
+  (void) DB_GetEntryInt  (section, atomInfoTime,      &game->infoTime); // LRF
+  (void) DB_GetEntryInt  (section, atomLevelOrder,    &game->levelOrder);
   (void) DB_GetEntryBool (section, atomBot,    &game->bot);
 
   /* team mode */

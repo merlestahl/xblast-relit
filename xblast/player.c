@@ -149,7 +149,9 @@ extern void (*special_extra_function)();
 static int      minRange, minBombs;
 static BMHealth reviveHealth;
 static XBBool   randomPlayerPos;
+static XBBool   ifRecLives;
 static int      maxLives;
+static int      recLives;
 static int      numPlayer;
 static int      specialBombs;
 #if 0
@@ -277,7 +279,12 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   }
   if (! DB_GetEntryInt (section, atomRange, &minRange) ) {
     return XBFalse;
+  } 
+  if (! DB_GetEntryInt (section, atomRecLives, &recLives) ) {
+    // return XBFalse;
   }
+    Dbg_Out("reclives = %d\n",recLives); 
+  
   if (! DB_GetEntryInt (section, atomSpecialBombs, &specialBombs) ) {
     specialBombs = 0;
   }
@@ -303,7 +310,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   for (i = 0; i < MAX_PLAYER; i ++) {
     /* get position */
     if (DB_GetEntryPos (section, atomArrayPos0[j+1], pos0 + j) ) {
-      fprintf(stderr," player %i %i posx %i posy %i \n",i,j,pos0[j].x,pos0[j].y);
+      //fprintf(stderr," player %i %i posx %i posy %i \n",i,j,pos0[j].x,pos0[j].y);
       if((pos0[j].x>0) && (pos0[j].y>0) && (pos0[j].x<=MAZE_W) && (pos0[j].y<=MAZE_H)) {
 	l2[j]=j;
 	j++;
@@ -413,6 +420,7 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->ghost          = 0;
     ps->dying          = 0;
     ps->stunned        = 0;
+    if(ifRecLives) maxLives=recLives;
     ps->lives          = ps->in_active ? 0 : maxLives;
     ps->range          = minRange;
     ps->bombs          = minBombs;
@@ -757,6 +765,18 @@ InitPlayerMessages (PlayerStrings *str, const CFGPlayer *cfgPlayer)
   } else {
     str->gloat = NULL;
   }
+  /* laola */
+  if (NULL != cfgPlayer->messages.msgLaola) {
+    str->laola = DupString (cfgPlayer->messages.msgLaola);
+  } else {
+    str->laola = NULL;
+  }
+  /* looser */
+  if (NULL != cfgPlayer->messages.msgLoser) {
+    str->loser = DupString (cfgPlayer->messages.msgLoser);
+  } else {
+    str->loser = NULL;
+  }
   /* welcome to the game */
   if (NULL != cfgPlayer->messages.msgWelcome) {
     str->welcome = DupString (cfgPlayer->messages.msgWelcome);
@@ -780,6 +800,7 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
   /* global settings */
   numPlayer       = cfgGame->players.num;
   maxLives        = cfgGame->setup.numLives;
+  ifRecLives        = cfgGame->setup.ifRecLives;
   randomPlayerPos = cfgGame->setup.randomPlayers;
 #if 0
   game_mode  = g_mode;
@@ -837,6 +858,12 @@ FinishPlayers (void)
     }
     if (NULL != str->gloat) {
       free (str->gloat);
+    }
+    if (NULL != str->laola) {
+      free (str->laola);
+    }
+    if (NULL != str->loser) {
+      free (str->loser);
     }
     if (NULL != str->welcome) {
       free (str->welcome);
@@ -1654,6 +1681,15 @@ HaveAGloat (int player)
   }
 } /* HaveAGloat */
 
+void SetMsgLaola  (int player){
+ SetMessage (p_string[player].laola, XBFalse);
+
+}
+void SetMsgLoser  (int player){
+ SetMessage (p_string[player].loser, XBFalse);
+
+
+}
 /* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ /**/
  /* local function kill_player_at_ghost */
  /**/

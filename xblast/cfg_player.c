@@ -302,6 +302,8 @@ StoreAnyPlayerMessages (DBRoot *db, XBAtom atom, const CFGPlayerMessages *msg)
   StoreMessage (section, atomMsgLoseLife,  msg->msgLoseLife);
   StoreMessage (section, atomMsgLoseLevel, msg->msgLoseLevel);
   StoreMessage (section, atomMsgGloat,     msg->msgGloat);
+  StoreMessage (section, atomMsgLaola,     msg->msgLaola);
+  StoreMessage (section, atomMsgLoser,     msg->msgLoser);
   StoreMessage (section, atomMsgWelcome,   msg->msgWelcome);
 } /* StorePlayerMessages */
 
@@ -337,6 +339,8 @@ RetrieveAnyPlayerMessages (const DBRoot *db, XBAtom atom, CFGPlayerMessages *msg
   (void) DB_GetEntryString (section, atomMsgLoseLife,  &msg->msgLoseLife);
   (void) DB_GetEntryString (section, atomMsgLoseLevel, &msg->msgLoseLevel);
   (void) DB_GetEntryString (section, atomMsgGloat,     &msg->msgGloat);
+  (void) DB_GetEntryString (section, atomMsgLaola,     &msg->msgLaola);
+  (void) DB_GetEntryString (section, atomMsgLoser,     &msg->msgLoser);
   (void) DB_GetEntryString (section, atomMsgWelcome,   &msg->msgWelcome);
   /* that's all */
   return XBTrue;
