@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -22,7 +22,6 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "user.h"
-
 #include "atom.h"
 #include "com_to_central.h"
 #include "cfg_player.h"
@@ -39,7 +38,6 @@
 static XBComm  *comm  = NULL;
 int PID=-1001;
 int AllDone=0;
-//static XBComm  *dgram = NULL;
 
 /*
  * local prototypes
@@ -53,7 +51,7 @@ User_Connect (CFGCentralSetup *cfg)
 {
   int  j;
   char tmp[16];
-  /* create communincation */
+  /* create communication */
   assert (comm == NULL);
   comm = X2C_CreateComm (cfg);
   if (NULL == comm) {
@@ -61,7 +59,6 @@ User_Connect (CFGCentralSetup *cfg)
   }
   PID=-1001;
   AllDone=0;
-
   j=sprintf(tmp,"tmpPlayer");
   tmp[j+1]=0;
   Network_SetPlayer (0, 0, GUI_StringToAtom (tmp)) ;
@@ -70,12 +67,12 @@ User_Connect (CFGCentralSetup *cfg)
 } /* User_Connect */
 
 /*
- * disconnect from server 
+ * disconnect from server
  */
 void
 User_Disconnect ()
 {
-  if (comm != NULL) { 
+  if (comm != NULL) {
     CommDelete (comm);
     comm = NULL;
   }
@@ -84,15 +81,18 @@ User_Disconnect ()
 } /* User_Disconnect */
 
 /*
- * 
+ *
  */
 void
 User_SetDisconnected ()
 {
   comm = NULL;
-} /* User_SetDisonnect */
+} /* User_SetDisonnected */
 
-void 
+/*
+ * disconnect from central
+ */
+void
 User_SendDisconnect() {
   X2C_SendDisconnect(comm);
 }
@@ -141,26 +141,32 @@ User_ReceivePlayerConfig (const char *data)
 void
 User_ReceivePlayerPID (const char *data)
 {
-  if(!sscanf(data,"%i",&PID)) {
+  if (!sscanf(data,"%i",&PID)) {
     PID=-3;
   }
 } /* User_ReceivePlayerConfig */
 
+/*
+ * return PID
+ */
 int
 User_GetPID()
 {
   return PID;
-}
+} /* User_GetPID */
 
 void
 User_NoMorePlayers() {
   AllDone=-(AllDone+1);
 }
 
-int 
+/*
+ * return activity status
+ */
+int
 User_AllDone() {
   return AllDone;
-}
+} /* User_AllDone */
 
 /*
  * another peer has diconnected
@@ -169,31 +175,42 @@ void
 User_ReceiveDisconnect (unsigned id)
 {
   Network_QueueEvent (XBNW_Disconnected, id);
-} /* User_PeerDisconnected */
+} /* User_ReceiveDisconnect */
 
+/*
+ * queue registration data
+ */
 void
 User_SendRegisterPlayer (XBAtom atom)
 {
   PID=-1001;
   X2C_SendPlayerConfig(comm, atom);
-}
+} /* Use_SendRegisterPlayer */
 
+/*
+ * unregister player
+ */
 void
 User_SendUnregisterPlayer (XBAtom atom)
 {
-}
+} /* User_SendUnregisterPlayer */
 
-void 
+/*
+ * queue request for scores
+ */
+void
 User_RequestUpdate()
 {
   AllDone=XBFalse;
   /* perhaps delete DB first if 'update' can not work */
   RemoveAllPlayers(CT_Central);
   X2C_QueryPlayerConfig(comm);
-}
+} /* User_RequestUpdate */
 
 
-// XBST
+/*
+ * send current score
+ */
 void
 User_SendGameStat (int numPlayers, BMPlayer *playerStat, int *pa)
 {
@@ -225,12 +242,11 @@ User_SendGameStat (int numPlayers, BMPlayer *playerStat, int *pa)
       PID[i]=ps->PID;
       Score[i]=ps->lives;
       Dbg_Out("send %d %d\n",PID[i],Score[i]);
-    }    
+    }
   }
-  
-  X2C_SendGameStat(comm, j, PID, Score);
-}
 
+  X2C_SendGameStat(comm, j, PID, Score);
+} /* User_SendGameStat */
 
 /*
  * end of file user.c

@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -26,7 +26,6 @@
 
 #include "player.h"
 #include "network.h"
-
 #include "cfg_xblast.h"
 
 
@@ -50,7 +49,7 @@ extern void User_SendRegisterPlayer (XBAtom);
 extern void User_SendUnregisterPlayer (XBAtom);
 extern void User_SendGameStat (int numPlayers, BMPlayer *playerStat, int *pa);
 
-#endif 
+#endif
 /*
  * end of file user.h
  */
