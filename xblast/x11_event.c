@@ -78,9 +78,11 @@ static XBKeyboardMode keyboardMode = KB_NONE;
 static int           numKeyMenu      = 0;
 static int           numKeyPress     = 0;
 static int           numKeyRelease   = 0;
+static int           numKeyChat      = 0;
 static GameKeyEvent *keyMenuTable    = NULL;
 static GameKeyEvent *keyPressTable   = NULL;
 static GameKeyEvent *keyReleaseTable = NULL;
+static GameKeyEvent *keyChatTable    = NULL;
 
 /*
  * Set keyboard mode
@@ -92,7 +94,7 @@ GUI_SetKeyboardMode (XBKeyboardMode Mode)
 } /* GUI_SetKeyboardMode */
 
 /*
- * Set mouse moude
+ * Set mouse mode
  */
 void
 GUI_SetMouseMode (XBBool enable)
@@ -210,6 +212,12 @@ GUI_UpdateKeyTables (void)
   }
   keyMenuTable = CreateGameKeyTable (GetMenuKeyTable (), &numKeyMenu);
   assert (keyMenuTable != NULL);
+  /* chat keys */
+  if (NULL != keyChatTable) {
+    free (keyChatTable);
+  }
+  keyChatTable = CreateGameKeyTable (GetChatKeyTable (), &numKeyChat);
+  assert (keyChatTable != NULL);
 } /* GUI_UpdateKeyTables */
 
 /*
@@ -244,6 +252,10 @@ FinishEvent (void)
   if (NULL != keyReleaseTable) {
     free (keyReleaseTable);
     keyReleaseTable = NULL;
+  }
+  if (NULL != keyChatTable) {
+    free (keyChatTable);
+    keyChatTable = NULL;
   }
 } /* FinishEvent */
 
@@ -391,6 +403,36 @@ HandleXBlastKey (XKeyEvent *xkey)
 } /* HandleXBlastKey */
 
 /*
+ * handle chat key event
+ */
+static XBBool
+HandleChatKey (XKeyEvent *xkey)
+{
+  GameKeyEvent *key;
+  KeyCode       keyCode;
+  XBEventCode ev;
+  keyCode = xkey->keycode;
+  key = bsearch (&keyCode, keyChatTable, numKeyChat, sizeof (GameKeyEvent), CompareKeyCode);
+  if (NULL != key) {
+    switch (key->value) {
+    case XBCE_BACK:
+      ev = Chat_GetCurrentCode();
+      if (ev != XBE_NONE) {
+	QueueEventValue(ev, key->value);
+	return XBTrue;
+      }
+      break;
+    default:
+      if (Chat_FindCode(key->code) <= NUM_LOCAL_PLAYER) {
+	QueueEventValue(key->code, key->value);
+	return XBTrue;
+      }
+    }
+  }
+  return XBFalse;
+} /* HandleChatKey */
+
+/*
  * Handle X11-KEyboard-Event by looking up ascii value of key
  */
 static void
@@ -472,8 +514,6 @@ HandleKeysymKey (XKeyEvent *xkey)
 static void
 HandleX11Event (XEvent *xev)
 {
-  BMPlayer         *ps;
-  int counter=0,numofplayers;
   switch (xev->type) {
     /* window is iconfied */
   case UnmapNotify:
@@ -494,25 +534,33 @@ HandleX11Event (XEvent *xev)
   case KeyPress:
     switch (keyboardMode) {
     case KB_MENU:
-      if (Chat_GetCurrentCode() != XBE_NONE)
-	HandleAsciiKey (&xev->xkey);
-      else
-	HandleMenuKey   (&xev->xkey);
-      break;
-    case KB_XBLAST:
-      numofplayers=GetNumOfPlayers();
-      for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-	  }
-	}
-      if(ps->chatmode==1){
+      if (HandleChatKey (&xev->xkey)) {
+	return;
+      }
+      if (Chat_GetCurrentCode() == XBE_NONE) {
+	HandleMenuKey (&xev->xkey);
+      } else {
 	HandleAsciiKey (&xev->xkey);
       }
-       HandleXBlastKey (&xev->xkey); break;
-    case KB_ASCII:  HandleAsciiKey  (&xev->xkey); break;
-    case KB_KEYSYM: HandleKeysymKey (&xev->xkey); break;
-    default:        break;
+      break;
+    case KB_XBLAST:
+      if (HandleChatKey (&xev->xkey)) {
+	return;
+      }
+      if (Chat_GetCurrentCode() == XBE_NONE) {
+	HandleXBlastKey (&xev->xkey);
+      } else {
+	HandleAsciiKey (&xev->xkey);
+      }
+      break;
+    case KB_ASCII:
+      HandleAsciiKey  (&xev->xkey);
+      break;
+    case KB_KEYSYM:
+      HandleKeysymKey (&xev->xkey);
+      break;
+    default:
+      break;
     }
     break;
 
