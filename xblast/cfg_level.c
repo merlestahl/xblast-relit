@@ -628,10 +628,11 @@ LoadLevelConfig (void)
   assert (dbLevel != NULL);
   /* scan search paths */
   Dbg_Config("loading list of levels\n");
-  if (! DB_LoadDir (dbLevel, GAME_DATADIR"/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel) ) {
-    Dbg_Config("no levels found!\n");
+  if (DB_LoadDir (dbLevel, GAME_DATADIR"/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel) ) {
+    SaveLevelConfig();
+  } else {
+    Dbg_Config("no changes found!\n");
   }
-  SaveLevelConfig();
   Dbg_Out("init levels: %lu msec\n", Dbg_FinishClock ());
 } /* LoadLevelConfig */
 

@@ -720,7 +720,7 @@ SaveGameConfig (void)
 } /* SaveGameConfig */
 
 /*
- *
+ * remove game configs
  */
 void
 FinishGameConfig (void)
@@ -733,7 +733,7 @@ FinishGameConfig (void)
     DB_Delete (dbRemote);
     dbRemote = NULL;
   }
-  Dbg_Config("game config cleared!");
+  Dbg_Config("game config cleared!\n");
 } /* FinishGameConfig */
 
 /*

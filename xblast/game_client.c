@@ -384,7 +384,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBFalse);
   /* finish demo file if needed */
   if (clientGame.setup.recordDemo) {
-    DemoFinishLevel (gameTime,winner, "l");
+    DemoFinishLevel (gameTime,winner, "c");
   }
   /* send winner team */
   Dbg_Game("sending winner team %u\n", lastTeam);

@@ -58,8 +58,11 @@ LoadDemoConfig (void)
   dbList = DB_Create (DT_Config, atomDemo);
   assert (NULL != dbDemo);
   Dbg_Config("loading list of demos\n");
-  DB_LoadDir (dbList, "demo", "dem", DT_Demo, atomTime, atomInfo, NULL);
-  SaveDemoConfig();
+  if (DB_LoadDir (dbList, "demo", "dem", DT_Demo, atomTime, atomInfo, NULL)) {
+    SaveDemoConfig();
+  } else {
+    Dbg_Config("no changes found\n");
+  }
 } /* LoadDemoConfig */
 
 /*
