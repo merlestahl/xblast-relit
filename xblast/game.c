@@ -60,6 +60,7 @@ static int           turnX[MAX_PLAYER];
 static int           turnY[MAX_PLAYER];
 static int           numOfMessages=MAX_PLAYER+2;
 static char          chatNames[MAX_PLAYER+2][256]; /* publiic and team */
+static int localPlayer=0;
 static int           numOfPlayers;
 /* sounds to play */
 static SND_Id levelSounds[] = {
@@ -140,7 +141,6 @@ static void
 InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const CFGPlayer *cfgPlayer, PlayerAction *playerAction)
 {
   int           i;
-
   assert (NULL != gamePlayers);
   assert (NULL != cfgPlayer);
   /* clear data */
@@ -155,6 +155,10 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
   for (i = 0; i < gamePlayers->num; i ++) {
     sprintf(chatNames[i],"%s",p_string[i].name);
     assert (ATOM_INVALID != gamePlayers->player[i]);
+    if (hostType == gamePlayers->host[i]){
+	  localPlayer=i;
+    }
+
     /* connect player to event type */
     switch (gamePlayers->control[i]) {
     case XBPC_RightKeyboard: 
@@ -273,12 +277,9 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     
     if (NULL != actionTable[code]) { 
 
-      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
-	{
-	  if (ps->local) {
-	    break;
-      	  }
-	}
+      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
+	
+	 
       if(ps->chatmode!=1)
 	{  
 	  switch (data->value) {
@@ -297,11 +298,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	    /* more complex ones */ 
 	    /* Skywalker */
 	  case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
-	    for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
-	      if (ps->local) {
-		break;
-	      }
-	    }
+	    for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
 	    SetMsgLaola(counter);
 	    //SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
 	    break;
@@ -353,7 +350,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	    break;
 	  case XBGK_CHAT_SEND:
 	  if(ps->chatmode==1){
-	    Dbg_Out("Chat Send! %s\n",ps->chatstring);
+	    Dbg_Out("Chat Send!(action) %s\n",ps->chatstring);
         
 	    ps->chatmode=2;
 	    Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
@@ -396,10 +393,11 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  break;
 	case XBGK_CHAT_SEND:
         
-	  if(ps->chatmode==1){
+	  if(ps->chatmode==1){ 
+	     for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
 	  ps->chatmode=2; 
 	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
-	  //  Dbg_Out("Chat Send! %s \n",temp);
+	  Dbg_Out("Chat Send!(else) %s %i\n",temp,counter);
 	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
 			  temp);
 	  Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
@@ -434,22 +432,12 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	return XBTrue;
 	break;
       case XBCK_BACKSPACE:
-	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; 
-	     ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-      	  }
-	}
+	 for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
 	ps->chatstring[--ps->chatlen]=0;
 	SetGet(ps->chatstring,XBTrue);
 	break;
       case XBCK_RETURN:
-	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; 
-	     ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-      	  }
-	}   
+	 for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;  
 	if(ps->chatmode==1){ 
 	  ps->chatmode=2; 
 	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
@@ -469,11 +457,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
       }
     }
     if(code== XBE_ASCII){
-      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
-	if (ps->local) {
-	  break;
-	}
-      }
+       for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
       if(ps->chatmode==1){
 	if(ps->chatlen<CHAT_LEN-strlen(p_string[counter].name+4)){
 	  ps->chatstring[ps->chatlen++]=data->value;

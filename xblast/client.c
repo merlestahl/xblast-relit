@@ -346,9 +346,9 @@ void Client_ReceiveChat(XBChat *chat)
 	/*private */
       for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
 	{
-	  if(chat->how==counter&&ps->local){
+	  if(chat->how==ps->localDisplay){
 	    
-	    Dbg_Out("seetin  ting chat1\n"); 
+	    Dbg_Out("seetin  ting chat1 how %i localdisplay %i\n",chat->how,ps->localDisplay); 
 	    SetChat(chat->txt,XBTrue);
 	    Chat_Receive(chat);
 	  }

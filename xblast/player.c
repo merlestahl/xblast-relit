@@ -808,6 +808,7 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
 {
   int  i, j;
   XBBool local;
+  BMPlayer         *ps;
 
   assert (NULL != cfgGame);
   assert (NULL != cfgPlayer);
@@ -822,8 +823,13 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
 #endif
 
   /* player settings */
-  for (i = 0; i < cfgGame->players.num; i ++) {
+  for (ps=player_stat,i = 0; i < cfgGame->players.num;ps++, i ++) {
     assert (ATOM_INVALID != cfgGame->players.player[i]);
+ if (host == cfgGame->players.host[i]){
+   ps->localDisplay=i;
+ }else {
+   ps->localDisplay=-1;
+ }
     if (cfgGame->players.team[i] == XBPT_None) {
       local=(host == cfgGame->players.host[i]);
     } else {

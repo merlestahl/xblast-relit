@@ -68,6 +68,7 @@ typedef struct _bmplayer {
   int id, team;
   int number;
   int local;
+  int localDisplay;
   /* Added by VVL (Chat) 12/11/99 : Begin */
   char chatstring[CHAT_LEN];
   int chatlen;
