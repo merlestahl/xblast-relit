@@ -1,3 +1,123 @@
+2005-03-15 15:54  lodott
+
+	* net_socket.c, socket.h, w32_socket.c, x11_socket.c: enable reuse
+	  of listening tcp socket (not implemented for w32)
+
+2005-03-15 15:22  lodott
+
+	* net_dgram.c: syncing with xbcs
+
+2005-03-15 15:17  lodott
+
+	* com_stream.c, com_stream.h: syncing with xbcs
+
+2005-03-15 15:09  lodott
+
+	* central.c, central.h, com_from_central.c, com_from_central.h,
+	  menu_network.c: syncing with xbcs
+
+2005-03-15 15:03  lodott
+
+	* com_central.c: write games file only when changed, synced with
+	  xbcs
+
+2005-03-14 18:31  lodott
+
+	* com_dgram.c: fix memory leaks around connection ping
+
+2005-03-14 18:28  lodott
+
+	* com_newgame.c, com_reply.c: fixing two tiny memory leaks
+
+2005-03-12 18:37  iskywalker
+
+	* cfg_demo.c, cfg_level.c, image.c, ini_file.c, ini_file.h,
+	  menu_edit.c, util.c, util.h: code performance improved and sanity
+	  check not mixed up with recursive, xb-stile conform
+
+2005-03-12 17:56  lodott
+
+	* cfg_demo.c, cfg_level.c, image.c, ini_file.c, ini_file.h,
+	  menu_edit.c, util.c, util.h: recursive dir search as parameter
+	  for DB_LoadDir and CreateFileList
+
+2005-03-12 17:27  lodott
+
+	* util.c: formatting, whitespaces, comments
+
+2005-03-12 16:51  iskywalker
+
+	* SConstruct: working Sconstruct for 2.10.x
+
+2005-03-12 16:25  iskywalker
+
+	* util.c: recursive dir search for windows, also fixed memory leak
+
+2005-03-12 15:51  lodott
+
+	* cfg_demo.c, cfg_game.c, cfg_level.c, game_client.c: a bunch of
+	  minor corrections
+
+2005-03-12 15:15  lodott
+
+	* version.h: adding version check documentation for swapcolor extra
+
+2005-03-12 15:13  lodott
+
+	* w32_config.c, x11_config.c: adding debug output for gui config
+
+2005-03-12 15:12  lodott
+
+	* demo.c, demo.h, game_client.c, game_local.c, game_server.c:
+	  adding demo game type (client, server, local) in demo file name
+
+2005-03-12 15:11  lodott
+
+	* cfg_control.c, cfg_demo.c, cfg_game.c, cfg_level.c, cfg_player.c,
+	  cfg_stat.c, cfg_xblast.c: adding debug output for config data
+
+2005-03-12 15:09  lodott
+
+	* debug.c, debug.h: debug output for config and files
+
+2005-03-12 12:20  lodott
+
+	* cfg_demo.c, cfg_demo.h: whitespaces, formatting, comments
+
+2005-03-12 11:44  lodott
+
+	* demo.c, demo.h: whitespaces, formatting, comments
+
+2005-03-11 20:46  iskywalker
+
+	* x11_event.c: cleaned code
+
+2005-03-11 20:45  iskywalker
+
+	* ini_file.c, util.c, util.h: search subdirs for levels in level
+	  directory
+
+2005-03-10 18:53  lodott
+
+	* func.c: only swapcolor is problematic, swapposition is okay
+
+2005-03-10 18:33  lodott
+
+	* func.c: add a version check for levels with swap extras
+
+2005-03-10 16:38  iskywalker
+
+	* w32_event.c: make ms vc++ compiler happy
+
+2005-03-10 16:18  iskywalker
+
+	* player.c: corrected SMPF bug and add optinal variations
+
+2005-03-10 15:56  lodott
+
+	* com_dg_server.c: make sure client has not been disconnected
+	  before queueing data
+
 2005-03-08 18:48  lodott
 
 	* x11_event.c: removing compiler warning on sun
