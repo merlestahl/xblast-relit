@@ -40,10 +40,13 @@
 typedef struct _xb_comm_dgram  XBCommDgram;
 typedef enum {
   XBDI_LOSS,        /* dataloss occurred */
+  XBDI_CONSUCC,     /* connection success */
   XBDI_CONFAIL,     /* connection failure */
   XBDI_PARSED,      /* data is completely parsed */
   XBDI_FINISH,      /* FINISH received */
   XBDI_WRITEERR,    /* write error */
+  XBDI_IGNORE,      /* data for a game time has been ignored */
+  XBDI_CLOSE,       /* structure removed */
 } XBDgramInfo;
 
 typedef void (*DgramPingFunc)   (XBCommDgram *, unsigned, unsigned short);
@@ -73,9 +76,9 @@ struct _xb_comm_dgram {
   size_t             bufnext;                   /* next game time to add in buffer */
   size_t             sndfirst;                  /* first game time for last send */
   size_t             sndnext;                   /* next game time for last send */
-  /* why unsigned ? */
-  unsigned           queue;                     /* first  game time for next queuing */
-  unsigned           expect;                    /* expected game time for next receive */
+  size_t             ignore;                    /* ignored gametime, for XBDI_IGNORE */
+  size_t             queue;                     /* first  game time for next queuing */
+  size_t             expect;                    /* expected game time for next receive */
   /* datagram to send on next writeability */
   XBDatagram        *snd;                       /* queued datagram for next send */
   /* ping data */
