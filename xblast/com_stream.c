@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -44,12 +44,21 @@ ReadStream (XBComm *comm)
   result = Net_Receive (stream->rcvQueue, stream->comm.socket);
   if (result == XBT_R_IOError) {
     Dbg_Stream ("read-error on fd=%u, shutting down\n", fd);
-    assert (stream->errorFunc != NULL);
-    (*stream->errorFunc) (stream);
+    assert (stream->eventFunc != NULL);
+    (void) (*stream->eventFunc) (stream, XBST_IOREAD);
     return XCR_Error;
   } else if (result == XBT_R_EndOfFile) {
-    Dbg_Stream ("end of file on fd=%u, shutting down\n", fd);
-    return XCR_Finished;
+    if (!stream->prepFinish) {
+      Dbg_Stream ("unexpected end of file on fd=%u\n", fd);
+      (void) (*stream->eventFunc) (stream, XBST_EOF);
+      return XCR_Finished;
+    } else {
+      Dbg_Stream ("expected end of file on fd=%u\n", fd);
+      /* only stream remains to be removed */
+      Stream_CommFinish(stream);
+      free(stream);
+      return XCR_OK;
+    }
   }
   assert (stream->handleFunc != NULL);
   while (NULL != (tele = Net_ReceiveTelegram (stream->rcvQueue) ) ) {
@@ -80,7 +89,9 @@ WriteStream (XBComm *comm)
   switch (result) {
   case XBT_R_Complete:
     Socket_UnregisterWrite (CommSocket (&stream->comm));
-    Dbg_Stream("sent telegram on fd=%u\n", fd);
+    Dbg_Stream("sent all telegrams on fd=%u\n", fd);
+    assert (stream->eventFunc != NULL);
+    (void) (*stream->eventFunc) (stream, XBST_WAIT);
     if (stream->prepFinish) {
       Socket_ShutdownWrite (CommSocket (&stream->comm));
       Dbg_Stream("socket shutdown for writing\n");
@@ -88,12 +99,14 @@ WriteStream (XBComm *comm)
     return XCR_OK;
   case XBT_R_IOError:
     Dbg_Stream ("i/o-error write to fd=%u, shutting down\n", fd);
-    assert (stream->errorFunc != NULL);
-    (*stream->errorFunc) (stream);
+    assert (stream->eventFunc != NULL);
+    (void) (*stream->eventFunc) (stream, XBST_IOWRITE);
     return XCR_Error;
     /* anything else */
   default:
     Dbg_Stream("partial send on fd=%u\n", fd);
+    assert (stream->eventFunc != NULL);
+    (void) (*stream->eventFunc) (stream, XBST_BUSY);
     return XCR_OK;
   }
 } /* WriteStream */
@@ -102,13 +115,14 @@ WriteStream (XBComm *comm)
  * constructor for a XBCommStream
  */
 void
-Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, HandleFunc handleFunc, ErrorFunc errorFunc, XBCommFunc deleteFunc)
+Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, StreamHandleFunc handleFunc, StreamEventFunc eventFunc, XBCommFunc deleteFunc)
 {
   assert (stream != NULL);
   /* set values */
   CommInit (&stream->comm, COMM_ToServer, pSocket, ReadStream, WriteStream, deleteFunc);
   stream->handleFunc = handleFunc;
-  stream->errorFunc  = errorFunc;
+  stream->eventFunc  = eventFunc;
+  stream->prepFinish = XBFalse;
   /* create tele lists */
   stream->sndQueue = Net_CreateSndQueue (commType == COMM_ToClient);
   stream->rcvQueue = Net_CreateRcvQueue (commType == COMM_ToClient);
@@ -118,16 +132,17 @@ Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, H
 } /* CommCreateToServer */
 
 /*
- * remove allocate memory
+ * remove allocated memory
  */
 void
 Stream_CommFinish (XBCommStream *stream)
 {
-  unsigned fd = Socket_Fd (stream->comm.socket);
   CommFinish (&stream->comm);
   Net_DeleteSndQueue (stream->sndQueue);
   Net_DeleteRcvQueue (stream->rcvQueue);
-  Dbg_Stream("removed stream on fd=%u\n", fd);
+  Dbg_Stream("removed stream on fd=%u\n", Socket_Fd (stream->comm.socket));
+  assert (stream->eventFunc != NULL);
+  (void) (*stream->eventFunc) (stream, XBST_CLOSE);
 } /* Stream_CommFinish */
 
 /*

@@ -32,18 +32,29 @@
 /* forward declaration */
 typedef struct _xb_comm_stream XBCommStream;
 
+/* stream events */
+typedef enum {
+  XBST_IOREAD,
+  XBST_IOWRITE,
+  XBST_EOF,
+  XBST_BUSY,
+  XBST_WAIT,
+  XBST_CLOSE,
+} XBStreamEvent;
+
 /* callback for handling incoming telegrams */
-typedef XBCommResult (*HandleFunc) (XBCommStream *, const XBTelegram *tele);
-typedef void         (*ErrorFunc)  (XBCommStream *);
+typedef XBCommResult (*StreamHandleFunc) (XBCommStream *, const XBTelegram *tele);
+typedef XBBool       (*StreamEventFunc)  (XBCommStream *, const XBStreamEvent);
 
 /* base structure for all stream based communications */
 struct _xb_comm_stream {
   XBComm      comm;
   XBBool      prepFinish;
+  XBBool      waitingeof;
   XBSndQueue *sndQueue;
   XBRcvQueue *rcvQueue;
-  HandleFunc  handleFunc;
-  ErrorFunc   errorFunc;
+  StreamHandleFunc  handleFunc;
+  StreamEventFunc   eventFunc;
 };
 
 /*
@@ -51,7 +62,7 @@ struct _xb_comm_stream {
  */
 
 /* constructor */
-extern void Stream_CommInit (XBCommStream *, XBCommType, XBSocket *, HandleFunc, ErrorFunc, XBCommFunc);
+extern void Stream_CommInit (XBCommStream *, XBCommType, XBSocket *, StreamHandleFunc, StreamEventFunc, XBCommFunc);
 
 /* destructor */
 extern void Stream_CommFinish (XBCommStream *stream);
