@@ -43,8 +43,12 @@ typedef struct _xb_network_game {
 
 typedef enum {
   XBCC_Loss,            /* data loss on dgram */
-  XBCC_WriteError,      /* write error on dgram/stream */
+  XBCC_IOError,         /* i/o error on stream */
+  XBCC_WriteError,      /* write error on dgram */
   XBCC_ConnFailed,      /* connection failed on dgram */
+  XBCC_COTInvalid,      /* invalid cot received */
+  XBCC_IDInvalid,       /* invalid id received */
+  XBCC_DataInvalid,     /* invalid data received */
 } XBClientConstants;
 /*
  * global prototypes
@@ -56,7 +60,7 @@ extern void Client_Disconnect (void);
 extern void Client_SetDisconnected (XBBool);
 
 /* error handling */
-extern void Client_StreamError (XBClientConstants);
+extern XBBool Client_StreamError (XBClientConstants);
 extern void Client_DgramError (XBClientConstants);
 extern void Client_NotifyError (void);
 

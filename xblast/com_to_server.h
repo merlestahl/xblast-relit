@@ -31,14 +31,23 @@
 /*
  * global prototypes
  */
+
+/* constructor */
 extern XBComm *C2S_CreateComm (const CFGGameHost *);
+
+/* get local data */
 extern const char *C2S_ServerName (XBComm *);
 extern const char *C2S_ClientName (XBComm *);
+
+/* queue data */
 extern void C2S_SendDgramPort (XBComm *, unsigned short);
-extern void C2S_Sync (XBComm *, XBNetworkEvent);
-extern void C2S_SendWinner (XBComm *comm, unsigned team);
-extern void C2S_LevelCheck (XBComm *comm, XBBool rej);
+extern void C2S_SendHostState (XBComm *comm, unsigned state);
+extern void C2S_SendHostStateReq (XBComm *comm, unsigned who, unsigned state);
+extern void C2S_SendTeamStateReq (XBComm *comm, unsigned who, unsigned player, unsigned state);
 extern void C2S_SendChat (XBComm *comm, XBChat *chat);
+extern void C2S_Sync (XBComm *, XBNetworkEvent);
+extern void C2S_LevelCheck (XBComm *comm, XBBool rej);
+extern void C2S_SendWinner (XBComm *comm, unsigned team);
 
 #endif
 /*

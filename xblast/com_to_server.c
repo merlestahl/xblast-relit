@@ -35,8 +35,12 @@ typedef struct {
   XBCommStream stream;
 } XBCommToServer;
 
+/************
+ * handlers *
+ ************/
+
 /*
- * reply: data ist not available
+ * queue a DataNotAvailable response, local
  */
 static void
 DataNotAvailable (XBCommStream *stream, const XBTelegram *tele)
@@ -46,44 +50,13 @@ DataNotAvailable (XBCommStream *stream, const XBTelegram *tele)
   reply = Net_CreateTelegram (XBT_COT_DataNotAvailable, Net_TeleID (tele), Net_TeleIOB (tele), NULL, 0);
   assert (reply != NULL);
   Net_SendTelegram (stream->sndQueue, reply);
+  Dbg_C2S("queued data not available to server\n");
   /* enable writing */
   Socket_RegisterWrite (CommSocket (&stream->comm) );
-} /* SendDataNotAvailable */
+} /* DataNotAvailable */
 
 /*
- *
- */
-static XBBool
-HandleRequestPlayerConfig (XBSndQueue *sndQueue, XBTeleIOB iob)
-{
-  CFGGamePlayers cfgPlayers;
-
-  assert (NULL != sndQueue);
-  /* check player index */
-  if (iob >= NUM_LOCAL_PLAYER) {
-    return XBFalse;
-  }
-  /* get player atom from config */
-  if (! RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers) ) {
-    return XBFalse;
-  }
-  /* check player */
-  if (iob >= cfgPlayers.num) {
-    return XBFalse;
-  }
-  if (ATOM_INVALID == cfgPlayers.player[iob]) {
-    return XBFalse;
-  }
-  /* send config from database */
-  if (! SendPlayerConfig (CT_Local, sndQueue, XBT_COT_DataAvailable, iob, cfgPlayers.player[iob], XBFalse) ) { // XBCC
-    return XBFalse;
-  }
-  /* that's all */
-  return XBTrue;
-} /* HandleRequestPlayerConfig */
-
-/*
- *
+ * server requests game config
  */
 static XBBool
 HandleRequestGameConfig (XBSndQueue *sndQueue)
@@ -91,20 +64,62 @@ HandleRequestGameConfig (XBSndQueue *sndQueue)
   CFGGamePlayers cfgPlayers;
 
   assert (NULL != sndQueue);
+  Dbg_C2S("server requests game config\n");
   /* retrieve players config only */
   (void) RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers);
   StoreGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
   StoreGameVersion (CT_Remote, atomLocal);
   /* send filtered config from database */
   if (! SendGameConfig (CT_Remote, sndQueue, XBT_COT_DataAvailable, 0, atomLocal) ) {
+    Dbg_C2S("failed to queue !\n");
     return XBFalse;
   }
+  Dbg_C2S("successfully queued config for %u players\n", cfgPlayers.num);
   /* that's all */
   return XBTrue;
 } /* HandleRequestGameConfig */
 
 /*
- * server requests data 
+ * server requests player config
+ */
+static XBBool
+HandleRequestPlayerConfig (XBSndQueue *sndQueue, XBTeleIOB iob)
+{
+  CFGGamePlayers cfgPlayers;
+
+  assert (NULL != sndQueue);
+  Dbg_C2S("server requests player config for player %u\n", iob);
+  /* check player index */
+  if (iob >= NUM_LOCAL_PLAYER) {
+    Dbg_C2S("invalid player number !\n");
+    return XBFalse;
+  }
+  /* get player atom from config */
+  if (! RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers) ) {
+    Dbg_C2S("no local players !\n");
+    return XBFalse;
+  }
+  /* check player */
+  if (iob >= cfgPlayers.num) {
+    Dbg_C2S("only %u local players !\n", cfgPlayers.num);
+    return XBFalse;
+  }
+  if (ATOM_INVALID == cfgPlayers.player[iob]) {
+    Dbg_C2S("player config empty !\n");
+    return XBFalse;
+  }
+  /* send config from database */
+  if (! SendPlayerConfig (CT_Local, sndQueue, XBT_COT_DataAvailable, iob, cfgPlayers.player[iob], XBFalse) ) {
+    Dbg_C2S("failed to queue !\n");
+    return XBFalse;
+  }
+  Dbg_C2S("response successfully queued to server !\n");
+  /* that's all */
+  return XBTrue;
+} /* HandleRequestPlayerConfig */
+
+/*
+ * server requests data
  */
 static XBCommResult
 HandleRequestData (XBCommStream *stream, const XBTelegram *tele)
@@ -120,7 +135,8 @@ HandleRequestData (XBCommStream *stream, const XBTelegram *tele)
     dataSend = HandleRequestGameConfig (stream->sndQueue);
     break;
   default:
-    break;
+    Dbg_C2S("server sends unrecognized data !!!\n");
+    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   if (dataSend) {
     Socket_RegisterWrite (CommSocket (&stream->comm) );
@@ -132,17 +148,9 @@ HandleRequestData (XBCommStream *stream, const XBTelegram *tele)
 } /* HandleRequestData */
 
 /*
- * Reply data received
+ * server sends data
  */
-static void 
-DataReceived (XBCommStream *stream, const XBTelegram *tele)
-{
-} /* DataReceived */
-
-/*
- *
- */
-static XBCommResult 
+static XBCommResult
 HandleSendData (XBCommStream *stream, const XBTelegram *tele)
 {
   const char *data;
@@ -154,32 +162,40 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
   iob  = Net_TeleIOB (tele);
   switch (Net_TeleID (tele)) {
   case XBT_ID_GameConfig:
+    Dbg_C2S("receiving game config from server\n");
     Client_ReceiveGameConfig (iob, data);
     break;
   case XBT_ID_PlayerConfig:
+    Dbg_C2S("receiving player config from server\n");
     Client_ReceivePlayerConfig (iob >> 4, iob & 0x0F, data);
     break;
   case XBT_ID_LevelConfig:
+    Dbg_C2S("receiving level config from server\n");
     Client_ReceiveLevelConfig (iob, data);
     break;
   case XBT_ID_Chat:
     if (len > 2) {
       chat = Chat_Create(data[0] >> 4, data[0] & 0x0F, data[1] >> 4, data[1] & 0x0F, iob, data+2);
       Client_ReceiveChat(chat);
+      Dbg_C2S("receiving chat from server\n");
+    } else {
+      Dbg_C2S("receiving invalid chat data\n");
+      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     return XCR_OK;
   default:
-    return XCR_OK;
+    Dbg_C2S("server sent unrecognized data\n");
+    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
-  /* achknowledge reception */
+  /* achknowledge reception, needed ?! */
   Socket_RegisterWrite (CommSocket (&stream->comm) );
   return XCR_OK;
 } /* HandleSendData */
 
 /*
- *
+ * server sends a command
  */
-static XBCommResult 
+static XBCommResult
 HandleActivate (XBCommStream *stream, const XBTelegram *tele)
 {
   const void *data;
@@ -189,42 +205,63 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
   data = Net_TeleData (tele, &len);
   switch (Net_TeleID (tele)) {
   case XBT_ID_RequestDisconnect:
-    /* just close the socket */
+    Dbg_C2S("server has disconnected, shutting down stream\n");
     return XCR_Finished;
   case XBT_ID_StartGame:
+    Dbg_C2S("server has started the game!\n");
     Client_ReceiveStart (Net_TeleIOB (tele));
     break;
   case XBT_ID_RandomSeed:
     if (NULL != data && 1 == sscanf (data, "%u", &value) ) {
+      Dbg_C2S("server has sent random seed\n");
       Client_ReceiveRandomSeed (value);
+    } else {
+      Dbg_C2S("server send invalid seed!\n");
+      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_DgramPort:
     if (NULL != data && 1 == sscanf (data, "%u", &value) ) {
+      Dbg_C2S("server has sent dgram port\n");
       Client_ReceiveDgramPort (Net_TeleIOB (tele), value);
+    } else {
+      Dbg_C2S("server has sent invalid dgram port!\n");
+      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_Sync:
+    Dbg_C2S("server has sent sync\n");
     Client_ReceiveSync (Net_TeleIOB (tele));
     break;
   case XBT_ID_Async:
+    Dbg_C2S("server has sent async!\n");
     Client_ReceiveAsync (Net_TeleIOB (tele));
     break;
   case XBT_ID_HostChange:
     if (NULL != data && 1 == sscanf(data, "%u", &value) ) {
+      Dbg_C2S("server has sent host state\n");
       Client_ReceiveHostState (Net_TeleIOB (tele), value);
+    } else {
+      Dbg_C2S("server has sent invalid host state!\n");
+      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_TeamChange:
     if (NULL != data && 1 == sscanf (data, "%u", &value) ) {
+      Dbg_C2S("server has sent team state!\n");
       Client_ReceiveTeamState (Net_TeleIOB (tele), value);
+    } else {
+      Dbg_C2S("server has sent invalid team state!\n");
+      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_LevelConfig:
+    Dbg_C2S("server sends level activation\n");
     Client_ActivateLevel( Net_TeleIOB (tele));
     break;
   default:
-    break;
+    Dbg_C2S("server sends unrecognized command !!!\n");
+    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleSendData */
@@ -237,19 +274,20 @@ HandleSpontaneous (XBCommStream *stream, const XBTelegram *tele)
 {
   switch (Net_TeleID (tele)) {
   case XBT_ID_HostDisconnected:
+    Dbg_C2S("server sends disconnect info\n");
     Client_ReceiveDisconnect (Net_TeleIOB (tele));
     return XCR_OK;
   default:
-    break;
+    Dbg_C2S("server sends unrecognized info !!!\n");
+    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
-  return XCR_OK;
 } /* HandleSpontaneous */
 
 
 /*
  * handle telegrams from server
  */
-static XBCommResult 
+static XBCommResult
 HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
 {
   switch (Net_TeleCOT (tele)) {
@@ -267,37 +305,47 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
     return HandleSpontaneous (stream, tele);
     /* unknown cause of transmission */
   default:
-    return XCR_Error; 
+    Dbg_C2S("server sends invalid COT !\n");
+    return Client_StreamError(XBCC_COTInvalid) ? XCR_Error : XCR_OK;
   }
 } /* HandleTelegram */
 
 /*
- *
+ * handle delete: eof on com_stream, local parse errors
+ * client should already be informed, only freeing should be necessary here !
  */
-static XBCommResult 
+static XBCommResult
 DeleteToServer (XBComm *comm)
 {
   /* delete communication */
+  Dbg_C2S("removing stream to server\n");
   Stream_CommFinish ((XBCommStream *) comm);
-  /* free memory */
   free (comm);
   /* inform client that TCP connection is freed */
+  /* TODO: remove after all streams conform to correct behaviour */
   Client_SetDisconnected (XBTrue);
   return XCR_OK;
 } /* DeleteToServer */
 
 /*
- * 
+ * i/o error occurred on com_stream level, inform client
+ * DeleteToServer will follow automatically
+ * TODO: maybe more error info, all streams simultaneously
  */
 static void
 ErrorToServer (XBCommStream *comm)
 {
+  Dbg_C2S("i/o error on stream to server!\n");
   /* inform application */
-  Client_NotifyError ();
+  (void) Client_StreamError (XBCC_IOError);
 } /* ErrorToServer */
 
+/***************
+ * constructor *
+ ***************/
+
 /*
- * 
+ * create a stream to server
  */
 XBComm *
 C2S_CreateComm (const CFGGameHost *cfg)
@@ -309,26 +357,54 @@ C2S_CreateComm (const CFGGameHost *cfg)
   /* create connection to server */
   pSocket = Net_ConnectInet (cfg->name, cfg->port);
   if (NULL == pSocket) {
+    Dbg_C2S("failed to connect stream to server!\n");
     return NULL;
   }
+  Dbg_C2S("connected stream to server!\n");
   /* create communication data structure */
   toServer = calloc (1, sizeof (*toServer));
   assert (NULL != toServer);
   /* set values */
   Stream_CommInit (&toServer->stream, COMM_ToServer, pSocket, HandleTelegram, ErrorToServer, DeleteToServer);
   /* that'S all */
+  Dbg_C2S("handlers established!\n");
   return &toServer->stream.comm;
 } /* CommCreateToServer */
 
+/******************
+ * get local data *
+ ******************/
+
 /*
- * send random seed to client
+ * return address of server in dot-representation
+ */
+const char *
+C2S_ServerName (XBComm *comm)
+{
+  return Net_RemoteName (comm->socket);
+} /* C2S_ServerName */
+
+/*
+ * return address of client (local host) in dot-representation
+ */
+const char *
+C2S_ClientName (XBComm *comm)
+{
+  return Net_LocalName (comm->socket);
+} /* C2S_ClientName */
+
+/**************
+ * queue data *
+ **************/
+
+/*
+ * queue random seed to client
  */
 void
 C2S_SendDgramPort (XBComm *comm, unsigned short port)
 {
   XBCommStream *stream = (XBCommStream *) comm;
   char          tmp[16];
-
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
@@ -336,70 +412,56 @@ C2S_SendDgramPort (XBComm *comm, unsigned short port)
   sprintf (tmp, "%hu", port);
   /* send data */
   Socket_RegisterWrite (CommSocket (&stream->comm));
-  Net_SendTelegram (stream->sndQueue, 
+  Net_SendTelegram (stream->sndQueue,
 		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_DgramPort, 0, tmp, strlen (tmp) + 1) );
+  Dbg_C2S("queued dgram port to server!\n");
 } /* C2S_SendDgramPort */
 
 /*
- * send host state to server
+ * queue host state to server
+ * TODO: replace with requests below
  */
 void
 C2S_SendHostState (XBComm *comm, unsigned state)
 {
   XBCommStream *stream = (XBCommStream *) comm;
   char tmp[16];
-
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
   /* send state as ascii */
   sprintf (tmp, "%hu", state);
   Socket_RegisterWrite (CommSocket (&stream->comm));
-  Net_SendTelegram (stream->sndQueue, 
+  Net_SendTelegram (stream->sndQueue,
 		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostChange, 0, tmp, strlen (tmp) + 1) );
+  Dbg_C2S("queued host state to server!\n");
 } /* C2S_SendHostState */
 
 /*
- * request synchronisation with server
+ * queue host state request to server
  */
 void
-C2S_Sync (XBComm *comm, XBNetworkEvent event)
+C2S_SendHostStateReq (XBComm *comm, unsigned who, unsigned state)
 {
   XBCommStream *stream = (XBCommStream *) comm;
-
+  /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
+  Dbg_C2S("TODO! queued host state request host #%u->%u to server!\n", who, state);
+} /* C2S_SendHostStateReq */
 
-  Net_SendTelegram (stream->sndQueue, 
-		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Sync, (XBTeleIOB) event, NULL, 0) );
-  Socket_RegisterWrite (CommSocket (&stream->comm) );
-} /* C2S_Sync */
-
+/*
+ * queue team state request to server
+ */
 void
-C2S_LevelCheck (XBComm *comm, XBBool rej)
+C2S_SendTeamStateReq (XBComm *comm, unsigned who, unsigned player, unsigned team)
 {
   XBCommStream *stream = (XBCommStream *) comm;
-
+  /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
-
-  Net_SendTelegram (stream->sndQueue, 
-		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_LevelConfig, rej? 0 : 1, NULL, 0) );
-  Socket_RegisterWrite (CommSocket (&stream->comm) );
-} /* C2S_LevelCheck */
-
-void
-C2S_SendWinner (XBComm *comm, unsigned team)
-{
-  XBCommStream *stream = (XBCommStream *) comm;
-
-  assert (stream != NULL);
-  assert (stream->sndQueue != NULL);
-
-  Net_SendTelegram (stream->sndQueue,
-		    Net_CreateTelegram (XBT_COT_Activate, XBT_ID_WinnerTeam, team, NULL, 0) );
-  Socket_RegisterWrite (CommSocket (&stream->comm) );
-} /* C2S_Sync */
+  Dbg_C2S("TODO! queued team state request host #%u:%u->%u to server!\n", who, player, team);
+} /* C2S_SendHostStateReq */
 
 /*
  * send a chat line to server
@@ -409,7 +471,6 @@ C2S_SendChat (XBComm *comm, XBChat *chat)
 {
   XBCommStream *stream = (XBCommStream *) comm;
   static char data[CHAT_LINE_SIZE+2];
-
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
@@ -420,29 +481,52 @@ C2S_SendChat (XBComm *comm, XBChat *chat)
   memcpy(data+2, chat->txt, chat->len);
   data[chat->len+2]=(char)'\0';
   /* prepare for writing */
-  Dbg_Out(" sending %s %i \n",data+2,chat->fh);
   Socket_RegisterWrite (CommSocket (&stream->comm) );
-  Net_SendTelegram (stream->sndQueue,
-		    Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+3) );
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Chat, chat->how & 0xFF, data, chat->len+3) );
+  Dbg_C2S("queueing chat -%s- (%u,%u)->(%u,%u), how=%u\n",data+2,chat->fh,chat->fp,chat->th,chat->tp,chat->how);
 } /* C2S_SendChat */
 
 /*
- * return address of server in dot-represantation
+ * queue sync to server
  */
-const char *
-C2S_ServerName (XBComm *comm)
+void
+C2S_Sync (XBComm *comm, XBNetworkEvent event)
 {
-  return Net_RemoteName (comm->socket);
-} /* C2S_ServerName */
+  XBCommStream *stream = (XBCommStream *) comm;
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_Sync, (XBTeleIOB) event, NULL, 0) );
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+  Dbg_C2S("queued sync #%u to server!\n", event);
+} /* C2S_Sync */
 
 /*
- * return address of client (local host) in dot-represantation
+ * queue level check result to server
  */
-const char *
-C2S_ClientName (XBComm *comm)
+void
+C2S_LevelCheck (XBComm *comm, XBBool rej)
 {
-  return Net_LocalName (comm->socket);
-} /* C2S_ClientName */
+  XBCommStream *stream = (XBCommStream *) comm;
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_LevelConfig, rej? 0 : 1, NULL, 0) );
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+  Dbg_C2S("queued level check result to server = %s\n", rej? "reject" : "accept");
+} /* C2S_LevelCheck */
+
+/*
+ * queue level winner to server
+ */
+void
+C2S_SendWinner (XBComm *comm, unsigned team)
+{
+  XBCommStream *stream = (XBCommStream *) comm;
+  assert (stream != NULL);
+  assert (stream->sndQueue != NULL);
+  Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_WinnerTeam, team, NULL, 0) );
+  Socket_RegisterWrite (CommSocket (&stream->comm) );
+  Dbg_C2S("queued level winner to server = %u\n", team);
+} /* C2S_SendWinner */
 
 /*
  * end of file com_to_server.c

@@ -183,7 +183,7 @@ Client_Disconnect ()
 
 /*
  * XBComm communicates successful disconnect
- * should be part of StreamError
+ * TODO: remove when all streams have unified in error handling
  */
 void
 Client_SetDisconnected (XBBool tcp)
@@ -208,8 +208,8 @@ Client_SetDisconnected (XBBool tcp)
 static void
 PollDatagram (const struct timeval *tv)
 {
-  if (! D2S_Connected (dgram)) {
-    Dbg_Client("sending connection ping to server\n");
+  if (NULL != dgram && !D2S_Connected (dgram)) {
+    Dbg_Client("queueing connection ping to server\n");
     D2S_SendConnect (dgram);
   }
   if (NULL != dgram && D2S_Timeout (dgram, tv)) {
@@ -229,22 +229,32 @@ PollDatagram (const struct timeval *tv)
  * stream error occurred
  * only for use as notification before shutdown by com_to_server.c!
  */
-void
+XBBool
 Client_StreamError (XBClientConstants code)
 {
   switch (code) {
-  case XBCC_WriteError:
-    Dbg_Client("write error on stream to server, disconnecting\n");
+  case XBCC_IDInvalid:
+    Dbg_Client("invalid id received from server, ignoring\n");
+    return XBFalse;
+  case XBCC_DataInvalid:
+    Dbg_Client("invalid data received from server, ignoring\n");
+    return XBFalse;
+  case XBCC_COTInvalid:
+    Dbg_Client("invalid cot received from server, disconnecting\n");
+    break;
+  case XBCC_IOError:
+    Dbg_Client("i/o error on stream to server, disconnecting\n");
     break;
   default:
     Dbg_Client("unknown error (%u) on stream to server, disconnecting\n",code);
   }
-  comm = NULL; /* freeing is done in oom_to_server */
+  comm = NULL; /* freeing is done in com_to_server */
   serial = 0xff;
   Client_DgramDisconnect();
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, code);
   GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
+  return XBTrue;
 } /* Client_StreamError */
 
 /*
