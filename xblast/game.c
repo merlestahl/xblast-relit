@@ -272,9 +272,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 {
   XBEventCode code;
   BMPlayer         *ps;
-  int counter=0;
   static unsigned int target=0, init=0;
-  char temp[40];
 
   assert (data != NULL);
   /* wait for specific event */
@@ -290,7 +288,15 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     }
     ps = localPlayer[code];
     if (NULL == ps) {
-      fprintf(stderr, "event type %u occurred but unassigned!!!\n", code);
+      if (actionTable[code] != NULL) {
+	fprintf(stderr, "action event %u occurred but unassigned!!!\n", code);
+      }
+      if (code == XBE_CTRL) {
+	fprintf(stderr, "control key event %u occurred but unassigned!!!\n", code);
+      }
+      if (code == XBE_ASCII) {
+	fprintf(stderr, "ascii key event %u occurred but unassigned!!!\n", code);
+      }
     }
     /* a player has made an action */
     if (NULL != ps && NULL != actionTable[code]) {
