@@ -38,27 +38,40 @@ ReadStream (XBComm *comm)
   fd = Socket_Fd (stream->comm.socket);
   /* read data into queue */
   result = Net_Receive (stream->rcvQueue, stream->comm.socket);
-  if (result == XBT_R_IOError) {
-    /* read error */
-    Dbg_Stream ("read-error on fd=%u, shutting down\n", fd);
-    /* state change to parent layer */
-    assert (stream->eventFunc != NULL);
-    (void) (*stream->eventFunc) (stream, XBST_IOREAD);
-    return XCR_Error;
-  } else if (result == XBT_R_EndOfFile) {
-    /* eof was read */
-    if (!stream->prepFinish) {
+  if (stream->prepFinish) {
+    /* reading while waiting for eof */
+    switch (result) {
+    case XBT_R_EndOfFile:
+      Dbg_Stream ("expected end of file on fd=%u\n", fd);
+      break;
+    case XBT_R_IOError:
+      Dbg_Stream ("read error on fd=%u while waiting for eof\n", fd);
+      break;
+    default:
+      Dbg_Stream ("successful read on fd=%u while waiting for eof\n", fd);
+      break;
+    }
+    /* only stream remains to be removed, sends close to parent layer */
+    Stream_CommFinish(stream);
+    /* now free XBComm structure */
+    free(stream);
+    return XCR_OK;
+  } else {
+    /* active mode */
+    switch (result) {
+    case XBT_R_EndOfFile:
       Dbg_Stream ("unexpected end of file on fd=%u\n", fd);
       /* eof event to parent layer */
       (void) (*stream->eventFunc) (stream, XBST_EOF);
       return XCR_Finished;
-    } else {
-      Dbg_Stream ("expected end of file on fd=%u\n", fd);
-      /* only stream remains to be removed, sends close to parent layer */
-      Stream_CommFinish(stream);
-      /* now free XBComm structure */
-      free(stream);
-      return XCR_OK;
+    case XBT_R_IOError:
+      Dbg_Stream ("read error on fd=%u\n", fd);
+      /* state change to parent layer */
+      assert (stream->eventFunc != NULL);
+      (void) (*stream->eventFunc) (stream, XBST_IOREAD);
+      return XCR_Error;
+    default:
+      Dbg_Stream ("successful read on fd=%u\n", fd);
     }
   }
   /* data in rcv queue, handle as much as possible */
@@ -129,7 +142,7 @@ Stream_CommInit (XBCommStream *stream, XBCommType commType, XBSocket *pSocket, S
 {
   assert (stream != NULL);
   /* add the underlying XBComm to internal list */
-  CommInit (&stream->comm, COMM_ToServer, pSocket, ReadStream, WriteStream, deleteFunc);
+  CommInit (&stream->comm, commType, pSocket, ReadStream, WriteStream, deleteFunc);
   /* set stream specific handlers */
   stream->handleFunc = handleFunc;
   stream->eventFunc  = eventFunc;
