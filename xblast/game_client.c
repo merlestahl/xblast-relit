@@ -309,7 +309,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   /* check if async was responded*/
   if (Client_LevelAsynced()) {
     GUI_ErrorMessage("Async level, making it a draw\n");
-    lastTeam=0;
+    lastTeam=MAX_PLAYER;
   } else {
     /* calc result etc */
     msg = LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBTrue);

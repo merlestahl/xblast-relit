@@ -329,7 +329,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
   if (async) {
     Server_SendLevelAsync();
     GUI_ErrorMessage("Async level, making it a draw\n");
-    lastTeam=0;
+    lastTeam=MAX_PLAYER;
   } else {
     Server_SendLevelSync();
     msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
@@ -490,7 +490,7 @@ RunServerGame (void)
     }
     /* correct number of players */
     UpdatePlayerLink ();
-    /* show scores */
+    /* show scores */ 
     if (! ShowScoreBoard (lastTeam, maxNumWins, serverGame.players.num, player_stat, XBTrue)) {
       goto Exit;
     }
