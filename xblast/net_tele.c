@@ -403,7 +403,7 @@ ReadBuffer (XBRcvQueue *list, const XBSocket *pSocket)
 #ifdef W32
   long result;
 #else
-ssize_t result;
+  ssize_t result;
 #endif
 
 
