@@ -1,9 +1,9 @@
 /*
- * file x11_event.c - event handling 
+ * file x11_event.c - event handling
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -167,7 +167,7 @@ CreateGameKeyTable (const CFGKeyTable *init, int *nelem)
     elem = list->next;
     /* copy data */
     assert (i < *nelem);
-    memcpy (table + i, &list->gke, sizeof (GameKeyEvent)); 
+    memcpy (table + i, &list->gke, sizeof (GameKeyEvent));
     i ++;
     /* next one */
     free (list);
@@ -278,7 +278,7 @@ GUI_SetTimer (long msec, XBBool periodic)
 }
 
 /*
- * 
+ *
  */
 static int
 CheckTimer (struct timeval *a, struct timeval *b)
@@ -308,7 +308,7 @@ DeltaTimer (struct timeval *delta, struct timeval *a, struct timeval *b)
 
 /*
  * insert poll function
- */ 
+ */
 void
 GUI_AddPollFunction (XBPollFunction func)
 {
@@ -327,13 +327,13 @@ GUI_AddPollFunction (XBPollFunction func)
 } /* GUI_AddPollFunction */
 
 /*
- * subtract poll function 
+ * subtract poll function
  */
 void
 GUI_SubtractPollFunction (XBPollFunction func)
 {
   assert (pollList != NULL);
-  
+
   if (pollList->func == func) {
     pollList = pollList->next;
   } else {
@@ -399,7 +399,7 @@ HandleAsciiKey (XKeyEvent *xkey)
   char buf[8];
   KeySym keySym;
   int len;
-  
+
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
   if (len == 1) {
     if (isprint (buf[0])) {
@@ -407,17 +407,17 @@ HandleAsciiKey (XKeyEvent *xkey)
       QueueEventValue (XBE_ASCII, buf[0]);
     } else if (iscntrl (buf[0]) ) {
       /* control key */
-      
+
       switch (keySym) {
-      case  XK_BackSpace: 
+      case  XK_BackSpace:
 	QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
-      case XK_Escape: 
+      case XK_Escape:
 	QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
-      case XK_Return: 
+      case XK_Return:
 	QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
       case XK_Delete:
 	QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
-	
+
 	/*    case 71: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
       case 79: QueueEventValue (XBE_CTRL, XBCK_END);    break;
       case 127: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
@@ -441,10 +441,10 @@ HandleAsciiKey (XKeyEvent *xkey)
     if(keySym==XK_Delete){
       QueueEventValue (XBE_CTRL, XBCK_DELETE);
     }
-    
+
   }
-    
-  
+
+
 } /* HandleAsciiKey */
 
 /*
@@ -489,26 +489,25 @@ HandleX11Event (XEvent *xev)
   case Expose:
     GUI_FlushPixmap(FALSE);
     break;
-    
+
     /* a key was pressed */
   case KeyPress:
     switch (keyboardMode) {
     case KB_MENU:
-      
-      if(GetChatMode()>0)
-	HandleAsciiKey (&xev->xkey); 
+      if (Chat_GetCurrentCode() != XBE_NONE)
+	HandleAsciiKey (&xev->xkey);
       else
-	HandleMenuKey   (&xev->xkey); 
+	HandleMenuKey   (&xev->xkey);
       break;
-    case KB_XBLAST:  
+    case KB_XBLAST:
       numofplayers=GetNumOfPlayers();
       for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
 	  if (ps->local) {
 	    break;
-      	  }
+	  }
 	}
       if(ps->chatmode==1){
-	HandleAsciiKey (&xev->xkey); 
+	HandleAsciiKey (&xev->xkey);
       }
        HandleXBlastKey (&xev->xkey); break;
     case KB_ASCII:  HandleAsciiKey  (&xev->xkey); break;
@@ -552,7 +551,7 @@ HandleX11Event (XEvent *xev)
 
 /*
  * check application and poll timer
- */ 
+ */
 struct timeval *
 HandleTimeout (XBBool peek)
 {
@@ -561,7 +560,7 @@ HandleTimeout (XBBool peek)
   static struct timeval  dTimer;
   static struct timeval  dPoll;
   static struct timeval  dPeek;
-  
+
   /* application timer */
   if (timerMode == TM_NONE) {
     timeout = NULL;
@@ -601,15 +600,15 @@ HandleTimeout (XBBool peek)
       for (poll = pollList; poll != NULL; poll = poll->next) {
 	(*poll->func) (&now);
       }
-      nextPoll.tv_sec  = now.tv_sec + 1; 
-      nextPoll.tv_usec = now.tv_usec; 
+      nextPoll.tv_sec  = now.tv_sec + 1;
+      nextPoll.tv_usec = now.tv_usec;
 #ifdef DEBUG_EVENT
       Dbg_Out ("poll\n");
 #endif
-    }      
+    }
     /* calc time for next polling */
     DeltaTimer (&dPoll, &nextPoll, &now);
-    if (NULL == timeout || 
+    if (NULL == timeout ||
 	CheckTimer (&dPoll, timeout) ) {
       timeout = &dPoll;
     }
@@ -630,8 +629,8 @@ XBEventCode
 GUI_WaitEvent (XBEventData *data)
 {
   XBEventCode     ecode;
-  int      	  i, num_queued;
-  XEvent   	  xev;
+  int	  i, num_queued;
+  XEvent	  xev;
   struct timeval *timeout;
 
   /* only if there are no events in our xblast event queue */
@@ -663,8 +662,8 @@ XBEventCode
 GUI_PeekEvent (XBEventData *data)
 {
   XBEventCode     ecode;
-  int      	  i, num_queued;
-  XEvent   	  xev;
+  int	  i, num_queued;
+  XEvent	  xev;
   struct timeval *timeout;
 
   /* only if there are no events in our xblast event queue */
@@ -693,7 +692,7 @@ GUI_PeekEvent (XBEventData *data)
 /*
  *
  */
-void 
+void
 GUI_Sync (void)
 {
   if (0 != XEventsQueued (dpy, QueuedAfterFlush)) {
