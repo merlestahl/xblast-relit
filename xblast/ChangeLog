@@ -1,3 +1,166 @@
+2005-02-23 14:45  alfie
+
+	* aclocal.m4, config.h.in, configure: Update generated files.
+
+2005-02-23 14:40  lodott
+
+	* client.c, network.c, network.h, server.c: moving host id check
+	  for game config to network.c
+
+2005-02-23 14:21  iskywalker
+
+	* chat.c, x11_event.c:	keep compiler happy
+
+2005-02-22 21:10  lodott
+
+	* com_dgram.c: fixing possible buffer overflow on server when
+	  clients have bad connection
+
+2005-02-22 21:02  lodott
+
+	* cfg_game.c, cfg_game.h: adding game constants to game confg, for
+	  later use; securing player data defaults
+
+2005-02-22 20:47  lodott
+
+	* game_server.c: disconnect when game init fails, instead just
+	  return
+
+2005-02-22 20:44  lodott
+
+	* version.c, version.h: making local version constant extern
+
+2005-02-22 20:42  lodott
+
+	* chat.c: fixing chat backspace implementation
+
+2005-02-22 20:40  lodott
+
+	* atom.c, atom.h: some new atoms for game constants
+
+2005-02-22 19:05  iskywalker
+
+	* player.c: corrected cloak bugg
+
+2005-02-22 16:14  iskywalker
+
+	* x11_event.c: fprintf out
+
+2005-02-22 16:12  iskywalker
+
+	* x11_event.c: chat for x11
+
+2005-02-21 19:00  lodott
+
+	* chat.c, chat.h: updated chat event handling, fixing a bug when
+	  canceling chat
+
+2005-02-21 18:57  lodott
+
+	* cfg_control.c, event.c, event.h: modifying existing key tables
+
+2005-02-21 18:54  lodott
+
+	* w32_event.c: cleaning up windows keyboard event generation
+
+2005-02-21 18:51  lodott
+
+	* game.c: changing order in event handling
+
+2005-02-21 18:49  lodott
+
+	* mi_tool.c: cleaning up event handling for menus
+
+2005-02-20 16:19  lodott
+
+	* w32_event.c: correcting a typo in precious checkin
+
+2005-02-20 16:15  lodott
+
+	* w32_event.c: some minor correction, adding the Finish routine for
+	  the new keytable
+
+2005-02-20 16:13  lodott
+
+	* x11_event.c: adding similar modifications as for w32, but ascii
+	  keys still don't work
+
+2005-02-20 15:40  lodott
+
+	* x11_event.c: fix to make it compile, whitespaces - chat doesn't
+	  work, correct events need yet to be generated
+
+2005-02-20 15:31  lodott
+
+	* chat.c, chat.h: belongs to previous checkin
+
+2005-02-20 15:24  lodott
+
+	* client.c, event.c, game.c, game_client.c, game_server.c,
+	  mi_tool.c, network.c, server.c, w32_event.c: moving chat event
+	  handling to chat.c, generation of chat-specific events, chatting
+	  is done with the game keys alone, both in menu as well as in game
+	  (windows only so far)
+
+2005-02-20 14:53  lodott
+
+	* cfg_control.c, cfg_control.h, event.h: adding a keytable for chat
+	  keys
+
+2005-02-19 22:10  lodott
+
+	* central.c, client.c, game_client.c, game_server.c,
+	  menu_network.c, network.c, network.h, server.c, server.h:
+	  separating global from local config, use define for game config
+	  atoms, make server receive global config like clients do, fix
+	  attempt for NAT detection
+
+2005-02-19 21:59  lodott
+
+	* com_dgram.h, xblast.h: moving MASK_BYTES define to xblast.h
+
+2005-02-19 21:57  lodott
+
+	* w32_socket.c: fixing compile error with Debug_Socket
+
+2005-02-18 19:42  iskywalker
+
+	* INSTALL:  better instructions
+
+2005-02-18 19:23  iskywalker
+
+	* INSTALL, acinclude.m4, configure.in: better INSTALL and configure
+	  options
+
+2005-02-18 17:49  iskywalker
+
+	* configure.in, xbsndsrv.c: sound support for solaris 2.7 mschoepf
+
+2005-02-18 00:47  lodott
+
+	* client.c, client.h, com_to_server.c, menu_network.c, network.c,
+	  network.h, server.c: complete revision of game config exchange
+	  between client/server requires more testing!!
+
+2005-02-18 00:44  lodott
+
+	* cfg_game.c: checking range when extracting game config, version
+	  storage/retrieval secured
+
+2005-02-17 18:10  lodott
+
+	* Makefile.windows: correct comment regarding cygwin options
+
+2005-02-17 18:08  lodott
+
+	* client.c, client.h, server.c, menu_network.c, network.c,
+	  network.h: storing local host id in network.c, for both server
+	  and client
+
+2005-02-17 18:04  lodott
+
+	* version.c: minor correction in debug output and comments
+
 2005-02-17 15:59  lodott
 
 	* client.c, network.c, network.h, server.c, version.c, version.h:
