@@ -64,6 +64,7 @@ static CFGGame defaultGame = {
     XBTrue,      /* browse LAN */
     XBTrue,      /* allow NAT for clients */
     XBTrue,      /* connect to central */
+    XBFalse,      /* beep if new client */
     "unnamed",   /* name of the game */
   }
 };

@@ -126,6 +126,7 @@ typedef struct {
   XBBool      browseLan;
   XBBool      allowNat;
   XBBool      central;  // XBCC
+  XBBool      beep;
   const char *game;
 } CFGGameHost;
 

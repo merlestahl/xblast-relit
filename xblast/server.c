@@ -46,6 +46,7 @@ static XBComm **query       = NULL; // XBCC
 
 static XBBool  fixedUdpPort = XBFalse;
 static XBBool  allowNat     = XBFalse;
+static XBBool  beep     = XBFalse;
 static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
 static unsigned  levelStatus[MAX_HOSTS];
 static unsigned   levelWinner[MAX_HOSTS];
@@ -110,6 +111,7 @@ Server_StartListen (CFGGameHost *cfg)
   fixedUdpPort = cfg->fixedUdpPort;
   /* flag to allow clients using NAT */
   allowNat     = cfg->allowNat;
+  beep     = cfg->beep;
   /* that'S all */
   return XBTrue;
 } /* Server_StartListen */
@@ -176,12 +178,15 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   unsigned    client;
   int         player;
   XBAtom      atom;
+  time_t ltime;
   
   assert (hostName != NULL);
   assert (id > 0);
   assert (id < MAX_HOSTS);
+  time(&ltime);
 
-  Dbg_Out ("client adr=%s:%u id=%u connected\n", hostName, port, id);
+   if(beep)
+  Dbg_Out ("\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
   /* clear host entry in database */
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   /* store in database */
@@ -189,6 +194,7 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   cfg.name = hostName;
   cfg.port = port;
   StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
+ 
   /* create message */
   Network_QueueEvent (XBNW_Accepted, id);
   /* 2. send configuration of other clients to this client */

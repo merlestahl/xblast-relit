@@ -76,7 +76,7 @@ HandleReply (XBCommQuery *qComm, const XBBrowseTeleReply *tele, const char *host
   //  Dbg_Out("%u %u\n",tele->version[0],VERSION_MAJOR);
   //Dbg_Out("%u %u\n",tele->version[0]==VERSION_MINOR); && (tele->version[2]==VERSION_PATCH)) {
 
-  if(((tele->version[0]==VERSION_MAJOR) && (tele->version[1]==VERSION_MINOR) && (tele->version[2]==VERSION_PATCH)) 
+  if(((tele->version[0]==VERSION_MAJOR) && (tele->version[1]==VERSION_MINOR)) 
 || (tele->frameRate==0)) {
     /* inform application */
     if(strlen(tele->host)<=0) {

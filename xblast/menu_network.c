@@ -1132,6 +1132,7 @@ CreateServerMenu (void *par)
   MenuAddComboBool (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, "Visible in LAN:",         2*CELL_W, &cfgServer.browseLan);
   MenuAddComboBool (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Visible in central:",     2*CELL_W, &cfgServer.central); // XBCC
   MenuAddString    (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Name:",                   4*CELL_W, serverGame, sizeof (serverGame));
+  MenuAddComboBool    (DLG_LEFT, MENU_ROW (6), DLG_WIDTH, "Beep for new clients:",                   2*CELL_W,&cfgServer.beep );
   /* Buttons */
   MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Back",     CreateStartNetGameMenu, par) );
   MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Continue", ButtonServerListen,     par) );
