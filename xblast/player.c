@@ -407,6 +407,11 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   for (i = 0; i < numPlayer; i ++) {
     ps = player_stat + i;
     /* --- */
+/* Added by VVL (Chat) 12/11/99 : Begin */
+    ps->chatmode = 0;
+    ps->chatstring[0] = '\0';
+    ps->chatlen = 0;
+/* Added by VVL (Chat) 12/11/99 : End */
     ps->iniextra_flags    = initFlags;
     ps->revextra_flags    = revFlags;
     iniplayerflags        = (ps->iniextra_flags&((0xffffff)>>2));
@@ -2352,7 +2357,8 @@ DoAllPlayers (int game_time, int *active_player)
 	DoDie (player_stat + player);
 	break;
       }
-    } /* Written by Amilhastre */     else {
+    } /* Written by Amilhastre */ 
+    else {
       /* Written by Amilhastre */       if (player_stat[player].revive){
 	/* Written by Amilhastre */ 	if (player_stat[player].cloaking < 0) {
 	  /* Written by Amilhastre */ 	  player_stat[player].cloaking ++;
@@ -2368,6 +2374,11 @@ DoAllPlayers (int game_time, int *active_player)
 	/* Written by Amilhastre */ 	SetSpriteAnime (player_stat[player].sprite, SpriteZombie);
 	/* Written by Amilhastre */ 	
 	/* Written by Amilhastre */       }
+      /* Added by VVL (Chat) 12/11/99 : Begin */
+      /* if ((player_stat[player].chatmode == 1) &&(Original&(1<<player_stat[player].id))) {
+	set_get(player_stat[player].chatstring,TRUE);
+	}*/
+      /* Added by VVL (Chat) 12/11/99 : End */
       /* Written by Amilhastre */ }
 
   }

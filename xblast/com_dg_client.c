@@ -73,7 +73,7 @@ DiffTimeVal (struct timeval *diff, const struct timeval *a, const struct timeval
 /*
  * polling for datagram connections 
  */
-static void 
+static void
 PollDatagram (const struct timeval *tv)
 {
   int i, j;
@@ -81,7 +81,7 @@ PollDatagram (const struct timeval *tv)
   struct timeval dtRcv;
   XBBool initPingTime = XBFalse;
   int    pingTime[MAX_HOSTS];
-  
+
   assert (NULL != tv);
   for (i = 1; i < MAX_HOSTS; i ++) {
     if (NULL != commList[i] &&
@@ -111,7 +111,7 @@ PollDatagram (const struct timeval *tv)
 } /* PollDatagram */
 
 /*
- *
+ * server received ping or times from client (times are ignored)
  */
 static void
 ReceivePing (XBCommDgram *dgram, unsigned clientID, unsigned short pingTime)
@@ -133,7 +133,7 @@ ReceivePing (XBCommDgram *dgram, unsigned clientID, unsigned short pingTime)
 } /* ReceivePing */
 
 /*
- *
+ * server received finish action from client
  */
 static void
 ReceiveFinish (XBCommDgram *dgram)
@@ -145,7 +145,7 @@ ReceiveFinish (XBCommDgram *dgram)
 } /* ReceiveFinish */
 
 /*
- *
+ * server received action from client
  */
 static void
 ReceivePlayerAction (XBCommDgram *dgram, int gameTime, const PlayerAction *playerAction)
@@ -155,6 +155,16 @@ ReceivePlayerAction (XBCommDgram *dgram, int gameTime, const PlayerAction *playe
   assert (dComm != NULL);
   Server_ReceivePlayerAction (dComm->id, gameTime, playerAction);
 } /* ReceivePlayerAction */
+
+/*
+ * server received chat string from client
+ */
+static void
+ReceiveChat (XBCommDgram *dgram, unsigned clientID, unsigned how, const char *chat)
+{
+  XBCommDgramClient *dComm = (XBCommDgramClient *) dgram;
+  Server_ReceiveChat(dComm->id, clientID, how, chat);
+} /* ReceiveChat */
 
 /*
  * create datagramm connection client
@@ -177,7 +187,7 @@ D2C_CreateComm (unsigned id, const char *localname, XBBool fixedPort)
   commList[id] = calloc (1, sizeof (*commList[id]) );
   assert (NULL != commList[id]);
   /* set values */
-  Dgram_CommInit (&commList[id]->dgram, COMM_DgClient, pSocket, XBTrue, ReceivePing, ReceiveFinish, ReceivePlayerAction);
+  Dgram_CommInit (&commList[id]->dgram, COMM_DgClient, pSocket, XBTrue, ReceivePing, ReceiveFinish, ReceivePlayerAction, ReceiveChat);
   commList[id]->id = id;
   /* setup polling */
   if (0 == commCount) {
@@ -288,7 +298,7 @@ D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction *playerActio
 } /* D2C_SendPlayerAction */
 
 /*
- * finish level it
+ * send finish level to client
  */
 void
 D2C_SendFinish (unsigned id, int gameTime)
@@ -298,7 +308,20 @@ D2C_SendFinish (unsigned id, int gameTime)
   assert (commList[id] != NULL);
 
   Dgram_SendFinish (&commList[id]->dgram, gameTime);
-} /* D2C_Finish */
+} /* D2C_SendFinish */
+
+/*
+ * send chat to client
+ */
+void
+D2C_SendChat (unsigned id, unsigned from, unsigned how, const char *chat)
+{
+  assert (id > 0);
+  assert (id < MAX_HOSTS);
+  assert (commList[id] != NULL);
+
+  Dgram_SendChat (&commList[id]->dgram, from, how, chat);
+} /* D2C_SendChat */
 
 /*
  * flush remaining datgrams

@@ -881,7 +881,7 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer *playerSt
 
   /* now show audience */
   for (i = 0, ps = playerStat; i <  numPlayers; i ++, ps ++) {
-    if(ps->team == lastTeam) { winningTeam|=1<<i; }
+    if(ps->team == lastTeam) {      winningTeam|=1<<i; }
   }
   Dbg_Out("The players that won are: %i\n", winningTeam);
   ShowAudience (numPlayers, winningTeam);

@@ -30,6 +30,7 @@
 #include "event.h"
 #include "geom.h"
 #include "cfg_control.h"
+#include "player.h"
 
 /*
  * local constants
@@ -441,6 +442,8 @@ HandleKeysymKey (XKeyEvent *xkey)
 static void
 HandleX11Event (XEvent *xev)
 {
+  BMPlayer         *ps;
+  int counter=0,numofplayers;
   switch (xev->type) {
     /* window is iconfied */
   case UnmapNotify:
@@ -461,7 +464,19 @@ HandleX11Event (XEvent *xev)
   case KeyPress:
     switch (keyboardMode) {
     case KB_MENU:   HandleMenuKey   (&xev->xkey); break;
-    case KB_XBLAST: HandleXBlastKey (&xev->xkey); break;
+    case KB_XBLAST:  
+      numofplayers=GetNumOfPlayers();
+      for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+      	  }
+	}
+      //      Dbg_Out(" Chatmode %i \n",ps->chatmode);
+      if(ps->chatmode==1){
+	HandleAsciiKey (&xev->xkey); 
+      }
+      // else 
+       HandleXBlastKey (&xev->xkey); break;
     case KB_ASCII:  HandleAsciiKey  (&xev->xkey); break;
     case KB_KEYSYM: HandleKeysymKey (&xev->xkey); break;
     default:        break;

@@ -74,6 +74,8 @@ static unsigned redrawStat[STAT_H];
 
 static BMMapTile maze[MAZE_W][MAZE_H];
 static BMMapTile extra[MAZE_W][MAZE_H];
+/* Added by VVL (Chat) 12/11/99 */
+static unsigned redrawChat;
 
 static BMExtraDistribution distribExtras;
 
@@ -386,6 +388,15 @@ SetRedrawRectangles (void)
       }
     }
   }
+  /* Added by VVL (Chat) 12/11/99 : Begin */
+  if (redrawChat) {
+    for (x=0; x<STAT_W; x++) {
+      if (redrawChat & (1<<x)) {
+	AddChatRectangle(x, STAT_H);
+      }
+    }
+  }
+  /* Added by VVL (Chat) 12/11/99 : End */
 } /* SetRedrawRectangles */
 
 /* 
@@ -397,14 +408,26 @@ MarkMaze (int x1, int y1, int x2, int y2)
   int x, y;
 
 #ifdef SMPF
-  for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H+2); y ++) {
+  for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H+3); y ++) {
 #else
-  for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H+1); y ++) {
+  for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H+2); y ++) {
 #endif
     if (y < MAZE_H) {
       for (x = MAX (x1, 0); x <= MIN (x2, MAZE_W-1); x ++) {
 	redrawMaze[y] |= (1<<x);
       }
+    } 
+#ifdef SMPF
+    /* Added by VVL (Chat) 12/11/99 : Begin */
+    else if (y==MAZE_H+3) {
+#else
+    else if (y==MAZE_H+2) {
+#endif
+      for (x=MAX(x1,0); x<=MIN(x2,STAT_W-1); x++) {
+	redrawChat |= (1<<x);
+	//	redrawStat[y-MAZE_H] |= (1<<x);
+      }
+      /* Added by VVL (Chat) 12/11/99 : End */
     } else {
       for (x = MAX (x1, 0); x <= MIN (x2, STAT_W - 1); x++) {
 	redrawStat[y-MAZE_H] |= (1<<x);
@@ -490,6 +513,8 @@ ClearRedrawMap (void)
 
   explOldDirty = explDirty;
   explDirty    = 0;
+  /* Added by VVL (Chat) 12/11/99 */
+  redrawChat=0;
 
   memset (explMaze, 0, MAZE_W*sizeof(col) );
   memset (redrawMaze, 0, sizeof(redrawMaze) );

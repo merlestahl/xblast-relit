@@ -30,7 +30,7 @@
 /*
  * local macros
  */
-#define NUM_GAME_KEYS     10
+#define NUM_GAME_KEYS     (10+10) //chat
 #define NUM_XBLAST_KEYS    3
 #define NUM_KEYB_CONTROLS  2
 
@@ -82,7 +82,10 @@ SetDefaultLeftKeyboard (CFGControlKeyboard *cfg)
     /* Skywalker */
   cfg->keyLaola       = GUI_StringToAtom ("F1");
   cfg->keyLooser      = GUI_StringToAtom ("F2");
-  cfg->keyBot     = GUI_StringToAtom ("F5");
+  cfg->keyBot         = GUI_StringToAtom ("F5");
+  cfg->keyChatSend    = GUI_StringToAtom ("F6");
+  cfg->keyChatStart   = GUI_StringToAtom ("F7");
+  cfg->keyChatCancel  = GUI_StringToAtom ("F8");
     /* */
 } /* SetDefaultLeftKeyboard */
 
@@ -169,6 +172,9 @@ StoreControlKeyboard (XBEventCode type, const CFGControlKeyboard *cfg)
   StoreEntry (section, atomKeyLaola,  	   cfg->keyLaola);
   StoreEntry (section, atomKeyLooser,  	   cfg->keyLooser);
   StoreEntry (section, atomKeyBot,  	   cfg->keyBot);
+  StoreEntry (section, atomKeyChatSend,  	   cfg->keyChatSend);
+  StoreEntry (section, atomKeyChatStart,  	   cfg->keyChatStart);
+  StoreEntry (section, atomKeyChatCancel,  	   cfg->keyChatCancel);
     /* */
 } /* StoreControlKeyboard */
 
@@ -222,6 +228,9 @@ RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard *cfg)
   RetrieveEntry (section, atomKeyLaola,       &cfg->keyLaola);
   RetrieveEntry (section, atomKeyLooser,       &cfg->keyLooser);
   RetrieveEntry (section, atomKeyBot,       &cfg->keyBot);
+  RetrieveEntry (section, atomKeyChatSend,  	   &cfg->keyChatSend);
+  RetrieveEntry (section, atomKeyChatStart,  	   &cfg->keyChatStart);
+  RetrieveEntry (section, atomKeyChatCancel,  	   &cfg->keyChatCancel);
     /* */
   return XBTrue;
 } /* RetrieveControlKeyboard */
@@ -321,6 +330,9 @@ GetGameKeyPressTable (void)
       num += PutEntry (keyTable + num, type, XBGK_LAOLA,        section, atomKeyLaola);
       num += PutEntry (keyTable + num, type, XBGK_LOOSER,        section, atomKeyLooser); 
       num += PutEntry (keyTable + num, type, XBGK_BOT,        section, atomKeyBot); 
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_SEND,        section, atomKeyChatSend); 
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_START,        section, atomKeyChatStart); 
+      num += PutEntry (keyTable + num, type, XBGK_CHAT_CANCEL,        section, atomKeyChatCancel); 
     /* */
     }
   }

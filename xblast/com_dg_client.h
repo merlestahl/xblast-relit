@@ -40,6 +40,7 @@ extern long D2C_LastPing (unsigned id);
 extern void   D2C_Reset (unsigned id);
 extern void   D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction *data);
 extern void   D2C_SendFinish (unsigned id, int gameTime);
+extern void   D2C_SendChat (unsigned id, unsigned from, unsigned how, const char *chat);
 extern XBBool D2C_Flush (unsigned id);
 
 #endif

@@ -35,6 +35,8 @@
 #include "com_newgame.h"  // XBCC
 #include "cfg_xblast.h" // XBCC
 
+#include "chat.h"
+
 /*
  * local variables
  */
@@ -322,7 +324,7 @@ Server_SendLevel (const DBRoot *level)
 {
   unsigned client;
 
-  Dbg_Out("+++LEVEL+++ sending level data to clienta\n");
+  Dbg_Out("+++LEVEL+++ sending level data to clients\n");
   S2C_ShowConnected();
   for (client = 1; client < MAX_HOSTS; client ++) {
     if (S2C_Connected (client) ) {
@@ -360,6 +362,21 @@ Server_SendPlayerAction (int gameTime, const PlayerAction *playerAction)
     }
   }
 } /* Server_SendPlayerAction */
+
+/*
+ * send chat to clients
+ */
+void
+Server_SendChat (unsigned from, unsigned to, unsigned how, const char *chat)
+{
+  unsigned client;
+
+  for (client = 1; client < MAX_HOSTS; client ++) {
+    if (D2C_Connected (client) ) {
+      D2C_SendChat (client, from, how, chat);
+    }
+  }
+} /* Server_SendChat */
 
 /*
  * send finish player actions (= end of level) to clients
@@ -578,6 +595,17 @@ Server_ReceivePing (unsigned clientID)
 {
   Network_QueueEvent (XBNW_PingReceived, clientID);
 } /* Server_ReceivePing */
+
+/*
+ * chat received => store in Chat
+ */
+void
+Server_ReceiveChat (unsigned from, unsigned to, unsigned how, const char *chat)
+{
+  Dbg_Out("+++CHAT+++ %s from %i to %i: %s\n", how? "public":"private", from, to, chat);
+  Chat_Push(chat); /* TODO : add from/to/how info to string */
+  Server_SendChat(from,to,how,chat);
+} /* Server_ReceiveChat */
 
 /*
  * create connection to central for game info
@@ -817,9 +845,6 @@ Server_ReceiveWinnerTeam(unsigned id, unsigned team)
 XBBool
 Server_LevelAsync()
 {
-
-  CFGGame   cfgGame;
-  CFGPlayer cfgPlayer;
   unsigned i;
   unsigned win = 255;
   Dbg_Out("+++RESULT+++ querying level winners = ");

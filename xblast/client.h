@@ -63,6 +63,7 @@ extern void Client_ReceiveTeamState (unsigned, unsigned);
 extern void Client_ReceivePlayerAction (int, const PlayerAction *);
 extern void Client_ReceiveFinish (void);
 extern void Client_ReceivePingTime (unsigned clientID, int pingTime);
+extern void Client_ReceiveChat (unsigned from, unsigned how, const char *chat);
 extern void Client_GetPlayerAction (int, PlayerAction *);
 extern int  Client_GetPingTime (unsigned clientID);
 

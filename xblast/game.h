@@ -55,6 +55,7 @@ extern const char *LevelResult (int gameTime, int *lastTeam, int numPlayers, con
 
 extern XBBool InitGame (XBPlayerHost, CFGType, const CFGGame *, PlayerAction *);
 extern void FinishGame (const CFGGame *);
+extern int  GetNumOfPlayers (void);
 
 #endif
 /*

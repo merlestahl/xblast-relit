@@ -58,6 +58,7 @@ static PlayerAction *actionTable[NUM_XBE];
 static XBBool        useStopKey[NUM_XBE];
 static int           turnX[MAX_PLAYER];
 static int           turnY[MAX_PLAYER];
+static  char           name[MAX_PLAYER][256];
 static int           numofplayers;
 /* sounds to play */
 static SND_Id levelSounds[] = {
@@ -144,6 +145,11 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
   /* clear data */
   memset (actionTable, 0, sizeof (actionTable));
   memset (useStopKey, 0, sizeof (useStopKey));
+  /* chat */
+ for (i = 0; i < gamePlayers->num; i ++) { ;
+
+    strcpy (name[i], GUI_AtomToString (gamePlayers->player[i]) );  
+ }
   /* set controls for each player */
   for (i = 0; i < gamePlayers->num; i ++) {
     assert (ATOM_INVALID != gamePlayers->player[i]);
@@ -246,6 +252,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
   XBEventCode code;
   BMPlayer         *ps;
   int counter=0;
+  char temp[40];
 
   assert (data != NULL);
   /* wait for specific event */
@@ -253,9 +260,21 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     if (code == XBE_XBLAST) {
       return XBTrue;
     }
-    if (NULL != actionTable[code]) {
-      switch (data->value) {
-	/* simple ones */
+    
+    if (NULL != actionTable[code]) { 
+
+for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) 
+  {
+	  if (ps->local) {
+	    break;
+      	  }
+  }
+if(ps->chatmode!=1)
+   {  
+     switch (data->value) {
+      
+ 
+     /* simple ones */
       case XBGK_GO_UP:        actionTable[code]->dir     = GoUp;       	 break;
       case XBGK_GO_DOWN:      actionTable[code]->dir     = GoDown;     	 break;
       case XBGK_GO_LEFT:      actionTable[code]->dir     = GoLeft;     	 break;
@@ -276,23 +295,15 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	SetMsgLaola(counter);
 	//SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
 	break;
-      case XBGK_LOOSER:actionTable[code]->looser = XBTrue; 	for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-      	  }
-	}    	 
+      case XBGK_LOOSER:actionTable[code]->looser = XBTrue; 
+	 	 
 	SetMsgLoser(counter);
 	//SetMessage("Hooo NOOoo !!",XBFalse);
 	break;
       case XBGK_BOT:	
 
-	for (ps = player_stat,counter=1; ps < player_stat + numofplayers; ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-	  fprintf(stderr," bot activated \n");
 
-	  }
-	}
+   
 	if(	ps->bot == XBTrue){
 	  SetMessage("Bot Deactivated",XBFalse);
 	  fprintf(stderr," bot activated \n");
@@ -316,10 +327,100 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  actionTable[code]->dir = GoStop;  
 	}
 	break;
+ 
+    case XBGK_CHAT_START:
+      // Dbg_Out("Chat Start!");
+     
+     
+      ps->chatmode=1;
+      ps->chatlen=0;
+	    memset(ps->chatstring,0,CHAT_LEN-1);
+	    ps->chatstring[CHAT_LEN-1]=(char)0;
+      SetGet("Start Chatting",XBTrue);
+      if(ps->lives==0){
+	//  actionTable[code]->chatmode=XBTrue;
       }
+      break;
+    case XBGK_CHAT_SEND:
+      //      Dbg_Out("Chat Send!");
+        
+      ps->chatmode=2;
+      SetChat(ps->chatstring,XBTrue);
+	    memset(ps->chatstring,0,CHAT_LEN-1);
+	    ps->chatstring[CHAT_LEN-1]=(char)0;
+      if(ps->lives==0){
+	//    actionTable[code]->chatmode=XBFalse;
+      }
+      
+      break;
+         case XBGK_CHAT_CANCEL:
+	   
+      ps->chatmode=3;
+      //  Dbg_Out("Chat Cancel!");
+      SetGet("Canceling Chat",XBTrue);
+      // actionTable[code]->chatmode=XBFalse;
+      break;
+      }
+   }
+ else{
+   switch (data->value) { case XBGK_CHAT_START:
+     // Dbg_Out("Chat Start!");
+     
+     
+      ps->chatmode=1;
+      SetGet("Start Chatting",XBTrue);
+      if(ps->lives==0){
+	//  actionTable[code]->chatmode=XBTrue;
+      }
+      break;
+    case XBGK_CHAT_SEND:
+      // Dbg_Out("Chat Send!");
+        
+      ps->chatmode=2; 
+      sprintf(temp,"%s:%s",name[counter],ps->chatstring);
+      SetChat(temp,XBTrue);
+	    memset(ps->chatstring,0,CHAT_LEN-1);
+      if(ps->lives==0){
+	//    actionTable[code]->chatmode=XBFalse;
+      }
+      
+      break;
+         case XBGK_CHAT_CANCEL:
+	   
+      ps->chatmode=3;
+      // Dbg_Out("Chat Cancel!");
+      SetGet("Canceling Chat",XBTrue);
+      // actionTable[code]->chatmode=XBFalse;
+      break;
+      }
+}
+    }
+    if(code== XBE_ASCII){
+      	for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+      	  }
+	}
+	if(ps->chatmode==1){
+	  if(ps->chatlen<CHAT_LEN){
+	    ps->chatstring[ps->chatlen++]=data->value;
+      SetGet(ps->chatstring,XBTrue);
+	  }else{
+	    ps->chatmode=2;
+	    ps->chatstring[CHAT_LEN-1]=(char)0;
+	     SetChat(ps->chatstring,XBTrue);
+	    ps->chatlen=0;
+	    memset(ps->chatstring,0,CHAT_LEN-1);
+	    ps->chatstring[CHAT_LEN-1]=(char)0;
+	    ps->chatmode=1;
+	    ps->chatstring[ps->chatlen++]=data->value;
+	  }
+	}
+	  
+	//  Dbg_Out(" AsCIIIII %i %c\n",data->value,data->value);
     }
   }
-  return XBFalse;
+    return XBFalse;
 } /* GameEvent */
 
 /*
@@ -363,6 +464,7 @@ PauseEvalAction (int numPlayer, PlayerAction *playerAction, int pauseStatus)
 int
 GameEvalAction (int numPlayer, PlayerAction *playerAction)
 {
+  unsigned char chattingKey;
   int    player;
   int    result  = -1;
   XBBool checkAbort = XBFalse;
@@ -370,36 +472,36 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
   for (player=0; player < numPlayer; player++) {
     BMPlayer     *ps = player_stat + player;
     PlayerAction *pa = playerAction + player;
-    /* toggle pause mode */
-    if (ps->lives > 0 && 
-	pa->pause) {
-      result = player;
-    }
-    if (ps->lives > 0) {
-    /* drop bomb if needed */
-    if (pa->bomb) {
-      DropBomb (ps, BMTdefault);
-    }
-    /* execute special key function */
-    if (pa->special) {
-      (*specialKeyFunc) (ps);
-    }
-    /* Skywalker */
-    if(pa->laola){
-      ps->laola=6;
-      SetMsgLaola(player);
-      //SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
-    }
-    if(pa->bot){
-      ps->bot=XBTrue;
-    }
-    if(pa->looser){
-      SetMsgLoser(player);
-      //SetMessage("Hooo NOOoo !!",XBFalse);
-      ps->looser=10;
-    }
-    /* */
-    /* try to abort game if needed */
+    /* if player lives */
+    if (ps->lives > 0) {    
+      /* toggle pause mode */
+      if (pa->pause) {
+	result = player;
+      }
+      /* drop bomb if needed */
+      if (pa->bomb) {
+	DropBomb (ps, BMTdefault);
+      }
+      /* execute special key function */
+      if (pa->special) {
+	(*specialKeyFunc) (ps);
+      }
+      /* Skywalker */
+      if(pa->laola){
+	ps->laola=6;
+	SetMsgLaola(player);
+	//SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
+      }
+      if(pa->bot){
+	ps->bot=XBTrue;
+      }
+      if(pa->looser){
+	SetMsgLoser(player);
+	//SetMessage("Hooo NOOoo !!",XBFalse);
+	ps->looser=10;
+      }
+      /* */
+      /* try to abort game if needed */
       if (pa->abort == ABORT_CANCEL) {
 	if (ps->abort != ABORT_NONE) {
 	  SetMessage (p_string[player].abortcancel, XBFalse);
@@ -410,70 +512,70 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
 	ps->abort = ABORT_TRUE;
 	checkAbort = XBTrue;
       }
-    }
-    /* get direction */
-    if (pa->dir != GoDefault) {
+      /* get direction */
+      if (pa->dir != GoDefault) {
 	/* reverse direction  if player is ill */
-      if (ps->illness == IllReverse) {
-	switch (pa->dir) {
-	case GoUp:    pa->dir = GoDown;  break;
-	case GoDown:  pa->dir = GoUp;    break;
-	case GoLeft:  pa->dir = GoRight; break;
-	case GoRight: pa->dir = GoLeft;  break;
-	default:      break;
-	}
-      } 
-      if (ps->illness == IllReverse2) {
-	switch (pa->dir) {
-	case GoDown:  pa->dir = GoLeft;    break;
-	case GoUp:    pa->dir = GoRight;   break;
-	case GoLeft:  pa->dir = GoUp;	   break;
-	case GoRight: pa->dir = GoDown;    break;
-	default:      break;
-	    }
+	if (ps->illness == IllReverse) {
+	  switch (pa->dir) {
+	  case GoUp:    pa->dir = GoDown;  break;
+	  case GoDown:  pa->dir = GoUp;    break;
+	  case GoLeft:  pa->dir = GoRight; break;
+	  case GoRight: pa->dir = GoLeft;  break;
+	  default:      break;
 	  }
-      /* set new course */
-      ps->d_soll = pa->dir;
-      /* look if player reverts course */
-      switch (ps->d_ist) {
-      case GoUp:
-	if ( ( ( GoRight == ps->d_soll || 
-		 GoLeft  == ps->d_soll ) &&
-	       ps->y % BLOCK_HEIGHT >= BLOCK_HEIGHT - turnY[player] ) ||
-	     GoDown == ps->d_soll) {
-	  ps->d_ist = GoDown;
+	} 
+	if (ps->illness == IllReverse2) {
+	  switch (pa->dir) {
+	  case GoDown:  pa->dir = GoLeft;    break;
+	  case GoUp:    pa->dir = GoRight;   break;
+	  case GoLeft:  pa->dir = GoUp;	   break;
+	  case GoRight: pa->dir = GoDown;    break;
+	  default:      break;
+	  }
 	}
-	break;	
-      case GoDown:
-	if ( ( ( GoRight == ps->d_soll || 
-		 GoLeft  == ps->d_soll ) &&
-	       ps->y % BLOCK_HEIGHT <= turnY[player]) ||
-	     GoUp == ps->d_soll) {
-	  ps->d_ist = GoUp;
+	/* set new course */
+	ps->d_soll = pa->dir;
+	/* look if player reverts course */
+	switch (ps->d_ist) {
+	case GoUp:
+	  if ( ( ( GoRight == ps->d_soll || 
+		   GoLeft  == ps->d_soll ) &&
+		 ps->y % BLOCK_HEIGHT >= BLOCK_HEIGHT - turnY[player] ) ||
+	       GoDown == ps->d_soll) {
+	    ps->d_ist = GoDown;
+	  }
+	  break;	
+	case GoDown:
+	  if ( ( ( GoRight == ps->d_soll || 
+		   GoLeft  == ps->d_soll ) &&
+		 ps->y % BLOCK_HEIGHT <= turnY[player]) ||
+	       GoUp == ps->d_soll) {
+	    ps->d_ist = GoUp;
+	  }
+	  break;	
+	case GoRight:
+	  if ( ( ( GoUp   == ps->d_soll || 
+		   GoDown == ps->d_soll ) &&
+		 ps->x % BLOCK_WIDTH <= turnX[player]) ||
+	       GoLeft == ps->d_soll ) {
+	    ps->d_ist = GoLeft;
+	  }
+	  break;	
+	case GoLeft:
+	  if ( ( ( GoUp   == ps->d_soll || 
+		   GoDown == ps->d_soll ) &&
+		 ps->x % BLOCK_WIDTH >= BLOCK_WIDTH - turnX[player] ) ||
+	       GoRight == ps->d_soll ) {
+	    ps->d_ist = GoRight;
+	  }
+	  break;	
+	default:
+	  break;
 	}
-	break;	
-      case GoRight:
-	if ( ( ( GoUp   == ps->d_soll || 
-		 GoDown == ps->d_soll ) &&
-	       ps->x % BLOCK_WIDTH <= turnX[player]) ||
-	     GoLeft == ps->d_soll ) {
-	  ps->d_ist = GoLeft;
-	}
-	break;	
-      case GoLeft:
-	if ( ( ( GoUp   == ps->d_soll || 
-		 GoDown == ps->d_soll ) &&
-	       ps->x % BLOCK_WIDTH >= BLOCK_WIDTH - turnX[player] ) ||
-	     GoRight == ps->d_soll ) {
-	  ps->d_ist = GoRight;
-	}
-	break;	
-      default:
-	break;
       }
     }
-    
   }
+
   if (checkAbort) {
     XBBool doAbort = XBTrue;
     for (player = 0; player < numPlayer; player ++) {
@@ -718,7 +820,7 @@ GameTurn (int gameTime, int numPlayer, int *numActive)
 
   /* set bot time */
   SetBotTime(gameTime) ;
-  /* handle players */
+  /* handle players */  
   DoAllPlayers (gameTime, numActive);
   /* Shrink functions */
   DoShrink (gameTime);
@@ -755,6 +857,10 @@ GameTurn (int gameTime, int numPlayer, int *numActive)
 #endif
 } /* GameTurn */
 
+int
+GetNumOfPlayers(){
+  return numofplayers;
+}
 /*
  *
  */
@@ -776,7 +882,9 @@ InitGame (XBPlayerHost hostType, CFGType cfgType, const CFGGame *cfgGame, Player
 			  cfgGame->players.teamColor[i], 
 			  &cfgPlayer[i]) ) {
       return XBFalse;
-    }
+    } 
+   
+    
   }
   /* check for demo recording */
   if (cfgGame->setup.recordDemo) {

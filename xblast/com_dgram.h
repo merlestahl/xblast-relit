@@ -42,6 +42,7 @@ typedef struct _xb_comm_dgram  XBCommDgram;
 typedef void (*DgramPingFunc)   (XBCommDgram *, unsigned, unsigned short);
 typedef void (*DgramFinishFunc) (XBCommDgram *);
 typedef void (*DgramActionFunc) (XBCommDgram *, int, const PlayerAction *);
+typedef void (*DgramChatFunc)   (XBCommDgram *, unsigned, unsigned, const char *);
 
 /*
  * local types
@@ -68,19 +69,21 @@ struct _xb_comm_dgram {
   DgramPingFunc      pingFunc;
   DgramFinishFunc    finishFunc;
   DgramActionFunc    actionFunc;
+  DgramChatFunc      chatFunc;
   PackedPlayerAction ppa[NUM_PLAYER_ACTION];
 };
 
 /*
  * global prototypes
  */
-extern XBComm *Dgram_CommInit (XBCommDgram *, XBCommType, XBSocket *, XBBool primary, DgramPingFunc, DgramFinishFunc, DgramActionFunc);
+extern XBComm *Dgram_CommInit (XBCommDgram *, XBCommType, XBSocket *, XBBool primary, DgramPingFunc, DgramFinishFunc, DgramActionFunc, DgramChatFunc);
 extern unsigned short Dgram_Port (const XBCommDgram *);
 extern void Dgram_Reset (XBCommDgram *);
 extern void Dgram_SendPing (XBCommDgram *);
 extern void Dgram_SendPingData (XBCommDgram *, const int pingData[]);
 extern void Dgram_SendPlayerAction (XBCommDgram *, int, const PlayerAction *);
 extern void Dgram_SendFinish (XBCommDgram *, int gameTime);
+extern void Dgram_SendChat(XBCommDgram *, unsigned, unsigned, const char *);
 extern XBBool Dgram_Flush (XBCommDgram *dgram);
 
 #endif

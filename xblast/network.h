@@ -52,28 +52,7 @@ typedef enum {
   XBNW_TeamChangeData,    /* Team Change Data*/
   XBNW_Error,             /* error while writung to host 20*/
   XBNW_PingReceived,      /* received ping from client  */
-  XBNW_NetworkGame,       /* a new network game was added to the list */     
-  XBNW_ASYNC,  
-  XBNW_P0,                /* draw */
-  XBNW_P1,                /* player one won 25*/
-  XBNW_P2,                  /*  */
-  XBNW_P3,
-  XBNW_P4,
-  XBNW_P5,
-  XBNW_P6, /* error 30 */
-#ifdef SMPF
-  XBNW_P7,               
-  XBNW_P8,             
-  XBNW_P9,             
-  XBNW_P10,             
-  XBNW_P11,             /* 35 */
-  XBNW_P12,             
-  XBNW_P13,             
-  XBNW_P14,            
-  XBNW_P15,            
-  XBNW_P16,    /* 45 */
-#endif                 
-
+  XBNW_NetworkGame,       /* a new network game was added to the list */
   /* no new message behind this line */
   XBNW_MAX
 } XBNetworkEvent;

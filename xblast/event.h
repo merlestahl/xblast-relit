@@ -114,6 +114,10 @@ typedef enum {
   XBGK_LAOLA, /*  activate laola */
   XBGK_LOOSER, /* activate looser */
   XBGK_BOT, /* activate looser */
+  XBGK_CHAT_START,  /* chat start */
+  XBGK_CHAT_SEND,   /* send chat msg */
+  XBGK_CHAT_CANCEL, /* cancel chat */
+  NUM_XBGK
     /* */
 } XBGameKey;
 

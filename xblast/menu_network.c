@@ -31,6 +31,7 @@
 #include "central.h" /* XBCC */
 #include "random.h" /* XBCC */
 #include "str_util.h"
+#include "chat.h"
 #ifndef W32
 #include <sys/time.h>
 #endif
@@ -522,7 +523,7 @@ UpdateFocus (void)
 } /* UpdateFocus */
 
 /*
- *
+ * send current host/team states on server to clients
  */
 static void
 CheckHostStates (void)
@@ -556,7 +557,20 @@ CheckHostStates (void)
 } /* CheckHostStates (void) */
 
 /*
- *
+ * check for chat lines
+ */
+static void
+CheckChat()
+{
+  const char *chat;
+  chat = Chat_Pop();
+  if ( chat != NULL ) {
+    Dbg_Out("+++CHAT+++ one chat line in menu\n");
+  }
+} /* CheckChat */
+
+/*
+ * deal with network events and other stuff, that has to be checked regularly
  */
 static void
 PollNetwork (void *par)
@@ -578,6 +592,8 @@ PollNetwork (void *par)
   if (isServer) {
     CheckHostStates ();
   }
+  /* check if chat lines have come in */
+  CheckChat();
   // if(cfgServer.central && (i++ ==0)) { // XBCC retransmit game up
 /* GAMEONFIX */
     //  Server_RestartNewGame("");

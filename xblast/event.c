@@ -93,6 +93,7 @@ NextEvent (XBEventData *data)
     }
   }
 #ifdef DEBUG_XBEVENT
+  if(ecode!=XBE_NONE&ecode!=XBE_TIMER)
   Dbg_Out ("next event %s\n", EventName (ecode));
 #endif
   return ecode;
@@ -119,7 +120,8 @@ QueueEvent (XBEventCode ecode, XBEventData data)
   eventPut = newPut;
   /* that's all */
 #ifdef DEBUG_XBEVENT
-  Dbg_Out ("queue event %s\n", EventName (ecode));
+  if(ecode!=XBE_NONE&ecode!=XBE_TIMER)
+  Dbg_Out ("queue event %s %c,\n", EventName (ecode),data);
 #endif
   return XBTrue;
 } /* QueueEvent */

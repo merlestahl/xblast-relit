@@ -161,6 +161,7 @@ LevelFromServer (void)
   do {
     Dbg_Out("+++LEVEL+++ negotiations running\n");  
     if (! WaitForServerEvent (XBNW_LevelConfig, XBFalse) ) {
+      Dbg_Out("+++LEVEL+++ negotiations failed\n");  
       GUI_ErrorMessage ("Lost connection to server after %i level proposals\n",cnt/2);
       return NULL;
     }

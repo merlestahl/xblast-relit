@@ -2374,6 +2374,7 @@ SpecialBombNuclear (Explosion *ptr)
 /* Added by x-bresse on 06.04.2000 */     if (c == (-curBombTime)*1/24) {
 /* Added by x-bresse on 06.04.2000 */     /*    SpreadExplosion (x, y, 0, BMTblastnow,0);*/
 /* Added by x-bresse on 06.04.2000 */     DelExplosion(ptr);
+    return XBFalse;
 /* Added by x-bresse on 06.04.2000 */     }
 /* Added by x-bresse on 06.04.2000 */     return XBTrue;
 /* Added by x-bresse on 06.04.2000 */ }
@@ -2425,6 +2426,7 @@ SpecialBombMine (Explosion *ptr)
       SpreadExplosion (x+1, y+1, 0, BMTblastnow,0); 
       SpreadExplosion (x+1, y-1, 0, BMTblastnow,0); 
     }
+    return XBFalse;
   }
 
   //ptr->type = BMTnormal;
@@ -2467,7 +2469,7 @@ SpecialBombMine (Explosion *ptr)
  /* Written by Amilhastre */     }
  /* Written by Amilhastre */     
  /* Written by Amilhastre */     ptr->type = BMTnormal;
- /* Written by Amilhastre */   return XBTrue;
+ /* Written by Amilhastre */   return XBFalse;
  /* Written by Amilhastre */   }
 
 /* bomb_row */

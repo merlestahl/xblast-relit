@@ -33,6 +33,7 @@
 #include "com.h"
 #include "geom.h"
 #include "cfg_control.h"
+#include "player.h"
 
 /*
  * local constants
@@ -378,6 +379,7 @@ HandleXBlastKey (UINT message, UINT wParam, LONG lParam)
 {
   if (message == WM_KEYDOWN) {
     LookupKeyTable (wParam, numKeyPress, keyPressTable);
+    //    Dbg_Out("taste %i gedfrückt\n",numKeyPress);
   } else {
     LookupKeyTable (wParam, numKeyRelease, keyReleaseTable);
   }
@@ -480,6 +482,8 @@ HandleNewPalette (void)
 long PASCAL _export
 WindowProc (HWND window, UINT message, UINT wParam, LONG lParam)
 {
+  BMPlayer         *ps;
+  int counter=0,numofplayers;
   switch (message) {
     /* redraw (part of) window */
   case WM_PAINT:
@@ -505,7 +509,20 @@ WindowProc (HWND window, UINT message, UINT wParam, LONG lParam)
   case WM_KEYDOWN:
     switch (keyboardMode) {
     case KB_MENU:   HandleMenuKey   (message, wParam, lParam); break;
-    case KB_XBLAST: HandleXBlastKey (message, wParam, lParam); break;
+    case KB_XBLAST: 
+      numofplayers=GetNumOfPlayers();
+      for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
+	  if (ps->local) {
+	    break;
+      	  }
+	}
+      //      Dbg_Out(" Chatmode %i \n",ps->chatmode);
+      if(ps->chatmode==1){
+	HandleAsciiKey (message, wParam, lParam); 
+      }
+      // else 
+	HandleXBlastKey (message, wParam, lParam); 
+      break;
     case KB_KEYSYM: HandleKeysymKey (message, wParam, lParam); break;
     default:        break;
     }

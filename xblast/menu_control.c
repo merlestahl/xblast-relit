@@ -113,6 +113,10 @@ CreateConfigKeyboardMenu (void *par)
   MenuAddKeysym (8*CELL_W, row, 5*CELL_W, "Cancel abort:",  &cfgKeyboard.keyAbortCancel);
   row += CELL_H;
   MenuAddKeysym (2*CELL_W, row, 5*CELL_W, "Bot:",  &cfgKeyboard.keyBot);
+  MenuAddKeysym (8*CELL_W, row, 5*CELL_W, "Chat Send:",  &cfgKeyboard.keyChatSend); 
+  row += CELL_H;
+  MenuAddKeysym (2*CELL_W, row, 5*CELL_W, "Chat Start:",  &cfgKeyboard.keyChatStart); 
+  MenuAddKeysym (8*CELL_W, row, 5*CELL_W, "Chat Cancel:",  &cfgKeyboard.keyChatCancel);
   /* ok and cancel */
   MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Cancel", CreateConfigControlMenu, NULL) );
   MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Ok",     ButtonSaveKeyboard,      par) );

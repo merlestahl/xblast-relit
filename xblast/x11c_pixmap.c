@@ -39,7 +39,13 @@
 /*
  * local variables
  */
-static XRectangle  xrec[MAZE_W*MAZE_H + STAT_W*STAT_H];
+//static XRectangle  xrec[MAZE_W*MAZE_H + STAT_W*STAT_H];
+/* Changed by VVL (Chat) 12/11/99 */
+#ifdef SMPF 
+ static XRectangle xrec[MAZE_W*(MAZE_H+2) + STAT_W*4];
+#else
+/* Added by Fouf on 01/19/00 15:44:43 */ static XRectangle xrec[MAZE_W*(MAZE_H+1) + STAT_W*4];
+#endif
 static XRectangle *xrecMax = xrec;
 /* fading */
 static int fadeMax;  /* maximum y coordinate */
@@ -125,6 +131,33 @@ GUI_AddStatRectangle (int x, int y)
 
   xrecMax ++;
 } /* GUI_AddStatRectangle */
+/* Added by VVL (Chat) 12/11/99 : Begin */
+void 
+AddChatRectangle (int x, int y)
+{  
+#ifdef SMPF
+  int i=2;
+#else
+  int i=1;
+#endif
+  xrecMax->height = i*STAT_HEIGHT+BLOCK_HEIGHT+8;
+  xrecMax->x      = x*STAT_WIDTH;
+  xrecMax->y      = (MAZE_H+i)*BLOCK_HEIGHT;
+  xrecMax->width  = STAT_WIDTH; 
+  if (xrecMax != xrec) {
+    XRectangle *prev = xrecMax - 1;
+    
+    if ( (prev->y == xrecMax->y) 
+	 && ((xrecMax->x - prev->x) == prev->width) ) {
+      prev->width += BLOCK_WIDTH;
+      xrecMax = prev;
+    }
+  }
+  
+  
+  xrecMax ++;
+}
+/* Added by VVL (Chat) 12/11/99 : End */
 
 /*
  *

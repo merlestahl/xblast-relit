@@ -33,7 +33,7 @@ typedef struct {
 } XBCommDgramServer;
 
 /*
- *
+ * client received ping or times from server
  */
 static void
 ReceivePing (XBCommDgram *dComm, unsigned clientID, unsigned short pingTime)
@@ -53,7 +53,7 @@ ReceivePing (XBCommDgram *dComm, unsigned clientID, unsigned short pingTime)
 } /* ReceivePing */
 
 /*
- *
+ * client received finish action from server
  */
 static void
 ReceiveFinish (XBCommDgram *dComm)
@@ -62,13 +62,22 @@ ReceiveFinish (XBCommDgram *dComm)
 } /* ReceiveFinish */
 
 /*
- *
+ * client received player actions from server
  */
 static void
 ReceivePlayerAction (XBCommDgram *dComm, int gameTime, const PlayerAction *playerAction)
 {
   Client_ReceivePlayerAction (gameTime, playerAction);
 } /* ReceivePlayerAction */
+
+/*
+ * client received chat string from server
+ */
+static void
+ReceiveChat (XBCommDgram *dgram, unsigned clientID, unsigned how, const char *chat)
+{
+  Client_ReceiveChat(clientID,how,chat);
+} /* ReceiveChat */
 
 /*
  * create datagramm connection server
@@ -93,7 +102,7 @@ D2S_CreateComm (const char *localname, const char *hostname, unsigned short port
   dComm = calloc (1, sizeof (*dComm) );
   assert (NULL != dComm);
   /* set values */
-  Dgram_CommInit (&dComm->dgram, COMM_DgServer, pSocket, XBFalse, ReceivePing, ReceiveFinish, ReceivePlayerAction);
+  Dgram_CommInit (&dComm->dgram, COMM_DgServer, pSocket, XBFalse, ReceivePing, ReceiveFinish, ReceivePlayerAction, ReceiveChat);
   /* that's all */
   return &dComm->dgram.comm;
 } /* D2C_CreateComm */
@@ -134,6 +143,14 @@ D2S_SendFinish (XBComm *comm, int gameTime)
   Dgram_SendFinish ((XBCommDgram *) comm, gameTime);
 } /* D2S_SendFinish */
 
+/*
+ * send chat to server
+ */
+void
+D2S_SendChat (XBComm *comm, unsigned to, unsigned how, const char *chat)
+{
+  Dgram_SendChat ((XBCommDgram *) comm, to, how, chat);
+} /* D2C_SendChat */
 
 /*
  * flush remaing data

@@ -41,6 +41,7 @@ extern void   D2S_Reset (XBComm *comm);
 extern void   D2S_SendConnect (XBComm *comm);
 extern void   D2S_SendPlayerAction (XBComm *comm, int gameTime, const PlayerAction *data);
 extern void   D2S_SendFinish (XBComm *comm, int gameTime);
+extern void   D2S_SendChat (XBComm *comm, unsigned to, unsigned how, const char *chat);
 extern XBBool D2S_Flush (XBComm *comm);
 
 #endif

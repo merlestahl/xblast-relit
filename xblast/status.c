@@ -35,6 +35,8 @@
 #define TEXT_ATTR_NUMBER (FF_Large|FF_White|FF_Boxed)
 #define TEXT_ATTR_SMALLNUMBER (FF_Medium|FF_White|FF_Boxed) // mab
 #define TEXT_ATTR_SMALLNUMBER1 (FF_Small |FF_White|FF_Boxed)
+/* Added by VVL (Chat) 12/11/99 */
+#define FF_Scroll      0x40
 
 #define MAX_MSG           8
 #define MESSAGE_TIME      TIME_STEP
@@ -72,6 +74,22 @@ static const int numPos[MAX_PLAYER] = {
 /* variables for message queue */
 static const char *defaultMessage;
 static int         msgRestore;
+/* Added by VVL (Chat) 12/11/99 */
+static int chat_restore;
+/* Added by VVL (Chat) 12/11/99 */
+static int num_chat = 0;
+/* Added by VVL (Chat) 12/11/99 */
+static int first_chat;
+/* Added by VVL (Chat) 12/11/99 */
+static char chat_queue[MAX_MSG][CHAT_LEN+128];
+static int msg_delay[MAX_MSG+1] = {
+  -1, 50, 40, 20, 12, 7, 7, 7, 7
+};
+/* Added by VVL (Chat) 12/11/99 : Begin */
+static int chat_delay[MAX_MSG+1] = {
+  -1, 200, 80, 40, 20, 15, 10, 7, 7
+};
+/* Added by VVL (Chat) 12/11/99 : End */
 static int         numMsg = 0;
 static int         firstMsg;
 static const char *msgQueue[MAX_MSG];
@@ -85,7 +103,28 @@ static const int textRight = 13;
 static BMRectangle  statusBox = {
   77*STAT_WIDTH/12, 79*STAT_HEIGHT/6,
   87*STAT_WIDTH/12,  2*STAT_HEIGHT/3,
+};/* Added by VVL (Chat) 12/11/99 : Begin */
+static BMRectangle get_box = {
+  2*STAT_WIDTH/12, 
+#ifdef SMPF
+  93*STAT_HEIGHT/6,
+#else
+  87*STAT_HEIGHT/6,
+  
+#endif
+  116*STAT_WIDTH/12,  2*STAT_HEIGHT/3,
 };
+static BMRectangle chat_box = {
+  121*STAT_WIDTH/12, 
+#ifdef SMPF
+  93*STAT_HEIGHT/6,
+#else
+  87*STAT_HEIGHT/6,
+
+#endif
+  116*STAT_WIDTH/12,  2*STAT_HEIGHT/3,
+};
+/* Added by VVL (Chat) 12/11/99 : End */
 
 /* status board number boxes */
 #ifdef SMPF
@@ -232,6 +271,18 @@ SetStatusText (const char *msg)
   MarkMaze (textLeft, MAZE_H, textRight, MAZE_H);
 } /* SetStatusText */
 
+/* Added by VVL (Chat) 12/11/99 : Begin */
+/**/
+/* local function set chat text */
+void 
+SetChatText (char *msg)
+{
+  GUI_DrawTextbox(msg, TEXT_ATTR_NORMAL | FF_Scroll, &chat_box);
+  MarkMaze(10, MAZE_H+STAT_H-1, 20, MAZE_H+STAT_H);
+}
+/* Added by VVL (Chat) 12/11/99 : End */
+
+
 /*
  *
  */
@@ -248,7 +299,7 @@ SetStatusNumber (int pos, int value)
   numString[1] = '\0';
   GUI_DrawSimpleTextbox (numString, TEXT_ATTR_NUMBER, statusNumberBox + pos);
 #ifdef SMPF
-  fprintf(stderr," y1 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
+  //  fprintf(stderr," y1 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
   MarkMazeTile (pos % 20, MAZE_H+y); // SMPF - very carefull here!!!!!
 #else
   MarkMazeTile (pos, MAZE_H);
@@ -270,7 +321,7 @@ SetStatusNumber2 (int pos, int value)
   numString[1] = '\0';
   GUI_DrawSimpleTextbox (numString, TEXT_ATTR_SMALLNUMBER1, statusNumberBox2 + (pos));
 #ifdef SMPF
-  fprintf(stderr," y2 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
+  //  fprintf(stderr," y2 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
   MarkMazeTile (pos % 20, MAZE_H+y); // SMPF - very carefull here!!!!!
 #else
   MarkMazeTile (pos, MAZE_H);
@@ -499,6 +550,26 @@ UpdateStatusBar (const BMPlayer *ps, int game_time)
       }
     }
   }
+/* Added by VVL (Chat) 12/11/99 */
+  /* check chat */
+  /* if any chat message is in the queue */
+  if (num_chat) {
+    chat_restore ++;
+    /* check if message is outdated */
+    if (chat_restore >= chat_delay[num_chat]) {
+      /* return to default message if last queued one */
+      if (--num_chat) {
+	/* set next message */
+	first_chat = (first_chat+1) % MAX_MSG;
+	SetChatText(chat_queue[first_chat]);
+	chat_restore = 0;
+      } else {
+	/* return to default message if last queued one */
+	SetChatText("");
+      }
+    }
+  }
+/* Added by VVL (Chat) 12/11/99 : End */
 } /* UpdateStatusBar */
 
 /*
@@ -534,6 +605,56 @@ SetMessage (const char *msg, XBBool perm)
   }
 } /* SetMessage */
 
+
+/* Added by VVL (Chat) 12/11/99 : Begin */
+/**/
+/* public function set_get
+/**/
+
+void
+SetGet (char *msg, int perm)
+
+{
+
+    GUI_DrawTextbox(msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
+    MarkMaze(0, MAZE_H+STAT_H-1, 20, MAZE_H+STAT_H);
+}
+/* Added by VVL (Chat) 12/11/99 : End */
+
+/* Added by VVL (Chat) 12/11/99 : Begin */
+/**/
+/* public function set_chat
+/**/
+void
+SetChat (char *msg, int perm)
+{
+  int m;
+
+  if (NULL != msg) {
+    if (perm) {
+      SetChatText(msg);
+      num_chat = 0;
+    } else {
+      /* if no other message exists set to start of queue */
+      if (0 == num_chat) {
+	m = first_chat = 0;
+	chat_restore = 0;
+	SetChatText(msg);
+      } else {
+	m = (first_chat + num_chat) % MAX_MSG;
+      }
+      strncpy (chat_queue[m],msg,CHAT_LEN+128);
+      num_chat ++;
+      /* check for queue overflow */
+      if (num_chat > MAX_MSG) {
+	/* remove first message */
+	num_chat --;
+	first_chat = (first_chat+1) % MAX_MSG;
+      }
+    }
+  }
+}
+/* Added by VVL (Chat) 12/11/99 : End */
 /*
  * 
  */

@@ -53,9 +53,9 @@
 #define PIXH   	     (MAZE_H * BLOCK_HEIGHT)
 
 #ifdef SMPF
-#define SCOREH 	     (STAT_HEIGHT*2+LED_HEIGHT) // SMPF
+#define SCOREH 	     (STAT_HEIGHT*3+LED_HEIGHT) // SMPF chat
 #else
-#define SCOREH 	     (STAT_HEIGHT+LED_HEIGHT)
+#define SCOREH 	     (STAT_HEIGHT*2+LED_HEIGHT) // chat
 #endif
 
 #endif

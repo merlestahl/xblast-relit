@@ -34,8 +34,10 @@
 #define CLEAR_WIDTH  (24*BASE_X)
 #define CLEAR_HEIGHT (24*BASE_Y)
 #define FADE_STEP    16
-
-#define MAX_RECT     (MAZE_W*MAZE_H + 4*STAT_W)
+/* Changed by VVL (Chat) 12/11/99 */
+/* Added by Fouf on 01/19/00 15:44:43 */ 
+#define MAX_RECT     (MAZE_W*(MAZE_H) + STAT_W*4)
+//#define MAX_RECT     (MAZE_W*MAZE_H + 4*STAT_W)
 
 /*
  * local types
@@ -232,10 +234,33 @@ GUI_AddStatRectangle (int x, int y)
   } else {
     rect.bottom = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT + LED_HEIGHT;
   }
-
+  //Dbg_Out("add rect %i %i %i %i max %i\n",rect.left ,rect.right ,rect.top ,rect.bottom,MAX_RECT );
+ 
+  
   InvalidateRect (window, &rect, FALSE);
-} /* GUI_AddStatRectangle */
-
+} 
+/* GUI_AddStatRectangle */
+/* Added by VVL (Chat) 12/11/99 : Begin */
+void 
+AddChatRectangle (int x, int y)
+{  
+  int i=0,j=1;
+  RECT rect;
+  rect.left      = x*STAT_WIDTH;
+  rect.right     = STAT_WIDTH*(x+1);
+#ifdef SMPF
+  i=0;
+  j=3;
+#else
+  i=0;
+#endif
+  rect.top       = (MAZE_H+j)*BLOCK_HEIGHT+ i * STAT_HEIGHT+LED_HEIGHT+8;
+  rect.bottom = (MAZE_H+j) * BLOCK_HEIGHT + (i+1) * STAT_HEIGHT+LED_HEIGHT+8;
+  //  Dbg_Out("add rect1 %i %i %i %i\n",rect.left ,rect.right ,rect.top ,rect.bottom );
+ 
+   InvalidateRect (window, &rect, FALSE);
+}
+/* Added by VVL (Chat) 12/11/99 : End */
 
 /*
  * library function: InitPixmap 

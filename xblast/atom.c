@@ -84,6 +84,9 @@ XBAtom atomKeyAbortCancel;
 XBAtom atomKeyLaola; 
 XBAtom atomKeyLooser;
 XBAtom atomKeyBot;
+XBAtom atomKeyChatStart;
+XBAtom atomKeyChatSend;
+XBAtom atomKeyChatCancel;
     /* */
 XBAtom atomKeyBomb;
 XBAtom atomKeyDown;
@@ -280,6 +283,9 @@ InitDefaultAtoms (void)
   atomKeyLaola 	     	= GUI_StringToAtom ("keyLaola");
   atomKeyLooser	     	= GUI_StringToAtom ("keyLooser");
   atomKeyBot	     	= GUI_StringToAtom ("keyBot");
+  atomKeyChatCancel	= GUI_StringToAtom ("keyChatCancel");
+  atomKeyChatStart      = GUI_StringToAtom ("keyChatStart");
+  atomKeyChatSend	= GUI_StringToAtom ("keyChatSend");
     /* */
   atomKeyBomb  	     	= GUI_StringToAtom ("keyBomb");
   atomKeyDown  	     	= GUI_StringToAtom ("keyDown");

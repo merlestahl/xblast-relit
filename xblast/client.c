@@ -30,6 +30,7 @@
 #include "util.h"
 #include "str_util.h"
 #include "random.h"
+#include "chat.h"
 
 #ifdef WMS
 #include "timeval.h"
@@ -191,7 +192,8 @@ Client_ReceiveLevelConfig (unsigned iob, const char *data)
     return;
   }
   /* yes, all data received */
-  rejected = !CheckRemoteLevelConfig();
+  Dbg_Out("+++LEVEL+++ checking remote level for version\n");
+  Client_LevelRejection( !CheckRemoteLevelConfig() );
   Network_QueueEvent (XBNW_LevelConfig, 0);
 } /* Client_ServerLevelConfig */
 
@@ -359,7 +361,18 @@ Client_ReceivePingTime (unsigned clientID, int _pingTime)
     /* inform application */
     Network_QueueEvent (XBNW_PingReceived, clientID);
   }
+  /* D2S_SendChat(dgram,0,0,"receive ping"); */
 } /* Client_ReceivePingTime */
+
+/*
+ * received chat from server
+ */
+void
+Client_ReceiveChat (unsigned from, unsigned how, const char *chat)
+{
+  Dbg_Out("+++CHAT+++ %s from %i: %s\n", how? "public":"private", from, chat);
+  Chat_Push(chat); /* TODO: add from/how info */
+} /* Client_ReceiveChat */
 
 /*
  * ping time of server to given host

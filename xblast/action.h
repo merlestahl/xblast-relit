@@ -36,6 +36,19 @@ typedef enum {
   ABORT_CANCEL
 } PlayerAbort;
 
+
+/* Added by VVL (Chat) 12/11/99 : Begin */
+/* */
+/* chat mode */
+/* */
+#define CHAT_NONE    0
+#define CHAT_START   1
+#define CHAT_SEND    2
+#define CHAT_CANCEL  3
+
+#define CHAT_LEN     40
+/* Added by VVL (Chat) 12/11/99 : End */
+
 /* player action(s) at last turn */
 typedef struct {
   int         player;
