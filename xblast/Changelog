@@ -1,3 +1,25 @@
+2004-09-23 20:02  lodott
+
+	* client.c, client.h, com_to_server.c: Restructuring client.c,
+	  prepare host/team state protocol extension
+
+2004-09-23 19:57  lodott
+
+	* debug.c, debug.h: Add Dbg_Client() for use with -DDEBUG and
+	  -DDEBUG_CLIENT
+
+2004-09-23 15:36  iskywalker
+
+	* menu_edit.c, shrink.c: editor improved
+
+2004-09-23 01:47  iskywalker
+
+	* menu_edit.c, shrink.c, shrink.h: imporved editor
+
+2004-09-20 21:34  iskywalker
+
+	* menu.c: better central choose
+
 2004-09-20 12:00  alfie
 
 	* cfg_xblast.c: Changed default central to xblast.debian.net.
