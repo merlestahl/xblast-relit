@@ -380,9 +380,12 @@ Dgram_Reset (XBCommDgram *dComm)
   dComm->bufnext      = 0;
   dComm->rcvfirst     = 0;
   dComm->rcvnext      = 0;
+  dComm->sndfirst     = 0;
+  dComm->sndnext      = 0;
   dComm->expect       = 1;
   dComm->queue        = 1;
   memset (dComm->ppa, 0, sizeof (dComm->ppa));
+  CurrentStatus(dComm);
 } /* Dgram_Reset */
 
 /*
@@ -439,7 +442,7 @@ CreateBuffer (XBCommDgram  *dComm, int first, int next)
   assert (dComm != NULL);
   /* clear any old datagrams */
   if (NULL != dComm->snd) {
-    Dbg_Dgram ("clear buffer [%u:%u]\n", dComm->buffirst, dComm->bufnext - 1);
+    Dbg_Dgram ("update buffer [%u:%u]\n", dComm->buffirst, dComm->bufnext - 1);
     Net_DeleteDatagram (dComm->snd);
     dComm->snd = NULL;
   }
@@ -478,6 +481,7 @@ Dgram_SendPlayerAction (XBCommDgram  *dComm, int gameTime, const PlayerAction *p
   assert (dComm != NULL);
   assert (gameTime < NUM_PLAYER_ACTION-1);
   assert (playerAction != NULL);
+  Dbg_Dgram("queueing data for gt=%u\n",gameTime);
   /* pack data */
   PackPlayerAction (dComm->ppa + gameTime, playerAction);
   /* try to send it */
@@ -493,6 +497,7 @@ Dgram_SendFinish (XBCommDgram *dComm, int gameTime)
   /* sanity check */
   assert (dComm != NULL);
   assert (gameTime < NUM_PLAYER_ACTION);
+  Dbg_Dgram("queueing finish for gt=%u\n",gameTime);
   /* pack data */
   dComm->ppa[gameTime].numBytes = 1;
   dComm->ppa[gameTime].mask     = PLAYER_MASK_FINISH;
@@ -506,6 +511,8 @@ Dgram_SendFinish (XBCommDgram *dComm, int gameTime)
 XBBool
 Dgram_Flush (XBCommDgram *dComm)
 {
+  assert(dComm != NULL);
+  Dbg_Dgram("flushing\n");
   /* requeue last send */
   CreateBuffer (dComm, dComm->sndfirst,dComm->sndnext);
   return XBTrue;

@@ -84,7 +84,7 @@ ReceiveInfo (XBCommDgram *dgram, XBDgramInfo info)
     Dbg_D2S("gametime %u from server ignored\n", dgram->ignore);
     return XBFalse;
   case XBDI_PARSED:
-    Dbg_D2S("Frames parsed [%u,%u]\n", dgram->rcvfirst, dgram->rcvnext);
+    Dbg_D2S("Frames parsed [%u,%u]\n", dgram->rcvfirst, dgram->rcvnext-1);
     dgram->queue = dgram->rcvfirst;
     return XBFalse;
   case XBDI_WRITEERR:
