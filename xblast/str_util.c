@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -28,11 +28,11 @@
  * duplicate string (some systems do not have strdup)
  */
 char *
-DupString (const char* ptr) 
+DupString (const char* ptr)
 {
   char   *result;
   size_t  length;
-  
+
   assert (ptr != NULL);
   /* alloc data */
   length = strlen (ptr);
@@ -48,10 +48,10 @@ DupString (const char* ptr)
  * duplicate string (some systems do not have strdup)
  */
 char *
-DupStringNum (const char* ptr, size_t length) 
+DupStringNum (const char* ptr, size_t length)
 {
   char   *result;
-  
+
   assert (ptr != NULL);
   /* alloc data */
   result = malloc (length+1);
@@ -66,27 +66,27 @@ DupStringNum (const char* ptr, size_t length)
 /*
  * public function split_string
  */
-char ** 
+char **
 SplitString (const char *string, int *largc)
 {
   void  *ptr;
   char  *buf;
   char **argv;
   int    i, length, size, argc;
-  XBBool flag;
+  XBBool space;
 
-  /* get number of words */
-  flag   = XBTrue;
+  /* get number of words and total character count */
+  space   = XBTrue;
   *largc = 0;
   size   = 0;
   length = strlen (string);
   for (i=0; i<length; i++) {
     if (isspace (string[i])) {
-      flag = XBTrue;
+      space = XBTrue;
     } else {
-      if (flag) {
+      if (space) {
 	(*largc) ++;
-	flag = XBFalse;
+	space = XBFalse;
       }
       size ++;
     }
@@ -94,24 +94,25 @@ SplitString (const char *string, int *largc)
   /* alloc array */
   ptr = malloc ( ((*largc)+1) * sizeof(char *) + (size+(*largc)) * sizeof(char) );
   assert (ptr != NULL);
-  
   /* now store strings */
   buf  = (char *) ((char **)ptr + ((*largc)+1));
   argv = (char **) ptr;
   argc = 0;
-  flag = XBTrue;
+  space= XBTrue;
   for (i=0; i<length; i++) {
     if (isspace(string[i])) {
-      if (!flag) {
-	flag = XBTrue;
+      if (*largc <= argc)
+	break;
+      if (!space) {
+	space = XBTrue;
 	*buf = '\0';
 	buf++;
       }
     } else {
-      if (flag) {
+      if (space) {
 	argv[argc]=buf;
 	argc++;
-	flag = XBFalse;
+	space = XBFalse;
       }
       *buf = string[i];
       buf++;
