@@ -245,7 +245,6 @@ WriteReply (const XBBrowseTeleReply *tele, unsigned char *buf)
   buf[i ++] =  tele->numLives;
   buf[i ++] =  tele->numWins;
   buf[i ++] =  tele->frameRate;
-  Dbg_Out("%s\n%s\n",tele->game,tele->host);
   return i;
 } /* WriteReply */
 
