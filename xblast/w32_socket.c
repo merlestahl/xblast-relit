@@ -370,7 +370,7 @@ Socket_ShutdownWrite (XBSocket *pSocket)
       SocketMapSubtract (&socketMap, pSocket);
       pSocket->shutdown = XBTrue;
     }
-    shutdown (pSocket->fd, 1);
+    shutdown (pSocket->fd, SD_SEND);
   }
 } /* Socket_Close */
 
@@ -616,7 +616,7 @@ AsyncSelect (const XBSocket *pSocket)
   Dbg_Out ("async select %d %c%c\n", pSocket->fd, pSocket->read ? 'R' : '-', pSocket->write ? 'W' : '-'); 
 #endif
   if (pSocket->read) {
-    event |= (FD_READ|FD_ACCEPT);
+    event |= (FD_READ|FD_ACCEPT|FD_CLOSE);
   }
   if (pSocket->write) {
     event |= FD_WRITE;
@@ -691,8 +691,9 @@ HandleSelect (UINT wParam, LONG lParam)
   const XBSocket *pSocket;
 
   switch (event) {
-  case FD_READ: 
-  case FD_ACCEPT: 
+  case FD_READ:
+  case FD_ACCEPT:
+  case FD_CLOSE:
 #ifdef DEBUG_SOCKET
     Dbg_Out ("socket readable %u\n", fd);
 #endif
