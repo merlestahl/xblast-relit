@@ -43,9 +43,6 @@ static const CFGCentralSetup defaultCentralSetup = {
   "xblast.debian.net", 16160,
 };
 
-static char centralname[64];
-
-
 /*
  * load config database
  */
@@ -134,51 +131,43 @@ RetrieveSoundSetup (CFGSoundSetup *sound)
 
 
 /*
- * store steup for central XBCC
+ * store central ceonnection parameters
  */
 void
 StoreCentralSetup (const CFGCentralSetup *central)
 {
   DBSection  *section;
-
   assert (NULL != central);
   assert (NULL != db);
-  /* create section for sound */
+  /* create section for central */
   section = DB_CreateSection (db, atomCentral);
   assert (NULL != section);
-  /* add setup */
+  /* store host and port */
   DB_CreateEntryString (section, atomCentralJoinName, central->name);
   DB_CreateEntryInt    (section, atomCentralJoinPort, central->port);
 } /* StoreCentralSetup */
 
 /*
- * get ound setup from config
+ * retrieve central connection parameters
  */
 XBBool
 RetrieveCentralSetup (CFGCentralSetup *central)
 {
   const DBSection *section;
-
   assert (NULL != db);
   assert (NULL != central);
   /* set default value */
   *central = defaultCentralSetup;
-  /* find section for sound */
+  /* find section for central */
   if (NULL == (section = DB_GetSection (db, atomCentral) ) ) {
     return XBFalse;
   }
-  /* parse section */
+  /* get central host name and port */
   DB_GetEntryString (section, atomCentralJoinName, &central->name);
   DB_GetEntryInt    (section, atomCentralJoinPort, &central->port);
-  sprintf(centralname,"%s","129.125.51.148");
-  printf("%s %s %i\n",central->name,centralname,strcmp(central->name,centralname));
-  if(strcmp(central->name,centralname)==0) {
-    sprintf(centralname,"%s","129.125.51.134");
-    central->name=centralname;
-  }
   /* that's all */
   return XBTrue;
-} /* RetrieveSoundSetup */
+} /* RetrieveCentralSetup */
 
 
 /*
