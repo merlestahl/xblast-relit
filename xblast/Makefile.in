@@ -180,7 +180,10 @@ xblast_SOURCES = xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 
 EXTRA_DIST = xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
 	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
-	image level sounds
+	image/misc/*.ppm image/misc/*.pbm  image/explosion/*.pbm \
+	image/explosion/*.ppm image/score/*.epm image/score/*.ppm \
+	image/sprite/*.pbm image/sprite/*.ppm image/block/*.ppm \
+	image/sprite/*.epm level/*.xal sounds/*.raw
 
 
 xbsndsrv_SOURCES = xbsndsrv.c snd.h 
@@ -566,6 +569,7 @@ distcleancheck_listfiles = find . -type f -print
 distdir: $(DISTFILES)
 	$(am__remove_distdir)
 	mkdir $(distdir)
+	$(mkinstalldirs) $(distdir)/image/block $(distdir)/image/explosion $(distdir)/image/misc $(distdir)/image/score $(distdir)/image/sprite $(distdir)/level $(distdir)/sounds
 	@srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`; \
 	topsrcdirstrip=`echo "$(top_srcdir)" | sed 's|.|.|g'`; \
 	list='$(DISTFILES)'; for file in $$list; do \
