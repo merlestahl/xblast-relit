@@ -38,6 +38,12 @@
 /*
  * local constants
  */
+#ifdef WMS
+#ifdef SMPF
+#define M_PI 3.14159265358979323846f
+#endif
+#endif
+
 #define TIMEOUT_GAME_INTRO  10
 #define TIMEOUT_LEVEL_INTRO 15
 #define TIMEOUT_SCOREBOARD   6
