@@ -87,6 +87,7 @@ static XBBool mazeScrambleDraw[MAZE_H][MAZE_W];
 static XBBool mazeScrambleDelete[MAZE_H][MAZE_W];
 static   int numShDrBlocks=0;
 static int tempBlock;
+static int gameTime;
 static XBDir *dirBlockName;
 static XBBool useFg[BTNUM];
 static XBRgbValue rgbs[BTNUM][3];
@@ -904,6 +905,13 @@ XBBool MapSquareClicked(void *par) {
 } /* ButtonMapSquare */
 
 
+static
+XBBool RedrawMapMaze(void){
+  fprintf(stderr,"updating maz\n");
+  UpdateMaze ();
+
+
+}
 /*
  *
  */
@@ -919,31 +927,34 @@ void  SetEditMapBlock(int x, int y){
       sprintf(timeString,"%2i",scrambleDeleteTime);
       timeString[2]=0;
       mazeScrambleDelete[x/CELL_W][y/CELL_H]=XBTrue;
-      /*      if(timeButton>0)
-	      MenuDeleteItemById(timeButton); */
       GUI_DrawBlock ((BTNUM+2), 13,2 );
       GUI_DrawBlock ( x/CELL_W,y/CELL_H,blockSelected);
-      /*      timeButton=MenuAddHButton ( (BTNUM+2) * CELL_W,MENU_ROW(10) , CELL_W,
-	      timeString,  
-	      MapToolClicked   ,(void*)(BTNUM+2) ) ;
-	      fprintf(stderr," block %i %i tempString %s\n",blockSelected,timeButton,timeString);
-      */
+      for (p = 0; p < (4*MAZE_W) *scrambleDeleteTime/100; p ++) {
+	GUI_DrawTimeLed (p, 1);
+      }
+      for (; p < (4*MAZE_W); p ++) {
+	GUI_DrawTimeLed (p, 0);
+      }
+      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
+      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
       GUI_DrawTextbox(timeString,FF_Medium |FF_Black,&get_box);
+      gameTime=scrambleDeleteTime;
+      RedrawMapMaze();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
-      //GUI_FlushBlocks ();
       GUI_FlushPixmap(XBFalse);
     }else if(blockSelected==5){
       sprintf(timeString,"%2i",scrambleDrawTime);
       timeString[2]=0;
-      /*      if(timeButton>0)
-	      MenuDeleteItemById(timeButton); */
       GUI_DrawBlock ((BTNUM+2), 13,2 );    
       GUI_DrawBlock ( x/CELL_W,y/CELL_H,blockSelected);
-      /*      timeButton=MenuAddHButton ( (BTNUM+2) * CELL_W,MENU_ROW(10) , CELL_W,Satomti/
-	      timeString,  
-	      MapToolClicked   ,(void*)(BTNUM+2) ) ;
-	      fprintf(stderr," block %i %i tempString %s\n",blockSelected,timeButton,timeString);
-      */
+      for (p = 0; p < (4*MAZE_W) *scrambleDrawTime/100; p ++) {
+	GUI_DrawTimeLed (p, 1);
+      }
+      for (; p < (4*MAZE_W); p ++) {
+	GUI_DrawTimeLed (p, 0);
+      }
+      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
+      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
       GUI_DrawTextbox(timeString,FF_Small |FF_White,&get_box);
       
       if(!mazeScrambleDraw[x/CELL_W][y/CELL_H]){
@@ -951,6 +962,8 @@ void  SetEditMapBlock(int x, int y){
 	numShDrBlocks++;
       }
       shrinkUseDraw=XBTrue;
+      gameTime=scrambleDrawTime;
+      RedrawMapMaze();
       MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
       //GUI_FlushBlocks ();
       GUI_FlushPixmap(XBFalse);
@@ -969,22 +982,23 @@ void  SetEditMapBlock(int x, int y){
     }
   }else{
     if(y>111&& y<115){
-     
-	  fprintf(stderr,"seeting led %i %i \n",y,x); 
-  for (p = 0; p < x/2; p ++) {
-      GUI_DrawTimeLed (p, 1);
-  }
-  for (; p < (4*MAZE_W); p ++) {
-      GUI_DrawTimeLed (p, 0);
-  }
-      GUI_FlushPixmap(XBFalse);
-
-    }
-    
-  }
-
-
+      
+      fprintf(stderr,"seeting led %i %i \n",y,x); 
+      for (p = 0; p < x/2; p ++) {
+	GUI_DrawTimeLed (p, 1);
+      }
+      for (; p < (4*MAZE_W); p ++) {
+	GUI_DrawTimeLed (p, 0);
+      }
+      gameTime=x/2;
+      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
+      GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
+      GUI_FlushPixmap(XBFalse); 
+      RedrawMapMaze();
+    } 
+  } 
 }
+static 
 XBBool ExitGraphicsMenu(void *par){
   MenuUnloadTiles();
   MenuLoadTiles();
@@ -1389,6 +1403,8 @@ XBBool CreateMapMenu(void *par) {
    for (i=0; i < (4*MAZE_W); i ++) {
       GUI_DrawTimeLed (i, 1);
   }
+      	GUI_DrawTimeLed ((4*MAZE_W) *scrambleDeleteTime/100,4);
+      	GUI_DrawTimeLed ((4*MAZE_W) *scrambleDrawTime/100,3);
   GUI_DrawTextbox(msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
   MarkMaze(0, MAZE_H+STAT_H-1, 20, MAZE_H+STAT_H);
   //   for (i =0 ; i <= 14; ++i)
@@ -1439,6 +1455,7 @@ XBBool CreateLevelMenu(void *par) {
 /*
  * Load a level file
  */
+static
 XBBool LoadLevel(void *par) {
   level      = DB_Create (DT_Level,   GUI_StringToAtom(fileName)  );
 
@@ -1453,6 +1470,7 @@ XBBool LoadLevel(void *par) {
 /*
  * Create a new level
  */
+static
 XBBool CreateLevel(void *par) {
   
   DBSection* section;
@@ -1513,6 +1531,7 @@ XBBool CreateLevel(void *par) {
 /*
  * Create the Load Level menu
  */
+static
 XBBool CreateLoadLevelMenu(void *par) {
 
 

@@ -1442,7 +1442,7 @@ DoExplosions (void)
 	ptr->sprite = NULL;
       }
     }else{
-
+      /* bomb deleted you must set explicitly to NULL (dont ask me why) */
    /* if(doSpecialBombFunction[ptr->type]==SpecialBombDestruction||
        doSpecialBombFunction[ptr->type]==SpecialBombConstruction){
       
@@ -2451,7 +2451,7 @@ SpecialBombNuclear (Explosion *ptr)
 /* Added by x-bresse on 06.04.2000 */     DelExplosion(ptr);
     return XBFalse;
 /* Added by x-bresse on 06.04.2000 */     }
-/* Added by x-bresse on 06.04.2000 */     return XBFalse;
+/* Added by x-bresse on 06.04.2000 */     return XBTrue;
 /* Added by x-bresse on 06.04.2000 */ }
 /*  321          */
 /* 4   C   --> x */

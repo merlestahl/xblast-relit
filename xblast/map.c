@@ -473,7 +473,6 @@ SetRedrawRectangles (void)
   if(redrawTiles){
     for (x=0; x<STAT_W; x++) {
       if (redrawTiles & (1<<x)) {
-	fprintf(stderr," bla\n");
 	AddTilesRectangle(x, 0);
       }
     }
