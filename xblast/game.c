@@ -60,11 +60,12 @@
 /* player input */
 static PlayerAction *actionTable[NUM_XBE];
 static XBBool        useStopKey[NUM_XBE];
+static BMPlayer     *localPlayer[NUM_XBE];
+
 static int           turnX[MAX_PLAYER];
 static int           turnY[MAX_PLAYER];
 static int           numOfMessages=MAX_PLAYER+2;
 static char          chatNames[MAX_PLAYER+2][256]; /* publiic and team */
-static int localPlayer=0;
 static int           numOfPlayers;
 
 /* sounds to play */
@@ -158,25 +159,20 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
   /* clear data */
   memset (actionTable, 0, sizeof (actionTable));
   memset (useStopKey, 0, sizeof (useStopKey));
-  /* chat */
-  /* for (i = 0; i < gamePlayers->num; i ++) { ;
-
-  strcpy (name[i], GUI_AtomToString (gamePlayers->player[i]) );
-  }*/
+  memset (localPlayer, 0, sizeof (localPlayer));
   /* set controls for each player */
   for (i = 0; i < gamePlayers->num; i ++) {
     sprintf(chatNames[i],"%s",p_string[i].name);
     assert (ATOM_INVALID != gamePlayers->player[i]);
-    if (hostType == gamePlayers->host[i]){
-	  localPlayer=i;
-    }
-
     /* connect player to event type */
     switch (gamePlayers->control[i]) {
     case XBPC_RightKeyboard:
       if (hostType == gamePlayers->host[i]) {
 	actionTable[XBE_KEYB_1] = &playerAction[i];
 	useStopKey[XBE_KEYB_1]  = cfgPlayer[i].misc.useStopKey;
+	localPlayer[XBE_KEYB_1] = player_stat+i;
+	localPlayer[XBE_CTRL] = player_stat+i;
+	localPlayer[XBE_ASCII] = player_stat+i;
       }
       turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_X;
       turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_Y;
@@ -186,6 +182,7 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
       if (hostType == gamePlayers->host[i]) {
 	actionTable[XBE_KEYB_2] = &playerAction[i];
 	useStopKey[XBE_KEYB_2]  = cfgPlayer[i].misc.useStopKey;
+	localPlayer[XBE_KEYB_2] = player_stat+i;
       }
       turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_X;
       turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_Y;
@@ -195,6 +192,7 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
       if (hostType == gamePlayers->host[i]) {
 	actionTable[XBE_JOYST_1] = &playerAction[i];
 	useStopKey[XBE_JOYST_1]  = XBTrue;
+	localPlayer[XBE_JOYST_1] = player_stat+i;
       }
       turnX[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_X;
       turnY[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_Y;
@@ -204,6 +202,7 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
       if (hostType == gamePlayers->host[i]) {
 	actionTable[XBE_JOYST_2] = &playerAction[i];
 	useStopKey[XBE_JOYST_2]  = XBTrue;
+	localPlayer[XBE_JOYST_2] = player_stat+i;
       }
       turnX[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_X;
       turnY[i] = cfgPlayer[i].misc.turnStepJoystick * BASE_Y;
@@ -236,7 +235,7 @@ ClearPlayerAction (PlayerAction *playerAction)
     playerAction[player].abort   = ABORT_NONE;
     playerAction[player].laola = XBFalse;
     playerAction[player].looser = XBFalse;
-    playerAction[player].away = XBTrue;
+    playerAction[player].bot = XBFalse;
   }
 } /* ClearPlayerAction */
 
@@ -288,71 +287,65 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     if (code == XBE_XBLAST) {
       return XBTrue;
     }
+    ps = localPlayer[code];
     /* a player has made an action */
     if (NULL != actionTable[code]) {
-      /* loop through all local players */
-      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers && counter < localPlayer; ps ++,counter++) ;
+      assert (ps != NULL);
+      /* get player stat for immediate modifications */
       if (ps->chatmode != 1) {
 	/* player not in chat mode */
 	switch (data->value) {
 	case XBGK_GO_UP:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->dir     = GoUp;
 	  break;
 	case XBGK_GO_DOWN:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->dir     = GoDown;
 	  break;
 	case XBGK_GO_LEFT:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->dir     = GoLeft;
 	  break;
 	case XBGK_GO_RIGHT:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->dir     = GoRight;
 	  break;
 	case XBGK_BOMB:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->bomb    = XBTrue;
 	  break;
 	case XBGK_SPECIAL:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->special = XBTrue;
 	  break;
 	case XBGK_PAUSE:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->pause   = XBTrue;
 	  break;
 	case XBGK_ABORT:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->abort   = ABORT_TRUE;
 	  break;
 	case XBGK_ABORT_CANCEL:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->abort   = ABORT_CANCEL;
 	  break;
 	case XBGK_LAOLA:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->laola = XBTrue;
-	  for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers && counter < localPlayer; ps ++,counter++) ;
-	  SetMsgLaola(counter);
+	  SetMsgLaola(ps->id);
 	  break;
 	case XBGK_LOOSER:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  actionTable[code]->looser = XBTrue;
-	  SetMsgLoser(counter);
+	  SetMsgLoser(ps->id);
 	  break;
 	case XBGK_BOT:
-	  if (ps->bot == XBTrue) {
-	    SetMessage("Bot Deactivated",XBFalse);
-	    ps->bot = XBFalse;
-	  } else {
-	    SetMessage("Bot Activated",XBFalse);
-	    ps->bot = XBTrue;
-	  }
+	  Player_ActivateBot(ps,! ps->bot);
 	  break;
 	case XBGK_STOP_ALL:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  if (useStopKey[code]) {
 	    actionTable[code]->dir = GoStop;
 	  }
@@ -361,7 +354,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	case XBGK_STOP_DOWN:
 	case XBGK_STOP_LEFT:
 	case XBGK_STOP_RIGHT:
-	  actionTable[code]->away=XBFalse;
+	  Player_ActivateBot(ps, XBFalse);
 	  if (! useStopKey[code]) {
 	    actionTable[code]->dir = GoStop;
 	  }
@@ -372,14 +365,11 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  memset(ps->chatstring,0,CHAT_LEN-1);
 	  ps->chatstring[CHAT_LEN-1]=(char)0;
 	  SetGet("Start Chatting",XBTrue);
-	  if (ps->lives==0) {
-	    //  actionTable[code]->chatmode=XBTrue;
-	  }
 	  break;
 	case XBGK_CHAT_SEND:
 	  if (ps->chatmode==1) {
 	    Dbg_Out("Chat Send!(action) %s\n",ps->chatstring);
-	    ps->chatmode=2;
+	    ps->chatmode = 2;
 	    Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages, ps->chatstring);
 	    Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages, ps->chatstring);
 	    SetChat(ps->chatstring,XBTrue);
@@ -392,7 +382,6 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  ps->chatmode=3;
 	  SetGet("Canceling Chat",XBTrue);
 	  ps->chatmode=0;
-	  // actionTable[code]->chatmode=XBFalse;
 	  break;
 	case XBGK_CHAT_CHANGE_RECEIVER:
 	  target++;
@@ -405,14 +394,12 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	/* player in chat mode */
 	switch (data->value) {
 	case XBGK_CHAT_START:
-	  ps->chatmode=1;
+	  ps->chatmode = 1;
 	  SetGet("Start Chatting",XBTrue);
 	  break;
 	case XBGK_CHAT_SEND:
 	  if (ps->chatmode == 1) {
-	    /* again this line! */
-	    for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
-	    ps->chatmode=2;
+	    ps->chatmode = 2;
 	    sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
 	    Dbg_Out("Chat Send!(else) %s %i\n",temp,counter);
 	    Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages, temp);
@@ -438,20 +425,19 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     }
     /* a ctrl key has been pressed */
     if (code == XBE_CTRL){
+      assert (ps != NULL);
       switch (data->value){
       case XBCK_ESCAPE:
 	data->value=XBXK_EXIT;
 	return XBTrue;
 	break;
       case XBCK_BACKSPACE:
-	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
-	ps->chatstring[--ps->chatlen]=0;
+	ps->chatstring[--ps->chatlen] = 0;
 	SetGet(ps->chatstring,XBTrue);
 	break;
       case XBCK_RETURN:
-	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
-	if(ps->chatmode==1){
-	  ps->chatmode=2;
+	if (ps->chatmode == 1) {
+	  ps->chatmode = 2;
 	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
 	  Dbg_Out("Chat Send! %s \n",temp);
 	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,temp);
@@ -465,22 +451,22 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     }
     /* an ascii key has been pressed */
     if (code == XBE_ASCII) {
-      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers&&counter<localPlayer; ps ++,counter++) ;
-      if (ps->chatmode==1) {
+      assert (ps != NULL);
+      if (ps->chatmode == 1) {
 	if (ps->chatlen < CHAT_LEN-strlen(p_string[counter].name+4)) {
-	  ps->chatstring[ps->chatlen++]=data->value;
+	  ps->chatstring[ps->chatlen++] = data->value;
 	  SetGet(ps->chatstring,XBTrue);
 	} else {
-	  ps->chatmode=2;
-	  ps->chatstring[CHAT_LEN-1]=(char)0;
+	  ps->chatmode = 2;
+	  ps->chatstring[CHAT_LEN-1] = (char)0;
 	  SetChat(ps->chatstring,XBTrue);
 	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,temp);
 	  Server_SendChat(counter,target%numOfMessages,0,target%numOfMessages,temp);
-	  ps->chatlen=0;
+	  ps->chatlen = 0;
 	  memset(ps->chatstring,0,CHAT_LEN-1);
-	  ps->chatstring[CHAT_LEN-1]=(char)0;
-	  ps->chatmode=1;
-	  ps->chatstring[ps->chatlen++]=data->value;
+	  ps->chatstring[CHAT_LEN-1] = (char)0;
+	  ps->chatmode = 1;
+	  ps->chatstring[ps->chatlen++] = data->value;
 	}
       }
     }
