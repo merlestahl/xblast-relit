@@ -202,19 +202,19 @@ ButtonEditPlayerMenu (void *par)
   return CreateEditPlayerMenu (par);
 } /* ButtonEditPlayerMenu */
 
-/*
- * apply colors
- 
-static XBBool
-ButtonApplyColors (void *par)
-{
-  XBAtom *atom = par;
+/* /\* */
+/*  * apply colors */
+/*  *\/ */
+/* static XBBool */
+/* ButtonApplyColors (void *par) */
+/* { */
+/*   XBAtom *atom = par; */
 
-  assert (atom != NULL);
-  /* store it */
-  StorePlayerGraphics (CT_Local, *atom, gfxPlayer + 0);
-  return CreatePlayerColorsMenu (par);
-}  ButtonApplyColors */
+/*   assert (atom != NULL); */
+/*   /\* store it *\/ */
+/*   StorePlayerGraphics (CT_Local, *atom, gfxPlayer + 0); */
+/*   return CreatePlayerColorsMenu (par); */
+/* } /\* ButtonApplyColors *\/ */
 
 /*
  * parse color name
