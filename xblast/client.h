@@ -89,7 +89,7 @@ extern void Client_ReceiveRandomSeed (unsigned);
 extern void Client_ReceivePlayerAction (int, const PlayerAction *);
 extern void Client_ReceiveFinish (void);
 extern void Client_ReceiveAsync(XBBool as);
-extern void Client_ReceiveDisconnect (unsigned);
+extern XBBool Client_ReceiveDisconnect (unsigned);
 
 /* retrieving local data */
 extern unsigned Client_GetHostState (unsigned id);

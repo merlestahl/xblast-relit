@@ -203,8 +203,8 @@ Client_StreamEvent (XBClientConstants code)
     Dbg_Client("i/o error on stream to server, disconnecting\n");
     break;
   case XBCC_ExpectedEOF:
-    Dbg_Client("server requests disconnect\n");
-    break;
+    Dbg_Client("server finishes disconnect announcement\n");
+    return XBFalse;
   case XBCC_UnexpectedEOF:
     Dbg_Client("unexpected server disconnect\n");
     break;
@@ -591,23 +591,28 @@ Client_ReceiveLevelConfig (unsigned iob, const char *data)
 /*
  * receive info about a disconnection
  */
-void
+XBBool
 Client_ReceiveDisconnect (unsigned id)
 {
   if (id == 0) {
-    Dbg_Client("server disconnected, cleaning up!\n");
-    Client_Disconnect();
-    /* gui event for game loop */
-    Network_QueueEvent (XBNW_Disconnected, 0);
-    GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
-  } else if (id < MAX_HOSTS) {
+    Dbg_Client("server announces disconnect, partial shutdown!\n");
+    /* partial shutdown */
+    Client_DgramDisconnect();
+    Network_Clear();
+    Chat_Listen(XBFalse);
+    Network_QueueEvent (XBNW_Disconnected, id);
+    GUI_SendEventValue(XBE_SERVER, XBSE_ERROR);
+    return XBTrue;
+  }
+  if (id < MAX_HOSTS) {
     Dbg_Client("host #%u disconnected\n",id);
     Network_ClearHost(id);
   } else {
     Dbg_Client("host id too large, ignoring (probably SMPF server)\n");
-    return;
+    return XBFalse;
   }
   Network_QueueEvent (XBNW_Disconnected, id);
+  return XBFalse;
 } /* Client_ReceiveDisconnect */
 
 /*

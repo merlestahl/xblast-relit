@@ -32,6 +32,7 @@
  */
 typedef struct {
   XBCommStream stream;
+  XBBool       expect;   /* flag for expected disconnect request */
 } XBCommToServer;
 
 /************
@@ -46,7 +47,7 @@ HandleRequestData (XBCommStream *stream, const XBTelegram *tele)
 {
   switch (Net_TeleID (tele)) {
   case XBT_ID_PlayerConfig:
-    Dbg_C2S("receiving playe config request from server\n");
+    Dbg_C2S("receiving player config request from server\n");
     Client_ReceivePlayerConfigReq(Net_TeleIOB(tele));
     break;
   case XBT_ID_GameConfig:
@@ -109,6 +110,7 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
 static XBCommResult
 HandleActivate (XBCommStream *stream, const XBTelegram *tele)
 {
+  XBCommToServer *toServer = (XBCommToServer *) stream;
   const char *data;
   size_t      len;
   unsigned    value;
@@ -117,9 +119,15 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
   data = Net_TeleData (tele, &len);
   switch (Net_TeleID (tele)) {
   case XBT_ID_RequestDisconnect:
-    Dbg_C2S("server has disconnected, shutting down stream\n");
-    (void) Client_StreamEvent(XBCC_ExpectedEOF);
-    return XCR_Finished;
+    if (toServer->expect) {
+      Dbg_C2S("server finishes disconnect announcement, shutting down stream\n");
+      (void) Client_StreamEvent(XBCC_ExpectedEOF);
+      return XCR_Finished;
+    } else {
+      Dbg_C2S("server unexpectedly requests disconnect\n");
+      (void) Client_StreamEvent(XBCC_UnexpectedEOF);
+      return XCR_Error;
+    }
   case XBT_ID_StartGame:
     Dbg_C2S("server has started the game!\n");
     Client_ReceiveStart (Net_TeleIOB (tele));
@@ -204,10 +212,11 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
 static XBCommResult
 HandleSpontaneous (XBCommStream *stream, const XBTelegram *tele)
 {
+  XBCommToServer *toServer = (XBCommToServer *) stream;
   switch (Net_TeleID (tele)) {
   case XBT_ID_HostDisconnected:
     Dbg_C2S("server sends disconnect info\n");
-    Client_ReceiveDisconnect (Net_TeleIOB (tele));
+    toServer->expect = Client_ReceiveDisconnect (Net_TeleIOB (tele));
     return XCR_OK;
   default:
     Dbg_C2S("server sends unrecognized info !!!\n");
@@ -303,6 +312,7 @@ C2S_CreateComm (const CFGGameHost *cfg)
   assert (NULL != toServer);
   /* set values */
   Stream_CommInit (&toServer->stream, COMM_ToServer, pSocket, HandleTelegram, EventToServer, DeleteToServer);
+  toServer->expect = XBFalse;
   /* that'S all */
   Dbg_C2S("handlers established!\n");
   return &toServer->stream.comm;
