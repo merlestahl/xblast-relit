@@ -1,0 +1,58 @@
+; Level created by Storch 2.20
+; Written by Tobias Johansson (d97tj@efd.lth.se)
+; Co-writer Tor Andræ (d97tan@efd.lth.se)
+; http://storch.sourceforge.net/
+
+; XBlast TNT level
+
+[info]
+name=Check Mate
+author=Hugo Meinedo -> INESC
+hint=Prove you're a Chess Master
+gameMode=R23456STDL
+
+[func]
+key=air
+
+[player]
+bombs=3
+range=10
+pos1=4 4
+pos2=7 3
+pos3=10 4
+pos4=4 8
+pos5=7 9
+pos6=10 8
+initExtra=airpump
+reviveExtra=airpump
+
+[bombs]
+fuseTime=short
+
+[graphics]
+block00=button_floor		#000000 #000000 #000000
+block01=button_floor		#000000 #000000 #000000
+block02=button_floor		#000000 #000000 #000000
+block03=button_floor		#000000 #000000 #000000
+block04=button_floor		#000000 #000000 #000000
+block05=extra_O		#000000 #000000 #000000
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=dark_block		#000000 #000000 #000000
+
+[map]
+row00=BBBBBBBBBBBBBBB
+row01=B_X_X_X_X_X_X_B
+row02=BX_XvX_X_XvX_XB
+row03=B_X_X_X_X_X_X_B
+row04=BXvX_XvXvX_XvXB
+row05=B_X_X_X_X_X_X_B
+row06=BX_X_X_X_X_X_XB
+row07=B_X_X_X_X_X_X_B
+row08=BXvX_XvXvX_XvXB
+row09=B_X_X_X_X_X_X_B
+row10=BX_XvX_X_XvX_XB
+row11=B_X_X_X_X_X_X_B
+row12=BBBBBBBBBBBBBBB

@@ -1,0 +1,58 @@
+; Level created by Storch 2.20
+; Written by Tobias Johansson (d97tj@efd.lth.se)
+; Co-writer Tor Andræ (d97tan@efd.lth.se)
+; http://storch.sourceforge.net/
+
+; XBlast TNT level
+
+[info]
+name=Bermuda Triangle
+author=Hugo Meinedo -> INESC
+hint=Watchout for the triangle move...
+gameMode=R23456STDL
+
+[shrink]
+
+
+
+[func]
+
+[player]
+bombs=5
+range=5
+pos1=5 4
+pos2=7 4
+pos3=9 4
+pos4=5 8
+pos5=7 8
+pos6=9 8
+
+[bombs]
+
+[graphics]
+block00=lego_floor		#000000 #228B22 #228B22
+block01=lego_floor		#000000 #228B22 #228B22
+block02=lego_white		#000000 #0000FF #228B22
+block03=lego_white		#000000 #000000 #228B22
+block04=lego_black		#FF0000 #000000 #228B22
+block05=lego_white		#000000 #FF0000 #228B22
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=lego_white		#000000 #000000 #228B22
+
+[map]
+row00=XBrrBbBXqXvBqbb
+row01=BXqbqqXbBsBXvvB
+row02=rBXBBBBBBBBBXr_
+row03=vBrB_______BBvX
+row04=BXvBB_B_B_BBBBs
+row05=BbbB_______B_bs
+row06=srvBB_B_B_BBBBb
+row07=BsXB_______BbrX
+row08=qqvBB_B_B_BBbsb
+row09=vvBB_______BXBB
+row10=brBBBBBBBBBBXqX
+row11=sbqsvBBbXqvqbqB
+row12=svbrBBrsvbsXvsb

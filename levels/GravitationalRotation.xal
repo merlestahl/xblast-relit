@@ -1,0 +1,66 @@
+; Level created by Storch 2.20
+; Written by Tobias Johansson (d97tj@efd.lth.se)
+; Co-writer Tor Andræ (d97tan@efd.lth.se)
+; http://storch.sourceforge.net/
+
+; XBlast TNT level
+
+[info]
+name=Gravitational Rotation
+author=Stn
+hint=Fallen Bombgs Will Not Stay Down
+gameMode=R23456STDL
+
+[shrink]
+type=spiral
+
+
+
+[func]
+
+[player]
+bombs=5
+range=25
+pos1=1 1
+pos2=3 1
+pos3=6 1
+pos4=8 1
+pos5=11 1
+pos6=13 1
+
+[bombs]
+wallClick=anticlockwise
+direction=down
+fuseTime=long
+
+[graphics]
+block00=karo_light		#000000 #6A5ACD #4682B4
+block01=karo_light		#000000 #6A5ACD #4682B4
+block02=pyramid		#000000 #DAA520 #DAA520
+block03=pyramid_R		#000000 #DAA520 #000000
+block04=extra		#000000 #A0522D #FFA500
+block05=extra_O		#000000 #A0522D #FFA500
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=karo_light		#000000 #6A5ACD #4682B4
+
+[map]
+extraDistribution=all
+probBomb=25
+probRange=51
+probSpecial=19
+row00=BBBBBBBBBBBBBBB
+row01=B_____________B
+row02=B_B_B__B__B_B_B
+row03=B_____________B
+row04=B_B_B__B__B_B_B
+row05=B_____________B
+row06=B_B_B__B__B_B_B
+row07=B_____________B
+row08=B_B_B__B__B_B_B
+row09=B_____________B
+row10=B_B_B__B__B_B_B
+row11=B_____________B
+row12=BBBBBBBBBBBBBBB
