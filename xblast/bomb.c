@@ -1336,10 +1336,11 @@ DoExplosions (void)
 	ptr->sprite = NULL;
       }
     }else{
-    if(doSpecialBombFunction[ptr->type]==SpecialBombDestruction||
+
+   /* if(doSpecialBombFunction[ptr->type]==SpecialBombDestruction||
        doSpecialBombFunction[ptr->type]==SpecialBombConstruction){
-      ptr=NULL;
-    }
+      
+    }*/ptr=NULL;
     }
     
     if(ptr!=NULL){
