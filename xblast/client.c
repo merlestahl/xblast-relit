@@ -319,6 +319,12 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
       return XBFalse;
     }
     return XBTrue;
+  case XBGC_TooManyPlayers:
+    Client_Disconnect();
+    Network_QueueEvent (XBNW_Error, 0);
+    Dbg_Client("too many players received, host id #%u, disconnected\n", id);
+    GUI_ErrorMessage("too many players received, disconnected\n", id);
+    return XBFalse;
   case XBGC_NoVersion:
     Dbg_Client("server sent no version, disconnect\n");
     Client_Disconnect();
@@ -356,6 +362,14 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
       return XBFalse;
     }
     Dbg_Client("created %u global players from game config #%u\n", num, id);
+    num = Network_GetMaskBytes();
+    if (num == 0) {
+      Dbg_Client("failed to set mask bytes, disconnect\n", id);
+      Client_Disconnect();
+      Network_QueueEvent (XBNW_Error, 0);
+      return XBFalse;
+    }
+    D2S_SetMaskBytes(dgram, num);
     Network_QueueEvent (XBNW_GameConfig, id);
     return XBTrue;
   case XBGC_Error:
