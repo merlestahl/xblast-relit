@@ -541,7 +541,7 @@ RunServerGame (void)
   GetActivePlayers(pa,&numActive,&teamActive);
   if (teamActive <= 1) {
     GUI_ErrorMessage ("Only one team left after game init!");
-    return;
+    goto Disconnect;
   }
   /* Connect to central */
   if (serverGame.setup.rated) {
