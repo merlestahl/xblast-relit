@@ -450,6 +450,7 @@ MenuDeleteTable (XBMenuItem *item)
     free (table->cell[i].text);
     DeleteSprite (table->cell[i].sprite);
   }
+  free(table->cell);
 } /* MenuDeleteTable */
 
 /*
