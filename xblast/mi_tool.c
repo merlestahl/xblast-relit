@@ -407,7 +407,7 @@ MenuAddCyclic (MIC_cyclic func, void *par)
 /*
  *
  */
-MENU_ID 
+MENU_ID
 MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, int min, int max)
 {
   return MenuAdd (MenuCreateInteger (x, y, w_text, text, w, pValue, min, max));
@@ -422,14 +422,19 @@ MenuAddTag (int x, int y, int w, const char **pText)
   return MenuAdd (MenuCreateTag (x, y, w, pText));
 } /* MenuAddTag */
 
+/*******************************************
+ * host items for server/client wait menus *
+ *******************************************/
+
 /*
  * host button (generic)
  */
+
 MENU_ID
-MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSPingFunc pingFunc, XBHSRequestFunc reqFunc)
+MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
 {
-  return MenuAdd (MenuCreateHost (x, y, w, client, pText, pingFunc, reqFunc) );
-} /* MenuAddServer */
+  return MenuAdd (MenuCreateHost (x, y, w, client, pText, chgFunc, upFunc) );
+} /* MenuAddHost */
 
 /*
  * host button (server)
@@ -441,23 +446,13 @@ MenuAddServer (int x, int y, int w, const char **pText)
 } /* MenuAddServer */
 
 /*
- * team button (server)
- */
-MENU_ID
-MenuAddTeam (int x, int y, int w, XBTeamState *pTeam, int server)
-{
-  return MenuAdd (MenuCreateTeam (x, y, w, pTeam,server) );
-} /* MenuAddServer */
-
-
-/*
  * host button (client)
  */
 MENU_ID
 MenuAddClient (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing)
 {
   return MenuAdd (MenuCreateClient (x, y, w, pText, pState, pPing) );
-} /* MenuAddServer */
+} /* MenuAddClient */
 
 /*
  * host button (peer)
@@ -466,7 +461,40 @@ MENU_ID
 MenuAddPeer (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing)
 {
   return MenuAdd (MenuCreatePeer (x, y, w, pText, pState, pPing) );
-} /* MenuAddServer */
+} /* MenuAddPeer */
+
+/*******************************************
+ * team items for server/client wait menus *
+ *******************************************/
+
+/*
+ * team button (generic)
+ */
+MENU_ID
+MenuAddTeam (int x, int y, int w, unsigned id, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
+{
+  return MenuAdd (MenuCreateTeam (x, y, w, id, chgFunc, upFunc) );
+} /* MenuAddTeam */
+
+/*
+ * team button (server)
+ */
+MENU_ID
+MenuAddServerTeam (int x, int y, int w, XBTeamState *pTeam)
+{
+  return MenuAdd (MenuCreateServerTeam (x, y, w, pTeam) );
+} /* MenuAddServerTeam */
+
+/*
+ * team button (peeer)
+ */
+MENU_ID
+MenuAddPeerTeam (int x, int y, int w, XBTeamState *pTeam)
+{
+  return MenuAdd (MenuCreatePeerTeam (x, y, w, pTeam) );
+} /* MenuAddPeerTeam */
+
+
 
 /*
  * add statitics header to menu

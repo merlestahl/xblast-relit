@@ -38,31 +38,51 @@
  * local types
  */
 typedef struct {
-  XBMenuItem    item;
-  const char  **pText;
-  const char   *cText;
-  XBHostState  *pState;
-  XBHostState   cState;
-  const int    *pPing;
-  int           cPing;
-  char          tPing[16];
-  Sprite       *tSprite;
-  Sprite       *sSprite;
-  Sprite       *pSprite;
+  XBMenuItem    item;                  /* generic item data */
+  /* host name */
+  const char  **pText;                 /* link to current host name string */
+  const char   *cText;                 /* displayed host name string */
+  Sprite       *tSprite;               /* host name text sprite */
+  /* host state */
+  XBHostState  *pState;                /* link to current host state*/
+  XBHostState   cState;                /* displayed host state */
+  Sprite       *sSprite;               /* host state text sprite */
+  /* host ping */
+  const int    *pPing;                 /* link to current ping time */
+  int           cPing;                 /* currently displayed ping value */
+  char          tPing[16];             /* currently displayer ping string */
+  Sprite       *pSprite;               /* host ping text sprite */
 
-  unsigned id;
-  XBHostState cStateReq[MAX_HOSTS];
-  XBHSRequestFunc reqFunc;
-  XBHSPingFunc pingFunc;
-  char tRequests[MAX_HOSTS+1];
-  Sprite *rSprite;
+  /* host state requests, for -DSTATES */
+  unsigned id;                         /* host id */
+  XBHSChangeFunc chgFunc;              /* handler for local state changes */
+  XBHSUpdateFunc upFunc;               /* handler for ping/state updates */
+  /* locally requested state */
+  XBHostState rState;                  /* currently requested state */
+  Sprite *srSprite;                    /* state request text sprite */
+  /* requests known to server */
+  XBHostState cStateReq[MAX_HOSTS];    /* displayed requests from other hosts */
+  char tRequests[MAX_HOSTS+1];         /* displayed requests string */
+  Sprite *rSprite;                     /* requests text sprite */
 } XBMenuHostItem;
 
 typedef struct {
-  XBMenuItem    item;
-  XBTeamState  *pTeam;
-  XBTeamState   cTeam;
-  Sprite       *sSprite;
+  XBMenuItem    item;                  /* generic item data */
+  /* team state */
+  XBTeamState  *pTeam;                 /* link to current team state*/
+  XBTeamState   cTeam;                 /* displayed team state */
+  Sprite       *sSprite;               /* team state text sprite */
+  /* team state requests, for -DSTATES */
+  unsigned id;
+  XBTSChangeFunc chgFunc;              /* handler for local team changes */
+  XBTSUpdateFunc upFunc;               /* handler for team updates */
+  /* locally requested team */
+  XBHostState rTeam;                   /* currently requested team */
+  Sprite *srSprite;                    /* state request text sprite */
+  /* requests known to server */
+  XBTeamState cTeamReq[MAX_HOSTS];     /* display team requests */
+  char tRequests[MAX_HOSTS+1];         /* displayed requests string */
+  Sprite       *rSprite;               /* requests text sprite */
 } XBMenuTeamItem;
 
 /*
@@ -80,9 +100,9 @@ static const char *stateText[NUM_XBHS] = {
 
 static const char *teamText[NUM_XBTS] = {
   "",    /* XBHS_None */
-  "Red", // "Team: Red",
-  "Green", // "Team: Green",
-  "Blue", //"Team: Blue",
+  "Red", /* "Team: Red" */
+  "Green", /* "Team: Green" */
+  "Blue", /* "Team: Blue" */
 };
 
 /*******************
@@ -90,10 +110,10 @@ static const char *teamText[NUM_XBTS] = {
  *******************/
 
 /*
- * shared focus handler
+ * shared host focus handler
  */
 static void
-MenuSharedFocus (XBMenuItem *ptr, XBBool flag)
+MenuHostFocusShared (XBMenuItem *ptr, XBBool flag)
 {
   XBMenuHostItem *host = (XBMenuHostItem *) ptr;
 
@@ -105,13 +125,13 @@ MenuSharedFocus (XBMenuItem *ptr, XBBool flag)
   if (NULL != host->pSprite) {
     SetSpriteAnime (host->pSprite, flag ? FF_HOST_NAME_FOCUS : FF_HOST_NAME_NO_FOCUS);
   }
-} /* MenuSharedFocus */
+} /* MenuHostFocusShared */
 
 /*
  * polling a host item
  */
 static void
-MenuSharedPoll (XBMenuItem *ptr)
+MenuHostPollShared (XBMenuItem *ptr)
 {
   XBMenuHostItem *host = (XBMenuHostItem *) ptr;
   assert (NULL != host);
@@ -140,6 +160,37 @@ MenuSharedPoll (XBMenuItem *ptr)
   }
 } /* MenuSharedPoll */
 
+/*
+ * shared team focus handler
+ */
+static void
+MenuTeamFocusShared (XBMenuItem *ptr, XBBool flag)
+{
+  XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
+
+  assert (NULL != team);
+  assert (NULL != team->sSprite);
+  SetSpriteAnime (team->sSprite, flag ? FF_HOST_NAME_FOCUS : FF_HOST_NAME_NO_FOCUS);
+
+} /* MenuTeamFocusShared */
+
+/*
+ * polling a team item
+ */
+static void
+MenuTeamPollShared (XBMenuItem *ptr)
+{
+  XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
+
+  assert (NULL != team);
+  /* state */
+  if (*team->pTeam != team->cTeam) {
+    team->cTeam = *team->pTeam;
+    assert (team->cTeam < NUM_XBTS);
+    SetSpriteText (team->sSprite, teamText[team->cTeam]);
+  }
+} /* MenuTeamPollShared */
+
 /*********************
  * generic host item *
  *********************/
@@ -150,6 +201,7 @@ MenuSharedPoll (XBMenuItem *ptr)
 static void
 MenuHostFocus (XBMenuItem *ptr, XBBool flag)
 {
+  MenuHostFocusShared(ptr,flag);
 } /* MenuHostFocus */
 
 /*
@@ -158,6 +210,14 @@ MenuHostFocus (XBMenuItem *ptr, XBBool flag)
 static void
 MenuHostSelect (XBMenuItem *ptr)
 {
+  XBMenuHostItem *host = (XBMenuHostItem *) ptr;
+  assert (NULL != host);
+  assert (NULL != host->chgFunc);
+  assert (host->id < MAX_HOSTS);
+  if ((*host->chgFunc) (host->id, &host->rState) ) {
+    /* update the request sprite */
+    SetSpriteText(host->srSprite, stateText[host->rState]);
+  }
 } /* MenuHostSelect */
 
 /*
@@ -179,30 +239,28 @@ MenuHostPoll (XBMenuItem *ptr)
   assert (NULL != host);
   assert (NULL != host->tSprite);
   assert (NULL != host->sSprite);
-  /* check state change, new style: request function */
-  if ( (*host->reqFunc) (host->id, &host->cState, &host->cStateReq[0], XBFalse) ) {
+  if ( (*host->upFunc) (host->id, &host->cState, &host->cStateReq[0], &host->cPing) ) {
     assert (host->cState < NUM_XBHS);
+    /* update state sprite */
     SetSpriteText (host->sSprite, stateText[host->cState]);
+    /* update requests text and sprite */
     for (i=0; i<MAX_HOSTS; i++) {
       host->tRequests[i] = *stateText[host->cStateReq[i]];
     }
     host->tRequests[MAX_HOSTS] = (char) 0;
     SetSpriteText (host->rSprite, host->tRequests);
-  }
-  /* check name change */
-  if ( *(host->pText + host->id) != host->cText) {
-    host->cText = *(host->pText + host->id);
-    SetSpriteText (host->tSprite, host->cText);
-  }
-  assert( NULL != host->pingFunc);
-  /* update ping, new style: ping function */
-  if ( (*host->pingFunc) (host->id, &host->cPing) ) {
+    /* update ping */
     if (host->cPing < 0) {
-      host->tPing[0] = 0;
+      host->tPing[0] = 0; /* ping undefined, display nothing */
     } else {
       sprintf (host->tPing, "%u ms", host->cPing);
     }
     SetSpriteText (host->pSprite, host->tPing);
+  }
+  /* check name change, direct link */
+  if ( *(host->pText + host->id) != host->cText) {
+    host->cText = *(host->pText + host->id);
+    SetSpriteText (host->tSprite, host->cText);
   }
 } /* MenuHostPoll */
 
@@ -210,7 +268,7 @@ MenuHostPoll (XBMenuItem *ptr)
  * create generic host button
  */
 XBMenuItem *
-MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSPingFunc pingFunc, XBHSRequestFunc reqFunc)
+MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
 {
   /* create item */
   XBMenuHostItem *host = calloc (1, sizeof (*host));
@@ -218,22 +276,28 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSPi
   MenuSetItem (&host->item, MIT_Host, x, y, w, CELL_H, MenuHostFocus, MenuHostSelect, MenuHostMouse, MenuHostPoll);
   /* remember host id */
   host->id = client;
+  /* set handlers */
+  host->chgFunc = chgFunc;
+  host->upFunc = upFunc;
+  /* set initial state info */
+  host->cState =  XBHS_In;
+  host->sSprite = CreateTextSprite (stateText[host->cState], (x + 1) * BASE_X, (y+1) * BASE_Y, (w/4) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  /* set initial request info */
+  host->rState =  XBHS_Out;
+  host->srSprite = CreateTextSprite (stateText[host->rState], (x + w/4) * BASE_X, (y+1) * BASE_Y, (w/4) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  /* set initial requests info */
+  memset(host->cStateReq, 0 , sizeof(host->cStateReq) );
+  sprintf(host->tRequests,"reqsts");
+  host->rSprite = CreateTextSprite (host->tRequests, (x + 1) * BASE_X, (y+CELL_H/2) * BASE_Y, (w/2) * BASE_X, (CELL_H/2-1) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  /* set initial ping info */
+  host->cPing = 12;
+  sprintf(host->tPing, "init");
+  host->pSprite = CreateTextSprite(host->tPing, (x + w/2) * BASE_X, (y+CELL_H/2) * BASE_Y, (w/2-1) * BASE_X, (CELL_H/2-1) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* link host name */
   assert (pText != NULL);
   host->pText  =  pText;
   host->cText  = *(pText + host->id);
-  host->tSprite = CreateTextSprite (host->cText, (x + 11) * BASE_X, (y+1) * BASE_Y, (w - 12) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
-  /* set initial state info */
-  host->reqFunc = reqFunc;
-  host->cState =  XBHS_None;
-  host->sSprite = CreateTextSprite (stateText[0], (x + 1) * BASE_X, (y+1) * BASE_Y, 9 * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
-  /* set initial request info */
-  memset(host->cStateReq, 0, sizeof(host->cStateReq) );
-  host->rSprite = CreateTextSprite ("requests", (x + 1) * BASE_X, (y+CELL_H/2) * BASE_Y, 12 * BASE_X, (CELL_H/2-1) * BASE_Y, FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
-  /* set initial ping info */
-  host->pingFunc = pingFunc;
-  host->cPing = -1;
-  host->pSprite = CreateTextSprite (host->tPing, (x + 11) * BASE_X, (y+CELL_H/2) * BASE_Y, (w - 12) * BASE_X, (CELL_H/2-1) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  host->tSprite = CreateTextSprite (host->cText, (x + w/2) * BASE_X, (y+1) * BASE_Y, (w/2-1) * BASE_X, CELL_H/2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* graphics */
   MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
   return &host->item;
@@ -249,7 +313,7 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSPi
 static void
 MenuServerFocus (XBMenuItem *ptr, XBBool flag)
 {
-  MenuSharedFocus(ptr, flag);
+  MenuHostFocusShared(ptr, flag);
 } /* MenuServerFocus */
 
 /*
@@ -274,7 +338,7 @@ MenuServerMouse (XBMenuItem *ptr, XBEventCode code)
 static void
 MenuServerPoll (XBMenuItem *ptr)
 {
-  MenuSharedPoll(ptr);
+  MenuHostPollShared(ptr);
 } /* MenuServerPoll */
 
 /*
@@ -293,11 +357,14 @@ MenuCreateServer (int x, int y, int w, const char **pText)
   host->cText  = *pText;
   host->pState = &serverState;
   host->cState =  XBHS_None;
-  host->rSprite = NULL;
   /* sprite with host name */
   host->tSprite = CreateTextSprite (*pText, (x + 11) * BASE_X, y * BASE_Y, (w - 12) * BASE_X, CELL_H * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* sprite with host state */
   host->sSprite = CreateTextSprite (stateText[0], (x + 1) * BASE_X, y * BASE_Y, 9 * BASE_X, CELL_H * BASE_Y, FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
+  /* sprite with state request */
+  host->srSprite = NULL;
+  /* sprite with requests */
+  host->rSprite = NULL;
   /* graphics */
   MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
   return &host->item;
@@ -313,7 +380,7 @@ MenuCreateServer (int x, int y, int w, const char **pText)
 static void
 MenuClientFocus (XBMenuItem *ptr, XBBool flag)
 {
-  MenuSharedFocus(ptr, flag);
+  MenuHostFocusShared (ptr, flag);
 } /* MenuClientFocus */
 
 /*
@@ -350,7 +417,7 @@ MenuClientMouse (XBMenuItem *ptr, XBEventCode code)
 static void
 MenuClientPoll (XBMenuItem *ptr)
 {
-  MenuSharedPoll(ptr);
+  MenuHostPollShared(ptr);
 } /* MenuClientPoll */
 
 /*
@@ -382,6 +449,10 @@ MenuCreateClient (int x, int y, int w, const char **pText, XBHostState *pState, 
   /* sprite with host state */
   host->sSprite = CreateTextSprite (stateText[*pState], (x + 1) * BASE_X, y * BASE_Y, 9 * BASE_X, CELL_H * BASE_Y,
 				    FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
+  /* sprite with state request */
+  host->srSprite = NULL;
+  /* sprite with requests */
+  host->rSprite = NULL;
   /* graphics */
   MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
   return &host->item;
@@ -397,7 +468,7 @@ MenuCreateClient (int x, int y, int w, const char **pText, XBHostState *pState, 
 static void
 MenuPeerFocus (XBMenuItem *ptr, XBBool flag)
 {
-  MenuSharedFocus(ptr, flag);
+  MenuHostFocusShared(ptr, flag);
 } /* MenuPeerFocus */
 
 /*
@@ -422,7 +493,7 @@ MenuPeerMouse (XBMenuItem *ptr, XBEventCode code)
 static void
 MenuPeerPoll (XBMenuItem *ptr)
 {
-  MenuSharedPoll(ptr);
+  MenuHostPollShared(ptr);
 } /* MenuPeerPoll */
 
 /*
@@ -446,22 +517,23 @@ MenuCreatePeer (int x, int y, int w, const char **pText, XBHostState *pState, co
   host->cPing  = -1;
   host->rSprite = NULL;
   /* sprite with host name */
-  host->tSprite = CreateTextSprite (*pText, (x + 11) * BASE_X, (y+1) * BASE_Y, (w - 12) * BASE_X, (CELL_H/2) * BASE_Y,
-				    FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  host->tSprite = CreateTextSprite (*pText, (x + 11) * BASE_X, (y+1) * BASE_Y, (w - 12) * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* sprite with ping to host */
-  host->pSprite = CreateTextSprite (host->tPing, (x + 11) * BASE_X, (y+CELL_H/2) * BASE_Y, (w - 12) * BASE_X, (CELL_H/2-1) * BASE_Y,
-				    FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+  host->pSprite = CreateTextSprite (host->tPing, (x + 11) * BASE_X, (y+CELL_H/2) * BASE_Y, (w - 12) * BASE_X, (CELL_H/2-1) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
   /* sprite with host state */
-  host->sSprite = CreateTextSprite (stateText[*pState], (x + 1) * BASE_X, y * BASE_Y, 9 * BASE_X, CELL_H * BASE_Y,
-				    FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
+  host->sSprite = CreateTextSprite (stateText[*pState], (x + 1) * BASE_X, y * BASE_Y, 9 * BASE_X, CELL_H * BASE_Y, FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
+  /* sprite with state request */
+  host->srSprite = NULL;
+  /* sprite with requests */
+  host->rSprite = NULL;
   /* graphics */
   MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
   return &host->item;
 } /* MenuCreateServer */
 
-/*************
- * team item *
- *************/
+/*********************
+ * generic team item *
+ *********************/
 
 /*
  * team receives focus
@@ -469,12 +541,7 @@ MenuCreatePeer (int x, int y, int w, const char **pText, XBHostState *pState, co
 static void
 MenuTeamFocus (XBMenuItem *ptr, XBBool flag)
 {
-  XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
-
-  assert (NULL != team);
-  assert (NULL != team->sSprite);
-  SetSpriteAnime (team->sSprite, flag ? FF_HOST_NAME_FOCUS : FF_HOST_NAME_NO_FOCUS);
-
+  MenuTeamFocusShared(ptr, flag);
 } /* MenuTeamFocus */
 
 /*
@@ -486,17 +553,13 @@ MenuTeamSelect (XBMenuItem *ptr)
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
 
   assert (NULL != team);
-  assert (NULL != team->pTeam);
-  if(*team->pTeam < NUM_XBTS-1) { *team->pTeam=*team->pTeam+1;} else { *team->pTeam=1;}
+  if ( (*team->chgFunc) (team->id, &team->rTeam) ) {
+    assert (team->cTeam < NUM_XBTS);
+    SetSpriteText(team->sSprite, teamText[team->cTeam]);
+    assert (team->rTeam < NUM_XBTS);
+    SetSpriteText(team->srSprite, teamText[team->rTeam]);
+  }
 } /* MenuTeamSelect */
-
-/*
- * peer team item selcted
- */
-static void
-MenuTeamSelectPeer (XBMenuItem *ptr)
-{
-} /* MenuTeamSelectPeer */
 
 /*
  * team item mouse event
@@ -510,27 +573,21 @@ MenuTeamMouse (XBMenuItem *ptr, XBEventCode code)
 } /* MenuTeamMouse */
 
 /*
- * peer team item mouse event
- */
-static void
-MenuTeamMousePeer (XBMenuItem *ptr, XBEventCode code)
-{
-} /* MenuTeamMousePeer */
-
-/*
  * polling a team item
  */
 static void
 MenuTeamPoll (XBMenuItem *ptr)
 {
   XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
-
   assert (NULL != team);
-  /* state */
-  if (*team->pTeam != team->cTeam) {
-    team->cTeam = *team->pTeam;
+  assert (NULL != team->upFunc);
+  if ( (*team->upFunc) ( team->id, &team->cTeam, team->cTeamReq) ) {
+    /* update state */
     assert (team->cTeam < NUM_XBTS);
     SetSpriteText (team->sSprite, teamText[team->cTeam]);
+    sprintf(team->tRequests, "change");
+    SetSpriteText (team->srSprite, team->tRequests);
+    /* update requests */
   }
 } /* MenuTeamPoll */
 
@@ -538,23 +595,167 @@ MenuTeamPoll (XBMenuItem *ptr)
  * create team item
  */
 XBMenuItem *
-MenuCreateTeam (int x, int y, int w, XBTeamState *pTeam, int server)
+MenuCreateTeam (int x, int y, int w, unsigned id, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
 {
   /* create item */
   XBMenuTeamItem *team = calloc (1, sizeof (*team));
   assert (team != NULL);
-  if (server) {
-    MenuSetItem (&team->item, MIT_Team, x, y, w, CELL_H, MenuTeamFocus, MenuTeamSelect, MenuTeamMouse, MenuTeamPoll);
-  } else {
-    MenuSetItem (&team->item, MIT_Team, x, y, w, CELL_H, MenuTeamFocus, MenuTeamSelectPeer, MenuTeamMousePeer, MenuTeamPoll);
-  }
+  MenuSetItem (&team->item, MIT_Team, x, y, w, CELL_H, MenuTeamFocus, MenuTeamSelect, MenuTeamMouse, MenuTeamPoll);
+  /* store id */
+  team->id = id;
+  /* set handler */
+  team->chgFunc = chgFunc;
+  team->upFunc = upFunc;
+  /* team state */
+  team->cTeam = XBTS_Red;
+  team->sSprite = CreateTextSprite (teamText[team->cTeam], (x + 1) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+  /* team state request */
+  team->rTeam = XBTS_Blue;
+  team->srSprite = CreateTextSprite (teamText[team->rTeam], (x + w/4) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+  /* team requests */
+  memset(team->cTeamReq, 0, sizeof(team->cTeamReq));
+  sprintf(team->tRequests, "reqsts");
+  team->rSprite = CreateTextSprite (team->tRequests, (x + w/2) * BASE_X, y * BASE_Y, (w/2 - 1) * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+  /* graphics */
+  MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
+  return &team->item;
+} /* MenuCreateTeam */
+
+/************************
+ * team item for a peer *
+ ************************/
+
+/*
+ * team receives focus
+ */
+static void
+MenuPeerTeamFocus (XBMenuItem *ptr, XBBool flag)
+{
+  XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
+
+  assert (NULL != team);
+  assert (NULL != team->sSprite);
+  SetSpriteAnime (team->sSprite, flag ? FF_HOST_NAME_FOCUS : FF_HOST_NAME_NO_FOCUS);
+
+} /* MenuPeerTeamFocus */
+
+/*
+ * peer team item selcted
+ */
+static void
+MenuPeerTeamSelect (XBMenuItem *ptr)
+{
+} /* MenuPeerTeamSelect */
+
+/*
+ * peer team item mouse event
+ */
+static void
+MenuPeerTeamMouse (XBMenuItem *ptr, XBEventCode code)
+{
+} /* MenuPeerTeamMouse */
+
+/*
+ * polling a team item
+ */
+static void
+MenuPeerTeamPoll (XBMenuItem *ptr)
+{
+  MenuTeamPollShared(ptr);
+} /* MenuPeerTeamPoll */
+
+/*
+ * create team item for a peer
+ */
+XBMenuItem *
+MenuCreatePeerTeam (int x, int y, int w, XBTeamState *pTeam)
+{
+  /* create item */
+  XBMenuTeamItem *team = calloc (1, sizeof (*team));
+  assert (team != NULL);
+  MenuSetItem (&team->item, MIT_Team, x, y, w, CELL_H, MenuPeerTeamFocus, MenuPeerTeamSelect, MenuPeerTeamMouse, MenuPeerTeamPoll);
   /* set server specific data */
   assert (pTeam  != NULL);
   team->pTeam =  pTeam;
   team->cTeam = *pTeam;
   /* sprite with team state */
-  team->sSprite = CreateTextSprite (teamText[*pTeam], (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X, (CELL_H/2) * BASE_Y,
-				    FF_HOST_NAME_FOCUS, SPM_MAPPED);
+  team->sSprite = CreateTextSprite (teamText[*pTeam], (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+  /* sprite with team requests */
+  team->srSprite = NULL;
+  /* sprite with team requests*/
+  team->rSprite = NULL;
+  /* graphics */
+  MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
+  return &team->item;
+} /* MenuCreateTeam */
+
+/************************
+ * team item for server *
+ ************************/
+
+/*
+ * team receives focus
+ */
+static void
+MenuServerTeamFocus (XBMenuItem *ptr, XBBool flag)
+{
+  MenuTeamFocusShared(ptr, flag);
+
+} /* MenuServerTeamFocus */
+
+/*
+ * team item is selected
+ */
+static void
+MenuServerTeamSelect (XBMenuItem *ptr)
+{
+  XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
+
+  assert (NULL != team);
+  assert (NULL != team->pTeam);
+  if(*team->pTeam < NUM_XBTS-1) { *team->pTeam=*team->pTeam+1;} else { *team->pTeam=1;}
+} /* MenuTeamSelect */
+
+/*
+ * team item mouse event
+ */
+static void
+MenuServerTeamMouse (XBMenuItem *ptr, XBEventCode code)
+{
+  if (code == XBE_MOUSE_1) {
+    MenuServerTeamSelect (ptr);
+  }
+} /* MenuTeamMouse */
+
+/*
+ * polling a team item
+ */
+static void
+MenuServerTeamPoll (XBMenuItem *ptr)
+{
+  MenuTeamPollShared(ptr);
+} /* MenuServerTeamPoll */
+
+/*
+ * create team item for server
+ */
+XBMenuItem *
+MenuCreateServerTeam (int x, int y, int w, XBTeamState *pTeam)
+{
+  /* create item */
+  XBMenuTeamItem *team = calloc (1, sizeof (*team));
+  assert (team != NULL);
+  MenuSetItem (&team->item, MIT_Team, x, y, w, CELL_H, MenuServerTeamFocus, MenuServerTeamSelect, MenuServerTeamMouse, MenuServerTeamPoll);
+  /* set server specific data */
+  assert (pTeam  != NULL);
+  team->pTeam =  pTeam;
+  team->cTeam = *pTeam;
+  /* sprite with team state */
+  team->sSprite = CreateTextSprite (teamText[*pTeam], (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+  /* sprite with current team request */
+  team->srSprite = NULL;
+  /* sprite with team requests*/
+  team->rSprite = NULL;
   /* graphics */
   MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
   return &team->item;
@@ -583,6 +784,9 @@ MenuDeleteHost (XBMenuItem *item)
   if (NULL != host->rSprite) {
     DeleteSprite (host->rSprite);
   }
+  if (NULL != host->srSprite) {
+    DeleteSprite (host->srSprite);
+  }
 } /* MenuDeleteHost */
 
 /*
@@ -596,6 +800,12 @@ MenuDeleteTeam (XBMenuItem *item)
   assert (NULL != team);
   assert (NULL != team->sSprite);
   DeleteSprite (team->sSprite);
+  if (NULL != team->rSprite) {
+    DeleteSprite (team->rSprite);
+  }
+  if (NULL != team->srSprite) {
+    DeleteSprite (team->srSprite);
+  }
 } /* MenuDeleteTeam */
 
 /*

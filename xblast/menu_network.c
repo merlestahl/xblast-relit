@@ -636,7 +636,8 @@ static void
 CreateTeamItems ()
 {
   int client = 0;
-  int c,r      = MENU_TOP;
+  int c = MENU_TOP;
+  int r = MENU_TOP;
   r -= CELL_H;
   for (client = 0; client < MAX_PLAYER; client++) {
     if (client % 3 == 0) {
@@ -646,8 +647,8 @@ CreateTeamItems ()
       c += 4*CELL_W;
     }
     if (teamMode) {
-      teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],1); 
-      teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],1);
+      teamItem[client][0] = MenuAddServerTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0]);
+      teamItem[client][1] = MenuAddServerTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1]);
       MenuSetActive (teamItem[client][0], XBFalse);
       MenuSetActive (teamItem[client][1], XBFalse);
     }
@@ -660,9 +661,9 @@ CreateTeamItems ()
 static void
 CreateHostItems (XBBool server)
 {
-  int x, y;
   int client = 0;
-  int c, r      = MENU_TOP;
+  int c      = MENU_TOP;
+  int r      = MENU_TOP;
 
   r -= CELL_H;
   for (client = 0; client < MAX_PLAYER; client++) {
@@ -673,15 +674,15 @@ CreateHostItems (XBBool server)
       c += 4*CELL_W;
     }
     if (0 == client) {
-      if(teamMode && server) {
-	teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],server);
-	teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],server);
+      if (teamMode && server) {
+	teamItem[client][0] = MenuAddServerTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0]);
+	teamItem[client][1] = MenuAddServerTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1]);
 	if (!playerValid[0][1]) { MenuSetActive (teamItem[client][1], XBFalse); }
       }
     } else {
       if(teamMode && server) {
-	teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],1); 
-	teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],1);
+	teamItem[client][0] = MenuAddServerTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0]);
+	teamItem[client][1] = MenuAddServerTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1]);
       }
     }
     MenuAddTag (c - 2*CELL_W/2, r + 2*CELL_H/2, 2*CELL_W, &playerName[client][0]);
@@ -690,6 +691,22 @@ CreateHostItems (XBBool server)
 } /* CreateHostItems */
 
 #elif defined(STATES)
+
+/*
+ * team change handler
+ */
+static XBBool
+TeamChangeLocal (unsigned id, XBTeamState *state) {
+  return XBFalse;
+} /* TeamChangeLocal */
+
+/*
+ * team update handler
+ */
+static XBBool
+TeamStateUpdate (unsigned id, XBTeamState *state, XBTeamState *request) {
+  return XBFalse;
+} /* TeamStateUpdate */
 
 /*
  * create STATES team items in menu
@@ -701,12 +718,12 @@ CreateTeamItems ()
   int client = 0;
   int c,r      = MENU_TOP;
   for (y = 0; y < 3; y ++) {
-    c = 5 * CELL_W / 2;
+    c = 3 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
       /* host */
-      if(teamMode) {
-	teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],0); 
-	teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],0); 
+      if (teamMode) {
+	teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 3*CELL_W, client, TeamChangeLocal, TeamStateUpdate);
+	teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 3*CELL_W, client, TeamChangeLocal, TeamStateUpdate);
 	MenuSetActive (teamItem[client][0], XBFalse);
 	MenuSetActive (teamItem[client][1], XBFalse);
       }
@@ -738,17 +755,28 @@ PingUpdate (unsigned id, int *ping) {
 } /* PingUpdate */
 
 /*
- * handle host state requests by host item
+ * handle host state changes
  */
 static XBBool
-LocalHostStateRequest (unsigned id, XBHostState *cur, XBHostState *req, XBBool click) {
+HostChangeLocal (unsigned id, XBHostState *cur) {
   assert (id < MAX_HOSTS);
-  Dbg_Out("current host state = %u:%u, %s\n", id, *cur, click ? "clicked" : "update");
   if (GetIsServer()) {
   } else {
   }
   return XBFalse;
-} /* LocalHostStateRequest */
+} /* HostChangeLocal */
+
+/*
+ * handle host state update requests
+ */
+static XBBool
+HostStateUpdate (unsigned id, XBHostState *cur, XBHostState *req, int *ping) {
+  assert (id < MAX_HOSTS);
+  if (GetIsServer()) {
+  } else {
+  }
+  return XBFalse;
+} /* HostChangeLocal */
 
 /*
  * create STATES host items in menu
@@ -760,14 +788,17 @@ CreateHostItems (XBBool server)
   unsigned client = 0;
   int c, r      = MENU_TOP;
   for (y = 0; y < MAX_PLAYER / 2; y ++) {
-    c = 5 * CELL_W / 2;
+    c = 3 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
-      hostItem[client] = MenuAddHost(c,r, 4*CELL_W, client, (const char **) hostName, PingUpdate, LocalHostStateRequest);
+      hostItem[client] = MenuAddHost(c+1*CELL_W,r, 4*CELL_W, client, (const char **) hostName, HostChangeLocal, HostStateUpdate);
+      MenuAddTag (c, r + 2*CELL_H/2, 2*CELL_W, &playerName[client][0]);
+      MenuAddTag (c, r + 3*CELL_H/2, 2*CELL_W, &playerName[client][1]);
       client ++;
       c += 6*CELL_W;
     }
     r += 2*CELL_H;
   }
+  CreateTeamItems ();
 } /* CreateHostItems */
 
 #else
@@ -785,9 +816,9 @@ CreateTeamItems ()
     c = 5 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
       /* host */
-      if(teamMode) {
-	teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],0); 
-	teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],0); 
+      if (teamMode) {
+	teamItem[client][0] = MenuAddPeerTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0]);
+	teamItem[client][1] = MenuAddPeerTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1]);
 	MenuSetActive (teamItem[client][0], XBFalse);
 	MenuSetActive (teamItem[client][1], XBFalse);
       }
@@ -797,6 +828,7 @@ CreateTeamItems ()
     r += 2*CELL_H;
   }
 } /* CreateTeamItems */
+
 /*
  * create standard host items in menu
  */
@@ -817,25 +849,25 @@ CreateHostItems (XBBool server)
       if (0 == client) {
 	hostItem[client] = MenuAddServer (c, r, 4*CELL_W, (const char **) hostName + client);
 	if(teamMode && server) {
-	  teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],server);
-	  teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],server);
+	  teamItem[client][0] = MenuAddServerTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0]);
+	  teamItem[client][1] = MenuAddServerTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1]);
 	  if (!playerValid[0][1]) { MenuSetActive (teamItem[client][1], XBFalse); }
 	}
       } else {
 	if (server) {
 	  hostItem[client] = MenuAddClient (c, r, 4*CELL_W, (const char **) hostName + client, hostState + client, hostPing + client);
 	  if(teamMode && server) {
-	    teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],1); 
-	    teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],1);
+	    teamItem[client][0] = MenuAddServerTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0]);
+	    teamItem[client][1] = MenuAddServerTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1]);
 	  }
 	} else {
 	  hostItem[client] = MenuAddPeer (c, r, 4*CELL_W, (const char **) hostName + client, hostState + client, hostPing + client);
 	  if(teamMode && server) {
-	    teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],0);
-	    teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],0);
+	    teamItem[client][0] = MenuAddPeerTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0]);
+	    teamItem[client][1] = MenuAddPeerTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1]);
 	  }
 	}
-	if(teamMode && server) { 
+	if (teamMode && server) {
 	  MenuSetActive (teamItem[client][0], XBFalse);
 	  MenuSetActive (teamItem[client][1], XBFalse);
 	}

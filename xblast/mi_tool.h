@@ -79,9 +79,11 @@ typedef enum {
   NUM_XBTS
 } XBTeamState;
 
-typedef XBBool (*XBHSPingFunc) (unsigned id, int *ping);
-typedef XBBool (*XBHSRequestFunc) (unsigned id, XBHostState *cur, XBHostState *req, XBBool click);
+typedef XBBool (* XBHSChangeFunc) (unsigned, XBHostState *);
+typedef XBBool (* XBHSUpdateFunc) (unsigned, XBHostState *, XBHostState *, int *);
 
+typedef XBBool (* XBTSChangeFunc) (unsigned, XBTeamState *);
+typedef XBBool (* XBTSUpdateFunc) (unsigned, XBTeamState *, XBTeamState *);
 
 /*
  * global prototypes
@@ -123,11 +125,16 @@ extern MENU_ID MenuAddCyclic (MIC_cyclic func, void *par);
 extern MENU_ID MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, int min, int max);
 extern MENU_ID MenuAddTag (int x, int y, int w, const char **pText);
 
-extern MENU_ID MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSPingFunc pingFunc, XBHSRequestFunc reqFunc);
+/* host items for server/client wait menus */
+extern MENU_ID MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc);
 extern MENU_ID MenuAddServer (int x, int y, int w, const char **pText);
-extern MENU_ID MenuAddTeam (int x, int y, int w, XBTeamState *pTeam, int server);
 extern MENU_ID MenuAddClient (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing);
 extern MENU_ID MenuAddPeer   (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing);
+
+/* team items for server/client wait menus */
+extern MENU_ID MenuAddTeam (int x, int y, int w, unsigned id, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc);
+extern MENU_ID MenuAddServerTeam (int x, int y, int w, XBTeamState *pTeam);
+extern MENU_ID MenuAddPeerTeam (int x, int y, int w, XBTeamState *pTeam);
 
 extern MENU_ID MenuAddStatHeader (int x, int y, int w, const char *title);
 extern MENU_ID MenuAddStatEntry (int x, int y, int w, const XBStatData *pStat, MIC_button func, void *funcData);
