@@ -147,10 +147,12 @@ ReadBrowse (XBComm *comm)
   }
   /* try to strip browse layer */
   if (XBBT_None != BrowseTele_Parse (&tele, data, len) ) {
+    Net_DeleteDatagram(rcv);
     Dbg_Browse("data extracted successfully, passing to parser!\n");
     assert (NULL != bComm->receiveFunc);
     (*bComm->receiveFunc) (bComm, &tele, host, port);
   } else {
+    Net_DeleteDatagram(rcv);
     Dbg_Browse("no browse layer or unknown browse data, ignoring datagram\n");
     assert (NULL != bComm->eventFunc);
     return (*bComm->eventFunc) (bComm, XBBE_Browse) ? XCR_Error : XCR_OK;
