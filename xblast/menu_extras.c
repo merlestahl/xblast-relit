@@ -80,8 +80,12 @@ XBBool CreateCentralStatMenu (void *par);
 
 char stat0[256];
 
+/***************************
+ * generic statistics menu *
+ ***************************/
+
 /*
- * Forward in selection
+ * forward in selection
  */
 static XBBool
 ButtonForward (void *par)
@@ -93,7 +97,7 @@ ButtonForward (void *par)
 } /* ButtonForward */
 
 /*
- * Forward in selection
+ * backward in selection
  */
 static XBBool
 ButtonBackward (void *par)
@@ -103,12 +107,12 @@ ButtonBackward (void *par)
     firstStat = 0;
   }
   return CreateStatMenu (par);
-} /* ButtonForward */
+} /* ButtonBackward */
 
 /*
  * back to extras menu
  */
-XBBool
+static XBBool
 ButtonBack (void *par)
 {
   MIC_button func = (MIC_button) par;
@@ -128,7 +132,7 @@ ButtonBack (void *par)
 } /* ButtonBack */
 
 /*
- *
+ * draw generic statistics menu
  */
 static XBBool
 CreateStatMenu (void *par)
@@ -155,10 +159,14 @@ CreateStatMenu (void *par)
   MenuSetLinks ();
   /* that's all*/
   return XBFalse;
-} /* CreateStatList */
+} /* CreateStatMenu */
+
+/*********************
+ * Player Statistics *
+ *********************/
 
 /*
- * create single player statistics menu
+ * create menu with info for selected player
  */
 XBBool
 CreateSinglePlayerStatMenu (void *par)
@@ -197,8 +205,12 @@ CreatePlayerStatMenu (void *par)
   return CreateStatMenu ("Player");
 } /* CreatePlayerStatMenu */
 
+/********************
+ * level statistics *
+ ********************/
+
 /*
- * create single level statistics menu
+ * create menu with info for a selected level
  */
 XBBool
 CreateSingleLevelStatMenu (void *par)
@@ -236,6 +248,11 @@ CreateLevelStatMenu (void *par)
   selectFunc = CreateSingleLevelStatMenu;
   return CreateStatMenu ("Level");
 } /* CreateLevelStatMenu */
+
+
+/**********************
+ * central statistics *
+ **********************/
 
 /*
  * XBCC Forward in selection
@@ -284,6 +301,9 @@ ButtonCentralBack (void *par)
   return (*func) (NULL);
 } /* ButtonBack */
 
+/*
+ * draw menu with player info from central
+ */
 static XBBool
 CreatePlayerInfoMenu (void *par)
 {
@@ -310,10 +330,10 @@ CreatePlayerInfoMenu (void *par)
 
   MenuSetAbort  (MenuAddHButton (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Back", CreateCentralStatMenu, NULL) );
   return XBFalse;
-}
+} /* CreatePlayerInfoMenu */
 
 /*
- *
+ * draw the central statistics menu
  */
 static XBBool
 CreateCentralMenu (void *par)
@@ -357,7 +377,7 @@ XBBool
 CreateCentralStatMenu (void *par)
 {
   /* get play list */
-  if(!centralDat) {
+  if (!centralDat) {
     datCentral = CreateCentralStat (&numStat);
     firstStat  = 0;
   }
@@ -370,7 +390,9 @@ CreateCentralStatMenu (void *par)
   return CreateCentralMenu ("Players");
 } /* CreateLevelStatMenu */
 
-/* XBCC */
+/*****************
+ * demo playback *
+ *****************/
 
 /*
  * demo button
@@ -421,7 +443,7 @@ ButtonDemoBackward (void *par)
 } /* ButtonForward */
 
 /*
- *
+ * show demo playback menu
  */
 static XBBool
 CreateDemoMenu (void *par)
@@ -458,12 +480,23 @@ CreateDemoMenu (void *par)
   return XBFalse;
 } /* CreateDemoMenu */
 
+
+/*****************************
+ * update central statistics *
+ *****************************/
+
+/*
+ * abort the update
+ */
 static XBBool
 ButtonAbortUpdate (void *par) {
   User_Disconnect();
   return CreateExtrasMenu (NULL);
-}
+} /* ButtonAbortUpdate */
 
+/*
+ * update the display with current receive count
+ */
 static void
 PollForPlayers (void *par)
 {
@@ -479,9 +512,11 @@ PollForPlayers (void *par)
     sprintf(stat0,"Received %i player(s)", n);
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
   }
-}
+} /* PollforPlayers */
 
-
+/*
+ * create the update menu
+ */
 static XBBool
 CreateCentralUpdateMenu (void *par)
 {
@@ -492,9 +527,9 @@ CreateCentralUpdateMenu (void *par)
   MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Update statistics");
   /* connect to central */
   RetrieveCentralSetup (&central);
-  if(User_Connect(&central)) {
+  if (User_Connect(&central)) {
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(2), 10*CELL_W, "Please wait...");
-    sprintf(stat0,"Recieved %i player(s)",0);
+    sprintf(stat0,"Received %i player(s)",0);
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
     MenuSetAbort  (MenuAddHButton ( 8*CELL_W/2, MENU_BOTTOM, 7*CELL_W, "Abort Update", ButtonAbortUpdate, par) );
     /* poll function */
@@ -508,14 +543,21 @@ CreateCentralUpdateMenu (void *par)
   MenuSetLinks ();
   /* that's all*/
   return XBFalse;
-}
+} /* CreateCentralUpdateMenu */
 
+/***************
+ * extras menu *
+ ***************/
+
+/*
+ * exit button
+ */
 static XBBool
 ButtonExitExtras (void *par) {
   User_Disconnect();
   FinishPlayerCentral();
   return CreateMainMenu (NULL);
-}
+} /* ButtonExitExtras */
 
 /*
  * create the extras menu
