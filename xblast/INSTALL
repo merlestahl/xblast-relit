@@ -2,25 +2,34 @@ PUBLIC INSTALLATION
  
  Assuming you have root access to the host
  
- o  type "xmkmf -a" to create the Makefile from the Imakefile
- 
- o  type "make" to build the programm xblast
- 
- o  "make -k install" to build and install the programm
- 
- o  type "make install.man" to install the manpage
+ o  configure --prefix=/usr/share/games --with-otherdatadir=/usr/share/games
+
+ o  make; make install;
+
+
  
 PRIVATE INSTALLATION
  
  No root access or no writable X11 directory tree
+
+ o  configure; make; ./xblast
+
  
- o  Create a directory for the XBlast files (e.g. ~/.xblast /usr/local/xblast)
- 
- o  Load Imakefile into an editor
- 
- o  Change the variables XBLASTDIR and XAPPLOADDIR to the above path
- 
- o  Do the same for Imakefile in the subdirectories bitmap, image, sound and
-    in their subdirectories
- 
- o  Now follow the public installation routine
+SOUND SUPPORT
+
+ o  configure --enable-sound
+
+MINI SUPPORT
+
+
+ o  configure --enable-mini
+
+SMPF SUPPORT 
+
+
+ o  configure --enable-SMPF
+
+
+for more informations read README or pass by:
+http://irc.xblast-center.com
+http://xblast.sf.net
