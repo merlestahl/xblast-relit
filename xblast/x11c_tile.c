@@ -207,6 +207,10 @@ GUI_LoadBlockRgb (int id, const char *name)
   assert (pixBlock[id] == None);
 
   pixBlock[id] = ReadRgbPixmap (imgPathBlock, name);
+  if(pixBlock[id]==None){
+    fprintf(stderr," Faile to load rgb Block %s.ppm \n",name);
+     pixBlock[id] =ReadRgbPixmap (imgPathBlock, "unknown-file");
+  }
 } /* GUI_LoadBlock */
 
 /*
@@ -220,6 +224,10 @@ GUI_LoadBlockCch (int id, const char *name, XBColor fg, XBColor bg, XBColor add)
   assert (pixBlock[id] == None);  
 
   pixBlock[id] = ReadCchPixmap (imgPathBlock, name, fg, bg, add);
+  if(pixBlock[id]==None){
+    fprintf(stderr," Faile to load Block %s.ppm \n",name);
+    pixBlock[id] = ReadCchPixmap (imgPathBlock, "unknown-file", fg, bg, add);
+  }
 } /* GUI_LoadBlock */
 
 /*

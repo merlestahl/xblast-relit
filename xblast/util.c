@@ -180,8 +180,8 @@ CreateFileList (const char *path, const char *ext)
   assert (NULL != path);
   assert (NULL != ext);
   assert ('.'  != ext[0]);
-  assert ('.'  != path[0]);
-  assert ('/'  != path[0]);
+  //assert ('.'  != path[0]);
+  // assert ('/'  != path[0]);
   /* set load paths if needed */
   if (! initPath) {
     InitPaths ();

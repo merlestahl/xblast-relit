@@ -542,6 +542,10 @@ CreateSetupItems (int x, CFGGameSetup *gameSetup, XBBool networkGame)
     MenuAddComboInt  (x, MENU_ROW (6), 5*CELL_W, "Team Mode:",       2*CELL_W, (int *) &gameSetup->teamMode, teamModeList);
     MenuAddComboBool (x, MENU_ROW (7), 5*CELL_W, "Rated Game:",      2*CELL_W, &gameSetup->rated); // XBCC
   }
+  else{
+    MenuAddComboBool (x, MENU_ROW (6), 5*CELL_W, "Bot:", 2*CELL_W, &gameSetup->bot);
+
+  }
 } /* CreateSetupItems */
 
 static void
@@ -690,6 +694,8 @@ CreateJoinNetGameMenu (void *par)
   CreatePlayerItems (2*CELL_W);
   /* demo recording */
   MenuAddComboBool (8*CELL_W, MENU_ROW (0), 5*CELL_W, "Record Demo:", 2*CELL_W, &gameSetup.recordDemo);
+/* bot */
+  MenuAddComboBool (8*CELL_W, MENU_ROW (1), 5*CELL_W, "bot:", 2*CELL_W, &gameSetup.bot);
   /* Buttons */
   MenuSetAbort    (MenuAddHButton ( 4 * CELL_W/2, MENU_BOTTOM, 5*CELL_W, "Back",        ButtonMainMenu,    NULL) );
   idButtonCentral= MenuAddHButton (17 * CELL_W/2, MENU_ROW(6), 5*CELL_W, "Search Central",ButtonSearchCentral, par);

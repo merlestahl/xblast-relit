@@ -188,12 +188,19 @@ XBMenuItem *
 MenuGetMouseItem (int x, int y)
 {
   /* on which item are we */
+  /*
   assert (x >= 0);
   assert (x < MENU_COLS);
   assert (y >= 0);
   assert (y < MENU_ROWS);
   return mouseMap[x][y];
-} /* SetMousePosition */
+  */
+  /* CHANGED TO MAKE X-BRESSE HAPPY */
+  if((x >= 0) && (x < MENU_COLS) && (y >= 0) && (y < MENU_ROWS)) {
+    return mouseMap[x][y];
+  } else {
+    return NULL;
+  }} /* SetMousePosition */
 
 /*
  * end of file mi_base.c

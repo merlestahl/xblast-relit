@@ -84,7 +84,9 @@ typedef struct _bmplayer {
   int choice_bomb_type ;
   int bombs;
   int PID; // XBCC
-  unsigned int extra_flags;
+  int suck_button;
+  unsigned int iniextra_flags;
+  unsigned int revextra_flags;
   int special_bombs;
   XBBool remote_control;
   XBBool kick;

@@ -22,6 +22,7 @@
  */
 #include "game_local.h"
 
+#include "bot.h"
 #include "random.h"
 #include "atom.h"
 #include "bomb.h"
@@ -50,6 +51,8 @@ LocalRunLevel (int numActive, const DBRoot *level)
   int 	       pauseStatus;
   int 	       lastTeam;
   int 	       frameTime;
+  int          winner,counter;
+  BMPlayer         *ps;
   const char  *msg;
   XBEventData  eData;
 
@@ -58,6 +61,7 @@ LocalRunLevel (int numActive, const DBRoot *level)
   /* necesary inits */
   Dbg_Out ("Level playing is: %s\n", GetLevelName(level));
 
+  winner      = -1;
   gameTime    =  0;
   pauseStatus = -1;
   lastTeam    = -1;
@@ -117,6 +121,9 @@ LocalRunLevel (int numActive, const DBRoot *level)
       gameTime ++;
       /* do the game */
       GameTurn (gameTime, localGame.players.num, &numActive);
+      if(localGame.setup.bot){
+	gestionBot (player_stat,localAction,1,localGame.players.num);
+      }
       /* record actions for demo data */
       if (localGame.setup.recordDemo) {
 	DemoRecordFrame (gameTime, localAction);
@@ -133,9 +140,18 @@ LocalRunLevel (int numActive, const DBRoot *level)
   } while ( gameTime < GAME_TIME && 
 	    numActive > 0 && 
 	    ( numActive > 1 || NumberOfExplosions () != 0) );
-  /* finish demo file if needed */
+ 
+  LevelResult (gameTime, &lastTeam, localGame.players.num, level, XBFalse);
+ if (lastTeam <= MAX_PLAYER) {
+	for (ps = player_stat,counter=1; ps < player_stat +localGame.players.num; ps ++,counter++) {
+	  if (ps->team == lastTeam) {
+	    winner=counter;
+	  }
+	}
+      }  
+/* finish demo file if needed */
   if (localGame.setup.recordDemo) {
-    DemoFinishLevel (gameTime);
+    DemoFinishLevel (gameTime,winner);
   }
   /* calc result etc */
   msg = LevelResult (gameTime, &lastTeam, localGame.players.num, level, XBTrue);

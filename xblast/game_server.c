@@ -87,14 +87,15 @@ UpdatePlayerLink (void)
 /*
  * wait for message from all clients
  */
-static void 
+static XBBool
 WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 {
-  int            i, num;
+  int            i,j, num;
   unsigned       id;
   XBEventData    eData;
   XBNetworkEvent netEvent;
   XBBool         playerWait[MAX_PLAYER];
+  XBBool         async=XBFalse;
   
   /* for which players do we wait */
   memcpy (playerWait, playerLinked, sizeof (playerWait));
@@ -125,6 +126,10 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	  netEvent == XBNW_Error ||
 	  netEvent == XBNW_Disconnected) {
 	XBPlayerHost host = XBPH_Client1 + id - 1;
+
+	if(waitEvent>=XBNW_P0)
+	  fprintf(stderr," player won here %i remote %i\n",waitEvent,netEvent);
+	
 	for (i = 0; i < serverGame.players.num; i ++) {
 	  if (serverGame.players.host[i] == host) {
 	    playerWait[i] = XBFalse;
@@ -135,22 +140,41 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	    }
 	  }
 	}
-      }
+      }else
+	{//	fprintf(stderr," waitEvent %i netEvent %i\n",waitEvent,netEvent);
+	  if(waitEvent>=XBNW_P0){
+	    if(netEvent>=XBNW_P0){
+	      for(j=0;j<8;j++){
+		if(XBNW_MAX-j==netEvent){
+		  fprintf(stderr," async player won here %i remote %i\n",waitEvent,netEvent);
+		async=XBTrue;
+		}
+	      }
+	    }
+	  }
+	}
     }
-  } while (num > 0);
+  } while (num > 0); 
+  return async;
 } /* WaitForClientEvent */
 
 /*
  * server wants to synchronize with clients
  */
-static void
+static XBBool
 SyncWithClients (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
 {
   if (showMsg) {
     SetMessage ("Waiting for others ...", XBTrue);
   }
-  WaitForClientEvent (syncEvent, needFlush);
-  Server_SendSync (syncEvent);
+  if(WaitForClientEvent (syncEvent, needFlush))
+    {	fprintf(stderr," sending level ERROR \n");
+      Server_SendSync (XBNW_P7);
+      return XBFalse;
+    }else{
+      Server_SendSync (syncEvent);
+      return XBTrue;
+    }
 } /* SyncWithClients */
 
 /*
@@ -197,14 +221,16 @@ ServerRunLevel (int numActive, const DBRoot *level)
 {
   int 	       gameTime;
   int 	       pauseStatus;
-  int 	       lastTeam;
+  int 	       lastTeam, counter,event,winner;
   int 	       frameTime;
+  BMPlayer         *ps;
   const char  *msg;
   XBEventData  eData;
 
   /* sanity check */
   assert (level != NULL);
   /* necesary inits */
+  winner      = -1;
   gameTime    = 0;
   pauseStatus = -1;
   lastTeam    = -1;
@@ -268,20 +294,34 @@ ServerRunLevel (int numActive, const DBRoot *level)
   } while (gameTime < GAME_TIME && 
 	   numActive > 0 && 
 	   (numActive > 1 || NumberOfExplosions () != 0) );
-  /* finisg demo file if needed */
-  if (serverGame.setup.recordDemo) {
-    DemoFinishLevel (gameTime);
-  }
   /* tell client game ist over */
   Server_FinishPlayerAction (gameTime + 1);
-  /* wait for clients to acknowledge */
-  SyncWithClients (XBNW_SyncLevelResult, XBTrue, XBFalse);
   /* calc result etc */
-  msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
+  LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBFalse);
+  event=XBNW_P0;
+   if (lastTeam <= MAX_PLAYER) {
+	for (ps = player_stat,counter=1; ps < player_stat +serverGame.players.num; ps ++,counter++) {
+	  if (ps->team == lastTeam) {
+	    event=XBNW_P0+counter;
+	    winner=counter;
+	  }
+	}
+      } 
+/* finisg demo file if needed */
+  if (serverGame.setup.recordDemo) {
+    DemoFinishLevel (gameTime,winner);
+  }
+  /* wait for clients to acknowledge */
+  // SyncWithClients (XBNW_SyncLevelResult, XBTrue, XBFalse);
+ 
+   fprintf(stderr,"Level End  wainting event %i \n",event);
+   if(SyncWithClients (event, XBTrue, XBFalse)){
+ msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
   /* show message and winner Animation */
   if (! LevelEnd (serverGame.players.num, lastTeam, msg, XBTrue) ) {
     lastTeam = -1;
   }
+   }
   /* clean up */
  Exit:
   FinishLevel ();
@@ -314,7 +354,7 @@ RunServerGame (void)
   int            teamActive;
   int            i, maxNumWins;
   int            numActive;
-  int reinco;
+  int reinco,winner;
   int pa[MAX_PLAYER];
   XBBool         initDone  = XBFalse;
   XBBool         centralConnect=XBFalse; // XBCC
@@ -402,6 +442,7 @@ RunServerGame (void)
     for (i = 0; i < serverGame.players.num; i ++) {
       if (player_stat[i].victories > maxNumWins) {
 	maxNumWins = player_stat[i].victories;
+	winner=i;
       }
     }
     /* sync before showing score board */

@@ -37,6 +37,7 @@ extern XBAtom atomBackpack;
 extern XBAtom atomBody;
 extern XBAtom atomBombClick;
 extern XBAtom atomBombs;
+extern XBAtom atomBot;
 extern XBAtom atomBottom;
 extern XBAtom atomBrowseLan;
 extern XBAtom atomCentral; // XBCC
@@ -172,6 +173,7 @@ extern XBAtom atomType;
 extern XBAtom atomUseStopKey;
 extern XBAtom atomWallClick;
 extern XBAtom atomWin32;
+extern XBAtom atomWinner;
 extern XBAtom atomWins;
 extern XBAtom atomX11;
 extern XBAtom atomXBCCRating;      // XBCC

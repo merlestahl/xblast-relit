@@ -1,0 +1,424 @@
+# Makefile.in generated automatically by automake 1.4-p4 from Makefile.am
+
+# Copyright (C) 1994, 1995-8, 1999 Free Software Foundation, Inc.
+# This Makefile.in is free software; the Free Software Foundation
+# gives unlimited permission to copy and/or distribute it,
+# with or without modifications, as long as this notice is preserved.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY, to the extent permitted by law; without
+# even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+# PARTICULAR PURPOSE.
+
+
+SHELL = @SHELL@
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+VPATH = @srcdir@
+prefix = @prefix@
+exec_prefix = @exec_prefix@
+
+bindir = @bindir@
+sbindir = @sbindir@
+libexecdir = @libexecdir@
+datadir = @datadir@
+sysconfdir = @sysconfdir@
+sharedstatedir = @sharedstatedir@
+localstatedir = @localstatedir@
+libdir = @libdir@
+infodir = @infodir@
+mandir = @mandir@
+includedir = @includedir@
+oldincludedir = /usr/include
+
+DESTDIR =
+
+pkgdatadir = $(datadir)/@PACKAGE@
+pkglibdir = $(libdir)/@PACKAGE@
+pkgincludedir = $(includedir)/@PACKAGE@
+
+top_builddir = .
+
+ACLOCAL = @ACLOCAL@
+AUTOCONF = @AUTOCONF@
+AUTOMAKE = @AUTOMAKE@
+AUTOHEADER = @AUTOHEADER@
+
+INSTALL = @INSTALL@
+INSTALL_PROGRAM = @INSTALL_PROGRAM@ $(AM_INSTALL_PROGRAM_FLAGS)
+INSTALL_DATA = @INSTALL_DATA@
+INSTALL_SCRIPT = @INSTALL_SCRIPT@
+transform = @program_transform_name@
+
+NORMAL_INSTALL = :
+PRE_INSTALL = :
+POST_INSTALL = :
+NORMAL_UNINSTALL = :
+PRE_UNINSTALL = :
+POST_UNINSTALL = :
+build_alias = @build_alias@
+build_triplet = @build@
+host_alias = @host_alias@
+host_triplet = @host@
+target_alias = @target_alias@
+target_triplet = @target@
+CC = @CC@
+LEX = @LEX@
+MAKEINFO = @MAKEINFO@
+PACKAGE = @PACKAGE@
+VERSION = @VERSION@
+YACC = @YACC@
+
+bin_PROGRAMS = xblast
+xblast_SOURCES = xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c 	color.c status.c player.c action.c bomb.c event.c image.c 	shrink.c func.c info.c ini_file.c atom.c scramble.c 	demo.c debug.c level.c random.c 	game_local.c game_demo.c game_server.c game_client.c game.c	menu.c menu_player.c menu_level.c menu_control.c menu_game.c	menu_network.c menu_extras.c	mi_tool.c mi_base.c mi_button.c mi_color.c mi_combo.c mi_cyclic.c	mi_host.c mi_int.c mi_keysym.c mi_label.c mi_player.c mi_string.c 	mi_tag.c mi_toggle.c mi_map.c mi_stat.c	client.c server.c network.c com.c browse.c	com_to_server.c com_listen.c com_to_client.c com_stream.c 	com_dg_client.c com_dg_server.c com_dgram.c 	com_query.c com_browse.c com_reply.c com_base.c 	net_socket.c net_tele.c net_dgram.c 	central.c com_newgame.c com_to_central.c com_from_central.c com_central.c user.c dat_rating.c 	cfg_main.c cfg_level.c cfg_player.c cfg_game.c cfg_control.c 	cfg_stat.c cfg_demo.c cfg_xblast.c	x11_common.c x11_event.c x11_atom.c x11_config.c x11_msgbox.c	x11c_init.c x11c_image.c x11c_text.c x11c_tile.c x11c_sprite.c 	x11c_pixmap.c x11_sound.c x11_socket.c x11_joystick.c  bot.c
+xblst_OBJS = xblast.o util.o str_util.o intro.o introdat.o map.o sprite.o 	color.o status.o player.o bomb.o action.o event.o image.o 	shrink.o func.o info.o ini_file.o atom.o scramble.o 	demo.o debug.o level.o random.o 	game_local.o game_demo.o game_server.o game_client.o game.o	menu.o menu_player.o menu_level.o menu_control.o menu_game.o	menu_network.o menu_extras.o	mi_tool.o mi_base.o mi_button.o mi_color.o mi_combo.o mi_cyclic.o	mi_host.o mi_int.o mi_keysym.o mi_label.o mi_player.o mi_string.o        mi_tag.o mi_toggle.o mi_map.o mi_stat.o 	client.o server.o network.o com.o browse.o	com_to_server.o com_listen.o com_to_client.o com_stream.o 	com_dg_client.o com_dg_server.o com_dgram.o 	com_query.o com_browse.o com_reply.o com_base.o 	net_socket.o net_tele.o net_dgram.o 	central.o com_newgame.o com_to_central.o com_from_central.o com_central.o user.o dat_rating.o 	cfg_main.o cfg_level.o cfg_player.o cfg_game.o cfg_control.o	cfg_stat.o cfg_demo.o cfg_xblast.o	x11_common.o x11_event.o x11_atom.o x11_config.o x11_msgbox.o	x11c_init.o x11c_image.o x11c_text.o x11c_tile.o x11c_sprite.o 	x11c_pixmap.o x11_sound.o x11_socket.o x11_joystick.o  bot.o
+
+game_datadir = @game_datadir@
+ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
+mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
+CONFIG_CLEAN_FILES = 
+PROGRAMS =  $(bin_PROGRAMS)
+
+
+DEFS = @DEFS@ -I. -I$(srcdir) 
+CPPFLAGS = @CPPFLAGS@
+LDFLAGS = @LDFLAGS@
+LIBS = @LIBS@
+X_CFLAGS = @X_CFLAGS@
+X_LIBS = @X_LIBS@
+X_EXTRA_LIBS = @X_EXTRA_LIBS@
+X_PRE_LIBS = @X_PRE_LIBS@
+xblast_OBJECTS =  xblast.o util.o str_util.o intro.o introdat.o map.o \
+sprite.o color.o status.o player.o action.o bomb.o event.o image.o \
+shrink.o func.o info.o ini_file.o atom.o scramble.o demo.o debug.o \
+level.o random.o game_local.o game_demo.o game_server.o game_client.o \
+game.o menu.o menu_player.o menu_level.o menu_control.o menu_game.o \
+menu_network.o menu_extras.o mi_tool.o mi_base.o mi_button.o mi_color.o \
+mi_combo.o mi_cyclic.o mi_host.o mi_int.o mi_keysym.o mi_label.o \
+mi_player.o mi_string.o mi_tag.o mi_toggle.o mi_map.o mi_stat.o \
+client.o server.o network.o com.o browse.o com_to_server.o com_listen.o \
+com_to_client.o com_stream.o com_dg_client.o com_dg_server.o \
+com_dgram.o com_query.o com_browse.o com_reply.o com_base.o \
+net_socket.o net_tele.o net_dgram.o central.o com_newgame.o \
+com_to_central.o com_from_central.o com_central.o user.o dat_rating.o \
+cfg_main.o cfg_level.o cfg_player.o cfg_game.o cfg_control.o cfg_stat.o \
+cfg_demo.o cfg_xblast.o x11_common.o x11_event.o x11_atom.o \
+x11_config.o x11_msgbox.o x11c_init.o x11c_image.o x11c_text.o \
+x11c_tile.o x11c_sprite.o x11c_pixmap.o x11_sound.o x11_socket.o \
+x11_joystick.o bot.o
+xblast_LDADD = $(LDADD)
+xblast_DEPENDENCIES = 
+xblast_LDFLAGS = 
+CFLAGS = @CFLAGS@
+COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+CCLD = $(CC)
+LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@
+DIST_COMMON =  README AUTHORS COPYING ChangeLog INSTALL Makefile.am \
+Makefile.in NEWS acinclude.m4 aclocal.m4 config.guess config.sub \
+configure configure.in install-sh missing mkinstalldirs
+
+
+DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
+
+TAR = tar
+GZIP_ENV = --best
+DEP_FILES =  .deps/action.P .deps/atom.P .deps/bomb.P .deps/bot.P \
+.deps/browse.P .deps/central.P .deps/cfg_control.P .deps/cfg_demo.P \
+.deps/cfg_game.P .deps/cfg_level.P .deps/cfg_main.P .deps/cfg_player.P \
+.deps/cfg_stat.P .deps/cfg_xblast.P .deps/client.P .deps/color.P \
+.deps/com.P .deps/com_base.P .deps/com_browse.P .deps/com_central.P \
+.deps/com_dg_client.P .deps/com_dg_server.P .deps/com_dgram.P \
+.deps/com_from_central.P .deps/com_listen.P .deps/com_newgame.P \
+.deps/com_query.P .deps/com_reply.P .deps/com_stream.P \
+.deps/com_to_central.P .deps/com_to_client.P .deps/com_to_server.P \
+.deps/dat_rating.P .deps/debug.P .deps/demo.P .deps/event.P \
+.deps/func.P .deps/game.P .deps/game_client.P .deps/game_demo.P \
+.deps/game_local.P .deps/game_server.P .deps/image.P .deps/info.P \
+.deps/ini_file.P .deps/intro.P .deps/introdat.P .deps/level.P \
+.deps/map.P .deps/menu.P .deps/menu_control.P .deps/menu_extras.P \
+.deps/menu_game.P .deps/menu_level.P .deps/menu_network.P \
+.deps/menu_player.P .deps/mi_base.P .deps/mi_button.P .deps/mi_color.P \
+.deps/mi_combo.P .deps/mi_cyclic.P .deps/mi_host.P .deps/mi_int.P \
+.deps/mi_keysym.P .deps/mi_label.P .deps/mi_map.P .deps/mi_player.P \
+.deps/mi_stat.P .deps/mi_string.P .deps/mi_tag.P .deps/mi_toggle.P \
+.deps/mi_tool.P .deps/net_dgram.P .deps/net_socket.P .deps/net_tele.P \
+.deps/network.P .deps/player.P .deps/random.P .deps/scramble.P \
+.deps/server.P .deps/shrink.P .deps/sprite.P .deps/status.P \
+.deps/str_util.P .deps/user.P .deps/util.P .deps/x11_atom.P \
+.deps/x11_common.P .deps/x11_config.P .deps/x11_event.P \
+.deps/x11_joystick.P .deps/x11_msgbox.P .deps/x11_socket.P \
+.deps/x11_sound.P .deps/x11c_image.P .deps/x11c_init.P \
+.deps/x11c_pixmap.P .deps/x11c_sprite.P .deps/x11c_text.P \
+.deps/x11c_tile.P .deps/xblast.P
+SOURCES = $(xblast_SOURCES)
+OBJECTS = $(xblast_OBJECTS)
+
+all: all-redirect
+.SUFFIXES:
+.SUFFIXES: .S .c .o .s
+$(srcdir)/Makefile.in: Makefile.am $(top_srcdir)/configure.in $(ACLOCAL_M4) 
+	cd $(top_srcdir) && $(AUTOMAKE) --gnu Makefile
+
+Makefile: $(srcdir)/Makefile.in  $(top_builddir)/config.status $(BUILT_SOURCES)
+	cd $(top_builddir) \
+	  && CONFIG_FILES=$@ CONFIG_HEADERS= $(SHELL) ./config.status
+
+$(ACLOCAL_M4):  configure.in  acinclude.m4
+	cd $(srcdir) && $(ACLOCAL)
+
+config.status: $(srcdir)/configure.in $(CONFIG_STATUS_DEPENDENCIES)
+	$(SHELL) ./config.status --recheck
+$(srcdir)/configure: $(srcdir)/configure.in $(ACLOCAL_M4) $(CONFIGURE_DEPENDENCIES)
+	cd $(srcdir) && $(AUTOCONF)
+
+mostlyclean-binPROGRAMS:
+
+clean-binPROGRAMS:
+	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
+
+distclean-binPROGRAMS:
+
+maintainer-clean-binPROGRAMS:
+
+install-binPROGRAMS: $(bin_PROGRAMS)
+	@$(NORMAL_INSTALL)
+	$(mkinstalldirs) $(DESTDIR)$(bindir)
+	@list='$(bin_PROGRAMS)'; for p in $$list; do \
+	  if test -f $$p; then \
+	    echo "  $(INSTALL_PROGRAM) $$p $(DESTDIR)$(bindir)/`echo $$p|sed 's/$(EXEEXT)$$//'|sed '$(transform)'|sed 's/$$/$(EXEEXT)/'`"; \
+	     $(INSTALL_PROGRAM) $$p $(DESTDIR)$(bindir)/`echo $$p|sed 's/$(EXEEXT)$$//'|sed '$(transform)'|sed 's/$$/$(EXEEXT)/'`; \
+	  else :; fi; \
+	done
+
+uninstall-binPROGRAMS:
+	@$(NORMAL_UNINSTALL)
+	list='$(bin_PROGRAMS)'; for p in $$list; do \
+	  rm -f $(DESTDIR)$(bindir)/`echo $$p|sed 's/$(EXEEXT)$$//'|sed '$(transform)'|sed 's/$$/$(EXEEXT)/'`; \
+	done
+
+.s.o:
+	$(COMPILE) -c $<
+
+.S.o:
+	$(COMPILE) -c $<
+
+mostlyclean-compile:
+	-rm -f *.o core *.core
+
+clean-compile:
+
+distclean-compile:
+	-rm -f *.tab.c
+
+maintainer-clean-compile:
+
+xblast: $(xblast_OBJECTS) $(xblast_DEPENDENCIES)
+	@rm -f xblast
+	$(LINK) $(xblast_LDFLAGS) $(xblast_OBJECTS) $(xblast_LDADD) $(LIBS)
+
+tags: TAGS
+
+ID: $(HEADERS) $(SOURCES) $(LISP)
+	list='$(SOURCES) $(HEADERS)'; \
+	unique=`for i in $$list; do echo $$i; done | \
+	  awk '    { files[$$0] = 1; } \
+	       END { for (i in files) print i; }'`; \
+	here=`pwd` && cd $(srcdir) \
+	  && mkid -f$$here/ID $$unique $(LISP)
+
+TAGS:  $(HEADERS) $(SOURCES)  $(TAGS_DEPENDENCIES) $(LISP)
+	tags=; \
+	here=`pwd`; \
+	list='$(SOURCES) $(HEADERS)'; \
+	unique=`for i in $$list; do echo $$i; done | \
+	  awk '    { files[$$0] = 1; } \
+	       END { for (i in files) print i; }'`; \
+	test -z "$(ETAGS_ARGS)$$unique$(LISP)$$tags" \
+	  || (cd $(srcdir) && etags $(ETAGS_ARGS) $$tags  $$unique $(LISP) -o $$here/TAGS)
+
+mostlyclean-tags:
+
+clean-tags:
+
+distclean-tags:
+	-rm -f TAGS ID
+
+maintainer-clean-tags:
+
+distdir = $(PACKAGE)-$(VERSION)
+top_distdir = $(distdir)
+
+# This target untars the dist file and tries a VPATH configuration.  Then
+# it guarantees that the distribution is self-contained by making another
+# tarfile.
+distcheck: dist
+	-rm -rf $(distdir)
+	GZIP=$(GZIP_ENV) $(TAR) zxf $(distdir).tar.gz
+	mkdir $(distdir)/=build
+	mkdir $(distdir)/=inst
+	dc_install_base=`cd $(distdir)/=inst && pwd`; \
+	cd $(distdir)/=build \
+	  && ../configure --srcdir=.. --prefix=$$dc_install_base \
+	  && $(MAKE) $(AM_MAKEFLAGS) \
+	  && $(MAKE) $(AM_MAKEFLAGS) dvi \
+	  && $(MAKE) $(AM_MAKEFLAGS) check \
+	  && $(MAKE) $(AM_MAKEFLAGS) install \
+	  && $(MAKE) $(AM_MAKEFLAGS) installcheck \
+	  && $(MAKE) $(AM_MAKEFLAGS) dist
+	-rm -rf $(distdir)
+	@banner="$(distdir).tar.gz is ready for distribution"; \
+	dashes=`echo "$$banner" | sed s/./=/g`; \
+	echo "$$dashes"; \
+	echo "$$banner"; \
+	echo "$$dashes"
+dist: distdir
+	-chmod -R a+r $(distdir)
+	GZIP=$(GZIP_ENV) $(TAR) chozf $(distdir).tar.gz $(distdir)
+	-rm -rf $(distdir)
+dist-all: distdir
+	-chmod -R a+r $(distdir)
+	GZIP=$(GZIP_ENV) $(TAR) chozf $(distdir).tar.gz $(distdir)
+	-rm -rf $(distdir)
+distdir: $(DISTFILES)
+	-rm -rf $(distdir)
+	mkdir $(distdir)
+	-chmod 777 $(distdir)
+	here=`cd $(top_builddir) && pwd`; \
+	top_distdir=`cd $(distdir) && pwd`; \
+	distdir=`cd $(distdir) && pwd`; \
+	cd $(top_srcdir) \
+	  && $(AUTOMAKE) --include-deps --build-dir=$$here --srcdir-name=$(top_srcdir) --output-dir=$$top_distdir --gnu Makefile
+	@for file in $(DISTFILES); do \
+	  d=$(srcdir); \
+	  if test -d $$d/$$file; then \
+	    cp -pr $$d/$$file $(distdir)/$$file; \
+	  else \
+	    test -f $(distdir)/$$file \
+	    || ln $$d/$$file $(distdir)/$$file 2> /dev/null \
+	    || cp -p $$d/$$file $(distdir)/$$file || :; \
+	  fi; \
+	done
+
+DEPS_MAGIC := $(shell mkdir .deps > /dev/null 2>&1 || :)
+
+-include $(DEP_FILES)
+
+mostlyclean-depend:
+
+clean-depend:
+
+distclean-depend:
+	-rm -rf .deps
+
+maintainer-clean-depend:
+
+%.o: %.c
+	@echo '$(COMPILE) -c $<'; \
+	$(COMPILE) -Wp,-MD,.deps/$(*F).pp -c $<
+	@-cp .deps/$(*F).pp .deps/$(*F).P; \
+	tr ' ' '\012' < .deps/$(*F).pp \
+	  | sed -e 's/^\\$$//' -e '/^$$/ d' -e '/:$$/ d' -e 's/$$/ :/' \
+	    >> .deps/$(*F).P; \
+	rm .deps/$(*F).pp
+
+%.lo: %.c
+	@echo '$(LTCOMPILE) -c $<'; \
+	$(LTCOMPILE) -Wp,-MD,.deps/$(*F).pp -c $<
+	@-sed -e 's/^\([^:]*\)\.o[ 	]*:/\1.lo \1.o :/' \
+	  < .deps/$(*F).pp > .deps/$(*F).P; \
+	tr ' ' '\012' < .deps/$(*F).pp \
+	  | sed -e 's/^\\$$//' -e '/^$$/ d' -e '/:$$/ d' -e 's/$$/ :/' \
+	    >> .deps/$(*F).P; \
+	rm -f .deps/$(*F).pp
+info-am:
+info: info-am
+dvi-am:
+dvi: dvi-am
+check-am: all-am
+check: check-am
+installcheck-am:
+installcheck: installcheck-am
+install-exec-am: install-binPROGRAMS
+install-exec: install-exec-am
+
+install-data-am: install-data-local
+install-data: install-data-am
+
+install-am: all-am
+	@$(MAKE) $(AM_MAKEFLAGS) install-exec-am install-data-am
+install: install-am
+uninstall-am: uninstall-binPROGRAMS
+uninstall: uninstall-am
+all-am: Makefile $(PROGRAMS)
+all-redirect: all-am
+install-strip:
+	$(MAKE) $(AM_MAKEFLAGS) AM_INSTALL_PROGRAM_FLAGS=-s install
+installdirs:
+	$(mkinstalldirs)  $(DESTDIR)$(bindir)
+
+
+mostlyclean-generic:
+
+clean-generic:
+
+distclean-generic:
+	-rm -f Makefile $(CONFIG_CLEAN_FILES)
+	-rm -f config.cache config.log stamp-h stamp-h[0-9]*
+
+maintainer-clean-generic:
+mostlyclean-am:  mostlyclean-binPROGRAMS mostlyclean-compile \
+		mostlyclean-tags mostlyclean-depend mostlyclean-generic
+
+mostlyclean: mostlyclean-am
+
+clean-am:  clean-binPROGRAMS clean-compile clean-tags clean-depend \
+		clean-generic mostlyclean-am
+
+clean: clean-am
+
+distclean-am:  distclean-binPROGRAMS distclean-compile distclean-tags \
+		distclean-depend distclean-generic clean-am
+
+distclean: distclean-am
+	-rm -f config.status
+
+maintainer-clean-am:  maintainer-clean-binPROGRAMS \
+		maintainer-clean-compile maintainer-clean-tags \
+		maintainer-clean-depend maintainer-clean-generic \
+		distclean-am
+	@echo "This command is intended for maintainers to use;"
+	@echo "it deletes files that may require special tools to rebuild."
+
+maintainer-clean: maintainer-clean-am
+	-rm -f config.status
+
+.PHONY: mostlyclean-binPROGRAMS distclean-binPROGRAMS clean-binPROGRAMS \
+maintainer-clean-binPROGRAMS uninstall-binPROGRAMS install-binPROGRAMS \
+mostlyclean-compile distclean-compile clean-compile \
+maintainer-clean-compile tags mostlyclean-tags distclean-tags \
+clean-tags maintainer-clean-tags distdir mostlyclean-depend \
+distclean-depend clean-depend maintainer-clean-depend info-am info \
+dvi-am dvi check check-am installcheck-am installcheck install-exec-am \
+install-exec install-data-local install-data-am install-data install-am \
+install uninstall-am uninstall all-redirect all-am all installdirs \
+mostlyclean-generic distclean-generic clean-generic \
+maintainer-clean-generic clean mostlyclean distclean maintainer-clean
+
+
+install-data-local:
+	@$(NORMAL_INSTALL)
+	if test -d $(srcdir)/image; then \
+	  $(mkinstalldirs)     $(game_datadir); \
+	  $(mkinstalldirs) $(game_datadir)/image; \
+	  cp -r $(srcdir)/image/* $(game_datadir)/image;\
+	fi; \
+	if test -d $(srcdir)/level; then \
+	  $(mkinstalldirs) $(game_datadir)/ ; \
+	  $(mkinstalldirs) $(game_datadir)//level; \
+	  cp -r $(srcdir)/level/* $(game_datadir)//level;\
+	fi \
+
+# Tell versions [3.59,3.63) of GNU make to not export all variables.
+# Otherwise a system limit (for SysV at least) may be exceeded.
+.NOEXPORT:

@@ -661,6 +661,24 @@ SetBlockExtra (int x, int y, BMMapTile value)
   extra[x][y] = value;
 } /* SetBlockExtra */
 
+/*
+ *
+ */
+BMMapTile
+GetBlockExtra (int x,int y)
+{
+  return extra[x][y] ;
+} /* SetBlockExtra */
+
+BMMapTile
+CheckBonuses (int x,int y )
+ {
+   return( (maze[x][y]==BTBomb)
+ 	 || (maze[x][y]==BTRange) 
+ 	 || (maze[x][y]==BTSpecial)
+	   //  || (maze[x][y]==BTExtra)
+	   );
+ }
 /* 
  * 
  */

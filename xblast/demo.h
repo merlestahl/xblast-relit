@@ -54,7 +54,7 @@
 extern void DemoInitGame (CFGType cfgType, const CFGGame *cfgGame); // DEMOFIX
 extern void DemoInitLevel (XBAtom level);
 extern void DemoRecordFrame (int gameTime, const PlayerAction *pa);
-extern void DemoFinishLevel (int gameTime);
+extern void DemoFinishLevel (int gameTime,int winner);
 extern void DemoFinishGame (void);
 
 extern XBBool DemoPlaybackConfig (CFGGame *);

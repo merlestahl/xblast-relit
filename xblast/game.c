@@ -44,6 +44,7 @@
 
 #include "gui.h"
 #include "snd.h"
+#include "bot.h"
 
 #include "random.h"
 #ifdef DEBUG_RANDOM
@@ -263,7 +264,8 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
       case XBGK_ABORT_CANCEL: actionTable[code]->abort   = ABORT_CANCEL; break;
 	/* more complex ones */ 
 /* Skywalker */
-      case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 break;
+      case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
+	SetMessage("OOOlllAAaaooOOLllaa",XBFalse);break;
       case XBGK_LOOSER:actionTable[code]->looser = XBTrue;     	 break;
     /* */
       case XBGK_STOP_ALL: 
@@ -350,8 +352,10 @@ GameEvalAction (int numPlayer, PlayerAction *playerAction)
     /* Skywalker */
     if(pa->laola){
       ps->laola=6;
+ SetMessage("OOOlllAAaaooOOLllaa",XBFalse);
     }
     if(pa->looser){
+SetMessage("Hooo NOOoo !!",XBFalse);
       ps->looser=10;
     }
     /* */
@@ -497,18 +501,21 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
       //player_stat[i].victories ++;
     }
     /* count number of players in winner team */
-    if (*lastTeam == player_stat[i].team) {
-      numWinners ++;
-    } else {
-      numLoosers ++;
+      if (*lastTeam == player_stat[i].team) {
+	numWinners ++;
+      } else {
+	numLoosers ++;
+      }
     }
-  }
-  for (i = 0; i < numPlayers; i ++) {
-    if(*lastTeam == player_stat[i].team) {
-      player_stat[i].victories ++;
-      won[i]=XBTrue;
-    }
-  }  
+  /* Sync Sky */
+    for (i = 0; i < numPlayers; i ++) {
+      if(*lastTeam == player_stat[i].team) {
+	if(store){
+	player_stat[i].victories ++;
+	}
+	won[i]=XBTrue;
+      }
+    } 
   /* determine message  */
   msg="Test";
   if (gameTime >= (GAME_TIME-1)) {
@@ -645,6 +652,8 @@ GameTurn (int gameTime, int numPlayer, int *numActive)
   static int oldSeed = 0;
 #endif
 
+  /* set bot time */
+  SetBotTime(gameTime) ;
   /* handle players */
   DoAllPlayers (gameTime, numActive);
   /* Shrink functions */

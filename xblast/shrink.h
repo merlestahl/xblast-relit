@@ -25,6 +25,7 @@
 #define _SHRINK_H
 
 #include "ini_file.h"
+#include "map.h"
 
 /*
  * prototypes
@@ -33,6 +34,13 @@ extern XBBool ConfigLevelShrink (const DBSection *);
 extern void FinishLevelShrink (void);
 extern void DoShrink (int g_time);
 
+/* generic shrink data */
+typedef struct {
+  int time;
+  BMMapTile block;
+  short x,y;
+} ShrinkGeneric;
+extern ShrinkGeneric *GetShrinkPtr ();
 /* XBCC */
 extern int getShrinkTimes(int p_time);
 

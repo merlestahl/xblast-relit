@@ -36,17 +36,6 @@
 #define BOMB_ERROR_PROB 32 // 23 apr 2002
 #define BOMB_DELAY 5
 
-#define BOMB_VX        (2*BASE_X)
-#define BOMB_VY        (2*BASE_Y)
-
-#define BOMB_STUN_X    (4*BASE_X)
-#define BOMB_STUN_Y    (4*BASE_Y)
-
-/* fuse times */
-#define BOMB_TIME   64
-#define SHORT_FUSE  32
-#define LONG_FUSE  128
-
 /* haunt factors */
 #define HAUNT_NONE 0
 #define HAUNT_FAST 10
@@ -99,44 +88,9 @@
 /* */                        NULL,
 /**/ };
 int ChoiceDefaultBomb;
-/* burn out flags */
-typedef enum {
-  BO_RIGHT = (1<<0),
-  BO_LEFT  = (1<<1),
-  BO_UP    = (1<<2),
-  BO_DOWN  = (1<<3),
-  BO_TOTAL = (1<<4)-1
-} BMBurnOut;
-
-/* bomb and explosion */
-typedef struct explosion {
-  BMPlayer   	   *player;      /* from which player */
-  int        	    range;       /* blast range */
-  int        	    x, y;        /* grid position */
-  int        	    dx, dy;      /* small deviations from x and y (in pixel) */
-  BMDirection	    dir;         /* Direction */
-  XBBool       	    malfunction; /* flag for malfunction illness */
-  int        	    count;       /* time counter */
-  int        	    blink;       /* when is bomb due to blick */
-  BMBombType 	    type;        /* what type of bomb do we have */
-  int        	    typeExtr;    /* extra information for type */
-  BMBurnOut  	    burnOut;     /* has bomb already burned out */
-  Sprite     	   *sprite;      /* sprite showing bomb */
-  int        	    anime;       /* current animation phase */
-  int        	    nextAnime;   /* at which count is next animation due */
-  XBBool       	    isMorphed;   /* player has morphed into this bomb */
-  /** Skywalker **/
-  int               isSniping;
-  int              stop;
-  /** **/
-  struct explosion *next;        /* pointer to next bomb in list */
-} Explosion;
 
 /* pointer to function with type specifix behaviour */
 typedef XBBool (*XBSpecialBombFunc) (Explosion *);
-
-/* pointer to function when bomb hits player, wall or other bomb */
-typedef void (*XBBombClickFunc) (Explosion *);
 
 /*
  * local prototypes
@@ -178,15 +132,15 @@ static XBBool SpecialBombPsycho (Explosion *ptr);  /* Added by x-bresse on 06.04
 static XBBool SpecialBombChangeDirectionAtHalf (Explosion *ptr);  /* Added by Skywalker */
 
 /* bomb click functions */
-static void BombClickNone (Explosion *bomb);
-static void BombClickInitial (Explosion *bomb);
-static void BombClickThru (Explosion *bomb);
-static void BombClickSnooker (Explosion *bomb);
-static void BombClickContact (Explosion *bomb);
-static void BombClickClockwise (Explosion *bomb);
-static void BombClickAnticlockwise (Explosion *bomb);
-static void BombClickRandomdir (Explosion *bomb);
-static void BombClickRebound (Explosion *bomb);
+void BombClickNone (Explosion *bomb);
+void BombClickInitial (Explosion *bomb);
+void BombClickThru (Explosion *bomb);
+void BombClickSnooker (Explosion *bomb);
+void BombClickContact (Explosion *bomb);
+void BombClickClockwise (Explosion *bomb);
+void BombClickAnticlockwise (Explosion *bomb);
+void BombClickRandomdir (Explosion *bomb);
+void BombClickRebound (Explosion *bomb);
 
 /*
  * local variables
@@ -196,19 +150,19 @@ static void BombClickRebound (Explosion *bomb);
 static Explosion *bombMaze[MAZE_W][MAZE_H];
 /* list with all bombs and explosions */
 static int numExpl = 0 ;
-static Explosion *explList;                
+ Explosion *explList;                
 static Explosion *explEnd;
-static int initialBombDir;
+ int initialBombDir;
 static int hauntFactor;
-static int curBombTime;
+ int curBombTime;
 static int defaultBMT, specialBMT, evilBMT;
 static int nextNasty;
 static int gentleNasty;
 static int rangeNasty;
 /* bomb click functions */
-static XBBombClickFunc doBombClick;
-static XBBombClickFunc doWallClick;
-static XBBombClickFunc doPlayerClick;
+XBBombClickFunc doBombClick;
+XBBombClickFunc doWallClick;
+XBBombClickFunc doPlayerClick;
 /* lookup table for special bomb function */
 static XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
   SpecialBombNormal,
@@ -730,7 +684,7 @@ DeleteAllExplosions (void)
 /*
  * no effect (bomb stops)
  */
-static void
+ void
 BombClickNone (Explosion *bomb)
 {
   bomb->dir = GoStop;
@@ -741,7 +695,7 @@ BombClickNone (Explosion *bomb)
 /*
  * bomb goes on with inital direction
  */
-static void
+ void
 BombClickInitial (Explosion *bomb)
 {
   switch(initialBombDir) {
@@ -780,7 +734,7 @@ BombClickInitial (Explosion *bomb)
 /* 
  * bomb goes thru 
  */
-static void
+ void
 BombClickThru (Explosion *bomb)
 {
 } /* BombClickThru */
@@ -788,7 +742,7 @@ BombClickThru (Explosion *bomb)
 /* 
  * snooker bombs  
  */
-static void
+ void
 BombClickSnooker (Explosion *bomb)
 {
   int dir;
@@ -810,7 +764,7 @@ BombClickSnooker (Explosion *bomb)
 /* 
  * contact bombs 
 */
-static void 
+ void 
 BombClickContact (Explosion *bomb)
 {
   bomb->dir   = GoStop;
@@ -822,7 +776,7 @@ BombClickContact (Explosion *bomb)
 /* 
  * clockwise bombs 
  */
-static void 
+ void 
 BombClickClockwise (Explosion *bomb)
 {
   static BMDirection turnClockwise[MAX_DIR] = {
@@ -837,7 +791,7 @@ BombClickClockwise (Explosion *bomb)
 /* 
  * anticlockwise bombs 
  */
-static void 
+ void 
 BombClickAnticlockwise (Explosion *bomb)
 {
   static BMDirection turnAnticlockwise[MAX_DIR] = {
@@ -852,7 +806,7 @@ BombClickAnticlockwise (Explosion *bomb)
 /* 
  * randomdir bombs 
  */
-static void 
+ void 
 BombClickRandomdir (Explosion *bomb)
 {
   bomb->dx  = 0;
@@ -863,7 +817,7 @@ BombClickRandomdir (Explosion *bomb)
 /* 
  * rebound bombs 
  */
-static void 
+ void 
 BombClickRebound (Explosion *bomb)
 {
   static BMDirection turnOpposite[MAX_DIR] = {
@@ -1441,7 +1395,7 @@ SpecialBombConstruction (Explosion *ptr)
   if (ptr->count == 1) {
     x = ptr->x;
     y = ptr->y;
-    DelExplosion(ptr);
+    // DelExplosion(ptr);
     if (! CheckPlayerNear (x,y) ) {
       SetMazeBlock (x, y, BTExtra);
       SetBlockExtra (x, y, BTFree);
@@ -1991,6 +1945,45 @@ DoAir (BMPlayer *ps)
     }
   }
 } /* DoAir */
+
+ /* public function DoSuck (Stephan Natschlaeger)*/
+ 
+ /* Shoots bombs away if within 2 square radius */
+ /* Direction based on angle from bomb */
+ 
+void 
+DoSuck (BMPlayer *ps)
+ {
+   Explosion *ptr;
+   int x,y,ex,ey;
+ 
+  assert (NULL != ps);
+   for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+     if ((ptr->dir == GoStop))  {
+       x = (ptr->x) * BLOCK_WIDTH;
+       y = (ptr->y-1) * BLOCK_HEIGHT;
+       ex = x - ps->x;
+       ey = y - ps->y;
+       if ((ABS(ex)<BLOCK_WIDTH*2)&&
+	   (ABS(ey)<BLOCK_HEIGHT*2)
+ 	  && ( (ex!=0)||(ey!=0) ) ) {
+         if (ABS(ex)*BLOCK_HEIGHT >= ABS(ey)*BLOCK_WIDTH)  {
+           if (ex<0) {
+ 	    ptr->dir=GoRight; 
+ 	  } else { 
+ 	    ptr->dir=GoLeft;
+ 	  }
+         } else {
+           if (ey<0) {
+ 	    ptr->dir=GoDown; 
+ 	  } else {
+ 	    ptr->dir=GoUp;
+ 	  }
+         }
+       }
+     }
+   }
+ } /* do suck */
 
 /*
  *

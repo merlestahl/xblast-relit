@@ -38,13 +38,13 @@
  * shrink element structure 
  */
 
-/* generic shrink data */
+/* generic shrink data 
 typedef struct {
   int time;
   BMMapTile block;
   short x,y;
 } ShrinkGeneric;
-
+*/
 /* gd shrink data */
 typedef struct {
   int x,y;
@@ -228,6 +228,12 @@ SortShrinkArray (ShrinkGeneric *data, int nelem)
 {
   qsort(data, nelem, sizeof(ShrinkGeneric), CmpShrink);
 } /* SortShrinkArray */
+
+ShrinkGeneric *
+GetShrinkPtr ()
+{
+  return shrink_ptr;
+}
 
 /*
  *

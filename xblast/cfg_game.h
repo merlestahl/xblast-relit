@@ -113,6 +113,7 @@ typedef struct {
   XBBool     recordDemo;
   XBTeamMode teamMode;
   XBBool     rated; // XBCC
+  XBBool     bot;
 } CFGGameSetup;
 
 /* connection to host */

@@ -108,7 +108,11 @@ LoadLevelConfig (void)
   /* create and load level database */
   dbLevel = DB_Create (DT_Config, atomLevel);
   assert (dbLevel != NULL);
+#ifdef GAME_DATADIR
+  if (DB_LoadDir (dbLevel, GAME_DATADIR"/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel)) {
+#else
   if (DB_LoadDir (dbLevel, "level", "xal", DT_Level, atomTime, atomInfo, InsertLevel)) {
+#endif
     DB_Store (dbLevel);
   }
 #ifdef DEBUG
@@ -600,6 +604,7 @@ InitLevels (const CFGGame *cfgGame)
   indexSorted   = GetLastIndexSorted ();
   indexShuffled = GetLastIndexShuffled ();
   indexTime     = GetLastIndexTime ();
+  ReshuffleLevels ();
   
   return (numSelected != 0);
 } /* InitLevels */

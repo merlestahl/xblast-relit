@@ -57,6 +57,7 @@
 extern void LoadLevelConfig (void);
 extern void SaveLevelConfig (void);
 extern void FinishLevelConfig (void);
+static void ReshuffleLevels (void);
 
 extern int         GetNumLevels       (void);
 extern XBAtom      GetLevelAtom       (int index);

@@ -37,6 +37,7 @@ typedef struct {
   XBAtom level;         /* atom for level file_name */
   int    randomSeed;    /* seed for random generator */
   time_t time;          /* start of recording */
+  int    winner;        /* winner of game */
 } CFGDemoInfo;
 
 typedef struct {

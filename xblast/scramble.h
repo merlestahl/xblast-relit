@@ -32,6 +32,16 @@ extern XBBool ConfigLevelScramble (const DBSection *sectionDraw, const DBSection
 extern void DoScramble (int gameTime);
  
 extern int getScrambleTimes(int p_time); // XBCC
+/* Scramble Structure */
+
+typedef struct {
+  int      time;
+  unsigned row[MAZE_H];
+} XBScrambleData;
+extern XBScrambleData scrambleDraw;
+extern XBScrambleData scrambleDel;
+extern XBScrambleData *GetScrDel ();
+extern XBScrambleData *GetScrDraw ();
 
 #endif
 /*

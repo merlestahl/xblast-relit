@@ -63,7 +63,11 @@ static DBRoot *db_list[NUM_DT] = {
 /* path for database file */
 static const char *db_path[NUM_DT] = {
   "config",
-  "level",
+#ifdef GAME_DATADIR
+  GAME_DATADIR"/level",
+#else
+  "level"
+#endif
   "demo",
   "central",  // XBCC
 };
@@ -751,6 +755,7 @@ DB_ConvertEntryInt (const DBSection *section, XBAtom atom, int *pValue, const DB
   assert (convTable != NULL);
   for (ptr = convTable; ptr->key != NULL; ptr ++) {
     cmp = strcmp (ptr->key, entry->value);
+    //   fprintf(stderr,"- %s %s \n",ptr->key,entry->value );
     if (0 == cmp) {
       /* match */
       assert (pValue != NULL);
@@ -779,6 +784,7 @@ DB_ConvertEntryData (const DBSection *section, XBAtom atom, void **pValue, const
   assert (convTable != NULL);
   for (ptr = convTable; ptr->key != NULL; ptr ++) {
     cmp = strcmp (ptr->key, entry->value);
+    //     fprintf(stderr,"| %s %s \n",ptr->key,entry->value );
     if (0 == cmp) {
       /* match */ 
       assert (pValue != NULL);
@@ -816,6 +822,7 @@ DB_ConvertEntryFlags (const DBSection *section, XBAtom atom, unsigned *pValue, c
   for (i = 0; i < argc; i ++) {
     for (ptr = convTable; ptr->key != NULL; ptr ++) {
       cmp = strcmp (ptr->key, argv[i]);
+      //  fprintf(stderr," %s %s \n",ptr->key, argv[i]);
       if (0 == cmp) {
 	/* match */
 	*pValue |= ptr->value;
@@ -918,7 +925,7 @@ ParseEntryValue (const char *line)
   while (isspace (*src) ) {
     src ++;
   }
-  while (!XB_iniEOL(*src) && *src != '\0') {
+  while ((!XB_iniEOL(*src)) && (*src != '\0')) {
     *dst = *src;
     dst ++;
     src ++;

@@ -33,9 +33,7 @@ typedef unsigned short XBColor;
  */
 #define XBCOLOR_DEPTH 31
 
-#define SET_COLOR(r,g,b) ((XBColor) (((r) & 0x001F) << 10) | \
-                          (XBColor) (((g) & 0x001F) <<  5) | \
-                          (XBColor)  ((b) & 0x001F) )
+#define SET_COLOR(r,g,b) ((XBColor) (((r) & 0x001F) << 10) | (XBColor) (((g) & 0x001F) <<  5) | (XBColor)  ((b) & 0x001F) )
 			
 #define GET_RED(c)   (((c) >> 10) & 0x001F)  
 #define GET_GREEN(c) (((c) >>  5) & 0x001F)  

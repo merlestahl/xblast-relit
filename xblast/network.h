@@ -35,24 +35,33 @@ typedef enum {
   XBNW_GameConfig,        /* client has send game config */
   XBNW_RightPlayerConfig, /* client has send player config */
   XBNW_LeftPlayerConfig , /* client has send player config */
-  XBNW_Joy1PlayerConfig,  /* client has send player config */
+  XBNW_Joy1PlayerConfig,  /* client has send player config 5 */
   XBNW_Joy2PlayerConfig,  /* client has send player config */
   XBNW_Disconnected,      /* connection to client accepted */
   XBNW_StartGame,         /* server wants to start game */
   XBNW_EndOfInit,         /* client is initialized */
-  XBNW_LevelConfig,       /* server has sent level data */
+  XBNW_LevelConfig,       /* server has sent level data 10*/
   XBNW_SyncEndOfInit,     /* sync after level intro */
   XBNW_SyncLevelIntro,    /* sync after level intro */
   XBNW_SyncLevelResult,   /* sync before level results are calculated */
   XBNW_SyncLevelEnd,      /* sync after level end */
-  XBNW_SyncScoreboard,    /* sync after scoreboard */
+  XBNW_SyncScoreboard,    /* sync after scoreboard 15*/
   XBNW_HostIsIn,          /* hsot is in game */
   XBNW_HostIsOut,         /* host is out of game */
   XBNW_TeamChange,        /* Team Change */
   XBNW_TeamChangeData,    /* Team Change Data*/
-  XBNW_Error,             /* error while writung to host */
-  XBNW_PingReceived,      /* received ping from client */
+  XBNW_Error,             /* error while writung to host 20*/
+  XBNW_PingReceived,      /* received ping from client  */
   XBNW_NetworkGame,       /* a new network game was added to the list */
+  XBNW_P0,                /* draw */
+  XBNW_P1,                /* player one won */
+  XBNW_P2,                  /* 25 */
+  XBNW_P3,
+  XBNW_P4,
+  XBNW_P5,
+  XBNW_P6,
+  XBNW_P7,                /* error 30 */
+
   /* no new message behind this line */
   XBNW_MAX
 } XBNetworkEvent;

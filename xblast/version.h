@@ -26,10 +26,10 @@
 /*
  * global macros
  */
-#define VERSION_STRING "2.9.14 (Central,epfl,Sky)"
+#define VERSION_STRING "2.9.18 (Central,epfl,Sky)"
 #define VERSION_MAJOR  2
 #define VERSION_MINOR  9
-#define VERSION_PATCH  14
+#define VERSION_PATCH  18
 #define COPYRIGHT_YEAR "1993-2004"
 
 #endif

@@ -33,6 +33,7 @@
  */
 #define TEXT_ATTR_NORMAL (FF_Medium|FF_White|FF_Boxed)
 #define TEXT_ATTR_NUMBER (FF_Large|FF_White|FF_Boxed)
+#define TEXT_ATTR_SMALLNUMBER (FF_Medium|FF_White|FF_Boxed) // mab
 
 #define MAX_MSG           8
 #define MESSAGE_TIME      TIME_STEP
@@ -134,7 +135,29 @@ static BMRectangle statusNumberBox [STAT_W] = {
   { 229*STAT_WIDTH/12, 85*STAT_HEIGHT/6, 8*STAT_WIDTH/12-1, 4*STAT_HEIGHT/6 },
 #endif
 };
-
+/* victory boxes, mab */
+static BMRectangle statusNumberBox2 [STAT_W] = {
+  {   1*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  13*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  25*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  37*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  49*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  61*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  73*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  85*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  {  97*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 109*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 121*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 133*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 145*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 157*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 169*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 181*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 193*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 205*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 217*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+  { 229*STAT_WIDTH/12-2, 79*STAT_HEIGHT/6-2, 4*STAT_WIDTH/14-1, 2*STAT_HEIGHT/7 },
+};
 /*
  *
  */
@@ -200,6 +223,30 @@ SetStatusNumber (int pos, int value)
 #endif
 } /* SetStatusNumber */
 
+/*
+ *
+ */
+static void
+#ifdef SMPF
+SetStatusNumber2 (int pos, int y, int value)
+#else
+SetStatusNumber2 (int pos, int value)
+#endif
+{
+  char numString[2];
+ 
+  numString[0] = '0' + value;
+  numString[1] = '\0';
+  GUI_DrawSimpleTextbox (numString, TEXT_ATTR_SMALLNUMBER, statusNumberBox2 + pos);
+#ifdef SMPF
+  MarkMazeTile (pos % 20, MAZE_H+y); // SMPF - very carefull here!!!!!
+#else
+  MarkMazeTile (pos, MAZE_H);
+#endif
+} /* SetStatusNumber2, mab */
+ /*
+  *
+  */
 /*
  *
  */
@@ -295,9 +342,11 @@ ResetStatusBar (const BMPlayer *ps, const char *msg, XBBool flag)
 #ifdef SMPF
     SetScoreBlock   (facePos[p], (p < 6 ? 0 : 1), faceUsed[p]);
     SetStatusNumber (numPos[p], (p < 6 ? 0 : 1),  numUsed[p]);
+    SetStatusNumber2 (numPos[p], (p < 6 ? 0 : 1), ps[p].victories);
 #else
     SetScoreBlock   (facePos[p], faceUsed[p]);
     SetStatusNumber (numPos[p],  numUsed[p]);
+    SetStatusNumber2 (numPos[p], ps[p].victories);
 #endif
   }
   /* default message */
@@ -380,8 +429,10 @@ UpdateStatusBar (const BMPlayer *ps, int game_time)
       numUsed[p] = ps[p].lives;
 #ifdef SMPF
       SetStatusNumber (numPos[p], (p < 6 ? 0 : 1), numUsed[p]);
+      SetStatusNumber2 (numPos[p], (p < 6 ? 0 : 1), ps[p].victories);
 #else
       SetStatusNumber (numPos[p], numUsed[p]);
+      SetStatusNumber2 (numPos[p], ps[p].victories);
 #endif
     }
   }

@@ -29,6 +29,18 @@
  * typedef definitions
  */
 
+/* fuse times */
+#define BOMB_TIME   64
+#define SHORT_FUSE  32
+#define LONG_FUSE  128
+
+
+#define BOMB_VX        (2*BASE_X)
+#define BOMB_VY        (2*BASE_Y)
+
+#define BOMB_STUN_X    (4*BASE_X)
+#define BOMB_STUN_Y    (4*BASE_Y)
+
 /* bomb sprites */
 typedef enum {
   BB_NORMAL=0,
@@ -79,9 +91,45 @@ typedef enum {
 } BMBombType;
  extern char *bomb_name_choice[] ;
 extern int ChoiceDefaultBomb;
+/* burn out flags */
+typedef enum {
+  BO_RIGHT = (1<<0),
+  BO_LEFT  = (1<<1),
+  BO_UP    = (1<<2),
+  BO_DOWN  = (1<<3),
+  BO_TOTAL = (1<<4)-1
+} BMBurnOut;
+
+/* bomb and explosion */
+typedef struct explosion {
+  BMPlayer   	   *player;      /* from which player */
+  int        	    range;       /* blast range */
+  int        	    x, y;        /* grid position */
+  int        	    dx, dy;      /* small deviations from x and y (in pixel) */
+  BMDirection	    dir;         /* Direction */
+  XBBool       	    malfunction; /* flag for malfunction illness */
+  int        	    count;       /* time counter */
+  int        	    blink;       /* when is bomb due to blick */
+  BMBombType 	    type;        /* what type of bomb do we have */
+  int        	    typeExtr;    /* extra information for type */
+  BMBurnOut  	    burnOut;     /* has bomb already burned out */
+  Sprite     	   *sprite;      /* sprite showing bomb */
+  int        	    anime;       /* current animation phase */
+  int        	    nextAnime;   /* at which count is next animation due */
+  XBBool       	    isMorphed;   /* player has morphed into this bomb */
+  /** Skywalker **/
+  int               isSniping;
+  int              stop;
+  /** **/
+  struct explosion *next;        /* pointer to next bomb in list */
+} Explosion;
 /*
  * prototypes
  */
+
+/* pointer to function when bomb hits player, wall or other bomb */
+typedef void (*XBBombClickFunc) (Explosion *);
+
 extern XBBool ConfigLevelBombs (const DBSection *section);
 extern void DeleteAllExplosions (void);
 //extern void DoBombs (void);  old
@@ -101,9 +149,28 @@ extern int CheckDistribExpl (unsigned *distExtra, int freeBlocks);
 extern void HauntKick (int prob);
 extern void DoAir (BMPlayer *ps);
 extern void DoFrog (BMPlayer *ps);
+extern void DoSuck (BMPlayer *ps);
+
 extern void DoNastyWalls (int gameTime);
+extern XBBombClickFunc doWallClick;
+extern XBBombClickFunc doBombClick;
+extern XBBombClickFunc doPlayerClick;
+extern void BombClickNone (Explosion *bomb);
+extern int initialBombDir;
+extern void BombClickInitial (Explosion *bomb);
+extern void BombClickThru (Explosion *bomb);
+extern void BombClickSnooker (Explosion *bomb);
+extern void BombClickContact (Explosion *bomb);
+extern void BombClickClockwise (Explosion *bomb);
+extern void BombClickAnticlockwise (Explosion *bomb);
+extern void BombClickRandomdir (Explosion *bomb);
+extern void BombClickRebound (Explosion *bomb);
 
 extern int StopPlayersBombs (BMPlayer *ps);
+
+extern  Explosion *explList;  
+extern int curBombTime;
+extern int defaultBMT;
 #endif
 /*
  * end of file bomb.h

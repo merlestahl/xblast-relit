@@ -68,6 +68,7 @@ DemoInitGame (CFGType cfgType, const CFGGame *cfgGame) // DEMOFIX
   cfgDemo.randomSeed 	= 0;
   cfgDemo.level      	= ATOM_INVALID;
   cfgDemo.time       	= 0;
+  cfgDemo.winner       	= 0; /* draw */
 } /* DemoInit */
 
 /*
@@ -132,7 +133,7 @@ SavePlayerAction (int gameTime)
  * level has finsihed, store demo data to disk
  */
 void
-DemoFinishLevel (int gameTime)
+DemoFinishLevel (int gameTime, int winner)
 {
   struct tm *tm;
   char tmp[256];
@@ -141,13 +142,15 @@ DemoFinishLevel (int gameTime)
   SavePlayerAction (gameTime);
   /* complete and store demo info */
   cfgDemo.numFrames = gameTime;
+  cfgDemo.winner = winner;
+  
   StoreDemoConfig (&cfgDemo);
   /* create file name */
   tm = localtime (&cfgDemo.time);
   assert (NULL != tm);
-  sprintf (tmp, "%04d_%02d_%02d_%02d%02d_%s", 
+  sprintf (tmp, "%04d_%02d_%02d_%02d%02d_%02d_%s", 
 	   tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday, 
-	   tm->tm_hour, tm->tm_min,
+	   tm->tm_hour, tm->tm_min,tm->tm_sec,
 	   GUI_AtomToString (cfgDemo.level));
   /* save it to disk */
   SaveCurrentDemo (tmp);

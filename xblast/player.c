@@ -62,63 +62,67 @@
  */
 #define IF_None     0
 /* kick extra */
-#define LF_Kick     (1<<0)
-#define RF_Kick     (1<<1)
+#define LF_Kick     (1<<29)
+#define RF_Kick     (1<<30)
 #define IF_Kick     (RF_Kick|LF_Kick)
 /* remote control */
-#define LF_RC       (1<<2)
-#define RF_RC       (1<<3)
-#define IF_RC       (RF_RC|LF_RC)
+#define LF_RC       1
+#define RF_RC       2
+//#define IF_RC       3
 /* teleporter */
-#define LF_Teleport (1<<4)
-#define RF_Teleport (1<<5)
-#define IF_Teleport (RF_Teleport|LF_Teleport)
+#define LF_Teleport 4
+#define RF_Teleport 5
+//#define IF_Teleport 6
 /* airpump */
-#define LF_Airpump  (1<<6)
-#define RF_Airpump  (1<<7)
-#define IF_Airpump  (RF_Airpump|LF_Airpump)
+#define LF_Airpump  7
+#define RF_Airpump  8
+//#define IF_Airpump  9 
 /* cloak extra */
-#define LF_Cloak    (1<<8)
-#define RF_Cloak    (1<<9)
-#define IF_Cloak    (RF_Cloak|LF_Cloak)
+#define LF_Cloak    10
+#define RF_Cloak    11
+//#define IF_Cloak    12
 /* morph extra */
-#define LF_Morph    (1<<10)
-#define RF_Morph    (1<<11)
-#define IF_Morph    (RF_Morph|LF_Morph)
+#define LF_Morph    13
+#define RF_Morph    14
+//#define IF_Morph    15
 /** Skywalker **/
-#define LF_Snipe    (1<<12)
-#define RF_Snipe    (1<<13)
-#define IF_Snipe    (RF_Snipe|LF_Snipe)
-#define LF_Frogger    (1<<14)
-#define RF_Frogger    (1<<15)
-#define IF_Frogger    (RF_Frogger|LF_Frogger)
-#define LF_Fart    (1<<16)
-#define RF_Fart    (1<<17)
-#define IF_Fart    (RF_Fart|LF_Fart)
-#define LF_Bfart    (1<<18)
-#define RF_Bfart    (1<<19)
-#define IF_Bfart    (RF_Bfart|LF_Bfart)
-#define LF_Choice    (1<<20)
-#define RF_Choice    (1<<21)
-#define IF_Choice    (RF_Choice|LF_Choice)
-#define LF_Stop    (1<<22)
-#define RF_Stop    (1<<23)
-#define IF_Stop    (RF_Stop|LF_Stop)
-#define LF_Phantom    (1<<24)
-#define RF_Phantom    (1<<25)
-#define IF_Phantom    (RF_Phantom|LF_Phantom)
-#define LF_Electrify    (1<<26)
-#define RF_Electrify    (1<<27)
-#define IF_Electrify    (RF_Electrify|LF_Electrify)
+#define LF_Snipe    16
+#define RF_Snipe    17
+//#define IF_Snipe    18
+#define LF_Frogger  19
+#define RF_Frogger  20
+//#define IF_Frogger  21
+#define LF_Fart    22
+#define RF_Fart    23
+//#define IF_Fart    24
+#define LF_Bfart   25
+#define RF_Bfart   26
+//#define IF_Bfart   27
+#define LF_Choice  28
+#define RF_Choice  29
+//#define IF_Choice  30
+#define LF_Stop    31
+#define RF_Stop    32
+//#define IF_Stop    33
+#define LF_Phantom 34 
+#define RF_Phantom 35   
+//#define IF_Phantom 36   
+#define LF_Electrify 37 
+#define RF_Electrify 38 
+//#define IF_Electrify 39 
+
+#define LF_Daleif    40
+#define RF_Daleif    41
+//#define IF_Daleif    42
+#define LF_Suck  43
+#define RF_Suck  44
+//#define IF_Suck  45
 
 /* revive extra */
-#define LF_Revive    (1<<28)
-#define RF_Revive    (1<<29)
-#define IF_Revive    (RF_Revive|LF_Revive)
+#define LF_Revive    (1<<27)
+#define RF_Revive    (1<<28)
+//#define IF_Revive    (RF_Revive|LF_Revive)
 
-#define LF_Daleif    (1<<30)
-#define RF_Daleif    (1<<31)
-#define IF_Daleif    (RF_Daleif|LF_Daleif)
 /** **/
 #define NUM_IF 12
 
@@ -171,10 +175,11 @@ static DBToInt initFlagsTable[] = {
   { "frogger",  LF_Frogger    },          /* skywalker */
   { "kick",     LF_Kick },
   { "morph",    LF_Morph },
-  {"phantom", LF_Phantom},
+  { "phantom", LF_Phantom},
   { "rc",       LF_RC },
   { "snipe",    LF_Snipe },  /** Skywalker **/
   { "stop",          LF_Stop},
+  { "sucker",       LF_Suck },
   { "teleport", LF_Teleport },
   { NULL, 0 },
 };
@@ -192,6 +197,7 @@ static DBToInt reviveFlagsTable[] = {
   { "rc",       RF_RC },
   { "snipe",    RF_Snipe }, /** Skywalker **/
   { "stop",          RF_Stop},
+  { "sucker",       RF_Suck },
   { "teleport", RF_Teleport },
  { NULL, 0 },
 };
@@ -249,9 +255,12 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   int         l2[MAX_PLAYER];
   const char *s;
   BMHealth    initHealth;
-  unsigned    initFlags, flags;
+  unsigned    initFlags,revFlags, flags,iniplayerflags,revplayerflags;
 
   assert (section != NULL);
+  revFlags=0;
+  revplayerflags=0;
+  iniplayerflags=0;
 
   if (! DB_GetEntryInt (section, atomBombs, &minBombs) ) {
     return XBFalse;
@@ -271,14 +280,13 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   /* init flags */
   initFlags = 0;
   if (DB_ConvertEntryFlags (section, atomInitExtra, &flags, initFlagsTable) ) {
-    initFlags |= flags; 
+    initFlags = flags; 
     Dbg_Out("initFlags = %d\n",initFlags);    
   }
   if (DB_ConvertEntryFlags (section, atomReviveExtra, &flags, reviveFlagsTable) ) {
-    initFlags |= flags; 
-    Dbg_Out("initFlags = %d\n",initFlags);
+    revFlags = flags; 
+    Dbg_Out("revFlags = %d\n",revFlags);
   }
-  Dbg_Out("initFlags = %d\n",initFlags);
   /* retrieve all player positions */
   k=0;
   j=0;
@@ -372,6 +380,11 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
   for (i = 0; i < numPlayer; i ++) {
     ps = player_stat + i;
     /* --- */
+    ps->iniextra_flags    = initFlags;
+    ps->revextra_flags    = revFlags;
+    iniplayerflags        = (ps->iniextra_flags&((0xffffff)>>2));
+    revplayerflags     = (ps->revextra_flags&((0xffffff)>>2));
+    ps->kick           = (LF_Kick     & ps->iniextra_flags) ? XBTrue : XBFalse;
     ps->invincible     = NEW_INVINCIBLE;
     ps->illness        = initHealth;
     ps->health         = initHealth;
@@ -382,35 +395,34 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->lives          = ps->in_active ? 0 : maxLives;
     ps->range          = minRange;
     ps->bombs          = minBombs;
-    ps->extra_flags    = initFlags;
     ps->special_bombs  = specialBombs;
-    ps->remote_control = (LF_RC       & ps->extra_flags) ? XBTrue : XBFalse;
-    ps->teleport       = (LF_Teleport & ps->extra_flags) ? XBTrue : XBFalse;
-    ps->kick           = (LF_Kick     & ps->extra_flags) ? XBTrue : XBFalse;
-    ps->air_button     = (LF_Airpump  & ps->extra_flags) ? XBTrue : XBFalse;
-    ps->cloaking       = (LF_Cloak    & ps->extra_flags) ? -GAME_TIME : 0;
-    ps->stop           = (LF_Stop  & ps->extra_flags) ? XBTrue : XBFalse;
-    ps->phantom        = (LF_Phantom  & ps->extra_flags) ?  ps->phantom = GAME_TIME : XBFalse;
-    ps->electrify      = (LF_Electrify & ps->extra_flags) ?  ps->electrify = EXTRA_ELECTRIFY_COUNT : XBFalse;
-    ps->revive         = (LF_Revive  & ps->extra_flags) ? XBTrue : XBFalse;
+    ps->remote_control = (LF_RC      == iniplayerflags) ? XBTrue : XBFalse;
+    ps->teleport       = (LF_Teleport == iniplayerflags) ? XBTrue : XBFalse;
+    ps->air_button     = (LF_Airpump  == iniplayerflags) ? XBTrue : XBFalse;
+    ps->cloaking       = (LF_Cloak    == iniplayerflags) ? -GAME_TIME : 0;
+    ps->stop           = (LF_Stop  == iniplayerflags) ? XBTrue : XBFalse;
+    ps->phantom        = (LF_Phantom  == iniplayerflags) ?  ps->phantom = GAME_TIME : XBFalse;
+    ps->electrify      = (LF_Electrify == iniplayerflags) ?  ps->electrify = EXTRA_ELECTRIFY_COUNT : XBFalse;
+    ps->revive         = (LF_Revive  == iniplayerflags) ? XBTrue : XBFalse;
+    ps->suck_button     = (LF_Suck == iniplayerflags) ? XBTrue : XBFalse;
    
-    ps->num_extras     = (LF_Snipe & ps->extra_flags) ? 1000:((LF_Morph & ps->extra_flags) ? 1000 :0);  
-     ps->daleif=(LF_Daleif & ps->extra_flags)?XBTrue:XBFalse; /* Daleif illness (galatius) */
-    ps->daleifing=0;
+    ps->num_extras     = (LF_Snipe ==iniplayerflags) ? 1000:((LF_Morph  ==iniplayerflags) ? 1000 :0);  
+    ps->daleif         = (LF_Daleif ==iniplayerflags)?XBTrue:XBFalse; /* Daleif illness (galatius) */
+    ps->daleifing      = 0;
     ps->abort 	       = ABORT_NONE;
     ps->d_ist 	       = GoStop;
     ps->d_soll	       = GoStop;
     ps->d_look	       = GoDown;
-    ps->num_morph      = (LF_Morph & ps->extra_flags) ? 1000:0;
+    ps->num_morph      = (LF_Morph ==iniplayerflags) ? 1000:0;
     ps->morphed        = XBFalse;
     /** Skywalker **/
-    ps->farted = (LF_Fart       & ps->extra_flags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
-    ps->bfarter = (LF_Bfart       & ps->extra_flags) ? XBTrue : XBFalse; /* Fart counter (galatius) */
-    ps->num_snipe =  (LF_Snipe & ps->extra_flags) ? 1000:0;
+    ps->farted = (LF_Fart   ==iniplayerflags    ) ? XBTrue : XBFalse; /* Fart counter (galatius) */
+    ps->bfarter = (LF_Bfart ==iniplayerflags     ) ? XBTrue : XBFalse; /* Fart counter (galatius) */
+    ps->num_snipe =  (LF_Snipe==iniplayerflags ) ? 1000:0;
     ps->sniping= 0;
-    ps->frogger=(LF_Frogger       & ps->extra_flags) ? XBTrue : XBFalse;
+    ps->frogger=(LF_Frogger     ==iniplayerflags) ? XBTrue : XBFalse;
     /** **/
-    if (LF_Choice & ps->extra_flags) {
+    if (LF_Choice ==iniplayerflags) {
        char tutu[40]; int h;
        for(h = ChoiceDefaultBomb ;bomb_name_choice[h]==NULL;h=((h+1) % NUM_BMT)) ;
        //       fprintf(stderr," bomb typ %i\n",h); 
@@ -449,79 +461,108 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
       AddPlayerInfo (s);
     }
   }
-  switch (initFlags & IF_Daleif) {
-  case IF_Daleif: AddPlayerInfo ("Daleif as default");   break;
-  case LF_Daleif: AddPlayerInfo ("Initital Daleif");     break;
-  case RF_Daleif: AddPlayerInfo ("Revived with Daleif"); break;
-  default:         break;
+  if (iniplayerflags ==LF_Daleif){
+    AddPlayerInfo ("Initital Daleif");     
+    if(revplayerflags ==RF_Daleif){
+      AddPlayerInfo ("Daleif as default");
+    }
+    
+  }else if( (revplayerflags ==RF_Daleif)) {
+    AddPlayerInfo ("Revived with Daleif");
   }
-  switch (initFlags & IF_Airpump) {
-  case IF_Airpump: AddPlayerInfo ("Airpump as default");   break;
-  case LF_Airpump: AddPlayerInfo ("Initital airpump");     break;
-  case RF_Airpump: AddPlayerInfo ("Revived with airpump"); break;
-  default:         break;
+  
+  if (iniplayerflags ==LF_Airpump){
+      AddPlayerInfo ("Initital airpump"); 
+
+    if(revplayerflags ==RF_Airpump){ 
+      AddPlayerInfo ("Airpump as default");
+    }
+} else if(revplayerflags ==RF_Airpump) {
+ AddPlayerInfo ("Revived with airpump"); 
   }
-  switch (initFlags & IF_Cloak) {
-  case IF_Cloak: AddPlayerInfo ("Cloak as default");   break;
-  case LF_Cloak: AddPlayerInfo ("Initital cloak");     break;
-  case RF_Cloak: AddPlayerInfo ("Revived with cloak"); break;
-  default:         break;
+  
+  if (iniplayerflags ==LF_Cloak){
+AddPlayerInfo ("Initital cloak"); 
+    if(revplayerflags ==RF_Cloak){
+ AddPlayerInfo ("Cloak as default");
+    }
+} else if (revplayerflags ==RF_Cloak) {
+  
+   AddPlayerInfo ("Revived with cloak");
+}
+  
+  if (iniplayerflags &LF_Kick){
+    AddPlayerInfo ("Initital kick"); 
+    if(revplayerflags ==RF_Kick){
+      AddPlayerInfo ("Initital kick");
+    }
   }
-  switch (initFlags & IF_Kick) {
-  case IF_Kick: AddPlayerInfo ("Kick as default");   break;
-  case LF_Kick: AddPlayerInfo ("Initital kick");     break;
-  case RF_Kick: AddPlayerInfo ("Revived with kick"); break;
-  default:         break;
+  else if (revplayerflags ==RF_Kick) {
+  AddPlayerInfo ("Revived with kick"); 
+}
+if(iniplayerflags ==LF_Morph){
+  AddPlayerInfo ("Initital morphing");
+  if(revplayerflags ==RF_Morph) {
+    AddPlayerInfo ("Morphing as default");
   }
-  switch (initFlags & IF_Morph) {
-  case IF_Morph: AddPlayerInfo ("Morphing as default");   break;
-  case LF_Morph: AddPlayerInfo ("Initital morphing");     break;
-  case RF_Morph: AddPlayerInfo ("Revived with morphing"); break;
-  default:         break;
+}
+else if (revplayerflags ==RF_Morph) {
+  AddPlayerInfo ("Revived with morphing"); 
+}
+// fprintf(stderr," suck %i %i %i %i %i %i %i %i %i %i\n",iniplayerflags,LF_Suck,revplayerflags,RF_Suck, ps->iniextra_flags,initFlags,(!((1<<29)|(1<<30))), IF_Kick, (1<<29),(!(1<<29)));
+if (iniplayerflags ==LF_Suck){
+AddPlayerInfo ("Initital sucker"); 
+  if(revplayerflags ==RF_Suck) {
+    AddPlayerInfo ("Sucker as default"); 
   }
-  /** Skywalker **/
-  switch (initFlags & IF_Snipe) {
+
+}else if (revplayerflags ==RF_Suck) {
+  AddPlayerInfo ("Revived with sucker"); 
+  }
+  /** Skywalker 
+  switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Snipe) {
   case IF_Snipe: AddPlayerInfo ("Sniping as default");   break;
   case LF_Snipe: AddPlayerInfo ("Initital sniping");     break;
   case RF_Snipe: AddPlayerInfo ("Revived with sniping"); break;
   default:         break;
-  } /** **/
-  switch (initFlags & IF_RC) {
+  } 
+  switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_RC) {
   case IF_RC: AddPlayerInfo ("Remote control as default");   break;
   case LF_RC: AddPlayerInfo ("Initital remote control");     break;
   case RF_RC: AddPlayerInfo ("Revived with remote control"); break;
   default:         break;
   }
-  switch (initFlags & IF_Teleport) {
+  switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Teleport) {
   case IF_Teleport: AddPlayerInfo ("Teleport as default");   break;
   case LF_Teleport: AddPlayerInfo ("Initital teleport");     break;
   case RF_Teleport: AddPlayerInfo ("Revived with teleport"); break;
   default:         break;
   }
-  switch (initFlags & IF_Frogger) {
+  switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Frogger) {
   case IF_Frogger: AddPlayerInfo ("Frogger as default");   break;
   case LF_Frogger: AddPlayerInfo ("Initital frogger");     break;
   case RF_Frogger: AddPlayerInfo ("Revived with frogger"); break;
   default:         break;
   }
-  switch (initFlags & IF_Stop) {
+  switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Stop) {
   case IF_Stop: AddPlayerInfo ("Stop as default");   break;
   case LF_Stop: AddPlayerInfo ("Initital stop");     break;
   case RF_Stop: AddPlayerInfo ("Revived with stop"); break;
   default:         break;
   }
-  switch (initFlags & IF_Phantom) {
+  
+  switch (iniplayerflags ==LF_Daleif && (revplayerflags ==RF_Daleif)playerflags == IF_Phantom) {
   case IF_Phantom: AddPlayerInfo ("Phantom as default");   break;
   case LF_Phantom: AddPlayerInfo ("Initital Phantom");     break;
   case RF_Phantom: AddPlayerInfo ("Revived with Phantom"); break;
   default:         break;
   }
-  switch (initFlags & IF_Electrify) {
+  switch (iniplayerflags ==LF_Electrify && (revplayerflags ==RF_Electrify)_Electrify) {
   case IF_Electrify: AddPlayerInfo ("Electrify as default");   break;
   case LF_Electrify: AddPlayerInfo ("Initital Electrify");     break;
   case RF_Electrify: AddPlayerInfo ("Revived with Electrify"); break;
   default:         break;
-  }
+  }*/
   /* that's all folks */
   return XBTrue;
 } /* ConfigLevelPlayers */
@@ -919,21 +960,21 @@ WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
      SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
 /* removed by Galatius Sky */     //     MoveBomb (mazex, mazey, GoLeft);
 /* added by Galatius */
-switch(ps->daleif &  GameRandomNumber(2)){
-      case 0:
-   
-	MoveBomb(mazex, mazey, GoLeft);
-	break;
-      case 1:
-	ps->daleifing = DALEIF_TIME;
-	MoveBomb(mazex, mazey, GoRight);
-    
-	break;
-      default:
-	
-    
-      }/* end added by Galatius */
+     switch(ps->daleif &  GameRandomNumber(2)){
+     case 0:
+       
+       MoveBomb(mazex, mazey, GoLeft);
+       break;
+     case 1:
+       ps->daleifing = DALEIF_TIME;
+       MoveBomb(mazex, mazey, GoRight);
+       
+       break;
+     default: 
+       break;
+     }
      ps->d_soll = GoStop;
+     /* end added by Galatius */
     }
     ps->x += STEP_HORI;
   }
@@ -1019,7 +1060,7 @@ WalkRight (BMPlayer *ps, int flag, int mazex, int mazey)
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
   /* removed by Galatius Sky */    //   MoveBomb(mazex+1, mazey, GoRight);
-/* added by Galatius */
+/* added by Galatius */
       switch(ps->daleif &  GameRandomNumber(2)){
       case 0:
 	MoveBomb(mazex+1, mazey, GoRight);
@@ -1795,6 +1836,7 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   BMPlayer *ptr;
   PlayerStrings *st;
   int i, team_alive;
+  int playerflags;
   
   st = p_string + ps->id;
 
@@ -1821,6 +1863,7 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   }
   HaveAGloat (ps->id);
   /* reset values */
+    playerflags=(ps->revextra_flags&&(!((1<<29)|(1<<30))));
   ps->invincible = NEW_INVINCIBLE;
   ps->dying      = 0;
   ps->stunned    = 0;
@@ -1833,9 +1876,9 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   ps->num_morph  = 0; 
   ps->evilill = 0; 
   ps->phantom = 0;
-  ps->farted = (RF_Fart       & ps->extra_flags) ? XBTrue : XBFalse; /* (galatius) */
+  ps->farted = (RF_Fart      == playerflags) ? XBTrue : XBFalse; /* (galatius) */
   ps->smelly = 0; /* (galatius) */
- ps->bfarter = (RF_Bfart       & ps->extra_flags) ? XBTrue : XBFalse;/* (galatius) */  
+ ps->bfarter = (RF_Bfart     == playerflags) ? XBTrue : XBFalse;/* (galatius) */  
 if (!ps->revive) ps->cloaking = 0;
 
   /* Note that junkie ISN'T reset (not a bug) */
@@ -1844,16 +1887,17 @@ if (!ps->revive) ps->cloaking = 0;
     IgnitePlayersBombs (ps);
   }
   ps->daleifing = 0; /* (galatius) */
-  ps->daleif = (RF_Daleif & ps->extra_flags)?XBTrue:XBFalse; /* (galatius) */
+  ps->daleif = (RF_Daleif== playerflags)?XBTrue:XBFalse; /* (galatius) */
 
   ps->remote_control = XBFalse;
   ps->kick           = XBFalse;
   ps->air_button     = XBFalse;
-  ps->frogger=(RF_Frogger       & ps->extra_flags) ? XBTrue : XBFalse;/*Skywalker */ 
+  ps->frogger=(RF_Frogger   == playerflags) ? XBTrue : XBFalse;/*Skywalker */ 
 ps->evilill = 0;
-  ps->stop=(RF_Stop       & ps->extra_flags) ? XBTrue : XBFalse;/*Skywalker */
-  ps->phantom=(RF_Phantom       & ps->extra_flags) ? GAME_TIME : XBFalse;/*Skywalker */
-ps->electrify=(RF_Electrify       & ps->extra_flags) ? EXTRA_ELECTRIFY_COUNT : XBFalse;/*Skywalker */
+  ps->stop=(RF_Stop       == playerflags) ? XBTrue : XBFalse;/*Skywalker */
+  ps->suck_button=(RF_Suck       == playerflags) ? XBTrue : XBFalse;/*Skywalker */
+  ps->phantom=(RF_Phantom      == playerflags) ? GAME_TIME : XBFalse;/*Skywalker */
+ps->electrify=(RF_Electrify    == playerflags) ? EXTRA_ELECTRIFY_COUNT : XBFalse;/*Skywalker */
   /* If special bombs are distributed, then zero the count */
   if (DistribSpecial()) {
     ps->special_bombs = 0;
@@ -1861,28 +1905,28 @@ ps->electrify=(RF_Electrify       & ps->extra_flags) ? EXTRA_ELECTRIFY_COUNT : X
   /* Reset extra pickup count */
   ps->num_extras = 0;
   /* reset inital extras */
-  if (RF_RC & ps->extra_flags) {
+  if (RF_RC == playerflags) {
     ps->remote_control = 1;
   }
-  if (RF_Teleport & ps->extra_flags) {
+  if (RF_Teleport == playerflags) {
     ps->teleport = 1;
   }
-  if (RF_Kick & ps->extra_flags) {
+  if (RF_Kick & ps->revextra_flags) {
     ps->kick = 1;
   } 
- if (RF_Morph & ps->extra_flags) { 
+ if (RF_Morph == playerflags) { 
      ps->num_morph = 1000; 
    } 
- if (RF_Snipe & ps->extra_flags) { 
+ if (RF_Snipe== playerflags) { 
      ps->num_morph = 1000; 
    } 
 
-if (RF_Revive & ps->extra_flags) {
+if (RF_Revive == playerflags) {
 /* Written by Amilhastre */     ps->revive = 1;
  /* Written by Amilhastre */   }
    ps->choice_bomb_type = NUM_BMT;
    if (ps->local )ResetMessage();
-   if (RF_Choice & ps->extra_flags) {
+   if (RF_Choice == playerflags) {
      int h;
      for(h = ChoiceDefaultBomb;bomb_name_choice[h]==NULL;h=((h+1) % NUM_BMT)) ;
      ps->choice_bomb_type = h;
@@ -1893,10 +1937,10 @@ if (RF_Revive & ps->extra_flags) {
        SetMessage(tutu,XBTrue);
      }
    }
-  if (RF_Airpump & ps->extra_flags) {
+  if (RF_Airpump == playerflags) {
     ps->air_button = 1;
   }
-  if (RF_Cloak & ps->extra_flags) {
+  if (RF_Cloak == playerflags) {
     ps->cloaking = -GAME_TIME;
   }
 } /* RevivePlayer */

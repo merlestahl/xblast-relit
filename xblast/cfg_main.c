@@ -45,7 +45,7 @@ InitConfig (void)
   LoadXBlastConfig ();
   LoadDemoConfig ();
   LoadPlayerConfig ();
-  LoadGameConfig ();
+  LoadGameConfig (); 
   LoadLevelConfig ();
   LoadControlConfig ();
   LoadStatConfig ();

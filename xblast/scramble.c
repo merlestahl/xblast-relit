@@ -36,16 +36,11 @@
 /*
  * local types
  */
-typedef struct {
-  int      time;
-  unsigned row[MAZE_H];
-} XBScrambleData;
-
 /*
  * local variables
  */
-static XBScrambleData scrambleDraw;
-static XBScrambleData scrambleDel;
+ XBScrambleData scrambleDraw;
+ XBScrambleData scrambleDel;
 
 int
 getScrambleTimes(int p_time)
@@ -103,6 +98,18 @@ SetScrambleData (XBScrambleData *scramble, const DBSection *section)
   return XBTrue;
 } /* SetScrambleData */
 
+XBScrambleData *
+GetScrDel ()
+
+{
+  return & scrambleDel;
+}
+XBScrambleData *
+GetScrDraw ()
+
+{
+  return & scrambleDraw;
+}
 /*
  * setup level shrinking 
  */

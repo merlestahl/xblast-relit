@@ -78,6 +78,7 @@ StoreDemoConfig (const CFGDemoInfo *cfgDemo)
   (void) DB_CreateEntryInt  (section, atomLives,   	 cfgDemo->numLives);
   (void) DB_CreateEntryInt  (section, atomFrameRate,   	 cfgDemo->frameRate);
   (void) DB_CreateEntryBool (section, atomRandomPlayers, cfgDemo->randomPlayers);
+  (void) DB_CreateEntryInt  (section, atomWinner,   	 cfgDemo->winner);
 } /* StoreDemoConfig */
 
 /*

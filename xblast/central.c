@@ -183,14 +183,19 @@ Central_Accept (unsigned id, const char *hostName, unsigned port)
   Dbg_Out ("client adr=%s:%u id=%u connected\n", hostName, port, id);
   /* clear host entry in database */
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+  Dbg_Out("++ DEBUG 1 ");
   /* store in database */
   memset (&cfg, 0, sizeof (cfg));
+  Dbg_Out(" 2 ");
   cfg.name = hostName;
   cfg.port = port;
+  Dbg_Out(" 3 ");
   StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
+  Dbg_Out(" 4 ");
   /* create message */
   Network_QueueEvent (XBNW_Accepted, id);
   cLogins++;
+  Dbg_Out(" 5\n");
 } /* Central_ClientAccepted */
 
 /*
@@ -209,6 +214,20 @@ Central_NotifyError (unsigned clientID)
 } /* Central_NotifyError */
 
 
+/* for little / big endian support */
+int 
+endian(int x) {
+  char *i,*o;
+  int  y;  
+  i=(char *)&x;
+  o=(char *)&y;
+  o[0]=i[3];
+  o[1]=i[2];
+  o[2]=i[1];
+  o[3]=i[0];
+  return y;
+}
+
 /*
  * game config retrieved from client
  */
@@ -216,7 +235,7 @@ void
 Central_ReceiveGameStat (const char *line)
 {
   // line = numplayers, pid1, score1, pid2, score2, ...
-  int numPlayers,i,j,k,m;
+  int numPlayers,i,j,k,m,endia;
   int PID[MAX_PLAYER];
   int Score[MAX_PLAYER];
   int regPl[MAX_PLAYER];
@@ -228,13 +247,26 @@ Central_ReceiveGameStat (const char *line)
   char buffer[SIZE];
   time_t curtime;
   struct tm *loctime;
-  
+
+  endia=0;
   memcpy(&numPlayers,line,4);
   Dbg_Out("Game statistics received from a %i player game\n",numPlayers);
+  if(numPlayers > MAX_PLAYER) {
+    i=endian(numPlayers);
+    Dbg_Out("Possible endian problem num players = %i\n",i);
+    if((i >= 0) && (i <= MAX_PLAYER)) {
+      numPlayers=i;
+      endia=1;
+    }
+  }
   if((numPlayers >= 0) && (numPlayers <= MAX_PLAYER)) {
   for(i=0;i<numPlayers;i++) {
     memcpy(PID+i,line+4+i*8,4);
     memcpy(Score+i,line+8+i*8,4);
+    if(endia) {
+      PID[i]=endian(PID[i]);
+      Score[i]=endian(Score[i]);
+    }
   }
   for(i=0,k=0;i<numPlayers;i++) {
     if(PID[i]>0) {
@@ -361,21 +393,43 @@ Central_ReceivePlayerConfig (unsigned id, const char *line)
     Dbg_Out("Player PID = %i\n",i);
     if(i>0) { // udpate
       atomID=GUI_IntToAtom(i);
+      Dbg_Out("Got atom");
       if(RetrievePlayerEx(CT_Central, atomID, &idPlayer)) {
-	if(strcmp(tmpPlayer.id.pass,idPlayer.id.pass)==0) {
-	  /* copy rating stuff, do not delete big mistake */
-	  tmpPlayer.rating.rating=idPlayer.rating.rating;
-	  tmpPlayer.rating.gamesPlayed=idPlayer.rating.gamesPlayed;
-	  tmpPlayer.rating.realWins=idPlayer.rating.realWins;
-	  tmpPlayer.rating.relativeWins=idPlayer.rating.relativeWins;
-	  tmpPlayer.rating.timeUpdate=idPlayer.rating.timeUpdate;
-	  tmpPlayer.rating.timeRegister=idPlayer.rating.timeRegister;
-	  StorePlayerEx(CT_Central, atomID, &tmpPlayer);
-	  i=tmpPlayer.id.PID;
-	  Dbg_Out("User updated\n");
-	} else { // bad password
-	  Dbg_Out("Bad password\n");
-	  i=-1;
+	Dbg_Out("Got player");
+	if((tmpPlayer.id.pass!=NULL)&&(idPlayer.id.pass!=NULL)) {
+	  Dbg_Out("after null");
+	  if(strcmp(tmpPlayer.id.pass,idPlayer.id.pass)==0) {
+	    /* copy rating stuff, do not delete big mistake */
+	    tmpPlayer.rating.rating=idPlayer.rating.rating;
+	    tmpPlayer.rating.gamesPlayed=idPlayer.rating.gamesPlayed;
+	    tmpPlayer.rating.realWins=idPlayer.rating.realWins;
+	    tmpPlayer.rating.relativeWins=idPlayer.rating.relativeWins;
+	    tmpPlayer.rating.timeUpdate=idPlayer.rating.timeUpdate;
+	    tmpPlayer.rating.timeRegister=idPlayer.rating.timeRegister;
+	    StorePlayerEx(CT_Central, atomID, &tmpPlayer);
+	    i=tmpPlayer.id.PID;
+	    Dbg_Out("User updated\n");
+	  } else { // bad password
+	    Dbg_Out("Bad password\n");
+	    i=-1;
+	  }
+	} else {
+	  Dbg_Out("Got atom");
+	  if((tmpPlayer.id.pass==NULL)&&(idPlayer.id.pass==NULL)) {
+	    /* copy rating stuff, do not delete big mistake */
+	    tmpPlayer.rating.rating=idPlayer.rating.rating;
+	    tmpPlayer.rating.gamesPlayed=idPlayer.rating.gamesPlayed;
+	    tmpPlayer.rating.realWins=idPlayer.rating.realWins;
+	    tmpPlayer.rating.relativeWins=idPlayer.rating.relativeWins;
+	    tmpPlayer.rating.timeUpdate=idPlayer.rating.timeUpdate;
+	    tmpPlayer.rating.timeRegister=idPlayer.rating.timeRegister;
+	    StorePlayerEx(CT_Central, atomID, &tmpPlayer);
+	    i=tmpPlayer.id.PID;
+	    Dbg_Out("User updated\n");
+	  } else { // bad password
+	    Dbg_Out("Bad password\n");
+	    i=-1;
+	  }
 	}
       } else { // non existing
 	Dbg_Out("Non existing PID\n");

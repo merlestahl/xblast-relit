@@ -33,6 +33,7 @@ XBAtom atomBackpack;
 XBAtom atomBody;
 XBAtom atomBombClick;
 XBAtom atomBombs;
+XBAtom atomBot;
 XBAtom atomBottom;
 XBAtom atomBrowseLan;
 XBAtom atomCentral; // XBCC
@@ -171,6 +172,7 @@ XBAtom atomType;
 XBAtom atomUseStopKey;
 XBAtom atomWallClick;
 XBAtom atomWin32;
+XBAtom atomWinner;
 XBAtom atomWins;
 XBAtom atomX11;
 XBAtom atomXBCCRating;       // XBCC
@@ -208,6 +210,7 @@ InitDefaultAtoms (void)
   atomBody          	= GUI_StringToAtom ("body");
   atomBombClick       	= GUI_StringToAtom ("bombClick");
   atomBombs         	= GUI_StringToAtom ("bombs");
+  atomBot         	= GUI_StringToAtom ("bot");
   atomBottom         	= GUI_StringToAtom ("bottom");
   atomBrowseLan        	= GUI_StringToAtom ("browseLan");
   atomServer            = GUI_StringToAtom ("server");
@@ -347,6 +350,7 @@ InitDefaultAtoms (void)
   atomUseStopKey    	= GUI_StringToAtom ("useStopKey");
   atomWallClick    	= GUI_StringToAtom ("wallClick");
   atomWin32         	= GUI_StringToAtom ("win32");
+  atomWinner         	= GUI_StringToAtom ("winner");
   atomWins          	= GUI_StringToAtom ("wins");
   atomX11               = GUI_StringToAtom ("x11");
   atomXblast            = GUI_StringToAtom ("xblast");

@@ -218,7 +218,7 @@ SpecialExtraSpecialBomb (BMPlayer *ps)
 /*
  * Junkie (Garth again)
  */
-static void 
+ void 
 SpecialExtraJunkie (BMPlayer *ps)
 {
   SND_Play (SND_INJ, ps->x / (PIXW / MAX_SOUND_POSITION));
@@ -244,10 +244,30 @@ SpecialKeyAir (BMPlayer *ps)
   }
 } /* SpecialKeyAir */
 
+/* 
+ * Sucker (Stephan Natschlaeger)
+ */
+static void 
+SpecialExtraSuck (BMPlayer *ps)
+{
+  SND_Play (SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+  ps->suck_button = XBTrue;
+} /* SpecialExtraSuck */
+
+static void 
+SpecialKeySuck (BMPlayer *ps)
+{
+  //  fprintf(stderr," suking! %i \n",ps->suck_button);
+  if ((ps->suck_button > 0) && (ps->lives > 0)) {
+    SND_Play (SND_PUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+    DoSuck (ps);
+  }
+} /* SpecialKeySuck */
+
 /*
  * poison extra
  */
-static void
+ void
 SpecialExtraPoison (BMPlayer *ps)
 {
   if (! ps->invincible) {
@@ -280,7 +300,7 @@ SpecialExtraSpeed (BMPlayer *ps)
 /*
  * slow extra
  */
-static void
+ void
 SpecialExtraSlow (BMPlayer *ps)
 {
   SND_Play (SND_SLOW, ps->x / (PIXW / MAX_SOUND_POSITION));
@@ -484,7 +504,7 @@ SpecialKeyCloak (BMPlayer *ps)
 /*
  * pow extra (stun others)
  */
-static void 
+ void 
 SpecialExtraStunOthers (BMPlayer *ps)
 {
   StunOtherPlayers (ps->team, STUN_TIME*4);
@@ -584,7 +604,7 @@ SpecialKeySnipe (BMPlayer *ps)
   } else {
     if(ps->sniping==1){
       if (IgnitePlayersBombs(ps)) {
-	ps->sniping=2;
+	ps->sniping=1;
 	ps->d_soll = GoStop;
       }
     }
@@ -645,6 +665,7 @@ static DBToData extraTable[] = {
   { "steal",   (void *) SpecialExtraSteal },      
   { "stop",         (void *)  SpecialExtraStop}, 
   { "stunOthers" , (void *) SpecialExtraStunOthers },  
+  { "sucker"       , (void *) SpecialExtraSuck }, 
  { "swapcolor",    (void *) SpecialExtraSwapColor },    /* skywalker */   
   { "swapposition", (void *) SpecialExtraSwapPosition },      /* skywalker */
   { "teleport",    (void *) SpecialExtraTeleport },    
@@ -664,6 +685,7 @@ static DBToData keyTable[] = {
   { "snipe",	     (void *) SpecialKeySnipe },         /* skywalker */
   { "specialBomb",   (void *) SpecialKeySpecialBomb }, 
   { "stop",          (void *)  SpecialKeyStop},
+  { "sucker"       ,   (void *) SpecialKeySuck }, 
   { "teleport",	     (void *) SpecialKeyTeleport },    
   { NULL, NULL }
 };
@@ -737,6 +759,10 @@ ConfigLevelFunc (const DBSection *section)
     AddExtraInfo ("Revive control as an extra");
   } else if (specialExtraFunc == SpecialExtraSnipe) { /* skywalker */
     AddExtraInfo ("Snipe as an extra");
+  } else if (specialExtraFunc == SpecialExtraStop) { /* skywalker */
+    AddExtraInfo ("Stop as an extra");
+  } else if (specialExtraFunc == SpecialExtraSuck) { /* skywalker */
+    AddExtraInfo ("Sucker as an extra");
   } else if (specialExtraFunc == SpecialExtraSwapColor) { /* skywalker */
     AddExtraInfo ("Swapcolor as an extra");
   } else if (specialExtraFunc == SpecialExtraSwapPosition) { /* skywalker */

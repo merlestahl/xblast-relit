@@ -51,6 +51,9 @@ typedef struct _xb_socket_address {
   socklen_t len;
   struct sockaddr *addr;
 } XBSocketAddress;
+#ifdef sparc
+typedef uint32_t u_int32_t;
+#endif
 
 struct _xb_socket {
   int             fd;

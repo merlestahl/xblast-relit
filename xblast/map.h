@@ -94,6 +94,8 @@ extern XBBool DistribSpecial (void);
 extern void   DistributeExtras (int bombs, int range, int extras, int specials);
 extern void   BlastExtraBlock (int x, int y);
 extern void   CopyExplBlock (int x, int y, const int block[CHARH][CHARW]);
+extern BMMapTile GetBlockExtra (int x,int y);
+extern BMMapTile CheckBonuses (int x,int y);
 extern int CheckMazePhantomWall ();
 #endif
 /*
