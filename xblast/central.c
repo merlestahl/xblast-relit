@@ -178,7 +178,7 @@ Central_Accept (unsigned id, const char *hostName, unsigned port)
   /* clear host entry in database */
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   /* store in database */
-  memset (&cfg, 0, sizeof (cfg));
+  memset (&cfg, 0, sizeof (CFGGameHost));
   cfg.name = hostName;
   cfg.port = port;
   StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);

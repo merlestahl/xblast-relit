@@ -298,7 +298,7 @@ HandleQuery (XBCommCentral *rComm, const XBBrowseTeleQuery *query, const char *h
   XBBrowseTeleReply tele;
   int i, n=0;
   Dbg_C2B("receiving query from %s:%u\n", host, port);
-  memset (&tele, 0, sizeof (tele));
+  memset (&tele, 0, sizeof (XBBrowseTeleReply));
   /* build central */
   tele.any.type   = XBBT_Reply;
   tele.any.serial = query->any.serial;
@@ -515,7 +515,7 @@ C2B_CreateComm (unsigned short port)
   /* init game data */
   InitGameTable();
   /* create communication data structure */
-  rComm = calloc (1, sizeof (*rComm));
+  rComm = calloc (1, sizeof (XBCommCentral));
   assert (NULL != rComm);
   /* set handlers */
   Browse_CommInit (&rComm->browse, COMM_NewGameOK, pSocket, ReceiveCentral, EventCentral, DeleteCentral);

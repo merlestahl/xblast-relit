@@ -237,7 +237,7 @@ void
 Network_QueueEvent (XBNetworkEvent msg, unsigned id)
 {
   /* alloc data */
-  XBNetworkEventQueue *ptr = calloc (1, sizeof (*ptr) );
+  XBNetworkEventQueue *ptr = calloc (1, sizeof (XBNetworkEventQueue) );
   assert (ptr != NULL);
   /* set values */
   ptr->msg = msg;

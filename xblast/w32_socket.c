@@ -162,7 +162,7 @@ XBBool
 Socket_Init (void)
 {
   WSADATA wsaData;
-  memset (&socketMap, 0, sizeof (socketMap));
+  memset (&socketMap, 0, sizeof (XBSocketMap));
   if (0 != WSAStartup (WINSOCK_VERSION, &wsaData)) {
     GUI_ErrorMessage ("winsock startup failed - unknown version\n");
     return XBFalse;

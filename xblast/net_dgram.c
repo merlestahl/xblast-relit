@@ -51,7 +51,7 @@ Net_CreateDatagram (const void *data, size_t len)
   XBDatagram *ptr;
   assert (len <= MAX_DGRAM_SIZE);
   /* alloc data */
-  ptr = calloc (1, sizeof (*ptr));
+  ptr = calloc (1, sizeof (XBDatagram));
   assert (NULL != ptr);
   /* alloc buffer */
   ptr->data = calloc (len + 1, 1);

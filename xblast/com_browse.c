@@ -48,7 +48,7 @@ CreateBrowseData (const char *hostname, unsigned port, XBBool broadcast, const X
   assert (NULL != tele);
   len = BrowseTele_Write (tele, data);
   /* alloc data */
-  ptr = calloc (1, sizeof (*ptr));
+  ptr = calloc (1, sizeof (XBBrowseData));
   assert (NULL != ptr);
   /* set values */
   ptr->hostname  = (hostname != NULL) ? DupString (hostname) : NULL;
