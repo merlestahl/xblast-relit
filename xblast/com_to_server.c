@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -32,22 +32,11 @@
  */
 typedef struct {
   XBCommStream stream;
-  XBBool expecteof;
 } XBCommToServer;
 
 /************
  * handlers *
  ************/
-
-/*
- * server requests player config
- */
-static XBBool
-HandleRequestPlayerConfig (XBSndQueue *sndQueue, XBTeleIOB iob)
-{
-  /* that's all */
-  return XBTrue;
-} /* HandleRequestPlayerConfig */
 
 /*
  * server requests data
@@ -66,7 +55,7 @@ HandleRequestData (XBCommStream *stream, const XBTelegram *tele)
     break;
   default:
     Dbg_C2S("server sends unrecognized data !!!\n");
-    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
+    return Client_StreamEvent(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleRequestData */
@@ -104,12 +93,12 @@ HandleSendData (XBCommStream *stream, const XBTelegram *tele)
       Dbg_C2S("receiving chat from server\n");
     } else {
       Dbg_C2S("receiving invalid chat data\n");
-      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+      return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     return XCR_OK;
   default:
     Dbg_C2S("server sent unrecognized data\n");
-    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
+    return Client_StreamEvent(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   /* achknowledge reception, needed ?! */
   Socket_RegisterWrite (CommSocket (&stream->comm) );
@@ -131,6 +120,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
   switch (Net_TeleID (tele)) {
   case XBT_ID_RequestDisconnect:
     Dbg_C2S("server has disconnected, shutting down stream\n");
+    (void) Client_StreamEvent(XBCC_ExpectedEOF);
     return XCR_Finished;
   case XBT_ID_StartGame:
     Dbg_C2S("server has started the game!\n");
@@ -142,7 +132,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
       Client_ReceiveRandomSeed (value);
     } else {
       Dbg_C2S("server send invalid seed!\n");
-      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+      return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_DgramPort:
@@ -151,7 +141,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
       Client_ReceiveDgramPort (Net_TeleIOB (tele), value);
     } else {
       Dbg_C2S("server has sent invalid dgram port!\n");
-      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+      return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_Sync:
@@ -168,7 +158,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
       Client_ReceiveHostState (Net_TeleIOB (tele), value);
     } else {
       Dbg_C2S("server has sent invalid host state!\n");
-      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+      return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_TeamChange:
@@ -178,7 +168,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
       Client_ReceiveTeamState (tmp / NUM_LOCAL_PLAYER, tmp % NUM_LOCAL_PLAYER, value);
     } else {
       Dbg_C2S("server has sent invalid team state!\n");
-      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+      return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_HostChangeReq:
@@ -187,7 +177,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
       Client_ReceiveHostStateReq (Net_TeleIOB(tele), data[0], data[1]);
     } else {
       Dbg_C2S("server has sent invalid host state!\n");
-      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+      return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_TeamChangeReq:
@@ -196,7 +186,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
       Client_ReceiveTeamStateReq (Net_TeleIOB(tele), data[0], data[1], data[2]);
     } else {
       Dbg_C2S("server has sent invalid team state!\n");
-      return Client_StreamError(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
+      return Client_StreamEvent(XBCC_DataInvalid) ? XCR_Error : XCR_OK;
     }
     break;
   case XBT_ID_LevelConfig:
@@ -205,7 +195,7 @@ HandleActivate (XBCommStream *stream, const XBTelegram *tele)
     break;
   default:
     Dbg_C2S("server sends unrecognized command !!!\n");
-    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
+    return Client_StreamEvent(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* HandleSendData */
@@ -223,7 +213,7 @@ HandleSpontaneous (XBCommStream *stream, const XBTelegram *tele)
     return XCR_OK;
   default:
     Dbg_C2S("server sends unrecognized info !!!\n");
-    return Client_StreamError(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
+    return Client_StreamEvent(XBCC_IDInvalid) ? XCR_Error : XCR_OK;
   }
 } /* HandleSpontaneous */
 
@@ -250,49 +240,44 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
     /* unknown cause of transmission */
   default:
     Dbg_C2S("server sends invalid COT !\n");
-    return Client_StreamError(XBCC_COTInvalid) ? XCR_Error : XCR_OK;
+    return Client_StreamEvent(XBCC_COTInvalid) ? XCR_Error : XCR_OK;
   }
 } /* HandleTelegram */
 
 /*
  * handle delete: triggered by eof on com_stream, local parse errors
- * always called from com_base.c
- * client should already be informed, only freeing should be necessary here !
  */
 static XBCommResult
 DeleteToServer (XBComm *comm)
 {
   XBCommStream *stream = (XBCommStream *) comm;
-  XBCommToServer *toServer = (XBCommToServer *) stream;
   /* delete communication */
   Stream_CommFinish (stream);
-  /* check if expected */
-  if (toServer->expecteof) {
-    /* just inform client */
-    Dbg_C2S("expected eof on stream\n");
-    (void) Client_StreamError (XBCC_ExpectedEOF);
-  } else {
-    /* inform client, needs to remove dgram and clear stream */
-    Dbg_C2S("unexpected eof on stream\n");
-    (void) Client_StreamError (XBCC_UnexpectedEOF);
-  }
   free (comm);
   Dbg_C2S("removed stream to server\n");
   return XCR_OK;
 } /* DeleteToServer */
 
 /*
- * i/o error occurred on com_stream level, inform client
- * DeleteToServer will follow automatically
- * TODO: maybe more error info, all streams simultaneously
+ * handle stream events
  */
-static void
-ErrorToServer (XBCommStream *comm)
+static XBBool
+EventToServer (XBCommStream *comm, const XBStreamEvent ev)
 {
-  Dbg_C2S("i/o error on stream to server!\n");
-  /* inform application */
-  (void) Client_StreamError (XBCC_IOError);
-} /* ErrorToServer */
+  XBCommToServer *toServer = (XBCommToServer *) comm;
+  XBClientConstants code;
+  assert (toServer != NULL);
+  switch (ev) {
+  case XBST_IOREAD: code = XBCC_IOError; break;
+  case XBST_IOWRITE: code = XBCC_IOError; break;
+  case XBST_EOF: code = XBCC_UnexpectedEOF; break;
+  case XBST_WAIT: code = XBCC_StreamWaiting; break;
+  case XBST_BUSY: code = XBCC_StreamBusy; break;
+  case XBST_CLOSE: code = XBCC_StreamClosed; break;
+  default: return XBFalse;
+  }
+  return Client_StreamEvent(code);
+} /* EventToServer */
 
 /***************
  * constructor *
@@ -319,7 +304,7 @@ C2S_CreateComm (const CFGGameHost *cfg)
   toServer = calloc (1, sizeof (*toServer));
   assert (NULL != toServer);
   /* set values */
-  Stream_CommInit (&toServer->stream, COMM_ToServer, pSocket, HandleTelegram, ErrorToServer, DeleteToServer);
+  Stream_CommInit (&toServer->stream, COMM_ToServer, pSocket, HandleTelegram, EventToServer, DeleteToServer);
   /* that'S all */
   Dbg_C2S("handlers established!\n");
   return &toServer->stream.comm;
@@ -346,17 +331,6 @@ C2S_ClientName (XBComm *comm)
 {
   return Net_LocalName (comm->socket);
 } /* C2S_ClientName */
-
-/******************
- * set local data *
- ******************/
-void
-C2S_MarkEOF(XBComm *comm, XBBool flag)
-{
-  XBCommToServer *toServer = (XBCommToServer *) comm;
-  assert(NULL != toServer);
-  toServer->expecteof = flag;
-} /* C2S_MarkEOF */
 
 /**************
  * queue data *
@@ -578,5 +552,3 @@ C2S_SendWinner (XBComm *comm, unsigned team)
 /*
  * end of file com_to_server.c
  */
-
-
