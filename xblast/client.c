@@ -447,6 +447,7 @@ DeleteGameList (void)
     firstGame = next;
   }
   lastGame = NULL;
+  nextGame = NULL;
   numGames = 0;
 } /* DeleteGameList */
 
@@ -581,6 +582,7 @@ Client_ReceiveReply (const char *host, unsigned short port, int ping, const char
   ptr->game.numLives  = numLives;
   ptr->game.numWins   = numWins;
   ptr->game.frameRate = frameRate;
+  
   /* append to list */
   if (NULL == lastGame) {
     firstGame = lastGame = nextGame = ptr;
