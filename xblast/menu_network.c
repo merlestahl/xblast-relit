@@ -799,6 +799,8 @@ HandleShutdown (unsigned clientID)
   /* clear player data */
   memset (playerValid[clientID], 0, sizeof (playerValid[clientID]));
   memset (playerName[clientID],  0, sizeof (playerName[clientID]));
+  /* disable host button */
+  MenuSetActive(hostItem[clientID],XBFalse);
   /* disable team button */
   for (j = 0; j < NUM_LOCAL_PLAYER; j ++) {
     MenuSetActive (teamItem[clientID][j], XBFalse);
@@ -942,7 +944,7 @@ ServerInit()
   } else {
     Dbg_Out("no local players on server!\n");
   }
-  Dbg_Out("found %u local players\n",cfgGame.num);
+
   /* determine initial teammode */
   RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup);
 } /* ServerInit */
