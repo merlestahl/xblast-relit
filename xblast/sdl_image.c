@@ -24,7 +24,7 @@
 #include "xblast.h"
 #include "util.h"
 #include "color.h"
-#include "SDL_common.h"
+#include "sdl_common.h"
 #include <string.h>
 #include <SDL/SDL_image.h>
 
@@ -289,7 +289,8 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
   int            depth;
   unsigned char *epm;
   unsigned char *ppm;
-  SDL_Surface   *bitmap;
+  SDL_Surface   *bitmap, *mask;
+  char *tempAbsFilename, *absFilename;
 
 /*   assert (NULL != color); */
   assert (NULL != path);
@@ -300,6 +301,12 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
     return NULL;
   }
 
+  tempAbsFilename = CatPathAndFilename(path, filename);
+  absFilename = AddExtension(tempAbsFilename, "pbm");
+
+  mask  = IMG_Load(absFilename);
+  SDL_SetColorKey(mask, SDL_SRCCOLORKEY, 1);
+  
   /* check depth */
   if (depth < n_colors) {
     n_colors = depth;
@@ -311,6 +318,11 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
   EpmToPpm (epm, ppm, width, height, n_colors, color);
 
   bitmap = BitmapFromRGBPixel(ppm, width, height);
+
+  SDL_BlitSurface(mask, NULL, bitmap, NULL);
+  SDL_SetColorKey(bitmap, SDL_SRCCOLORKEY, SDL_MapRGB(bitmap->format, 0xFF, 0xFF, 0xFF));
+  SDL_FreeSurface(mask);
+
   if(!bitmap) {
     fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
     return NULL;
