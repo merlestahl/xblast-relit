@@ -374,6 +374,21 @@ Central_ReceiveGameStat (const char *line)
 } /* Central_ReceiveGameConfig */
 
 /*
+ * check passwords, for update request
+ */
+XBBool
+PasswordCheck(const char *a, const char *b)
+{
+  if ((NULL == a) && (NULL == b)) {
+    return XBTrue;
+  }
+  if ((NULL != a) || (NULL == b)) {
+    return XBFalse;
+  }
+  return (0 == strcmp(a,b)) ? XBTrue : XBFalse;
+} /* PasswordCheck */
+
+/*
  * player config received from client
  */
 void
@@ -382,77 +397,63 @@ Central_ReceivePlayerConfig (unsigned id, const char *line)
   XBAtom      atom,atomID;
   CFGPlayerEx tmpPlayer, idPlayer;
   int         i;
-
   /* store player for config */
   atom = Network_ReceivePlayerConfig (CT_Central, id, 0, line);
   /* if atom is valid, data is complete */
   if (ATOM_INVALID != atom) {
-    Dbg_Out("Player registration\n");
+    Dbg_Out("+++Player registration+++\n");
     RetrievePlayerEx(CT_Central, atom, &tmpPlayer);
     i=tmpPlayer.id.PID;
-    Dbg_Out("Player PID = %i\n",i);
-    if(i>0) { // udpate
+    /* register or update */
+    if (i>0) {
+      Dbg_Out("+ update request for PID = %i\n",i);
       atomID=GUI_IntToAtom(i);
-      Dbg_Out("Got atom");
-      if(RetrievePlayerEx(CT_Central, atomID, &idPlayer)) {
-	Dbg_Out("Got player");
-	if((tmpPlayer.id.pass!=NULL)&&(idPlayer.id.pass!=NULL)) {
-	  Dbg_Out("after null");
-	  if(strcmp(tmpPlayer.id.pass,idPlayer.id.pass)==0) {
-	    /* copy rating stuff, do not delete big mistake */
-	    tmpPlayer.rating.rating=idPlayer.rating.rating;
-	    tmpPlayer.rating.gamesPlayed=idPlayer.rating.gamesPlayed;
-	    tmpPlayer.rating.realWins=idPlayer.rating.realWins;
-	    tmpPlayer.rating.relativeWins=idPlayer.rating.relativeWins;
-	    tmpPlayer.rating.timeUpdate=idPlayer.rating.timeUpdate;
-	    tmpPlayer.rating.timeRegister=idPlayer.rating.timeRegister;
-	    StorePlayerEx(CT_Central, atomID, &tmpPlayer);
-	    i=tmpPlayer.id.PID;
-	    Dbg_Out("User updated\n");
-	  } else { // bad password
-	    Dbg_Out("Bad password\n");
-	    i=-1;
-	  }
+      if (RetrievePlayerEx(CT_Central, atomID, &idPlayer)) {
+	Dbg_Out("+ PID is registered\n");
+	if (PasswordCheck(tmpPlayer.id.pass,idPlayer.id.pass)) {
+	  Dbg_Out("+ Password verified\n");
+	  /* copy rating stuff, do not delete, big mistake */
+	  tmpPlayer.rating.rating=idPlayer.rating.rating;
+	  tmpPlayer.rating.gamesPlayed=idPlayer.rating.gamesPlayed;
+	  tmpPlayer.rating.realWins=idPlayer.rating.realWins;
+	  tmpPlayer.rating.relativeWins=idPlayer.rating.relativeWins;
+	  tmpPlayer.rating.timeUpdate=idPlayer.rating.timeUpdate;
+	  tmpPlayer.rating.timeRegister=idPlayer.rating.timeRegister;
+	  StorePlayerEx(CT_Central, atomID, &tmpPlayer);
+	  i=tmpPlayer.id.PID;
+	  Dbg_Out("+ User updated\n");
 	} else {
-	  Dbg_Out("Got atom");
-	  if((tmpPlayer.id.pass==NULL)&&(idPlayer.id.pass==NULL)) {
-	    /* copy rating stuff, do not delete big mistake */
-	    tmpPlayer.rating.rating=idPlayer.rating.rating;
-	    tmpPlayer.rating.gamesPlayed=idPlayer.rating.gamesPlayed;
-	    tmpPlayer.rating.realWins=idPlayer.rating.realWins;
-	    tmpPlayer.rating.relativeWins=idPlayer.rating.relativeWins;
-	    tmpPlayer.rating.timeUpdate=idPlayer.rating.timeUpdate;
-	    tmpPlayer.rating.timeRegister=idPlayer.rating.timeRegister;
-	    StorePlayerEx(CT_Central, atomID, &tmpPlayer);
-	    i=tmpPlayer.id.PID;
-	    Dbg_Out("User updated\n");
-	  } else { // bad password
-	    Dbg_Out("Bad password\n");
-	    i=-1;
-	  }
+	  Dbg_Out("+ Bad password\n");
+	  i=-1;
 	}
-      } else { // non existing
-	Dbg_Out("Non existing PID\n");
+      } else {
+	Dbg_Out("+ PID not registered!\n");
 	i=-2;
       }
-    } else { // new player
-      Dbg_Out("New user\n");
-      i=GameRandomNumber(INT_MAX);
-      atomID=GUI_IntToAtom(i);
-      while(NULL != GetPlayerName(CT_Central, atomID)) {
+    } else {
+      Dbg_Out("+ registration request\n");
+      if (-1 == FindDoubleName(CT_Central,atom)) {
+	Dbg_Out("+ name %s is unique\n",GetPlayerName(CT_Central,atom));
 	i=GameRandomNumber(INT_MAX);
 	atomID=GUI_IntToAtom(i);
+	while (NULL != GetPlayerName(CT_Central, atomID)) {
+	  i=GameRandomNumber(INT_MAX);
+	  atomID=GUI_IntToAtom(i);
+	}
+	tmpPlayer.rating.rating=1000;
+	tmpPlayer.rating.timeUpdate=0;
+	tmpPlayer.rating.timeRegister=time(NULL);
+	tmpPlayer.id.PID=i;
+	StorePlayerEx(CT_Central, atomID, &tmpPlayer);
+	cPlayers++;
+      } else {
+	Dbg_Out("+ already in use!\n");
+	i = -3;
       }
-      tmpPlayer.rating.rating=1000;
-      tmpPlayer.rating.timeUpdate=0;
-      tmpPlayer.rating.timeRegister=time(NULL);
-      tmpPlayer.id.PID=i;	
-      StorePlayerEx(CT_Central, atomID, &tmpPlayer);
-      cPlayers++;
     }
     /* Delete temp */
     DeletePlayerConfig(CT_Central, atom);
-    Dbg_Out("Send PID = %i\n",i);
+    Dbg_Out("+ send PID = %i\n",i);
     C2X_SendUserPID(id, i);
     SavePlayerCentral();
   }
