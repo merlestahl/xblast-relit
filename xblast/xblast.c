@@ -81,13 +81,15 @@ main (int argc, char *argv[])
 #if defined(XBLAST_SOUND)
   CFGSoundSetup  soundSetup;
 #endif
+#ifndef WMS
+  int i;
+#endif
   XBPlayerHost   hostType;
   XBBool         autoCentral;
   XBBool   nsound;
   autoCentral = XBFalse;
   nsound = XBFalse;
 #ifndef WMS
-  int i;
   if(argc>1){
     i=1;
     while(i<argc){
