@@ -65,7 +65,6 @@ typedef struct _poll_func_list {
 /* MM-Timer */
 static UINT     idTimer = 0;
 static TIMECAPS timeCaps;
-static int polling = 0;
 
 /* Polling */
 static UINT          pollTimer = 0;
@@ -287,7 +286,13 @@ GUI_SubtractPollFunction (XBPollFunction func)
 {
   assert (pollList != NULL);
  if (pollList->func == func) {
+   PollFuncList *save = pollList;
     pollList = pollList->next;
+        free (save);
+        if (pollTimer && !pollList) {
+            KillTimer (window, pollTimer);
+            pollTimer = 0;
+        }
   } else {
     PollFuncList *ptr;
     for (ptr = pollList; ptr->next != NULL; ptr = ptr->next) {
@@ -298,26 +303,6 @@ GUI_SubtractPollFunction (XBPollFunction func)
       }
     }
   }
-  /*
-  if (pollList->func == func) {
-    free (pollList);
-    pollList = NULL;
-    if (0 != pollTimer) {
-      KillTimer (window, pollTimer);
-      pollTimer = 0;
-    }
-  } else {
-    PollFuncList *ptr, *save;
-    for (ptr = pollList; ptr->next != NULL; ptr = ptr->next) {
-      if (func == ptr->next->func) {
-	save = ptr->next->next;
-	free (ptr->next);
-	ptr->next = save;
-	break;
-      }
-    }
-  }
-  */
 } /* GUI_SubtractPollFunction */
 
 /*
@@ -438,41 +423,15 @@ HandlePoll (void)
 {
   PollFuncList *ptr,*save;
   struct timeval tv;
-  polling++;
   
   Dbg_Out ("poll begin %x\n", pollList);
   /*Dbg_Out ("poll\n");*/
   gettimeofday (&tv, NULL);
   for (ptr = pollList; ptr != NULL; ptr = ptr->next) {
-    if (ptr->func) {
-      //   assert (NULL != ptr->func);
-      (*ptr->func) (&tv);
-    }
+    assert (NULL != ptr->func);
+    (*ptr->func) (&tv);
   }
-  polling--;
 
-  if (!polling && pollList) {
-    while (pollList && !pollList->func) {
-      save = pollList;
-      pollList = pollList->next;
-      free(save);
-    }
-    if (pollList) {
-      ptr = pollList;
-      while (ptr->next) {
-	if (!ptr->next->func) {
-	  save = ptr->next;
-	  ptr->next = ptr->next->next;
-	  free(save);
-	}
-	ptr = ptr->next;
-      }
-    }
-  }
-  if (pollTimer && !pollList) {
-    KillTimer (window, pollTimer);
-    pollTimer = 0;
-  }
   Dbg_Out ("poll end %x\n", pollList);
 } /* HandlePoll */
 
