@@ -22,6 +22,7 @@
 #include "com_base.h"
 #include "action.h"
 #include "net_dgram.h"
+#include "xblast.h"
 
 #ifdef WMS
 #include "timeval.h"
@@ -33,7 +34,6 @@
 #define MAX_DGRAM_BUFFER   32
 #define LINK_LOST          10L
 #define NUM_PLAYER_ACTION (GAME_TIME+3)
-#define MAX_MASK_BYTES     4
 
 /*
  * type definitions

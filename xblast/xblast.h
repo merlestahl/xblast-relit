@@ -51,6 +51,9 @@
 #define MAX_PLAYER 6
 #endif
 
+/* maximum mask bytes allowed, affects player maximum in network game */
+#define MAX_MASK_BYTES     4
+
 /* how many local players */
 #define NUM_LOCAL_PLAYER 6
 /* how many client can connect */
