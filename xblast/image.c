@@ -353,8 +353,8 @@ InitShapes (int *pNum)
   Dbg_StartClock ();
 #endif
 
-  epmList = CreateFileList (GAME_DATADIR"/image/sprite", "epm", 0);
-  pbmList = CreateFileList (GAME_DATADIR"/image/sprite", "pbm", 0);
+  epmList = CreateFileList (GAME_DATADIR"/image/sprite", "epm", XBFalse);
+  pbmList = CreateFileList (GAME_DATADIR"/image/sprite", "pbm", XBFalse);
   /* find possible shapes */
   list = CreateShapeList (epmList);
   /* check them */

@@ -24,6 +24,7 @@
 #define _UTIL_H
 
 #include "common.h"
+#include "xblast.h"
 
 /*
  *  type definitions
@@ -44,7 +45,7 @@ typedef struct _xb_dir {
 extern FILE  *FileOpen (const char *path, const char *name, const char *ext, const char *mode);
 
 /* create/destroy dir lists */
-extern XBDir *CreateFileList (const char *path, const char *ext, int rec);
+extern XBDir *CreateFileList (const char *path, const char *ext, XBBool rec);
 extern void DeleteFileList (XBDir *list);
 
 /* loading images */

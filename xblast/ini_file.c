@@ -1406,7 +1406,7 @@ DB_Dump (const DBRoot *db)
  * load complete directory of files into database,
  */
 XBBool
-DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom timeAtom, XBAtom section, DBLoadDirFunc func, int rec)
+DB_LoadDir (DBRoot *db, const char *path, const char *ext, DBType type, XBAtom timeAtom, XBAtom section, DBLoadDirFunc func, XBBool rec)
 {
   XBBool  changed;
   XBDir  *fileList;

@@ -27,7 +27,6 @@
 #include <math.h>
 #endif
 #include "str_util.h"
-#include "xblast.h"
 
 /*
  * local macros
@@ -181,7 +180,7 @@ AddToFileList (XBDir **pList, const char *name, size_t len, time_t mtime)
  * create file list for dir and extension, recurse optional
  */
 XBDir *
-CreateFileList (const char *path, const char *ext, int rec)
+CreateFileList (const char *path, const char *ext, XBBool rec)
 {
   int            i;
   XBDir         *list = NULL;
@@ -259,8 +258,9 @@ CreateFileList (const char *path, const char *ext, int rec)
 	  continue;
 	}
 	/* check for directory */
-	if (0 != rec && 0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
-	  if (find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+	if (0  != strcmp (find_data.cFileName + lenName - lenExt, ext) ) {
+	  /* if recursive check if directory */
+	  if (0 != rec && find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
 	    sprintf(dirName1,"%s/%s/*",dirName,find_data.cFileName);
 	    /* try to open */
 	    if (INVALID_HANDLE_VALUE != (dp1 = FindFirstFile(dirName1, &find_data1)) ) {
@@ -312,25 +312,28 @@ CreateFileList (const char *path, const char *ext, int rec)
 	  continue;
 	}
 	/* check name for sanity */
-	if (0 != rec && 0  != strcmp (dirp->d_name + lenName - lenExt, ext) ) {
-	  /* it might be a directory */
-	  sprintf(dirName1,"%s/%s",dirName,dirp->d_name);
-	  if (NULL != (dp1 = opendir (dirName1) ) ) {
-	    /* create a list of the dir / subdirs */
-	    list1 = CreateFileList (dirName1, ext, rec);
-	    /* list not empty */
-	    if (list1 != NULL){
-	      /* save list in sub list */
-	      for (ptr = list1; NULL != ptr; ptr = ptr->next) {
-		/* list name is filename from the path GAME_DATADIR/level */
-		sprintf(fileName1,"%s/%s",dirp->d_name,ptr->name);
-		/* add to main list */
-		AddToFileList (&list, fileName1, strlen(fileName1) ,ptr->mtime);
+	if (0  != strcmp (dirp->d_name + lenName - lenExt, ext) ) {
+	  /* if recursive check if directory */
+	  if(0 != rec ){
+	    /* it might be a directory */
+	    sprintf(dirName1,"%s/%s",dirName,dirp->d_name);
+	    if ( NULL != (dp1 = opendir (dirName1) ) ) {
+	      /* create a list of the dir / subdirs */
+	      list1 = CreateFileList (dirName1, ext, rec);
+	      /* list not empty */
+	      if (list1 != NULL){
+		/* save list in sub list */
+		for (ptr = list1; NULL != ptr; ptr = ptr->next) {
+		  /* list name is filename from the path GAME_DATADIR/level */
+		  sprintf(fileName1,"%s/%s",dirp->d_name,ptr->name);
+		  /* add to main list */
+		  AddToFileList (&list, fileName1, strlen(fileName1) ,ptr->mtime);
+		}
+		DeleteFileList(list1);
+		list1 = NULL;
 	      }
-	      DeleteFileList(list1);
-	      list1 = NULL;
+	      continue;
 	    }
-	    continue;
 	  }
 	  continue;
 	}
