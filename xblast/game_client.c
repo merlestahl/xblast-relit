@@ -180,7 +180,6 @@ LevelFromServer (void)
   Dbg_Out("+++LEVEL+++ Received level activation by server\n");
   if (Client_RejectsLevel()) {
     GUI_ErrorMessage ("Level rejected by client, disconnecting - protocol error");
-    Client_Disconnect();
     return NULL;
   }
   Dbg_Out("+++LEVEL+++ negotiations finished, proceeding\n");
@@ -242,7 +241,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* wait for "next frame" from server */
     if (! GameEventLoop (XBE_SERVER, &data) ) {
       /* forced exit */
-      goto Finish;
+      goto Exit;
     }
     switch ((XBServerEvent) data.value) {
       /* level is done */
@@ -393,7 +392,6 @@ RunClientGame (XBPlayerHost hostType)
   do {
     /* load and run next level */
     if (NULL == (level = LevelFromServer () ) ) {
-      connected = XBFalse;
       goto Exit;
     }
     Dbg_Out (" starting level\n");
