@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -516,12 +516,22 @@ HandlePlayerConfig (unsigned clientID, int player)
   playerValid[clientID][player] = XBTrue;
   RetrievePlayerGraphics (CT_Remote, playerAtom, COLOR_INVALID, &playerGfx[clientID][player]);
   MenuSetActive (teamItem[clientID][player], XBTrue);
-  /* check completeness */
+  /* check completeness and ping */
   hostComplete[clientID] &= ~ (1 << player);
-  if (0 == hostComplete[clientID]) {
+  if (0 == hostComplete[clientID] && -1 != Network_GetPingTime(clientID)) {
     SendHostStateReq(clientID, XBHS_In);
   }
 } /* HandlePlayerConfig */
+
+/*
+ * handle ping event
+ */
+static void
+HandlePing (unsigned clientID) {
+  if (0 == hostComplete[clientID] && Network_GetHostState(clientID) == XBHS_Wait) {
+    SendHostStateReq(clientID, XBHS_In);
+  }
+} /* HandlePing */
 
 /*
  * handle network events "disconnected", "error", client or server
@@ -581,16 +591,16 @@ HandleNetworkEvents (XBBool isServer)
   while (XBNW_None != (msg = Network_GetEvent (&clientID) ) ) {
     switch (msg) {
       /* game config received */
-    case XBNW_GameConfig:        HandleGameConfig (clientID);      	  break;
+    case XBNW_GameConfig:        HandleGameConfig (clientID);	  break;
       /* player data received */
-    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0); 	  break;
-    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); 	  break;
-    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); 	  break;
-    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); 	  break;
+    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0);	  break;
+    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1);	  break;
+    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2);	  break;
+    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3);	  break;
       /* one host has disconnected */
-    case XBNW_Disconnected:      HandleShutdown (clientID);        	  break;
+    case XBNW_Disconnected:      HandleShutdown (clientID);	  break;
       /* error in connection to host */
-    case XBNW_Error:             HandleShutdown (clientID);         	  break;
+    case XBNW_Error:             HandleShutdown (clientID);	  break;
       /* start game received */
     case XBNW_StartGame:         HandleStartGame (clientID);              break;
       /* anything else */
@@ -622,21 +632,23 @@ PollServerWaitMenu (void *par)
     case XBNW_Accepted:
       /* client has connected */
       break;
-    case XBNW_GameConfig:        HandleGameConfig (clientID);      	  break;
+    case XBNW_GameConfig:        HandleGameConfig (clientID); break;
       /* game config received */
-    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0); 	  break;
+    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0); break;
       /* player data received */
-    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); 	  break;
+    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); break;
       /* player data received */
-    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); 	  break;
+    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); break;
       /* player data received */
-    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); 	  break;
+    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); break;
       /* player data received */
-    case XBNW_Disconnected:      HandleShutdown (clientID);        	  break;
+    case XBNW_PingReceived:      HandlePing (clientID); break;
+      /* received a ping for client */
+    case XBNW_Disconnected:      HandleShutdown (clientID); break;
       /* one host has disconnected */
-    case XBNW_Error:             HandleShutdown (clientID);         	  break;
+    case XBNW_Error:             HandleShutdown (clientID); break;
       /* error in connection to host */
-    case XBNW_StartGame:         HandleStartGame (clientID);              break;
+    case XBNW_StartGame:         HandleStartGame (clientID); break;
       /* start game has been triggered by requests */
     default:
       /* anything else */
@@ -845,21 +857,21 @@ PollClientWaitMenu (void *par)
   /* check network events */
   while (XBNW_None != (msg = Network_GetEvent (&clientID) ) ) {
     switch (msg) {
-    case XBNW_GameConfig:        HandleGameConfig (clientID);      	  break;
+    case XBNW_GameConfig:        HandleGameConfig (clientID);	  break;
       /* game config received */
-    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0); 	  break;
+    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0);	  break;
       /* player data received */
-    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); 	  break;
+    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1);	  break;
       /* player data received */
-    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); 	  break;
+    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2);	  break;
       /* player data received */
-    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); 	  break;
+    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3);	  break;
       /* player data received */
-    case XBNW_Disconnected:      HandleShutdown (clientID);        	  break;
+    case XBNW_Disconnected:      HandleShutdown (clientID);	  break;
       /* one host has disconnected */
-    case XBNW_Error:             HandleShutdown (clientID);         	  break;
+    case XBNW_Error:             HandleShutdown (clientID);	  break;
       /* received start game */
-    case XBNW_StartGame:         HandleStartGame (clientID);         	  break;
+    case XBNW_StartGame:         HandleStartGame (clientID);	  break;
       /* error in connection to host */
     default:
       /* anything else */
@@ -1195,7 +1207,7 @@ HandlePlayerConfig (unsigned clientID, int player)
   playerAtom                    = Network_GetPlayer (clientID, player);
   playerName[clientID][player]  = GetPlayerName (CT_Remote, playerAtom);
   playerValid[clientID][player] = XBTrue;
-  RetrievePlayerGraphics (CT_Remote, playerAtom, COLOR_INVALID, &playerGfx[clientID][player]); 
+  RetrievePlayerGraphics (CT_Remote, playerAtom, COLOR_INVALID, &playerGfx[clientID][player]);
   /* todo: check completeness */
   hostComplete[clientID] &= ~ (1 << player);
   Dbg_Out ("HandlePlayerConfig: %u %02u\n", clientID, hostComplete[clientID]);
@@ -1351,16 +1363,16 @@ HandleNetworkEvents (XBBool isServer)
   while (XBNW_None != (msg = Network_GetEvent (&clientID) ) ) {
     switch (msg) {
       /* player data received */
-    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0); 	  break;
-    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1); 	  break;
-    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2); 	  break;
-    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3); 	  break;
+    case XBNW_RightPlayerConfig: HandlePlayerConfig (clientID, 0);	  break;
+    case XBNW_LeftPlayerConfig:  HandlePlayerConfig (clientID, 1);	  break;
+    case XBNW_Joy1PlayerConfig:  HandlePlayerConfig (clientID, 2);	  break;
+    case XBNW_Joy2PlayerConfig:  HandlePlayerConfig (clientID, 3);	  break;
       /* game config received */
-    case XBNW_GameConfig:        HandleGameConfig (clientID);      	  break;
+    case XBNW_GameConfig:        HandleGameConfig (clientID);	  break;
       /* one host has disconnected */
-    case XBNW_Disconnected:      HandleShutdown (clientID);        	  break;
+    case XBNW_Disconnected:      HandleShutdown (clientID);	  break;
       /* error in connection to host */
-    case XBNW_Error:             HandleShutdown (clientID);         	  break;
+    case XBNW_Error:             HandleShutdown (clientID);	  break;
       /* ping received from client */
     case XBNW_PingReceived:      HandlePingReceived (clientID, isServer); break;
       /* server wants to start game */
@@ -1398,11 +1410,11 @@ HandleNetworkEvents (XBBool isServer)
       if (Network_GetType() == XBNT_Server) {
 	return;
       }
-      if(teamMode==0) { 
+      if(teamMode==0) {
 	teamMode=1;
-	CreateTeamItems(); 
+	CreateTeamItems();
       }
-      if(clientID<largeNUMBER) { 
+      if(clientID<largeNUMBER) {
 	if (!isServer) {
 	  if(teamID>largeNUMBER) {
 	    if(clientTeam<largeNUMBER) {
@@ -1471,7 +1483,7 @@ UpdateFocus (void)
 	    }
 	    j=-1;
 	    break;
-	  } 
+	  }
 	}
 	if(j<0) { break; }
       }
@@ -1651,7 +1663,7 @@ ServerInit()
     Dbg_Out("found %u local players\n",cfgGame.num);
     for (player = 0; player < cfgGame.num; player ++) {
       playerValid[0][player] = XBTrue;
-      RetrievePlayerGraphics (CT_Local, cfgGame.player[player], COLOR_INVALID, &playerGfx[0][player]); 
+      RetrievePlayerGraphics (CT_Local, cfgGame.player[player], COLOR_INVALID, &playerGfx[0][player]);
       playerName[0][player] = GetPlayerName (CT_Local, cfgGame.player[player]);
     }
   } else {
@@ -2037,7 +2049,7 @@ CreateCentralWaitMenu (void *par)
   sprintf(title,"Central: %s", serverGame);
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
 
-  sprintf(stat0,"Number of known players: %i", nPlayers); 
+  sprintf(stat0,"Number of known players: %i", nPlayers);
   MenuAddLabel (5*CELL_W/2, MENU_ROW (1), 10*CELL_W, stat0);
 
   sprintf(stat1,"Number of open games: %i", nGames);
@@ -2575,12 +2587,3 @@ CreateSearchCentralMenu (void *par)
 /*
  * end of file menu_network.c
  */
-
-
-
-
-
-
-
-
-
