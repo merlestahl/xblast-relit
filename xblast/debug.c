@@ -200,6 +200,20 @@ Dbg_Client(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_USER) || !defined(__GNUC__)
+void
+Dbg_User(const char *fmt, ...)
+{
+#ifdef DEBUG_CLIENT
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"USER: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_LISTEN) || !defined(__GNUC__)
 void
 Dbg_Listen(const char *fmt, ...)
