@@ -45,14 +45,39 @@
  * local variables
  */
 
+/* host data */
+static char        *hostName[MAX_HOSTS];
+static XBHostState  hostState[MAX_HOSTS];
+static XBHostState  hostStateReq[MAX_HOSTS][MAX_HOSTS];
+static int          hostPing[MAX_HOSTS];
+static unsigned     hostComplete[MAX_HOSTS];
+static MENU_ID      hostItem[MAX_HOSTS];
+
+/* player data */
+static const char       *playerName[MAX_HOSTS][NUM_LOCAL_PLAYER];
+static XBBool            playerValid[MAX_HOSTS][NUM_LOCAL_PLAYER];
+static CFGPlayerGraphics playerGfx[MAX_HOSTS][NUM_LOCAL_PLAYER];
+
+/* team data */
+static int teamMode = 0;
+static XBTeamState  teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
+static XBTeamState  teamStateReq[MAX_HOSTS][MAX_HOSTS][NUM_LOCAL_PLAYER];
+static MENU_ID      teamItem[MAX_HOSTS][NUM_LOCAL_PLAYER];
+
+/* network games */
+static const XBNetworkGame *networkGame[NUM_SEARCH_ROWS];
+static XBNetworkGame **networkGamehis;
+static MENU_ID              networkItem[NUM_SEARCH_ROWS];
+static XBAtom               networkAtom;
+
+
+
+
 /* all koen's shit for teams */
 #define largeNUMBER 254
 
-static MENU_ID  teamItem[MAX_HOSTS][NUM_LOCAL_PLAYER];
-static XBTeamState  teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static XBTeamState  oldTeamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static unsigned  teamID=-1, clientTeam=-1;
-static int teamMode = 0; // set to the ....
 
 /* server configuration */
 static char        serverName[128];
@@ -60,32 +85,18 @@ static int         serverPort;
 static char        serverGame[48];
 static CFGGameHost cfgServer;
 static CFGGameHost cfgServerhis[10];
+
 /* names of all possible players */
-static char        *hostName[MAX_HOSTS];
-static const char  *playerName[MAX_HOSTS][NUM_LOCAL_PLAYER];
-static XBHostState  hostState[MAX_HOSTS];
 static XBHostState  oldHostState[MAX_HOSTS];
-static unsigned     hostComplete[MAX_HOSTS];
-static int          hostPing[MAX_HOSTS];
 /* host buttons */
-#ifndef SMPF
-static MENU_ID  hostItem[MAX_HOSTS];
-#endif
 static MENU_ID  lastFocus = 0;
 static unsigned lastHost  = MAX_HOSTS;
 /* player graphics */
-static XBBool                   playerValid[MAX_HOSTS][NUM_LOCAL_PLAYER];
-static CFGPlayerGraphics        playerGfx[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static const CFGPlayerGraphics *pPlayerGfx[NUM_LOCAL_PLAYER];
 //static const CFGPlayerGraphics *pPlayerGfx[MAX_PLAYER];
 static BMSpriteAnimation        playerAnime[ANIME_LENGTH] = {
     SpriteStopDown, SpriteWinner3,  SpriteWinner2, SpriteWinner,
 };
-/* network games */
-static const XBNetworkGame *networkGame[NUM_SEARCH_ROWS];
-static XBNetworkGame **networkGamehis;
-static MENU_ID              networkItem[NUM_SEARCH_ROWS];
-static XBAtom               networkAtom;
 
 static void CreateHostItems (XBBool server);
 static void CreateTeamItems ();
@@ -121,13 +132,12 @@ void setAutoCentral2(XBBool set) {
  ******************************/
 
 /*
- *
+ * free non-NULL hostnames, only use after initializing
  */
 static void
 ClearHosts (void)
 {
   int i;
-
   for (i = 0; i < MAX_HOSTS; i ++) {
     if (NULL != hostName[i]) {
       free (hostName[i]);
@@ -162,7 +172,7 @@ CountTeams ()
     }
   }
   return(k);
-}
+} /* CountTeams */
 
 /*
  * start network game as client
@@ -606,28 +616,8 @@ LocalInit (void)
   }
 } /* LocalInit */
 
-/********************
- * server wait menu *
- ********************/
-
 /*
- * init display variables for server
- */
-static void
-ServerInit()
-{
-  memset (hostName,     0, sizeof (hostName));
-  memset (hostState,    0, sizeof (hostState));
-  memset (hostPing,    -1, sizeof (hostPing));
-  memset (playerValid,  0, sizeof (playerValid));
-  memset (playerGfx,    0, sizeof (playerGfx));
-  memset (playerName,   0, sizeof (playerName));
-  memset (teamState,    0, sizeof (teamState));
-  LocalInit();
-} /* ServerInit */
-
-/*
- * create player graphics in menu
+ * create player graphics in menu for client and server
  */
 static void
 CreatePlayerItems (void)
@@ -638,19 +628,15 @@ CreatePlayerItems (void)
   }
 } /* CreatePlayerItems */
 
+#ifdef SMPF
 /*
- * create team items in menu
+ * create SMPF team items in menu
  */
 static void
 CreateTeamItems ()
 {
-#ifndef SMPF
-  int x, y;
-#endif
   int client = 0;
   int c,r      = MENU_TOP;
-
-#ifdef SMPF
   r -= CELL_H;
   for (client = 0; client < MAX_PLAYER; client++) {
     if (client % 3 == 0) {
@@ -659,14 +645,61 @@ CreateTeamItems ()
     } else {
       c += 4*CELL_W;
     }
-    if(teamMode) {
+    if (teamMode) {
       teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],1); 
       teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],1);
       MenuSetActive (teamItem[client][0], XBFalse);
       MenuSetActive (teamItem[client][1], XBFalse);
     }
-  }  
-#else
+  }
+} /* CreateTeamItems */
+
+/*
+ * create SMPF host items in menu
+ */
+static void
+CreateHostItems (XBBool server)
+{
+  int x, y;
+  int client = 0;
+  int c, r      = MENU_TOP;
+
+  r -= CELL_H;
+  for (client = 0; client < MAX_PLAYER; client++) {
+    if (client % 3 == 0) {
+      c = 5 * CELL_W / 2;
+      r += CELL_H;
+    } else {
+      c += 4*CELL_W;
+    }
+    if (0 == client) {
+      if(teamMode && server) {
+	teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],server);
+	teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],server);
+	if (!playerValid[0][1]) { MenuSetActive (teamItem[client][1], XBFalse); }
+      }
+    } else {
+      if(teamMode && server) {
+	teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],1); 
+	teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],1);
+      }
+    }
+    MenuAddTag (c - 2*CELL_W/2, r + 2*CELL_H/2, 2*CELL_W, &playerName[client][0]);
+    MenuAddTag (c - 2*CELL_W/2, r + 3*CELL_H/2, 2*CELL_W, &playerName[client][1]);
+  }
+} /* CreateHostItems */
+
+#elif defined(STATES)
+
+/*
+ * create STATES team items in menu
+ */
+static void
+CreateTeamItems ()
+{
+  int x, y;
+  int client = 0;
+  int c,r      = MENU_TOP;
   for (y = 0; y < 3; y ++) {
     c = 5 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
@@ -681,63 +714,102 @@ CreateTeamItems ()
       c += 6*CELL_W;
     }
     r += 2*CELL_H;
-  }  
-#endif
+  }
 } /* CreateTeamItems */
 
 /*
- * create host items in menu, SMPF or normal
+ * handle ping updates requested by host item
+ */
+static XBBool
+PingUpdate (unsigned id, int *ping) {
+  int newping;
+  assert (id < MAX_HOSTS);
+  if (GetIsServer()) {
+    newping = (id == 0) ? 0 : Server_GetPingTime(id);
+  } else {
+    newping = (id == 0) ? 0 : Client_GetPingTime(id);
+  }
+  if (newping != *ping) {
+    *ping = newping;
+    Dbg_Out("ping change host #%u\n", id);
+    return XBTrue;
+  }
+  return XBFalse;
+} /* PingUpdate */
+
+/*
+ * handle host state requests by host item
+ */
+static XBBool
+LocalHostStateRequest (unsigned id, XBHostState *cur, XBHostState *req, XBBool click) {
+  assert (id < MAX_HOSTS);
+  Dbg_Out("current host state = %u:%u, %s\n", id, *cur, click ? "clicked" : "update");
+  if (GetIsServer()) {
+  } else {
+  }
+  return XBFalse;
+} /* LocalHostStateRequest */
+
+/*
+ * create STATES host items in menu
  */
 static void
 CreateHostItems (XBBool server)
 {
-#ifndef SMPF
   int x, y;
+  unsigned client = 0;
+  int c, r      = MENU_TOP;
+  for (y = 0; y < MAX_PLAYER / 2; y ++) {
+    c = 5 * CELL_W / 2;
+    for (x = 0; x < 2; x ++) {
+      hostItem[client] = MenuAddHost(c,r, 4*CELL_W, client, (const char **) hostName, PingUpdate, LocalHostStateRequest);
+      client ++;
+      c += 6*CELL_W;
+    }
+    r += 2*CELL_H;
+  }
+} /* CreateHostItems */
+
+#else
+
+/*
+ * create standard team items in menu
+ */
+static void
+CreateTeamItems ()
+{
+  int x,y;
+  int client = 0;
+  int c,r      = MENU_TOP;
+  for (y = 0; y < 3; y ++) {
+    c = 5 * CELL_W / 2;
+    for (x = 0; x < 2; x ++) {
+      /* host */
+      if(teamMode) {
+	teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],0); 
+	teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],0); 
+	MenuSetActive (teamItem[client][0], XBFalse);
+	MenuSetActive (teamItem[client][1], XBFalse);
+      }
+      client ++;
+      c += 6*CELL_W;
+    }
+    r += 2*CELL_H;
+  }
+} /* CreateTeamItems */
+/*
+ * create standard host items in menu
+ */
+static void
+CreateHostItems (XBBool server)
+{
+  int x,y;
   int player;
-#endif
   int client = 0;
   int i, c, r      = MENU_TOP;
 
-  CFGGameSetup   cfgSetup;
-  CFGGamePlayers cfgPlayers;
 
   Dbg_Out("====================\n");
-  if(server) {
-    RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup);
-    teamMode=(XBPT_None!=cfgSetup.teamMode);
-    Dbg_Out ("TeamMode = %u\n", teamMode);  
-    if(teamMode) { 
-      RetrieveGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
-      for (i = 0; i < cfgPlayers.num && i < NUM_LOCAL_PLAYER; i ++) {
-	teamState[0][i]=XBTS_Red;
-      }
-    }
-  }
-#ifdef SMPF
-  r -= CELL_H;
-  for (client = 0; client < MAX_PLAYER; client++) {
-    if (client % 3 == 0) {
-      c = 5 * CELL_W / 2;
-      r += CELL_H;
-    } else {
-      c += 4*CELL_W;
-    }
-    if (0 == client) {
-      if(teamMode && server) {
-	teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],server);
-	teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],server);
-	if(cfgPlayers.num <= 1) { MenuSetActive (teamItem[client][1], XBFalse); }
-      }
-    } else {
-      if(teamMode && server) {
-	teamItem[client][0] = MenuAddTeam (c+1*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],1); 
-	teamItem[client][1] = MenuAddTeam (c+1*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],1);
-      }
-    }
-    MenuAddTag (c - 2*CELL_W/2, r + 2*CELL_H/2, 2*CELL_W, &playerName[client][0]);
-    MenuAddTag (c - 2*CELL_W/2, r + 3*CELL_H/2, 2*CELL_W, &playerName[client][1]);
-  }
-#else
   for (y = 0; y < MAX_PLAYER / 2; y ++) {
     c = 5 * CELL_W / 2;
     for (x = 0; x < 2; x ++) {
@@ -747,7 +819,7 @@ CreateHostItems (XBBool server)
 	if(teamMode && server) {
 	  teamItem[client][0] = MenuAddTeam (c+2*CELL_W, r+2*CELL_H/2, 2*CELL_W, &teamState[client][0],server);
 	  teamItem[client][1] = MenuAddTeam (c+2*CELL_W, r+3*CELL_H/2, 2*CELL_W, &teamState[client][1],server);
-	  if(cfgPlayers.num <= 1) { MenuSetActive (teamItem[client][1], XBFalse); }
+	  if (!playerValid[0][1]) { MenuSetActive (teamItem[client][1], XBFalse); }
 	}
       } else {
 	if (server) {
@@ -787,10 +859,63 @@ CreateHostItems (XBBool server)
     }
     r += 2*CELL_H;
   }
-#endif
   Dbg_Out("====================\n");
 
 } /* CreateHostItems */
+
+#endif
+
+/********************
+ * server wait menu *
+ ********************/
+
+/*
+ * init display variables for server
+ */
+static void
+ServerInit()
+{
+  unsigned player;
+  unsigned i;
+  CFGGamePlayers cfgGame;
+  CFGGameSetup   cfgSetup;
+  CFGGamePlayers cfgPlayers;
+  /* clear all data */
+  memset (hostName,     0, sizeof (hostName));
+  memset (hostState,    0, sizeof (hostState));
+  memset (hostStateReq, 0, sizeof (hostState));
+  memset (hostComplete, 0, sizeof (hostComplete));
+  memset (hostPing,    -1, sizeof (hostPing));
+  memset (playerValid,  0, sizeof (playerValid));
+  memset (playerGfx,    0, sizeof (playerGfx));
+  memset (playerName,   0, sizeof (playerName));
+  memset (teamState,    0, sizeof (teamState));
+  memset (teamStateReq, 0, sizeof (teamStateReq));
+  LocalInit();
+  /* determine local name for server */
+  hostName[0] = DupString ("localhost");
+  /* determine local player */
+  if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGame) ) {
+    Dbg_Out("found %u local players\n",cfgGame.num);
+    for (player = 0; player < cfgGame.num; player ++) {
+      playerValid[0][player] = XBTrue;
+      RetrievePlayerGraphics (CT_Local, cfgGame.player[player], COLOR_INVALID, &playerGfx[0][player]); 
+      playerName[0][player] = GetPlayerName (CT_Local, cfgGame.player[player]);
+    }
+  } else {
+    Dbg_Out("no local players on server!\n");
+  }
+  /* determine initial teammode */
+  RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup);
+  teamMode = (XBPT_None != cfgSetup.teamMode);
+  if (teamMode) {
+    Dbg_Out("setting teams for local players\n");
+    RetrieveGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
+    for (i = 0; i < cfgPlayers.num && i < NUM_LOCAL_PLAYER; i ++) {
+      teamState[0][i]=XBTS_Red;
+    }
+  }
+} /* ServerInit */
 
 /*
  * start button activated
@@ -922,26 +1047,11 @@ static XBBool
 CreateServerWaitMenu (void *par)
 {
   XBAtom *atom = par;
-  int player;
-  CFGGamePlayers cfgGame;
 
   assert (atom != NULL);
   Dbg_Out("---- creating server wait menu ---\n");
   /* init server data */
   ServerInit ();
-  /* set hostname for server */
-  hostName[0] = DupString ("localhost");
-  /* get local player data for menu */
-  if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGame) ) {
-    Dbg_Out("found %u local players\n",cfgGame.num);
-    for (player = 0; player < cfgGame.num; player ++) {
-      playerValid[0][player] = XBTrue;
-      RetrievePlayerGraphics (CT_Local, cfgGame.player[player], COLOR_INVALID, &playerGfx[0][player]); 
-      playerName[0][player] = GetPlayerName (CT_Local, cfgGame.player[player]);
-    }
-  } else {
-    Dbg_Out("no local players on server!\n");
-  }
   /* build menu */
   MenuClear ();
   /* poll function for network events */
@@ -957,10 +1067,8 @@ CreateServerWaitMenu (void *par)
   MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Disconnect", ButtonServerDisconnect, par) );
   (void)          MenuAddHButton (11 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Kick out",   ButtonServerKickOut,    par);
   MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Start",      ButtonServerStart,      NULL) );
-  /* --- */
+  /* directional item linking */
   MenuSetLinks ();
-  /* mark server unit as active, unneccessary*/
-  SetIsServer(XBTrue);
   /* that's all*/
   return XBFalse;
 } /* CreateServerWaitMenu */
