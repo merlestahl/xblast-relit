@@ -78,30 +78,6 @@ Server_StartListen (CFGGameHost *cfg)
   Network_Clear();
   Network_ClearEvents();
   Chat_Clear();
-  Chat_Listen(XBTrue);
-  /* receive local host id */
-  Network_ReceiveLocalHostId(0);
-  /* get game config data from database Local/Server */
-  if (!RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
-    Dbg_Server("failed to get local game config!\n");
-    return XBFalse;
-  }
-  /* simulate game config receive from network */
-  StoreGame(CT_Remote, SERVERGAMECONFIG, &cfgGame);
-  /* now receive terminator like client */
-  if (! Server_ReceiveGameConfig(0, NULL)) {
-    Dbg_Server("listen failed, local game config error\n");
-    return XBFalse;
-  }
-  /* receive local player configs */
-  for (p = 0; p < cfgGame.players.num; p++) {
-    if (!Server_ReceivePlayerConfig(0, p, NULL)) {
-      Dbg_Server("failed to setup local player #%u\n", p);
-      return XBFalse;
-    }
-  }
-  /* receive ping */
-  Server_ReceivePing(0, 0);
   /* listen on tcp-port for clients */
   assert (listenComm == NULL);
   listenComm = CommCreateListen (cfg, XBFalse);
@@ -110,6 +86,35 @@ Server_StartListen (CFGGameHost *cfg)
     return XBFalse;
   }
   Dbg_Server("listening for clients on port %u\n", cfg->port);
+  /* receive local host id */
+  Network_ReceiveLocalHostId(0);
+  /* get game config data from database Local/Server */
+  if (!RetrieveGame (CT_Local, atomServer, &cfgGame) ) {
+    Dbg_Server("failed to get local game config!\n");
+    Network_Clear();
+    Network_ClearEvents();
+    return XBFalse;
+  }
+  /* simulate game config receive from network */
+  StoreGame(CT_Remote, SERVERGAMECONFIG, &cfgGame);
+  /* now receive terminator like client */
+  if (! Server_ReceiveGameConfig(0, NULL)) {
+    Dbg_Server("listen failed, local game config error\n");
+    Network_Clear();
+    Network_ClearEvents();
+    return XBFalse;
+  }
+  /* receive local player configs */
+  for (p = 0; p < cfgGame.players.num; p++) {
+    if (!Server_ReceivePlayerConfig(0, p, NULL)) {
+      Dbg_Server("failed to setup local player #%u\n", p);
+      Network_Clear();
+      Network_ClearEvents();
+      return XBFalse;
+    }
+  }
+  /* receive ping */
+  Server_ReceivePing(0, 0);
   /* allow clients to browse for games */
   if (cfg->browseLan) {
     assert (NULL == replyComm);
@@ -133,6 +138,8 @@ Server_StartListen (CFGGameHost *cfg)
   isServer = XBTrue; /* needed for old code, remove some time */
   assert( XBNT_None == Network_GetType() );
   Network_SetType(XBNT_Server);
+  /* listen for local chat keys */
+  Chat_Listen(XBTrue);
   /* that's all */
   return XBTrue;
 } /* Server_StartListen */
@@ -190,10 +197,9 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   /* produce beep if wanted */
   time(&ltime);
   if (cfgGame.host.beep) {
-    fprintf (stderr,"\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
-  } else {
-    Dbg_Server ("%s client adr=%s:%u id=%u connected\n",ctime(&ltime),hostName, port, id);
+    SND_Beep();
   }
+  fprintf (stderr,"\n%s client adr=%s:%u id=%u connected\n", ctime(&ltime), hostName, port, id);
   /* store in database */
   Dbg_Server("setting up initial game config for host #%u\n", id);
   memset (&cfg, 0, sizeof (cfg));
