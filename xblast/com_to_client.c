@@ -180,7 +180,7 @@ HandleSpontaneous (XBCommToClient *toClient, const XBTelegram *tele)
   case XBT_ID_HostChange:
     if (NULL != data &&  1 == sscanf (data, "%u", &value) ) {
       Dbg_S2C("REMOVE! receiving host change from host #%u\n",toClient->serial);
-      Server_ReceiveHostState (toClient->serial, value );
+      /* Server_ReceiveHostState (toClient->serial, value ); */
     }
     return XCR_OK;
   case XBT_ID_Chat:
