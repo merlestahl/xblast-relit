@@ -23,19 +23,14 @@
 
 #include "version.h"
 
-/* initial local version */
-static const XBVersion localVersion = {
-  VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
-};
 /* initial joint version */
 static XBVersion jointVersion = {
   VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH,
 };
 
-/* special constant version string */
-const XBVersion noVersion = {0,0,0};
-
-/* constant version strings for version checks */
+/* constant versions */
+const XBVersion Ver_Local = { VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH };
+const XBVersion Ver_None = {0,0,0};
 const XBVersion Ver_2_10_1 = {2,10,1};
 
 /* version table for hosts */
@@ -62,7 +57,7 @@ void
 Version_Clear(XBVersion *ver)
 {
   assert (NULL != ver);
-  memcpy(ver, &noVersion, sizeof(XBVersion));
+  memcpy(ver, &Ver_None, sizeof(XBVersion));
 } /* Version_Clear */
 
 /*
@@ -72,7 +67,7 @@ XBBool
 Version_isDefined(const XBVersion *ver)
 {
   assert (NULL != ver);
-  return (memcmp(ver, &noVersion, sizeof(XBVersion)) != 0);
+  return (memcmp(ver, &Ver_None, sizeof(XBVersion)) != 0);
 } /* Version_isDefined */
 
 /*
@@ -111,7 +106,7 @@ void
 Version_Get(XBVerType type, XBVersion *ver) {
   assert(NULL != ver);
   switch (type) {
-  case VERSION_LOCAL: memcpy(ver, &localVersion, sizeof(XBVersion)); return;
+  case VERSION_LOCAL: memcpy(ver, &Ver_Local, sizeof(XBVersion)); return;
   case VERSION_JOINT: memcpy(ver, &jointVersion, sizeof(XBVersion)); return;
   default:
     assert(type < MAX_HOSTS);
@@ -144,7 +139,7 @@ Version_Reset()
     Version_Clear(hostVersion+id);
   }
   Dbg_Version("Resetting host version\n");
-  jointVersion = localVersion;
+  jointVersion = Ver_Local;
 } /* Version_Reset */
 
 /*
@@ -181,7 +176,7 @@ Version_Remove(unsigned char id)
   if (Version_isDefined(hostVersion + id)) {
     Dbg_Version("Current joint version %s\n", Version_ToString(&jointVersion));
     /*  first calculate joint version without the host version to be removed */
-    memcpy(&jointVersion, &localVersion, sizeof(XBVersion));
+    memcpy(&jointVersion, &Ver_Local, sizeof(XBVersion));
     for (h = 0; h < MAX_HOSTS; h++) {
       if (h != id && Version_isDefined(hostVersion + h) &&
 	  Version_Compare(hostVersion + h, &jointVersion) < 0) {

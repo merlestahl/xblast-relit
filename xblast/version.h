@@ -47,6 +47,8 @@ typedef unsigned char XBVerType;
 #define VERSION_JOINT 0xFE
 
 /* constant version strings, please document incompatibility issues here */
+extern const XBVersion Ver_None;
+extern const XBVersion Ver_Local;
 extern const XBVersion Ver_2_10_1;
 /* slowMotionBurst key in map section added */
 
