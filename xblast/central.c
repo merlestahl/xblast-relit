@@ -78,10 +78,11 @@ Central_StartListen (CFGGameHost *cfg)
   cLogins=0;
   connected=0;
   /* init connection slots */
+  Network_Clear();
   for (i=0; i < NUM_LOCAL_PLAYER; i ++) {
     Network_SetPlayer (0, i, ATOM_INVALID);
   }
-  for (i=1;i < MAX_PLAYER; i++) {
+  for (i=0;i < MAX_PLAYER; i++) {
     j=sprintf(tmp,"tmpPlayer%i",i);
     tmp[j+1]=0;
     Network_SetPlayer (i, 0, GUI_StringToAtom (tmp)) ;
