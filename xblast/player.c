@@ -892,9 +892,12 @@ InitPlayers (XBPlayerHost host, const CFGGame *cfgGame, const CFGPlayer *cfgPlay
     } else {
       ps->localDisplay = -1;
       ps->bot = XBFalse;
-      for (j = 0; j < cfgGame->players.num; j ++) {
-	if (host == cfgGame->players.host[j]) {
-	  local=local || (cfgGame->players.team[i] == cfgGame->players.team[j]);
+      if(XBPT_None != cfgGame->players.team[i]){
+	for (j = 0; j < cfgGame->players.num; j ++) {
+
+	  if (i!=j&&host == cfgGame->players.host[j]) {
+	    local=local || (cfgGame->players.team[i] == cfgGame->players.team[j]);
+	  }
 	}
       }
     }
