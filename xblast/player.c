@@ -1269,7 +1269,7 @@ DoWalk (BMPlayer *ps, int gameTime)
   yalt = ps->y;
 
   if (ps->illness != IllSlow || 0 == gameTime % 2) {
-    for (i = 0; i <= (ps->illness == IllRun)*ps->speed; i ++) {
+    for (i = 0; i <= (ps->illness == IllRun)*((ps->speed==0)?1:ps->speed); i ++) {
       flag  = XBFalse;
       mazeX = ps->x / BLOCK_WIDTH;
       mazeY = ps->y / BLOCK_HEIGHT + 1;
