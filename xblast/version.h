@@ -26,18 +26,13 @@
 /*
  * global macros
  */
-#define VERSION_STRING "2.9.23 (Central,epfl,Sky)"
+#define VERSION_STRING "2.10.0 (Central,epfl,Sky)"
 #define VERSION_MAJOR  2
-#define VERSION_MINOR  9
-#define VERSION_PATCH  23
-#define COPYRIGHT_YEAR "1993-2004"
+#define VERSION_MINOR  10
+#define VERSION_PATCH  0
+#define COPYRIGHT_YEAR "1993-2005"
 
 #endif
 /*
  * end of file version.h
  */
-
-
-
-
-

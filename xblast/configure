@@ -2891,8 +2891,13 @@ fi
 
 if test x$build_cpu = xsparc ; then
 	 CPPFLAGS="$CPPFLAGS -Dsparc"
-	 LDFLAGS="$LDFLAGS -lX11 -lsocket -lnsl"
 fi
+case "${target_os}" in
+  solaris*)
+    LDFLAGS="$LDFLAGS -lX11 -lsocket -lnsl"
+  esac
+
+
 # Find a good install program.  We prefer a C program (faster),
 # so one script is as good as another.  But avoid the broken or
 # incompatible versions:
