@@ -81,6 +81,11 @@ static XBTeamState defTeam[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static XBHostState   hostStateReq[MAX_HOSTS][MAX_HOSTS];
 static XBTeamState   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
 
+/* constant team color assignment for team states */
+const XBColor teamColors[NUM_XBTS] = {
+  COLOR_INVALID, COLOR_INVALID, COLOR_RED, COLOR_GREEN, COLOR_BLUE,
+};
+
 /***************
  * local stuff *
  ***************/

@@ -99,6 +99,9 @@ typedef enum {
   NUM_XBTS
 } XBTeamState;
 
+/* team color assignment */
+const XBColor teamColors[NUM_XBTS];
+
 /* results of game config receive/create */
 typedef enum {
   XBGC_Unfinished,       /* still waiting for data */

@@ -173,31 +173,22 @@ TeamStateUpdate (unsigned id, unsigned player, XBTeamState *cur, XBTeamState *re
   assert(player < NUM_LOCAL_PLAYER);
   newteam = Network_GetTeamState(id,player);
   newreq = Network_GetTeamStateReq(id,player);
+  /* set team colors for player if teamchange */
   if (*cur != newteam) {
-    /* team change, set team colors */
     *cur = newteam;
     switch (newteam) {
-    case XBTS_Red:
-      playerGfx[id][player].body = COLOR_RED;
-      playerGfx[id][player].handsFeet = COLOR_RED;
-      break;
-    case XBTS_Green:
-      playerGfx[id][player].body = COLOR_GREEN;
-      playerGfx[id][player].handsFeet = COLOR_GREEN;
-      break;
-    case XBTS_Blue:
-      playerGfx[id][player].body = COLOR_BLUE;
-      playerGfx[id][player].handsFeet = COLOR_BLUE;
-      break;
     case XBTS_None:
       playerGfx[id][player].body = playerGfx[id][player].bodySave;
       playerGfx[id][player].handsFeet = playerGfx[id][player].handsFeetSave;
       break;
     default:
+      playerGfx[id][player].body = teamColors[newteam];
+      playerGfx[id][player].handsFeet = teamColors[newteam];
       break;
     }
     chg = XBTrue;
   }
+  /* check requests */
   for (i=0; i<MAX_HOSTS; i++) {
     if (req[i] != newreq[i]) {
       req[i] = newreq[i];
@@ -288,63 +279,46 @@ static XBBool
 TeamChangeLocal (unsigned id, unsigned player, XBTeamState *cur) {
   assert(id < MAX_HOSTS);
   assert(player < NUM_LOCAL_PLAYER);
-  /* TODO: filtering, some host states might not be sensible */
   switch (Network_GetType()) {
   case XBNT_Server:
+    /* cycle to next team, invalid sets player out */
     *cur = (*cur == NUM_XBTS-1) ? XBTS_None : *cur+1;
     Server_ReceiveTeamStateReq(0,id,player,*cur);
     return XBTrue;
   default:
+    /* do not allow team change for clients */
     return XBFalse;
   }
 } /* TeamChangeLocal */
 
 /*
- * team update handler - handle external changes of team states
+ * team update handler - handle team state receive
  */
 static XBBool
 TeamStateUpdate (unsigned id, unsigned player, XBTeamState *cur, XBTeamState *req) {
   XBTeamState newteam;
   XBTeamState *newreq;
-  unsigned i;
-  XBBool chg = XBFalse;
   assert(id < MAX_HOSTS);
   assert(player < NUM_LOCAL_PLAYER);
-  newteam = Network_GetTeamState(id,player);
-  newreq = Network_GetTeamStateReq(id,player);
+  /* get team and requests */
+  newteam = Network_GetTeamState(id, player);
+  newreq = Network_GetTeamStateReq(id, player);
   /* set team colors for player if teamchange */
   if (*cur != newteam) {
     *cur = newteam;
     switch (newteam) {
-    case XBTS_Red:
-      playerGfx[id][player].body = COLOR_RED;
-      playerGfx[id][player].handsFeet = COLOR_RED;
-      break;
-    case XBTS_Green:
-      playerGfx[id][player].body = COLOR_GREEN;
-      playerGfx[id][player].handsFeet = COLOR_GREEN;
-      break;
-    case XBTS_Blue:
-      playerGfx[id][player].body = COLOR_BLUE;
-      playerGfx[id][player].handsFeet = COLOR_BLUE;
-      break;
     case XBTS_None:
       playerGfx[id][player].body = playerGfx[id][player].bodySave;
       playerGfx[id][player].handsFeet = playerGfx[id][player].handsFeetSave;
       break;
     default:
+      playerGfx[id][player].body = teamColors[newteam];
+      playerGfx[id][player].handsFeet = teamColors[newteam];
       break;
     }
-    chg = XBTrue;
+    return XBTrue;
   }
-  /* update request data if necessary */
-  for (i=0; i<MAX_HOSTS; i++) {
-    if (req[i] != newreq[i]) {
-      req[i] = newreq[i];
-      chg = XBTrue;
-    }
-  }
-  return chg;
+  return XBFalse;
 } /* TeamStateUpdate */
 
 /*
@@ -358,7 +332,7 @@ HostChangeLocal (unsigned id, XBHostState *cur) {
     /* server menu */
     switch (Network_GetHostState(id)) {
     case XBHS_Server:
-      /* request for host marked as server*/
+      /* request for host marked as server */
       assert(id==0);
       switch (*cur) {
       case XBHS_Ready: *cur = XBHS_None; break;
@@ -954,7 +928,7 @@ ButtonServerStart (void *par)
 #ifndef SMPF
 	  Server_ReceiveHostStateReq(0, id, XBHS_Out);
 #endif
-	  fprintf(stdout, "host #%u handles at most %u players\n", max);
+	  fprintf(stdout, "host #%u handles at most %u players\n", id, max);
 	  fail++;
 	}
       }
