@@ -134,6 +134,24 @@ SendTeamStateReq (unsigned id, unsigned player, unsigned team)
 } /* SendTeamStateReq */
 #endif
 
+/*
+ * update display pointer for player sprite
+ */
+static void
+UpdatePlayerDisplay(unsigned id, unsigned player)
+{
+  switch (Network_GetTeamState(id, player)) {
+  case XBTS_Invalid:
+  case XBTS_Out:
+    pPlayerGfx[player] = NULL;
+    break;
+  default:
+    pPlayerGfx[player] = &playerGfx[id][player];
+    break;
+  }
+} /* UpdatePlayerDisplay */
+
+
 #ifdef REQUESTS
 /* detailed requests info in menu, experimental request handling */
 
@@ -303,15 +321,17 @@ TeamStateUpdate (unsigned id, unsigned player, XBTeamState *cur, XBTeamState *re
   /* get team and requests */
   newteam = Network_GetTeamState(id, player);
   newreq = Network_GetTeamStateReq(id, player);
-  /* set team colors for player if teamchange */
+  /* set correct colors for player if team changed */
   if (*cur != newteam) {
     *cur = newteam;
     switch (newteam) {
     case XBTS_None:
+      /* restore original colors */
       playerGfx[id][player].body = playerGfx[id][player].bodySave;
       playerGfx[id][player].handsFeet = playerGfx[id][player].handsFeetSave;
       break;
     default:
+      /* team colors */
       playerGfx[id][player].body = teamColors[newteam];
       playerGfx[id][player].handsFeet = teamColors[newteam];
       break;
@@ -476,37 +496,6 @@ CountPlayers()
   return cnt;
 } /* CountPlayers */
 
-/* /\* */
-/*  * return if host is in(obsolete) */
-/*  *\/ */
-/* static XBBool */
-/* HostIsIn(unsigned id) */
-/* { */
-/*   switch ( Network_GetHostState(id) ) { */
-/*   case XBHS_Server: */
-/*   case XBHS_In: */
-/*   case XBHS_Ready: return XBTrue; */
-/*   default: return XBFalse; */
-/*   } */
-/* } /\* HostIsIn *\/ */
-
-/* /\* */
-/*  * update team mask for team counting */
-/*  *\/ */
-/* static void */
-/* TeamMaskUpdate(unsigned *mask, unsigned *pl, unsigned *tm, XBTeamState team) */
-/* { */
-/*   if (team == XBTS_None) { */
-/*     *pl = *pl +1; */
-/*     return; */
-/*   } */
-/*   if ( ! (*mask & (1<<team)) ) { */
-/*     /\* count new team if team color, not in mask *\/ */
-/*     *tm = *tm + 1; */
-/*     *mask = *mask | (1<<team); */
-/*   } */
-/* } /\* TeamMaskUpdate *\/ */
-
 #ifdef UNNEEDED
 /*
  * count accepted teams by state only
@@ -547,14 +536,8 @@ static void
 TeamFocus (unsigned id, unsigned player) {
   assert (id < MAX_HOSTS);
   assert (player < NUM_LOCAL_PLAYER);
-  /* show player sprite */
   memset(pPlayerGfx, 0, sizeof(pPlayerGfx));
-  if (playerValid[id][player]) {
-    pPlayerGfx[player] = &playerGfx[id][player];
-  } else {
-    Dbg_Out("focus on team item %u(%u), no entry!!\n",id,player);
-    pPlayerGfx[player] = NULL;
-  }
+  UpdatePlayerDisplay(id, player);
 } /* TeamFocus */
 
 #ifdef SMPF
@@ -647,16 +630,9 @@ HostFocus(unsigned id)
   unsigned player;
   unsigned cnt = 0;
   assert (id < MAX_HOSTS);
+  memset(pPlayerGfx, 0, sizeof(pPlayerGfx));
   for (player = 0; player < NUM_LOCAL_PLAYER; player ++) {
-    if (playerValid[id][player]) {
-      pPlayerGfx[player] = &playerGfx[id][player];
-      cnt ++;
-    } else {
-      pPlayerGfx[player] = NULL;
-    }
-  }
-  if (cnt == 0) {
-    Dbg_Out("focus on host item %u, %u players!\n", id, cnt);
+    UpdatePlayerDisplay(id, player);
   }
 } /* HostFocus */
 
