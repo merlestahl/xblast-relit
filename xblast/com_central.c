@@ -71,6 +71,8 @@ typedef struct {
 /* game table and entry count */
 XBEntry entries[MAX_GAMES];
 unsigned int used = 0;
+/* state of games.html */
+XBBool html = XBFalse;
 
 /********************
  * manage game data *
@@ -182,7 +184,12 @@ MakeGameHtml()
   time_t ltime;
   unsigned int i;
   unsigned int cnt = 0;
+  html = XBFalse;
   f = fopen("games.html", "w");
+  if (NULL == f) {
+    Dbg_C2B("failed to write games.html, trying later\n");
+    return;
+  }
   fprintf(f, "<html><body><table border=1>");
   for (i=0; i<MAX_GAMES; i++) {
     switch (entries[i].type) {
@@ -206,6 +213,7 @@ MakeGameHtml()
   ltime = time(NULL);
   fprintf(f,"<tr><td colspan=7>%u registered games at %s</td></tr>", cnt, ctime(&ltime));
   fclose(f);
+  html = XBTrue;
 } /* MakeGameTextFile */
 
 /*
@@ -279,8 +287,8 @@ C2B_ClearOldGames()
       break;
     }
   }
-  if (n>0) {
-    Dbg_C2B("%i dead game(s) removed\n",n);
+  if (n>0 || ! html) {
+    Dbg_C2B("%i dead game(s) removed, updating html\n",n);
     MakeGameHtml();
   }
 } /* C2B_ClearOldGames */
