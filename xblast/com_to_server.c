@@ -510,6 +510,7 @@ C2S_SendTeamStateReq (XBComm *comm, unsigned host, unsigned player, unsigned tea
   tmp[0] = host & 0xff;
   tmp[1] = player & 0xff;
   tmp[2] = team & 0xff;
+  Socket_RegisterWrite (CommSocket (&stream->comm));
   Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChangeReq, 0, tmp, sizeof (tmp)) );
   Dbg_C2S("queued team state request host #%u(%u)->%u to server!\n", host, player, team);
 } /* C2S_SendHostStateReq */
