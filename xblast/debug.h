@@ -116,6 +116,12 @@ extern void   Dbg_Browse (const char *fmt, ...);
 extern void   Dbg_Newgame (const char *fmt, ...);
 #endif
 
+#if defined(__GNUC__) && !defined(DEBUG_REPLY)
+#define Dbg_Reply(fmt,...)  (void)0
+#else
+extern void   Dbg_Reply (const char *fmt, ...);
+#endif
+
 #ifdef DEBUG_ALLOC
 extern void *Dbg_Malloc (const char *file, int line, size_t nBytes);
 extern void *Dbg_Calloc (const char *file, int line, size_t nElem, size_t sElem);

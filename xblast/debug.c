@@ -283,6 +283,20 @@ Dbg_Newgame(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_REPLY) || !defined(__GNUC__)
+void
+Dbg_Reply(const char *fmt, ...)
+{
+#ifdef DEBUG_REPLY
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"REPLY: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #ifdef DEBUG_ALLOC
 /*
  *
