@@ -651,10 +651,14 @@ MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc
   team->chgFunc = chgFunc;
   team->upFunc = upFunc;
   /* team state */
+#ifdef STATES
   team->cTeam = XBTS_Invalid;
+#endif
   team->sSprite = CreateTextSprite (teamText[team->cTeam], (x + 1) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* team state request */
+#ifdef STATES
   team->rTeam = XBTS_Invalid;
+#endif
   team->srSprite = CreateTextSprite (teamText[team->rTeam], (x + w/4) * BASE_X, y * BASE_Y, w/4 * BASE_X, (CELL_H/2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
   /* team requests */
   memset(team->cTeamReq, 0, sizeof(team->cTeamReq));
