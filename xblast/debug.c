@@ -297,6 +297,20 @@ Dbg_Reply(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_QUERY) || !defined(__GNUC__)
+void
+Dbg_Query(const char *fmt, ...)
+{
+#ifdef DEBUG_QUERY
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"QUERY: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #ifdef DEBUG_ALLOC
 /*
  *
