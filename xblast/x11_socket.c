@@ -543,7 +543,7 @@ Socket_Accept (XBSocket *pSocket, const XBSocket *pListen)
   assert (pSocket != NULL);
   assert (pListen != NULL);
   /* try to accept, set timeout */
-  alarm (CONNECT_TIMEOUT);
+  alarm (ACCEPT_TIMEOUT);
   if (-1 == (pSocket->fd = accept (pListen->fd, pSocket->peer.addr, (void *) &pSocket->peer.len) ) ) {
     alarm (0);
     Dbg_Socket("failed to accept from socket fd=%u\n", pListen->fd);
