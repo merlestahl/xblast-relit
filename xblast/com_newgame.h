@@ -33,9 +33,7 @@
  * global prototypes
  */
 extern XBComm *NewGame_CreateComm (const char *deviceAddress, unsigned short port, const char *broadcastAddress, const CFGGameHost *cfg, const CFGGameSetup *setup);
-/* GAMEONFIX */
 extern void    NewGame_Send (XBComm *qComm, const struct timeval *tv, int num, const char *score);
-/* GAMEONFIX */
 extern void    NewGame_Close (XBComm *comm, const struct timeval *tv);
 #endif
 /*

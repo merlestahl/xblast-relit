@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -28,6 +28,7 @@
 #include "gui.h"
 #include "str_util.h"
 #include "version.h"
+#include "server.h"
 
 #ifdef WMS
 #include "timeval.h"
@@ -38,17 +39,129 @@
  */
 typedef struct {
   XBCommBrowse   browse;
-  unsigned short port;             /* server port*/
-  unsigned short gameport;         /* */
-  unsigned char  serial;        
-  int            gameID;
-  char          *addrBroadcast;
-  char           *game;
-  int             numLives;
-  int             numWins;
-  int             frameRate;
-  struct timeval tvSend;
+  char          *addrBroadcast;    /* ip of receiver */
+  unsigned short port;             /* port of receiver */
+  unsigned char  serial;           /* serial */
+  unsigned short gameport;         /* server port */
+  int            gameID;           /* game id at central, initially -1 */
+  char           *game;            /* game name */
+  int             numLives;        /* number of lives */
+  int             numWins;         /* numberof wins */
+  int             frameRate;       /* frame rate, =0 for running games */
+  struct timeval tvSend;           /* time of last queueing */
+  XBBool         shutdown;         /* flag for shutdown when queue emptied */
+  unsigned int   replies;          /* counter for replies */
 } XBCommNewGame;
+
+/*
+ * central sent Reply
+ */
+static void
+HandleReply (XBCommNewGame *qComm, const XBBrowseTeleNewGameOK *tele, const char *host)
+{
+  long  msec;
+  struct timeval tv;
+  /* calculate sping time */
+  gettimeofday (&tv, NULL);
+  msec = (tv.tv_sec - qComm->tvSend.tv_sec) * 1000L + (tv.tv_usec - qComm->tvSend.tv_usec) / 1000L;
+  /* update received id and reply counter */
+  qComm->gameID=tele->gameID;
+  qComm->replies ++;
+  Dbg_Out ("NEWGAME: receive id=%i from %s (%ld msec, cnt=%u)\n", tele->gameID, host, msec, qComm->replies);
+} /* HandleReply */
+
+/*
+ * handle received data
+ */
+static void
+ReceiveNewGame (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host, unsigned short port)
+{
+  assert (NULL != bComm);
+  assert (NULL != tele);
+  assert (NULL != host);
+  switch (tele->type) {
+  case XBBT_NewGameOK: HandleReply ((XBCommNewGame *) bComm, &tele->newGameOK, host); break;
+  default:  Dbg_Newgame("ignoring invalid response\n"); break;
+  }
+} /* ReceiveNewGame */
+
+/*
+ * handle event
+ */
+static XBBool
+EventNewGame (XBCommBrowse *bComm, XBBrowseEvent ev)
+{
+  XBCommNewGame *qComm = (XBCommNewGame *) bComm;
+  switch (ev) {
+  case XBBE_Wait:
+    Dbg_Newgame("all data sent, %s\n", qComm->shutdown ? "shutting down" : "continuing");
+    return qComm->shutdown;
+  case XBBE_Dgram: Dbg_Newgame("received invalid datagram, ignoring\n"); break;
+  case XBBE_Browse: Dbg_Newgame("received invalid browse, ignoring\n"); break;
+  case XBBE_Write: Dbg_Newgame("new data waits to be sent\n"); break;
+  case XBBE_Close:
+    Dbg_Newgame("shutdown complete\n");
+    Server_ReceiveNewGameClose();
+    break;
+  default: Dbg_Newgame("unknown browse event!\n");
+  }
+  return XBFalse;
+} /* EventNewGame */
+
+/*
+ * handle delete
+ */
+static XBCommResult
+DeleteNewGame (XBComm *comm)
+{
+  XBCommNewGame *qComm = (XBCommNewGame *) comm;
+  assert (NULL != qComm);
+  Browse_Finish (&qComm->browse);
+  assert (NULL != qComm->addrBroadcast);
+  free (qComm->addrBroadcast);
+  free (qComm);
+  qComm = NULL;
+  return XCR_OK;
+} /* DeleteNewGame  */
+
+/*
+ * create NewGame communication to central on given device
+ */
+XBComm *
+NewGame_CreateComm (const char *addrDevice, unsigned short port, const char *addrBroadcast, const CFGGameHost *cfg, const CFGGameSetup *setup)
+{
+  XBSocket      *pSocket;
+  XBCommNewGame *cComm;
+
+  assert (NULL != addrBroadcast);
+  /* create socket */
+  pSocket = Net_BindUdp (addrDevice, 0);
+  if (NULL == pSocket) {
+    Dbg_Newgame("failed to open udp socket on device %s\n", addrDevice);
+    return NULL;
+  }
+  Dbg_Newgame("created udp socket on device %s\n", addrDevice);
+  /* create communication data structure */
+  cComm = calloc (1, sizeof (*cComm));
+  assert (NULL != cComm);
+  /* set values */
+  Browse_CommInit (&cComm->browse, COMM_NewGame, pSocket, ReceiveNewGame, EventNewGame, DeleteNewGame);
+  cComm->port           = port;
+  cComm->serial         = 0;
+  cComm->gameID         = -1;
+  cComm->addrBroadcast  = DupString (addrBroadcast);
+  cComm->tvSend.tv_sec  = 0;
+  cComm->tvSend.tv_usec = 0;
+  cComm->gameport      = cfg->port;
+  cComm->game      = DupString (cfg->game);
+  cComm->numLives  = setup->numLives;
+  cComm->numWins   = setup->numWins;
+  cComm->frameRate = setup->frameRate;
+  cComm->shutdown  = XBFalse;
+  cComm->replies   = 0;
+  /* that's all ? */
+  return &cComm->browse.comm;
+} /* NewGame_CreateComm */
 
 /*
  * prepend waiting/scores to game name
@@ -77,18 +190,16 @@ PrependData(int num, const char *score, char *name) {
 } /* PrependData */
 
 /*
- * inform central of current game data
+ * queue current game data to central
  */
 void
 NewGame_Send (XBComm *comm, const struct timeval *tv, int num, const char *score)
 {
   XBBrowseTeleNewGame tele;
   XBCommNewGame *qComm = (XBCommNewGame *) comm;
-  int fd = Socket_Fd(CommSocket(comm));
-
   assert (NULL != qComm);
   assert (NULL != tv);
-  /* create telegram structure */
+  /* create browse telegram */
   tele.any.type   = XBBT_NewGame;
   tele.any.serial = ++ qComm->serial;
   tele.gameID     = qComm->gameID;
@@ -101,118 +212,36 @@ NewGame_Send (XBComm *comm, const struct timeval *tv, int num, const char *score
   tele.frameRate  = (num>0) ? qComm->frameRate : 0;
   strncpy (tele.game, qComm->game, sizeof (tele.game));
   PrependData(num,score,tele.game);
-  /* send data */
+  /* queue data */
   Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
   /* mark time */
-  Dbg_Out("%u#%u: queue NewGame to central at %s:%hu\n",fd,qComm->serial,qComm->addrBroadcast, qComm->port);
   qComm->tvSend = *tv;
-} /* NewGame_Poll */
+  Dbg_Newgame("queued new game data #%u to central %s:%hu\n",qComm->serial,qComm->addrBroadcast, qComm->port);
+} /* NewGame_Send */
 
+/*
+ * queue close request to central
+ */
 void
 NewGame_Close (XBComm *comm, const struct timeval *tv)
 {
   XBBrowseTeleNewGameOK tele;
   XBCommNewGame *qComm = (XBCommNewGame *) comm;
-  int fd = Socket_Fd(CommSocket(comm));
-
   assert (NULL != qComm);
   assert (NULL != tv);
-  /* send cyclic datagram */
+  /* create browse telegram */
   tele.any.type   = XBBT_NewGameOK;
   tele.any.serial = ++ qComm->serial;
   tele.gameID     = qComm->gameID;
-  /* send data */
+  /* queue data */
   Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
   /* mark time */
-  Dbg_Out("%u#%u: queue NewGameOk to central at %s:%hu\n",fd,qComm->serial,qComm->addrBroadcast, qComm->port);
   qComm->tvSend = *tv;
+  /* mark for shutdown */
+  qComm->shutdown = XBTrue;
+  Dbg_Newgame("queued close #%u to central at %s:%hu, marking for shutdown\n",qComm->serial,qComm->addrBroadcast, qComm->port);
 } /* NewGame_Poll */
 
-/*
- * server or central sent Reply to Query
- */
-static void
-HandleReply (XBCommNewGame *qComm, const XBBrowseTeleNewGameOK *tele, const char *host)
-{
-  long  msec;
-  struct timeval tv;
-  int fd = Socket_Fd(CommSocket((XBComm *) qComm));
-
-  /* calculate sping time */
-  gettimeofday (&tv, NULL);
-  msec = (tv.tv_sec - qComm->tvSend.tv_sec) * 1000L + (tv.tv_usec - qComm->tvSend.tv_usec) / 1000L;
-  /* inform application */
-  Dbg_Out ("%u#%u: receive NewGameOk from %s (%ld msec), game id = %i\n", fd, qComm->serial, host, msec, tele->gameID);
-  qComm->gameID=tele->gameID;
-} /* HandleReply */
-
-/*
- * receive newGame data 
- */
-static void
-ReceiveNewGame (XBCommBrowse *bComm, const XBBrowseTele *tele, const char *host, unsigned short port)
-{
-  assert (NULL != bComm);
-  assert (NULL != tele);
-  assert (NULL != host);
-  switch (tele->type) {
-  case XBBT_NewGameOK: HandleReply ((XBCommNewGame *) bComm, &tele->newGameOK, host); break;  
-  default:         break;
-  }
-} /* ReceiveNewGame */
-
-/*
- *
- */
-static XBCommResult 
-DeleteNewGame (XBComm *comm)
-{
-  XBCommNewGame *qComm = (XBCommNewGame *) comm;
-  /* */
-  assert (NULL != qComm);
-  Browse_Finish (&qComm->browse);
-  assert (NULL != qComm->addrBroadcast);
-  free (qComm->addrBroadcast);
-  free (qComm);
-  qComm = NULL;
-  return XCR_OK;
-} /* DeleteNewGame  */
-
-/*
- * create broadcast socket to newGame for network games
- */
-XBComm *
-NewGame_CreateComm (const char *addrDevice, unsigned short port, const char *addrBroadcast, const CFGGameHost *cfg, const CFGGameSetup *setup)
-{
-  XBSocket      *pSocket;
-  XBCommNewGame *cComm;
-
-  assert (NULL != addrBroadcast);
-  /* create socket */
-  pSocket = Net_BindUdp (addrDevice, 0);
-  if (NULL == pSocket) {
-    return NULL;
-  }
-  /* create communication data structure */
-  cComm = calloc (1, sizeof (*cComm));
-  assert (NULL != cComm);
-  /* set values */
-  Browse_CommInit (&cComm->browse, COMM_NewGame, pSocket, ReceiveNewGame, NULL, DeleteNewGame);
-  cComm->port           = port;
-  cComm->serial         = 0;
-  cComm->gameID         = -1;
-  cComm->addrBroadcast  = DupString (addrBroadcast);
-  cComm->tvSend.tv_sec  = 0;
-  cComm->tvSend.tv_usec = 0;
-  cComm->gameport      = cfg->port;
-  cComm->game      = DupString (cfg->game);
-  cComm->numLives  = setup->numLives;
-  cComm->numWins   = setup->numWins;
-  cComm->frameRate = setup->frameRate;
-
-  /* that's all ? */
-  return &cComm->browse.comm;
-} /* C4S_CreateComm */
 
 /*
  * end of file com_newGame.c
