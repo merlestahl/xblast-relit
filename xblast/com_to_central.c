@@ -63,7 +63,8 @@ HandleDataAvailable (XBCommStream *toCentral, const XBTelegram *tele)
     User_ReceivePlayerPID (data);
     break;
   default:
-    break;
+    Dbg_X2C("unsupported ID received for DataAvailable\n");
+    return User_EventToCentral(XBE2C_InvalidID);;
   }
   return XCR_OK;
 } /* HandleDataAvailable */
@@ -78,12 +79,12 @@ HandleDataNotAvailable (XBCommStream *toCentral, const XBTelegram *tele)
   case XBT_ID_PlayerConfig:
     Dbg_X2C("No more players, disconnecting\n");
     User_NoMorePlayers();
-    User_SendDisconnect();
     break;
   case XBT_ID_PID:
     break;
   default:
-    break;
+    Dbg_X2C("unsupported ID received for DataNotAvailable\n");
+    return User_EventToCentral(XBE2C_InvalidID);;
   }
   return XCR_OK;
 } /* HandleDataAvailable */
@@ -103,7 +104,8 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
   case XBT_COT_DataNotAvailable:
     return HandleDataNotAvailable (stream, tele);
   default:
-    return XCR_Error;
+    Dbg_X2C("unsupported CoT received\n");
+    return User_EventToCentral(XBE2C_InvalidCot);;
   }
 } /* HandleTelegram */
 
@@ -113,13 +115,11 @@ HandleTelegram (XBCommStream *stream, const XBTelegram *tele)
 static XBCommResult
 DeleteToCentral (XBComm *comm)
 {
-  /* delete communication */
+  /* delete stream */
   Stream_CommFinish ((XBCommStream *) comm);
-  /* free memory */
+  /* delete structure */
   free (comm);
-  /* inform application */
-  User_SetDisconnected ();
-  Dbg_Out("X2C: tcp connection to central removed\n");
+  Dbg_X2C("tcp connection to central removed\n");
   return XCR_OK;
 } /* DeleteToCentral */
 
@@ -130,18 +130,30 @@ static XBBool
 EventToCentral (XBCommStream *comm, const XBStreamEvent ev)
 {
   switch (ev) {
-  case XBST_IOREAD: return XBTrue; break;
-  case XBST_IOWRITE: return XBTrue; break;
-  case XBST_EOF: return XBTrue; break;
-  case XBST_WAIT: return XBFalse; break;
-  case XBST_BUSY: return XBFalse; break;
-  case XBST_CLOSE: return XBFalse; break;
-  default: return XBFalse;
+  case XBST_IOREAD:
+    Dbg_X2C("read error from central\n");
+    return User_EventToCentral(XBE2C_IORead);
+  case XBST_IOWRITE:
+    Dbg_X2C("write error to central\n");
+    return User_EventToCentral(XBE2C_IOWrite);
+  case XBST_EOF:
+    Dbg_X2C("eof from central\n");
+    return User_EventToCentral(XBE2C_UnexpectedEOF);
+  case XBST_WAIT:
+    Dbg_X2C("all data sent to central\n");
+    return User_EventToCentral(XBE2C_StreamWaiting);
+  case XBST_BUSY:
+    /* Dbg_X2C("data waits to be sent to central\n"); */
+    return User_EventToCentral(XBE2C_StreamBusy);
+  case XBST_CLOSE:
+    Dbg_X2C("connection to central has been removed\n");
+    (void) User_EventToCentral(XBE2C_StreamClosed);
+    return XBFalse;
+  default:
+    Dbg_X2C("unknown stream event on socket to central, ignoring\n");
+    return XBFalse;
   }
-  /* TODO: implement this!
-  return User_StreamEvent(code);
-  */
-} /* EventFromCentral */
+} /* EventToCentral */
 
 /*
  * create a tcp connection to central
@@ -209,6 +221,7 @@ X2C_QueryPlayerConfig (XBComm *comm)
   /* send data */
   Socket_RegisterWrite (CommSocket (&stream->comm));
   Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_RequestData, XBT_ID_PlayerConfig, 0, NULL, 0) );
+  Dbg_X2C("queued player query to central\n");
 } /* X2C_QueryPlayerConfig */
 
 /*
@@ -225,6 +238,7 @@ X2C_SendPlayerConfig (XBComm *comm, XBAtom atom)
   /* send database section */
   Socket_RegisterWrite (CommSocket (&stream->comm));
   SendPlayerConfig (CT_Local, stream->sndQueue, XBT_COT_SendData, 0, atom, XBTrue);
+  Dbg_X2C("queued player config to central\n");
 } /* X2C_SendPlayerConfig */
 
 /*
@@ -239,14 +253,15 @@ X2C_SendGameStat (XBComm *comm, int numPlayers, int *PID, int *Score)
   /* sanity check */
   assert (stream != NULL);
   assert (stream->sndQueue != NULL);
-  /* send shit */
+  /* queue data */
   memcpy(tmp,&numPlayers,4);
-  for(i=0;i<numPlayers;i++) {
+  for (i=0; i<numPlayers; i++) {
     memcpy(tmp+4+i*8,PID+i,4);
     memcpy(tmp+8+i*8,Score+i,4);
   }
   Socket_RegisterWrite (CommSocket (&stream->comm));
   Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_SendData, XBT_ID_GameStat, 0, tmp, 4+numPlayers*8) );
+  Dbg_X2C("queued game stat to central\n");
 } /* X2C_SendGameStat */
 
 /*
@@ -262,8 +277,8 @@ X2C_SendDisconnect (XBComm *comm)
   Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostDisconnected, 0, NULL, 0) );
   Net_SendTelegram (stream->sndQueue, Net_CreateTelegram (XBT_COT_Activate, XBT_ID_RequestDisconnect, 0, NULL, 0) );
   /* clear the communication, prepare for automatic shutdown */
-  User_SetDisconnected();
   stream->prepFinish = XBTrue;
+  Dbg_X2C("queued disconnect sequence to central\n");
 } /* X2C_SendDisconnect */
 
 /*

@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  * Added by Koen De Raedt for central support
  *
@@ -13,7 +13,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -32,11 +32,27 @@
 #include "cfg_xblast.h"
 
 /*
+ * event codes
+ */
+typedef enum {
+  XBE2C_IORead,          /* read error occurred */
+  XBE2C_IOWrite,         /* write error occurred */
+  XBE2C_UnexpectedEOF,   /* eof received */
+  XBE2C_StreamWaiting,   /* all queued data sent on stream */
+  XBE2C_StreamBusy,      /* queued data on stream partially sent */
+  XBE2C_StreamClosed,    /* stream has been removed */
+  XBE2C_InvalidCot,      /* invalid telegram cot */
+  XBE2C_InvalidID,       /* invalid telegram id */
+} XBEventToCentral;
+
+/*
  * global prototypes
  */
 extern XBComm *X2C_CreateComm (const CFGCentralSetup *);
+
 extern const char *X2C_CentralName (XBComm *);
 extern const char *X2C_LocalName (XBComm *);
+
 extern void X2C_Disconnect (XBComm *comm);
 extern void X2C_SendDisconnect (XBComm *comm);
 
@@ -44,13 +60,7 @@ extern void X2C_QueryPlayerConfig (XBComm *comm);
 extern void X2C_SendPlayerConfig (XBComm *comm, XBAtom);
 extern void X2C_SendGameStat (XBComm *comm, int numPlayers, int *PID, int *Score);
 
-
 #endif
 /*
  * end of file com_to_central.h
  */
-
-
-
-
-
