@@ -88,6 +88,7 @@ Client_Connect (CFGGameHost *cfg)
   if (NULL == comm) {
     return XBFalse;
   }
+  /* send version - since version 2.10 */
   return XBTrue;
 } /* Client_Connect */
 

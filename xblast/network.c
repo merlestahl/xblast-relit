@@ -190,17 +190,26 @@ Network_ReceiveGameConfig (unsigned id, const char *data, int *pNum)
   unsigned       i;
   char           name[256];
   char           tmp[256];
+  int            maj, min, pat;
 
   assert (id < MAX_HOSTS);
   assert (pNum != NULL);
 
   atom = atomArrayHost0[id];
   if (NULL != data) {
+    *pNum = -1;
     AddToGameConfig (CT_Remote, atom, data);
     return ATOM_INVALID;
   } 
   /* yes, all data received */
-  Dbg_Out ("peer send game (%u) config\n", id);
+  Dbg_Out ("Client %u sent game config\n", id);
+  /* version check */
+  *pNum = 0;
+  if (! RetrieveGameVersion( CT_Remote, atom, &maj, &min, &pat ) ) {
+    Dbg_Out("client %u sent no version, is probably < 2.10\n", id);
+    return ATOM_INVALID;
+  }
+  Dbg_Out("client %u version = %i-%i-%i, okay\n", id, maj, min, pat);
   (void) RetrieveGamePlayers (CT_Remote, atom, &cfgPlayers);
   *pNum = cfgPlayers.num;
   /* init player configs */

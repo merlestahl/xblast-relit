@@ -362,7 +362,7 @@ RetrieveGameSetup (CFGType cfgType, XBAtom atom, CFGGameSetup *game)
 } /* RetrieveLocalGameSetup */
 
 /*
- *
+ * copy GamePlayers data from any database to struct
  */
 static XBBool
 RetrieveAnyGamePlayers (const DBRoot *db, XBAtom atom, CFGGamePlayers *game)
@@ -418,6 +418,40 @@ RetrieveGamePlayers (CFGType cfgType, XBAtom atom, CFGGamePlayers *game)
 {
   return RetrieveAnyGamePlayers (GetDB (cfgType), atom, game);
 } /* RetrieveGamePlayers */
+
+/*
+ * get version data from any database
+ */
+static XBBool
+RetrieveAnyGameVersion (const DBRoot *db, XBAtom atom, int *maj, int *min, int *pat)
+{
+  const DBSection *section;
+  /* find according db section */
+  section = DB_GetSection (db, atom);
+  if (NULL == section) {
+    return XBFalse;
+  }
+  /* now extract version data */
+  if (! DB_GetEntryInt (section, atomVersionMajor, maj) ) {
+    return XBFalse;
+  }
+  if (! DB_GetEntryInt (section, atomVersionMinor, min) ) {
+    return XBFalse;
+  }
+  if (! DB_GetEntryInt (section, atomVersionPatch, pat) ) {
+    return XBFalse;
+  }
+  return XBTrue;
+} /* RetrieveAnyGameVersion */
+
+/*
+ * get version data from config database
+ */
+XBBool
+RetrieveGameVersion (CFGType cfgType, XBAtom atom, int *maj, int *min, int *pat)
+{
+  return RetrieveAnyGameVersion (GetDB (cfgType), atom, maj, min, pat);
+} /* RetrieveGameVersion */
 
 /*
  *

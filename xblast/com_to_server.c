@@ -94,6 +94,7 @@ HandleRequestGameConfig (XBSndQueue *sndQueue)
   /* retrieve players config only */
   (void) RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers);
   StoreGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
+  StoreGameVersion (CT_Remote, atomLocal);
   /* send filtered config from database */
   if (! SendGameConfig (CT_Remote, sndQueue, XBT_COT_DataAvailable, 0, atomLocal) ) {
     return XBFalse;

@@ -148,11 +148,13 @@ extern void StoreGame        (CFGType, XBAtom atom, const CFGGame *);
 extern void StoreGameHost    (CFGType, XBAtom atom, const CFGGameHost *);
 extern void StoreGameSetup   (CFGType, XBAtom atom, const CFGGameSetup *);
 extern void StoreGamePlayers (CFGType, XBAtom atom, const CFGGamePlayers *);
+extern void StoreGameVersion (CFGType, XBAtom atom);
 
 extern XBBool RetrieveGame        (CFGType, XBAtom atom, CFGGame *);
 extern XBBool RetrieveGamePlayers (CFGType, XBAtom atom, CFGGamePlayers *);
 extern XBBool RetrieveGameSetup   (CFGType, XBAtom atom, CFGGameSetup   *);
 extern XBBool RetrieveGameHost    (CFGType, XBAtom atom, CFGGameHost  *);
+extern XBBool RetrieveGameVersion (CFGType cfgType, XBAtom atom, int *maj, int *min, int *pat);
 
 extern XBBool SendGameConfig   (CFGType, XBSndQueue *sndQueue, XBTeleCOT cot, XBTeleIOB iob, XBAtom atom);
 extern void AddToGameConfig    (CFGType, XBAtom atom, const char *text);

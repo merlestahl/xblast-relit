@@ -36,6 +36,7 @@
 #include "cfg_xblast.h" // XBCC
 
 #include "chat.h"
+#include "version.h"
 
 /*
  * local variables
@@ -51,8 +52,6 @@ static PlayerAction playerAction[MAX_HOSTS][MAX_PLAYER];
 static unsigned  levelStatus[MAX_HOSTS];
 static unsigned   levelWinner[MAX_HOSTS];
 static XBBool     isServer   = XBFalse;
-
-
 
 XBBool GetIsServer(){
   return isServer;
@@ -111,7 +110,7 @@ Server_StartListen (CFGGameHost *cfg)
   fixedUdpPort = cfg->fixedUdpPort;
   /* flag to allow clients using NAT */
   allowNat     = cfg->allowNat;
-  beep     = cfg->beep;
+  beep         = cfg->beep;
   /* that'S all */
   return XBTrue;
 } /* Server_StartListen */
@@ -179,14 +178,15 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   int         player;
   XBAtom      atom;
   time_t ltime;
-  
+
   assert (hostName != NULL);
   assert (id > 0);
   assert (id < MAX_HOSTS);
   time(&ltime);
 
-   if(beep)
-  Dbg_Out ("\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
+  /* produce beep if wanted*/
+  if (beep)
+    Dbg_Out ("\n%s client adr=%s:%u id=%u connected \a\n",ctime(&ltime),hostName, port, id);
   /* clear host entry in database */
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
   /* store in database */
@@ -194,7 +194,6 @@ Server_Accept (unsigned id, const char *hostName, unsigned port)
   cfg.name = hostName;
   cfg.port = port;
   StoreGameHost (CT_Remote, atomArrayHost0[id], &cfg);
- 
   /* create message */
   Network_QueueEvent (XBNW_Accepted, id);
   /* 2. send configuration of other clients to this client */
@@ -242,6 +241,8 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
       DeletePlayerConfig (CT_Demo, Network_GetPlayer (id, player));
       S2C_QueryPlayerConfig (id, player);
     }
+  } else if (numPlayers == 0) {
+    Server_SendDisconnect(id);
   }
 } /* Server_ReceiveGameConfig */
 
