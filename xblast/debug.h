@@ -28,10 +28,6 @@
 /*
  * global macros
  */
-#ifndef DEBUG
-#define DEBUG
-#endif
-
 #if defined(__GNUC__) && !defined(DEBUG)
 #define Dbg_Out(fmt, ...) (void)0
 #else
