@@ -1343,6 +1343,9 @@ HandleNetworkEvents (XBBool isServer)
       HandleHostState (clientID, isServer);
       break;
     case XBNW_TeamChange:
+      if (Network_GetType() == XBNT_Server) {
+	return;
+      }
       //Dbg_Out("--- Team %u %u %u---\n", clientID, clientTeam, teamID);
       if(teamMode==0) {
 	teamMode=1;
@@ -1365,6 +1368,9 @@ HandleNetworkEvents (XBBool isServer)
       break;
     case XBNW_TeamChangeData:
       //Dbg_Out("--- Team data %u %u %u ---\n", clientID, clientTeam, teamID);
+      if (Network_GetType() == XBNT_Server) {
+	return;
+      }
       if(teamMode==0) { 
 	teamMode=1;
 	CreateTeamItems(); 
@@ -1654,7 +1660,7 @@ ButtonServerStart (void *par)
 
   /* check team count */
   j = CountTeams();
-  if (j==0 || j==1) {
+  if (j<0) {
     GUI_ErrorMessage ("Only one team!");
     return XBFalse;
   }
