@@ -2246,7 +2246,7 @@ PollCentral (void *par)
   assert (atom != NULL);
   /* clear old games every 256th time */
   if (i++ == 0) {
-    Central_ClearOldGames();
+    C2B_ClearOldGames();
   }
 } /* PollCentral */
 
@@ -2258,6 +2258,7 @@ CreateCentralWaitMenu (void *par)
 {
   XBAtom *atom = par;
   int nPlayers = 0, nGames = 0, nGamesPlayed = 0, nTotalGames = 0, nLogins = 0;
+  Central_GetStatistics(&nPlayers, &nGames, &nGamesPlayed, &nTotalGames, &nLogins);
   assert (atom != NULL);
   MenuClear ();
   /* poll function */
