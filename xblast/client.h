@@ -55,6 +55,7 @@ typedef enum {
   XBCC_StreamWaiting,   /* complete send of queued data  */
   XBCC_StreamBusy,      /* partial send of queued data */
   XBCC_StreamClosed,    /* stream closed */
+  XBCC_DgramClosed,     /* dgram closed */
 } XBClientConstants;
 /*
  * global prototypes
@@ -67,8 +68,7 @@ extern void Client_SetDisconnected (XBBool);
 
 /* error handling */
 extern XBBool Client_StreamEvent (XBClientConstants);
-extern XBBool Client_DgramError (XBClientConstants);
-extern void Client_NotifyError (void);
+extern XBBool Client_DgramEvent (XBClientConstants);
 
 /* receiving data */
 extern void Client_ReceiveGameConfig (unsigned, const char *data);

@@ -229,15 +229,15 @@ Client_StreamEvent (XBClientConstants code)
     Dbg_Client("all queued data sent to server\n");
     return XBFalse;
   case XBCC_StreamBusy:
-    Dbg_Client("queued data partially sent to server\n");
+    /* Dbg_Client("data remains to be sent to server\n"); */
     return XBFalse;
   case XBCC_StreamClosed:
-    Dbg_Client("connection to server closed\n");
+    Dbg_Client("connection to server removed\n");
+    comm = NULL;
     return XBFalse;
   default:
     Dbg_Client("unknown error (%u) on stream to server, disconnecting\n",code);
   }
-  comm = NULL;
   serial = 0xff;
   Client_DgramDisconnect();
   Network_Clear();
@@ -248,11 +248,10 @@ Client_StreamEvent (XBClientConstants code)
 } /* Client_StreamError */
 
 /*
- * error occurred on dgram
- * only for use as notification before shutdown by com_dg_server!
+ * handle events on dgram
  */
 XBBool
-Client_DgramError (XBClientConstants code)
+Client_DgramEvent (XBClientConstants code)
 {
   switch (code) {
   case XBCC_Loss:
@@ -264,10 +263,13 @@ Client_DgramError (XBClientConstants code)
   case XBCC_ConnFailed:
     Dbg_Client("dgram failed to connect to server, disconnecting\n");
     break;
+  case XBCC_DgramClosed:
+    Dbg_Client("dgram to server is removed\n");
+    dgram = NULL;
+    return XBFalse;
   default:
-    Dbg_Client("unknown error (%u) on dgram to server, disconnecting\n",code);
+    Dbg_Client("unknown event (%u) on dgram to server, disconnecting\n",code);
   }
-  dgram = NULL; /* freeing is done in oom_dg_server */
   serial = 0xff;
   Network_Clear();
   Client_StreamDisconnect();
@@ -275,20 +277,7 @@ Client_DgramError (XBClientConstants code)
   Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
   GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   return XBTrue;
-} /* Client_DgramTimeOut */
-
-/*
- * TODO: replace with Client_StreamError!
- */
-void
-Client_NotifyError ()
-{
-  /* */
-  Client_DgramDisconnect();
-  /* inform application */
-  Network_QueueEvent (XBNW_Error, 0);
-  GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
-} /* Client_NotifyError */
+} /* Client_DgramEvent */
 
 /******************
  * receiving data *
@@ -573,11 +562,11 @@ Client_ReceiveDisconnect (unsigned id)
   if (id == 0) {
     Dbg_Client("server disconnected, cleaning up!\n");
     Client_Disconnect();
+    GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   } else {
     Dbg_Client("host #%u disconnected\n",id);
     Network_ClearHost(id);
   }
-  GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   Network_QueueEvent (XBNW_Disconnected, id);
 } /* Client_ReceiveDisconnect */
 
@@ -615,7 +604,7 @@ void Client_ReceiveChat(XBChat *chat)
 	/*private */
 	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++)  {
 	  if(chat->how==ps->localDisplay) {
-	    Dbg_Client("seetin  ting chat1 how %i localdisplay %i\n",chat->how,ps->localDisplay); 
+	    Dbg_Client("seetin  ting chat1 how %i localdisplay %i\n",chat->how,ps->localDisplay);
 	    SetChat(chat->txt,XBTrue);
 	    Chat_Receive(chat);
 	  }
@@ -1125,7 +1114,7 @@ Client_RestartQuery (void)
     gettimeofday (&tv, NULL);
     for (i = 0; query[i] != NULL; i ++) {
       if (! Query_isDeleted(query[i])) {
-        Query_Send (query[i], &tv);
+	Query_Send (query[i], &tv);
 	cnt++;
       }
     }
