@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -35,8 +35,8 @@ extern XBBool InitPlayerSprites (int numPlayers, const CFGPlayer *);
 extern void   InitScoreBoard (int numPlayers, int numWins);
 extern void   InitWinner (int numPlayers);
 extern XBBool LevelIntro (int numPlayers, const DBRoot *level, int timeOut);
-extern XBBool LevelEnd (int numPlayers, int lastTeam, const char *msg, XBBool timeOut);
-extern XBBool ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer *ps, XBBool timeOut);
+extern XBBool LevelEnd (int numPlayers, int lastTeam, const char *msg, int timeOut);
+extern XBBool ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer *ps, int timeOut);
 extern void   ShowWinner (int lastTeam, int numPlayers, BMPlayer *ps);
 
 #endif

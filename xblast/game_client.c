@@ -293,7 +293,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
   ClearPlayerAction (clientAction);
   InitBotData();
   /* show level info */
-  if (! LevelIntro (clientGame.players.num, level, clientGame.setup.infoTime)) {
+  if (! LevelIntro (clientGame.players.num, level, bot.ps->bot ? -1 : clientGame.setup.infoTime)) {
     Dbg_Game("game aborted in level intro\n");
     goto Exit;
   }
@@ -400,7 +400,7 @@ ClientRunLevel (int numActive, const DBRoot *level)
     /* now store result */
     msg = LevelResult (gameTime, &lastTeam, clientGame.players.num, level, XBTrue);
     /* show message and winner Animation */
-    if (! LevelEnd (clientGame.players.num, lastTeam, msg, XBTrue) ) {
+    if (! LevelEnd (clientGame.players.num, lastTeam, msg, bot.ps->bot ? -1 : 1) ) {
       Dbg_Game("aborted game during winner animation\n");
       lastTeam = -1;
     }
@@ -498,7 +498,7 @@ RunClientGame (XBPlayerHost hostType)
     /* deactivate unlinked players */
     UpdatePlayerLink ();
     /* show scores */
-    if (! ShowScoreBoard (lastTeam, maxNumWins, clientGame.players.num, player_stat, XBTrue)) {
+    if (! ShowScoreBoard (lastTeam, maxNumWins, clientGame.players.num, player_stat, bot.ps->bot ? -1 : 1)) {
       Dbg_Game("game aborted during scoreboard\n");
       goto Exit;
     }

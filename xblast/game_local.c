@@ -79,7 +79,7 @@ LocalRunLevel (int numActive, const DBRoot *level)
     goto Exit;
   }
   /* show level info */
-  if (! LevelIntro (localGame.players.num, level, -1)) {
+  if (! LevelIntro (localGame.players.num, level, 0)) {
     goto Exit;
   }
   /* init level display */
@@ -186,7 +186,7 @@ LocalRunLevel (int numActive, const DBRoot *level)
   /* calc result etc */
   msg = LevelResult (gameTime, &lastTeam, localGame.players.num, level, XBTrue);
   /* show message and winner Animation */
-  if (! LevelEnd (localGame.players.num, lastTeam, msg, XBFalse) ) {
+  if (! LevelEnd (localGame.players.num, lastTeam, msg, 0) ) {
     /* abort */
     lastTeam = -1;
   }
@@ -249,7 +249,7 @@ RunLocalGame (void)
       }
     }
     /* show scores */
-    if (! ShowScoreBoard (lastTeam, maxNumWins, localGame.players.num, player_stat, XBFalse)) {
+    if (! ShowScoreBoard (lastTeam, maxNumWins, localGame.players.num, player_stat, 0)) {
       goto Exit;
     }
     /* determine number of active players */

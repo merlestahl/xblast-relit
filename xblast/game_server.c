@@ -342,8 +342,9 @@ ServerRunLevel (int numActive, const DBRoot *level)
   }
   /* prepare async check at end of level*/
   Server_ClearLevelWinners();
-  /* show level info */
-  if (! LevelIntro (serverGame.players.num, level, serverGame.setup.infoTime)) {
+  /* show level info, init bot data */
+  InitBotData();
+  if (! LevelIntro (serverGame.players.num, level, bot.ps->bot ? -1 : serverGame.setup.infoTime)) {
     Dbg_Game("abort in level intro\n");
     goto Exit;
   }
@@ -353,7 +354,6 @@ ServerRunLevel (int numActive, const DBRoot *level)
   /* clean up player actions */
   Server_ClearPlayerAction ();
   Server_ResetPlayerAction ();
-  InitBotData();
   /* show level map */
   LevelBegin (GetLevelName (level));
   /* set timer for frames */
@@ -439,7 +439,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
     Server_SendLevelSync();
     /* now store the level result */
     msg = LevelResult (gameTime, &lastTeam, serverGame.players.num, level, XBTrue);
-    if (! LevelEnd (serverGame.players.num, lastTeam, msg, XBTrue)) {
+    if (! LevelEnd (serverGame.players.num, lastTeam, msg, bot.ps->bot ? -1 : 1)) {
       lastTeam = -1;
     }
   }
@@ -588,7 +588,7 @@ RunServerGame (void)
     /* deactivate unlinked players during level */
     UpdatePlayerLink ();
     /* show scores */
-    if (! ShowScoreBoard (lastTeam, maxNumWins, serverGame.players.num, player_stat, XBTrue)) {
+    if (! ShowScoreBoard (lastTeam, maxNumWins, serverGame.players.num, player_stat, bot.ps->bot ? -1 : 1)) {
       Dbg_Game("game exit during Scoreboard\n");
       goto Exit;
     }

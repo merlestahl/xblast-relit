@@ -475,9 +475,13 @@ LevelIntro (int numPlayers, const DBRoot *level, int timeOut)
   GUI_FlushPixmap (XBFalse);
   /* clear the redraw map */
   ClearRedrawMap();
+  /* negative timeout, simulate keypress */
+  if (timeOut < 0) {
+    return XBTrue;
+  }
   /* now wait for select */
   Dbg_Out("Gonna wait %i seconds\n", timeOut);
-  return DoWait ((timeOut > 0) ? timeOut : 0, XBTrue, LoadUpdateWindow);
+  return DoWait (timeOut, XBTrue, LoadUpdateWindow);
 } /* LevelIntro */
 
 /*
@@ -506,7 +510,7 @@ LevelAnimateWinner (void)
  *
  */
 XBBool
-LevelEnd (int numPlayers, int lastTeam, const char *msg, XBBool timeOut)
+LevelEnd (int numPlayers, int lastTeam, const char *msg, int timeOut)
 {
   int i;
 
@@ -531,7 +535,11 @@ LevelEnd (int numPlayers, int lastTeam, const char *msg, XBBool timeOut)
   if (lastTeam >= 0) {
     SND_Play (SND_WON, SOUND_MIDDLE_POSITION);
   }
-  /* wait for timout / keystroke */
+  /* negative timeout, just return */
+  if (timeOut < 0) {
+    return XBTrue;
+  }
+  /* zero timeout: wait space, otherwise space or timeout */
   return DoWait (timeOut ? TIMEOUT_LEVEL_END : 0, XBFalse, LevelAnimateWinner);
 } /* LevelEnd */
 
@@ -822,12 +830,12 @@ ScoreUpdateWindow (void)
  *
  */
 XBBool
-ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer *playerStat, XBBool timeOut)
+ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer *playerStat, int timeOut)
 {
   int       i, j, n=0;
   BMPlayer *ps;
   int       numTrophies = 0;
-  XBBool    result;
+  XBBool    result = XBTrue;
   Sprite   *trophy[MAX_PLAYER*MAX_VICTORIES];
 #ifndef SMPF
   Sprite   *name[MAX_PLAYER];
@@ -893,8 +901,10 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer *playerSt
   GUI_FlushPixmap (XBFalse);
   /* applause */
   SND_Play (SND_APPL, SOUND_MIDDLE_POSITION);
-  /* wait for select key to continue */
-  result = DoWait (timeOut ? TIMEOUT_SCOREBOARD : 0, XBTrue, ScoreUpdateWindow);
+  /* non-negative timeout, wait till keypress or timeout */
+  if (timeOut >= 0) {
+    result = DoWait (timeOut ? TIMEOUT_SCOREBOARD : 0, XBTrue, ScoreUpdateWindow);
+  }
   /* fade out screen */
   DoFade (XBFM_BLACK_OUT, PIXH);
   /* clean up */

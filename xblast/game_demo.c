@@ -89,7 +89,7 @@ DemoRunLevel (int numActive, const DBRoot *level)
   /* calc result etc */
   msg = LevelResult (gameTime, &lastTeam, demoGame.players.num, level, XBFalse);
   /* show message and winner Animation */
-  if (! LevelEnd (demoGame.players.num, lastTeam, msg, XBTrue)) {
+  if (! LevelEnd (demoGame.players.num, lastTeam, msg, 1)) {
     return -1;
   }
   /* clean up */
