@@ -25,7 +25,6 @@
 
 #include "atom.h"
 #include "ini_file.h"
-#include "version.h"
 
 /*
  * local variables
@@ -248,34 +247,6 @@ StoreGamePlayers (CFGType cfgType, XBAtom atom, const CFGGamePlayers *game)
 } /* StoreGamePlayers */
 
 /*
- * store version data in any database
- */
-static void
-StoreAnyGameVersion (DBRoot *db, XBAtom atom)
-{
-  DBSection *section;
-  /* sanity check */
-  assert (db != NULL);
-  assert (ATOM_INVALID != atom);
-  /* create new game section */
-  section = DB_CreateSection (db, atom);
-  assert (NULL != section);
-  /* store version data */
-  DB_CreateEntryInt  (section, atomVersionMajor, VERSION_MAJOR);
-  DB_CreateEntryInt  (section, atomVersionMinor, VERSION_MINOR);
-  DB_CreateEntryInt  (section, atomVersionPatch, VERSION_PATCH);
-} /* StoreAnyGameVersion */
-
-/*
- * copy version data database directory
- */
-void
-StoreGameVersion (CFGType cfgType, XBAtom atom)
-{
-  StoreAnyGameVersion (GetDB (cfgType), atom);
-} /* StoreGameVersion */
-
-/*
  *
  */
 static void
@@ -316,6 +287,35 @@ StoreGameHost (CFGType cfgType, XBAtom atom, const CFGGameHost *host)
 {
   StoreAnyGameHost (GetDB (cfgType), atom, host);
 } /* StoreGameHost */
+
+/*
+ * store version data in any database
+ */
+extern void
+StoreAnyGameVersion (DBRoot *db, XBAtom atom, const XBVersion *ver)
+{
+  DBSection *section;
+  /* sanity check */
+  assert (db != NULL);
+  assert (ATOM_INVALID != atom);
+  assert (NULL != ver);
+  /* create new game section */
+  section = DB_CreateSection (db, atom);
+  assert (NULL != section);
+  /* store version data */
+  DB_CreateEntryInt  (section, atomVersionMajor, ver->major);
+  DB_CreateEntryInt  (section, atomVersionMinor, ver->minor);
+  DB_CreateEntryInt  (section, atomVersionPatch, ver->patch);
+} /* StoreAnyGameVersion */
+
+/*
+ * copy version data database directory
+ */
+void
+StoreGameVersion (CFGType cfgType, XBAtom atom, const XBVersion *ver)
+{
+  StoreAnyGameVersion (GetDB (cfgType), atom, ver);
+} /* StoreGameVersion */
 
 /*
  *
@@ -427,40 +427,6 @@ RetrieveGamePlayers (CFGType cfgType, XBAtom atom, CFGGamePlayers *game)
 } /* RetrieveGamePlayers */
 
 /*
- * get version data from any database
- */
-static XBBool
-RetrieveAnyGameVersion (const DBRoot *db, XBAtom atom, int *maj, int *min, int *pat)
-{
-  const DBSection *section;
-  /* find according db section */
-  section = DB_GetSection (db, atom);
-  if (NULL == section) {
-    return XBFalse;
-  }
-  /* now extract version data */
-  if (! DB_GetEntryInt (section, atomVersionMajor, maj) ) {
-    return XBFalse;
-  }
-  if (! DB_GetEntryInt (section, atomVersionMinor, min) ) {
-    return XBFalse;
-  }
-  if (! DB_GetEntryInt (section, atomVersionPatch, pat) ) {
-    return XBFalse;
-  }
-  return XBTrue;
-} /* RetrieveAnyGameVersion */
-
-/*
- * get version data from config database
- */
-XBBool
-RetrieveGameVersion (CFGType cfgType, XBAtom atom, int *maj, int *min, int *pat)
-{
-  return RetrieveAnyGameVersion (GetDB (cfgType), atom, maj, min, pat);
-} /* RetrieveGameVersion */
-
-/*
  *
  */
 static XBBool
@@ -498,6 +464,41 @@ RetrieveGameHost (CFGType cfgType, XBAtom atom, CFGGameHost *game)
 {
   return RetrieveAnyGameHost (GetDB (cfgType), atom, game);
 } /* RetrieveGameHost */
+
+/*
+ * get version data from any database
+ */
+extern XBBool
+RetrieveAnyGameVersion (const DBRoot *db, XBAtom atom, XBVersion *ver)
+{
+  const DBSection *section;
+  assert(NULL != ver);
+  /* find according db section */
+  section = DB_GetSection (db, atom);
+  if (NULL == section) {
+    return XBFalse;
+  }
+  /* now extract version data */
+  if (! DB_GetEntryInt (section, atomVersionMajor, &ver->major) ) {
+    return XBFalse;
+  }
+  if (! DB_GetEntryInt (section, atomVersionMinor, &ver->minor) ) {
+    return XBFalse;
+  }
+  if (! DB_GetEntryInt (section, atomVersionPatch, &ver->patch) ) {
+    return XBFalse;
+  }
+  return XBTrue;
+} /* RetrieveAnyGameVersion */
+
+/*
+ * get version data from config database
+ */
+XBBool
+RetrieveGameVersion (CFGType cfgType, XBAtom atom, XBVersion *ver)
+{
+  return RetrieveAnyGameVersion (GetDB (cfgType), atom, ver);
+} /* RetrieveGameVersion */
 
 /*
  * save game config at once 

@@ -27,6 +27,7 @@
 #include "cfg_main.h"
 #include "cfg_game.h"
 #include "atom.h"
+#include "version.h"
 
 /*
  * type definition for network events
@@ -141,6 +142,9 @@ extern XBTeamState * Network_GetTeamStateReq (unsigned id, unsigned pl);
 extern XBBool Network_HostReqClientsAgree(unsigned host, XBHostState state);
 extern XBBool Network_ClientsReady();
 extern XBBool Network_TeamReqClientsAgree(unsigned host, unsigned player, unsigned state);
+
+/* version data */
+extern void Network_ReceiveVersion(unsigned host, const XBVersion *ver);
 
 #endif
 /*

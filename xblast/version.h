@@ -32,6 +32,18 @@
 #define VERSION_PATCH  0
 #define COPYRIGHT_YEAR "1993-2005"
 
+#include "ini_file.h"
+
+typedef struct {
+  int major;
+  int minor;
+  int patch;
+} XBVersion;
+
+extern void Version_GetLocal(XBVersion *);
+extern char * Version_ToString(XBVersion);
+extern void Version_Clear(XBVersion *);
+extern XBBool Version_isDefined(XBVersion *);
 #endif
 /*
  * end of file version.h

@@ -60,6 +60,9 @@ static XBTeamState   teamState[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static XBHostState   hostStateReq[MAX_HOSTS][MAX_HOSTS];
 static XBTeamState   teamStateReq[MAX_HOSTS][NUM_LOCAL_PLAYER][MAX_HOSTS];
 
+/* host versions */
+static XBVersion hostVersion[MAX_HOSTS];
+
 /******************
  * initialization *
  ******************/
@@ -93,6 +96,7 @@ Network_ClearHost(unsigned id)
     }
   }
   DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+  Version_Clear(&hostVersion[id]);
 #ifdef DEBUG_NETWORK
   Dbg_Network("cleared host data #%u\n",id);
 #endif
@@ -113,10 +117,12 @@ Network_Clear()
   memset(hostStateReq, 0, sizeof(hostStateReq));
   memset(teamState, 0, sizeof(teamState));
   memset(teamStateReq, 0, sizeof(teamStateReq));
-  /* clear remote game configs in database */
+  /* clear remote game configs and versions in database */
   for (id = 1; id < MAX_HOSTS; id++) {
     DeleteGameConfig (CT_Remote, atomArrayHost0[id]);
+    Version_Clear(&hostVersion[id]);
   }
+  Version_Clear(&hostVersion[0]);
   Network_SetType(XBNT_None);
 #ifdef DEBUG_NETWORK
   Dbg_Network("cleared all host data\n");
@@ -622,6 +628,39 @@ Network_TeamReqClientsAgree(unsigned host, unsigned player, unsigned state)
   }
   return (count>1);
 } /* Network_TeamReqClientsAgree */
+
+/************
+ * versions *
+ ************/
+
+/*
+ * show currently stored versions
+ */
+static void
+ShowVersions()
+{
+  unsigned id;
+  for (id=0; id<MAX_HOSTS; id++) {
+    if (Version_isDefined(&hostVersion[id])) {
+      fprintf(stderr,"host version #%2u: %s\n", id, Version_ToString(hostVersion[id]));
+    }
+  }
+} /* ShowVersions */
+
+/*
+ * receive version data from a host
+ */
+void
+Network_ReceiveVersion(unsigned host, const XBVersion *ver)
+{
+  assert(host<MAX_HOSTS);
+extern void StoreGameVersion (CFGType, XBAtom atom, const XBVersion *);
+  hostVersion[host].major = ver->major;
+  hostVersion[host].minor = ver->minor;
+  hostVersion[host].patch = ver->patch;
+  Dbg_Network("receive version for host %u\n", host);
+  ShowVersions();
+} /* Network_ReceiveVersion */
 
 /*
  * end of file network.c

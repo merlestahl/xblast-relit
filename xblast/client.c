@@ -31,6 +31,7 @@
 #include "str_util.h"
 #include "random.h"
 #include "chat.h"
+#include "cfg_game.h"
 
 #ifdef WMS
 #include "timeval.h"
@@ -288,7 +289,7 @@ Client_DgramEvent (XBClientConstants code)
  */
 static XBBool
 CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
-  int maj, min, pat;
+  XBVersion ver;
 
   /* check if initial game config from server - no version info here */
   if (cfg->num == 0) {
@@ -296,11 +297,12 @@ CheckRemoteVersion(unsigned id, XBAtom atom, CFGGamePlayers *cfg) {
     return XBTrue;
   }
   /* otherwise check for existing version */
-  if (! RetrieveGameVersion( CT_Remote, atom, &maj, &min, &pat ) ) {
+  if (! RetrieveGameVersion(CT_Remote, atom, &ver) ) {
     Dbg_Client("host %u sent no version, is < 2.10\n", id);
     return XBFalse;
   }
-  Dbg_Client("host %u version = %i-%i-%i\n", id, maj, min, pat);
+  Dbg_Client("host %u version = %s\n", id, Version_ToString(ver));
+  Network_ReceiveVersion(id, &ver);
   return XBTrue;
 } /* CheckRemoteVersion */
 
@@ -430,11 +432,13 @@ void
 Client_ReceiveGameConfigReq(unsigned id)
 {
   CFGGamePlayers cfgPlayers;
+  XBVersion ver;
   Dbg_Client("server requests game config\n");
   /* retrieve players config only */
   (void) RetrieveGamePlayers (CT_Local, atomClient, &cfgPlayers);
   StoreGamePlayers (CT_Remote, atomLocal, &cfgPlayers);
-  StoreGameVersion (CT_Remote, atomLocal);
+  Version_GetLocal(&ver);
+  StoreGameVersion (CT_Remote, atomLocal, &ver);
   /* send filtered config from database */
   if (! C2S_SendGameConfig (comm, CT_Remote, atomLocal) ) {
     Dbg_Client("failed to queue game config!\n");
