@@ -2126,7 +2126,14 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   }
   if (RF_Cloak == playerflags) {
     ps->cloaking = -GAME_TIME;
-  }
+  } 
+  /* if revived ignite the bombs!*/
+  if(ps->sniping==1){
+      if (IgnitePlayersBombs(ps)) {
+	ps->sniping=1;
+	ps->d_soll = GoStop;
+      }
+    }
 } /* RevivePlayer */
 
 /*
