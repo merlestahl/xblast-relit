@@ -139,6 +139,28 @@ SpecialKeyChoice (BMPlayer *ps)
       }
     }
 }
+/* Written by VVL */ void
+SpecialKeyThrough (BMPlayer *ps)
+{
+  if ((ps->throughCount > 0) && (ps->lives > 0)) {
+    if( ps->through){
+      ps->through=0;
+    }
+    else{
+    ps->through=EXTRA_THROUGH_TIME;
+    ps->throughCount--;
+    }
+  }
+}
+/**/
+/* Walk through bomb Mode */
+/**/
+void
+SpecialExtraThrough (BMPlayer *ps)
+{
+  ps->throughCount+=1;
+}
+  
 
 /* 
  * Teleport 
@@ -685,7 +707,8 @@ static DBToData extraTable[] = {
   { "sucker",             (void *) SpecialExtraSuck }, 
   { "swapcolor",          (void *) SpecialExtraSwapColor },    /* skywalker */   
   { "swapposition",       (void *) SpecialExtraSwapPosition },      /* skywalker */
-  { "teleport",           (void *) SpecialExtraTeleport },    
+  { "teleport",           (void *) SpecialExtraTeleport }, 
+  { "through",            (void *) SpecialExtraThrough },    
   { NULL, NULL }
 };
 /* extra key functions */
@@ -704,7 +727,8 @@ static DBToData keyTable[] = {
   { "specialBomb",        (void *) SpecialKeySpecialBomb }, 
   { "stop",               (void *) SpecialKeyStop},
   { "sucker",             (void *) SpecialKeySuck }, 
-  { "teleport",	          (void *) SpecialKeyTeleport },    
+  { "teleport",	          (void *) SpecialKeyTeleport },
+  { "through",	          (void *) SpecialKeyThrough },    
   { NULL, NULL }
 };
 
@@ -815,6 +839,8 @@ ConfigLevelFunc (const DBSection *section)
     AddExtraInfo ("Stunner as an extra");
   } else if (specialExtraFunc == SpecialExtraTeleport) {
     AddExtraInfo ("Teleporter as an extra");
+  } else if (specialExtraFunc == SpecialExtraThrough) {
+    AddExtraInfo ("Through as an extra");
   }
 } /* ConfigLevelFunc */
 

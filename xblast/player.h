@@ -34,6 +34,7 @@
  */
 #define TELEPORT_TIME     20 /* Define > 1 */
 #define EXTRA_GHOST_TIME 256
+#define EXTRA_THROUGH_TIME 64
 #define MAX_JUNKIE_TIME (384 + GameRandomNumber(31))
 #define NEW_INVINCIBLE    64
 #define EXTRA_INVINCIBLE 160
@@ -124,6 +125,8 @@ typedef struct _bmplayer {
   int bfarter; /* player can fart bombs and others */
   int smelly;/* Just farted others */
   int electrify;
+  int throughCount;
+  int through;
   int phantom;
   /* */
 } BMPlayer;

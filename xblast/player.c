@@ -222,8 +222,10 @@ static DBToInt reviveFlagsTable[] = {
   { "electrify",       RF_Electrify }, 
   { "farter",          RF_Fart  },        /* skywalker */   
   { "frogger",         RF_Frogger    },          /* skywalker */
+  { "jump",            RF_Jump    },          /* skywalker */
   { "kick",            RF_Kick },
   { "morph",           RF_Morph },
+  { "phantom",         RF_Phantom},
   { "rc",              RF_RC },
   { "snipe",           RF_Snipe }, /** Skywalker **/
   { "stop",            RF_Stop},
@@ -453,6 +455,9 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->illtime        = 0;
     ps->junkie         = 0;
     ps->ghost          = 0;
+    /* Written by VVL */     
+    ps->through = 0;
+    ps->throughCount = 0;
     ps->dying          = 0;
     ps->stunned        = 0;
     if (ifRecLives && recLives) {
@@ -468,8 +473,9 @@ ConfigLevelPlayers (const DBSection *section, XBBool allowRandomPos, unsigned ga
     ps->air_button     = (LF_Airpump   == iniplayerflags) ? XBTrue : XBFalse;
     ps->cloaking       = (LF_Cloak     == iniplayerflags) ? -GAME_TIME : 0;
     ps->stop           = (LF_Stop      == iniplayerflags) ? XBTrue : XBFalse;
-    ps->phantom        = (LF_Phantom   == iniplayerflags) ?  ps->phantom = GAME_TIME : XBFalse;
-    ps->electrify      = (LF_Electrify == iniplayerflags) ?  ps->electrify = EXTRA_ELECTRIFY_COUNT : XBFalse;
+    ps->phantom        = (LF_Phantom   == iniplayerflags) ? GAME_TIME : XBFalse;
+    Dbg_Out(" phantom %i \n",ps->phantom );
+    ps->electrify      = (LF_Electrify == iniplayerflags) ?  EXTRA_ELECTRIFY_COUNT : XBFalse;
     ps->revive         = (LF_Revive    == iniplayerflags) ? XBTrue : XBFalse;
     ps->suck_button    = (LF_Suck      == iniplayerflags) ? XBTrue : XBFalse;
     ps->num_extras     = (LF_Snipe     == iniplayerflags) ? 1000:((LF_Morph  ==iniplayerflags) ? 1000 :0);
@@ -1038,7 +1044,7 @@ WalkUp (BMPlayer *ps, int flag, int mazex, int mazey)
 
   /* try a kick */
   if (CheckBomb (mazex, mazey) 
-      && ( (ps->y % BLOCK_HEIGHT) == (STEP_VERT*BOMB_STEP) ) ) {
+      && ( (ps->y % BLOCK_HEIGHT) == (STEP_VERT*BOMB_STEP)&& (!ps->through) ) && (!ps->through) )  {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
       /* removed by Galatius Sky */ //  MoveBomb (mazex, mazey, GoUp);
@@ -1095,7 +1101,8 @@ WalkLeft (BMPlayer *ps, int flag, int mazex, int mazey)
 
   /* try a kick */
   if ( CheckBomb(mazex, mazey) 
-       && ((ps->x % BLOCK_WIDTH) == (STEP_HORI*BOMB_STEP) ) ) {
+       && ((ps->x % BLOCK_WIDTH) == (STEP_HORI*BOMB_STEP)) && (!ps->through) )
+    {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
       /* removed by Galatius Sky */     //     MoveBomb (mazex, mazey, GoLeft);
@@ -1158,6 +1165,7 @@ WalkDown (BMPlayer *ps, int flag, int mazex, int mazey)
   /* try a kick */
   if ( CheckBomb(mazex, mazey+1)
        && ( (ps->y % BLOCK_HEIGHT) == (BLOCK_HEIGHT - STEP_VERT*BOMB_STEP) )
+       && (!ps->through)
        ) {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
@@ -1213,7 +1221,8 @@ WalkRight (BMPlayer *ps, int flag, int mazex, int mazey)
 
   /* try kick */
   if ( CheckBomb(mazex+1, mazey)
-       && ( (ps->x % BLOCK_WIDTH) == (BLOCK_WIDTH - STEP_HORI*BOMB_STEP) ) ) {
+       && ( (ps->x % BLOCK_WIDTH) == (BLOCK_WIDTH - STEP_HORI*BOMB_STEP) )
+       && (!ps->through)) {
     if (ps->kick) {
       SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
       /* removed by Galatius Sky */    //   MoveBomb(mazex+1, mazey, GoRight);
@@ -1397,8 +1406,9 @@ DoWalk (BMPlayer *ps, int gameTime)
   /* Written by Amilhastre */   
   if (ps->phantom > 0) {
     ps->phantom --;}
-/* Added by "Belgium Guys" */ 
- if(ps->ghost) { ps->ghost--;
+/* Added by "Belgium Guys" */  
+  if (ps->through) { ps->through--; }
+  if(ps->ghost) { ps->ghost--;
 /* Written by VVL */     
  // if (ps->through) { ps->through--; }
  if((ps->ghost==0) && (ps->lives>0)) 
@@ -2102,6 +2112,8 @@ RevivePlayer (BMPlayer *ps, int *active_player)
   ps->num_morph  = 0; 
   ps->evilill = 0; 
   ps->phantom = 0;
+  ps->through = 0;
+  ps->throughCount = 0;
   ps->farted = (RF_Fart      == playerflags) ? XBTrue : XBFalse; /* (galatius) */
   ps->smelly = 0; /* (galatius) */
   ps->bfarter = (RF_Bfart     == playerflags) ? XBTrue : XBFalse;/* (galatius) */  

@@ -798,6 +798,7 @@ MenuEventLoop (void)
 	    SetGet("Start Chatting",XBTrue);
 	    break;
 	  case XBMK_SENDCHAT:
+	  if(chatMode==1){
 	    GUI_SetKeyboardMode (KB_MENU);
 	    chatMode=2;  
 	    GetPlayerNames(&local,&localNumber);
@@ -813,6 +814,7 @@ MenuEventLoop (void)
 	    SetChat(sendMsg,XBTrue);
 	    chatMode=0;
 	    //	    Dbg_Out("chat %i to %s\n",chatMode);
+	  }
 	    break;
 	  case XBMK_CANCELCHAT:
 	    GUI_SetKeyboardMode (KB_MENU);
@@ -842,6 +844,7 @@ MenuEventLoop (void)
 	  SelectItem (abortItem);          
 	  break;
 	case XBCK_RETURN: 
+	  if(chatMode==1){
 	  GUI_SetKeyboardMode (KB_MENU);
 	    chatMode=2; 
 	    GetPlayerNames(&local,&localNumber);
@@ -858,6 +861,7 @@ MenuEventLoop (void)
 		      sendMsg);
 	    SetChat(sendMsg,XBTrue);
 	    chatMode=0;
+	  }
 	  break;
 	case XBCK_INSERT :
 	    GUI_SetKeyboardMode (KB_ASCII);
@@ -869,6 +873,7 @@ MenuEventLoop (void)
 	    SetGet("Start Chatting",XBTrue);
 	  break;
 	case XBCK_END:
+	  if(chatMode==1){
   GUI_SetKeyboardMode (KB_MENU);
 	    chatMode=2; 
 	    GetPlayerNames(&local,&localNumber);
@@ -885,6 +890,7 @@ MenuEventLoop (void)
 		      sendMsg);
 	    SetChat(sendMsg,XBTrue);
 	    chatMode=0;
+	  }
 	    //	    Dbg_Out("chat %i %s\n",chatMode,temp);
 	  break;
 	case XBCK_DELETE:

@@ -352,6 +352,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	    }
 	    break;
 	  case XBGK_CHAT_SEND:
+	  if(ps->chatmode==1){
 	    Dbg_Out("Chat Send! %s\n",ps->chatstring);
         
 	    ps->chatmode=2;
@@ -363,7 +364,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	    memset(ps->chatstring,0,CHAT_LEN-1);
 	    ps->chatstring[CHAT_LEN-1]=(char)0;
 	    ps->chatmode=0;
-      
+	  }
 	    break;
 	  case XBGK_CHAT_CANCEL:
 	   
@@ -395,6 +396,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  break;
 	case XBGK_CHAT_SEND:
         
+	  if(ps->chatmode==1){
 	  ps->chatmode=2; 
 	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
 	  //  Dbg_Out("Chat Send! %s \n",temp);
@@ -406,7 +408,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  memset(ps->chatstring,0,CHAT_LEN-1);
      
 	  ps->chatmode=0; 
-      
+	  }
 	  break;
 	case XBGK_CHAT_CANCEL:
 	   
@@ -447,7 +449,9 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  if (ps->local) {
 	    break;
       	  }
-	}    ps->chatmode=2; 
+	}   
+	if(ps->chatmode==1){ 
+	  ps->chatmode=2; 
 	  sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
 	  //  Dbg_Out("Chat Send! %s \n",temp);
 	  Client_SendChat(counter,target%numOfMessages,0,target%numOfMessages,
@@ -458,7 +462,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
 	  memset(ps->chatstring,0,CHAT_LEN-1);
      
 	  ps->chatmode=0; 
-      
+	}
 	  break;
 	break;
 	

@@ -554,7 +554,7 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
     switch (keyboardMode) {
     case KB_MENU:
       /* menu chatting */
-        Dbg_Out(" KB_MENU %c \n",wParam );   
+      //        Dbg_Out(" KB_MENU %c \n",wParam );   
       /* For Chat end and cancel */
       if(GetChatMode()>0)
 	HandleAsciiKey (XBFalse,message, wParam, lParam); 
@@ -562,7 +562,7 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 	HandleMenuKey   (message, wParam, lParam); 
       break; 
     case KB_ASCII:
-        Dbg_Out(" KB_CHAR ascii\n");
+      // Dbg_Out(" KB_CHAR ascii\n");
       
       /* For Chat end and cancel on menu */
           HandleAsciiKey (XBFalse,message, wParam, lParam); 
@@ -596,7 +596,7 @@ break;
     return 0;
     /* text input */
   case WM_CHAR: 
-        Dbg_Out(" WM_CHAR ascii\n");
+    //        Dbg_Out(" WM_CHAR ascii\n");
     /* commented out for chatting in game and out */
     /*	 switch (keyboardMode) {
 	 case KB_ASCII:*/

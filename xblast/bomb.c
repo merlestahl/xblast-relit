@@ -1818,6 +1818,7 @@ NewExplosion (BMPlayer *player, int x, int y, int range, XBBool remote_controlle
     }
   }
   /* set range according to type */
+  Dbg_Out(" type %i \n",type);
   switch (type) {
   case BMTfirecracker:
   case BMTfungus:
