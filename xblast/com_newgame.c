@@ -60,7 +60,7 @@ NewGame_Send (XBComm *comm, const struct timeval *tv, int busy)
 {
   XBBrowseTeleNewGame tele;
   XBCommNewGame *qComm = (XBCommNewGame *) comm;
-
+  char *msgString = " PLAYING";
   assert (NULL != qComm);
   assert (NULL != tv);
   /* send cyclic datagram */
@@ -77,7 +77,9 @@ NewGame_Send (XBComm *comm, const struct timeval *tv, int busy)
   strncpy (tele.game, qComm->game, sizeof (tele.game));  
   /* GAMEBUSY */
   if(busy) {
-    strcpy((tele.game+strlen(tele.game))," PLAYING"); 
+    if(strlen(tele.game)+strlen(msgString)<48){
+    strcpy((tele.game+strlen(tele.game)),msgString); 
+    }
     tele.frameRate = 0;
   }
   /* send data */
