@@ -1461,6 +1461,24 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
 
   assert (NULL == query);
   Dbg_Server("attempting to register game\n");
+#ifndef OLDIFCODE
+  RetrieveCentralSetup (&centralSetup);
+  if (NULL == centralSetup.name) {
+    Dbg_Server("no central defined!\n");
+    return;
+  }
+  /* alloc a single communication to central */
+  query = calloc (1, sizeof (XBComm *));
+  assert (NULL != query);
+  Dbg_Server("connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
+  /* let system choose the interface */
+  query[0] = NewGame_CreateComm (NULL, centralSetup.port, centralSetup.name, cfg, setup);
+  if (NULL == query[0]) {
+    Dbg_Server("failed to establish socket to central, game not visible in central\n");
+    return;
+  }
+  Dbg_Server("socket to central established\n");
+#else
   inter = Socket_GetInterfaces (&numInter);
   if (NULL == inter) {
     Dbg_Server("no interfaces found!\n");
@@ -1496,6 +1514,7 @@ Server_StartCentralNewGame (const CFGGameHost *cfg, const CFGGameSetup *setup)
   }
   /* make sure not more than one device is used, would clash with close routines */
   assert(j==1);
+#endif
   /* queue initial data to central */
   Server_RestartNewGame(1,"");
 } /* Server_StartCentralNewGame */
