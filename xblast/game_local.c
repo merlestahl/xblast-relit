@@ -118,7 +118,18 @@ LocalRunLevel (int numActive, const DBRoot *level)
 	goto Exit;
       }
       /* increment game clock */
-      gameTime ++;
+      gameTime ++;  /* bot */
+      counter=0;
+      for (ps = player_stat,counter=1; ps < player_stat + localGame.players.num; ps ++,counter++) {
+	if (ps->local) {
+	  break;
+	  
+	}
+      }
+      
+      if(ps->bot==XBTrue){
+	gestionBot (player_stat,localAction,counter-1,localGame.players.num);
+      }
       /* do the game */
       GameTurn (gameTime, localGame.players.num, &numActive);
       if(localGame.setup.bot){
