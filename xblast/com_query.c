@@ -33,7 +33,7 @@
  */
 typedef struct {
   XBCommBrowse   browse;
-  char          *addrBroadcast;      /* address to connect to */
+  char          *addrRemote;         /* address to connect to */
   unsigned short port;               /* port of remote address */
   unsigned char  serial;             /* datagram id */
   struct timeval tvSend;             /* time of last send */
@@ -131,8 +131,8 @@ DeleteQuery (XBComm *comm)
   assert (NULL != qComm);
   assert(! qComm->deleted);
   Browse_Finish (&qComm->browse);
-  assert (NULL != qComm->addrBroadcast);
-  free (qComm->addrBroadcast);
+  assert (NULL != qComm->addrRemote);
+  free (qComm->addrRemote);
   /* mark as deleted, do *not* free qComm yet */
   qComm->deleted = XBTrue;
   /* inform client */
@@ -144,33 +144,27 @@ DeleteQuery (XBComm *comm)
  * create broadcast socket to query for network games/central games
  */
 XBComm *
-Query_CreateComm (unsigned id, const char *addrDevice, unsigned short port, const char *addrBroadcast)
+Query_CreateComm (unsigned id, const char *local, const char *remote, unsigned short port)
 {
   XBSocket    *pSocket;
   XBCommQuery *qComm;
 
-  assert (NULL != addrBroadcast);
+  assert (NULL != remote);
   /* create socket */
-  pSocket = Net_BindUdp (addrDevice, 0);
+  pSocket = Net_BindUdp (local, 0);
   if (NULL == pSocket) {
-    Dbg_Query("failed to establish query socket on %s to %s:%u\n", (addrDevice==NULL) ? "auto" : addrDevice, addrBroadcast, port);
+    Dbg_Query("failed to establish query socket on %s to %s:%u\n", (local==NULL) ? "auto" : local, remote, port);
     return NULL;
   }
-  /* set default target */
-  if (!Net_ConnectUdp(pSocket, addrBroadcast, port)) {
-    Socket_Close(pSocket);
-    Dbg_Query("failed to connect udp socket on %s to %s:%u\n", (addrDevice==NULL) ? "auto" : addrDevice, addrBroadcast, port);
-    return NULL;
-  }
-  Dbg_Query("established udp socket on %s:%u\n", Socket_HostName(pSocket,XBFalse), Socket_HostPort(pSocket,XBFalse));
+  Dbg_Query("established udp socket on %s:%u\n", Socket_HostName(pSocket, XBFalse), Socket_HostPort(pSocket,XBFalse));
   /* create communication data structure */
   qComm = calloc (1, sizeof (*qComm));
   assert (NULL != qComm);
   /* set values */
   Browse_CommInit (&qComm->browse, COMM_Query, pSocket, ReceiveQuery, EventQuery, DeleteQuery);
+  qComm->addrRemote     = DupString (remote);
   qComm->port           = port;
   qComm->serial         = 0;
-  qComm->addrBroadcast  = DupString (addrBroadcast);
   qComm->tvSend.tv_sec  = 0;
   qComm->tvSend.tv_usec = 0;
   qComm->id             = id;
@@ -206,10 +200,10 @@ Query_Send (XBComm *comm, const struct timeval *tv)
   tele.any.type   = XBBT_Query;
   tele.any.serial = ++ qComm->serial;
   /* queue data */
-  Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
+  Browse_Send (&qComm->browse, qComm->addrRemote, qComm->port, XBTrue, &tele.any);
   /* mark time */
   qComm->tvSend = *tv;
-  Dbg_Query("queued query #%u to %s:%hu\n",qComm->serial,qComm->addrBroadcast, qComm->port);
+  Dbg_Query("queued query #%u to %s:%hu\n",qComm->serial,qComm->addrRemote, qComm->port);
 } /* Query_Send */
 
 /*

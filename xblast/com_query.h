@@ -31,7 +31,7 @@
 /*
  * global prototypes
  */
-extern XBComm *Query_CreateComm (unsigned id, const char *deviceAddress, unsigned short port, const char *broadcastAddress);
+extern XBComm *Query_CreateComm (unsigned id, const char *local, const char *remote, unsigned short port);
 extern void    Query_Send (XBComm *qComm, const struct timeval *tv);
 extern void    Query_NewGame (XBComm *qComm, const struct timeval *tv);
 extern XBBool  Query_isDeleted (XBComm *qComm);

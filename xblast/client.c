@@ -1090,7 +1090,7 @@ Client_StartQuery (void)
   /* start query on each broadcast device */
   for (i = 0, j = 0; i < numInter; i ++) {
     if (NULL != inter[i].addrBroadcast &&
-	NULL != (query[j] = Query_CreateComm (i, inter[i].addrDevice, 16168, inter[i].addrBroadcast) ) ) {
+	NULL != (query[j] = Query_CreateComm (i, inter[i].addrDevice, inter[i].addrBroadcast, 16168) ) ) {
       Dbg_Client ("starting LAN query on #%u to %s\n", i, inter[i].addrBroadcast);
       j ++;
     } else {
@@ -1129,11 +1129,11 @@ Client_StartCentralQuery (void)
   assert (NULL != query);
   /* start query on all devices */
   for (i = 0, j = 0; i < numInter; i ++) {
-    if (NULL != (query[j] = Query_CreateComm (i, inter[i].addrDevice, centralSetup.port, centralSetup.name) ) ) {
+    if (NULL != (query[j] = Query_CreateComm (i, inter[i].addrDevice, centralSetup.name, centralSetup.port) ) ) {
       Dbg_Client ("starting central query on #%u to %s\n", i, centralSetup.name);
       j ++;
     } else {
-      Dbg_Client("failed to start central query on #%u to %s", i, centralSetup.name);
+      Dbg_Client("failed to start central query on #%u to %s\n", i, centralSetup.name);
     }
   }
   Client_RestartQuery ();
