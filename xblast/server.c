@@ -618,8 +618,49 @@ Server_ReceivePing (unsigned clientID)
  * server received chat from a client
  */
 void Server_ReceiveChat(XBChat *chat){
+
+  BMPlayer         *ps;
+  int numOfPlayers=0;
+  int counter=0,team=0;
+  numOfPlayers=  GetNumOfPlayers();
+  Dbg_Out("seetin  ting chat mode %i\n",chat->how); 
+    if(chat->how!=numOfPlayers) {
+    if(chat->how>numOfPlayers){
+      /*team msg */
+      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
+	{
+	  if(chat->fh==counter){
+	    team=ps->team;
+	    for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
+	      if(ps->team==team&&ps->local){
+		Dbg_Out("seetin  ting chat2\n"); 
+		SetChat(chat->txt,XBTrue);
+		Chat_Receive(chat);
+		break;
+	      }
+	    }
+	    break;
+	  }
+	}
+    }else
+      {
+	/*private */
+      for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
+	{
+	  if(chat->how==counter&&ps->local){
+	    
+	    Dbg_Out("seetin  ting chat1\n"); 
+	    SetChat(chat->txt,XBTrue);
+	    Chat_Receive(chat);
+	  }
+	}
+      }
+  }else{
+    /* public */
   SetChat(chat->txt,XBTrue);
   Chat_Receive(chat);
+  Dbg_Out("seetin  ting chat0\n"); 
+  }
   Server_ReSendChat(chat);
 } /* Server_ReceiveChat */
 

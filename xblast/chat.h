@@ -37,7 +37,7 @@ struct _xb_chat {
   unsigned   fp;
   unsigned   th;
   unsigned   tp;
-  unsigned   how;
+  unsigned   how; /* 0..numofplayers (private), public, team */
   char       txt[CHAT_LINE_SIZE];
   size_t     len;
   unsigned   status;

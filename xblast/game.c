@@ -58,8 +58,9 @@ static PlayerAction *actionTable[NUM_XBE];
 static XBBool        useStopKey[NUM_XBE];
 static int           turnX[MAX_PLAYER];
 static int           turnY[MAX_PLAYER];
-static  char           chatnames[MAX_PLAYER+1][256];
-static int           numofplayers;
+static int           numOfMessages=MAX_PLAYER+2;
+static char          chatNames[MAX_PLAYER+2][256]; /* publiic and team */
+static int           numOfPlayers;
 /* sounds to play */
 static SND_Id levelSounds[] = {
   SND_BAD,
@@ -152,7 +153,7 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
     }*/
   /* set controls for each player */
   for (i = 0; i < gamePlayers->num; i ++) {
-    sprintf(chatnames[i],"%s",p_string[i].name);
+    sprintf(chatNames[i],"%s",p_string[i].name);
     assert (ATOM_INVALID != gamePlayers->player[i]);
     /* connect player to event type */
     switch (gamePlayers->control[i]) {
@@ -196,7 +197,9 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers *gamePlayers, const
       break;
     }
   }
-    sprintf(chatnames[gamePlayers->num],"Public");
+  numOfMessages=gamePlayers->num;
+    sprintf(chatNames[numOfMessages++],"Public");
+    sprintf(chatNames[numOfMessages++],"Team");
 } /* InitPlayerInput */
 
 /*
@@ -266,7 +269,7 @@ GameEvent (XBEventCode waitCode, XBEventData *data)
     
     if (NULL != actionTable[code]) { 
 
-for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) 
+for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) 
   {
 	  if (ps->local) {
 	    break;
@@ -290,7 +293,7 @@ if(ps->chatmode!=1)
 	/* more complex ones */ 
 /* Skywalker */
       case XBGK_LAOLA: actionTable[code]->laola = XBTrue;     	 
-	for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
+	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
 	  if (ps->local) {
 	    break;
       	  }
@@ -348,7 +351,9 @@ if(ps->chatmode!=1)
       Dbg_Out("Chat Send!");
         
       ps->chatmode=2;
-      Client_SendChat(counter,target,0,1,
+      Client_SendChat(counter,target,0,target%numOfMessages,
+		      ps->chatstring);
+      Server_SendChat(counter,target,0,target%numOfMessages,
 		      ps->chatstring);
       SetChat(ps->chatstring,XBTrue);
 	    memset(ps->chatstring,0,CHAT_LEN-1);
@@ -367,7 +372,7 @@ if(ps->chatmode!=1)
       break;
      case XBGK_CHAT_CHANGE_RECEIVER:
      target++;
-     sprintf(temp,"Sendind msg to %s",chatnames[target%(numofplayers+1)]);
+     sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
       SetGet(temp,XBTrue);
 	   
 	   break;
@@ -389,9 +394,9 @@ if(ps->chatmode!=1)
         
       ps->chatmode=2; 
       sprintf(temp,"%s:%s",p_string[counter].name,ps->chatstring);
-      Client_SendChat(counter,target,0,1,
+      Client_SendChat(counter,target,0,target%numOfMessages,
 		      temp);
-      Server_SendChat(counter,target,0,1,
+      Server_SendChat(counter,target,0,target%numOfMessages,
 		      temp);
       SetChat(temp,XBTrue);
 	    memset(ps->chatstring,0,CHAT_LEN-1);
@@ -409,7 +414,7 @@ if(ps->chatmode!=1)
       break;
    case XBGK_CHAT_CHANGE_RECEIVER:
      target++;
-     sprintf(temp,"Sendind msg to %s",chatnames[target%numofplayers+1]);
+     sprintf(temp,"Sendind msg to %s",chatNames[target%(numOfMessages)]);
       SetGet(temp,XBTrue);
 	   
 	   break;
@@ -417,7 +422,7 @@ if(ps->chatmode!=1)
 }
     }
     if(code== XBE_ASCII){
-      	for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
+      	for (ps = player_stat,counter=0; ps < player_stat + numOfPlayers; ps ++,counter++) {
 	  if (ps->local) {
 	    break;
       	  }
@@ -880,7 +885,7 @@ GameTurn (int gameTime, int numPlayer, int *numActive)
 
 int
 GetNumOfPlayers(){
-  return numofplayers;
+  return numOfPlayers;
 }
 /*
  *
@@ -895,7 +900,7 @@ InitGame (XBPlayerHost hostType, CFGType cfgType, const CFGGame *cfgGame, Player
   assert (XBPH_None != hostType);
   assert (NULL      != cfgGame);
   assert (NULL      != playerAction);
-  numofplayers=cfgGame->players.num;
+  numOfPlayers=cfgGame->players.num;
   /* get player graphics */
   for (i = 0; i < cfgGame->players.num; i ++) {
     if (! RetrievePlayer (cfgType, 
