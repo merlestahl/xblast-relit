@@ -315,7 +315,7 @@ class TNT2Level {
             return Level.SPECIAL_EXTRA_SWAPCOLOR;
         if(name.equals("daleif"))//EPFL
             return Level.SPECIAL_EXTRA_DALEIF;
-        if(name.equals("choice"))//EPFL
+        if(name.equals("choicebombtype"))//EPFL
             return Level.SPECIAL_EXTRA_CHOICE;
         if(name.equals("evilgrail"))//EPFL
             return Level.SPECIAL_EXTRA_EVILGRAIL;

@@ -208,7 +208,9 @@ Toolkit toolkit = Toolkit.getDefaultToolkit();
 				out.close();
 			}else{
                             
-                            
+                              if(fileName.equals("doom")){
+                        fileName="choice";
+                    }
                            System.out.println(" couldnt load file "+fileName+" trying something else");
                            String fileName1 = "extra_"+fileName;
                            imageData = GraphicsData.getInstance().getImageData(fileName1);

@@ -231,7 +231,7 @@ public class GraphicsData {
     public byte[] getImageData(String filename) {
         byte[] result = null;
         int i = 0;
-	System.out.println(" get imagedata "+filename+" numogBlocks "+nbrOfBlocks);
+	//System.out.println(" get imagedata "+filename+" numogBlocks "+nbrOfBlocks);
         while(i < nbrOfBlocks && !allBlocks[1][i].equals(filename)) {
             i++;
         }
