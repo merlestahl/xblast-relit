@@ -875,7 +875,7 @@ char **argv;
 		      {
 			server_unload_sound(*++cmd);
 			write(1, cmd, 1);
-[6~		      }
+		      }
 		    n -= 2 * sizeof(int);
 		    cmd++;
 		  }
