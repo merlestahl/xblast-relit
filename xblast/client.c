@@ -318,7 +318,15 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
   CFGGameSetup   cfgRemote;
   CFGGamePlayers cfg;
   XBAtom         atom;
-
+  /* disconnect on range check error */
+  if (id >= MAX_HOSTS) {
+    Client_Disconnect();
+    Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
+    GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
+    GUI_ErrorMessage("host id=%u too large, probably SMPF-server\n", id);
+    return;
+  }
+  /* try to get complete game config */
   atom = Network_ReceiveGameConfig (id, data, &cfg);
   /* check if data is complete */
   if (ATOM_INVALID != atom) {
@@ -357,6 +365,13 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
 void
 Client_ReceivePlayerConfig (unsigned id, unsigned player, const char *data)
 {
+  /* disconnect on range check error */
+  if (player >= NUM_LOCAL_PLAYER) {
+    Client_Disconnect();
+    Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
+    GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
+    GUI_ErrorMessage("player id=%u too large\n", id);
+  }
   if (ATOM_INVALID != Network_ReceivePlayerConfig (CT_Remote, id, player, data)) {
     Dbg_Client("received player config for #%u(%u)\n",id,player);
   }
@@ -569,9 +584,12 @@ Client_ReceiveDisconnect (unsigned id)
     Dbg_Client("server disconnected, cleaning up!\n");
     Client_Disconnect();
     GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
-  } else {
+  } else if (id < MAX_HOSTS) {
     Dbg_Client("host #%u disconnected\n",id);
     Network_ClearHost(id);
+  } else {
+    Dbg_Client("host id too large, ignoring (probably SMPF server)\n");
+    return;
   }
   Network_QueueEvent (XBNW_Disconnected, id);
 } /* Client_ReceiveDisconnect */
