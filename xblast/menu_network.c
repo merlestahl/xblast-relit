@@ -38,9 +38,8 @@
 
 /*
  * local constants
- */ 
+ */
 #define ANIME_LENGTH 4
-
 
 /*
  * local variables
@@ -62,7 +61,7 @@ static char        serverGame[48];
 static CFGGameHost cfgServer;
 static CFGGameHost cfgServerhis[10];
 /* names of all possible players */
-static char        *hostName[MAX_HOSTS];         
+static char        *hostName[MAX_HOSTS];
 static const char  *playerName[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static XBHostState  hostState[MAX_HOSTS];
 static XBHostState  oldHostState[MAX_HOSTS];
@@ -80,7 +79,7 @@ static CFGPlayerGraphics        playerGfx[MAX_HOSTS][NUM_LOCAL_PLAYER];
 static const CFGPlayerGraphics *pPlayerGfx[NUM_LOCAL_PLAYER];
 //static const CFGPlayerGraphics *pPlayerGfx[MAX_PLAYER];
 static BMSpriteAnimation        playerAnime[ANIME_LENGTH] = {
-    SpriteStopDown, SpriteWinner3,  SpriteWinner2, SpriteWinner, 
+    SpriteStopDown, SpriteWinner3,  SpriteWinner2, SpriteWinner,
 };
 /* network games */
 static const XBNetworkGame *networkGame[NUM_SEARCH_ROWS];
@@ -88,14 +87,16 @@ static XBNetworkGame **networkGamehis;
 static MENU_ID              networkItem[NUM_SEARCH_ROWS];
 static XBAtom               networkAtom;
 
-
 static void CreateHostItems (XBBool server);
 static void CreateTeamItems ();
 static XBBool CreateCentralWaitMenu (void *par);
+static XBBool CreateHistoryNetGameMenu (void *par);
+/*
 static XBBool ButtonCentralUpdate (void *par);
 static XBBool ButtonStartLanGamehis (void *par);
 static XBBool ButtonStartLanGame (void *par);
 XBBool ButtonRefreshSearchCentral (void *par);
+*/
 
 char title[256]; // XBCC
 char stat0[256]; // XBCC
@@ -105,6 +106,19 @@ char stat3[256]; // XBCC
 char stat4[256]; // XBCC
 
 XBBool autoCentral2=XBFalse;
+
+/*
+ * setup central connection XBCC
+ * used in menu_game.c, why ??
+ */
+void setAutoCentral2(XBBool set) {
+  autoCentral2=set;
+} /* setAutoCentral2 */
+
+
+/******************************
+ * shared stuff client/server *
+ ******************************/
 
 /*
  *
@@ -121,18 +135,6 @@ ClearHosts (void)
     }
   }
 } /* ClearHosts */
-
-/*
- * start network game as client 
- */
-static XBBool
-ButtonClientStart (void *par)
-{
-  ClearHosts ();
-  /* clean up */
-  MenuClear ();
-  return XBTrue;
-} /* ButtonClientStart */
 
 /*
  * count teams
@@ -161,85 +163,18 @@ CountTeams ()
   }
   return(k);
 }
+
 /*
- * start network game as server
+ * start network game as client
  */
 static XBBool
-ButtonServerStart (void *par)
+ButtonClientStart (void *par)
 {
-  int            i, j, k;
-  XBPlayerHost   host;
-  XBAtom         gameAtom;
-  CFGGamePlayers cfgAllPlayers, cfgHostPlayers;
-  CFGGameSetup   cfgSetup;
-
-  /* check team count*/
-  j = CountTeams();
-  if (j<0) {
-    GUI_ErrorMessage ("Only one team!");
-    return XBFalse;
-  }
-  /* retrieve all player configs */
-  j = 0;
-  for (i = 0, host = XBPH_Server; i < MAX_HOSTS; i ++, host ++) {
-    if (i == 0) {
-      gameAtom = atomLocal;
-    } else if (hostState[i] == XBHS_In) {
-      gameAtom = atomArrayHost0[i];
-    } else if (hostState[i] == XBHS_Ready) {
-      gameAtom = atomArrayHost0[i];
-    } else {
-      continue;
-    }
-    if (! RetrieveGamePlayers (CT_Remote, gameAtom, &cfgHostPlayers) ) {
-      continue;
-    }
-    for (k = 0; k < cfgHostPlayers.num; k ++) {
-      cfgAllPlayers.player[j]  = Network_GetPlayer (i, k);
-      cfgAllPlayers.control[j] = cfgHostPlayers.control[k];
-      cfgAllPlayers.playerID[j]= cfgHostPlayers.playerID[k];
-      cfgAllPlayers.host[j]    = host;
-      cfgAllPlayers.team[j]    = (teamMode?teamState[i][k]:XBPT_None);
-      j ++;
-    }
-  }
-  cfgAllPlayers.num = j;
-  /* and store it */
-
-  StoreGamePlayers (CT_Remote, atomArrayHost0[0], &cfgAllPlayers);
-  /* now the other configs */
-  if (RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup)) {
-    StoreGameSetup (CT_Remote, atomArrayHost0[0], &cfgSetup);
-  }
-  /* close port for listening */
-  Server_StopListen ();
-  /* send data to clients */
-  if(teamMode) {
-    for (i = 0; i < MAX_HOSTS; i ++) {
-      for (j = 0; j < NUM_LOCAL_PLAYER; j ++) {
-	Server_SendTeamState(i*NUM_LOCAL_PLAYER+j, (unsigned) teamState[i][j]);
-      }
-    }
-  }
-
-  for (i = 1; i < MAX_HOSTS; i ++) {
-    switch (hostState[i]) {
-    case XBHS_In:
-      Server_SendStart (i);
-      break;
-    case XBHS_Ready:
-      Server_SendStart (i);
-      break;
-    default:
-      Server_SendDisconnect (i);
-      break;
-    }
-  }
-  /* clean up */
   ClearHosts ();
+  /* clean up */
   MenuClear ();
   return XBTrue;
-} /* ButtonServerStart */
+} /* ButtonClientStart */
 
 /*
  * handle network event "player config"
@@ -433,9 +368,9 @@ HandleNetworkEvents (XBBool isServer)
       break;
     case XBNW_TeamChange:
       //Dbg_Out("--- Team %u %u %u---\n", clientID, clientTeam, teamID);
-      if(teamMode==0) { 
+      if(teamMode==0) {
 	teamMode=1;
-	CreateTeamItems(); 
+	CreateTeamItems();
       }
       if (!isServer) {
 	if(clientTeam>largeNUMBER) {
@@ -563,8 +498,7 @@ CheckTeamStates (void)
 static void
 CheckHostStates (void)
 {
-  unsigned i,j;
-
+  unsigned i;
   for (i = 0; i < MAX_HOSTS; i ++) {
     if (oldHostState[i] != hostState[i]) {
       /* inform clients about state change */
@@ -592,7 +526,7 @@ CheckChat()
 static int
 CountPlayers()
 {
-  static char i,j,k;
+  static unsigned i,j;
   XBPlayerHost   host;
   CFGGamePlayers cfgHostPlayers;
   XBAtom         gameAtom;
@@ -648,49 +582,6 @@ PollNetwork (void *par)
 } /* PollNetwork */
 
 /*
- * 
- */
-static XBBool
-ButtonServerDisconnect (void *par)
-{
-  int i;
-  /* close port for listening */
-  Server_StopListen ();
-  SetIsServer(XBFalse);
-  /* finish communication with clients */
-  Server_SendDisconnectAll ();
-  /* clean up */
-  for (i = 1; i < MAX_HOSTS; i ++) {
-    if (NULL != hostName[i]) {
-      free (hostName[i]);
-    }
-  }
-  /* back to connection menu */
-  return CreateServerMenu (par);
-} /* ButtonServerDisconnect */
-
-/*
- * 
- */
-static XBBool
-ButtonServerKickOut (void *par)
-{
-  int i;
-
-  /* disconnect unwanted clients  */
-  for (i = 1; i < MAX_HOSTS; i ++) {
-    if (hostState[i] == XBHS_Out) {
-      /* disconnect this client */
-      Server_SendDisconnect (i);
-      /* simluate disconnect from client */
-      Server_ReceiveDisconnect (i);
-    }
-  }
-  /* back to connection menu */
-  return XBFalse;
-} /* ButtonServerDisconnect */
-
-/*
  * local initializations
  */
 static void
@@ -715,24 +606,42 @@ LocalInit (void)
   }
 } /* LocalInit */
 
+/********************
+ * server wait menu *
+ ********************/
+
 /*
- * create player graphics
+ * init display variables for server
+ */
+static void
+ServerInit()
+{
+  memset (hostName,     0, sizeof (hostName));
+  memset (hostState,    0, sizeof (hostState));
+  memset (hostPing,    -1, sizeof (hostPing));
+  memset (playerValid,  0, sizeof (playerValid));
+  memset (playerGfx,    0, sizeof (playerGfx));
+  memset (playerName,   0, sizeof (playerName));
+  memset (teamState,    0, sizeof (teamState));
+  LocalInit();
+} /* ServerInit */
+
+/*
+ * create player graphics in menu
  */
 static void
 CreatePlayerItems (void)
 {
   int i;
-
   for (i = 0; i < NUM_LOCAL_PLAYER; i ++) {
     MenuAddPlayer (PLAYER_LEFT (i, NUM_LOCAL_PLAYER), PLAYER_TOP, PLAYER_WIDTH, i, pPlayerGfx + i, -ANIME_LENGTH, playerAnime);
   }
 } /* CreatePlayerItems */
 
-
 /*
- * create host items
+ * create team items in menu
  */
-static void 
+static void
 CreateTeamItems ()
 {
 #ifndef SMPF
@@ -776,9 +685,8 @@ CreateTeamItems ()
 #endif
 } /* CreateTeamItems */
 
-
 /*
- * create host items
+ * create host items in menu, SMPF or normal
  */
 static void
 CreateHostItems (XBBool server)
@@ -828,7 +736,7 @@ CreateHostItems (XBBool server)
     }
     MenuAddTag (c - 2*CELL_W/2, r + 2*CELL_H/2, 2*CELL_W, &playerName[client][0]);
     MenuAddTag (c - 2*CELL_W/2, r + 3*CELL_H/2, 2*CELL_W, &playerName[client][1]);
-  }  
+  }
 #else
   for (y = 0; y < MAX_PLAYER / 2; y ++) {
     c = 5 * CELL_W / 2;
@@ -878,65 +786,196 @@ CreateHostItems (XBBool server)
       c += 6*CELL_W;
     }
     r += 2*CELL_H;
-  }  
+  }
 #endif
   Dbg_Out("====================\n");
 
 } /* CreateHostItems */
 
 /*
- *
+ * start button activated
  */
 static XBBool
-CreateServerWaitMenu (void *par) 
+ButtonServerStart (void *par)
+{
+  int            i, j, k;
+  XBPlayerHost   host;
+  XBAtom         gameAtom;
+  CFGGamePlayers cfgAllPlayers, cfgHostPlayers;
+  CFGGameSetup   cfgSetup;
+
+  /* check team count */
+  j = CountTeams();
+  if (j<0) {
+    GUI_ErrorMessage ("Only one team!");
+    return XBFalse;
+  }
+  /* retrieve all player configs */
+  j = 0;
+  for (i = 0, host = XBPH_Server; i < MAX_HOSTS; i ++, host ++) {
+    if (i == 0) {
+      gameAtom = atomLocal;
+    } else if (hostState[i] == XBHS_In) {
+      gameAtom = atomArrayHost0[i];
+    } else if (hostState[i] == XBHS_Ready) {
+      gameAtom = atomArrayHost0[i];
+    } else {
+      continue;
+    }
+    if (! RetrieveGamePlayers (CT_Remote, gameAtom, &cfgHostPlayers) ) {
+      continue;
+    }
+    for (k = 0; k < cfgHostPlayers.num; k ++) {
+      cfgAllPlayers.player[j]  = Network_GetPlayer (i, k);
+      cfgAllPlayers.control[j] = cfgHostPlayers.control[k];
+      cfgAllPlayers.playerID[j]= cfgHostPlayers.playerID[k];
+      cfgAllPlayers.host[j]    = host;
+      cfgAllPlayers.team[j]    = (teamMode?teamState[i][k]:XBPT_None);
+      j ++;
+    }
+  }
+  cfgAllPlayers.num = j;
+  /* and store it */
+
+  StoreGamePlayers (CT_Remote, atomArrayHost0[0], &cfgAllPlayers);
+  /* now the other configs */
+  if (RetrieveGameSetup (CT_Remote, atomLocal, &cfgSetup)) {
+    StoreGameSetup (CT_Remote, atomArrayHost0[0], &cfgSetup);
+  }
+  /* close port for listening */
+  Server_StopListen ();
+  /* send data to clients */
+  if(teamMode) {
+    for (i = 0; i < MAX_HOSTS; i ++) {
+      for (j = 0; j < NUM_LOCAL_PLAYER; j ++) {
+	Server_SendTeamState(i*NUM_LOCAL_PLAYER+j, (unsigned) teamState[i][j]);
+      }
+    }
+  }
+
+  for (i = 1; i < MAX_HOSTS; i ++) {
+    switch (hostState[i]) {
+    case XBHS_In:
+      Server_SendStart (i);
+      break;
+    case XBHS_Ready:
+      Server_SendStart (i);
+      break;
+    default:
+      Server_SendDisconnect (i);
+      break;
+    }
+  }
+  /* clean up */
+  ClearHosts ();
+  MenuClear ();
+  return XBTrue;
+} /* ButtonServerStart */
+
+/*
+ * disconnect button activated
+ */
+static XBBool
+ButtonServerDisconnect (void *par)
+{
+  int i;
+  /* close port for listening */
+  Server_StopListen ();
+  SetIsServer(XBFalse);
+  /* finish communication with clients */
+  Server_SendDisconnectAll ();
+  /* clean up */
+  for (i = 1; i < MAX_HOSTS; i ++) {
+    if (NULL != hostName[i]) {
+      free (hostName[i]);
+    }
+  }
+  /* back to connection menu */
+  return CreateServerMenu (par);
+} /* ButtonServerDisconnect */
+
+/*
+ * kickout button activated
+ */
+static XBBool
+ButtonServerKickOut (void *par)
+{
+  int i;
+
+  /* disconnect unwanted clients  */
+  for (i = 1; i < MAX_HOSTS; i ++) {
+    if (hostState[i] == XBHS_Out) {
+      /* disconnect this client */
+      Server_SendDisconnect (i);
+      /* simluate disconnect from client */
+      /* Server_ReceiveDisconnect (i); unneeded, SendDisconnect makes client appear as disconnected */
+    }
+  }
+  /* back to connection menu */
+  return XBFalse;
+} /* ButtonServerDisconnect */
+
+/*
+ * build server wait menu
+ */
+static XBBool
+CreateServerWaitMenu (void *par)
 {
   XBAtom *atom = par;
   int player;
   CFGGamePlayers cfgGame;
 
   assert (atom != NULL);
-  /* inits */
-  LocalInit ();
+  Dbg_Out("---- creating server wait menu ---\n");
+  /* init server data */
+  ServerInit ();
+  /* set hostname for server */
   hostName[0] = DupString ("localhost");
-  /* get local player data */
+  /* get local player data for menu */
   if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGame) ) {
+    Dbg_Out("found %u local players\n",cfgGame.num);
     for (player = 0; player < cfgGame.num; player ++) {
       playerValid[0][player] = XBTrue;
       RetrievePlayerGraphics (CT_Local, cfgGame.player[player], COLOR_INVALID, &playerGfx[0][player]); 
       playerName[0][player] = GetPlayerName (CT_Local, cfgGame.player[player]);
     }
+  } else {
+    Dbg_Out("no local players on server!\n");
   }
   /* build menu */
   MenuClear ();
-  /* poll function */
+  /* poll function for network events */
   MenuAddCyclic (PollNetwork, par);
-  /* players */
+  /* build player shapes for menu */
   CreatePlayerItems ();
   /* Title */
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Waiting for Clients");
   MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
-  /* hosts */
+  /* build host slots */
   CreateHostItems (XBTrue);
-
-
   /* Buttons */
   MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Disconnect", ButtonServerDisconnect, par) );
   (void)          MenuAddHButton (11 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Kick out",   ButtonServerKickOut,    par);
   MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Start",      ButtonServerStart,      NULL) );
   /* --- */
   MenuSetLinks ();
+  /* mark server unit as active, unneccessary*/
   SetIsServer(XBTrue);
   /* that's all*/
   return XBFalse;
 } /* CreateServerWaitMenu */
 
+/********************
+ * client wait menu *
+ ********************/
+
 /*
- * 
+ * disconnect button activated
  */
 static XBBool
 ButtonClientDisconnect (void *par)
 {
-  /* finish communication to server */
+  Dbg_Out("disconnecting from server\n");
   Client_Disconnect ();
   /* back to connection menu */
   return CreateJoinNetGameMenu (par);
@@ -964,13 +1003,12 @@ ButtonClientToggle (void *par)
 } /* ButtonClientToggle */
 
 /*
- *
+ * build client wait menu
  */
 static XBBool
-CreateClientWaitMenu (void *par) 
+CreateClientWaitMenu (void *par)
 {
   XBAtom *atom = par;
-  
   assert (atom != NULL);
   /* needed inits */
   LocalInit ();
@@ -981,11 +1019,10 @@ CreateClientWaitMenu (void *par)
   /* players */
   CreatePlayerItems ();
   /* Title */
-  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Game Setup by Server"); 
+  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Game Setup by Server");
   /* hosts */
   teamMode=0;
   CreateHostItems (XBFalse);
-
  MenuAddLabel1 (10, 79, TITLE_WIDTH+60, "Chat with lamer Rado and others in http://irc.xblast-center.com/");
   /* Buttons */
   MenuSetAbort (MenuAddHButton (3*CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Disconnect", ButtonClientDisconnect, par) );
@@ -996,8 +1033,12 @@ CreateClientWaitMenu (void *par)
   return XBFalse;
 } /* CreateClientWaitMenu */
 
+/*********************
+ * server setup menu *
+ *********************/
+
 /*
- *
+ * start the server
  */
 XBBool
 ButtonServerListen (void *par)
@@ -1018,126 +1059,17 @@ ButtonServerListen (void *par)
     GUI_ErrorMessage ("Failed to listen on port %hu", serverPort);
     return CreateServerMenu (par);
   }
-  return CreateServerWaitMenu (par); 
+  return CreateServerWaitMenu (par);
 } /* ButtonServerListen */
 
-
 /*
- * XBCC
- */
-static XBBool
-ButtonCentralStop (void *par)
-{
-  /* finish communication to server */
-  Central_StopListen ();
-  /* finish communication with clients */
-  Central_SendDisconnectAll ();
-  /* back to connection menu */
-  return CreateCentralMenu (par);
-} /* ButtonDisconnect */
-
-/*
- * XBCC
- */
-static XBBool
-ButtonCentralUpdate (void *par)
-{
-  return CreateCentralWaitMenu (par);
-} /* ButtonCentralUpdate */
-
-
-/*
- *
- */
-static void
-PollCentral (void *par)
-{
-  static char i=0;
-  XBAtom *atom = par;
-  assert (atom != NULL);
-
-  if(i++ == 0) {
-    Central_ClearOldGames();
-  }
-} /* PollNetwork */
-
-/*
- * XBCC
- */
-static XBBool
-CreateCentralWaitMenu (void *par) 
-{
-  XBAtom *atom = par;
-  int nPlayers, nGames, nGamesPlayed, nTotalGames, nLogins;
-  
-  assert (atom != NULL);
-
-  MenuClear ();
-  /* poll function */
-  MenuAddCyclic (PollCentral, par); // func has to be void mi_tool.h:46
-  /* Title */
-  sprintf(title,"Central: %s", serverGame);
-  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
-  
-  Central_GetStatistics(&nPlayers, &nGames, &nGamesPlayed, &nTotalGames, &nLogins);
-  sprintf(stat0,"Number of known players: %i", nPlayers); 
-  MenuAddLabel (5*CELL_W/2, MENU_ROW (1), 10*CELL_W, stat0);
-
-  sprintf(stat1,"Number of open games: %i", nGames);
-  MenuAddLabel (5*CELL_W/2, MENU_ROW (2), 10*CELL_W, stat1);
-
-  sprintf(stat2,"Number of played games: %i", nGamesPlayed);
-  MenuAddLabel (5*CELL_W/2, MENU_ROW (3), 10*CELL_W, stat2);
-
-  sprintf(stat3,"Total number of games played: %i", nTotalGames);
-  MenuAddLabel (5*CELL_W/2, MENU_ROW (4), 10*CELL_W, stat3);
-
-  sprintf(stat4,"Total number of logins: %i", nLogins);
-  MenuAddLabel (5*CELL_W/2, MENU_ROW (5), 10*CELL_W, stat4);
-  /* Buttons */
-  MenuSetDefault (MenuAddHButton (16*CELL_W/2, MENU_BOTTOM, 5*CELL_W, "Update now", ButtonCentralUpdate, par) );
-  MenuSetAbort (MenuAddHButton (4*CELL_W/2, MENU_BOTTOM, 5*CELL_W, "Stop", ButtonCentralStop, par) );
-  /* --- */
-  MenuSetLinks ();
-  /* that's all*/
-  return XBFalse;
-} /* CreateClientWaitMenu */
-
-
-/*
- * XBCC
+ * back button activated
  */
 XBBool
-ButtonCentralListen (void *par)
+ButtonServerBack (void *par)
 {
-  XBAtom *atom = par;
-
-  assert (atom != NULL);
-  /* set server connection */
-  cfgServer.name = NULL;
-  cfgServer.port = serverPort;
-  cfgServer.game = serverGame;
-  /* store in database */
-  StoreGameHost (CT_Local, *atom, &cfgServer);
-  /* get game setup */
-  /* now try connection */
-  if (! Central_StartListen (&cfgServer) ) {
-    /* connection failed */
-    GUI_ErrorMessage ("Failed to listen on port %hu", serverPort);
-    return CreateCentralMenu (par);
-  }
-  return CreateCentralWaitMenu (par);
-} /* ButtonServerListen */
-
-/*
- * XBCC
- */
-static XBBool
-ButtonMainMenu (void *par)
-{
-  /* call main menu */
-  return CreateMainMenu (par);
-} /* ButtonMainMenu */
+  return CreateStartNetGameMenu (par);
+} /* ButtonServerBack*/
 
 /*
  * setup xblast server
@@ -1170,7 +1102,7 @@ CreateServerMenu (void *par)
   MenuAddString    (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Name:",                   4*CELL_W, serverGame, sizeof (serverGame));
   MenuAddComboBool    (DLG_LEFT, MENU_ROW (6), DLG_WIDTH, "Beep for new clients:",                   2*CELL_W,&cfgServer.beep );
   /* Buttons */
-  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Back",     CreateStartNetGameMenu, par) );
+  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Back",     ButtonServerBack, par) );
   MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Continue", ButtonServerListen,     par) );
   /* --- */
   MenuSetLinks ();
@@ -1178,40 +1110,131 @@ CreateServerMenu (void *par)
   return XBFalse;
 } /* CreateServerMenu */
 
+
+/*********************
+ * central wait menu *
+ *********************/
+
 /*
- * Connect to server
+ * stop button activated
  */
 static XBBool
-ButtonClientConnect (void *par)
+ButtonCentralStop (void *par)
 {
-  XBAtom *atom = par;
-  CFGGameHost host;
-
-  assert (atom != NULL);
-  /* get server connection */
-  cfgServer.name = serverName;
-  cfgServer.port = serverPort;
-  /* store in database */
-  
-  StoreIpHistory(&cfgServer,*atom);
-  StoreGameHost (CT_Local, *atom, &cfgServer);
-  /* now try connection */
-  if (! Client_Connect (&cfgServer) ) {
-    /* connection failed */
-    GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
-    return CreateClientMenu (par);
-  }
-  return CreateClientWaitMenu (par);
-} /* ButtonClientConnect */
+  /* finish communication to server */
+  Central_StopListen ();
+  /* finish communication with clients */
+  Central_SendDisconnectAll ();
+  /* back to connection menu */
+  return CreateCentralMenu (par);
+} /* ButtonDisconnect */
 
 /*
- * setup central connection XBCC
+ * update button activated
  */
-void setAutoCentral2(XBBool set) {
-  autoCentral2=set;
-} 
+static XBBool
+ButtonCentralUpdate (void *par)
+{
+  return CreateCentralWaitMenu (par);
+} /* ButtonCentralUpdate */
 
-XBBool 
+/*
+ * poll function for central
+ */
+static void
+PollCentral (void *par)
+{
+  static char i=0;
+  XBAtom *atom = par;
+  assert (atom != NULL);
+  /* clear old games every 256th time */
+  if (i++ == 0) {
+    Central_ClearOldGames();
+  }
+} /* PollCentral */
+
+/*
+ * build central wait menu
+ */
+static XBBool
+CreateCentralWaitMenu (void *par)
+{
+  XBAtom *atom = par;
+  int nPlayers = 0, nGames = 0, nGamesPlayed = 0, nTotalGames = 0, nLogins = 0;
+  assert (atom != NULL);
+  MenuClear ();
+  /* poll function */
+  MenuAddCyclic (PollCentral, par); // func has to be void mi_tool.h:46
+  /* Title */
+  sprintf(title,"Central: %s", serverGame);
+  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
+
+  sprintf(stat0,"Number of known players: %i", nPlayers); 
+  MenuAddLabel (5*CELL_W/2, MENU_ROW (1), 10*CELL_W, stat0);
+
+  sprintf(stat1,"Number of open games: %i", nGames);
+  MenuAddLabel (5*CELL_W/2, MENU_ROW (2), 10*CELL_W, stat1);
+
+  sprintf(stat2,"Number of played games: %i", nGamesPlayed);
+  MenuAddLabel (5*CELL_W/2, MENU_ROW (3), 10*CELL_W, stat2);
+
+  sprintf(stat3,"Total number of games played: %i", nTotalGames);
+  MenuAddLabel (5*CELL_W/2, MENU_ROW (4), 10*CELL_W, stat3);
+
+  sprintf(stat4,"Total number of logins: %i", nLogins);
+  MenuAddLabel (5*CELL_W/2, MENU_ROW (5), 10*CELL_W, stat4);
+  /* Buttons */
+  MenuSetDefault (MenuAddHButton (16*CELL_W/2, MENU_BOTTOM, 5*CELL_W, "Update now", ButtonCentralUpdate, par) );
+  MenuSetAbort (MenuAddHButton (4*CELL_W/2, MENU_BOTTOM, 5*CELL_W, "Stop", ButtonCentralStop, par) );
+  /* --- */
+  MenuSetLinks ();
+  /* that's all*/
+  return XBFalse;
+} /* CreateClientWaitMenu */
+
+/**********************
+ * setup central menu *
+ **********************/
+
+/*
+ * start central button activated
+ */
+XBBool
+ButtonCentralListen (void *par)
+{
+  XBAtom *atom = par;
+
+  assert (atom != NULL);
+  /* set server connection */
+  cfgServer.name = NULL;
+  cfgServer.port = serverPort;
+  cfgServer.game = serverGame;
+  /* store in database */
+  StoreGameHost (CT_Local, *atom, &cfgServer);
+  /* get game setup */
+  /* now try connection */
+  if (! Central_StartListen (&cfgServer) ) {
+    /* connection failed */
+    GUI_ErrorMessage ("Failed to listen on port %hu", serverPort);
+    return CreateCentralMenu (par);
+  }
+  return CreateCentralWaitMenu (par);
+} /* ButtonServerListen */
+
+/*
+ * back button activated
+ */
+static XBBool
+ButtonMainMenu (void *par)
+{
+  /* call main menu */
+  return CreateMainMenu (par);
+} /* ButtonMainMenu */
+
+/*
+ * build setup central menu
+ */
+XBBool
 CreateCentralMenu (void *par)
 {
   XBAtom *atom = par;
@@ -1226,7 +1249,7 @@ CreateCentralMenu (void *par)
     serverGame[sizeof (serverGame) - 1] = 0;
     serverPort = cfgServer.port;
   }
-  if(autoCentral2) {
+  if (autoCentral2) {
     return ButtonCentralListen(par);
   } else {
     /* build menu */
@@ -1244,80 +1267,159 @@ CreateCentralMenu (void *par)
     /* that's all*/
     return XBFalse;
   }
-} /* CreateClientMenu */
+} /* CreateCentralMenu */
 
+/*******************
+ * ip history menu *
+ *******************/
 
 /*
- * setup server connection
+ * history entry activated
  */
-XBBool 
+static XBBool
+ButtonStartLanGamehis (void *par)
+{
+  const XBNetworkGame **ptr = par;
+  XBBool connect;
+  assert (NULL != ptr);
+  if (NULL == *ptr) {
+    return XBFalse;
+  }
+  /* get server connection */
+  cfgServer.name = (*ptr)->host;
+  cfgServer.port = (*ptr)->port;
+  /* store in database */
+  StoreGameHost (CT_Local, networkAtom, &cfgServer);
+  /* now try connection */
+  connect = Client_Connect (&cfgServer);
+  /* clean up */
+  Client_StopQuery ();
+  memset (networkGame, 0, sizeof (networkGame));
+  if (! connect) {
+    /* connection failed */
+    GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
+    return CreateHistoryNetGameMenu (&networkAtom);
+  }
+  /*
+    free networkgamehis, should be implemented!!!
+    somehow i couldnt...
+for(i=0;i<NUM_SEARCH_ROWS;i++){
+    free((*networkGamehis[i]).host);
+   free(networkGamehis[i]);
+ }
+ free(networkGamehis);*/
+
+  return CreateClientWaitMenu (&networkAtom);
+} /* ButtonStartLanGamehis */
+
+/*
+ * back button activated
+ */
+static XBBool
+ButtonBackLanGamehis ( void *par)
+{
+  return CreateJoinNetGameMenu (par);
+} /* ButtonBackLanGamehis */
+
+/*
+ * build history menu
+ */
+XBBool
 CreateHistoryNetGameMenu (void *par)
 {
   XBAtom *atom = par;
   int i;
-
   assert (NULL != atom);
   networkAtom = *atom;
-  
   /* setup */
-  //  memset (networkGame, 0, sizeof (networkGame));
-  if(RetrieveIpHistory( cfgServerhis,networkAtom)==XBFalse){
+  if (RetrieveIpHistory( cfgServerhis,networkAtom) == XBFalse) {
     return XBFalse;
   }
-   networkGamehis=malloc( sizeof (*networkGame)*NUM_SEARCH_ROWS);
-  for(i=0;i<NUM_SEARCH_ROWS;i++){
-     (networkGamehis[i])=malloc(sizeof(networkGame));
-     if(i<10){
-    (*networkGamehis[i]).port=cfgServerhis[i].port;
-  (*networkGamehis[i]).host=malloc(strlen (cfgServerhis[i].name));
-  strcpy ((*networkGamehis[i]).host, cfgServerhis[i].name);
-  fprintf(stderr," %s \n",(*networkGamehis[i]).host);
-  (*networkGamehis[i]).game=" bla";
-  (*networkGamehis[i]).version=" bla";
-     }
-      
-  (*networkGamehis[i]).ping=1;
-
-  (*networkGamehis[i]).numLives=1;
-  (*networkGamehis[i]).numWins=1;
-  (*networkGamehis[i]).frameRate=1;
+  networkGamehis = malloc( sizeof (*networkGame)*NUM_SEARCH_ROWS);
+  for (i=0; i<NUM_SEARCH_ROWS; i++) {
+    (networkGamehis[i]) = malloc(sizeof(networkGame));
+    if (i<10) {
+      (*networkGamehis[i]).port=cfgServerhis[i].port;
+      (*networkGamehis[i]).host=malloc(strlen (cfgServerhis[i].name));
+      strcpy ((*networkGamehis[i]).host, cfgServerhis[i].name);
+      fprintf(stderr," %s \n",(*networkGamehis[i]).host);
+      (*networkGamehis[i]).game=" bla";
+      (*networkGamehis[i]).version=" bla";
+    }
+    (*networkGamehis[i]).ping=1;
+    (*networkGamehis[i]).numLives=1;
+    (*networkGamehis[i]).numWins=1;
+    (*networkGamehis[i]).frameRate=1;
   }
-
-
   MenuClear ();
   /* Title */
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "History Ips");
   /* list of games */
   MenuSetActive (MenuAddGameHeader (SEARCH_LEFT, SEARCH_TOP, SEARCH_WIDTH), XBFalse);
   for (i = 0; i < 10; i ++) {
-    networkItem[i] = MenuAddGameEntry (SEARCH_LEFT, SEARCH_ROW(i), SEARCH_WIDTH,(const XBNetworkGame **) (networkGamehis)+i, ButtonStartLanGamehis);	
-   
-
+    networkItem[i] = MenuAddGameEntry (SEARCH_LEFT, SEARCH_ROW(i), SEARCH_WIDTH,(const XBNetworkGame **) (networkGamehis)+i, ButtonStartLanGamehis);
     MenuSetActive (networkItem[i], XBTrue);
   }
   /* Buttons */
-  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Back",  CreateJoinNetGameMenu  ,    par) );
- 
-  /* add polling routine */
-  // MenuAddCyclic (PollNetworkGame, NULL);
-  /* query for local games */
-  //  Client_StartCentralQuery ();
-
+  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Back",  ButtonBackLanGamehis,    par) );
   MenuSetLinks ();// should work infinite loop ??
   /* that's all*/
   return XBFalse;
-} /* CreateClientMenu */
+} /* CreateHistoryNetGameMenu */
 
- 
+/***********************
+ * client connect menu *
+ ***********************/
 
 /*
- * setup server connection
+ * connect button activated
  */
-XBBool 
-CreateClientMenu (void *par)
+static XBBool
+ButtonClientConnect (void *par)
 {
   XBAtom *atom = par;
 
+  assert (atom != NULL);
+  /* get server connection */
+  cfgServer.name = serverName;
+  cfgServer.port = serverPort;
+  /* store in database */
+  StoreIpHistory(&cfgServer,*atom);
+  StoreGameHost (CT_Local, *atom, &cfgServer);
+  /* now try connection */
+  if (! Client_Connect (&cfgServer) ) {
+    /* connection failed */
+    GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
+    return CreateClientMenu (par);
+  }
+  return CreateClientWaitMenu (par);
+} /* ButtonClientConnect */
+
+/*
+ * history button activated
+ */
+static XBBool
+ButtonClientHistory (void *par)
+{
+  return CreateHistoryNetGameMenu (par);
+} /* ButtonClientHistory */
+
+/*
+ * history button activated
+ */
+static XBBool
+ButtonClientBack (void *par)
+{
+  return CreateJoinNetGameMenu (par);
+} /* ButtonClientBack */
+
+/*
+ * setup connection to server
+ */
+XBBool
+CreateClientMenu (void *par)
+{
+  XBAtom *atom = par;
   assert (atom != NULL);
   /* get old server from database */
   if (! RetrieveGameHost (CT_Local, *atom, &cfgServer)) {
@@ -1336,8 +1438,8 @@ CreateClientMenu (void *par)
   MenuAddString  (DLG_LEFT, MENU_ROW (0), DLG_WIDTH, "Hostname:", 4*CELL_W, serverName, sizeof (serverName));
   MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "TCP-Port:", 4*CELL_W, &serverPort, 4096, 65535);
   /* Buttons */
-  MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Back",    CreateJoinNetGameMenu, par) );
-  MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "History",    CreateHistoryNetGameMenu, par) ;
+  MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Back",    ButtonClientBack, par) );
+  MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "History", ButtonClientHistory , par) ;
   MenuSetDefault (MenuAddHButton (19 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Connect", ButtonClientConnect,   par) );
   /* --- */
   MenuSetLinks ();
@@ -1345,8 +1447,12 @@ CreateClientMenu (void *par)
   return XBFalse;
 } /* CreateClientMenu */
 
+/****************
+ * search menus *
+ ****************/
+
 /*
- * poll incoming network games
+ * poll incoming network games - for all search menus
  */
 static void
 PollNetworkGame (void *par)
@@ -1355,7 +1461,6 @@ PollNetworkGame (void *par)
   XBNetworkEvent msg;
 
 #ifdef W32
- 
 #else
   static struct timeval old;
   struct timeval tv;
@@ -1369,79 +1474,19 @@ PollNetworkGame (void *par)
     if (msg == XBNW_NetworkGame) {
       const XBNetworkGame *game = Client_NextNetworkGame ();
       if (gameID < NUM_SEARCH_ROWS) {
-	networkGame[gameID] =( XBNetworkGame *)game;	
+	networkGame[gameID] =( XBNetworkGame *)game;
 	MenuSetActive (networkItem [gameID], ((NULL != game) && (game->frameRate!=0)&& (game->frameRate!=255)));
-      } 
+      }
     }
   }
 } /* PollNetworkGame */
 
-/*
- * 
- */
-static XBBool 
-ButtonExitSearchLan (void *par)
-{
-  /* stop network search */
-  Client_StopQuery ();
-  teamMode=0;
-  /* back to client menu */
-  return CreateJoinNetGameMenu (par);
-} /* ButtonExitSearchLan */
+/*******************
+ * search LAN menu *
+ *******************/
 
 /*
- *
- */
-static XBBool
-ButtonRefreshSearchLan (void *par)
-{
-  unsigned i;
-
-  /* delete old games */
-  teamMode=0;
-  memset (networkGame, 0, sizeof (networkGame));
-  for (i = 0; i < NUM_SEARCH_ROWS; i ++) {
-    MenuSetActive (networkItem[i], XBFalse);
-  }
-  /* starts new query */
-  Client_RestartQuery ();
-  return XBFalse;
-} /* ButtonRefreshSearchLan */
-
-/*
- *  XBCC
- */
-static XBBool 
-ButtonExitSearchCentral (void *par)
-{
-  /* stop network search */
-  Client_StopQuery ();
-  teamMode=0;
-  /* back to client menu */
-  return CreateJoinNetGameMenu (par);
-} /* ButtonExitSearchLan */
-
-/*
- *
- */
-XBBool
-ButtonRefreshSearchCentral (void *par)
-{
-  unsigned i;
-
-  /* delete old games */
-  teamMode=0;
-  memset (networkGame, 0, sizeof (networkGame));
-  for (i = 0; i < NUM_SEARCH_ROWS; i ++) {
-    MenuSetActive (networkItem[i], XBFalse);
-  }
-  /* starts new query */
-  Client_RestartQuery ();
-  return XBFalse;
-} /* ButtonRefreshSearchLan */
-
-/*
- *
+ * LAN entry activated
  */
 static XBBool
 ButtonStartLanGame (void *par)
@@ -1471,85 +1516,42 @@ ButtonStartLanGame (void *par)
   }
 
   return CreateClientWaitMenu (&networkAtom);
-} 
+} /* ButtonStartLanGame */
 
 /*
- *
+ * refresh button activated
  */
 static XBBool
-ButtonStartLanGamehis (void *par)
+ButtonRefreshSearchLan (void *par)
 {
-  const XBNetworkGame **ptr = par;
-  XBBool connect;
-  int i=0;
+  unsigned i;
 
-  assert (NULL != ptr);
-  if (NULL == *ptr) {
-    return XBFalse;
-  }
-
-  /* get server connection */
-   cfgServer.name = (*ptr)->host;
-   cfgServer.port = (*ptr)->port;
-  /* store in database */
-  StoreGameHost (CT_Local, networkAtom, &cfgServer);
-  /* now try connection */
-  connect = Client_Connect (&cfgServer);
-  /* clean up */
-  Client_StopQuery ();
+  /* delete old games */
+  teamMode=0;
   memset (networkGame, 0, sizeof (networkGame));
-  if (! connect) {
-    /* connection failed */
-    GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
-    return CreateHistoryNetGameMenu (&networkAtom);
+  for (i = 0; i < NUM_SEARCH_ROWS; i ++) {
+    MenuSetActive (networkItem[i], XBFalse);
   }
-  /*
-    free networkgamehis, should be implemented!!!
-    somehow i couldnt...
-for(i=0;i<NUM_SEARCH_ROWS;i++){
-    free((*networkGamehis[i]).host);
-   free(networkGamehis[i]);
- }
- free(networkGamehis);*/
-
-  return CreateClientWaitMenu (&networkAtom);
-} 
+  /* starts new query */
+  Client_RestartQuery ();
+  return XBFalse;
+} /* ButtonRefreshSearchLam */
 
 /*
- *
+ * exit button activated
  */
 static XBBool
-ButtonStartCentralGame (void *par)
+ButtonExitSearchLan (void *par)
 {
-  const XBNetworkGame **ptr = par;
-  XBBool connect;
-
-  assert (NULL != ptr);
-  if (NULL == *ptr) {
-    return XBFalse;
-  }
-
-  /* get server connection */
-  cfgServer.name = (*ptr)->host;
-  cfgServer.port = (*ptr)->port;
-  /* store in database */
-  StoreGameHost (CT_Local, networkAtom, &cfgServer);
-  /* now try connection */
-  connect = Client_Connect (&cfgServer);
-  /* clean up */
+  /* stop network search */
   Client_StopQuery ();
-  memset (networkGame, 0, sizeof (networkGame));
-  if (! connect) {
-    /* connection failed */
-    GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
-    return CreateSearchCentralMenu (&networkAtom);
-  }
-
-  return CreateClientWaitMenu (&networkAtom);
-} 
+  teamMode=0;
+  /* back to client menu */
+  return CreateJoinNetGameMenu (par);
+} /* ButtonExitSearchLan */
 
 /*
- * search LAN for network games
+ * build search LAN menu
  */
 XBBool
 CreateSearchLanMenu (void *par)
@@ -1585,6 +1587,75 @@ CreateSearchLanMenu (void *par)
   return XBFalse;
 } /* CreateSearchLanMenu */
 
+/***********************
+ * search central menu *
+ ***********************/
+
+/*
+ * central entry activated
+ */
+static XBBool
+ButtonStartCentralGame (void *par)
+{
+  const XBNetworkGame **ptr = par;
+  XBBool connect;
+
+  assert (NULL != ptr);
+  if (NULL == *ptr) {
+    return XBFalse;
+  }
+
+  /* get server connection */
+  cfgServer.name = (*ptr)->host;
+  cfgServer.port = (*ptr)->port;
+  /* store in database */
+  StoreGameHost (CT_Local, networkAtom, &cfgServer);
+  /* now try connection */
+  connect = Client_Connect (&cfgServer);
+  /* clean up */
+  Client_StopQuery ();
+  memset (networkGame, 0, sizeof (networkGame));
+  if (! connect) {
+    /* connection failed */
+    GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
+    return CreateSearchCentralMenu (&networkAtom);
+  }
+
+  return CreateClientWaitMenu (&networkAtom);
+} /* ButtonStartCentralGame */
+
+/*
+ * refresh button activated
+ */
+XBBool
+ButtonRefreshSearchCentral (void *par)
+{
+  unsigned i;
+
+  /* delete old games */
+  teamMode=0;
+  memset (networkGame, 0, sizeof (networkGame));
+  for (i = 0; i < NUM_SEARCH_ROWS; i ++) {
+    MenuSetActive (networkItem[i], XBFalse);
+  }
+  /* starts new query */
+  Client_RestartQuery ();
+  return XBFalse;
+} /* ButtonRefreshSearchCentral */
+
+/*
+ *  exit button activated
+ */
+static XBBool
+ButtonExitSearchCentral (void *par)
+{
+  /* stop network search */
+  Client_StopQuery ();
+  teamMode=0;
+  /* back to client menu */
+  return CreateJoinNetGameMenu (par);
+} /* ButtonExitSearchCentral */
+
 /*
  * search CENTRAL for network games XBCC
  */
@@ -1602,8 +1673,7 @@ CreateSearchCentralMenu (void *par)
   /* build menu */
   MenuClear ();
   /* Title */
-
- MenuAddLabel2 (TITLE_LEFT-25, TITLE_TOP-15, TITLE_WIDTH+50, "Lamer Rado waits for you in http://irc.xblast-center.com");
+  MenuAddLabel2 (TITLE_LEFT-25, TITLE_TOP-15, TITLE_WIDTH+50, "Lamer Rado waits for you in http://irc.xblast-center.com");
   MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Central Games");
   /* list of games */
   MenuSetActive (MenuAddGameHeader (SEARCH_LEFT, SEARCH_TOP, SEARCH_WIDTH), XBFalse);
@@ -1622,7 +1692,7 @@ CreateSearchCentralMenu (void *par)
   // MenuSetLinks (); should work infinite loop ??
   /* that's all*/
   return XBFalse;
-} /* CreateSearchLanMenu */
+} /* CreateSearchCentralMenu */
 
 /*
  * end of file menu_network.c
