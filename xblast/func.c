@@ -359,16 +359,16 @@ SpecialExtraHolyGrail (BMPlayer *ps)
 } /* SpecialExtraHolyGrail */
 
 
-/* Added by "Belgium Guys" */ /**/
-/* Added by "Belgium Guys" */ /* steal extra */
-/* Added by "Belgium Guys" */ /**/
-/* Added by "Belgium Guys" */ static void
-/* Added by "Belgium Guys" */ SpecialExtraSteal (BMPlayer *ps)
-     /* Added by "Belgium Guys" */ {
-  /* Added by "Belgium Guys" */ 
-  /* Added by "Belgium Guys" */   ps->bombs += StealBombsOtherPlayers(ps->team);
-  /* Added by "Belgium Guys" */   ps->range += StealRangeOtherPlayers(ps->team);
-  /* Added by "Belgium Guys" */ }
+/* Added by "Belgium Guys" */ 
+/* steal extra */
+/**/
+static void
+SpecialExtraSteal (BMPlayer *ps)
+{
+  
+  ps->bombs += StealBombsOtherPlayers(ps->team);
+  ps->range += StealRangeOtherPlayers(ps->team);
+}
 /*
  * multiple extra 
  */

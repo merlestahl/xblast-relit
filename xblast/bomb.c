@@ -1109,63 +1109,64 @@ DoBombs (BMPlayer *ps, int numPlayer) // void changed for search bombs
 	/** **/
 	switch(ptr->dir) {
 	case GoUp:    MoveBombUp (ptr);
+/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 
 /* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       if(ptr->jump>0) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                 ptr->type=BMTshort;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                 if (ptr->dy <= -BLOCK_HEIGHT/2) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                      bombMaze[ptr->x][ptr->y] = NULL;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                      ptr->dy += BLOCK_HEIGHT;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                      ptr->y -= 1;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                      bombMaze[ptr->x][ptr->y] = ptr;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                  }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 		ptr->dy -= BOMB_VY;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                 if(ptr->y<=1) { ptr->dy=0; }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                 ptr->jump--;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       } else {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */        break;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */        }
+                 ptr->type=BMTshort;
+                 if (ptr->dy <= -BLOCK_HEIGHT/2) {
+                      bombMaze[ptr->x][ptr->y] = NULL;
+                      ptr->dy += BLOCK_HEIGHT;
+                      ptr->y -= 1;
+                      bombMaze[ptr->x][ptr->y] = ptr;
+                  }
+ 		ptr->dy -= BOMB_VY;
+                 if(ptr->y<=1) { ptr->dy=0; }
+                 ptr->jump--;
+       } else {
+        break;
+        }
  break;
 	case GoDown:  MoveBombDown (ptr);
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */        if(ptr->jump>0) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         ptr->type=BMTshort;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */          if (ptr->dy >= BLOCK_HEIGHT/2) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 	  bombMaze[ptr->x][ptr->y] = NULL;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           ptr->dy -= BLOCK_HEIGHT;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           ptr->y += 1;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           bombMaze[ptr->x][ptr->y] = ptr;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           ptr->dy += BOMB_VY;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           if(ptr->y>=MAZE_H-2) { ptr->dy=0; }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           ptr->jump--;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         } else {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */        }
+        if(ptr->jump>0) {
+         ptr->type=BMTshort;
+          if (ptr->dy >= BLOCK_HEIGHT/2) {
+ 	  bombMaze[ptr->x][ptr->y] = NULL;
+           ptr->dy -= BLOCK_HEIGHT;
+           ptr->y += 1;
+           bombMaze[ptr->x][ptr->y] = ptr;
+           }
+           ptr->dy += BOMB_VY;
+           if(ptr->y>=MAZE_H-2) { ptr->dy=0; }
+           ptr->jump--;
+         } else {
+        }
  break;
 	case GoRight: MoveBombRight (ptr); 
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         if(ptr->jump>0) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 	       if (ptr->dx >= BLOCK_WIDTH/2) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 		  bombMaze[ptr->x][ptr->y] = NULL;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                   ptr->dx -= BLOCK_WIDTH;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                   ptr->x += 1;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                   bombMaze[ptr->x][ptr->y] = ptr;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 		}
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 		ptr->dx += BOMB_VX;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */                 if(ptr->x>=MAZE_W-2) { ptr->dx=0; }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 		ptr->jump--;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         } else {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         }
+         if(ptr->jump>0) {
+ 	       if (ptr->dx >= BLOCK_WIDTH/2) {
+ 		  bombMaze[ptr->x][ptr->y] = NULL;
+                   ptr->dx -= BLOCK_WIDTH;
+                   ptr->x += 1;
+                   bombMaze[ptr->x][ptr->y] = ptr;
+ 		}
+ 		ptr->dx += BOMB_VX;
+                 if(ptr->x>=MAZE_W-2) { ptr->dx=0; }
+ 		ptr->jump--;
+         } else {
+         }
 break;
 	case GoLeft:  MoveBombLeft (ptr);
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */        if(ptr->jump>0) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */          if (ptr->dx <= -BLOCK_WIDTH/2) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             bombMaze[ptr->x][ptr->y] = NULL;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             ptr->dx += BLOCK_WIDTH;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             ptr->x -= 1;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             bombMaze[ptr->x][ptr->y] = ptr;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */          }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */          ptr->dx -= BOMB_VX;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */          if(ptr->x<=1) { ptr->dx=0; }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 	 ptr->jump--;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */        } else {  
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         }
+        if(ptr->jump>0) {
+          if (ptr->dx <= -BLOCK_WIDTH/2) {
+             bombMaze[ptr->x][ptr->y] = NULL;
+             ptr->dx += BLOCK_WIDTH;
+             ptr->x -= 1;
+             bombMaze[ptr->x][ptr->y] = ptr;
+          }
+          ptr->dx -= BOMB_VX;
+          if(ptr->x<=1) { ptr->dx=0; }
+ 	 ptr->jump--;
+        } else {  
+         }
  break;
 	default:      break;
 	}
@@ -1173,7 +1174,6 @@ break;
       } else {
 	if(NULL != ptr->player) {
 	//	ptr->player->x = ptr->dx + ptr->x * BLOCK_WIDTH;
-		
 	//	ptr->player->y = ptr->dy + (ptr->y-1) * BLOCK_HEIGHT; 
 	//	move_sprite (ptr->player->sprite, ptr->player->x, ptr->player->y + BASE_Y); 
 	  switch(ptr->player->d_soll) {
@@ -2113,41 +2113,42 @@ DoSuck (BMPlayer *ps)
  } /* do suck */
 
 
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ void
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ DoJump (BMPlayer *ps)
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */   Explosion *ptr;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */   int x,y,ex,ey;
 /* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ 
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */   for (ptr = explList; ptr != NULL; ptr = ptr->next) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */     if ((ptr->dir == GoStop))  {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       x = (ptr->x) * BLOCK_WIDTH;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       y = (ptr->y-1) * BLOCK_HEIGHT;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       ex = x - ps->x;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       ey = y - ps->y;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       if ((ABS(ex)<BLOCK_WIDTH*2)&&(ABS(ey)<BLOCK_HEIGHT*2)
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           && ((ex!=0)||(ey!=0))) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ #ifdef SCORE
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         ptr->score_flag |= 1<<(ps->id);
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ #endif
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         ptr->jump=(int)(7*ps->jump_button);
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         if (ABS(ex)*BLOCK_HEIGHT >= ABS(ey)*BLOCK_WIDTH)  {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           if (ex<0) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             ptr->dir=GoLeft;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           } else {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             ptr->dir=GoRight;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         } else {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           if (ey<0) {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             ptr->dir=GoUp;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           } else {
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */             ptr->dir=GoDown;
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */           }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */         }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */       }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */     }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */   }
-/* Added by Fouf on 09/02/99 22:46:25 */ /* Added by "Belgium Guys" */ }
+void
+DoJump (BMPlayer *ps)
+{
+  Explosion *ptr;
+  int x,y,ex,ey;
+  
+  for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+    if ((ptr->dir == GoStop))  {
+      x = (ptr->x) * BLOCK_WIDTH;
+      y = (ptr->y-1) * BLOCK_HEIGHT;
+      ex = x - ps->x;
+      ey = y - ps->y;
+      if ((ABS(ex)<BLOCK_WIDTH*2)&&(ABS(ey)<BLOCK_HEIGHT*2)
+	  && ((ex!=0)||(ey!=0))) {
+#ifdef SCORE
+	ptr->score_flag |= 1<<(ps->id);
+#endif
+	ptr->jump=(int)(7*ps->jump_button);
+	if (ABS(ex)*BLOCK_HEIGHT >= ABS(ey)*BLOCK_WIDTH)  {
+	  if (ex<0) {
+	    ptr->dir=GoLeft;
+           } else {
+             ptr->dir=GoRight;
+           }
+	} else {
+	  if (ey<0) {
+	    ptr->dir=GoUp;
+	  } else {
+	    ptr->dir=GoDown;
+	  }
+	}
+      }
+    }
+  }
+}
 
 /*
  *
