@@ -62,6 +62,7 @@ extern void      Socket_Free  (XBSocket *);
 
 extern XBBool      Socket_SetAddressInet (XBSocket *pSocket, XBBool peer, const char *hostName, unsigned short port);
 extern XBBool      Socket_SetBroadcast   (XBSocket *pSocket, XBBool enable);
+extern XBBool      Socket_SetReuse     (XBSocket *pSocket);
 
 extern void Socket_RegisterWrite   (XBSocket *);
 extern void Socket_RegisterRead    (XBSocket *);

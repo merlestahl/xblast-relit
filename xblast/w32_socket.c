@@ -405,6 +405,23 @@ Socket_SetBroadcast (XBSocket *pSocket, XBBool enable)
 } /* Socket_SetBroadcast */
 
 /*
+ * set socket option reuse
+ */
+XBBool
+Socket_SetReuse (XBSocket *pSocket)
+{
+#if 0
+  /* TODO: implement for windows */
+  int so_reuseaddr = 1;
+  if (-1 == setsockopt (pSocket->fd, SOL_SOCKET, SO_REUSEADDR, &so_reuseaddr, sizeof (so_reuseaddr)) ) {
+    return XBFalse;
+  }
+  /* that's all */
+#endif
+  return XBTrue;
+} /* Socket_SetReuse */
+
+/*
  * register read socket for event handling
  */
 void
