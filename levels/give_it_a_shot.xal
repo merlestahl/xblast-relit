@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Give It A Shot
 author=Chris Doherty & Mark Black (Adelaide)
 hint=Picking up a virus could win you the level

@@ -3,9 +3,6 @@ name=INESC
 author=Hugo Meinedo -> INESC
 hint=Don't get trapped in the INESC logo
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 

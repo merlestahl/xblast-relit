@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=La Biblio
 author=EPFL - insun : Yves Bresson
 hint=Ca vas etre dur de trianguler...

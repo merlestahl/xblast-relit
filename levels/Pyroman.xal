@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Pyroman
 author=Stn
 hint=Watch Out for the Flying Bombs

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Survival of the Fittest 2
 author=old EPFL : Garth Denley / RBwaBD
 hint=Build your castle

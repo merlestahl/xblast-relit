@@ -10,9 +10,6 @@ name=Temple of Doom 2
 author=Skywalker
 hint=Who cares for a tip, just play the damn level.
 gameMode=R--4--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Full Power Level III
 author=Gnat (Adelaide)
 hint=Don't worry about the cloak 'cos it always disappears

@@ -10,9 +10,6 @@ name=Sky Show 2
 author=Skywalker
 hint=Block pyro bombs with normal ones
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=lazyCompoundF

@@ -10,9 +10,6 @@ name=Hallowe'en 2
 author=Skywalker
 hint=Mind the buttons
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral3

@@ -10,9 +10,6 @@ name=Jedi Power 7
 author=Skywalker
 hint=Peace & Love ? Let me laugh !
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

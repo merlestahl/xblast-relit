@@ -10,9 +10,6 @@ name=Gravitational Rotation 2
 author=Skywalker
 hint=Fallen Bombgs Will Not Stay Down
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

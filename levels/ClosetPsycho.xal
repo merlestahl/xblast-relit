@@ -10,9 +10,6 @@ name=Closet Psycho 2
 author=Skywalker
 hint=Remember that the pump works around corners
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

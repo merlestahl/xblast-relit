@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Semi-local Communication
 author=LORIA : Pierre `in your back' Laroche
 hint=Remember: you're part of a multi-agents system.

@@ -5,9 +5,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Powerups in the Middle
 author=Gert Jan Kamstra
 hint=Get those powerups

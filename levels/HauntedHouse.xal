@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Haunted House
 author=Garth Denley
 hint=Keep 2 steps away from haunted bombs

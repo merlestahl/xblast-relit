@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=No_Way
 author=old EPFL : Eric Biderbost
 hint=Where is the exit ?

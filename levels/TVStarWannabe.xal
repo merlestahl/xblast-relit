@@ -10,9 +10,6 @@ name=TV Star Wannabe 2
 author=Skywalker
 hint=Hit the Screen, baby
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

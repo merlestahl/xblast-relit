@@ -10,9 +10,6 @@ name=Metal World 2
 author=Skywalker
 hint=?
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 

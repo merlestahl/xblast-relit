@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Hell o' Wien
 author=xblasat : Gerfried Fuchs
 hint=Try to survive the beginning!!!

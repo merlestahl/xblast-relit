@@ -10,9 +10,6 @@ name=Tetris Land 2
 author=Skywalker
 hint=The master is here... You're dead
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral3

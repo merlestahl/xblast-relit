@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Hide'n Seek
 author=Chris Doherty (Adelaide)
 hint=Just hide, don't worry about the seek

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Crazy World
 author=old EPFL : EPFL
 hint=Hey! My bomb is going the WRONG way!

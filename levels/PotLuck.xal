@@ -10,9 +10,6 @@ name=Pot Luck 2
 author=Skywalker
 hint=Find a timer if you can
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=speedSpiral

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Nothing Short of Warfare
 author=Garth Denley
 hint=Beware! You have NAPALM bombs as default!

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Run for it!!!
 author=old EPFL : RBwaBD
 hint=Well, as I said, run for it...

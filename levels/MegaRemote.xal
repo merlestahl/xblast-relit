@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Mega Remote
 author=old EPFL : EPFL
 hint=You will KILL them!

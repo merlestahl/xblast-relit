@@ -10,9 +10,6 @@ name=Plus Plus 6
 author=Skywalker
 hint=Plus Again
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Choose Your Weapons
 author=EPFL - insun : Yves Bresson
 hint=pouf pouf pouf

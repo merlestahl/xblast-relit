@@ -10,9 +10,6 @@ name=Cave-in 2
 author=Skywalker
 hint=Blast your way to the center
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=compound

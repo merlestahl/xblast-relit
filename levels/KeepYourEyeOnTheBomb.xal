@@ -10,9 +10,6 @@ name=Keep Your Eye on the Bomb 2
 author=Skywalker
 hint=Umm, did you read the name?
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

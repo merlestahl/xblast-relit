@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Swastika
 author=Ben Glazier (Adelaide)
 hint=The speed shrink IS merciless

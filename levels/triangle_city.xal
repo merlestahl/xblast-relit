@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Triangle City
 author=Chris Doherty (Adelaide)
 hint=Well, I guess you triangle people

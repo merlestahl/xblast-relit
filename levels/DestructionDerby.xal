@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Destruction Derby
 author=old EPFL : Eric Biderbost
 hint=Can you run faster than walls ?

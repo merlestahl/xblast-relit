@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Lots of Explosion
 author=LORIA : Marc Lejeune
 hint=There are lots of explosions

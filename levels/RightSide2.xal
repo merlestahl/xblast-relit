@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Right Side2
 author=Peter Riede
 hint=Leave the Area! Follow the Path!

@@ -10,9 +10,6 @@ name=XBlast 3000 2
 author=Skywalker
 hint=Stunned = Loose a life.
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral3

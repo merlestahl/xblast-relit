@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Pink II
 author=Peter Riede
 hint=Remote and Extra Life

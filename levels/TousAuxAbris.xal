@@ -10,9 +10,6 @@ name=Tous aux abris ! 3
 author=Skywalker
 hint=Rapidite et maitrise.
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=quad

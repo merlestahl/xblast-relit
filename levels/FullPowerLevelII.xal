@@ -10,9 +10,6 @@ name=Full Power Level IV
 author=Skywalker
 hint=Retain your kickers at all costs.
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -10,9 +10,6 @@ name=Watch that Banana 2
 author=Skywalker
 hint=It's yellow and bendy!
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

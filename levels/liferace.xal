@@ -10,9 +10,6 @@ name=Life Race 2
 author=Skywalker
 hint=Run for your Life !
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=earlySpiral

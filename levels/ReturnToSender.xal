@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Return to Sender
 author=Sebastian Sager
 hint=Address unknown? Better send it back.

@@ -10,9 +10,6 @@ name=The Holy Grail 2
 author=Skywalker
 hint=Run like shit to get the grail.
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

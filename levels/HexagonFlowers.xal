@@ -10,9 +10,6 @@ name=Hexagon Flowers 2
 author=Skywalker
 hint=Once more, RC showtime !
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=earlySpiral

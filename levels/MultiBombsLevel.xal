@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Multi Bombs Level
 author=old EPFL : EPFL
 hint=D'ya think it was the right place to put these?

@@ -10,9 +10,6 @@ name=XBlast 2000 2
 author=Skywalker
 hint=Trap your foe  while you are invincible
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral3

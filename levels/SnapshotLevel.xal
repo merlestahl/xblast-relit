@@ -10,9 +10,6 @@ name=Snapshot level 2
 author=Skywalker
 hint=This level was made to make snapshots
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 

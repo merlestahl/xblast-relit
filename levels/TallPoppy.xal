@@ -10,9 +10,6 @@ name=Tall Poppy 2
 author=Skywalker
 hint=Remember, only ONE Life
 gameMode=R234--ST-L
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

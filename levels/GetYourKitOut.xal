@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Get Your Kit Out
 author=Keith Gillow and Mark Shepherd
 hint=Race to get a timer first

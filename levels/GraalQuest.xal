@@ -10,9 +10,6 @@ name=Graal Quest 2
 author=Skywalker
 hint=Dig a way to the Graal
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=constrictWave

@@ -10,9 +10,6 @@ name=Hall of Snooker
 author=Garth Denley
 hint=You can push chains of snooker bombs
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

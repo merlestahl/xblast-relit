@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Searching Grail Spiral
 author=LORIA : Pierre `in your back' Laroche
 hint=Search it before being searched.

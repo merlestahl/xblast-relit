@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Quickdraw
 author=Chris Doherty (Adelaide)
 hint=You thought 'Nowhere To Run' left you no sanctuary, and this one has walls!!!

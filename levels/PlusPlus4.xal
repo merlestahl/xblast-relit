@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Plus Plus 4
 author=EPFL - insun : Yves Bresson
 hint=Back to the original... nearly

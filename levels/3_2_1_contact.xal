@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=3-2-1 Contact
 author=Chris Doherty (Adelaide)
 hint=Use the contact walls to escape with all your lives

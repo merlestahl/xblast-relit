@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=bonzom's hell
 author=ENSERB : Guillaume Roque
 hint=L'enfer c'est les autres...

@@ -10,9 +10,6 @@ name=Napalm Justice 2
 author=Skywalker
 hint=Go crazy
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

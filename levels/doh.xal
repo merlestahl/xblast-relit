@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=D'Oh
 author=The Adelaide Group
 hint=Survive the slow to gain a possible life advantage.

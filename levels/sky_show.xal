@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Sky Show
 author=Garth Denley (Adelaide)
 hint=Block pyro bombs with normal ones

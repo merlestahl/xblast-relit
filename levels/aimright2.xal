@@ -5,9 +5,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Aim Right version 2.0
 author=Gert Jan Kamstra
 hint=If you can't aim, wait for halftime!

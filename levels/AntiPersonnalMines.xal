@@ -10,9 +10,6 @@ name=Anti-personnal mines 2
 author=Skywalker
 hint=The eye can't see everything
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

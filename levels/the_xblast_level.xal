@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=The XBlast Level
 author=Chris Doherty & Mark Black (Adelaide)
 hint=This is an XBlast level... or fish

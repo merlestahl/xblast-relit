@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Swinging in the rain
 author=Bocal : BenJ
 hint=Just avoid falling bombs

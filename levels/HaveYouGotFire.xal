@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Have you got fire ?
 author=amilhastre Jerome 
 hint=Don't forget the range extras

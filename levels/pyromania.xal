@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Pyromania
 author=Chris Doherty (Adelaide)
 hint=Pyros are usually not as devastating if they are near a wall

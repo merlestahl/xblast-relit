@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Lots of Bombs 2
 author=Peter Riede
 hint=Blast when you're invincible!

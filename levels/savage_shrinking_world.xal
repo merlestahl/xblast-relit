@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Savage Shrinking World
 author=Chris Doherty (Adelaide)
 hint=Err, it's like 'Shrinking World', only more savage

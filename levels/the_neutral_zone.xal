@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=The Neutral Zone
 author=Chris Doherty (Adelaide)
 hint=This shape was too good to use in only one level!

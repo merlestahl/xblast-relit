@@ -10,9 +10,6 @@ name=Anti Gravity
 author=The Adelaide Group
 hint=Show us how these bombs never used to fly, but now they do.
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=down

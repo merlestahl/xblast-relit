@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Bomb-Row
 author=Stuttgart : Thommes Volz
 hint=Bombs depend on your direction

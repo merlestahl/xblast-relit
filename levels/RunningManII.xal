@@ -10,9 +10,6 @@ name=Running Man 4
 author=Skywalker
 hint=Use the cloak wisely, don't waste it.
 gameMode=R234------
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=void

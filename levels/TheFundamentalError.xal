@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=The Fundamental Error
 author=The Adelaide Group (mwblack)
 hint=Winning the start is all important.

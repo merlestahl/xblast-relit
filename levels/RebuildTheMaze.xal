@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Rebuild the maze
 author=Sebastian Sager
 hint=Use the renovation bombs.

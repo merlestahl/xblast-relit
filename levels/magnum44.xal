@@ -3,9 +3,6 @@ name=Magnum 44
 author=Hugo Meinedo -> INESC
 hint=Ask yourself this question: Do you feel lucky, punk ?
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 

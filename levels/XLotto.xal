@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=X-lotto
 author=The Adelaide Group
 hint=Your number's up

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Y2K
 author=EPFL - insun : Yves Bresson
 hint=Where's the y2k bug ?

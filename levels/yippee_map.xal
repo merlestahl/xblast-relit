@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Yippee.map
 author=Chris Doherty (Adelaide)
 hint=Use the island for protection but don't get cornered

@@ -10,9 +10,6 @@ name=Losange Over-excitation 2
 author=Skywalker
 hint=Getting kick bombs will help
 gameMode=R234--ST-L
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiralPlus

@@ -3,9 +3,6 @@ name=Bermuda Triangle
 author=Hugo Meinedo -> INESC
 hint=Watchout for the triangle move...
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 

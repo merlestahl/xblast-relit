@@ -10,9 +10,6 @@ name=La Boom 2
 author=Skywalker
 hint=Push the button here  and it blows up over there.
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

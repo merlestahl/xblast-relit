@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Ghost in the Shrink
 author=ISTY : Sergio DASILVA
 hint=A simple one: stay clear of the explosions

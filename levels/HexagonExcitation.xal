@@ -10,9 +10,6 @@ name=Hexagon Excitation 2
 author=Skywalker
 hint=Get the kick bomb extra
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -10,9 +10,6 @@ name=Shrinking World 2
 author=Skywalker
 hint=Just get to the center  quick!
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=compound

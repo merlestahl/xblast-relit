@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Three Times The Pleasure
 author=Chris Doherty (Adelaide)
 hint=Be very careful not to trap yourself

@@ -5,9 +5,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=The Kick Contest
 author=Tor Andræ
 hint=Just kick and hide

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Smile and Die
 author=EPFL - cosun : Yves Bresson
 hint=Once more, Enter is the key

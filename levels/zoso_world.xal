@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=ZoSo World
 author=Chris Doherty (Adelaide)
 hint=We made this one for Bill

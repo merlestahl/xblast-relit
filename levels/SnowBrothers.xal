@@ -10,9 +10,6 @@ name=Snow Brothers 2
 author=Skywalker
 hint=It is very cold here
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 

@@ -5,9 +5,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Four Courners
 author=Glaset
 hint=Don´t be in the corners

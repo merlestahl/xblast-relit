@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Remote Controlled Full Power
 author=old EPFL : EPFL
 hint=Too fast for U

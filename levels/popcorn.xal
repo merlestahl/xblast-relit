@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Popcorn
 author=Garth Denley
 hint=Pepper your opponents with bombs

@@ -10,9 +10,6 @@ name=Out of Control 2
 author=Skywalker
 hint=There can only be one Master
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral3

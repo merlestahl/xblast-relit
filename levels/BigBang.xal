@@ -5,9 +5,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Big Bang
 author=Tor Andræ
 hint=Grab a safe place before the shrink

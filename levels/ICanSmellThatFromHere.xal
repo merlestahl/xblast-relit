@@ -10,9 +10,6 @@ name=I Can Smell That From Here 2
 author=Skywalker
 hint=Dave - Whoops - timers' dream level.
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

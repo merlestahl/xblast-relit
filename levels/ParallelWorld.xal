@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Parallel world
 author=mariu
 hint=A little pot is soon hot.

@@ -10,9 +10,6 @@ name=Anti Gravity 3
 author=Skywalker
 hint=Snipe
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=compound

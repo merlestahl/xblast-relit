@@ -10,9 +10,6 @@ name=Treasure Hunt 2
 author=Skywalker
 hint=Equip your self properly and then blast them
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -5,9 +5,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Aim At The Center
 author=Geil Klein Meisje
 hint=Don't Die

@@ -10,9 +10,6 @@ name=Walls or Not ? 2
 author=Skywalker
 hint=These walls are strange...
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -10,9 +10,6 @@ name=Gravitation is back 2
 author=Skywalker
 hint=???
 gameMode=R234--ST-L
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=down

@@ -10,9 +10,6 @@ name=La Ruee Vers L'Or
 author=Laurent Marsan
 hint=Teamwork might be useful
 gameMode=-2-4--S--L
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

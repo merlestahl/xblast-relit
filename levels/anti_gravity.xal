@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Anti Gravity
 author=Chris Doherty (Adelaide)
 hint=Show us how these bombs never used to fly, but now they do

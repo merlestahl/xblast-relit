@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Run For The RC
 author=Fred Lagrange
 hint=Run - Get the Remote Controler - Ignition

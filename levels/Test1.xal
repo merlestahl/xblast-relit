@@ -6,16 +6,10 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Test
 author=Test
 hint=Test
 gameMode=-2----STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

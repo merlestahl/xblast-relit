@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=To Beam or not to Beam
 author=Wuerzburg : Martin Brotzeller
 hint=Beam around and beam away

@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Cave-in
 author=Garth Denley (Adelaide)
 hint=Blast your way to the center

@@ -10,9 +10,6 @@ name=Mr. Beam 2
 author=Skywalker
 hint=Lay a trap and beam away
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

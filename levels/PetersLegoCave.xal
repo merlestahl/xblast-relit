@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Peters Lego Cave
 author=Peter Riede
 hint=This won't last long...

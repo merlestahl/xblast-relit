@@ -10,9 +10,6 @@ name=Out of the Frying Pan 2
 author=Skywalker
 hint=Don't forget about the wall
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=compoundSolid

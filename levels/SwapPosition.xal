@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=SwapPosition
 author=Belgium : ?
 hint=Keep cool and get to the center

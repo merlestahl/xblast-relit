@@ -10,9 +10,6 @@ name=Two Be Two two
 author=Skywalker
 hint=Get away from the edges  but watch the middle
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -10,9 +10,6 @@ name=Try It and See 2
 author=Skywalker
 hint=Multiple pickups - they're a bit of a gamble.
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

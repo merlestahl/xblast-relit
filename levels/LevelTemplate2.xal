@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Level Template 2
 author=Skywalker
 hint=The level is best played during full moon

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=The Great Escape
 author=The Adelaide Group
 hint=Go on the attack or it WILL be a draw. Use the speed.

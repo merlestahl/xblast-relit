@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=A pact with Evil
 author=Jerome Amilhastre
 hint=Run to get the grail, don't wake-up skels

@@ -10,9 +10,6 @@ name=Nowhere to run
 author=Garth Denley / Joachim Kaltz
 hint=Time your bombs... no-one will come to you
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Legoland 2x
 author=ISTY : Olivier GLADIN
 hint=Catch them in a corner

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Michelson 2
 author=Skywalker
 hint=it is a bit trickier than the former

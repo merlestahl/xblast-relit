@@ -10,9 +10,6 @@ name=Serbocroate
 author=antimiage : Choupette
 hint=
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=savageCompound

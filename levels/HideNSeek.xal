@@ -10,9 +10,6 @@ name=Hide'n Seek 2
 author=Skywalker
 hint=Just hide, don't worry about the seek.
 gameMode=R23456----
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

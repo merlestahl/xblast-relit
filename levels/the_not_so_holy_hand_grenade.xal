@@ -1,9 +1,6 @@
 ; XBlast TNT Adelaide level
 
 [info]
-major=2
-minor=9
-patch=23
 name=The Not-So-Holy Hand Grenade
 author=Chris Doherty (Adelaide)
 hint=2 flames increases the range of your grenades by 1 layer

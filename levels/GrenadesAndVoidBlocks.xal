@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Grenades And Void Blocks
 author=Peter Riede
 hint=Explosions go through the walls!

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Bigger than Others
 author=old EPFL : Gamaliel Amaudruz
 hint=Are you feeling small?

@@ -10,9 +10,6 @@ name=Duel in the Sun 3
 author=Skywalker
 hint=Aim your bomb carefully
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=spiral

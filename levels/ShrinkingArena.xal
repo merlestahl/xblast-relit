@@ -10,9 +10,6 @@ name=Shrinking Arena 2
 author=Skywalker
 hint=Never forget it  this level shrinks
 gameMode=R23456STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=void

@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Behind
 author=Peter Riede
 hint=Hide behind the Kick-Extras!

@@ -10,9 +10,6 @@ name=Would ya' likes t'be some Junkie? 2
 author=Skywalker
 hint=If you want that power you'll have to become a junkie
 gameMode=R234--STDL
-major=2
-minor=9
-patch=23
 
 [shrink]
 type=compound2F

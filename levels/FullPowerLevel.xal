@@ -6,9 +6,6 @@
 ; XBlast TNT level
 
 [info]
-major=2
-minor=9
-patch=23
 name=Full Power Level 2
 author=Skywalker
 hint=A simple one: stay clear of the explosions
