@@ -156,6 +156,20 @@ Dbg_Game(const char *fmt, ...)
 }
 #endif
 
+#if defined(DEBUG_ACTION) || !defined(__GNUC__)
+void
+Dbg_Action(const char *fmt, ...)
+{
+#ifdef DEBUG_ACTION
+  va_list argList;
+  va_start (argList, fmt);
+  fprintf(stderr,"ACTION: ");
+  vfprintf(stderr, fmt, argList);
+  va_end (argList);
+#endif
+}
+#endif
+
 #if defined(DEBUG_NETWORK) || !defined(__GNUC__)
 void
 Dbg_Network(const char *fmt, ...)

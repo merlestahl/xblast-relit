@@ -62,6 +62,12 @@ extern void   Dbg_Level (const char *fmt, ...);
 extern void   Dbg_Game (const char *fmt, ...);
 #endif
 
+#if defined(__GNUC__) && !defined(DEBUG_ACTION)
+#define Dbg_Action(fmt,...)  (void)0
+#else
+extern void   Dbg_Action (const char *fmt, ...);
+#endif
+
 #if defined(__GNUC__) && !defined(DEBUG_NETWORK)
 #define Dbg_Network(fmt,...)  (void)0
 #else
