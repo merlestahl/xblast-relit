@@ -42,6 +42,7 @@ static int    playerCount;
 static char **levelInfo  = NULL;
 static char **extraInfo  = NULL;
 static char **playerInfo = NULL;
+static unsigned gameMode;
 
 /*
  * allocate space for info entries
@@ -133,7 +134,7 @@ ResetInfo (void)
  * parse level info section
  */
 XBBool
-ParseLevelInfo (const DBSection *section, unsigned *gameMode, DBSection *warn)
+ParseLevelInfo (const DBSection *section, DBSection *warn)
 {
   const char *g;
   unsigned i;
@@ -141,7 +142,7 @@ ParseLevelInfo (const DBSection *section, unsigned *gameMode, DBSection *warn)
   /* reseting */
   ResetInfo ();
   /* extract gameMode */
-  *gameMode = 0;
+  gameMode = 0;
   /* game mode entry is required */
   if (! DB_GetEntryString (section, atomGameMode, &g) ) {
     Dbg_Out("LEVEL: game mode is missing!\n");
@@ -151,12 +152,11 @@ ParseLevelInfo (const DBSection *section, unsigned *gameMode, DBSection *warn)
   /* convert to unsigned */
   for (i = 0; g[i] != 0 && gameModeString[i] != 0; i ++) {
     if (g[i] == gameModeString[i]) {
-      (*gameMode) |= (1 << i);
+      gameMode |= (1 << i);
     }
   }
-  Dbg_Level("gameMode = %s, converted to %u\n", g, *gameMode);
+  Dbg_Level("gameMode = %s, converted to %u\n", g, gameMode);
   return XBTrue;
-
 } /* ParseLevelInfo */
 
 /*
@@ -253,6 +253,15 @@ GetExtraInfo (int *pNum)
   *pNum = extraCount;
   return (const char **) extraInfo;
 } /* GetExtraInfo */
+
+/*
+ * get current gamemode
+ */
+unsigned
+GetGameModeInfo()
+{
+  return gameMode;
+} /* GetGameModeInfo */
 
 /*
  * end of file info.c
