@@ -71,7 +71,9 @@ typedef struct  {
  * local variables
  */
 static BMPosition scorePos[MAX_PLAYER];
+#ifndef SMPF
 static BMPosition namePos[MAX_PLAYER];
+#endif
 /* audience */
 static int        numAudience = 0;
 static BMAudience audience[MAX_AUDIENCE];

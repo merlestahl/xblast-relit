@@ -489,7 +489,7 @@ Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team)
 #ifdef OLDMENUS
     Network_QueueEvent (XBNW_TeamChange, host * NUM_LOCAL_PLAYER + player);
     Network_QueueEvent (XBNW_TeamChangeData, team);
-#endif OLDMENUS
+#endif
     return XBTrue;
   }
   return XBFalse;
