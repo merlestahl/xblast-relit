@@ -512,9 +512,11 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, X
   /* any player(s) left */
   *lastTeam = MAX_PLAYER;
   for (i = 0; i < numPlayers; i ++) {
+  if(!store){
     if (player_stat[i].dying) {
       player_stat[i].lives --;
     }
+  }
     /* any one still alive */
     won[i] = (player_stat[i].lives > 0);
     if (won[i]) {
