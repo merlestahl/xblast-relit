@@ -106,7 +106,9 @@ MenuPlayerPoll (XBMenuItem *ptr)
     player->oldTeam = player->oldConfig->body;
     player->animeMask = 0;
     player->cntAnime  = 0;
-    SetSpriteMode (player->sprite, SPM_MAPPED);
+    if (player->oldTeam != COLOR_INVALID) {
+      SetSpriteMode (player->sprite, SPM_MAPPED);
+    }
   }
   AnimatePlayerItem(ptr);
 } /* MenuPlayerPoll */
