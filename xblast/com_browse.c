@@ -28,7 +28,7 @@
  * local types
  */
 struct _xb_browse_data {
-  XBBrowseData   *next;         /* browse data block*/
+  XBBrowseData   *next;         /* browse data block */
   char           *hostname;     /* where to send the datagram */
   unsigned short  port;         /* which port */
   XBBool          broadcast;    /* broadcast flag */
@@ -107,9 +107,8 @@ WriteBrowse (XBComm *comm)
   if (NULL == bComm->sndFirst) {
     Dbg_Browse("write queue emptied!\n");
     Socket_UnregisterWrite (CommSocket (comm));
-    if (NULL!=bComm->eventFunc) {
-      return (*bComm->eventFunc) (bComm, XBBE_Wait) ? XCR_Error : XCR_OK;
-    }
+    assert (NULL != bComm->eventFunc);
+    return (*bComm->eventFunc) (bComm, XBBE_Wait) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* WriteBrowse */
@@ -134,18 +133,16 @@ ReadBrowse (XBComm *comm)
   rcv = Net_ReceiveDatagramFrom (bComm->comm.socket, &host, &port);
   if (NULL == rcv) {
     Dbg_Browse("failed to strip datagram layer, ignoring datagram\n");
-    if (NULL!=bComm->eventFunc) {
-      return (*bComm->eventFunc) (bComm, XBBE_Dgram) ? XCR_Error : XCR_OK;
-    }
+    assert (NULL != bComm->eventFunc);
+    return (*bComm->eventFunc) (bComm, XBBE_Dgram) ? XCR_Error : XCR_OK;
     return XCR_OK;
   }
   /* get actual data from datagram */
   data = Net_DgramData (rcv, &len);
   if ( NULL == data ) {
     Dbg_Browse("no browse data, ignoring datagram\n");
-    if (NULL!=bComm->eventFunc) {
-      return (*bComm->eventFunc) (bComm, XBBE_Browse) ? XCR_Error : XCR_OK;
-    }
+    assert (NULL != bComm->eventFunc);
+    return (*bComm->eventFunc) (bComm, XBBE_Browse) ? XCR_Error : XCR_OK;
     return XCR_OK;
   }
   /* try to strip browse layer */
@@ -155,9 +152,8 @@ ReadBrowse (XBComm *comm)
     (*bComm->receiveFunc) (bComm, &tele, host, port);
   } else {
     Dbg_Browse("no browse layer or unknown browse data, ignoring datagram\n");
-    if (NULL!=bComm->eventFunc) {
-      return (*bComm->eventFunc) (bComm, XBBE_Browse) ? XCR_Error : XCR_OK;
-    }
+    assert (NULL != bComm->eventFunc);
+    return (*bComm->eventFunc) (bComm, XBBE_Browse) ? XCR_Error : XCR_OK;
   }
   return XCR_OK;
 } /* ReadBrowse */
@@ -170,6 +166,7 @@ Browse_CommInit (XBCommBrowse *bComm, XBCommType commType, XBSocket *pSocket, Br
 {
   assert (NULL != bComm);
   assert (NULL != receiveFunc);
+  assert (NULL != eventFunc);
   /* set values */
   CommInit (&bComm->comm, commType, pSocket, ReadBrowse, WriteBrowse, deleteFunc);
   bComm->sndFirst         = NULL;
@@ -199,9 +196,8 @@ Browse_Send (XBCommBrowse *bComm, const char *hostname, unsigned port, XBBool br
   bComm->sndLast = ptr;
   Socket_RegisterWrite (CommSocket (&bComm->comm));
   Dbg_Browse("queued browse signal\n");
-  if (NULL!=bComm->eventFunc) {
-    (void) (*bComm->eventFunc) (bComm, XBBE_Write);
-  }
+  assert (NULL != bComm->eventFunc);
+  (void) (*bComm->eventFunc) (bComm, XBBE_Write);
 } /* Browse_Send */
 
 /*
@@ -221,6 +217,9 @@ Browse_Finish (XBCommBrowse *bComm)
   /* clean up base communication */
   CommFinish (&bComm->comm);
   Dbg_Browse("finishing comm instance\n");
+  /* trigger close event */
+  assert (NULL != bComm->eventFunc);
+  (void) (*bComm->eventFunc) (bComm, XBBE_Close);
 } /* Browse_Finish */
 
 /*
