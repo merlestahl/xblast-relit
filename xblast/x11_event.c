@@ -428,8 +428,6 @@ HandleChatKey (XKeyEvent *xkey)
   keyCode = xkey->keycode;
   key = bsearch (&keyCode, keyChatTable, numKeyChat, sizeof (GameKeyEvent), CompareKeyCode);
  if (key != NULL && Chat_isListening()) {
-
-      fprintf(stderr, "chat event %u:%u\n", key->code, key->value);
       if ((key->value == XBCE_ESCAPE ||
 	   key->value == XBCE_BACK ||
 	   key->value == XBCE_ENTER)
@@ -459,7 +457,6 @@ HandleAsciiKey (XKeyEvent *xkey)
 
   len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
   if (len == 1) {
-      fprintf(stderr, "ascii event %u:%i\n", buf[0],buf[0]);
     if (isprint ( (unsigned char) buf[0])) {
       /* printable character */
       QueueEventValue (XBE_ASCII, buf[0]);
