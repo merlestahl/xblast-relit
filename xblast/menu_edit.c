@@ -909,6 +909,7 @@ XBBool MapSquareClicked(void *par) {
  */
 void  SetEditMapBlock(int x, int y){
   char timeString[3];
+  int p;
   BMRectangle get_box = {
     69 * CELL_W,79*CELL_H,
     STAT_WIDTH*13,  2*STAT_HEIGHT/3,
@@ -966,6 +967,20 @@ void  SetEditMapBlock(int x, int y){
       mazeScrambleDelete[x/CELL_W][y/CELL_H]=XBFalse;
       SetMazeBlock(x/CELL_W,y/CELL_H,blockSelected);
     }
+  }else{
+    if(y>111&& y<115){
+     
+	  fprintf(stderr,"seeting led %i %i \n",y,x); 
+  for (p = 0; p < x/2; p ++) {
+      GUI_DrawTimeLed (p, 1);
+  }
+  for (; p < (4*MAZE_W); p ++) {
+      GUI_DrawTimeLed (p, 0);
+  }
+      GUI_FlushPixmap(XBFalse);
+
+    }
+    
   }
 
 
@@ -1371,7 +1386,9 @@ XBBool CreateMapMenu(void *par) {
   for (i =BTNUM+1 ; i <= 14; ++i)
     SetMazeBlock(i, 13,(BMMapTile)2);
   SetMazeBlock(0, 13,(BMMapTile)2);
-  
+   for (i=0; i < (4*MAZE_W); i ++) {
+      GUI_DrawTimeLed (i, 1);
+  }
   GUI_DrawTextbox(msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
   MarkMaze(0, MAZE_H+STAT_H-1, 20, MAZE_H+STAT_H);
   //   for (i =0 ; i <= 14; ++i)
