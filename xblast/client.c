@@ -192,7 +192,7 @@ PollDatagram (const struct timeval *tv)
     /* disconnect from server */
     Dbg_Client("dgram to server timed out\n");
     Client_Disconnect ();
-    Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
+    Network_QueueEvent (XBNW_Error, 0);
     GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   }
 } /* PollDatagram */
@@ -320,8 +320,7 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
   /* disconnect on range check error */
   if (id >= MAX_HOSTS) {
     Client_Disconnect();
-    Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
-    GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
+    Network_QueueEvent (XBNW_Error, 0);
     GUI_ErrorMessage("host id=%u too large, probably SMPF-server\n", id);
     return;
   }
@@ -352,13 +351,13 @@ Client_ReceiveGameConfig (unsigned id, const char *data)
 	}
       } else {
 	Dbg_Client("failed to apply game config for host %u\n", id);
-	Network_QueueEvent (XBNW_Disconnected, 0);
+	Client_Disconnect();
+	Network_QueueEvent (XBNW_Error, 0);
       }
     } else {
       Dbg_Client("version check for #%u failed\n",id);
-      /* TODO: new event XBNW_VersionError to GUI */
-      Network_QueueEvent (XBNW_Disconnected, 0);
-      /* TODO: will disconnect in menu_network.c, should do it here */
+      Client_Disconnect();
+      Network_QueueEvent (XBNW_Error, 0);
     }
   }
 } /* Client_ReceiveGameConfig */
@@ -372,8 +371,7 @@ Client_ReceivePlayerConfig (unsigned id, unsigned player, const char *data)
   /* disconnect on range check error */
   if (player >= NUM_LOCAL_PLAYER) {
     Client_Disconnect();
-    Network_QueueEvent (XBNW_Error, 0);  /* TODO: put in more info here for GUI */
-    GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
+    Network_QueueEvent (XBNW_Error, 0);
     GUI_ErrorMessage("player id=%u too large\n", id);
   }
   if (ATOM_INVALID != Network_ReceivePlayerConfig (CT_Remote, id, player, data)) {
@@ -588,6 +586,7 @@ Client_ReceiveDisconnect (unsigned id)
   if (id == 0) {
     Dbg_Client("server disconnected, cleaning up!\n");
     Client_Disconnect();
+    /* gui event for game loop */
     GUI_SendEventValue (XBE_SERVER, XBSE_ERROR);
   } else if (id < MAX_HOSTS) {
     Dbg_Client("host #%u disconnected\n",id);

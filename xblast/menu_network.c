@@ -808,7 +808,6 @@ HandleShutdown (unsigned clientID)
   }
   /* exit menu if server has disconnected */
   if (0 == clientID) {
-    Client_Disconnect ();
     MenuExecFunc (CreateMainMenu, NULL);
   }
 } /* HandleShutdown */
