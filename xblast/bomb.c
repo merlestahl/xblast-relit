@@ -155,7 +155,8 @@ static Explosion *explEnd;
  int initialBombDir;
 static int hauntFactor;
  int curBombTime;
-static int defaultBMT, specialBMT, evilBMT;
+int defaultBMT;
+static int  specialBMT, evilBMT;
 static int nextNasty;
 static int gentleNasty;
 static int rangeNasty;
@@ -1563,6 +1564,7 @@ NewExplosion (BMPlayer *player, int x, int y, int range, XBBool remote_controlle
   if (NULL != bombMaze[x][y]) {
     return XBFalse;
   }
+  
   /* mark for redraw */
   MarkMazeTile (x,y);
   /* alloc data */
