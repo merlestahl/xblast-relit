@@ -298,17 +298,15 @@ XBBool
 Client_ReceiveGameConfig (unsigned id, const char *line)
 {
   unsigned num;
-  /* disconnect on range check error */
-  if (id >= MAX_HOSTS) {
+  /* receive the data */
+  switch (Network_ReceiveGameConfig (id, line)) {
+  case XBGC_Unfinished:
     Client_Disconnect();
     Network_QueueEvent (XBNW_Error, 0);
     Dbg_Client("game config for too large host id #%u received, disconnect\n", id);
     GUI_ErrorMessage("host id=%u too large, probably SMPF-server\n", id);
     return XBFalse;
-  }
-  /* receive the data */
-  switch (Network_ReceiveGameConfig (id, line)) {
-  case XBGC_Unfinished:
+  case XBGC_HostInvalid:
     return XBFalse;
   case XBGC_Empty:
     Dbg_Client("server sent empty game config for host #%u\n", id);

@@ -21,6 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "network.h"
+#include "chat.h"
 
 /* AddToPlayerConfig */
 #include "cfg_player.h"
@@ -545,7 +546,10 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
   XBVersion      ver;
   XBBool         loc;
   unsigned char  p;
-  assert (id < MAX_HOSTS);
+  /* check if valid id was received */
+  if (id >= MAX_HOSTS) {
+    return XBGC_HostInvalid;
+  }
   /* set section atom to write to */
   atom = (id == 0) ? SERVERGAMECONFIG : LOCALGAMECONFIG(id);
   if (NULL != data) {

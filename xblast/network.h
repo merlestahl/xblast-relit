@@ -102,6 +102,7 @@ typedef enum {
 /* results of game config receive/create */
 typedef enum {
   XBGC_Unfinished,       /* still waiting for data */
+  XBGC_HostInvalid,      /* invalid host id */
   XBGC_Empty,            /* game config with no players received */
   XBGC_NoVersion,        /* no version found */
   XBGC_Local,            /* local game config received */

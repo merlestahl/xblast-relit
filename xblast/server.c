@@ -412,6 +412,7 @@ XBBool
 Server_ReceiveGameConfig (unsigned id, const char *line)
 {
   unsigned num;
+  assert(id < MAX_HOSTS);
   /* receive the data */
   switch (Network_ReceiveGameConfig (id, line)) {
   case XBGC_Unfinished:
