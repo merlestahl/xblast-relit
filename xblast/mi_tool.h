@@ -135,8 +135,8 @@ extern MENU_ID MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo *stat,
 
 extern void SetPressed(XBBool mode);
 extern XBBool GetPressed(void);
-extern void SetXBMapMode(XBBool mode);
-extern XBBool GetXBMapMode(void);
+extern void SetXBEditMapMode(XBBool mode);
+extern XBBool GetXBEditMapMode(void);
 extern int GetChatMode();
 
 #endif

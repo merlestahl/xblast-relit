@@ -261,7 +261,9 @@ CreateIconSprite (int x, int y, unsigned anime, int mode)
  */
 void
 DeleteSprite (Sprite *spr)
-{
+{AnySprite *ptr;
+
+  /* check for non-dirty sprites to be redrawn */
   if (NULL == spr->any.prev) {
     spriteFirst = spr->any.next;
   } else {
@@ -467,6 +469,23 @@ ShuffleAllSprites (void)
   }
 } /* ShuffleAllSprites */
 
+void
+DeleteAllBombSprites(void)
+{
+  AnySprite *ptr,*tmp;
+
+  /* check for non-dirty sprites to be redrawn */
+  for (ptr = spriteFirst; ptr != NULL;) {
+      if(ptr->draw==GUI_DrawBombSprite){
+	tmp=ptr->next;
+	DeleteSprite(ptr);
+	ptr=tmp;
+      }
+      else{
+	ptr = ptr->next;
+      }
+  }
+} 
 /*
  * 
  */

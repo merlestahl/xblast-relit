@@ -43,16 +43,18 @@ void (*specialKeyFunc) (BMPlayer *);
  */
 typedef void (*SpecialExtraFunc) (BMPlayer *);
 typedef void (*SpecialKeyFunc) (BMPlayer *);
+static char* seVoidName = "No Special Extra";
+static char* skVoidName = "No Special Key";
 
 /* 
  * void functions 
  */
-static void 
+void 
 SpecialExtraVoid (BMPlayer *ps)
 {
 }
 
-static void 
+void 
 SpecialKeyVoid (BMPlayer *ps)
 {
 }
@@ -677,8 +679,8 @@ static DBToData extraTable[] = {
   { "choicebombtype",     (void *) SpecialExtraChoice },        /* skywalker */  
   { "cloak",              (void *) SpecialExtraCloak }, 
   { "daleif",             (void *) SpecialExtraDaleif }, 
-  {"electrify",           (void *) SpecialExtraElectrify },
-  {  "evilgrail",         (void *) SpecialExtraEvilGrail},
+  { "electrify",          (void *) SpecialExtraElectrify },
+  { "evilgrail",          (void *) SpecialExtraEvilGrail},
   { "farter",             (void *) SpecialExtraFarter},        /* skywalker */     
   { "frogger",            (void *) SpecialExtraFrogger },      /* skywalker */     
   { "ghost",              (void *) SpecialExtraGhost },      /* skywalker */     
@@ -701,7 +703,7 @@ static DBToData extraTable[] = {
   { "snipe",              (void *) SpecialExtraSnipe },          /* skywalker */
   { "specialBomb",        (void *) SpecialExtraSpecialBomb }, 
   { "speed",              (void *) SpecialExtraSpeed },     
-  { "speed2",              (void *) SpecialExtraSpeed2 },    
+  { "speed2",             (void *) SpecialExtraSpeed2 },    
   { "steal",              (void *) SpecialExtraSteal },      
   { "stop",               (void *) SpecialExtraStop}, 
   { "stunOthers",         (void *) SpecialExtraStunOthers },  
@@ -715,7 +717,7 @@ static DBToData extraTable[] = {
 /* extra key functions */
 static DBToData keyTable[] = {
   { "air",	          (void *) SpecialKeyAir },       
-  { "bfarter",            (void *)  SpecialKeyBfarter},
+  { "bfarter",            (void *) SpecialKeyBfarter},
   { "choicebombtype",     (void *) SpecialKeyChoice },        /* skywalker */   
   { "cloak",	          (void *) SpecialKeyCloak },  
   { "electrify",          (void *) SpecialKeyElectrify },
@@ -729,7 +731,8 @@ static DBToData keyTable[] = {
   { "stop",               (void *) SpecialKeyStop},
   { "sucker",             (void *) SpecialKeySuck }, 
   { "teleport",	          (void *) SpecialKeyTeleport },
-  { "through",	          (void *) SpecialKeyThrough },    
+  { "through",	          (void *) SpecialKeyThrough }, 
+  { "void",	          (void *) SpecialKeyVoid },    
   { NULL, NULL }
 };
 
@@ -853,6 +856,72 @@ HasSpecialBombs (void)
 {
   return (specialExtraFunc == SpecialExtraSpecialBomb);
 } /* HasSpecialBombs */
+/*
+ * return the name of the extra type
+ */
+const char*
+GetExtraNameFunc(void *type) {
+  int i;
+  if (type ==SpecialExtraVoid )
+    return seVoidName;
+  for (i = 0;extraTable[i].value!=NULL ; ++i)
+    if (extraTable[i].value == type)
+      return extraTable[i].key;
+  return seVoidName;
+}
+const char*
+GetExtraNameInt(int type) {
+  int i;
+  if (type ==0 )
+    return seVoidName;
+  for (i = 0;extraTable[i].value!=NULL ; ++i)
+    if (i == type)
+      return extraTable[i].key;
+  return seVoidName;
+}
+/*
+ * return the name of the key type
+ */
+const char*
+GetKeyNameFunc(void *type) {
+  int i;
+  if (type ==SpecialKeyVoid )
+    return skVoidName;
+  for (i = 0;keyTable[i].value!=NULL ; ++i)
+    if (keyTable[i].value == type)
+      return keyTable[i].key;
+  return skVoidName;
+}
+const char*
+GetKeyNameInt(int type) {
+  int i;
+  if (type ==0 )
+    return skVoidName;
+  for (i = 0;keyTable[i].value!=NULL ; ++i)
+    if (i == type)
+      return keyTable[i].key;
+  return skVoidName;
+}
+
+/*
+ * return the number of the key type
+ */
+int
+GetNumberOfKeys( void  ) {
+  int i;
+  for (i = 0;keyTable[i].value!=NULL ; ++i);
+  return i;
+}
+
+/*
+ * return the number of the extra type
+ */
+int
+GetNumberOfExtras( void ) {
+  int i;
+  for (i = 0;extraTable[i].value!=NULL ; ++i);
+  return i;
+}
 
 /*
  * end of file func.c

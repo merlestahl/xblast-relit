@@ -102,12 +102,12 @@ GetPressed(void){
 
 
 void
-SetXBMapMode(XBBool mode){
+SetXBEditMapMode(XBBool mode){
   mapMode=mode;
 }
 
 XBBool
-GetXBMapMode(void){
+GetXBEditMapMode(void){
   return mapMode;
 }
 

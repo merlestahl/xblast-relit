@@ -40,6 +40,7 @@
 #include "mi_tool.h"
 #include "shrink.h"
 #include "bomb.h"
+#include "func.h"
 
 
 
@@ -57,6 +58,8 @@ static char title[STRING_LENGTH];
 static char author[STRING_LENGTH];
 static char hint[STRING_LENGTH];
 static MENU_ID bombComboID;
+static int specialKeyDefaultComboValue;
+static int specialExtraDefaultComboValue;
 static int bombDefaultComboValue;
 static int bombSpecialComboValue;
 static int bombHiddenComboValue;
@@ -66,7 +69,7 @@ static int bombsRange=0;
 static XBBool bombsNastyWalls;
 static int bombsNastyGentle;
 static int bombsNastyRange;
-static XBComboEntryList* xbcel;
+static XBComboEntryList* xbcel,*xbcel1;
 static MENU_ID shrinkComboID;
 static int shrinkComboValue;
 static XBBool shrinkUseDraw;
@@ -140,8 +143,7 @@ XBBool SetInfo(void *par) {
   int i,j;
   
   /* copy values to database */
-  strcpy(fileName,title);
-    
+    strcpy(fileName,title);
   i=0;
   j=0;
   while(fileName[i]!=0&& i<STRING_LENGTH){
@@ -153,6 +155,7 @@ XBBool SetInfo(void *par) {
     }
     i++;
   }
+  temp[j]=0;
   DB_Delete(level);
   strcpy(fileName,temp);
   fprintf(stderr,"T %s : %s : %i \n",fileName,temp,i);
@@ -164,6 +167,7 @@ XBBool SetInfo(void *par) {
     DB_CreateEntryString((DBSection *)section,atomArrayBlock00[i], graphics[i]);
   
   SetBombs(NULL);
+  SetExtras(NULL);
   section = DB_CreateSection(level,atomPlayer);
   for (i = 0; i < MAX_PLAYER; ++i)
     DB_CreateEntryString((DBSection *)section,atomArrayPos0[i+1], "7 6");
@@ -320,6 +324,104 @@ XBBool CreateBombsGSMenu(void *par) {
 				   4*CELL_W, "Abort",CreateBombsMenu   , par) );
   MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM,
 				  4*CELL_W, "Ok",SetBombs ,     par) );
+  
+  MenuSetLinks ();
+  /* that's all*/
+  return XBFalse;
+}
+
+/*
+ * Set the level info in the level database. 
+ */
+XBBool SetExtras(void *par) {
+
+  const DBSection *section;
+  char type[STRING_LENGTH];
+  
+  /* copy values to database */
+  section =DB_GetSection (level, atomFunc) ;
+ 
+  if(section ==NULL)section = DB_CreateSection(level,atomFunc);
+ 
+   /* copy values to database */
+  strcpy(type,GetKeyNameInt((specialKeyDefaultComboValue)));
+  DB_CreateEntryString(section,atomKey,type  );
+  strcpy(type,GetExtraNameInt((specialExtraDefaultComboValue)));
+  DB_CreateEntryString(section,atomExtra,type  );
+  /* back to edit level menu */ 
+  if(recreate){
+    return XBTrue;
+  }else{
+  return CreateLevelMenu(NULL);
+  }
+
+} /* ButtonSetInfo */
+
+/*
+ * Edit the general special extra settings
+ */
+
+XBBool CreateSpecialExtrasMenu(void *par) {
+  const DBSection* specialSection;
+  const char* currentDefaultSpecialExtra;
+  const char* currentDefaultSpecialKey;
+  //  const char* currentSpecialSpecial;
+
+  int i,num;
+  specialSection = DB_GetSection(level,atomFunc);
+  if (!DB_GetEntryString(specialSection,atomKey, &currentDefaultSpecialKey))
+   currentDefaultSpecialKey  = GetKeyNameFunc(specialKeyFunc);
+  if (currentDefaultSpecialKey == NULL)
+   currentDefaultSpecialKey  = GetKeyNameFunc(SpecialKeyVoid);
+  
+  specialSection = DB_GetSection(level,atomFunc);
+  if (!DB_GetEntryString(specialSection,atomExtra, &currentDefaultSpecialExtra))
+   currentDefaultSpecialExtra  = GetExtraNameFunc(specialExtraFunc);
+  if (currentDefaultSpecialExtra == NULL)
+   currentDefaultSpecialExtra  = GetExtraNameFunc(SpecialExtraVoid);
+
+  
+  MenuClear ();
+  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Extras Settings");
+  num=GetNumberOfKeys();
+  xbcel = (XBComboEntryList*)calloc( num+ 1, sizeof(XBComboEntryList)); 
+  memset(xbcel, 0, (num + 1) * sizeof(XBComboEntryList));
+  for (i = 0; i <num; ++i) {
+    xbcel[i].text =GetKeyNameInt ((i));
+    xbcel[i].value = (int)(i);
+    if (!strcmp(xbcel[i].text,currentDefaultSpecialKey ))
+    {
+     specialKeyDefaultComboValue  = i;
+
+    }
+   
+  }
+  num=GetNumberOfExtras();
+  xbcel1 = (XBComboEntryList*)calloc( num+ 1, sizeof(XBComboEntryList)); 
+  memset(xbcel1, 0, (num + 1) * sizeof(XBComboEntryList));
+  for (i = 0; i <num; ++i) {
+    xbcel1[i].text =GetExtraNameInt ((i));
+    xbcel1[i].value = (int)(i);
+    if (!strcmp(xbcel1[i].text,currentDefaultSpecialExtra ))
+    {
+     specialExtraDefaultComboValue  = i;
+
+    }
+   
+  }
+  xbcel1[i].text = NULL;
+  MenuAddCombo (DLG_LEFT,MENU_ROW (0),DLG_WIDTH,"Extra Type" , 3*CELL_W,
+		&specialExtraDefaultComboValue,NULL,NULL,
+		(void **) xbcel);
+     
+  MenuAddCombo (DLG_LEFT,MENU_ROW (1),DLG_WIDTH,"Key Type" , 3*CELL_W,
+		&specialKeyDefaultComboValue,NULL,NULL,
+    		  (void **) xbcel1);
+  
+  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM,
+				   4*CELL_W, "Abort",CreateLevelMenu   , par) );
+  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM,
+				  4*CELL_W, "Ok",SetExtras ,     par) );
   
   MenuSetLinks ();
   /* that's all*/
@@ -586,10 +688,13 @@ XBBool ReturnFromMap(void *par) {
   if(recreate){
     return XBTrue;
   }else{
+    DeleteAllMapBombSprites();
     DeleteAllBombSprites();
+    SetXBEditMapMode(XBFalse);
     SetXBMapMode(XBFalse);
     FinishLevel();
     MenuLoadTiles ();
+    DeleteAllBombSprites();
     return CreateLevelMenu(par);
   }
 } /* ButtonReturnFromMap */
@@ -605,7 +710,7 @@ XBBool MapToolClicked(void *par) {
   else{
     blockSelected=(int)par-2;
   }
-  printf("Tool %d selected\n", (int)par);
+  printf("Tool %d selected block %i\n", (int)par,blockSelected);
   return XBTrue;
 } /* ButtonMapTool */
 
@@ -630,24 +735,11 @@ void  SetEditMapBlock(int x, int y){
 	fprintf(stderr,"seeting evil %i %i \n",y/CELL_H,x/CELL_W);
 	mazeSaveEvil[y/CELL_H][x/CELL_W]=XBTrue;
       }
-    // DrawMaze();
-    // MarkMazeTile(x/CELL_W,y/CELL_H);
-    // GUI_FlushPixmap(XBFalse);
-    // GUI_FlushBlocks ();
   }
 
 
 }
 
-/*
- * Edit the extras
- */
-XBBool CreateSpecialExtrasMenu(void *par) {
-
-
-
-  return CreateLevelMenu(par);
-}
 /*
  * Edit the graphics
  */
@@ -676,13 +768,29 @@ XBBool CreateMapMenu(void *par) {
   char *msg="Select a block above and put on the maze!";
   
   // unload menu bg tiles, load map tiles
-  SetXBMapMode(XBTrue);
+  SetXBEditMapMode(XBTrue);
   MenuUnloadTiles ();
   MenuClear();
   SetPressed(XBFalse);
+  SetXBMapMode(XBTrue);
   ConfigLevel(level);
   //  InitButtonsMap()
   // tool buttons
+ 
+  ClearStatusBar(0,0);
+ 
+  DrawMaze();
+  SetMazeBlock(0,13,(BMMapTile) 2);
+  SetMazeBlock(1,13,(BMMapTile) -2);
+  for (i = 2; i < BTNUM; ++i){
+    SetMazeBlock(i,13,(BMMapTile)i-2);
+    MarkMazeTile(i,13);
+    GUI_DrawBlock (i, 13,i-2 );
+  }
+  /* for (i =BTNUM ; i <= 14; ++i)
+    SetMazeBlock(i, 13,(BMMapTile)1);
+    SetMazeBlock(0, 13,(BMMapTile)1);*/
+  MarkMaze(0, MAZE_H, MAZE_W, MAZE_H+1);
   for (i = 1; i < BTNUM+1; ++i){
     if(i==3){
     MenuAddHButton ( i * CELL_W,MENU_ROW(10) , CELL_W,"de",  
@@ -702,6 +810,11 @@ XBBool CreateMapMenu(void *par) {
 		   CELL_W, "exit",  ReturnFromMap   ,NULL ) ;
 
   DrawMaze();
+    GUI_DrawBlock (0, 13,2 );
+    GUI_DrawBlock (1, 13,2 );
+    GUI_DrawBlock (14, 13,2 );
+    GUI_DrawBlock (13, 13,2 );
+    GUI_DrawBlock (12, 13,2 );
   if(init){
     for (i = 0; i < MAZE_H-1; i++) {
       for (j = 0; j < MAZE_W; j++) {
@@ -738,9 +851,8 @@ XBBool CreateMapMenu(void *par) {
    
   /*  for (i =0 ; i <= 14; ++i)
       SetMazeBlock(i, 13,(BMMapTile) BTVoid);*/
-  
-  for (i = 0; i < 100; ++i)
-    GUI_DrawTimeLed(i, 1);
+  /* for (i =0 ; i <= 14; ++i)
+     SetMazeBlock(i, 13,(BMMapTile) 1);*/
   MenuSetLinks ();
   return XBFalse;
 }

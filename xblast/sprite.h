@@ -133,6 +133,7 @@ extern void SetSpriteColor (Sprite *sprite, XBColor color);
 extern void ShuffleAllSprites (void);
 extern void MarkAllSprites (void);
 extern void DrawAllSprites (void);
+extern void DeleteAllBombSprites (void);
 extern const BMRectangle *SpriteRectangle (const Sprite *);
 extern int SpriteAnime (const Sprite *);
 extern int SpriteBomb (const Sprite *);

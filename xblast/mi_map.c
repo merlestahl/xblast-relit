@@ -55,7 +55,7 @@ static BMBlockTile menuBlockTile[MENU_MAX_TILE] = {
   /* 20 */ { "menu_bottom",      COLOR_BLACK, COLOR_FIRE_BRICK_1,     COLOR_LIGHT_GOLDENROD },
 };
 /* default layout for menu */
-static int map[MAZE_H][MAZE_W];
+static int map[MAZE_H+1][MAZE_W];
 static int defaultMap[MAZE_H][MAZE_W] = {
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
   { 0, 0, 0, 0, 2, 7, 7, 7, 7, 7, 3, 0, 0, 0, 0, },
@@ -107,8 +107,12 @@ MenuClearMap (void)
 {
   int x, y;
 
-  /* copy default */
-  memcpy (map, defaultMap, sizeof (map));
+  /* copy default
+  for(y=0;y<MAZE_H+2;y++)
+  memcpy (map+y*MAZE_W+1, defaultMap+MAZE_H+1,MAZE_W );
+ */
+  memcpy (map, defaultMap, sizeof (defaultMap));
+  
   /* draw it */
   for (x = 0; x < MAZE_W; x ++) {
     for (y = 0; y < MAZE_H; y ++) {
