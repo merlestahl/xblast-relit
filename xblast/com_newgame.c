@@ -216,7 +216,7 @@ NewGame_Send (XBComm *comm, const struct timeval *tv, int num, const char *score
   strncpy (tele.game, qComm->game, sizeof (tele.game));
   PrependData(num,score,tele.game);
   /* queue data */
-  Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
+  Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBFalse, &tele.any);
   /* mark time */
   qComm->tvSend = *tv;
   Dbg_Newgame("queued new game data #%u to central %s:%hu\n",qComm->serial,qComm->addrBroadcast, qComm->port);
@@ -237,7 +237,7 @@ NewGame_Close (XBComm *comm, const struct timeval *tv)
   tele.any.serial = ++ qComm->serial;
   tele.gameID     = qComm->gameID;
   /* queue data */
-  Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBTrue, &tele.any);
+  Browse_Send (&qComm->browse, qComm->addrBroadcast, qComm->port, XBFalse, &tele.any);
   /* mark time */
   qComm->tvSend = *tv;
   /* mark for shutdown */
