@@ -164,6 +164,7 @@ extern XBAtom atomServer;
 extern XBAtom atomShape;
 extern XBAtom atomShrink;
 extern XBAtom atomShuffle;
+extern XBAtom atomSlowFlame;
 extern XBAtom atomSmall;
 extern XBAtom atomSound;
 extern XBAtom atomSpecial;

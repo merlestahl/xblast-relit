@@ -160,6 +160,7 @@ static int hauntFactor;
 int curBombTime;
 int defaultBMT;
 static int  specialBMT, evilBMT;
+static int slowMotionBurst=0;
 static int nextNasty;
 static int ceilNasty;
 static int divNextNasty;
@@ -349,6 +350,10 @@ const char* GetBombName(BMBombType type){
 
 
 }
+void SetSlowMotionBurst(int flame){
+  slowMotionBurst=flame;
+}
+
 /*
  * load bombs from level data
  */
@@ -1476,6 +1481,7 @@ DoExplosions (void)
       } else {
 	/* get exploding time */
 	if ( (hilf = ptr->count) == 0) {
+	
 	  /* set any free tiel to burned */
 	  if (CheckMazeFree (ptr->x, ptr->y) ) {
 	    SetMazeBlock (ptr->x, ptr->y, BTBurned);
@@ -1494,7 +1500,20 @@ DoExplosions (void)
       }
     }
     if ((*doSpecialBombFunction[ptr->type])(ptr)) {
-      ptr->count ++;
+      if(slowMotionBurst){
+	if( ptr->count>0){
+
+	ptr->count+= ptr->countslower2%slowMotionBurst==0;
+	}
+	else{
+	ptr->count++;
+	}
+	ptr->countslower+= ptr->countslower2%slowMotionBurst==0;
+	ptr->countslower2++;
+      }else{
+	ptr->count++;
+      }
+
       if ( 2 == ptr->count && 
 	   NULL != ptr->sprite ) {
 	DeleteSprite (ptr->sprite);
@@ -1916,11 +1935,13 @@ NewExplosion (BMPlayer *player, int x, int y, int range, XBBool remote_controlle
     newExpl->range = range;
   }
   /* bomb counter */
+    newExpl->countslower = -curBombTime;
   if ( (type == BMTblastnow) || 
        (type == BMTfirecracker2) || 
        (type == BMTpyro2) ) {
     /* bombs which explode immediately */
     newExpl->count = 0;
+    newExpl->countslower = 0;
   } else if (remote_controlled) {
     /* remote controled bombs */
     newExpl->count     = -GAME_TIME;

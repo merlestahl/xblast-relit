@@ -109,6 +109,8 @@ typedef struct explosion {
   BMDirection	    dir;         /* Direction */
   XBBool       	    malfunction; /* flag for malfunction illness */
   int        	    count;       /* time counter */
+  int               countslower;
+  int               countslower2;
   int        	    blink;       /* when is bomb due to blick */
   BMBombType 	    type;        /* what type of bomb do we have */
   int        	    typeExtr;    /* extra information for type */
@@ -172,6 +174,7 @@ extern void BombClickRandomdir (Explosion *bomb);
 extern void BombClickRebound (Explosion *bomb);
 extern const char* GetBombName(BMBombType type);
 extern int StopPlayersBombs (BMPlayer *ps);
+extern void SetSlowMotionBurst(int flame);
 
 extern  Explosion *explList;  
 extern int curBombTime;

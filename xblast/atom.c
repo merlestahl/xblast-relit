@@ -168,6 +168,7 @@ XBAtom atomServer;
 XBAtom atomShape;
 XBAtom atomShrink;
 XBAtom atomShuffle;
+XBAtom atomSlowFlame;
 XBAtom atomSmall;
 XBAtom atomSound;
 XBAtom atomSpecial;
@@ -374,6 +375,7 @@ InitDefaultAtoms (void)
   atomShape         	= GUI_StringToAtom ("shape");
   atomShrink        	= GUI_StringToAtom ("shrink");
   atomShuffle        	= GUI_StringToAtom ("shuffle");
+  atomSlowFlame         = GUI_StringToAtom ("slowMotionBurst");
   atomSmall             = GUI_StringToAtom ("small");
   atomSound             = GUI_StringToAtom ("sound");
   atomSpecial      	= GUI_StringToAtom ("special");
