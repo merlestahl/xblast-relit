@@ -191,7 +191,9 @@ Network_QueueEvent (XBNetworkEvent msg, unsigned id)
     queueFirst = ptr;
   }
   queueLast = ptr;
+#ifdef DEBUG_NETWORK
   Dbg_Network ("queue network event %s %u\n", EventName (msg), id);
+#endif
 } /* QueueEvent */
 
 /*
@@ -216,7 +218,9 @@ Network_GetEvent (unsigned *pId)
   /* set results */
   msg  = ptr->msg;
   *pId = ptr->id;
+#ifdef DEBUG_NETWORK
   Dbg_Network ("get network event %s %u\n", EventName (msg), *pId);
+#endif
   /* free element */
   free (ptr);
   /* that's all */
