@@ -118,9 +118,6 @@ User_EventToCentral (const XBEventToCentral ev)
   case XBE2C_StreamClosed:
     Dbg_User("connection to central has been removed\n");
     comm = NULL;
-    received = 0;
-    complete = XBFalse;
-    PID = PID_NONE;
     return XBFalse;
   default:
     Dbg_User("unknown event on stream, ignoring\n");

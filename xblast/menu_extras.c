@@ -68,21 +68,16 @@ static BMSpriteAnimation allAnime[4] = { // XBCC
   SpriteStopLeft, SpriteStopUp, SpriteStopDown, SpriteStopRight
 };
 static BMSpriteAnimation bigAnime[1]    = { SpriteWinner }; // XBCC
-XBBool centralDat;
-
-/*
- * local prototype
- */
-static XBBool CreateStatMenu (void *par);
-static XBBool CreateDemoMenu (void *par);
-static XBBool CreateCentralMenu (void *par);
-XBBool CreateCentralStatMenu (void *par);
+static XBBool centralDat;
 
 char stat0[256];
 
 /***************************
  * generic statistics menu *
  ***************************/
+
+/* needed prototype*/
+static XBBool CreateStatMenu (void *par);
 
 /*
  * forward in selection
@@ -254,6 +249,9 @@ CreateLevelStatMenu (void *par)
  * central statistics *
  **********************/
 
+/* needed prototypes */
+static XBBool CreateCentralMenu (void *par);
+
 /*
  * XBCC Forward in selection
  */
@@ -394,6 +392,8 @@ CreateCentralStatMenu (void *par)
  * demo playback *
  *****************/
 
+/* needed prototypes */
+static XBBool CreateDemoMenu (void *par);
 /*
  * demo button
  */
@@ -501,18 +501,19 @@ static void
 PollForPlayers (void *par)
 {
   int n = User_Received();
+  sprintf(stat0,"Received %i player(s)", n);
   if (User_Complete()) {
     SavePlayerCentral();
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, "All players updated, press OK to continue.");
-    sprintf(stat0,"Received %i player(s)", n);
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
+    MenuClear();
+    MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Update statistics");
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, "All players updated, press OK to continue.");
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, stat0);
     MenuSetDefault(MenuAddHButton ( 8*CELL_W/2, MENU_ROW(7), 7*CELL_W, "OK", ButtonAbortUpdate, par) );
     MenuSetLinks ();
-  } else if (!User_Complete()) {
-    sprintf(stat0,"Received %i player(s)", n);
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
+  } else {
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, stat0);
   }
-} /* PollforPlayers */
+} /* PollForPlayers */
 
 /*
  * create the update menu
@@ -528,9 +529,9 @@ CreateCentralUpdateMenu (void *par)
   /* connect to central */
   RetrieveCentralSetup (&central);
   if (User_Connect(&central)) {
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(2), 10*CELL_W, "Please wait...");
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, "Please wait...");
     sprintf(stat0,"Received %i player(s)",0);
-    MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
+    MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, stat0);
     MenuSetAbort  (MenuAddHButton ( 8*CELL_W/2, MENU_BOTTOM, 7*CELL_W, "Abort Update", ButtonAbortUpdate, par) );
     /* poll function */
     User_RequestUpdate();
