@@ -3,7 +3,7 @@
  *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -78,7 +78,6 @@ static XBBool CreateDemoMenu (void *par);
 static XBBool CreateCentralMenu (void *par);
 XBBool CreateCentralStatMenu (void *par);
 
-XBBool allDone;
 char stat0[256];
 
 /*
@@ -109,7 +108,7 @@ ButtonBackward (void *par)
 /*
  * back to extras menu
  */
-XBBool 
+XBBool
 ButtonBack (void *par)
 {
   MIC_button func = (MIC_button) par;
@@ -129,7 +128,7 @@ ButtonBack (void *par)
 } /* ButtonBack */
 
 /*
- * 
+ *
  */
 static XBBool
 CreateStatMenu (void *par)
@@ -147,7 +146,7 @@ CreateStatMenu (void *par)
   }
   lastStat = j;
   /* Buttons */
-  MenuSetActive (MenuAddHButton (GSTAT_BACK_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonBackward, par), 
+  MenuSetActive (MenuAddHButton (GSTAT_BACK_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonBackward, par),
 		 (firstStat > 0) );
   MenuSetAbort  (MenuAddHButton (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Up",  ButtonBack,     (void *) exitFunc) );
   MenuSetActive (MenuAddHButton (GSTAT_FORW_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, ">>>", ButtonForward,  par),
@@ -266,7 +265,7 @@ ButtonCentralBackward (void *par)
 /*
  * back to extras menu
  */
-XBBool 
+XBBool
 ButtonCentralBack (void *par)
 {
   MIC_button func = (MIC_button) par;
@@ -314,7 +313,7 @@ CreatePlayerInfoMenu (void *par)
 }
 
 /*
- * 
+ *
  */
 static XBBool
 CreateCentralMenu (void *par)
@@ -332,7 +331,7 @@ CreateCentralMenu (void *par)
   }
   lastStat = j;
   /* Buttons */
-  MenuSetActive (MenuAddHButton (GSTAT_BACK_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonCentralBackward, par), 
+  MenuSetActive (MenuAddHButton (GSTAT_BACK_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonCentralBackward, par),
 		 (firstStat > 0) );
   MenuSetAbort  (MenuAddHButton (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Up",  ButtonCentralBack,     (void *) exitFunc) );
   MenuSetActive (MenuAddHButton (GSTAT_FORW_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, ">>>", ButtonCentralForward,  par),
@@ -375,7 +374,7 @@ CreateCentralStatMenu (void *par)
 
 /*
  * demo button
- */ 
+ */
 static XBBool
 ButtonDemoStart (void *par)
 {
@@ -422,7 +421,7 @@ ButtonDemoBackward (void *par)
 } /* ButtonForward */
 
 /*
- * 
+ *
  */
 static XBBool
 CreateDemoMenu (void *par)
@@ -448,10 +447,10 @@ CreateDemoMenu (void *par)
   }
   lastDemo = j;
   /* Buttons */
-  MenuSetActive (MenuAddHButton (GSTAT_BACK_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, "<<<",    ButtonDemoBackward, NULL), 
+  MenuSetActive (MenuAddHButton (GSTAT_BACK_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, "<<<",    ButtonDemoBackward, NULL),
 		 (firstDemo > 0) );
   MenuSetAbort  (MenuAddHButton (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Extras", CreateExtrasMenu,   NULL) );
-  MenuSetActive (MenuAddHButton (GSTAT_FORW_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, ">>>",    ButtonDemoForward,  NULL), 
+  MenuSetActive (MenuAddHButton (GSTAT_FORW_LEFT,   MENU_BOTTOM, GSTAT_B_WIDTH, ">>>",    ButtonDemoForward,  NULL),
 		 (lastDemo < numDemos) );
   /* */
   MenuSetLinks ();
@@ -468,17 +467,16 @@ ButtonAbortUpdate (void *par) {
 static void
 PollForPlayers (void *par)
 {
-  int n=User_AllDone();
-  if((n<0) && !allDone) {
-    allDone=XBTrue;
+  int n = User_Received();
+  if (User_Complete()) {
     SavePlayerCentral();
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(4), 10*CELL_W, "All players updated, press OK to continue.");
-    sprintf(stat0,"Recieved %i player(s)",-(n+1));
+    sprintf(stat0,"Received %i player(s)", n);
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
     MenuSetDefault(MenuAddHButton ( 8*CELL_W/2, MENU_ROW(7), 7*CELL_W, "OK", ButtonAbortUpdate, par) );
     MenuSetLinks ();
-  } else if(!allDone) {
-    sprintf(stat0,"Recieved %i player(s)",n);
+  } else if (!User_Complete()) {
+    sprintf(stat0,"Received %i player(s)", n);
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
   }
 }
@@ -500,13 +498,12 @@ CreateCentralUpdateMenu (void *par)
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, stat0);
     MenuSetAbort  (MenuAddHButton ( 8*CELL_W/2, MENU_BOTTOM, 7*CELL_W, "Abort Update", ButtonAbortUpdate, par) );
     /* poll function */
-    User_RequestUpdate(); // XBCC send player config
-    allDone=XBFalse;
+    User_RequestUpdate();
     MenuAddCyclic (PollForPlayers, par);
   } else {
     MenuAddLabel  (5*CELL_W/2, MENU_ROW(3), 10*CELL_W, "Unable to connect to central.");
     MenuSetAbort  (MenuAddHButton ( 8*CELL_W/2, MENU_BOTTOM, 7*CELL_W, "Damn", CreateExtrasMenu, par) );
-  }    
+  }
   /* */
   MenuSetLinks ();
   /* that's all*/
@@ -533,7 +530,7 @@ CreateExtrasMenu (void *par)
   centralDat=XBFalse;
   /* Title */
   MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Extras Menu");
-  /* Buttons */				   
+  /* Buttons */
   (void) MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, "Player Statistics", CreatePlayerStatMenu, NULL);
   (void) MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, "Level Statistics",  CreateLevelStatMenu,  NULL);
   (void) MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, "Demo Playback",     CreateDemoMenu,       NULL);
