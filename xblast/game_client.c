@@ -135,6 +135,9 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
     switch (xbEvent) {
     case XBE_XBLAST:
       /* check for escape */
+      if (eData.value == XBXK_EXIT) {
+	return XBFalse;
+      }
       break;
     case XBE_TIMER:
       /* try to flush udp connections */
