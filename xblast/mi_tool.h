@@ -79,6 +79,10 @@ typedef enum {
   NUM_XBTS
 } XBTeamState;
 
+typedef XBBool (*XBHSPingFunc) (unsigned id, int *ping);
+typedef XBBool (*XBHSRequestFunc) (unsigned id, XBHostState *cur, XBHostState *req, XBBool click);
+
+
 /*
  * global prototypes
  */
@@ -98,6 +102,7 @@ extern MENU_ID MenuAddHButton (int x, int y, int w, const char *text, MIC_button
 extern MENU_ID MenuAddVButton (int x, int y, int h, const char *text, MIC_button func, void *funcData);
 extern MENU_ID MenuAddToggle (int x, int y, int w, const char *text, XBBool *pState);
 extern MENU_ID MenuAddLabel (int x, int y, int w, const char *text);
+extern MENU_ID MenuAddLabel1 (int x, int y, int w, const char *text);
 extern MENU_ID MenuAddLabel2 (int x, int y, int w, const char *text);
 extern MENU_ID MenuAddComboInt (int x, int y, int w_text, const char *text, int w,
 				int *value, XBComboEntryList *table);
@@ -117,11 +122,13 @@ extern MENU_ID MenuAddKeysym (int x, int y, int w, const char *text, XBAtom *pKe
 extern MENU_ID MenuAddCyclic (MIC_cyclic func, void *par);
 extern MENU_ID MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, int min, int max);
 extern MENU_ID MenuAddTag (int x, int y, int w, const char **pText);
+
+extern MENU_ID MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSPingFunc pingFunc, XBHSRequestFunc reqFunc);
 extern MENU_ID MenuAddServer (int x, int y, int w, const char **pText);
-/* KOEN */
 extern MENU_ID MenuAddTeam (int x, int y, int w, XBTeamState *pTeam, int server);
 extern MENU_ID MenuAddClient (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing);
 extern MENU_ID MenuAddPeer   (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing);
+
 extern MENU_ID MenuAddStatHeader (int x, int y, int w, const char *title);
 extern MENU_ID MenuAddStatEntry (int x, int y, int w, const XBStatData *pStat, MIC_button func, void *funcData);
 extern MENU_ID MenuAddDemoEntry (int x, int y, int w, const CFGDemoEntry *pDemo, MIC_button func, void *funcData);

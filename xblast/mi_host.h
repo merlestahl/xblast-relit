@@ -28,13 +28,14 @@
 /*
  * global prototypes
  */
+extern XBMenuItem *MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSPingFunc pingFunc, XBHSRequestFunc reqFunc);
 extern XBMenuItem *MenuCreateServer (int x, int y, int w, const char **pText);
 extern XBMenuItem *MenuCreateClient (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing);
 extern XBMenuItem *MenuCreatePeer   (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing);
-extern void MenuDeleteHost (XBMenuItem *item);
-
-extern void MenuDeleteTeam (XBMenuItem *item);
 extern XBMenuItem *MenuCreateTeam (int x, int y, int w, XBTeamState *pTeam, int server);
+
+extern void MenuDeleteHost (XBMenuItem *item);
+extern void MenuDeleteTeam (XBMenuItem *item);
 
 #endif
 /*

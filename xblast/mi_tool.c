@@ -139,7 +139,7 @@ MenuClear (void)
 /*
  * set directional links
  */
-void 
+void
 MenuSetLinks (void)
 {
   XBMenuItem *ptr;
@@ -421,6 +421,15 @@ MenuAddTag (int x, int y, int w, const char **pText)
 {
   return MenuAdd (MenuCreateTag (x, y, w, pText));
 } /* MenuAddTag */
+
+/*
+ * host button (generic)
+ */
+MENU_ID
+MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSPingFunc pingFunc, XBHSRequestFunc reqFunc)
+{
+  return MenuAdd (MenuCreateHost (x, y, w, client, pText, pingFunc, reqFunc) );
+} /* MenuAddServer */
 
 /*
  * host button (server)
