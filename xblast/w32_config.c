@@ -1,7 +1,7 @@
 /*
  * file w32_config.h - config data for win32 graphics engine
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * $Id$
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -31,10 +31,11 @@
  * local variables
  */
 static DBRoot *dbGui = NULL;
+
+/* default geometry data */
 static const RECT defaultGeometry = {
   0, 0, PIXW, PIXH + SCOREH,
 };
-
 
 /*
  * load config
@@ -42,11 +43,14 @@ static const RECT defaultGeometry = {
 void
 GUI_LoadConfig (void)
 {
+  /* create empty database for gui data */
   dbGui = DB_Create (DT_Config, atomWin32);
   assert (dbGui != NULL);
+  Dbg_Config("loading w32 gui data\n");
   if (DB_Load (dbGui) ) {
     return;
   }
+  Dbg_Config("failed to load w32 gui data\n");
   /* TODO: set default values */
 
   /* and save it */
@@ -61,6 +65,7 @@ GUI_SaveConfig (void)
 {
   assert (dbGui != NULL);
   if (DB_Changed (dbGui) ) {
+    Dbg_Config("saving w32 gui data\n");
     DB_Store (dbGui);
   }
 } /* GUI_SaveConfig */
@@ -74,11 +79,12 @@ GUI_FinishConfig (void)
   assert (dbGui != NULL);
   DB_Delete (dbGui);
   dbGui = NULL;
+  Dbg_Config("w32 gui data cleared\n");
 } /* GUI_FinishConfig */
 
 /*
  * get window position
- */ 
+ */
 XBBool
 RetrieveWindowRect (RECT *rect)
 {
@@ -120,4 +126,4 @@ StoreWindowRect (const RECT *rect)
 
 /*
  * end of file w32_config.h
- */ 
+ */

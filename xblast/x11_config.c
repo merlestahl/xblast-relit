@@ -163,11 +163,15 @@ GetColorConfig (void)
 void
 GUI_LoadConfig (void)
 {
+  /* create empty database for gui data */
   dbGui = DB_Create (DT_Config, atomX11);
   assert (dbGui != NULL);
+  /* load from file */
+  Dbg_Config("loading x11 gui data\n");
   if (DB_Load (dbGui) ) {
     return;
   }
+  Dbg_Config("failed to load x11 gui data, setting defaults\n");
   /* set default values */
   StoreFontConfig (&defaultFontConfig);
   StoreColorConfig (&defaultColorConfig);
@@ -183,6 +187,7 @@ GUI_SaveConfig (void)
 {
   assert (dbGui != NULL);
   if (! DB_Changed (dbGui) ) {
+    Dbg_Config("saving x11 gui data\n");
     DB_Store (dbGui);
   }
 } /* GUI_SaveConfig */
@@ -196,6 +201,7 @@ GUI_FinishConfig (void)
   assert (dbGui != NULL);
   DB_Delete (dbGui);
   dbGui = NULL;
+  Dbg_Config("x11 gui data cleared\n");
 } /* GUI_FinishConfig */
 
 /*
