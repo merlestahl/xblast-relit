@@ -1,3 +1,124 @@
+2004-10-30 23:18  lodott
+
+	* com_reply.c: revising reply communication, adding browse event
+	  handling
+
+2004-10-30 23:16  lodott
+
+	* com_newgame.c: cosmetic change
+
+2004-10-30 23:15  lodott
+
+	* browse.c: commenting browse communication parser
+
+2004-10-30 23:14  lodott
+
+	* debug.c, debug.h: debug output for reply communication
+
+2004-10-30 22:11  lodott
+
+	* com_newgame.c, com_newgame.h: revising newgame communication,
+	  close signal now triggers shutdown *after* sending
+
+2004-10-30 22:08  lodott
+
+	* server.c, server.h: splitting newgame close into an active and
+	  passive routine
+
+2004-10-30 22:04  lodott
+
+	* menu_network.c: fixing unnecessary initial double send of game
+	  data
+
+2004-10-30 22:02  lodott
+
+	* debug.c, debug.h: Debug output for Newgame sockets
+
+2004-10-26 11:16  aluleich
+
+	* debug.c, debug.h: Corrected some misplaced debug-macros
+
+2004-10-21 21:28  lodott
+
+	* com_browse.c, com_browse.h, com_central.c, com_newgame.c,
+	  com_query.c, com_reply.c: add browse event handling mechanism
+
+2004-10-21 21:27  lodott
+
+	* debug.c, debug.h: debug output for Browse networking level
+
+2004-10-20 03:20  lodott
+
+	* debug.c, debug.h: remove warnings for debug outputs with
+	  undefined DEBUG flags
+
+2004-10-20 01:33  iskywalker
+
+	* menu_network.c, network.c: keep compiler happy
+
+2004-10-20 01:27  lodott
+
+	* network.c: fixed compile error without DEBUG_NETWORK
+
+2004-10-20 00:19  lodott
+
+	* menu_network.c, server.c: fixing request handling, restricting
+	  local requests
+
+2004-10-19 23:19  lodott
+
+	* client.c, com_to_server.c, com_to_server.h: fixed client join
+	  with two players
+
+2004-10-19 20:28  lodott
+
+	* network.c, network.h, server.c: team request handling, team mode
+	  now negotiable
+
+2004-10-19 19:59  iskywalker
+
+	* bot.c, cfg_level.h, client.h, game.c, game_client.c,
+	  game_local.c, gui.h, ini_file.h, map.c, map.h, menu_edit.c,
+	  menu_edit.h, menu_network.c, mi_label.c, mi_tool.c, network.h,
+	  player.c, player.h, sdl_event.c, shrink.c, shrink.h, sprite.c,
+	  status.c, status.h, w32_pixmap.c, x11c_pixmap.c, xblast.c: keep
+	  compiler with Wall happy
+
+2004-10-19 19:31  lodott
+
+	* menu_network.c: implement remote start
+
+2004-10-19 19:30  lodott
+
+	* mi_host.c: slight correction of hostname display in wait menu
+
+2004-10-19 19:28  lodott
+
+	* network.c, network.h, server.c: request handling for server, in
+	  particular remote start
+
+2004-10-19 19:27  lodott
+
+	* debug.c, debug.h: Debug output for network
+
+2004-10-19 17:42  iskywalker
+
+	* bot.c: keep compiler happy
+
+2004-10-19 11:06  lodott
+
+	* menu_network.c: fix automatic change to team mode in standard
+	  mode
+
+2004-10-19 03:57  iskywalker
+
+	* game_local.c: no fprintfs
+
+2004-10-18 23:32  iskywalker
+
+	* action.h, game.c, game_client.c, game_local.c, game_server.c:
+	  auto bot activation
+
 2004-10-18 10:56  lodott
 
 	* menu_network.c: fix to allow non-team game in standard mode
