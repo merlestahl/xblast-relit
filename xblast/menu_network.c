@@ -1270,7 +1270,7 @@ PollNetworkGame (void *par)
   static struct timeval old;
   struct timeval tv;
   gettimeofday(&tv,NULL);
-  if(tv.tv_sec-old.tv_sec>=5){
+  if(tv.tv_sec-old.tv_sec>=10){
     ButtonRefreshSearchCentral(NULL);
     old=tv;
   }
