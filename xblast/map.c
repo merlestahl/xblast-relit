@@ -71,7 +71,7 @@ static unsigned explDirty;
 static unsigned explOldDirty;
 
 static unsigned redrawMaze[MAZE_H];
-static unsigned redrawStat[STAT_H];
+static unsigned redrawStat[STAT_H+1];
 static Sprite *bombSprites[MAZE_W][MAZE_H];
 
 static BMMapTile maze[MAZE_W+1][MAZE_H+1];
@@ -158,6 +158,7 @@ ParseLevelGraphics (const DBSection *section, DBSection *warn)
     assert (NULL != argv[i]);
     if (NULL != tile[i].name) {
       free((void *) tile[i].name);
+	  tile[i].name=NULL;
     }
     /* check block type */
     if (1 == argc) {
