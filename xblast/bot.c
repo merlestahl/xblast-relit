@@ -779,7 +779,7 @@ calc_laby_perf()
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doWallClick == BombClickRandomdir) {
-	  p->dir = (BMDirection)(int)((float)rand()/(RAND_MAX+1))*MAX_DIR; 
+	  p->dir = (BMDirection)(int)((float)rand()/(RAND_MAX+1.0))*MAX_DIR; 
 	  p->dx = 0;
 	  p->dy = 0;
 	} else if (doWallClick == BombClickRebound) {
@@ -1092,7 +1092,7 @@ static int old_dir=0;
   {
     /* Ajout d'un petit bonus aléatoire si la case est sûre */
     if (perf_max[dir] > 10 * LONG_FUSE)
-      perf_max[dir] +=(int)(((float)rand()/(RAND_MAX+1))*(10));//
+      perf_max[dir] +=(int)(((float)rand()/(RAND_MAX+1.0))*(10));//
 	//	GameRandomNumber1 (10);
     
     /* Je choisis la destination ayant la meilleure performance */
@@ -1104,7 +1104,7 @@ static int old_dir=0;
       *choix_dir = dir;
     }
        else if ((perf_max[dir] == *max_perf) &&
-	  ((int)((float)rand()/(RAND_MAX+1))*(5) == dir))
+	  ((int)((float)rand()/(RAND_MAX+1.0))*(5) == dir))
 	  *choix_dir = dir;
   }
   for (dir = 0; dir < NB_DIR; dir++)
