@@ -255,6 +255,7 @@ MenuAdd (XBMenuItem *item)
     item->prev      = itemLast;
   } 
   itemLast = item;
+  itemLast->next=NULL;
   if (itemFocus == NULL && item->focus != NULL) {
     item->flags |= MIF_FOCUS;
     itemFocus    = item;
@@ -966,8 +967,9 @@ MenuEventLoop (void)
 	    
 	}
 	break;
-      case XBE_RMOUSE_1:
       case XBE_RMOUSE_2:
+	SetOldBlock();
+      case XBE_RMOUSE_1:
       case XBE_RMOUSE_3:
 	if(mapMode){
 	  setPressed=0;
@@ -975,8 +977,10 @@ MenuEventLoop (void)
 	  
 	}
 	break;
-      case XBE_MOUSE_1:
+      
       case XBE_MOUSE_2:
+	SetToBlockFree();
+      case XBE_MOUSE_1:
       case XBE_MOUSE_3:
 	if(mapMode){
 	  setPressed=1;
@@ -1011,6 +1015,21 @@ MenuEventLoop (void)
   MenuUnloadTiles ();
   return XBTrue;
 } /* MenuEventLoop */
+/*
+ * set default item
+ */
+void
+MenuDeleteItemById (MENU_ID id)
+{
+  XBMenuItem *itemTemp; 
+  XBMenuItem *item_next;
+  itemTemp = FindItem (id);
+  if(itemTemp==NULL)return;
+  fprintf(stderr,"deletint id %i next %p\n",id,itemTemp->next);
+  item_next=itemTemp->next;
+  DeleteMenuItem(itemTemp);
+  itemTemp=item_next;
+} /* MenuSetDefault */
 
 /*
  * end of file mi_tool.c

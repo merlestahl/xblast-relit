@@ -169,7 +169,6 @@ CreateBombSprite (int bomb, int x, int y, unsigned anime, int mode)
   if (NULL == ptr) {
     return NULL;
   }
-    fprintf(stderr,"drawin %i \n",(Sprite *)ptr->any.dirty);
   ptr->bomb.bomb  = bomb;
   /* mark maze to redrawn */
   if (ptr->any.mode == SPM_MAPPED) {
@@ -478,7 +477,7 @@ DeleteAllBombSprites(void)
   for (ptr = spriteFirst; ptr != NULL;) {
       if(ptr->draw==GUI_DrawBombSprite){
 	tmp=ptr->next;
-	DeleteSprite(ptr);
+	DeleteSprite((Sprite *)ptr);
 	ptr=tmp;
       }
       else{

@@ -87,6 +87,7 @@ extern void MenuSetAbort (MENU_ID);
 extern void MenuSetDefault (MENU_ID);
 extern void MenuExecFunc (MIC_button func, void *data);
 extern void MenuSetActive (MENU_ID, XBBool active);
+void MenuDeleteItemById (MENU_ID id);
 extern void MenuSetLinks (void);
 extern void MenuUpdateWindow (void);
 extern MENU_ID MenuGetFocus (void);

@@ -343,6 +343,8 @@ DB_GetSection (const DBRoot *db, XBAtom atom)
   assert (ATOM_INVALID != atom);
   /* find section */
   for (ptr = db->section; ptr != NULL; ptr = ptr->next) {
+
+    Dbg_Out(" %s %s \n",GUI_AtomToString(ptr->atom),GUI_AtomToString(atom));
     if (ptr->atom == atom) {
       return ptr;
     }
@@ -687,6 +689,20 @@ DB_GetEntryPos (const DBSection *section, XBAtom atom, BMPosition *pValue)
   assert (NULL != entry->value);
   return (2 == sscanf (entry->value, "%hd%hd", &pValue->x, &pValue->y)) ? XBTrue : XBFalse;
 } /* DB_GetEntryInt */
+/*
+ * create a new database entry
+ */
+XBBool
+DB_CreateEntryPos (DBSection *section, XBAtom atom,BMPosition *pValue )
+{
+  char tmp[64];
+  size_t len;
+
+  sprintf (tmp, "%d %d",pValue->x, pValue->y);
+  /* cut trailing newline*/
+
+  return DB_CreateEntryString (section, atom, tmp);
+} /* DB_CreateEntry */
 
 /*
  * 
@@ -751,7 +767,7 @@ DB_ConvertEntryInt (const DBSection *section, XBAtom atom, int *pValue, const DB
   assert (convTable != NULL);
   for (ptr = convTable; ptr->key != NULL; ptr ++) {
     cmp = strcmp (ptr->key, entry->value);
-    //   fprintf(stderr,"- %s %s \n",ptr->key,entry->value );
+    //fprintf(stderr,"- %s %s \n",ptr->key,entry->value );
     if (0 == cmp) {
       /* match */
       assert (pValue != NULL);

@@ -52,8 +52,10 @@ static   XBBool CreateMapMenu(void *par);
 static   XBBool LoadLevel(void *par);
 static   XBBool CreateLevel(void *par);
 static   XBBool CreateLoadLevelMenu(void *par);
-extern XBBool CreateEditMenu(void* par);
-extern  void  SetEditMapBlock(int x, int y);
+extern   XBBool CreateEditMenu(void* par);
+extern   void   SetEditMapBlock(int x, int y);
+extern   XBBool SetToBlockFree(void);
+extern   XBBool SetOldBlock(void);
   // class variables
   
 

@@ -41,6 +41,7 @@
 #include "shrink.h"
 #include "bomb.h"
 #include "func.h"
+#include "util.h"
 
 
 
@@ -66,6 +67,7 @@ static int bombHiddenComboValue;
 static int bombsNumBombs=0;
 static int bombsNumSpecials=0;
 static int bombsRange=0;
+static int block=0;
 static XBBool bombsNastyWalls;
 static int bombsNastyGentle;
 static int bombsNastyRange;
@@ -73,14 +75,23 @@ static XBComboEntryList* xbcel,*xbcel1;
 static MENU_ID shrinkComboID;
 static int shrinkComboValue;
 static XBBool shrinkUseDraw;
-static int scrambleDrawTime;
+static int scrambleDrawTime=66;
 static XBBool shrinkUseDelete;
-static int scrambleDeleteTime;
+static int scrambleDeleteTime=33;
 static int blockSelected;
 static DBRoot *level;
 static BMMapTile mazeSave[MAZE_H][MAZE_W];
 static XBBool mazeSaveEvil[MAZE_H][MAZE_W];
 static char mazeSaveChar[MAZE_H+1][MAZE_W+1];
+static XBBool mazeScrambleDraw[MAZE_H][MAZE_W];
+static XBBool mazeScrambleDelete[MAZE_H][MAZE_W];
+static   int numShDrBlocks=0;
+static int tempBlock;
+static XBDir *ptr;
+static XBBool useFg;
+static XBRgbValue rgbfg;
+static XBRgbValue rgbbg;
+static XBRgbValue rgbadd;
 static XBBool recreate;
 static char* graphics[] = {
   "sphere_half      #000000 #FF7F50 #4682B4",
@@ -95,9 +106,13 @@ static char* graphics[] = {
   "invincible",
   "score_floor      #4169E1 #4169E1 #4169E1" 
 }; 
+static MENU_ID drawButton;
+static MENU_ID deleteButton;
+static MENU_ID timeButton=0;
+static XBDir      *ppmList;
 static const char *buttons[13]={"bo","ra","fs","so","bb","vb","se","il",
 				"sb","sd","sl","",""};
-
+static XBBool SetExtras(void *par);
 /*
  * Save a level file using a new name
  */
@@ -121,7 +136,33 @@ XBBool CreateSaveAsMenu(void *par) {
  */
 XBBool SaveLevel(void *par) {
   const DBSection *section;
+  int i;
   section = DB_GetSection (level, atomInfo);
+  recreate=XBTrue;
+  // if(recreate){
+  ReturnFromMap(NULL);
+  section = DB_CreateSection(level,atomGraphics);
+   /* for (i =MAX_BLOCK-1 ; i >= 0; --i)
+      DB_CreateEntryString((DBSection *)section,atomArrayBlock00[i], graphics[i]);
+   */
+  SaveGraphics(NULL);
+  SetBombs(NULL);
+  SetExtras(NULL);
+  section = DB_CreateSection(level,atomPlayer);
+  for (i = 0; i < MAX_PLAYER; ++i)
+    DB_CreateEntryString((DBSection *)section,atomArrayPos0[i+1], "7 6");
+  section = DB_CreateSection(level,atomFunc);
+  DB_CreateEntryString((DBSection *)section,atomExtra, "invincibility");
+  SetShrink(NULL);
+  section =DB_CreateSection (level, atomInfo) ;
+  DB_CreateEntryString((DBSection *)section,atomName, title);
+  DB_CreateEntryString((DBSection *)section,atomAuthor, author);
+  DB_CreateEntryString((DBSection *)section,atomHint, hint);
+  DB_CreateEntryString((DBSection *)section,atomGameMode, "R23456STDL");
+
+  // }
+  //else{
+  recreate=XBFalse;
   if (fileName[0] == '\0')
     return CreateSaveAsMenu(par);
   else {
@@ -129,6 +170,7 @@ XBBool SaveLevel(void *par) {
     if (!DB_Store(level))
       return XBFalse;
     return CreateEditMenu(par);
+    // }
   }
 } /* ButtonSave */
 
@@ -161,24 +203,6 @@ XBBool SetInfo(void *par) {
   fprintf(stderr,"T %s : %s : %i \n",fileName,temp,i);
   level = DB_Create (DT_Level,   GUI_StringToAtom(fileName)  );
   recreate=XBTrue;
-  ReturnFromMap(NULL);
-  section = DB_CreateSection(level,atomGraphics);
-  for (i =MAX_BLOCK-1 ; i >= 0; --i)
-    DB_CreateEntryString((DBSection *)section,atomArrayBlock00[i], graphics[i]);
-  
-  SetBombs(NULL);
-  SetExtras(NULL);
-  section = DB_CreateSection(level,atomPlayer);
-  for (i = 0; i < MAX_PLAYER; ++i)
-    DB_CreateEntryString((DBSection *)section,atomArrayPos0[i+1], "7 6");
-  section = DB_CreateSection(level,atomFunc);
-  DB_CreateEntryString((DBSection *)section,atomExtra, "invincibility");
-  SetShrink(NULL);
-  section =DB_CreateSection (level, atomInfo) ;
-  DB_CreateEntryString((DBSection *)section,atomName, title);
-  DB_CreateEntryString((DBSection *)section,atomAuthor, author);
-  DB_CreateEntryString((DBSection *)section,atomHint, hint);
-  DB_CreateEntryString((DBSection *)section,atomGameMode, "R23456STDL");
 
   recreate=XBFalse;
   /* back to edit level menu */
@@ -333,6 +357,7 @@ XBBool CreateBombsGSMenu(void *par) {
 /*
  * Set the level info in the level database. 
  */
+static
 XBBool SetExtras(void *par) {
 
   const DBSection *section;
@@ -345,9 +370,13 @@ XBBool SetExtras(void *par) {
  
    /* copy values to database */
   strcpy(type,GetKeyNameInt((specialKeyDefaultComboValue)));
-  DB_CreateEntryString(section,atomKey,type  );
+  if(strcmp(type,"No Special Key")==0){
+  }
+  else{
+  DB_CreateEntryString((DBSection *)section,atomKey,type  );
+  }
   strcpy(type,GetExtraNameInt((specialExtraDefaultComboValue)));
-  DB_CreateEntryString(section,atomExtra,type  );
+  DB_CreateEntryString((DBSection *)section,atomExtra,type  );
   /* back to edit level menu */ 
   if(recreate){
     return XBTrue;
@@ -412,11 +441,11 @@ XBBool CreateSpecialExtrasMenu(void *par) {
   xbcel1[i].text = NULL;
   MenuAddCombo (DLG_LEFT,MENU_ROW (0),DLG_WIDTH,"Extra Type" , 3*CELL_W,
 		&specialExtraDefaultComboValue,NULL,NULL,
-		(void **) xbcel);
+		(void *) xbcel);
      
   MenuAddCombo (DLG_LEFT,MENU_ROW (1),DLG_WIDTH,"Key Type" , 3*CELL_W,
 		&specialKeyDefaultComboValue,NULL,NULL,
-    		  (void **) xbcel1);
+		(void *) xbcel1);
   
   MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM,
 				   4*CELL_W, "Abort",CreateLevelMenu   , par) );
@@ -515,7 +544,9 @@ XBBool SetShrink(void *par) {
 
   const DBSection *section;
   char shrinkType[STRING_LENGTH];
+  BMPosition pValue;
   double     fTime;
+  int x,y,numTemp;
   
   /* copy values to database */
   section = DB_GetSection(level,atomShrink);
@@ -523,19 +554,40 @@ XBBool SetShrink(void *par) {
   
   if(section ==NULL)section = DB_CreateSection(level,atomShrink);
   if(strcmp(shrinkType,"No Shrink")==0){
-    DB_CreateEntryString((DBSection *)section,atomType, " " );
+    // DB_CreateEntryString((DBSection *)section,atomType, " " );
   }else{
     DB_CreateEntryString((DBSection *)section,atomType, shrinkType );
   
   }
+  fprintf(stderr," use draw %i\n",shrinkUseDraw);
   if(shrinkUseDraw){
     section = DB_GetSection(level,atomScrambleDraw);
   
     if(section ==NULL)section = DB_CreateSection(level,atomScrambleDraw);
     /* time for scramble */
-    if (!  DB_CreateEntryFloat((DBSection *)section,atomType,(float)scrambleDrawTime/100 )) {
-      return XBTrue;
+      section = DB_GetSection(level,atomScrambleDraw);
+
+      /* for (y = MAZE_H-1; y >=0; y--) {
+	 for (x = MAZE_W-1; x >=0; x--) {*/
+      numTemp=numShDrBlocks;
+    for (y = 0; y < MAZE_H; y++) {
+      for (x = 0; x < MAZE_W; x++) {
+	
+if(mazeScrambleDraw[x][y]){
+	  pValue.x=x;
+	  pValue.y=y;
+	  numShDrBlocks--;
+	  DB_CreateEntryPos ((DBSection *)section,atomArrayPos000[numShDrBlocks],
+			     &pValue );
+
+	  
+	}
+      }
     }
+
+      DB_CreateEntryInt (section, atomNumBlocks, numTemp);
+      DB_CreateEntryFloat((DBSection *)section,atomTime,
+			  (float)scrambleDrawTime/100 );
   }
   
   /* back to edit level menu */
@@ -620,8 +672,10 @@ XBBool ReturnFromMap(void *par) {
   const DBSection* section;
   blockSelected=0;
   
-  section = DB_GetSection(level,atomMap);
-  if(section ==NULL){
+  //  section = DB_GetSection(level,atomMap);
+
+    section = DB_CreateSection(level,atomMap);
+/*  if(section ==NULL){
     section = DB_CreateSection(level,atomMap);
 
     for (y = 0; y < MAZE_H-1; y++) {
@@ -630,9 +684,11 @@ XBBool ReturnFromMap(void *par) {
     }
     DB_CreateEntryString((DBSection *)section,atomArrayRow00[MAZE_H - 1], "BBBBBBBBBBBBBBB");
 
-  }else{
+  }else{*/
+    if(!recreate){
     for (y = 0; y < MAZE_H-1; y++) {
       for (x = 0; x < MAZE_W; x++) {
+	
 	mazeSave[y][x]=GetMazeBlock(x,y); 
 	if(mazeSaveEvil[y][x])
 	  {
@@ -680,14 +736,20 @@ XBBool ReturnFromMap(void *par) {
 	}
 	  fprintf(stderr,"%c",mazeSaveChar[y][x]);
       }
-      fprintf(stderr,"\n");
+      fprintf(stderr,"\nfrom get\n"); 
       DB_CreateEntryString((DBSection *)section,atomArrayRow00[y],mazeSaveChar[y] );
     }
     DB_CreateEntryString((DBSection *)section,atomArrayRow00[MAZE_H - 1], "BBBBBBBBBBBBBBB");
-  }
+    // }
+    }
   if(recreate){
+    SetShrink(NULL);
     return XBTrue;
   }else{
+    
+    recreate=XBTrue;
+    SetShrink(NULL);
+    recreate=XBFalse;
     DeleteAllMapBombSprites();
     DeleteAllBombSprites();
     SetXBEditMapMode(XBFalse);
@@ -699,6 +761,14 @@ XBBool ReturnFromMap(void *par) {
   }
 } /* ButtonReturnFromMap */
 
+XBBool
+SetToBlockFree(){
+  tempBlock=blockSelected;
+  blockSelected=0;
+}
+XBBool SetOldBlock(){
+blockSelected=tempBlock;
+}
 
 /*
  * This is called when the user presses a tool button in the map editor
@@ -713,7 +783,48 @@ XBBool MapToolClicked(void *par) {
   printf("Tool %d selected block %i\n", (int)par,blockSelected);
   return XBTrue;
 } /* ButtonMapTool */
+/*
+ * This is called when the user presses a tool button in the map editor
+ */
+void ChangeBlock( char* name){
+  
+  XBColor fg,bg,add;
+  GUI_FreeBlock(2);
+  if(useFg){
+  fg=SET_COLOR(rgbfg.red,rgbfg.green,rgbfg.blue);
+  bg=SET_COLOR(rgbbg.red,rgbbg.green,rgbbg.blue);
+  add=SET_COLOR(rgbadd.red,rgbadd.green,rgbadd.blue);
+  GUI_LoadBlockCch (2, name,fg,bg,add);
+  }
+  else{
+    GUI_LoadBlockRgb (2, name);
 
+
+  }
+  GUI_DrawBlock (10, 6,2 );
+  GUI_FlushBlocks ();    
+  GUI_FlushPixmap(XBFalse);
+
+
+}
+XBBool BlockGraphicToolClicked(void *par) {
+  block=block++;
+  
+  if(ptr==NULL)ptr=ppmList;
+  ptr=ptr->next;
+  if(ptr==NULL)ptr=ppmList;
+  ChangeBlock(ptr->name);
+  
+  return XBTrue;
+} /* ButtonMapTool */
+XBBool ApplyGraphics(void *par){
+  
+  if(ptr!=NULL)
+  ChangeBlock(ptr->name);
+
+  return XBTrue;
+
+}
 
 /*
  * This is called when the user presses a map square
@@ -728,27 +839,158 @@ XBBool MapSquareClicked(void *par) {
  *
  */
 void  SetEditMapBlock(int x, int y){
+  char timeString[3];
+  BMRectangle get_box = {
+    69 * CELL_W,79*CELL_H,
+    STAT_WIDTH*13,  2*STAT_HEIGHT/3,
+  };
   if((y/CELL_H)<12&&(x/CELL_W)!=0&&(x/CELL_W)!=14&&(y/CELL_H)!=0){
-    SetMazeBlock(x/CELL_W,y/CELL_H,blockSelected);
-    if(blockSelected==-2)
-      {
-	fprintf(stderr,"seeting evil %i %i \n",y/CELL_H,x/CELL_W);
-	mazeSaveEvil[y/CELL_H][x/CELL_W]=XBTrue;
+    if(blockSelected==1){
+      sprintf(timeString,"%2i",scrambleDeleteTime);
+      timeString[2]=0;
+      mazeScrambleDelete[x/CELL_W][y/CELL_H]=XBTrue;
+      /*      if(timeButton>0)
+	      MenuDeleteItemById(timeButton); */
+         GUI_DrawBlock ((BTNUM+2), 13,2 );
+	 GUI_DrawBlock ( x/CELL_W,y/CELL_H,blockSelected);
+      /*      timeButton=MenuAddHButton ( (BTNUM+2) * CELL_W,MENU_ROW(10) , CELL_W,
+				  timeString,  
+		     MapToolClicked   ,(void*)(BTNUM+2) ) ;
+  fprintf(stderr," block %i %i tempString %s\n",blockSelected,timeButton,timeString);
+      */
+      GUI_DrawTextbox(timeString,FF_Medium |FF_Black,&get_box);
+      MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
+      //GUI_FlushBlocks ();
+      GUI_FlushPixmap(XBFalse);
+    }else if(blockSelected==5){
+      sprintf(timeString,"%2i",scrambleDrawTime);
+      timeString[2]=0;
+      /*      if(timeButton>0)
+	      MenuDeleteItemById(timeButton); */
+         GUI_DrawBlock ((BTNUM+2), 13,2 );    
+	 GUI_DrawBlock ( x/CELL_W,y/CELL_H,blockSelected);
+      /*      timeButton=MenuAddHButton ( (BTNUM+2) * CELL_W,MENU_ROW(10) , CELL_W,Satomti/
+				  timeString,  
+		     MapToolClicked   ,(void*)(BTNUM+2) ) ;
+  fprintf(stderr," block %i %i tempString %s\n",blockSelected,timeButton,timeString);
+      */
+      GUI_DrawTextbox(timeString,FF_Small |FF_White,&get_box);
+      
+      if(!mazeScrambleDraw[x/CELL_W][y/CELL_H]){
+      mazeScrambleDraw[x/CELL_W][y/CELL_H]=XBTrue;
+      numShDrBlocks++;
       }
+      shrinkUseDraw=XBTrue;
+      MarkMazeRect (13, MAZE_H,CELL_W,CELL_H);
+      //GUI_FlushBlocks ();
+      GUI_FlushPixmap(XBFalse);
+    }else{
+      if(blockSelected==-2)
+	{
+	  fprintf(stderr,"seeting evil %i %i \n",y/CELL_H,x/CELL_W);
+	  mazeSaveEvil[y/CELL_H][x/CELL_W]=XBTrue;
+	}
+      if(mazeScrambleDraw[x/CELL_W][y/CELL_H]){
+      mazeScrambleDraw[x/CELL_W][y/CELL_H]=XBFalse;
+      numShDrBlocks--;
+      }
+      mazeScrambleDelete[x/CELL_W][y/CELL_H]=XBFalse;
+      SetMazeBlock(x/CELL_W,y/CELL_H,blockSelected);
+    }
   }
 
 
 }
+XBBool ExitGraphicsMenu(void *par){
+  MenuUnloadTiles();
+  MenuLoadTiles();
+  return CreateLevelMenu(par);
+}
+/*
+ * create color value list
+ */
+static XBComboEntryList *
+CreateColorValueList (void)
+{
+  XBComboEntryList *list;
+  int i;
+  char tmp[8];
 
+  list = calloc (XBCOLOR_DEPTH+2, sizeof (XBComboEntryList));
+  assert (list != NULL);
+  for (i = 0; i <= XBCOLOR_DEPTH; i ++) {
+    sprintf (tmp, "%3d", 255 * i / XBCOLOR_DEPTH);
+    list[i].text  = DupString (tmp);
+    list[i].value = i;
+  }
+  return list;
+} /* CreateColorValueList */
+XBBool SetFg (void *par){
+  useFg=!useFg;
+  printf("Isefg %i\n", useFg);
+  return XBTrue;
+}
+
+XBBool SaveGraphics(void *par){
+  DBSection* section;
+  char tempString[256];
+  if(ptr){
+  sprintf (tempString, "%s\t #%02x%02x%02x #%02x%02x%02x #%02x%02x%02x",
+	   ptr->name,
+	   rgbfg.red, rgbfg.green, rgbfg.blue,
+	   rgbbg.red, rgbbg.green,rgbbg.blue,
+	   rgbadd.red,rgbadd.green,rgbadd.blue
+
+	   );
+  section = DB_GetSection(level,atomGraphics);
+  if(section==NULL)
+  section = DB_CreateSection(level,atomGraphics);
+  DB_DeleteEntry(section,atomArrayBlock00[0]);
+  DB_CreateEntryString (section, atomArrayBlock00[0], &tempString);
+  }
+ if(recreate){
+    return XBTrue;
+  }else{
+    return ExitGraphicsMenu(par);
+  }
+
+}
 /*
  * Edit the graphics
  */
 XBBool CreateGraphicsMenu(void *par) {
+static XBComboEntryList *colorValueList = NULL;
+  //  MenuUnloadTiles ();
+  MenuClear();
+ if (NULL == colorValueList) {
+    colorValueList = CreateColorValueList ();
+  }
+ MenuAddHButton (CELL_W,MENU_ROW(4),1*CELL_W,"FG",SetFg,par);
+ MenuAddComboInt ( 3*CELL_W, MENU_ROW (4), 3*CELL_W, "Red:",   3*CELL_W/2, &rgbfg.red,   colorValueList);
+  MenuAddComboInt ( 7*CELL_W, MENU_ROW (4), 3*CELL_W, "Green:", 3*CELL_W/2, &rgbfg.green, colorValueList);
+  MenuAddComboInt (11*CELL_W, MENU_ROW (4), 3*CELL_W, "Blue:",  3*CELL_W/2, &rgbfg.blue,  colorValueList);
+  MenuAddComboInt ( 3*CELL_W, MENU_ROW (5), 3*CELL_W, "Red:",   3*CELL_W/2, &rgbbg.red,   colorValueList);
+  MenuAddComboInt ( 7*CELL_W, MENU_ROW (5), 3*CELL_W, "Green:", 3*CELL_W/2, &rgbbg.green, colorValueList);
+  MenuAddComboInt (11*CELL_W, MENU_ROW (5), 3*CELL_W, "Blue:",  3*CELL_W/2, &rgbbg.blue,  colorValueList);
+MenuAddComboInt ( 3*CELL_W, MENU_ROW (6), 3*CELL_W, "Red:",   3*CELL_W/2, &rgbadd.red,   colorValueList);
+  MenuAddComboInt ( 7*CELL_W, MENU_ROW (6), 3*CELL_W, "Green:", 3*CELL_W/2, &rgbadd.green, colorValueList);
+  MenuAddComboInt (11*CELL_W, MENU_ROW (6), 3*CELL_W, "Blue:",  3*CELL_W/2, &rgbadd.blue,  colorValueList);
+  MenuAddHButton ( 6 * CELL_W,MENU_ROW(3) , CELL_W*2,"Block",  
+		     BlockGraphicToolClicked   ,(void*)block ) ;
+  ppmList=CreateFileList(GAME_DATADIR"/image/block/","ppm");
+  GUI_DrawBlock (10,6,2 );
+
+  MenuSetAbort   (MenuAddHButton ( 3 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Abort", ExitGraphicsMenu    , par) );
+  MenuAddHButton ( 11 * CELL_W/2, MENU_BOTTOM, 3*CELL_W, "Apply", ApplyGraphics        , par)  ; 
+  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Save", SaveGraphics,     par) );
+  MenuSetLinks ();
+  /* that's all*/
+  return XBFalse;
 
 
-
-  return CreateLevelMenu(par);
+  
 }
+
 /*
  * Edit the map
  */
@@ -793,10 +1035,10 @@ XBBool CreateMapMenu(void *par) {
   MarkMaze(0, MAZE_H, MAZE_W, MAZE_H+1);
   for (i = 1; i < BTNUM+1; ++i){
     if(i==3){
-    MenuAddHButton ( i * CELL_W,MENU_ROW(10) , CELL_W,"de",  
+    deleteButton=MenuAddHButton ( i * CELL_W,MENU_ROW(10) , CELL_W,"de",  
 		     MapToolClicked   ,(void*)i ) ;
     }else if(i==7){
-    MenuAddHButton ( i * CELL_W,MENU_ROW(10) , CELL_W,"dr",  
+    drawButton=MenuAddHButton ( i * CELL_W,MENU_ROW(10) , CELL_W,"dr",  
 		     MapToolClicked   ,(void*)i ) ;
 
     }else{
@@ -956,7 +1198,7 @@ XBBool CreateLevel(void *par) {
   DB_CreateEntryString((DBSection *)section,atomHint, "Write something clever here");
   DB_CreateEntryString((DBSection *)section,atomAuthor, "My name");
   DB_CreateEntryString((DBSection *)section,atomName, "My new level");
-  // DB_Store(level);
+  DB_Store(level);
   return CreateLevelMenu(par);
 } /* ButtonCreateLevel */
 
