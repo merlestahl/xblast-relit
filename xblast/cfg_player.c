@@ -1,9 +1,9 @@
 /*
  * cfg_player.c - player configuration data
- * 
+ *
  * $Id$
  *
- * Program XBLAST 
+ * Program XBLAST
  * (C) by Oliver Vogel (e-mail: m.vogel@ndh.net)
  *
  * This program is free software; you can redistribute it and/or modify
@@ -12,7 +12,7 @@
  * any later version
  *
  * This program is distributed in the hope that it will be entertaining,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of 
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILTY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
@@ -31,37 +31,37 @@
  * global variables
  */
 static const char *defaultShape[NUM_DEFAULT_PLAYERS] = {
-  "normal", "normal", "normal", "fat", "girl", "tall", 
+  "normal", "normal", "normal", "fat", "girl", "tall",
 };
 static CFGPlayerGraphics defaultPlayerGraphics[NUM_DEFAULT_PLAYERS] = {
   {
     ATOM_INVALID,
-    COLOR_TURQUOISE, COLOR_LIGHT_SALMON, COLOR_WHITE, COLOR_GRAY_75, 
+    COLOR_TURQUOISE, COLOR_LIGHT_SALMON, COLOR_WHITE, COLOR_GRAY_75,
     COLOR_GRAY_25, COLOR_ROYAL_BLUE, COLOR_WHITE,
   },
   {
     ATOM_INVALID,
-    COLOR_MIDNIGHT_BLUE, COLOR_LIGHT_SALMON, COLOR_NAVY_BLUE, COLOR_RED, 
+    COLOR_MIDNIGHT_BLUE, COLOR_LIGHT_SALMON, COLOR_NAVY_BLUE, COLOR_RED,
     COLOR_ROYAL_BLUE, COLOR_GOLD, COLOR_WHITE,
   },
   {
     ATOM_INVALID,
-    COLOR_RED, COLOR_LIGHT_SALMON, COLOR_RED, COLOR_FOREST_GREEN, 
+    COLOR_RED, COLOR_LIGHT_SALMON, COLOR_RED, COLOR_FOREST_GREEN,
     COLOR_INDIAN_RED, COLOR_DARK_SEA_GREEN, COLOR_WHITE,
   },
   {
     ATOM_INVALID,
-    COLOR_YELLOW, COLOR_LIGHT_SALMON, COLOR_SPRING_GREEN, COLOR_ORANGE_RED, 
+    COLOR_YELLOW, COLOR_LIGHT_SALMON, COLOR_SPRING_GREEN, COLOR_ORANGE_RED,
     COLOR_LIGHT_YELLOW, COLOR_ROYAL_BLUE, COLOR_WHITE,
   },
   {
     ATOM_INVALID,
-    COLOR_DEEP_PINK, COLOR_LIGHT_SALMON, COLOR_ORCHID, COLOR_SPRING_GREEN, 
+    COLOR_DEEP_PINK, COLOR_LIGHT_SALMON, COLOR_ORCHID, COLOR_SPRING_GREEN,
     COLOR_ROYAL_BLUE, COLOR_DEEP_PINK, COLOR_WHITE,
   },
   {
     ATOM_INVALID,
-    COLOR_BLACK, COLOR_TAN, COLOR_BLACK, COLOR_ORANGE, 
+    COLOR_BLACK, COLOR_TAN, COLOR_BLACK, COLOR_ORANGE,
     COLOR_BLACK, COLOR_ORANGE, COLOR_WHITE,
   },
 };
@@ -70,7 +70,7 @@ static const char *administratorShape = "normal";
 static CFGPlayerGraphics administratorPlayerGraphics =
   {
     ATOM_INVALID,
-    COLOR_TURQUOISE, COLOR_LIGHT_SALMON, COLOR_WHITE, COLOR_GRAY_75, 
+    COLOR_TURQUOISE, COLOR_LIGHT_SALMON, COLOR_WHITE, COLOR_GRAY_75,
     COLOR_GRAY_25, COLOR_ROYAL_BLUE, COLOR_WHITE,
   };
 
@@ -174,7 +174,7 @@ StoreAnyPlayerName (DBRoot *db, XBAtom atom, const char *name)
 
   assert (name != NULL);
   assert (ATOM_INVALID != atom);
-  
+
   section = DB_CreateSection (db, atom);
   assert (section != NULL);
   /* graphics */
@@ -193,15 +193,15 @@ StorePlayerName (CFGType cfgType, XBAtom atom, const char *name)
 /*
  *
  */
-static void 
+static void
 StoreAnyPlayerGraphics (DBRoot *db, XBAtom atom, const CFGPlayerGraphics *gfx)
 {
   DBSection *section;
-  
+
   assert (db != NULL);
   assert (gfx != NULL);
   assert (ATOM_INVALID != atom);
-  
+
   section = DB_CreateSection (db, atom);
   assert (section != NULL);
   /* graphics */
@@ -217,20 +217,20 @@ StoreAnyPlayerGraphics (DBRoot *db, XBAtom atom, const CFGPlayerGraphics *gfx)
 /*
  *
  */
-void 
+void
 StorePlayerGraphics (CFGType cfgType, XBAtom atom, const CFGPlayerGraphics *gfx)
 {
   StoreAnyPlayerGraphics (GetDB (cfgType), atom, gfx);
 } /* StoreLocalPlayerGraphics */
 
 /*
- * 
+ *
  */
 static XBBool
 RetrieveAnyPlayerGraphics (const DBRoot *db, XBAtom atom, XBColor teamColor, CFGPlayerGraphics *gfx)
 {
   const DBSection *section;
-  
+
   assert (db != NULL);
   assert (gfx != NULL);
   /* set to defaults */
@@ -321,7 +321,7 @@ StorePlayerMessages (CFGType cfgType, XBAtom atom, const CFGPlayerMessages *msg)
 
 
 /*
- * 
+ *
  */
 static XBBool
 RetrieveAnyPlayerMessages (const DBRoot *db, XBAtom atom, CFGPlayerMessages *msg)
@@ -387,13 +387,13 @@ StorePlayerMisc (CFGType cfgType, XBAtom atom, const CFGPlayerMisc *misc)
 } /* StoreLocalPlayerMisc */
 
 /*
- * retrive misc player data 
+ * retrive misc player data
  */
 static XBBool
 RetrieveAnyPlayerMisc (const DBRoot *db, XBAtom atom, CFGPlayerMisc *misc)
 {
   const DBSection *section;
-  
+
   assert (db != NULL);
   assert (misc != NULL);
   /* set default values */
@@ -411,7 +411,7 @@ RetrieveAnyPlayerMisc (const DBRoot *db, XBAtom atom, CFGPlayerMisc *misc)
 } /* RetrievePlayerMisc */
 
 /*
- * retrive misc player data 
+ * retrive misc player data
  */
 XBBool
 RetrievePlayerMisc (CFGType cfgType, XBAtom atom, CFGPlayerMisc *misc)
@@ -420,7 +420,7 @@ RetrievePlayerMisc (CFGType cfgType, XBAtom atom, CFGPlayerMisc *misc)
 } /* RetrieveLocalPlayerMisc */
 
 /*
- * save player config at once 
+ * save player config at once
  */
 void
 StorePlayer (CFGType cfgType, XBAtom atom, const CFGPlayer *cfg)
@@ -437,7 +437,7 @@ StorePlayer (CFGType cfgType, XBAtom atom, const CFGPlayer *cfg)
 /*
  * load player config at once
  */
-XBBool 
+XBBool
 RetrievePlayer (CFGType cfgType, XBAtom atom, XBColor color, CFGPlayer *cfg)
 {
   XBBool result = XBTrue;
@@ -464,7 +464,7 @@ RetrievePlayer (CFGType cfgType, XBAtom atom, XBColor color, CFGPlayer *cfg)
 /*
  * load player config at once
  */
-XBBool 
+XBBool
 RetrievePlayerEx (CFGType cfgType, XBAtom atom, CFGPlayerEx *cfg)
 {
   XBBool result = XBTrue;
@@ -491,7 +491,7 @@ RetrievePlayerEx (CFGType cfgType, XBAtom atom, CFGPlayerEx *cfg)
 } /* RetrievePlayerEx */
 
 /*
- * XBCC save player EX config at once 
+ * XBCC save player EX config at once
  */
 void
 StorePlayerEx (CFGType cfgType, XBAtom atom, const CFGPlayerEx *cfg)
@@ -508,14 +508,14 @@ StorePlayerEx (CFGType cfgType, XBAtom atom, const CFGPlayerEx *cfg)
 
 
 /*
- * init and load player config 
+ * init and load player config
  */
 void
 LoadPlayerConfig (void)
 {
   int    i;
   XBAtom atom;
-    
+
   /* set default values */
   newGfx.shape = GUI_StringToAtom ("normal");
   /* initialize remote databse */
@@ -534,7 +534,7 @@ LoadPlayerConfig (void)
     StorePlayerGraphics (CT_Local, atom, DefaultPlayerGraphics (i));
     StorePlayerMisc     (CT_Local, atom, &newMisc);
     StorePlayerMessages (CT_Local, atom, &newMsg);
-    StorePlayerID       (CT_Local, atom, &newID);    
+    StorePlayerID       (CT_Local, atom, &newID);
   }
   DB_Store (dbLocal);
 } /* InitPlayerConfig */
@@ -544,7 +544,7 @@ LoadPlayerConfig (void)
  */
 void
 SavePlayerConfig (void)
-{ 
+{
   assert (dbLocal != NULL);
   if (DB_Changed (dbLocal) ) {
     DB_Store (dbLocal);
@@ -581,7 +581,7 @@ LoadPlayerCentral (XBBool amCentral)
 {
   XBAtom atom;
   isCentral = amCentral;
-    
+
   /* set default values */
   newGfx.shape = GUI_StringToAtom ("normal");
   if(amCentral) {
@@ -613,7 +613,7 @@ LoadPlayerCentral (XBBool amCentral)
  */
 void
 SavePlayerCentral (void)
-{ 
+{
   assert (dbCentral != NULL);
   if (DB_Changed (dbCentral) ) {
     DB_Store (dbCentral);
@@ -708,18 +708,18 @@ FindDoubleName(CFGType cfgType, XBAtom newplayer)
   return(-1);
 } /* FindDoubleName */
 
-/* 
+/*
  * XBCC
  */
-static void 
+static void
 StoreAnyPlayerID (DBRoot *db, XBAtom atom, const CFGPlayerID *id)
 {
   DBSection *section;
-  
+
   assert (db != NULL);
   assert (id != NULL);
   assert (ATOM_INVALID != atom);
-  
+
   section = DB_CreateSection (db, atom);
   assert (section != NULL);
   /* graphics */
@@ -730,14 +730,14 @@ StoreAnyPlayerID (DBRoot *db, XBAtom atom, const CFGPlayerID *id)
 /*
  *
  */
-void 
+void
 StorePlayerID (CFGType cfgType, XBAtom atom, const CFGPlayerID *id)
 {
   StoreAnyPlayerID (GetDB (cfgType), atom, id);
 } /* StoreLocalPlayerGraphics */
 
 /*
- * 
+ *
  */
 static XBBool
 RetrieveAnyPlayerID (const DBRoot *db, XBAtom atom, CFGPlayerID *id)
@@ -753,6 +753,8 @@ RetrieveAnyPlayerID (const DBRoot *db, XBAtom atom, CFGPlayerID *id)
   if (NULL == section) {
     return XBFalse;
   }
+  /* set default PID to invalid */
+  id->PID = -1;
   (void) DB_GetEntryString (section, atomPass,  &id->pass);
   (void) DB_GetEntryInt    (section, atomPID ,  &id->PID);
   /* that's all */
@@ -768,18 +770,18 @@ RetrievePlayerID (CFGType cfgType, XBAtom atom, CFGPlayerID *id)
   return RetrieveAnyPlayerID (GetDB (cfgType), atom, id);
 } /* RetrievePlayerMessages*/
 
-/* 
+/*
  * XBCC rating
  */
-static void 
+static void
 StoreAnyPlayerRating (DBRoot *db, XBAtom atom, const CFGPlayerRating *rating)
 {
   DBSection *section;
-  
+
   assert (db != NULL);
   assert (rating != NULL);
   assert (ATOM_INVALID != atom);
-  
+
   section = DB_CreateSection (db, atom);
   assert (section != NULL);
   /* graphics */
@@ -794,14 +796,14 @@ StoreAnyPlayerRating (DBRoot *db, XBAtom atom, const CFGPlayerRating *rating)
 /*
  *
  */
-void 
+void
 StorePlayerRating (CFGType cfgType, XBAtom atom, const CFGPlayerRating *rating)
 {
   StoreAnyPlayerRating (GetDB (cfgType), atom, rating);
 } /* StoreLocalPlayerRating */
 
 /*
- * 
+ *
  */
 static XBBool
 RetrieveAnyPlayerRating (const DBRoot *db, XBAtom atom, CFGPlayerRating *rating)
@@ -851,7 +853,7 @@ DeletePlayerConfig (CFGType cfgType, XBAtom atom)
  * create new player config
  */
 static XBAtom
-CreatePlayerConfig (CFGType cfgType, const char *name, const CFGPlayerGraphics *cfgGfx, 
+CreatePlayerConfig (CFGType cfgType, const char *name, const CFGPlayerGraphics *cfgGfx,
 		    const CFGPlayerMessages *cfgMsg, const CFGPlayerMisc *cfgMisc, const CFGPlayerID *cfgID)
 {
   XBAtom  atom;
@@ -923,7 +925,7 @@ RenamePlayerConfig (CFGType cfgType, XBAtom atom, const char *name)
 /*
  * compare to graphics sets
  */
-XBBool 
+XBBool
 ComparePlayerGraphics (const CFGPlayerGraphics *a, const CFGPlayerGraphics *b)
 {
   assert (a != NULL);
@@ -944,10 +946,10 @@ static XBBool
 SendAnyPlayerConfig (const DBRoot *db, XBSndQueue *queue, XBTeleCOT cot, XBTeleIOB iob, XBAtom atom, XBBool toCentral)
 {
   const  DBSection *section;
-  int         	    i,k,l;
-  size_t      	    len;
-  XBTelegram 	   *tele;
-  char        	    tmp[256];
+  int	    i,k,l;
+  size_t	    len;
+  XBTelegram	   *tele;
+  char	    tmp[256];
   char              pass[256];
 
   assert (db != NULL);
@@ -1006,21 +1008,20 @@ AddToPlayerConfig (CFGType cfgType, XBAtom atom, const char *line)
   (void) DB_ParseEntry (section, line);
 } /* AddToPlayerConfig */
 
-
 /*
  * XBST Store game results
  */
-void 
+void
 StoreAnyGameResult (DBRoot *db, XBAtom atom, int k, int *regPl, int *PID, int *Score) // XBST
 {
   DBSection *section;
   int i,j;
-  
+
   assert (db != NULL);
   assert (PID != NULL);
   assert (Score != NULL);
   assert (ATOM_INVALID != atom);
-  
+
   section = DB_CreateSection (db, atom);
   assert (section != NULL);
   for(i=0;i<k;i++) {
@@ -1028,7 +1029,7 @@ StoreAnyGameResult (DBRoot *db, XBAtom atom, int k, int *regPl, int *PID, int *S
     (void) DB_CreateEntryGameResult(section, GUI_IntToAtom(PID[j]), abs(Score[j]));
   }
 } /* StorePlayerRating */
- 
+
 /*
  * store game result in database
  */
@@ -1051,17 +1052,17 @@ AppendGameResult (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl,
   DB_Delete(res);
 } /* AppendGameResult */
 
-void 
+void
 StoreAnyTimePlayerRating (DBRoot *db, XBAtom atom, int k, int *regPl, int *PID, float *rating) // XBST
 {
   DBSection *section;
   int i,j;
-  
+
   assert (db != NULL);
   assert (PID != NULL);
   assert (rating != NULL);
   assert (ATOM_INVALID != atom);
-  
+
   section = DB_CreateSection (db, atom);
   assert (section != NULL);
   for(i=0;i<k;i++) {
@@ -1069,7 +1070,7 @@ StoreAnyTimePlayerRating (DBRoot *db, XBAtom atom, int k, int *regPl, int *PID, 
     (void) DB_CreateEntryFloat(section, GUI_IntToAtom(PID[j]), rating[j]);
   }
 } /* StorePlayerRating */
- 
+
 /*
  * store timed player rating to database
  */
@@ -1095,4 +1096,3 @@ AppendTimePlayerRating (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *
 /*
  * end of file cfg_player.c
  */
-
