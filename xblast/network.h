@@ -138,6 +138,9 @@ extern XBHostState Network_GetHostState (unsigned id);
 extern XBHostState * Network_GetHostStateReq (unsigned id);
 extern XBTeamState Network_GetTeamState (unsigned id, unsigned pl);
 extern XBTeamState * Network_GetTeamStateReq (unsigned id, unsigned pl);
+extern XBBool Network_HostReqClientsAgree(unsigned host, XBHostState state);
+extern XBBool Network_ClientsReady();
+extern XBBool Network_TeamReqClientsAgree(unsigned host, unsigned player, unsigned state);
 
 #endif
 /*

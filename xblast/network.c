@@ -539,7 +539,7 @@ Network_HostReqClientsAgree(unsigned host, XBHostState state)
       switch (hostState[id]) {
       case XBHS_In:
       case XBHS_Ready:
-	if (state != hostStateReq[id][host]) {
+	if (state != hostStateReq[host][id]) {
 	  return XBFalse;
 	}
 	count ++;
@@ -572,6 +572,32 @@ Network_ClientsReady()
   }
   return (count>0);
 } /* Network_ClientsReady */
+
+/*
+ * check if clients agree on team state (at least two)
+ */
+XBBool
+Network_TeamReqClientsAgree(unsigned host, unsigned player, unsigned state)
+{
+  unsigned id;
+  unsigned count = 0;
+  for (id=1; id<MAX_HOSTS; id++) {
+    if (id != host) {
+      switch (hostState[id]) {
+      case XBHS_In:
+      case XBHS_Ready:
+	if (state != teamStateReq[host][player][id]) {
+	  return XBFalse;
+	}
+	count ++;
+	break;
+      default:
+	break;
+      }
+    }
+  }
+  return (count>1);
+} /* Network_TeamReqClientsAgree */
 
 /*
  * end of file network.c

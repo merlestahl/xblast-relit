@@ -577,13 +577,55 @@ Server_ReceiveTeamState (unsigned id, unsigned player, XBTeamState state)
 void
 Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamState state)
 {
+  XBTeamState old, new;
+  XBTeamState *req;
+  unsigned i, p;
   if (Network_ReceiveTeamStateReq (id, host, player, state) ) {
     Server_SendTeamStateReq(id, host, player, state);
+    old = Network_GetTeamState(host,player);
+    new = old;
     if (id==0) {
+      /* grant any server request */
       Dbg_Server("granting server request: #%u(%u)->%u\n", host, player, state);
       Server_ReceiveTeamState(host, player, state);
       Server_SendTeamState(host, player, state);
+      new = state;
+    } else if (Network_TeamReqClientsAgree(host,player,state)) {
+      /* grant client request if they agree */
+      Dbg_Server("granting client request: #%u(%u)->%u\n", host, player, state);
+      Server_ReceiveTeamState(host, player, state);
+      Server_SendTeamState(host, player, state);
+      new = state;
     }
+#ifdef STATES
+    /* check for mode change */
+    if (new != old && (new == XBTS_None || old <= XBTS_None) ) {
+      if (new == XBTS_None) {
+	for (i=0; i<MAX_HOSTS; i++) {
+	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
+	    if (Network_GetTeamState(i,p) != XBTS_Invalid) {
+	      Server_ReceiveTeamState(i, p, XBTS_None);
+	      Server_SendTeamState(i, p, XBTS_None);
+	    }
+	  }
+	}
+	Dbg_Server("changed to chaos mode!");
+	teamMode = XBFalse;
+      } else {
+	for (i=0; i<MAX_HOSTS; i++) {
+	  for (p=0; p<NUM_LOCAL_PLAYER; p++) {
+	    if (Network_GetTeamState(i,p) != XBTS_Invalid) {
+	      req = Network_GetTeamStateReq(i,p);
+	      Server_ReceiveTeamState(i, p, (req[i]<=XBTS_None) ? XBTS_Red : req[i]);
+	      Server_SendTeamState(i, p, (req[i]<=XBTS_None) ? XBTS_Red : req[i]);
+	    }
+	  }
+	}
+	Dbg_Server("changed to team mode!");
+	teamMode = XBTrue;
+      }
+    }
+#endif
   } else {
     Dbg_Server("received invalid team state request\n");
   }
