@@ -549,6 +549,9 @@ HandleX11Event (XEvent *xev)
     /* a key was pressed */
   case KeyPress:
     switch (keyboardMode) {
+    case KB_CHAT:
+      (void) HandleChatKey (&xev->xkey);
+      break;
     case KB_MENU:
       HandleMenuKey (&xev->xkey);
       break;
