@@ -57,8 +57,9 @@
  */
 typedef enum {
   KB_NONE,   /* no keyboard events are generated */
-  KB_MENU,   /* uses XBlast menu keymapping */
-  KB_XBLAST, /* uses XBlast game keymapping */
+  KB_CHAT,   /* uses chat keymapping */
+  KB_MENU,   /* uses XBlast chat+menu keymapping */
+  KB_XBLAST, /* uses XBlast chat+game keymapping */
   KB_KEYSYM, /* return string with keysymbol name (for text editor) */
   KB_ASCII   /* return ascii-value or control key (for keyboard config ) */
 } XBKeyboardMode;

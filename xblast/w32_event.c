@@ -614,6 +614,7 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
     break;
   case WM_KEYDOWN:
     switch (keyboardMode) {
+    case KB_CHAT: (void) HandleChatKey(message, wParam, lParam); break;
     case KB_MENU: HandleMenuKey(message, wParam, lParam); break;
     case KB_XBLAST: HandleXBlastKey(message, wParam, lParam); break;
     case KB_KEYSYM: HandleKeysymKey (message, wParam, lParam); break;

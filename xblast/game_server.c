@@ -188,6 +188,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
   int            i;
   long           num;
   unsigned       id;
+  XBEventCode    xbEvent;
   XBEventData    eData;
   XBNetworkEvent netEvent;
   XBBool         playerWait[MAX_PLAYER];
@@ -197,7 +198,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
   Dbg_Game("linked players  |%s|\n",ShowPlayerFlags(playerLinked));
   /* set timer, disable keys/mouse */
   GUI_SetTimer (FRAME_TIME, XBTrue);
-  GUI_SetKeyboardMode (KB_NONE);
+  GUI_SetKeyboardMode (KB_CHAT);
   GUI_SetMouseMode (XBFalse);
   /* loop until all clients have reported back */
   do {
@@ -211,18 +212,22 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
     Dbg_Game("waiting for players |%s|, remaining = %u\n",ShowPlayerFlags(playerWait),num);
     /* update window */
     GameUpdateWindow ();
+    /* get next event */
+    xbEvent = GUI_WaitEvent (&eData);
     /* check for network events when timer triggers */
-    if (XBE_TIMER == GUI_WaitEvent (&eData) ) {
+    switch (xbEvent) {
+    case XBE_TIMER:
       /* try to flush udp connections, if requested */
       if (needFlush) {
 	needFlush = Server_FlushPlayerAction ();
       }
-      /* check for network events */
+      /* get single network event */
       netEvent = Network_GetEvent (&id);
+      /* check for sync, error or disconnect */
       if (netEvent == waitEvent ||
 	  netEvent == XBNW_Error ||
 	  netEvent == XBNW_Disconnected) {
-	/* host returned sync or disconnected */
+	/* calculate host type */
 	XBPlayerHost host = XBPH_Client1 + id - 1;
 	/* loop through all players on that host */
 	for (i = 0; i < serverGame.players.num; i ++) {
@@ -243,6 +248,10 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	    }
 	  }
 	}
+      default:
+	/* check for chat event */
+	Chat_Event(xbEvent, eData);
+	break;
       }
       /* TODO: limit timer events and disconnect all non-responding hosts */
     }
