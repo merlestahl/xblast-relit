@@ -1,4 +1,4 @@
-; Level created by Storch 2.20
+; Level created by Storch 2.23
 ; Written by Tobias Johansson (d97tj@efd.lth.se)
 ; Co-writer Tor Andræ (d97tan@efd.lth.se)
 ; http://storch.sourceforge.net/
@@ -6,13 +6,13 @@
 ; XBlast TNT level
 
 [info]
+name=Anti-personnal mines 2
+author=Skywalker
+hint=The eye can't see everything
+gameMode=R23456STDL
 major=2
 minor=9
 patch=23
-name=Anti-personnal mines
-author=EPFL - cosun : Yves Bresson
-hint=The eye can't see everything
-gameMode=R23456STDL
 
 [shrink]
 type=spiral
@@ -41,15 +41,16 @@ reviveExtra=rc kick
 wallClick=rebound
 playerClick=rebound
 fuseTime=short
-hidden=firecracker
+special=threebombs
+hidden=firecracker2
 
 [graphics]
 block00=button_floor		#000000 #8B0000 #8B0000
-block01=button_floor		#000000 #8B0000 #8B0000
+block01=button_floor_X		#000000 #8B0000 #8B0000
 block02=pyramid		#000000 #8B0000 #8B0000
-block03=uparrow		#000000 #00FF7F #FFFFFF
+block03=pyramid_R		#000000 #8B0000 #8B0000
 block04=button_floor		#000000 #8B0000 #8B0000
-block05=extra_O		#FFFF00 #000000 #000000
+block05=button_floor		#000000 #8B0000 #8B0000
 block06=bomb
 block07=range
 block08=trap
@@ -57,8 +58,8 @@ block09=life
 block10=score_floor		#4682B4 #4682B4 #4169E1
 
 [map]
-probSpecial=24
-probHidden=32
+probSpecial=25
+probHidden=25
 row00=BBBBBBBBBBBBBBB
 row01=B______X_____XB
 row02=B_X__X_____X__B
