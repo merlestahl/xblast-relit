@@ -962,13 +962,13 @@ XBBool
 CheckAnyLevelConfig(const DBRoot *level) {
   int maj, min, pat;
 
-  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomLevelMajor, &maj) ) {
+  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomVersionMajor, &maj) ) {
     return(XBFalse);
   }
-  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomLevelMinor, &min) ) {
+  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomVersionMinor, &min) ) {
     return(XBFalse);
   }
-  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomLevelPatch, &pat) ) {
+  if (! DB_GetEntryInt (DB_GetSection (level, atomInfo), atomVersionPatch, &pat) ) {
     return(XBFalse);
   }
   if (maj != VERSION_MAJOR ) {

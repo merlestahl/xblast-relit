@@ -102,10 +102,7 @@ XBAtom atomLastPlayed; // LRF
 XBAtom atomLeft;
 XBAtom atomLeftKeyboard;
 XBAtom atomLevel;
-XBAtom atomLevelMajor;
-XBAtom atomLevelMinor;
 XBAtom atomLevelOrder; // LRF
-XBAtom atomLevelPatch;
 XBAtom atomLevelShuffled;
 XBAtom atomLevelSorted;
 XBAtom atomLevelStat;
@@ -184,6 +181,9 @@ XBAtom atomTurnStepKeyboard;
 XBAtom atomTurnStepJoystick;
 XBAtom atomType;
 XBAtom atomUseStopKey;
+XBAtom atomVersionMajor;
+XBAtom atomVersionMinor;
+XBAtom atomVersionPatch;
 XBAtom atomWallClick;
 XBAtom atomWin32;
 XBAtom atomWinner;
@@ -302,10 +302,7 @@ InitDefaultAtoms (void)
   atomLeft              = GUI_StringToAtom ("left");
   atomLeftKeyboard      = GUI_StringToAtom ("leftKeyboard");
   atomLevel             = GUI_StringToAtom ("level");
-  atomLevelMajor        = GUI_StringToAtom ("major");
-  atomLevelMinor        = GUI_StringToAtom ("minor");
   atomLevelOrder        = GUI_StringToAtom ("levelOrder"); // LRF
-  atomLevelPatch        = GUI_StringToAtom ("patch");
   atomLevelShuffled    	= GUI_StringToAtom ("levelShuffled");
   atomLevelSorted     	= GUI_StringToAtom ("levelSorted");
   atomLevelStat     	= GUI_StringToAtom ("levelStat");
@@ -383,6 +380,9 @@ InitDefaultAtoms (void)
   atomTotal          	= GUI_StringToAtom ("total");
   atomType          	= GUI_StringToAtom ("type");
   atomUseStopKey    	= GUI_StringToAtom ("useStopKey");
+  atomVersionMajor      = GUI_StringToAtom ("major");
+  atomVersionMinor      = GUI_StringToAtom ("minor");
+  atomVersionPatch      = GUI_StringToAtom ("patch");
   atomWallClick    	= GUI_StringToAtom ("wallClick");
   atomWin32         	= GUI_StringToAtom ("win32");
   atomWinner         	= GUI_StringToAtom ("winner");

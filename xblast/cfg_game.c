@@ -25,6 +25,7 @@
 
 #include "atom.h"
 #include "ini_file.h"
+#include "version.h"
 
 /*
  * local variables
@@ -187,7 +188,7 @@ StoreGameSetup (CFGType cfgType, XBAtom atom, const CFGGameSetup *game)
 } /* StoreLocalGameSetup */
 
 /*
- *
+ * store GamePlayers data from struct to any database
  */
 static void
 StoreAnyGamePlayers (DBRoot *db, XBAtom atom, const CFGGamePlayers *game)
@@ -233,13 +234,41 @@ StoreAnyGamePlayers (DBRoot *db, XBAtom atom, const CFGGamePlayers *game)
 } /* StoreAnyGamePlayers */
 
 /*
- *
+ * copy GamePlayers data from struct to a config database
  */
 void
 StoreGamePlayers (CFGType cfgType, XBAtom atom, const CFGGamePlayers *game)
 {
   StoreAnyGamePlayers (GetDB (cfgType), atom, game);
 } /* StoreGamePlayers */
+
+/*
+ * store version data in any database
+ */
+static void
+StoreAnyGameVersion (DBRoot *db, XBAtom atom)
+{
+  DBSection *section;
+  /* sanity check */
+  assert (db != NULL);
+  assert (ATOM_INVALID != atom);
+  /* create new game section */
+  section = DB_CreateSection (db, atom);
+  assert (NULL != section);
+  /* store version data */
+  DB_CreateEntryInt  (section, atomVersionMajor, VERSION_MAJOR);
+  DB_CreateEntryInt  (section, atomVersionMinor, VERSION_MINOR);
+  DB_CreateEntryInt  (section, atomVersionPatch, VERSION_PATCH);
+} /* StoreAnyGameVersion */
+
+/*
+ * copy version data database directory
+ */
+void
+StoreGameVersion (CFGType cfgType, XBAtom atom)
+{
+  StoreAnyGameVersion (GetDB (cfgType), atom);
+} /* StoreGameVersion */
 
 /*
  *
