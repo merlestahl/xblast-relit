@@ -727,12 +727,10 @@ InitPlayerStat (BMPlayer *ps, int player, int ctrl, XBPlayerTeam team, int PID, 
   ps->id        = player;
   ps->disp      = local ? SPM_MAPPED : SPM_UNMAPPED;
   ps->local = local;
-  ps->sprite    = CreatePlayerSprite (ps->id, 0, 0, 0, SPM_UNMAPPED); 
-
-  fprintf(stderr," sprite player %i %i",((ps->sprite)->player).player,ps->id);
+  ps->sprite    = CreatePlayerSprite (ps->id, 0, 0, 0, SPM_UNMAPPED);
+  Dbg_Out(" sprite player %i %i",((ps->sprite)->player).player,ps->id);
   ((ps->sprite)->player).player=ps->id;
-  fprintf(stderr," new sprite player %i %i\n",((ps->sprite)->player).player,ps->id);
-
+  Dbg_Out(" new sprite player %i %i\n",((ps->sprite)->player).player,ps->id);
   ps->in_active = XBFalse;
   /* evaluate team mode */
   if (team == XBPT_None) {
