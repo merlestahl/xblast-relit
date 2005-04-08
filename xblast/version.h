@@ -28,7 +28,7 @@
 /*
  * global macros
  */
-#define VERSION_STRING "2.10.2-rc (Central,epfl,Sky)"
+#define VERSION_STRING "2.10.2 (Central,epfl,Sky)"
 #define VERSION_MAJOR  2
 #define VERSION_MINOR  10
 #define VERSION_PATCH  2
@@ -51,7 +51,7 @@ extern const XBVersion Ver_Local;
 extern const XBVersion Ver_2_10_1;
 /* slowMotionBurst key in map section added */
 extern const XBVersion Ver_2_10_2;
-/* XBTS_Out introduced, earlier versions can't handle it and asert */
+/* XBTS_Out introduced, earlier versions can't handle it and assert */
 /* bug fix for swapcolor, earlier versions might crash (SMPF) */
 
 /* general tools */
