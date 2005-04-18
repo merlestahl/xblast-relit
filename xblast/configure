@@ -2661,7 +2661,7 @@ fi
 
 # Define the identity of the package.
  PACKAGE=xblast
- VERSION=2.10.1
+ VERSION=2.10.2
 
 
 cat >>confdefs.h <<_ACEOF
@@ -2892,7 +2892,7 @@ fi
           ac_config_headers="$ac_config_headers config.h"
 
 
-
+CPPFLAGS="$CPPFLAGS -Wall "
 # Find a good install program.  We prefer a C program (faster),
 # so one script is as good as another.  But avoid the broken or
 # incompatible versions:
