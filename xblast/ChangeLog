@@ -1,3 +1,88 @@
+2005-04-18 11:39  alfie
+
+	* configure: autogen.sh update
+
+2005-04-09 02:02  iskywalker
+
+	* warning.rtf: windows warning installation text
+
+2005-04-08 19:32  lodott
+
+	* version.h: setting version string for 2.10.2 release
+
+2005-04-08 19:30  lodott
+
+	* player.c: removing unconditional debug output
+
+2005-04-08 19:16  lodott
+
+	* Makefile.windows: no debug flags as default
+
+2005-04-05 16:15  lodott
+
+	* com_stream.c: removing double-free while closing stream waiting
+	  for eof
+
+2005-04-02 16:55  lodott
+
+	* central.c, com_from_central.c, central.h: adding counter for tcp
+	  connections, slot id alone not sufficient for identification
+
+2005-04-02 16:53  lodott
+
+	* com_central.c: check success for games.html, delayed retry on
+	  failure
+
+2005-04-02 16:43  lodott
+
+	* debug.c: fixed memory debugging
+
+2005-04-02 16:13  lodott
+
+	* com_stream.c: correctly handle errors while waiting for eof
+
+2005-04-02 16:09  lodott
+
+	* debug.c: memory debugging to stderr, ignore internal table by
+	  default
+
+2005-03-23 14:40  lodott
+
+	* central.c, com_browse.c, com_central.c, net_dgram.c, net_tele.c,
+	  network.c, w32_socket.c: using sizeof with typenames instead of
+	  variable names
+
+2005-03-21 18:22  lodott
+
+	* com_stream.c: syncing with xbcs (just formatting)
+
+2005-03-21 18:12  lodott
+
+	* com.c, com_browse.c: syncing with xbcs (just difference in
+	  comments)
+
+2005-03-21 18:11  lodott
+
+	* com_from_central.c: fixing output, synced with xbcs
+
+2005-03-21 17:54  lodott
+
+	* com_central.c: updating central udp to current xbcs (rewritten
+	  game table handlign, some fixes)
+
+2005-03-21 17:50  lodott
+
+	* com_base.c: debugging for XBComm's, comments, whitespaces
+
+2005-03-21 17:50  lodott
+
+	* debug.c, debug.h: adding debugging support for XBComm's
+
+2005-03-18 10:59  lodott
+
+	* com_stream.c: fixed assert failure when tcp is closed
+	  (DEBUG_STREAM)
+
 2005-03-15 15:54  lodott
 
 	* net_socket.c, socket.h, w32_socket.c, x11_socket.c: enable reuse
