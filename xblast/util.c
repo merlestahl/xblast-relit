@@ -209,10 +209,10 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
   size_t         lenName;
   struct stat    buf;
   char          *pFile;
-  static char    dirName[1024];
-  static char    dirName1[1024];
-  static char    fileName[1024];
-  static char    fileName1[1024];
+  char    dirName[1024];
+  char    dirName1[1024];
+  char    fileName[1024];
+  char    fileName1[1024];
 #endif
   /* sanity check */
   assert (NULL != path);
