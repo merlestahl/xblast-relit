@@ -873,7 +873,7 @@ CreatePlayerConfig (CFGType cfgType, const char *name, const CFGPlayerGraphics *
   atom = GUI_StringToAtom (name);
   assert (ATOM_INVALID != atom);
   /* look for config with the same name */
-  if (NULL != GetPlayerName (cfgType, atom) ) {
+  if (NULL != GetPlayerName (cfgType, atom) || strlen(name)==0) {
     return ATOM_INVALID;
   }
   /* create new dataset */
