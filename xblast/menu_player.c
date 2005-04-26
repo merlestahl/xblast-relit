@@ -531,7 +531,7 @@ ButtonRenamePlayer (void *par)
   if (ATOM_INVALID != newPlayer) {
     return CreateEditPlayerMenu (&newPlayer);
   } else {
-    return CreateRenamePlayerMenu (NULL);
+    return CreateRenamePlayerMenu (par);
   }
 } /* ButtonNewPlayer */
 

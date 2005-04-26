@@ -920,11 +920,14 @@ RenamePlayerConfig (CFGType cfgType, XBAtom atom, const char *name)
   (void) RetrievePlayer (cfgType, atom, COLOR_INVALID, &cfgPlayer);
   /* create new player with it */
   newAtom = CreatePlayerConfig (cfgType, name, &cfgPlayer.graphics, &cfgPlayer.messages, &cfgPlayer.misc, &cfgPlayer.id);
-  if (newAtom != ATOM_INVALID) {
-    /* if successful, delete old entry */
-    DB_DeleteSection (dbLocal, atom);
+  if(newAtom!=atom){
+    if (newAtom != ATOM_INVALID) {
+      /* if successful, delete old entry */
+      DB_DeleteSection (dbLocal, atom);
+    }
+    return newAtom;
   }
-  return newAtom;
+  return atom;
 } /* RenameLocalPlayerConfig */
 
 /*
