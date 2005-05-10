@@ -898,8 +898,6 @@ GetExtraNameFunc(void *type) {
 const char*
 GetExtraNameInt(int type) {
   int i;
-  if (type ==0 )
-    return seVoidName;
   for (i = 0;extraTable[i].value!=NULL ; ++i)
     if (i == type)
       return extraTable[i].key;
@@ -921,8 +919,6 @@ GetKeyNameFunc(void *type) {
 const char*
 GetKeyNameInt(int type) {
   int i;
-  if (type ==0 )
-    return skVoidName;
   for (i = 0;keyTable[i].value!=NULL ; ++i)
     if (i == type)
       return keyTable[i].key;
