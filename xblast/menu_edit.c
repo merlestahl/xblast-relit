@@ -62,6 +62,8 @@ static char author[STRING_LENGTH];
 static char hint[STRING_LENGTH];
 static int specialKeyDefaultComboValue;
 static int specialExtraDefaultComboValue;
+static int specialInitExtraDefaultComboValue;
+static int specialRevExtraDefaultComboValue;
 static int bombDefaultComboValue;
 static int bombSpecialComboValue;
 static int bombHiddenComboValue;
@@ -69,6 +71,7 @@ static int bombsNumBombs=0;
 static int bombsNumSpecials=0;
 static int bombsRange=0;
 static int block=0;
+static int loadedCreateSpecialExtrasMenu=0;
 static XBBool bombsNastyWalls;
 static int bombsNastyGentle;
 static int bombsNastyRange;
@@ -158,12 +161,16 @@ static XBBool SaveLevel(void *par) {
   section = DB_CreateSection(level,atomGraphics);
   SaveGraphics(NULL);
   SetBombs(NULL);
+  if(loadedCreateSpecialExtrasMenu==0)
+    LoadExtras();
+  else
+    loadedCreateSpecialExtrasMenu=0;
   SetExtras(NULL);
   section = DB_CreateSection(level,atomPlayer);
   for (i = 0; i < MAX_PLAYER; ++i)
     DB_CreateEntryString((DBSection *)section,atomArrayPos0[i+1], "7 6");
-  section = DB_CreateSection(level,atomFunc);
-  DB_CreateEntryString((DBSection *)section,atomExtra, "invincibility");
+  //section = DB_CreateSection(level,atomFunc);
+  //DB_CreateEntryString((DBSection *)section,atomExtra, "invincibility");
   section =DB_CreateSection (level, atomInfo) ;
   DB_CreateEntryString((DBSection *)section,atomName, title);
   DB_CreateEntryString((DBSection *)section,atomAuthor, author);
@@ -390,8 +397,21 @@ XBBool SetExtras(void *par) {
   else{
     DB_CreateEntryString((DBSection *)section,atomKey,type  );
   }
+    fprintf(stderr," %s key name %i specialKeyDefaultComboValue \n",type,specialKeyDefaultComboValue);
   strcpy(type,GetExtraNameInt((specialExtraDefaultComboValue)));
+  fprintf(stderr," %s extra name %i specialExtraDefaultComboValue \n",type,specialExtraDefaultComboValue);
   DB_CreateEntryString((DBSection *)section,atomExtra,type  );
+
+
+  section =DB_GetSection (level, atomPlayer) ;
+ 
+  if(section ==NULL)section = DB_CreateSection(level,atomFunc);
+  strcpy(type,GetExtraNameInt((specialRevExtraDefaultComboValue)));
+  fprintf(stderr," %s extra name %i specialRevExtraDefaultComboValue \n",type,specialRevExtraDefaultComboValue);
+  DB_CreateEntryString((DBSection *)section,atomReviveExtra,type  );
+  strcpy(type,GetExtraNameInt((specialInitExtraDefaultComboValue)));
+  fprintf(stderr," %s extra name %i specialInitExtraDefaultComboValue \n",type,specialInitExtraDefaultComboValue);
+  DB_CreateEntryString((DBSection *)section,atomInitExtra,type  );
   /* back to edit level menu */ 
   if(recreate){
     return XBTrue;
@@ -401,32 +421,45 @@ XBBool SetExtras(void *par) {
 
 } /* ButtonSetInfo */
 
-/*
- * Edit the general special extra settings
- */
-
-static XBBool CreateSpecialExtrasMenu(void *par) {
+static XBBool LoadExtras(){
+  int i,num;
   const DBSection* specialSection;
+  const char* currentDefaultSpecialInitExtra;
+  const char* currentDefaultSpecialRevExtra;
   const char* currentDefaultSpecialExtra;
   const char* currentDefaultSpecialKey;
-  //  const char* currentSpecialSpecial;
+specialSection = DB_GetSection(level,atomPlayer);
+  if (!DB_GetEntryString(specialSection,atomInitExtra, &currentDefaultSpecialInitExtra))
+    currentDefaultSpecialInitExtra  = GetExtraNameFunc(specialExtraFunc);
+  fprintf(stderr," cur nin extra %s \n",currentDefaultSpecialInitExtra);
+  if (currentDefaultSpecialInitExtra == NULL)
+    currentDefaultSpecialInitExtra  = GetExtraNameFunc(SpecialExtraVoid);
+  fprintf(stderr," cur ini extra %s \n",currentDefaultSpecialInitExtra);
 
-  int i,num;
-  specialSection = DB_GetSection(level,atomFunc);
+   if (!DB_GetEntryString(specialSection,atomReviveExtra, &currentDefaultSpecialRevExtra))
+    currentDefaultSpecialRevExtra  = GetExtraNameFunc(specialExtraFunc);
+  fprintf(stderr," cur rev extra %s \n",currentDefaultSpecialRevExtra);
+  if (currentDefaultSpecialRevExtra == NULL)
+    currentDefaultSpecialRevExtra  = GetExtraNameFunc(SpecialExtraVoid);
+  fprintf(stderr," cur rev extra %s \n",currentDefaultSpecialRevExtra);
+
+
+ specialSection = DB_GetSection(level,atomFunc);
   if (!DB_GetEntryString(specialSection,atomKey, &currentDefaultSpecialKey))
     currentDefaultSpecialKey  = GetKeyNameFunc(specialKeyFunc);
+  fprintf(stderr," cur key %s \n",currentDefaultSpecialKey);
   if (currentDefaultSpecialKey == NULL)
     currentDefaultSpecialKey  = GetKeyNameFunc(SpecialKeyVoid);
+  fprintf(stderr," cur key %s \n",currentDefaultSpecialKey);
   
-  specialSection = DB_GetSection(level,atomFunc);
   if (!DB_GetEntryString(specialSection,atomExtra, &currentDefaultSpecialExtra))
     currentDefaultSpecialExtra  = GetExtraNameFunc(specialExtraFunc);
+  fprintf(stderr," cur extra %s \n",currentDefaultSpecialExtra);
   if (currentDefaultSpecialExtra == NULL)
     currentDefaultSpecialExtra  = GetExtraNameFunc(SpecialExtraVoid);
+  fprintf(stderr," cur extra %s \n",currentDefaultSpecialExtra);
 
   
-  MenuClear ();
-  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Extras Settings");
   num=GetNumberOfKeys();
   xbcel = (XBComboEntryList*)calloc( num+ 1, sizeof(XBComboEntryList)); 
   memset(xbcel, 0, (num + 1) * sizeof(XBComboEntryList));
@@ -452,16 +485,52 @@ static XBBool CreateSpecialExtrasMenu(void *par) {
 
       }
    
+    if (!strcmp(xbcel1[i].text,currentDefaultSpecialRevExtra ))
+      {
+	specialRevExtraDefaultComboValue  = i;
+
+      }
+    if (!strcmp(xbcel1[i].text,currentDefaultSpecialInitExtra ))
+      {
+	specialInitExtraDefaultComboValue  = i;
+
+      }
+   
+   
   }
   xbcel1[i].text = NULL;
+
+
+}
+			 
+
+/*
+ * Edit the general special extra settings
+ */
+
+static XBBool CreateSpecialExtrasMenu(void *par) {
+  const DBSection* specialSection;
+  //  const char* currentSpecialSpecial;
+
+  loadedCreateSpecialExtrasMenu=1;
+  LoadExtras();
+  
+  MenuClear ();
+  MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Extras Settings");
   MenuAddCombo (DLG_LEFT,MENU_ROW (0),DLG_WIDTH,"Extra Type" , 3*CELL_W,
 		&specialExtraDefaultComboValue,NULL,NULL,
-		(void *) xbcel);
+		(void *) xbcel1);
      
   MenuAddCombo (DLG_LEFT,MENU_ROW (1),DLG_WIDTH,"Key Type" , 3*CELL_W,
 		&specialKeyDefaultComboValue,NULL,NULL,
-		(void *) xbcel1);
+		(void *) xbcel);
   
+  MenuAddCombo (DLG_LEFT,MENU_ROW (2),DLG_WIDTH,"Init Extra" , 3*CELL_W,
+		&specialInitExtraDefaultComboValue,NULL,NULL,
+		(void *) xbcel1);
+  MenuAddCombo (DLG_LEFT,MENU_ROW (3),DLG_WIDTH,"Revive Extra" , 3*CELL_W,
+		&specialRevExtraDefaultComboValue,NULL,NULL,
+		(void *) xbcel1);
   MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM,
 				   4*CELL_W, "Abort",CreateLevelMenu   , par) );
   MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM,
