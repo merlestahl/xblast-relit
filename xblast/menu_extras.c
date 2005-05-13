@@ -505,7 +505,7 @@ PollNetwork (void *par)
   XBNetworkEvent msg;
   unsigned int id;
   unsigned int cnt = 0;
-  char buf[25];
+  static char buf[25];
   /* check network events */
   while (XBNW_None != (msg = Network_GetEvent (&id) ) ) {
     switch (msg) {
