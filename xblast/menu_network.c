@@ -595,7 +595,7 @@ CreateHostItems (XBBool server)
 #else
 
 /*
- * create team items in menu
+ * create team items in menu, non-SMPF
  */
 static void
 CreateTeamItems ()
@@ -621,7 +621,7 @@ CreateTeamItems ()
 } /* CreateTeamItems */
 
 /*
- * focus changed to host item
+ * focus changed to host item, non-SMPF
  */
 static void
 HostFocus(unsigned id)
@@ -636,7 +636,7 @@ HostFocus(unsigned id)
 } /* HostFocus */
 
 /*
- * create host items in menu
+ * create host items in menu, non-SMPF
  */
 static void
 CreateHostItems (XBBool server)
@@ -706,13 +706,18 @@ static void
 HandlePlayerConfig (unsigned clientID, int player)
 {
   XBAtom playerAtom;
-
   assert (clientID < MAX_HOSTS);
   assert (player >= 0);
   assert (player < NUM_LOCAL_PLAYER);
+  /* get player atom */
+  playerAtom = Network_GetPlayer (clientID, player);
+  /* host still connected? */
+  if (playerAtom == ATOM_INVALID) {
+    Dbg_Out("player config event ignored for host %u\n", clientID);
+    return;
+  }
   Dbg_Out("receiving player config for %u(%u)\n",clientID,player);
   /* get player data */
-  playerAtom                    = Network_GetPlayer (clientID, player);
   playerName[clientID][player]  = GetPlayerName (CT_Remote, playerAtom);
   playerValid[clientID][player] = XBTrue;
   RetrievePlayerGraphics (CT_Remote, playerAtom, COLOR_INVALID, &playerGfx[clientID][player]);
