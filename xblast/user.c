@@ -225,9 +225,14 @@ User_Received() {
  * send disconnect sequence, will shutdown after send
  */
 void
-User_SendDisconnect() {
+User_SendDisconnect() { 
+  if (comm != NULL) {
   Dbg_User("queueing disconnect sequence to central\n");
   X2C_SendDisconnect(comm);
+   
+  } else {
+    Dbg_User("already disconnected from central\n");
+  }
 } /* User_SendDisconnect */
 
 /*
