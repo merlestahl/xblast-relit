@@ -64,8 +64,8 @@ static int specialKeyDefaultComboValue;
 static int specialExtraDefaultComboValue;
 static int specialInitExtraDefaultComboValue;
 static int specialRevExtraDefaultComboValue;
-static int useInitKick=0;
-static int useRevKick=0;
+static XBBool useInitKick=XBFalse;
+static XBBool useRevKick=XBFalse;
 static int bombDefaultComboValue;
 static int bombSpecialComboValue;
 static int bombHiddenComboValue;
@@ -131,6 +131,7 @@ static XBBool CreateLevelMenu(void *par);
 static XBBool CreateBombsMenu(void *par);
 static XBBool CreateBombsGSMenu(void *par);
 static XBBool CreateSpecialExtrasMenu(void *par);
+static XBBool LoadExtras(void);
 
 /*
  * Save a level file using a new name
@@ -510,7 +511,7 @@ specialSection = DB_GetSection(level,atomPlayer);
   }
   xbcel1[i].text = NULL;
 
-
+  return XBTrue;
 }
 			 
 
@@ -519,8 +520,7 @@ specialSection = DB_GetSection(level,atomPlayer);
  */
 
 static XBBool CreateSpecialExtrasMenu(void *par) {
-  const DBSection* specialSection;
-  //  const char* currentSpecialSpecial;
+
 
   loadedCreateSpecialExtrasMenu=1;
   LoadExtras();
