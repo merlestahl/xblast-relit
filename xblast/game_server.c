@@ -523,7 +523,6 @@ RunServerGame (void)
   const DBRoot  *level;
   int lastTeam, winner, maxNumWins;
   int i;
-  XBBool         centralConnect=XBFalse;
   CFGCentralSetup central;
 
   /* get setup */
@@ -568,14 +567,11 @@ RunServerGame (void)
     RetrieveCentralSetup (&central);
     if (User_Connect(&central)) {
       Dbg_Game("Connection to central established\n");
-      centralConnect=XBTrue;
     } else {
-      centralConnect=XBFalse;
       Dbg_Game("failed to establish connection to central, unrated game\n");
     }
   } else {
     Dbg_Game("unrated game requested\n");
-    centralConnect=XBFalse;
   }
   /* play levels */
   do {
@@ -618,14 +614,11 @@ RunServerGame (void)
       goto Exit;
     }
     /* send level stats to central if rated game */
-    if (centralConnect) {
-      if (User_Connected()) {
-	Dbg_Game ("sending level results to central\n");
-	User_SendGameStat(serverGame.players.num, player_stat, pa);
-      } else {
-	Dbg_Game("connection to central has broken down, no more ratings will be sent\n");
-	centralConnect = XBFalse;
-      }
+    if (User_Connected()) {
+      Dbg_Game ("sending level results to central\n");
+      User_SendGameStat(serverGame.players.num, player_stat, pa);
+    } else {
+      Dbg_Game("connection to central has broken down, no more ratings will be sent\n");
     }
     /* show scores */
     if (! ShowScoreBoard (lastTeam, maxNumWins, serverGame.players.num, player_stat, away ? -1 : 1)) {
@@ -643,7 +636,7 @@ RunServerGame (void)
   /* and the winner is ... */
   if (maxNumWins >= serverGame.setup.numWins) {
     Dbg_Game("team #%i won the game!\n", winner);
-    if (centralConnect) {
+    if (User_Connected()) {
       Dbg_Game ("Sending final game result to central\n");
       for (i = 0; i < serverGame.players.num; i ++) {
 	pa[i] = 1;
@@ -667,11 +660,10 @@ RunServerGame (void)
  Disconnect:
   Dbg_Game("disconnecting all clients\n");
   Server_SendDisconnectAll ();
-  if (centralConnect) {
+  if (User_Connected()) {
     Dbg_Game("disconnecting result link to central\n");
     User_SendDisconnect();
     User_Disconnect();
-    centralConnect=XBFalse;
   }
   Dbg_Game("closing game entry in central\n");
   Server_CloseNewGame();
