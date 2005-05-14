@@ -64,6 +64,8 @@ static int specialKeyDefaultComboValue;
 static int specialExtraDefaultComboValue;
 static int specialInitExtraDefaultComboValue;
 static int specialRevExtraDefaultComboValue;
+static int useInitKick=0;
+static int useRevKick=0;
 static int bombDefaultComboValue;
 static int bombSpecialComboValue;
 static int bombHiddenComboValue;
@@ -405,12 +407,20 @@ XBBool SetExtras(void *par) {
 
   section =DB_GetSection (level, atomPlayer) ;
  
-  if(section ==NULL)section = DB_CreateSection(level,atomFunc);
+  if(section ==NULL)section = DB_CreateSection(level,atomPlayer);
   strcpy(type,GetExtraNameInt((specialRevExtraDefaultComboValue)));
   fprintf(stderr," %s extra name %i specialRevExtraDefaultComboValue \n",type,specialRevExtraDefaultComboValue);
+  if(useRevKick){
+    strcat(type," kick"); 
+
+  }
   DB_CreateEntryString((DBSection *)section,atomReviveExtra,type  );
   strcpy(type,GetExtraNameInt((specialInitExtraDefaultComboValue)));
   fprintf(stderr," %s extra name %i specialInitExtraDefaultComboValue \n",type,specialInitExtraDefaultComboValue);
+ if(useInitKick){
+    strcat(type," kick"); 
+
+  }
   DB_CreateEntryString((DBSection *)section,atomInitExtra,type  );
   /* back to edit level menu */ 
   if(recreate){
@@ -531,6 +541,10 @@ static XBBool CreateSpecialExtrasMenu(void *par) {
   MenuAddCombo (DLG_LEFT,MENU_ROW (3),DLG_WIDTH,"Revive Extra" , 3*CELL_W,
 		&specialRevExtraDefaultComboValue,NULL,NULL,
 		(void *) xbcel1);
+ MenuAddComboBool (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Init Kick",   
+		    2*CELL_W, &useInitKick);
+ MenuAddComboBool (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Rev Kick",   
+		    2*CELL_W, &useRevKick);
   MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM,
 				   4*CELL_W, "Abort",CreateLevelMenu   , par) );
   MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM,
