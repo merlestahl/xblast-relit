@@ -223,6 +223,7 @@ Client_StreamEvent (XBClientConstants code)
   }
   Client_DgramDisconnect();
   Network_Clear();
+  Network_ClearEvents();
   Chat_Listen(XBFalse);
   /* queue event for GUI display */
   Network_QueueEvent (XBNW_Error, 0);
@@ -254,6 +255,7 @@ Client_DgramEvent (XBClientConstants code)
     Dbg_Client("unknown event (%u) on dgram to server, disconnecting\n",code);
   }
   Network_Clear();
+  Network_ClearEvents();
   Chat_Listen(XBFalse);
   Client_StreamDisconnect();
   /* queue event for GUI display */
