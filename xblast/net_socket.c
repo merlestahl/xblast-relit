@@ -117,12 +117,12 @@ Net_ListenInet (unsigned short port)
   if (! Socket_SetAddressInet (pSocket, XBFalse, NULL, port)) {
     goto Error;
   }
-  /* bind to set address */
-  if (! Socket_Bind (pSocket) ) {
-    goto Error;
-  }
   /* enable reuse */
   if (! Socket_SetReuse (pSocket)) {
+    goto Error;
+  }
+  /* bind to set address */
+  if (! Socket_Bind (pSocket) ) {
     goto Error;
   }
   /* now activate listen socket */
