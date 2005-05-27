@@ -46,10 +46,6 @@ COMPILING THE BINARY
 
       --prefix=/usr/games --enable-admin
 
-    o for having controls like bomberman (set stop key as default)
-      
-      --enable-bomberman
-
     o for sound
 
       --enable-sound

@@ -84,14 +84,6 @@ case "${enableval}" in
   *) AC_MSG_ERROR(bad value ${enableval} for --enable-nat) ;;
 esac],nat=false)
 AC_MSG_RESULT("nat compilation ... $nat")
-AC_ARG_ENABLE([bomberman],[  --enable-bomberman, enable compilation with -DBOMBERMANLIKE!], [
-case "${enableval}" in
-  yes) CFLAGS="$CFLAGS -DBOMBERMANLIKE" 
-  bomberman=true;;
-  no) bomberman=false  ;;
-  *) AC_MSG_ERROR(bad value ${enableval} for --enable-bomberman) ;;
-esac],bomberman=false)
-AC_MSG_RESULT("bomberman compilation ... $bomberman")
 AC_ARG_ENABLE([SMPF],[  --enable-SMPF, enable compilation with -DSMPF (for 16 players)!], [
 case "${enableval}" in
   yes) CFLAGS="$CFLAGS -DSMPF" 
