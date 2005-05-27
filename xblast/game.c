@@ -211,7 +211,11 @@ ClearPlayerAction (PlayerAction *playerAction)
 
   for (player = 0; player < MAX_PLAYER; player ++) {
     playerAction[player].player  = player;
+#ifdef BOMBERMANLIKE
+    playerAction[player].dir     = GoStop;
+#else
     playerAction[player].dir     = GoDefault;
+#endif
     playerAction[player].bomb    = XBFalse;
     playerAction[player].special = XBFalse;
     playerAction[player].pause   = XBFalse;
