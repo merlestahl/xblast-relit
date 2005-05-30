@@ -281,7 +281,6 @@ Server_SendDisconnectAll (void)
     Server_StreamDisconnect (clientID);
     Server_DgramDisconnect (clientID);
   }
-  Network_Clear();
   if (NULL != query) {
     Dbg_Server("queuing close to central, mark for shutdown after send\n");
     Server_CloseNewGame();
@@ -289,6 +288,8 @@ Server_SendDisconnectAll (void)
   if (listenComm == NULL) {
     Network_SetType(XBNT_None);
   }
+  Network_Clear();
+  Network_ClearEvents();
   Dbg_Server("*** all data completely cleared ***\n");
   Chat_Listen(XBFalse);
 } /* Server_SendDisconnectAll */
@@ -684,9 +685,13 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
   if (cfgGame.setup.teamMode && (state == XBTS_None) ) {
     /* change to chaos, first set new team defaults */
     Network_SetDefaultTeams(host,player);
+    /* set requested host/player explicitly to none */
+    Server_ReceiveTeamState(host, player, XBTS_None);
+    /* set all players with valid team to none */
     for (i=0; i<MAX_HOSTS; i++) {
       for (p=0; p<NUM_LOCAL_PLAYER; p++) {
-	if (Network_GetTeamState(i,p) > XBTS_None) {
+	state = Network_GetTeamState(i,p);
+	if (state > XBTS_None && state < XBTS_Out) {
 	  Server_ReceiveTeamState(i, p, XBTS_None);
 	}
       }
