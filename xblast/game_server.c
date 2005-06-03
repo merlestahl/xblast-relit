@@ -235,24 +235,26 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
       if (netEvent == waitEvent ||
 	  netEvent == XBNW_Error ||
 	  netEvent == XBNW_Disconnected) {
-	/* calculate host type */
-	XBPlayerHost host = XBPH_Client1 + id - 1;
-	/* loop through all players on that host */
-	for (i = 0; i < serverGame.players.num; i ++) {
-	  if (serverGame.players.host[i] == host) {
-	    /* mark as having responded */
-	    playerWait[i] = XBFalse;
-	    /* unlink if disconnected */
-	    switch (netEvent) {
-	    case XBNW_Error:
-	      Dbg_Game("unlinked player %i (host %i), network error\n",i,id);
-	      playerLinked[i] = XBFalse;
-	      break;
-	    case XBNW_Disconnected:
-	      Dbg_Game("unlinked player %i, (host %i), disconnected\n",i,id);
-	      playerLinked[i] = XBFalse;
-	      break;
-	    default: break;
+	if(XBPH_Client1 + id - 1<=XBPH_NUM){
+	  /* calculate host type */
+	  XBPlayerHost host = XBPH_Client1 + id - 1;
+	  /* loop through all players on that host */
+	  for (i = 0; i < serverGame.players.num; i ++) {
+	    if (serverGame.players.host[i] == host) {
+	      /* mark as having responded */
+	      playerWait[i] = XBFalse;
+	      /* unlink if disconnected */
+	      switch (netEvent) {
+	      case XBNW_Error:
+		Dbg_Game("unlinked player %i (host %i), network error\n",i,id);
+		playerLinked[i] = XBFalse;
+		break;
+	      case XBNW_Disconnected:
+		Dbg_Game("unlinked player %i, (host %i), disconnected\n",i,id);
+		playerLinked[i] = XBFalse;
+		break;
+	      default: break;
+	      }
 	    }
 	  }
 	}
