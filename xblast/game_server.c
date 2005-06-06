@@ -235,7 +235,7 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
       if (netEvent == waitEvent ||
 	  netEvent == XBNW_Error ||
 	  netEvent == XBNW_Disconnected) {
-	if(XBPH_Client1 + id - 1<=XBPH_NUM){
+	if (id < MAX_HOSTS) {
 	  /* calculate host type */
 	  XBPlayerHost host = XBPH_Client1 + id - 1;
 	  /* loop through all players on that host */
@@ -257,6 +257,8 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 	      }
 	    }
 	  }
+	} else {
+	  Dbg_Game("network event %i on central connection \n", id);
 	}
       }
       break;
