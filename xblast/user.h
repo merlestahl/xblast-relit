@@ -29,6 +29,12 @@
 #include "cfg_xblast.h"
 #include "com_to_central.h"
 
+#define CENTRAL_FINISHED 0+(1<<10)
+#define CENTRAL_DISCONNECT 1+(1<<10)
+#define CENTRAL_READ_ERR 2+(1<<10)
+#define CENTRAL_WRITE_ERR 3+(1<<10)
+#define CENTRAL_COT_INVALID 4+(1<<10)
+
 /*
  * global prototypes
  */

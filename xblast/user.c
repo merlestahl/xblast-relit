@@ -94,22 +94,22 @@ User_EventToCentral (const XBEventToCentral ev)
   switch (ev) {
   case XBE2C_IORead:
     Dbg_User("read error to central, shutdown!\n");
-    Network_QueueEvent(XBNW_Error, 2+1<<10);
+    Network_QueueEvent(XBNW_Error, CENTRAL_READ_ERR );
     return XBTrue;
   case XBE2C_IOWrite:
     Dbg_User("write error to central, shutdown!\n");
-    Network_QueueEvent(XBNW_Error, 3+1<<10);
+    Network_QueueEvent(XBNW_Error, CENTRAL_WRITE_ERR);
     return XBTrue;
   case XBE2C_InvalidCot:
     Dbg_User("invalid telegram CoT from central, shutdown!\n");
-    Network_QueueEvent(XBNW_Error, 4+1<<10);
+    Network_QueueEvent(XBNW_Error, CENTRAL_COT_INVALID);
     return XBTrue;
   case XBE2C_InvalidID:
     Dbg_User("invalid telegram id central, ignoring!\n");
     return XBTrue;
   case XBE2C_UnexpectedEOF:
     Dbg_User("unexpected eof to central, shutdown!\n");
-    Network_QueueEvent(XBNW_Error, 1+1<<10);
+    Network_QueueEvent(XBNW_Error, CENTRAL_DISCONNECT);
     return XBTrue;
   case XBE2C_StreamWaiting:
     Dbg_User("all queued data sent to central\n");
@@ -164,7 +164,7 @@ void
 User_NoMorePlayers() {
   Dbg_User("received %u players\n", received);
   User_SendDisconnect();
-  Network_QueueEvent(XBNW_Disconnected, 0+1<<10);
+  Network_QueueEvent(XBNW_Disconnected, CENTRAL_FINISHED);
 } /* User_NoMorePlayers */
 
 /*
@@ -184,7 +184,7 @@ User_ReceivePlayerPID (const char *data)
 void
 User_ReceiveDisconnect (unsigned id)
 {
-  Network_QueueEvent (XBNW_Disconnected, id+1<<10);
+  Network_QueueEvent (XBNW_Disconnected, CENTRAL_DISCONNECT);
 } /* User_ReceiveDisconnect */
 
 /******************
