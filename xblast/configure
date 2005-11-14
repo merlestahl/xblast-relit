@@ -859,6 +859,7 @@ Optional Features:
   --enable-admin, data will be installed (and can be only started from) $prefix/share/games/XBlast-TNT/
   --enable-sound, enable compilation of xbsndsrv!
   --enable-mini, enable compilation with -DMINI!
+  --enable-nat, enable compilation with -DDEBUG_NAT!
   --enable-SMPF, enable compilation with -DSMPF (for 16 players)!
 
 Optional Packages:
@@ -2661,7 +2662,7 @@ fi
 
 # Define the identity of the package.
  PACKAGE=xblast
- VERSION=2.10.2
+ VERSION=2.10.3
 
 
 cat >>confdefs.h <<_ACEOF
@@ -2890,6 +2891,7 @@ fi
 
 
           ac_config_headers="$ac_config_headers config.h"
+
 
 
 CPPFLAGS="$CPPFLAGS -Wall "
@@ -3312,7 +3314,7 @@ _ACEOF
 cat confdefs.h >>conftest.$ac_ext
 cat >>conftest.$ac_ext <<_ACEOF
 /* end confdefs.h.  */
-#include <X11/Intrinsic.h>
+#include <X11/Xlib.h>
 _ACEOF
 if { (eval echo "$as_me:$LINENO: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
@@ -3339,7 +3341,7 @@ else
 sed 's/^/| /' conftest.$ac_ext >&5
 
   for ac_dir in $ac_x_header_dirs; do
-  if test -r "$ac_dir/X11/Intrinsic.h"; then
+  if test -r "$ac_dir/X11/Xlib.h"; then
     ac_x_includes=$ac_dir
     break
   fi
@@ -3353,18 +3355,18 @@ if test "$ac_x_libraries" = no; then
   # See if we find them without any special options.
   # Don't add to $LIBS permanently.
   ac_save_LIBS=$LIBS
-  LIBS="-lXt $LIBS"
+  LIBS="-lX11 $LIBS"
   cat >conftest.$ac_ext <<_ACEOF
 /* confdefs.h.  */
 _ACEOF
 cat confdefs.h >>conftest.$ac_ext
 cat >>conftest.$ac_ext <<_ACEOF
 /* end confdefs.h.  */
-#include <X11/Intrinsic.h>
+#include <X11/Xlib.h>
 int
 main ()
 {
-XtMalloc (0)
+XrmInitialize ()
   ;
   return 0;
 }
@@ -3402,7 +3404,7 @@ for ac_dir in `echo "$ac_x_includes $ac_x_header_dirs" | sed s/include/lib/g`
 do
   # Don't even attempt the hair of trying to link an X program!
   for ac_extension in a so sl; do
-    if test -r $ac_dir/libXt.$ac_extension; then
+    if test -r $ac_dir/libX11.$ac_extension; then
       ac_x_libraries=$ac_dir
       break 2
     fi
@@ -3552,7 +3554,7 @@ _ACEOF
 cat confdefs.h >>conftest.$ac_ext
 cat >>conftest.$ac_ext <<_ACEOF
 /* end confdefs.h.  */
-#include <X11/Intrinsic.h>
+#include <X11/Xlib.h>
 _ACEOF
 if { (eval echo "$as_me:$LINENO: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
@@ -3579,7 +3581,7 @@ else
 sed 's/^/| /' conftest.$ac_ext >&5
 
   for ac_dir in $ac_x_header_dirs; do
-  if test -r "$ac_dir/X11/Intrinsic.h"; then
+  if test -r "$ac_dir/X11/Xlib.h"; then
     ac_x_includes=$ac_dir
     break
   fi
@@ -3593,18 +3595,18 @@ if test "$ac_x_libraries" = no; then
   # See if we find them without any special options.
   # Don't add to $LIBS permanently.
   ac_save_LIBS=$LIBS
-  LIBS="-lXt $LIBS"
+  LIBS="-lX11 $LIBS"
   cat >conftest.$ac_ext <<_ACEOF
 /* confdefs.h.  */
 _ACEOF
 cat confdefs.h >>conftest.$ac_ext
 cat >>conftest.$ac_ext <<_ACEOF
 /* end confdefs.h.  */
-#include <X11/Intrinsic.h>
+#include <X11/Xlib.h>
 int
 main ()
 {
-XtMalloc (0)
+XrmInitialize ()
   ;
   return 0;
 }
@@ -3642,7 +3644,7 @@ for ac_dir in `echo "$ac_x_includes $ac_x_header_dirs" | sed s/include/lib/g`
 do
   # Don't even attempt the hair of trying to link an X program!
   for ac_extension in a so sl; do
-    if test -r $ac_dir/libXt.$ac_extension; then
+    if test -r $ac_dir/libX11.$ac_extension; then
       ac_x_libraries=$ac_dir
       break 2
     fi
@@ -6387,6 +6389,23 @@ else
 fi;
 echo "$as_me:$LINENO: result: \"mini compilation ... $mini\"" >&5
 echo "${ECHO_T}\"mini compilation ... $mini\"" >&6
+# Check whether --enable-nat or --disable-nat was given.
+if test "${enable_nat+set}" = set; then
+  enableval="$enable_nat"
+
+case "${enableval}" in
+  yes) CFLAGS="$CFLAGS -DDEBUG_NAT"
+  nat=true;;
+  no) nat=false  ;;
+  *) { { echo "$as_me:$LINENO: error: bad value ${enableval} for --enable-nat" >&5
+echo "$as_me: error: bad value ${enableval} for --enable-nat" >&2;}
+   { (exit 1); exit 1; }; } ;;
+esac
+else
+  nat=false
+fi;
+echo "$as_me:$LINENO: result: \"nat compilation ... $nat\"" >&5
+echo "${ECHO_T}\"nat compilation ... $nat\"" >&6
 # Check whether --enable-SMPF or --disable-SMPF was given.
 if test "${enable_SMPF+set}" = set; then
   enableval="$enable_SMPF"
