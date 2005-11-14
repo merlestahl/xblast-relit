@@ -1,3 +1,107 @@
+2005-11-14 15:18  alfie
+
+	* configure: network debugging switch
+
+2005-06-06 13:18  lodott
+
+	* game_server.c: minor simplification and output for central
+	  network events
+
+2005-06-06 13:10  lodott
+
+	* user.h, user.c: defines for central network events
+
+2005-06-03 14:49  iskywalker
+
+	* game_server.c, user.c: differ from disconnection from central and
+	  disconnect from game server
+
+2005-05-30 17:52  lodott
+
+	* server.c: fixed: out team state was set to none on change to
+	  chaos mode
+
+2005-05-28 00:14  iskywalker
+
+	* configure.in, game.c, INSTALL: bomberman was already in
+	  options/player/controls
+
+2005-05-27 21:22  iskywalker
+
+	* INSTALL: updated with configure.in
+
+2005-05-27 21:08  iskywalker
+
+	* game.c, configure.in: bomberman like, extra for gryzor _ stop key
+	  set as default _
+
+2005-05-20 20:34  lodott
+
+	* net_socket.c: set reuse option before bind on listen socket
+
+2005-05-14 17:50  iskywalker
+
+	* configure.in, version.h: bumped version
+
+2005-05-14 17:49  iskywalker
+
+	* menu_edit.c: cleared warnings
+
+2005-05-14 17:38  lodott
+
+	* game_server.c: replacing local central connection flag with more
+	  accurate connection indicator from user.c
+
+2005-05-14 17:36  iskywalker
+
+	* menu_edit.c: add kick to init, rev extras
+
+2005-05-14 17:34  iskywalker
+
+	* user.c: fix bug when terminating server
+
+2005-05-14 17:04  lodott
+
+	* client.c: clear network events on passive disconnect
+
+2005-05-13 13:32  lodott
+
+	* menu_extras.c: fixing failure message for statistics update from
+	  central
+
+2005-05-13 13:29  lodott
+
+	* menu_network.c: fix possible client segfaults on disconnect
+	  during connect process
+
+2005-05-10 04:55  iskywalker
+
+	* func.c: fixed some functions needed by menu_edit.c
+
+2005-05-10 04:53  iskywalker
+
+	* menu_edit.c: fixed some extra inits things
+
+2005-04-28 11:09  alfie
+
+	* xblast.man: major rewrite and formating fixes
+
+2005-04-27 14:39  iskywalker
+
+	* menu_player.c: mistyped
+
+2005-04-26 15:16  iskywalker
+
+	* cfg_player.c: seems to work
+
+2005-04-26 14:59  iskywalker
+
+	* cfg_player.c, menu_player.c: not final solution for bug
+
+2005-04-19 17:23  iskywalker
+
+	* util.c:  fixed sub dirs bug
+
 2005-04-18 11:39  alfie
 
 	* configure: autogen.sh update
