@@ -36,6 +36,7 @@
 #include "bot.h"
 #include "snd.h"
 #include "user.h"
+#include "str_util.h"
 
 #ifndef MAX_REJECTS
 #define MAX_REJECTS 50
@@ -349,6 +350,8 @@ ServerRunLevel (int numActive, const DBRoot *level)
   if (serverGame.setup.recordDemo) {
     DemoInitLevel (DB_Atom (level));
   }
+  /* post level name on chat */
+  Server_SysChat(TempString("playing level [%s]",GetLevelName(level)));
   /* Config level */
   if (!ConfigLevel(level)) {
     Dbg_Game("level config failed!\n");
@@ -448,7 +451,7 @@ ServerRunLevel (int numActive, const DBRoot *level)
     DemoFinishLevel (gameTime,winner, "s");
   }
   Dbg_Game("waiting for clients to send winner\n");
-  Server_SetLevelWinners(0,lastTeam);
+  Server_ReceiveWinnerTeam(0,lastTeam);
   WaitForClientEvent(XBNW_SyncLevelResult, XBTrue);
   /* determine active players/teams */
   UpdatePlayerLink();

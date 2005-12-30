@@ -32,6 +32,7 @@
 #include "cfg_xblast.h"
 #include "chat.h"
 #include "version.h"
+#include "str_util.h"
 
 #include "game.h" /* GetNumOfPlayers */
 #include "status.h" /* SetChat */
@@ -56,6 +57,8 @@ static unsigned  levelStatus[MAX_HOSTS];
 
 /* levelwinners per host */
 static unsigned   levelWinner[MAX_HOSTS];
+static char       levelWinnerStr[3*MAX_HOSTS+1];
+static unsigned   currentWinner = TEAM_UNDEF;
 
 /* server flag, unneeded ? */
 static XBBool     isServer   = XBFalse;
@@ -725,7 +728,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 void
 Server_ReceiveChat(XBChat *chat) {
   Chat_Receive(chat);
-  Server_ReSendChat(chat);
+  Server_SendChat(chat);
 } /* Server_ReceiveChat */
 
 /*
@@ -822,10 +825,28 @@ Server_ReceiveFinish (unsigned id)
 void
 Server_ReceiveWinnerTeam(unsigned id, unsigned team)
 {
-  assert(id > 0);
   assert(id < MAX_HOSTS);
   Dbg_Server("receiving winner at %u = %u\n", id, team);
+  /* update winner table */
   levelWinner[id] = team;
+  /* update string */
+  switch (team) {
+  case TEAM_NOWINNER:
+    memcpy(levelWinnerStr+3*id,"DR",2);
+    break;
+  case TEAM_LOCALASYNC:
+    memcpy(levelWinnerStr+3*id,"LA",2);
+    break;
+  default:
+    memcpy(levelWinnerStr+3*id,TempString("%2x",team),2);
+    break;
+  }
+  /* update current winner */
+  if (currentWinner == TEAM_UNDEF) {
+    currentWinner = team;
+  } else if (currentWinner != team) {
+    currentWinner = TEAM_ASYNC;
+  }
   /* queue event for game_server sync*/
   Network_QueueEvent (XBNW_SyncLevelResult, id);
 } /* Server_ReceiveWinnerTeam */
@@ -932,20 +953,13 @@ Server_GetPlayerAction (unsigned id, int player, PlayerAction *action)
 XBBool
 Server_LevelAsync()
 {
-  unsigned i;
-  unsigned win = 255;
-  for (i = 0; i< MAX_HOSTS; i ++) {
-    if (levelWinner[i] != 255) {
-      if (win == 255) {
-	win = levelWinner[i];
-      } else if (win != levelWinner[i]) {
-	Dbg_Server("level results asynced!\n");
-	return XBTrue;
-      }
-    }
+  if (currentWinner != TEAM_ASYNC) {
+    Dbg_Server("level results match!\n");
+    return XBFalse;
+  } else {
+    Dbg_Server("level results asynced (%s)!\n", levelWinnerStr);
+    return XBTrue;
   }
-  Dbg_Server("level results match!\n");
-  return XBFalse;
 } /* Server_LevelAsync */
 
 /**********************
@@ -1021,20 +1035,12 @@ Server_ClearLevelWinners(void)
 {
   unsigned i;
   Dbg_Server("clearing winner list\n");
-  for (i=0; i<MAX_HOSTS; i++) { levelWinner[i] = 255; } /* undefined value */
+  for (i=0; i<MAX_HOSTS; i++) {
+    levelWinner[i] = TEAM_UNDEF;
+    currentWinner = TEAM_UNDEF;
+    sprintf(levelWinnerStr+3*i, "-- ");
+  }
 } /* Server_ClearLevelWinners */
-
-/*
- * set the winner team on given host
- */
-void
-Server_SetLevelWinners (unsigned id, unsigned team)
-{
-  assert(id < MAX_HOSTS);
-  Dbg_Server("winner at %u set to %u\n", id, team);
-  levelWinner[id] = team;
-} /* Server_SetLevelWinners */
-
 
 /******************
  * queue data out *
@@ -1162,29 +1168,10 @@ Server_SendPlayerConfig (unsigned id, unsigned player) {
 } /* Server_SendPlayerConfig */
 
 /*
- * queue chat to clients
- * TODO: do not ignore how settings!
+ * requeue a received chat to connected clients
  */
 void
-Server_SendChat (unsigned fp, unsigned th, unsigned tp, unsigned how, char *txt)
-{
-  XBChat *chat;
-  unsigned client;
-
-  chat = Chat_Create(0x00,fp,th,tp,how,txt);
-  for (client = 1; client < MAX_HOSTS; client ++) {
-    if (S2C_Connected (client) ) {
-      S2C_SendChat (client, chat);
-    }
-  }
-  Dbg_Server("queued chat to clients -%s-\n", txt);
-} /* Server_SendChat */
-
-/*
- * requeue a received chat
- */
-void
-Server_ReSendChat (XBChat *chat)
+Server_SendChat (XBChat *chat)
 {
   unsigned client;
   for (client = 1; client < MAX_HOSTS; client ++) {
@@ -1193,7 +1180,19 @@ Server_ReSendChat (XBChat *chat)
     }
   }
   Dbg_Server("requeuing chat to clients\n");
-} /* Server_ReSendChat */
+} /* Server_SendChat */
+
+/*
+ * server system message on chat
+ */
+void
+Server_SysChat(const char *txt)
+{
+  XBChat *chat = Chat_CreateSys();
+  assert(NULL != txt);
+  Chat_SetText(chat, txt);
+  Server_ReceiveChat(chat);
+} /* Server_SysChat */
 
 /*
  * queue host state to all clients and sync local data
@@ -1440,12 +1439,11 @@ Server_SendSync (XBNetworkEvent event)
 void
 Server_SendLevelSync()
 {
-  unsigned clientID;
-
+  unsigned id;
   /* to all connected client */
-  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
-    if (S2C_Connected (clientID) ) {
-      S2C_SendLevelSync (clientID);
+  for (id = 1 ; id < MAX_HOSTS; id ++) {
+    if (S2C_Connected (id) ) {
+      S2C_SendLevelSync (id);
     }
   }
   Dbg_Server("queued LevelSync to clients\n");
@@ -1457,14 +1455,14 @@ Server_SendLevelSync()
 void
 Server_SendLevelAsync()
 {
-  unsigned clientID;
-
+  unsigned id;
   /* to all connected client */
-  for (clientID = 1 ; clientID < MAX_HOSTS; clientID ++) {
-    if (S2C_Connected (clientID) ) {
-      S2C_SendLevelAsync (clientID);
+  for (id = 1 ; id < MAX_HOSTS; id ++) {
+    if (S2C_Connected (id) ) {
+      S2C_SendLevelAsync (id);
     }
   }
+  Server_SysChat(TempString("level async ! (%s)", levelWinnerStr));
   Dbg_Server("queued LevelAsync to clients\n");
 } /* Server_SendLevelAsync */
 

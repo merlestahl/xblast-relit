@@ -100,6 +100,12 @@ typedef enum {
   NUM_XBTS
 } XBTeamState;
 
+/* special codes for winning team */
+#define TEAM_NOWINNER 255
+#define TEAM_LOCALASYNC 254
+#define TEAM_ASYNC 253
+#define TEAM_UNDEF 252
+
 /* team color assignment */
 const XBColor teamColors[NUM_XBTS];
 

@@ -50,9 +50,6 @@
 #ifdef DEBUG_RANDOM
 #endif
 
-#define TEAM_NOWINNER 255
-#define TEAM_LOCALASYNC 254
-
 /*
  * local variables
  */
