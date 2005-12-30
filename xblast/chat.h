@@ -23,7 +23,7 @@
 #ifndef XBLAST_CHAT_H
 #define XBLAST_CHAT_H
 
-#define CHAT_LINE_SIZE 40
+#define CHAT_LINE_SIZE 50
 
 #include "common.h"
 #include "xblast.h"
@@ -62,9 +62,11 @@ extern XBBool Chat_isListening();
 
 /* create */
 extern XBChat * Chat_Create();
+extern XBChat * Chat_CreateSys();
 
 /* modify */
 extern void Chat_Set(XBChat *chat, unsigned char fh, unsigned char fp, unsigned char th, unsigned char tp, unsigned char how, const char *txt);
+extern void Chat_SetText(XBChat *chat, const char *txt);
 
 /* get */
 extern void Chat_Receive(XBChat *);

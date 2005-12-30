@@ -139,6 +139,17 @@ Chat_Create()
 } /* Chat_Create */
 
 /*
+ * create a chat structure
+ */
+XBChat *
+Chat_CreateSys()
+{
+  XBChat *chat = Chat_Create();
+  Chat_Set(chat,Network_LocalHostId(),NUM_LOCAL_PLAYER,0x00,0x00,XBCM_System,"");
+  return chat;
+} /* Chat_CreateSys */
+
+/*
  * set chat parameters
  */
 void
@@ -153,6 +164,19 @@ Chat_Set (XBChat *chat, unsigned char fh, unsigned char fp, unsigned char th, un
   chat->tp = tp;
   /* store mode */
   chat->how = how;
+  /* mark as set */
+  chat->status = XBCS_Inactive;
+  /* set text */
+  Chat_SetText(chat, txt);
+} /* Chat_Set */
+
+/*
+ * set chat text
+ */
+void
+Chat_SetText(XBChat *chat, const char *txt)
+{
+  assert(chat != NULL);
   /* store length of message, truncate if necessary */
   chat->len = strlen(txt);
   if (chat->len > CHAT_LINE_SIZE-1) {
@@ -161,10 +185,7 @@ Chat_Set (XBChat *chat, unsigned char fh, unsigned char fp, unsigned char th, un
   /* copy message */
   memcpy(chat->txt, txt, chat->len);
   chat->txt[chat->len] = (char)'\0';
-  assert (chat != NULL);
-  /* mark as set */
-  chat->status = XBCS_Inactive;
-} /* Chat_Set */
+} /* Chat_SetText */
 
 /*
  * make a chat line visible
@@ -232,8 +253,10 @@ Chat_Receive(XBChat *chat)
   /* full print to stdout */
   fprintf(stdout, "CHAT %s%s%s: %s\n", snd, sep, trg, chat->txt);
   /* truncated display in GUI */
-  sprintf(buf,"%s:%s", snd0, chat->txt);
-  SetChat(buf, XBTrue);
+  if (chat->how != XBCM_System) {
+    sprintf(buf,"%s:%s", snd0, chat->txt);
+    SetChat(buf, XBTrue);
+  }
   /* mark as received */
   chat->status = XBCS_Received;
 } /* Chat_Receive */
