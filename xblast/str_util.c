@@ -24,6 +24,10 @@
 
 #include "xblast.h"
 
+/* temporary string buffer */
+static char *tmpstr = NULL;
+static unsigned int tmpsize = 0;
+
 /*
  * duplicate string (some systems do not have strdup)
  */
@@ -135,6 +139,36 @@ DateString (time_t t)
   strftime (tmp, sizeof (tmp), "%b %d %Y  %H:%M", localtime (&t));
   return tmp;
 } /* DateString */
+
+/*
+ * create temporary string
+ */
+const char *
+TempString(const char *fmt, ...)
+{
+  int n;
+  va_list argList;
+  while (1) {
+    va_start(argList, fmt);
+    n = vsnprintf(tmpstr, tmpsize, fmt, argList);
+    va_end(argList);
+    if (n>=0 && n<=tmpsize) {
+      return tmpstr;
+    }
+    if (n>=0) {
+      tmpsize = n+1;
+    } else if (tmpsize == 0) {
+      tmpsize = 100;
+    } else {
+      tmpsize *= 2;
+    }
+    if (tmpstr != NULL) {
+      free(tmpstr);
+    }
+    tmpstr = malloc(tmpsize);
+    assert(NULL != tmpstr);
+  }
+} /* TempString */
 
 /*
  * end of file str_util.c
