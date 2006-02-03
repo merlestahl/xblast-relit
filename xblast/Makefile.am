@@ -4,6 +4,30 @@ else
 soundbinaries =  
 endif
 
+if SDL
+
+sdl_files=sdl_common.h sdl_event.h  sdl_config.h  sdl_image.h sdl_keysym.h\
+	sdl_text.h sdl_tile.h sdl_sprite.h 	sdl_pixmap.h\
+	sdl_common.c sdl_event.c sdl_atom.c sdl_config.c\
+	sdl_msgbox.c	sdl_init.c sdl_image.c sdl_text.c\
+	sdl_tile.c sdl_sprite.c sdl_pixmap.c sdl_keysym.c\
+	sdl_socket.c sdl_joystick.c sdl_socket.h sdl_sprite.h sdl_joystick.h\
+	sdl_sound.c
+x11_files= x11_sound.h 
+
+else
+
+sdl_files=
+x11_files=	x11_common.c x11_event.c x11_atom.c x11_config.c\
+	x11_msgbox.c	x11c_init.c x11c_image.c x11c_text.c\
+	x11c_tile.c x11c_sprite.c 	x11c_pixmap.c x11_sound.c\
+	x11_socket.c x11_joystick.c\
+	x11_common.h x11_event.h  x11_config.h  x11c_image.h\
+	x11c_text.h x11c_tile.h x11c_sprite.h 	x11c_pixmap.h\
+	x11_sound.h x11_socket.h x11_joystick.h  
+
+endif
+
 bin_PROGRAMS =  ${soundbinaries} xblast
 
 xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
@@ -24,10 +48,7 @@ xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	com_from_central.c com_central.c user.c dat_rating.c \
 	cfg_main.c cfg_level.c cfg_player.c cfg_game.c\
 	cfg_control.c 	cfg_stat.c cfg_demo.c cfg_xblast.c\
-	x11_common.c x11_event.c x11_atom.c x11_config.c\
-	x11_msgbox.c	x11c_init.c x11c_image.c x11c_text.c\
-	x11c_tile.c x11c_sprite.c 	x11c_pixmap.c x11_sound.c\
-	x11_socket.c x11_joystick.c  bot.c xblast.h util.h \
+	bot.c xblast.h util.h \
 	str_util.h intro.h introdat.h map.h sprite.h 	color.h \
 	status.h player.h action.h bomb.h event.h image.h \
 	shrink.h func.h info.h ini_file.h atom.h scramble.h \
@@ -46,9 +67,7 @@ xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	com_newgame.h com_to_central.h com_from_central.h com_central.h\
 	user.h dat_rating.h 	cfg_main.h cfg_level.h cfg_player.h\
 	cfg_game.h cfg_control.h 	cfg_stat.h cfg_demo.h cfg_xblast.h\
-	x11_common.h x11_event.h  x11_config.h  x11c_image.h\
-	x11c_text.h x11c_tile.h x11c_sprite.h 	x11c_pixmap.h\
-	x11_sound.h x11_socket.h x11_joystick.h  bot.h shrinkdat.h\
+	bot.h shrinkdat.h\
 	version.h  x11c_sprite.h socket.h  gui.h geom.h config.h snd.h\
 	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c
 
