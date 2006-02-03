@@ -25,6 +25,7 @@
 
 #include "sdl_common.h"
 #include "sdl_image.h"
+#include "sdl_text.h"
 
 #include "geom.h"
 #include "image.h"
@@ -36,7 +37,6 @@
 /*
  * local variables
  */
-static SDL_Surface *SpriteMask;
 static SDL_Surface *SpriteBits;
 
 static SDL_Surface *pixBombMask[MAX_BOMBS][MAX_BOMB_ANIME];
@@ -131,12 +131,11 @@ MaskSprite(SDL_Surface *mask, SDL_Surface *sprite, Uint32 sdl_color)
 problems of ppm has black and pbm has also black 
 so letting some parts of the bomb be invisible like the 
 shadow... */
-MaskBombSprite(SDL_Surface *mask, SDL_Surface *sprite, Uint32 sdl_color){
-  
-  SDL_Surface *tmp;
+void MaskBombSprite(SDL_Surface *mask, SDL_Surface *sprite, Uint32 sdl_color)
+{
   int i,j;
   Uint32 bla,scolor; 
-  Uint8 red, green, blue;
+
   bla=SDL_MapRGB(mask->format,0,0,0);
   scolor=SDL_MapRGB(sprite->format,0xff,0,0);
   for( j=0;j<mask->h;j++){

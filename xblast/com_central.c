@@ -237,7 +237,7 @@ static void
 InitGameTable()
 {
   char s[1024];
-  unsigned int l[16];
+  int l[16];
   unsigned int n;
   unsigned int i;
   /* clear it first */

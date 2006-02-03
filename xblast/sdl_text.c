@@ -21,9 +21,9 @@
  * 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 #include "gui.h"
-#include "sdl_text.h"
 
 #include "sdl_common.h"
+#include "sdl_text.h"
 #include "sdl_image.h"
 #include "sdl_config.h"
 
@@ -131,8 +131,6 @@ InitFonts (void)
 
   return XBTrue;
 } /* InitFonts */
-
-void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel);
 
 /*
  * draw simple textbox (in game)
@@ -340,7 +338,6 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle *rect)
       
       int line, col;
       SDL_Rect bgImgRect;
-      SDL_Surface *surf;
 
       bgImgRect.w = TextImage->w;
       bgImgRect.h = TextImage->h;
@@ -435,8 +432,6 @@ RenderSolidText(TTF_Font* font, const char* text, SDL_Color textColor)
   return surface;
 
 } /* RenderSolidText */
-
-Uint32 getpixel(SDL_Surface *surface, int x, int y);
 
 /*
  * returns a surface with outline rendered text
@@ -679,6 +674,5 @@ void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 }
 
 /*
-/*
- * end of file x11c_text.c
+ * end of file sdl_text.c
  */

@@ -193,7 +193,7 @@ MultiBlt (SDL_Surface *img, SDL_Rect *rect, int n_rect)
 void
 GUI_FlushBlocks (void)
 {
-  int i,j;
+  int i;
   
   /* void blocks */
   if (voidLast != voidList) {

@@ -11,6 +11,13 @@
 #include "version.h"
 #include "sdl_common.h"
 #include "sdl_image.h"
+#include "sdl_keysym.h"
+#include "sdl_event.h"
+#include "sdl_pixmap.h"
+#include "sdl_sprite.h"
+#include "sdl_text.h"
+#include "sdl_tile.h"
+
 /* Is the cursor visible? */
 static int visible = 1;
 static Uint8  video_bpp;
@@ -240,14 +247,10 @@ SetVideoMode(int w, int h)
 static XBBool
 InitDisplay()
 {
-	SDL_Event event;
 	char *title;
-	SDL_Surface *icon;
-	Uint8 *icon_mask;
 	int parsed;
 	int w, h;
     const SDL_VideoInfo *videoInfo;
-    Uint32 *info;
 
 	if ( SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO) != 0 ) {
       fprintf(stderr,

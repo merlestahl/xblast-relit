@@ -67,7 +67,6 @@ GUI_StringToAtom (const char *string)
 {
 
   AtomsTableStr key;
-  AtomsTableStr *keyPtr = &key;
   XBAtom atom;
   AtomsTableStr **atom_ptr;
   assert (NULL != string);

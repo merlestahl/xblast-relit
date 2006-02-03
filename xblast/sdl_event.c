@@ -21,6 +21,8 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#include <sys/time.h>
+
 #include <SDL.h>
 
 #include "sdl_event.h"
@@ -413,7 +415,6 @@ LookupKeyChatTable(SDL_KeyboardEvent *KbEvent, int numKey, const GameKeyEvent *k
 static void
 HandleMenuKey(SDL_KeyboardEvent *KbEvent)
 {
-  GameKeyEvent *key;
   SDLKey    keyCode;
   keyCode = KbEvent->keysym.sym;
   if(!HandleChatKey (KbEvent)){
@@ -453,7 +454,6 @@ HandleXBlastKey(SDL_KeyboardEvent *KbEvent)
 static XBBool
 HandleChatKey (SDL_KeyboardEvent *KbEvent)
 {
-  GameKeyEvent *key;
   SDLKey    keyCode;
   if (KbEvent != NULL){
     keyCode = KbEvent->keysym.sym;
@@ -481,9 +481,8 @@ HandleAsciiKey(SDL_KeyboardEvent *KbEvent)
 {
   
   SDLKey   keyCode;
-  char buf[8];
   keyCode = KbEvent->keysym.sym;
-  int len; 
+
   if ( isprint(keyCode) ) {
     /* printable character */
     QueueEventValue( XBE_ASCII, keyCode );
@@ -525,9 +524,6 @@ HandleKeysymKey(SDL_KeyboardEvent *KbEvent)
 static void
 HandleSDLEvent(SDL_Event *event)
 {
-  BMPlayer         *ps;
-  int counter=0,numofplayers;
-  
   switch(event->type)
   {
   case SDL_KEYDOWN:

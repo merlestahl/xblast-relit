@@ -103,7 +103,7 @@ AddExtension(const char *Filename,
   ExtensionLength = strlen(Extension);
   
   /* 1 "." char + 1 string terminating NULL = 2 */
-  result = (unsigned char *)calloc(FilenameLength + ExtensionLength + 2, sizeof(char));
+  result = calloc(FilenameLength + ExtensionLength + 2, sizeof(char));
   if ( !result ) {
     fprintf(stderr, "Could not allocate memory in AddExtension(%s, %s)", Filename, Extension);
     return NULL;
@@ -240,7 +240,7 @@ ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, X
 
   /* load ppm file */
   if (NULL == (ppm = ReadPpmFile (path, filename, &width, &height) ) ) {
-    fprintf(stderr, "ReadPpmFile(&s, %s) failed", path, width);
+    fprintf(stderr, "ReadPpmFile(%s, %d) failed", path, width);
     return NULL;
   }
   /* convert color */

@@ -111,7 +111,7 @@ SpecialExtraChoice (BMPlayer *ps)
   char tutu[40];
   if (ps->choice_bomb_type == NUM_BMT){   
     int i;
-    for(i = ChoiceDefaultBomb;bomb_name_choice[i]==NULL;i=((++i) % NUM_BMT)) ;
+    for(i = ChoiceDefaultBomb;bomb_name_choice[i]==NULL;i=((i+1) % NUM_BMT)) ;
     ps->choice_bomb_type = i;
     if(ps->local){
       sprintf(tutu,"%s : ", p_string[ps->id].name );
@@ -131,7 +131,7 @@ SpecialKeyChoice (BMPlayer *ps)
     { 
       char tutu[40]; int i;
       i = ps->choice_bomb_type;
-      for(i=((++i) % NUM_BMT);bomb_name_choice[i]==NULL;i=((++i) % NUM_BMT)) ;
+      for(i=((i+1) % NUM_BMT);bomb_name_choice[i]==NULL;i=((i+1) % NUM_BMT)) ;
       ps->choice_bomb_type = i;
       if(ps->local){
 	sprintf(tutu,"%s : ", p_string[ps->id].name );
