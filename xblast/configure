@@ -5185,8 +5185,6 @@ else
   SDL_FALSE=
 fi
 
-echo "$as_me:$LINENO: result: \"sdl compilation ... $sdl\"" >&5
-echo "${ECHO_T}\"sdl compilation ... $sdl\"" >&6
 
 if test x$sdl = xfalse ; then
 
@@ -6785,8 +6783,7 @@ datadir=$game_datadir;
 CFLAGS="$CFLAGS -DGAME_DATADIR=\\\"$datadir\\\""
 
 
-echo "$as_me:$LINENO: result: \"datadir is $game_datadir\"" >&5
-echo "${ECHO_T}\"datadir is $game_datadir\"" >&6
+
 # Check whether --enable-sound or --disable-sound was given.
 if test "${enable_sound+set}" = set; then
   enableval="$enable_sound"
@@ -6812,8 +6809,6 @@ else
   XBSNDSRV_FALSE=
 fi
 
-echo "$as_me:$LINENO: result: \"sound compilation ... $xbsndsrv\"" >&5
-echo "${ECHO_T}\"sound compilation ... $xbsndsrv\"" >&6
 
 # Check whether --enable-mini or --disable-mini was given.
 if test "${enable_mini+set}" = set; then
@@ -6830,8 +6825,7 @@ esac
 else
   mini=false
 fi;
-echo "$as_me:$LINENO: result: \"mini compilation ... $mini\"" >&5
-echo "${ECHO_T}\"mini compilation ... $mini\"" >&6
+
 # Check whether --enable-nat or --disable-nat was given.
 if test "${enable_nat+set}" = set; then
   enableval="$enable_nat"
@@ -6847,8 +6841,7 @@ esac
 else
   nat=false
 fi;
-echo "$as_me:$LINENO: result: \"nat compilation ... $nat\"" >&5
-echo "${ECHO_T}\"nat compilation ... $nat\"" >&6
+
 # Check whether --enable-SMPF or --disable-SMPF was given.
 if test "${enable_SMPF+set}" = set; then
   enableval="$enable_SMPF"
@@ -6864,8 +6857,7 @@ esac
 else
   smpf=false
 fi;
-echo "$as_me:$LINENO: result: \"SMPF compilation ... $smpf\"" >&5
-echo "${ECHO_T}\"SMPF compilation ... $smpf\"" >&6
+
 
 
 echo "$as_me:$LINENO: checking whether time.h and sys/time.h may both be included" >&5
@@ -9114,3 +9106,16 @@ if test "$no_create" != yes; then
   $ac_cs_success || { (exit 1); exit 1; }
 fi
 
+
+echo "--------------------------------"
+if test "${sdl}" = "true"; then
+	echo "selected GUI is      SDL"
+else
+	echo "selected GUI is      X11"
+    echo "sound compilation    $xbsndsrv"
+fi
+echo "mini compilation:    $mini"
+echo "nat compilation:     $nat"
+echo "SMPF compilation:    $smpf"
+echo "datadir:             $game_datadir"
+echo "--------------------------------"
