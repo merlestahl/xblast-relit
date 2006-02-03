@@ -20,18 +20,23 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "x11_event.h"
+
+#include <SDL.h>
+
+#include "sdl_event.h"
 #include "gui.h"
 
-#include "x11_common.h"
-#include "x11_socket.h"
+#include "sdl_common.h"
 
 #include "com.h"
 #include "event.h"
 #include "geom.h"
 #include "cfg_control.h"
 #include "player.h"
-#include "SDL.h"
+#include "sdl_keysym.h"
+#include "sdl_joystick.h"
+#include "chat.h"
+
 /*
  * local constants
  */
@@ -47,7 +52,7 @@ typedef enum {
 } TimerMode;
 
 typedef struct {
-  KeyCode     key;
+  SDLKey     key;
   XBEventCode code;
   int         value;
 } GameKeyEvent;
@@ -77,10 +82,15 @@ static XBKeyboardMode keyboardMode = KB_NONE;
 /* keyboard lookup tables */
 static int           numKeyMenu      = 0;
 static int           numKeyPress     = 0;
+static int           numKeyChat      = 0;
 static int           numKeyRelease   = 0;
 static GameKeyEvent *keyMenuTable    = NULL;
 static GameKeyEvent *keyPressTable   = NULL;
 static GameKeyEvent *keyReleaseTable = NULL;
+static GameKeyEvent *keyChatTable    = NULL;
+
+
+static SDL_Event event; /* Event structure */
 
 /*
  * Set keyboard mode
@@ -97,13 +107,22 @@ GUI_SetKeyboardMode (XBKeyboardMode Mode)
 void
 GUI_SetMouseMode (XBBool enable)
 {
-  XSetWindowAttributes xswa;
+// FIXME: not sure what this func do?
+// does it show/hide cursor?
+
+  if(enable)
+    SDL_ShowCursor(SDL_ENABLE);
+  else
+    SDL_ShowCursor(SDL_DISABLE);
+
+// old code:
+  /*  XSetWindowAttributes xswa;
 
   if (enable) {
     xswa.event_mask = EVENT_MASK_MOUSE;
   } else {
     xswa.event_mask = EVENT_MASK_NORMAL;
-  }
+    }*/
   //  XChangeWindowAttributes (dpy, win, CWEventMask, &xswa);
 } /* GUI_SetMouseMode */
 
@@ -113,7 +132,7 @@ GUI_SetMouseMode (XBBool enable)
 static int
 CompareKeyCode (const void *a, const void *b)
 {
-  return (*(KeyCode *) a) - (*(KeyCode *) b);
+  return (*(SDLKey *) a) - (*(SDLKey *) b);
 } /* CompareKeyCode */
 
 /*
@@ -126,8 +145,7 @@ CreateGameKeyTable (const CFGKeyTable *init, int *nelem)
   GameKeyList       *list = NULL;
   GameKeyList       *elem;
   GameKeyEvent      *table = NULL;
-  KeyCode            keyCode;
-  KeySym             keySym;
+  SDLKey             keySym;
   int                i;
 
   assert (nelem != NULL);
@@ -135,20 +153,15 @@ CreateGameKeyTable (const CFGKeyTable *init, int *nelem)
   /* create list with with all keymappings (part one) */
   for (ptr = init; ptr->keysym != NULL; ptr ++) {
     /* convert keysymbol name to keycode */
-    keySym = XStringToKeysym (ptr->keysym);
-    if (NoSymbol == keySym) {
+    keySym = StringToVirtualKey (ptr->keysym);
+    if (SDLK_UNKNOWN == keySym) {
       Dbg_Out ("unknown keysymbol %s.\n", ptr->keysym);
-      continue;
-    }
-    keyCode = XKeysymToKeycode (dpy, keySym);
-    if (0 == keyCode) {
-      Dbg_Out ("unmapped keysymbol %s.\n", ptr->keysym);
       continue;
     }
     /* create new list element */
     elem = calloc (1, sizeof (GameKeyList) );
     assert (elem != NULL);
-    elem->gke.key   = keyCode;
+    elem->gke.key   = keySym;
     elem->gke.code  = ptr->eventCode;
     elem->gke.value = ptr->eventData;
     /* put it into list */
@@ -178,7 +191,7 @@ CreateGameKeyTable (const CFGKeyTable *init, int *nelem)
   /* now check for double entries */
   for (i = 1; i < *nelem; i ++) {
     if (table[i-1].key == table[i].key) {
-      GUI_ErrorMessage ("Multiple bindings for key \"%s\".", XKeysymToString (XKeycodeToKeysym (dpy, table[i].key, 0)));
+      //  GUI_ErrorMessage ("Multiple bindings for key \"%s\".", XKeysymToString (XKeycodeToKeysym (dpy, table[i].key, 0)));
       break;
     }
   }
@@ -209,7 +222,13 @@ GUI_UpdateKeyTables (void)
     free (keyMenuTable);
   }
   keyMenuTable = CreateGameKeyTable (GetMenuKeyTable (), &numKeyMenu);
-  assert (keyMenuTable != NULL);
+  assert (keyMenuTable != NULL); 
+  /* chat keys */
+  if (NULL != keyChatTable) {
+    free (keyChatTable);
+  }
+  keyChatTable = CreateGameKeyTable (GetChatKeyTable (), &numKeyChat);
+  assert (keyChatTable != NULL);
 } /* GUI_UpdateKeyTables */
 
 /*
@@ -221,7 +240,7 @@ InitEvent (void)
   /* setup keyboard */
   GUI_UpdateKeyTables ();
   /* register display for socket polling*/
-  RegisterDisplay (ConnectionNumber (dpy));
+  //  RegisterDisplay (ConnectionNumber (dpy));
   /* that's all */
   return XBTrue;
 } /* InitEvent */
@@ -244,6 +263,10 @@ FinishEvent (void)
   if (NULL != keyReleaseTable) {
     free (keyReleaseTable);
     keyReleaseTable = NULL;
+  }
+  if (NULL != keyChatTable) {
+    free (keyChatTable);
+    keyChatTable = NULL;
   }
 } /* FinishEvent */
 
@@ -283,12 +306,12 @@ GUI_SetTimer (long msec, XBBool periodic)
 static int
 CheckTimer (struct timeval *a, struct timeval *b)
 {
-  if (a->tv_sec < b->tv_sec) {
-    return TRUE;
+ if (a->tv_sec < b->tv_sec) {
+    return XBTrue;
   }
   if (a->tv_sec > b->tv_sec) {
-    return FALSE;
-  }
+    return XBFalse;
+    }
   return (a->tv_usec < b->tv_usec);
 } /* CheckTimer */
 
@@ -348,210 +371,217 @@ GUI_SubtractPollFunction (XBPollFunction func)
   }
 } /* GUI_SubtractPollFunction */
 
-/*
- * Handle X11-KEyboard-Event by looking up Menu Event
- */
+
 static void
-HandleMenuKey (XKeyEvent *xkey)
+LookupKeyTable(SDLKey keyCode, int numKey, const GameKeyEvent *keyTable)
 {
   GameKeyEvent *key;
-  KeyCode       keyCode;
-  /* search for key */
-  keyCode = xkey->keycode;
-  key = bsearch (&keyCode, keyMenuTable, numKeyMenu, sizeof (GameKeyEvent), CompareKeyCode);
+  key = bsearch (&keyCode, keyTable, numKey, sizeof (GameKeyEvent), CompareKeyCode);
   if (NULL != key) {
-    //Dbg_Out("code %i value %c \n",key->code, key->value);
     QueueEventValue (key->code, key->value);
+  }
+} /* LookupKeyTable */
+
+
+static void
+LookupKeyChatTable(SDL_KeyboardEvent *KbEvent, int numKey, const GameKeyEvent *keyTable)
+{
+  GameKeyEvent *key;
+  SDLKey   keyCode;
+  keyCode = KbEvent->keysym.sym;
+  key = bsearch (&keyCode, keyTable, numKey, sizeof (GameKeyEvent), CompareKeyCode);
+  if (NULL != key) {
+    QueueEventValue (key->code, key->value+1000);
+  }
+  else
+    {
+      if (Chat_GetCurrentCode() != XBE_NONE) {
+	HandleAsciiKey(KbEvent);
+	return XBTrue;
+      }
+      return XBFalse;
+    }
+} /* LookupKeyTable */
+
+
+/*
+ * Handle Keyboard-Event by looking up Menu Event
+ */
+static void
+HandleMenuKey(SDL_KeyboardEvent *KbEvent)
+{
+  GameKeyEvent *key;
+  SDLKey    keyCode;
+  keyCode = KbEvent->keysym.sym;
+  if(!HandleChatKey (KbEvent)){
+    LookupKeyTable (keyCode, numKeyMenu, keyMenuTable);
   }
 } /* HandleMenuKey */
 
 /*
- * Handle X11-KEyboard-Event by looking XBlast Event
+ * Handle Keyboard-Event by looking XBlast Event
  */
 static void
-HandleXBlastKey (XKeyEvent *xkey)
+HandleXBlastKey(SDL_KeyboardEvent *KbEvent)
 {
   GameKeyEvent *key_table;
   int           num_key;
-  GameKeyEvent *key;
-  KeyCode       keyCode;
+  SDLKey    keyCode;
   /* which table to loopkup */
-  if (xkey->type == KeyPress) {
+  if (KbEvent->state == SDL_PRESSED) {
     key_table = keyPressTable;
-    num_key   = numKeyPress;
+    num_key   = numKeyPress; 
+    if(HandleChatKey (KbEvent)){
+      return;
+    }
   } else {
     key_table = keyReleaseTable;
     num_key   = numKeyRelease;
   }
   /* search for key */
-  keyCode = xkey->keycode;
-  key = bsearch (&keyCode, key_table, num_key, sizeof (GameKeyEvent), CompareKeyCode);
-  if (NULL != key) {
-    QueueEventValue (key->code, key->value);
-  }
+  keyCode = KbEvent->keysym.sym;
+  LookupKeyTable (keyCode, num_key, key_table);
 } /* HandleXBlastKey */
 
-/*
- * Handle X11-KEyboard-Event by looking up ascii value of key
- */
-static void
-HandleAsciiKey (XKeyEvent *xkey)
-{
-  char buf[8];
-  KeySym keySym;
-  int len;
-  
-  len = XLookupString (xkey, buf, sizeof (buf), &keySym, NULL);
-  // Dbg_Out("especial key b %i xk %c s %i l %i ks %i ip %i en %i back %i\n",buf[0],xkey->keycode,sizeof (buf),len,keySym,isprint(buf[0]),XK_End,XK_BackSpace);
-  if (len == 1) {
-    if (isprint (buf[0])) {
-      /* printable character */
-      QueueEventValue (XBE_ASCII, buf[0]);
-    } else if (iscntrl (buf[0]) ) {
-      /* control key */
-      
-      switch (keySym) {
-      case  XK_BackSpace: 
-	QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
-      case XK_Escape: 
-	QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
-      case XK_Return: 
-	QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
-      case XK_Delete:
-	QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
-	
-	/*    case 71: QueueEventValue (XBE_CTRL, XBCK_INSERT);    break;
-      case 79: QueueEventValue (XBE_CTRL, XBCK_END);    break;
-      case 127: QueueEventValue (XBE_CTRL, XBCK_DELETE);    break;
-      case 129: QueueEventValue (XBE_CTRL, XBCK_HOME);    break;*/
 
-      default: break;
+/*
+ * handle chat key event
+ */
+static XBBool
+HandleChatKey (SDL_KeyboardEvent *KbEvent)
+{
+  GameKeyEvent *key;
+  SDLKey    keyCode;
+  if (KbEvent != NULL){
+    keyCode = KbEvent->keysym.sym;
+    
+    if(Chat_isListening()) {
+      if ((keyCode == SDLK_BACKSPACE ||
+	   keyCode == SDLK_ESCAPE ||
+	   keyCode == SDLK_RETURN)
+	  && Chat_GetCurrentCode() == XBE_NONE) { 
+   
+	return XBFalse;
       }
+      LookupKeyChatTable (KbEvent,numKeyChat ,keyChatTable );
+      return XBTrue;
     }
-
   }
-  else{
-    if(keySym==XK_End){
-      QueueEventValue (XBE_CTRL, XBCK_END);
-    }
-    if(keySym==XK_Home){
-      QueueEventValue (XBE_CTRL, XBCK_HOME);
-    }
-    if(keySym==XK_Insert){
-      QueueEventValue (XBE_CTRL, XBCK_INSERT);
-    }
-    if(keySym==XK_Delete){
-      QueueEventValue (XBE_CTRL, XBCK_DELETE);
-    }
-    
-  }
-    
-  
-} /* HandleAsciiKey */
-
+  /* if chat input is active, expect character event */
+} /* HandleChatKey */
+ 
 /*
- * Handle X11-KEyboard-Event by looking up keysymbol name
+ * Handle Keyboard-Event by looking up ascii value of key
  */
 static void
-HandleKeysymKey (XKeyEvent *xkey)
+HandleAsciiKey(SDL_KeyboardEvent *KbEvent)
 {
-  KeySym keySym;
-  /* look up key smybol (lower case only) */
-  keySym = XLookupKeysym (xkey, 0);
-  if (keySym == XK_Escape) {
-    QueueEventAtom (XBE_KEYSYM, ATOM_INVALID);
-  } else if (keySym != NoSymbol) {
-    char *keyName = XKeysymToString (keySym);
-    if (NULL != keyName) {
-      QueueEventAtom (XBE_KEYSYM, GUI_StringToAtom (keyName) );
+  
+  SDLKey   keyCode;
+  char buf[8];
+  keyCode = KbEvent->keysym.sym;
+  int len; 
+  if ( isprint(keyCode) ) {
+    /* printable character */
+    QueueEventValue( XBE_ASCII, keyCode );
+  } else {
+    /* control key */
+    switch (keyCode) {
+    case SDLK_BACKSPACE: QueueEventValue (XBE_CTRL, XBCK_BACKSPACE); break;
+    case SDLK_ESCAPE:    QueueEventValue (XBE_CTRL, XBCK_ESCAPE);    break;
+    case SDLK_RETURN:    QueueEventValue (XBE_CTRL, XBCK_RETURN);    break;
+    default: break;
     }
   }
-} /* HandleKeysymKey */
+  
+}
 
 /*
- * Handle X11 Events
+ * Handle Keyboard-Event by looking up keysymbol name
  */
 static void
-HandleX11Event (XEvent *xev)
+HandleKeysymKey(SDL_KeyboardEvent *KbEvent)
+{
+  SDLKey keyCode;
+  keyCode = KbEvent->keysym.sym;
+  if (keyCode == SDLK_ESCAPE) {
+    QueueEventAtom (XBE_KEYSYM, ATOM_INVALID);
+  } else {
+    XBAtom atom = VirtualKeyToAtom (keyCode);
+    if (ATOM_INVALID != atom) {
+      QueueEventAtom (XBE_KEYSYM, atom);
+    }
+  }
+}
+
+
+
+/*
+ * Handle SDL Events
+ */
+static void
+HandleSDLEvent(SDL_Event *event)
 {
   BMPlayer         *ps;
   int counter=0,numofplayers;
-  switch (xev->type) {
-    /* window is iconfied */
-  case UnmapNotify:
-    iconified = TRUE;
-    break;
-
-    /* window is mapped again */
-  case MapNotify:
-    iconified = FALSE;
-    break;
-
-    /* part of the window was exposed */
-  case Expose:
-    GUI_FlushPixmap(FALSE);
-    break;
-    
-    /* a key was pressed */
-  case KeyPress:
-    switch (keyboardMode) {
-    case KB_MENU:
-      
-      if(GetChatMode()>0)
-	HandleAsciiKey (&xev->xkey); 
-      else
-	HandleMenuKey   (&xev->xkey); 
+  
+  switch(event->type)
+  {
+  case SDL_KEYDOWN:
+    switch (keyboardMode) { 
+    case KB_CHAT:
+      (void) HandleChatKey (&event->key);
       break;
-    case KB_XBLAST:  
-      numofplayers=GetNumOfPlayers();
-      for (ps = player_stat,counter=0; ps < player_stat + numofplayers; ps ++,counter++) {
-	  if (ps->local) {
-	    break;
-      	  }
-	}
-      //      Dbg_Out(" Chatmode %i \n",ps->chatmode);
-      if(ps->chatmode==1){
-	HandleAsciiKey (&xev->xkey); 
-      }
-      // else 
-       HandleXBlastKey (&xev->xkey); break;
-    case KB_ASCII:  HandleAsciiKey  (&xev->xkey); break;
-    case KB_KEYSYM: HandleKeysymKey (&xev->xkey); break;
-    default:        break;
+    case KB_MENU:   HandleMenuKey   (&event->key); break;
+    case KB_XBLAST: HandleXBlastKey (&event->key); break;
+    case KB_ASCII:  HandleAsciiKey  (&event->key); break;
+    case KB_KEYSYM: HandleKeysymKey (&event->key); break;
+    default: break;
     }
-    break;
 
-    /* a key was released */
-  case KeyRelease:
+  case SDL_KEYUP:
     switch (keyboardMode) {
-    case KB_XBLAST: HandleXBlastKey (&xev->xkey); break;
-    default:        break;
+    case KB_XBLAST: HandleXBlastKey (&event->key); break;
+    default: break;
     }
     break;
-
-    /* a mouse button has been pressed */
-  case ButtonPress:
-    switch (xev->xbutton.button) {
-    case Button1: QueueEventPos (XBE_MOUSE_1, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
-    case Button2: QueueEventPos (XBE_MOUSE_3, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
-    case Button3: QueueEventPos (XBE_MOUSE_2, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
-    default:      break;
+  case SDL_MOUSEMOTION:
+    QueueEventPos (XBE_MOUSE_MOVE, event->motion.x / BASE_X, event->motion.y / BASE_Y);
+    break;
+  case SDL_MOUSEBUTTONUP:
+    break;
+  case SDL_MOUSEBUTTONDOWN:
+    switch (event->button.button) {
+    case SDL_BUTTON_LEFT:
+      QueueEventPos (XBE_MOUSE_1,event->button.x / BASE_X, event->button.y / BASE_Y);
+      break;
+    case SDL_BUTTON_RIGHT:
+      QueueEventPos (XBE_MOUSE_2, event->button.x / BASE_X, event->button.y / BASE_Y);
+      break;
+    case SDL_BUTTON_MIDDLE:
+      QueueEventPos (XBE_MOUSE_3, event->button.x / BASE_X, event->button.y / BASE_Y);
+      break;
+    default: break;
     }
     break;
-  case ButtonRelease:
-    switch (xev->xbutton.button) {
-    case Button1: QueueEventPos (XBE_RMOUSE_1, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
-    case Button2: QueueEventPos (XBE_RMOUSE_3, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
-    case Button3: QueueEventPos (XBE_RMOUSE_2, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y); break;
-    default:      break;
-    }
+  case SDL_JOYAXISMOTION:
+  case SDL_JOYBALLMOTION:
+  case SDL_JOYHATMOTION:
+  case SDL_JOYBUTTONDOWN:
+  case SDL_JOYBUTTONUP:
+    if(keyboardMode == KB_MENU)
+      HandleMenuJoystick(event);
+    else
+      HandleXBlastJoystick(event);
     break;
-    /* the mouse pointer has been moved */
-  case MotionNotify:
-    QueueEventPos (XBE_MOUSE_MOVE, xev->xmotion.x / BASE_X, xev->xmotion.y / BASE_Y);
+  case SDL_QUIT:
+//    printf("quit event detected\n");
+    exit(1);
+  default:
+    GUI_FlushPixmap(XBFalse);
     break;
-  }
-} /* HandleX11Event */
+  };
+}
 
 /*
  * check application and poll timer
@@ -633,32 +663,35 @@ XBEventCode
 GUI_WaitEvent (XBEventData *data)
 {
   XBEventCode     ecode;
-  int      	  i, num_queued;
-  XEvent   	  xev;
+//  SDL_Event event; /* Event structure */
+  //  XEvent   	  xev;
   struct timeval *timeout;
 
   /* only if there are no events in our xblast event queue */
-  // while (XBE_NONE == (ecode = NextEvent (data) ) ) {
+  while (XBE_NONE == (ecode = NextEvent (data) ) ) {
     /* wird sind schon Timeout */
     timeout = HandleTimeout (XBFalse);
     /* are their any X11-Events in the Queue */	
-    //XFlush(dpy);
-    /*    num_queued = XEventsQueued (dpy, QueuedAlready);
-    for (i = 0; i < num_queued; i ++) {
-      XNextEvent (dpy, &xev);
-      HandleX11Event (&xev);
+
+    /* Check for events */
+    /* Loop until there are no events left on the queue */
+    while(SDL_PollEvent(&event)){
+      HandleSDLEvent(&event);
     }
-    if (SelectSockets (keyboardMode, timeout)) {
-      int num_queued = XEventsQueued (dpy, QueuedAfterReading);
-      for (i = 0; i < num_queued; i ++) {
-	XNextEvent (dpy, &xev);
-	HandleX11Event (&xev);
+
+    /*  if (SelectSockets (keyboardMode, timeout)) {
+
+      while(SDL_PollEvent(&event)){
+        HandleSDLEvent(&event);
       }
-      }*/
-    //   }
+      
+    }
+    */
+  }
   /* we have an event, return it */
   return ecode;
 } /* WaitEvent */
+
 
 /*
  * xblast main event routine
@@ -667,13 +700,8 @@ XBEventCode
 GUI_PeekEvent (XBEventData *data)
 {
   XBEventCode     ecode;
-  int      	  i, num_queued;
-  XEvent   	  xev;
+//  SDL_Event event; /* Event structure */
   struct timeval *timeout;
-	Window u1; int u2;
-	Window current_win;
-	int x, y;
-	unsigned int mask;
 
   /* only if there are no events in our xblast event queue */
   if (XBE_NONE != (ecode = NextEvent (data) ) ) {
@@ -681,22 +709,21 @@ GUI_PeekEvent (XBEventData *data)
   }
   /* wird sind schon Timeout */
   timeout = HandleTimeout (XBTrue);
-  /* are their any X11-Events in the Queue */
-  num_queued = XEventsQueued (dpy, QueuedAlready);
-  for (i = 0; i < num_queued; i ++) {
-    XNextEvent (dpy, &xev);
-    XQueryPointer(dpy, win, &u1, &current_win,
-		  &u2, &u2, &x, &y, &mask);
-    HandleX11Event (&xev);
+  /* are their any X11-Events in the Queue */	
+  
+  /* Check for events */
+  /* Loop until there are no events left on the queue */
+  while(SDL_PollEvent(&event)){
+    HandleSDLEvent(&event);
   }
-  /* if (SelectSockets (keyboardMode, timeout)) {
-    int num_queued = XEventsQueued (dpy, QueuedAfterReading);
-    for (i = 0; i < num_queued; i ++) {
-      XNextEvent (dpy, &xev);
-      HandleX11Event (&xev);
+  /* 
+  if (SelectSockets (keyboardMode, timeout)) {
+    
+    while(SDL_PollEvent(&event)){
+      HandleSDLEvent(&event);
     }
-    }*/
-  /* we have check everything now return event if any */
+    
+    } */ /* we have check everything now return event if any */
   return NextEvent (data);
 } /* WaitEvent */
 
@@ -706,14 +733,7 @@ GUI_PeekEvent (XBEventData *data)
 void 
 GUI_Sync (void)
 {
-	SDL_Event event;
- 	
-	/*  if ( SDL_WaitEvent(&event) < 0 ) {
-			fprintf(stderr, "SDL_PullEvent() error: %s\n",
-								SDL_GetError());
-
-
-								}*/
+  //That was easy.
 } /* GUI_Sync */
 
 /*
@@ -722,7 +742,13 @@ GUI_Sync (void)
 void
 GUI_Bell (void)
 {
-  XBell (dpy, BELL_VOLUME);
+#ifdef WIN32
+//  #include "windows.h"
+  MessageBeep(0);
+#else
+  fputc('\a', stderr);
+  fflush(stderr);
+#endif
 } /* GUI_Bell */
 
 /*

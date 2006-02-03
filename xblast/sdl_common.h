@@ -24,8 +24,8 @@
 #ifndef XBLAST_SDL_COMMON_H
 #define XBLAST_SDL_COMMON_H
 
-#include <SDL/SDL.h>
-#include <SDL/SDL_endian.h>
+#include <SDL.h>
+//#include <SDL_endian.h>
 
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
 #define RMASK 0x0000FF
@@ -47,12 +47,7 @@
  * global variables
  */
 extern SDL_Surface *screen;
-
-
-/* extern HANDLE      instance; */
-/* extern HWND        window; */
-/* extern HBITMAP     pix; */
-/* extern HPALETTE    palette; */
+extern SDL_Surface *pix;
 
 extern const char *xblastClass;
 

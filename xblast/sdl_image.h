@@ -24,7 +24,7 @@
 #define _SDL_IMAGE_H
 
 #include "sdl_common.h"
-#include <SDL/SDL.h>
+#include <SDL.h>
 
 #include "xblast.h"
 #include "color.h"

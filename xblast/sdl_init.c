@@ -1,3 +1,4 @@
+
 /* Test out the window manager interaction functions */
 
 #include <stdio.h>
@@ -10,9 +11,11 @@
 #include "version.h"
 #include "sdl_common.h"
 #include "sdl_image.h"
-SDL_Surface *screen=NULL;
 /* Is the cursor visible? */
 static int visible = 1;
+static Uint8  video_bpp;
+static Uint32 video_flags = 0;
+
 
 SDL_Surface *LoadIconSurface(char *file, Uint8 **maskp)
 {
@@ -20,23 +23,23 @@ SDL_Surface *LoadIconSurface(char *file, Uint8 **maskp)
 	Uint8       *pixels;
 	Uint8       *mask;
 	int          mlen, i, j;
-
+    
 	*maskp = NULL;
-
+    
 	/* Load the icon surface */
 	icon = SDL_LoadBMP(file);
 	if ( icon == NULL ) {
 		fprintf(stderr, "Couldn't load %s: %s\n", file, SDL_GetError());
 		return(NULL);
 	}
-
+    
 	/* Check width and height 
-	if ( (icon->w%8) != 0 ) {
-		fprintf(stderr, "Icon width must be a multiple of 8!\n");
-		SDL_FreeSurface(icon);
-		return(NULL);
-	}
-*/
+       if ( (icon->w%8) != 0 ) {
+       fprintf(stderr, "Icon width must be a multiple of 8!\n");
+       SDL_FreeSurface(icon);
+       return(NULL);
+       }
+    */
     
     
 	if ( icon->format->palette == NULL ) {
@@ -44,10 +47,10 @@ SDL_Surface *LoadIconSurface(char *file, Uint8 **maskp)
 		SDL_FreeSurface(icon);
 		return(NULL);
 	}
-
+    
 	/* Set the colorkey */
 	SDL_SetColorKey(icon, SDL_SRCCOLORKEY, *((Uint8 *)icon->pixels));
-
+    
 	/* Create the mask */
 	pixels = (Uint8 *)icon->pixels;
 	printf("Transparent pixel: (%d,%d,%d)\n",
@@ -122,14 +125,14 @@ void HotKey_Quit(void)
 
 int FilterEvents(const SDL_Event *event)
 {
-	static int reallyquit = 0;
+    static int reallyquit = 0;
 
-	switch (event->type) {
+    switch (event->type) {
 
-		case SDL_ACTIVEEVENT:
-			/* See what happened */
-			printf("App %s ",
-				event->active.gain ? "gained" : "lost");
+    case SDL_ACTIVEEVENT:
+        /* See what happened */
+        printf("App %s ",
+               event->active.gain ? "gained" : "lost");
 			if ( event->active.state & SDL_APPACTIVE )
 				printf("active ");
 			if ( event->active.state & SDL_APPMOUSEFOCUS )
@@ -211,47 +214,29 @@ int FilterEvents(const SDL_Event *event)
 	}
 }
 
-static Uint8  video_bpp;
-static Uint32 video_flags;
 
-int SetVideoMode(int w, int h)
+static int 
+SetVideoMode(int w, int h)
 {
-	int i;
-	Uint8 *buffer;
-	SDL_Color palette[256];
-
+    /* screen is a global variable defined in sdl_common.c */
 	screen = SDL_SetVideoMode(w, h, video_bpp, video_flags);
 	if (  screen == NULL ) {
 		fprintf(stderr, "Couldn't set %dx%dx%d video mode: %s\n",
-					w, h, video_bpp, SDL_GetError());
+                w, h, video_bpp, SDL_GetError());
 		return(-1);
 	}
-	printf("Running in %s mode\n", screen->flags & SDL_FULLSCREEN ?
-						"fullscreen" : "windowed");
 
-	/* Set the surface pixels and refresh! */
-	for ( i=0; i<256; ++i ) {
-		palette[i].r = 255-i;
-		palette[i].g = 255-i;
-		palette[i].b = 255-i;
-	}
-	SDL_SetColors(screen, palette, 0, 256);
-	if ( SDL_LockSurface(screen) < 0 ) {
-		fprintf(stderr, "Couldn't lock display surface: %s\n",
-							SDL_GetError());
-		return(-1);
-	}
-	buffer = (Uint8 *)screen->pixels;
-	for ( i=0; i<screen->h; ++i ) {
-		memset(buffer,(i*255)/screen->h,
-				screen->w*screen->format->BytesPerPixel);
-		buffer += screen->pitch;
-	}
-	SDL_UnlockSurface(screen);
-	SDL_UpdateRect(screen, 0, 0, 0, 0);
+    if(!screen->flags) {
+        printf("No hardware support.\n");
+    }
+
+	printf("Running in %s mode\n", screen->flags & SDL_FULLSCREEN ? 
+           "fullscreen" : "windowed");
 
 	return(0);
 }
+
+
 static XBBool
 InitDisplay()
 {
@@ -261,21 +246,49 @@ InitDisplay()
 	Uint8 *icon_mask;
 	int parsed;
 	int w, h;
+    const SDL_VideoInfo *videoInfo;
+    Uint32 *info;
 
-	if ( SDL_Init(SDL_INIT_VIDEO) < 0 ) {
-		fprintf(stderr,
-			"Couldn't initialize SDL: %s\n", SDL_GetError());
-		exit(1);
+	if ( SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO) != 0 ) {
+      fprintf(stderr,
+              "Couldn't initialize SDL: %s\n", SDL_GetError());
+      exit(1);
 	}
 	atexit(SDL_Quit);
 
-	/* Check command line arguments */
-	w = 640;
-	h = 480;
-	video_bpp = 8;
-	video_flags = SDL_SWSURFACE;
-	parsed = 1;
+    videoInfo = SDL_GetVideoInfo();
+    printf("Hardware available:...............................%s\n", videoInfo->hw_available?"yes" : "no");
+    printf("Window manager_available:.........................%s\n", videoInfo->wm_available?"yes" : "no");
+    printf("Hardware to hardware blits accelerated?:..........%s\n", videoInfo->blit_hw?"yes" : "no");
+    printf("Hardware to hardware colorkey blits accelerated?:.%s\n", videoInfo->blit_hw_CC?"yes" : "no");
+    printf("Hardware to hardware alpha blits accelerated?:....%s\n", videoInfo->blit_hw_A?"yes" : "no");
+    printf("Software to hardware blits accelerated?:..........%s\n", videoInfo->blit_sw?"yes" : "no");
+    printf("Software to hardware colorkey blits accelerated?:.%s\n", videoInfo->blit_sw_CC?"yes" : "no");
+    printf("Software to hardware alpha blits accelerated?:....%s\n", videoInfo->blit_sw_A?"yes" : "no");
+    printf("Color fills accelerated?:.........................%s\n", videoInfo->blit_fill?"yes" : "no");
+    printf("Total amount of video memory in Kilobytes:........%d\n", videoInfo->video_mem);
+    
+    printf("Display pixel format:\n");
+    printf("  Bits per pixel:.%d\n",   videoInfo->vfmt->BitsPerPixel);
+    printf("  Rmask:..........%08x\n", videoInfo->vfmt->Rmask);
+    printf("  Gmask:..........%08x\n", videoInfo->vfmt->Gmask);
+    printf("  Bmask:..........%08x\n", videoInfo->vfmt->Bmask);
+    printf("  Amask:..........%08x\n", videoInfo->vfmt->Amask);
+    printf("  Colorkey:.......%08x\n", videoInfo->vfmt->colorkey);
+    printf("  Alpha:..........%08x\n", videoInfo->vfmt->alpha);
 
+    /* Try Hardware surfaces if available. */
+    video_flags |= (videoInfo->hw_available ? SDL_HWSURFACE : SDL_SWSURFACE);
+    video_flags |= (videoInfo->hw_available ? SDL_DOUBLEBUF : 0);
+    /* RLE encoding increases speed when blitting transparent surfaces. */
+    video_flags |= SDL_RLEACCEL;
+    /* Use current videomode for resolution. This is the idel format. */
+    video_bpp = videoInfo->vfmt->BitsPerPixel;
+
+	/* Check command line arguments */
+	w = PIXW;
+	h = PIXH+SCOREH;
+	parsed = 1;
 
 	/* Set the icon -- this must be done before the first mode set */
 	/*	icon = LoadIconSurface("icon.bmp", &icon_mask);
@@ -286,16 +299,21 @@ InitDisplay()
 		free(icon_mask);
 	*/
 	/* Set the title bar */
-		title = "XBlast TNT " VERSION_STRING;
-	SDL_WM_SetCaption(title, "XBlast TNT");
-
+    title = "XBlast TNT " VERSION_STRING;
+    SDL_WM_SetCaption(title, "XBlast TNT");
+    
 	/* See if it's really set */
 	SDL_WM_GetCaption(&title, NULL);
-
+    
 	/* Initialize the display */
 	if ( SetVideoMode(w, h) < 0 ) {
 		return(1);
 	}
+
+    /* Set the color key. Experimental. */
+    /* TODO: Test effects of SDL_SRCCOLORKEY flag */
+    SDL_SetColorKey(screen, SDL_RLEACCEL, SDL_MapRGB(screen->format, 0xFF, 0xFF, 0xFF));
+
 
 	/* Set an event filter that discards everything but QUIT */
 	//SDL_SetEventFilter(FilterEvents);
@@ -313,11 +331,21 @@ GUI_Init (int argc, char *argv[])
     return XBFalse;
   }
   /* now setup image loading */
-  if (! InitImage () ) {
+  /* if (! InitImage () ) {
+    return XBFalse;
+    }*/
+  if(!InitKeysym() ) {
+    return XBFalse;
+  }
+  if(!InitEvent() ) {
     return XBFalse;
   }
   /* now create pixmap for double bufferung */
   if (! InitPixmap () ) {
+    return XBFalse;
+  }
+  /* now create pixmap for double bufferung */
+  if (! InitSprites () ) {
     return XBFalse;
   }
   if (! InitFonts ()) {
@@ -333,10 +361,10 @@ GUI_Init (int argc, char *argv[])
 void
 GUI_Finish (void)
 {
-	return(255);
+	
 } /* GUI_Finish */
 void
 GUI_OnQuit () 
 {
-	return(255);
+	
 } /* GUI_OnQuit */

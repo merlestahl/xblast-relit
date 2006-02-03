@@ -26,7 +26,7 @@
 #include "color.h"
 #include "sdl_common.h"
 #include <string.h>
-#include <SDL/SDL_image.h>
+#include <SDL_image.h>
 
 
 /*
@@ -99,7 +99,7 @@ AddExtension(const char *Filename,
   size_t FilenameLength, ExtensionLength;
   
   /* Check if last character is a path separator "/" */
-  FilenameLength     = strlen(Filename);
+  FilenameLength  = strlen(Filename);
   ExtensionLength = strlen(Extension);
   
   /* 1 "." char + 1 string terminating NULL = 2 */
@@ -112,25 +112,6 @@ AddExtension(const char *Filename,
   strcat(result, ".");
   strcat(result, Extension);
   return result;
-};
-
-
-/*
- * library function: ConvertToScreenSurface
- * description:      Convert a given surface to the same
- *                   pixel format used by the screen.
- * parameters:       - Surface to convert.
- * return value:     Converted surface.
- */
-static SDL_Surface *
-ConvertToScreenSurface(SDL_Surface *src) {
-  SDL_Surface *bitmap = NULL;
-  bitmap = SDL_ConvertSurface(src, screen->format, SDL_HWSURFACE);
-  if(!bitmap) {
-    fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
-    return NULL;
-  };
-  return bitmap;
 };
 
 
@@ -152,8 +133,9 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
   unsigned char *pixels = NULL;
 
   // Create new empty surface with correct dimensions
-  temp = SDL_CreateRGBSurface(SDL_HWSURFACE, width, height, 24,
-                                    RMASK, GMASK, BMASK, 0);
+  temp = SDL_CreateRGBSurface(screen->flags, 
+                              width, height, 
+                              24, RMASK, GMASK, BMASK, 0);
 
   // Copy all pixels from data to surface.
   SDL_LockSurface(temp);
@@ -164,7 +146,7 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
   };
   SDL_UnlockSurface(temp);
 
-  bitmap = ConvertToScreenSurface(temp);
+  bitmap = SDL_DisplayFormat(temp);
   SDL_FreeSurface(temp);
   return bitmap;
 
@@ -195,7 +177,9 @@ ReadPbmBitmap (const char *path, const char *filename)
     return NULL;
   };
   
-  bitmap = ConvertToScreenSurface(temp);
+  bitmap = SDL_DisplayFormat(temp);
+  free(tempAbsFilename);
+  free(absFilename);
   SDL_FreeSurface(temp);
   return bitmap;
 
@@ -225,7 +209,10 @@ ReadRgbPixmap (const char *path, const char *filename)
     return NULL;
   };
   
-  bitmap = ConvertToScreenSurface(temp);
+  bitmap = SDL_DisplayFormat(temp);
+  assert(bitmap);
+  free(tempAbsFilename);
+  free(absFilename);
   SDL_FreeSurface(temp);
   return bitmap;
 
@@ -271,7 +258,7 @@ ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, X
 } /* ReadCchPixmap */
 
 
-/*
+/**
  * library function: ReadEpmPixmap
  * description:      create a bitmap from a ppm file (using red as bg, green as add 
  *                   and white as highlight)
@@ -301,11 +288,6 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
     return NULL;
   }
 
-  tempAbsFilename = CatPathAndFilename(path, filename);
-  absFilename = AddExtension(tempAbsFilename, "pbm");
-
-  mask  = IMG_Load(absFilename);
-  SDL_SetColorKey(mask, SDL_SRCCOLORKEY, 1);
   
   /* check depth */
   if (depth < n_colors) {
@@ -316,12 +298,26 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
   assert (ppm != NULL);
   /* convert color */
   EpmToPpm (epm, ppm, width, height, n_colors, color);
-
   bitmap = BitmapFromRGBPixel(ppm, width, height);
 
-  SDL_BlitSurface(mask, NULL, bitmap, NULL);
+
+  tempAbsFilename = CatPathAndFilename(path, filename);
+  absFilename = AddExtension(tempAbsFilename, "pbm");
+
+  mask  = IMG_Load(absFilename);
+  /* Some epm files dont have a companion mask file */
+  if(NULL != mask) {
+    SDL_SetColorKey(mask, SDL_SRCCOLORKEY, 1);
+    SDL_BlitSurface(mask, NULL, bitmap, NULL);
+  }
   SDL_SetColorKey(bitmap, SDL_SRCCOLORKEY, SDL_MapRGB(bitmap->format, 0xFF, 0xFF, 0xFF));
-  SDL_FreeSurface(mask);
+  free(tempAbsFilename);
+  free(absFilename);
+  free(epm);
+  free(ppm);
+  if(NULL != mask) {
+    SDL_FreeSurface(mask);
+  }
 
   if(!bitmap) {
     fprintf(stderr, "Could not create bitmap (%s)", SDL_GetError());
@@ -330,7 +326,6 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
   
   return bitmap;
 } /* ReadEpmPixmap */
-
 
 
 /*

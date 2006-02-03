@@ -20,36 +20,38 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "x11c_tile.h"
+#include "sdl_tile.h"
 #include "gui.h"
 
-#include "x11_common.h"
-#include "x11c_image.h"
-#include "x11c_sprite.h"
-#include "x11_config.h"
+#include "sdl_common.h"
+#include "sdl_image.h"
+#include "sdl_sprite.h"
+#include "sdl_config.h"
 
 #include "geom.h"
 #include "image.h"
 #include "cfg_player.h"
+#include "debug.h"
 
 /*
  * local variables
  */
 #define MAX_LEDS 5 // 2+3 XBCC
 
-static GC gcDrawBlock;
+SDL_Surface *ClearPix;
 
-static SDL_Surface *  pixBlock[MAX_TILE];
-static SDL_Surface *  pixExplBlock[MAX_EXPLOSION];
-static SDL_Surface *  pixLeds[MAX_LEDS];
-static SDL_Surface *  pixScore[MAX_SCORE_TILES];
+static SDL_Surface *pixBlock[MAX_TILE];
+static SDL_Surface *pixLeds[MAX_LEDS];
+static SDL_Surface *pixScore[MAX_SCORE_TILES];
+static SDL_Surface *pixExplBlock[MAX_EXPLOSION];
 
-static SDL_Surface * voidList[MAZE_W*(MAZE_H+2)];
-static SDL_Surface *voidLast = voidList;
-static SDL_Surface  blockList[MAX_TILE][MAZE_W*(MAZE_H+2)];
-static SDL_Surface *blockLast[MAX_TILE];
-static SDL_Surface explList[MAX_EXPLOSION][MAZE_W*(MAZE_H+2)];
-static SDL_Surface *explLast[MAX_EXPLOSION] = {
+static SDL_Rect voidList[MAZE_W*(MAZE_H+2)];
+static SDL_Rect blockList[MAX_TILE][MAZE_W*(MAZE_H+2)];
+static SDL_Rect explList[MAX_EXPLOSION][MAZE_W*(MAZE_H+2)];
+
+static SDL_Rect *voidLast = voidList;
+static SDL_Rect *blockLast[MAX_TILE];
+static SDL_Rect *explLast[MAX_EXPLOSION] = {
   explList[0],
   explList[1],
   explList[2],
@@ -68,6 +70,8 @@ static SDL_Surface *explLast[MAX_EXPLOSION] = {
   explList[15],
 };
 
+
+
 /*
  * 
  */
@@ -75,43 +79,43 @@ XBBool
 InitTiles (void)
 {
   const CFGColor *cfgColor;
-  XGCValues       xgcv;
   int             i;
+  SDL_Surface *temp;
 
   /* load config */
   cfgColor = GetColorConfig ();
   assert (cfgColor != NULL);
   /* init led tiles  */
-  for (i = 0; i < 2; i ++) {
-    pixLeds[i] = ReadCchPixmap (imgPathScore, imgFileScoreLed[i], COLOR_BLACK, cfgColor->statusFg, cfgColor->statusLed);
-    if (None == pixLeds[i]) {
-      return XBFalse;
-    }
-  }
-  // XBCC fuck colorconfig
+  i=0;
+  pixLeds[0] = ReadCchPixmap (imgPathScore, imgFileScoreLed[i++], COLOR_BLACK, cfgColor->statusFg, cfgColor->statusLed);
+  pixLeds[1] = ReadCchPixmap (imgPathScore, imgFileScoreLed[i++], COLOR_BLACK, cfgColor->statusFg, cfgColor->statusLed);   
   pixLeds[2] = ReadCchPixmap (imgPathScore, imgFileScoreLed[1], COLOR_BLACK, cfgColor->statusFg, COLOR_RED);
   pixLeds[3] = ReadCchPixmap (imgPathScore, imgFileScoreLed[1], COLOR_BLACK, cfgColor->statusFg, COLOR_ORANGE);
   pixLeds[4] = ReadCchPixmap (imgPathScore, imgFileScoreLed[1], COLOR_BLACK, cfgColor->statusFg, COLOR_BLUE);  
-  // -XBCC
+
   /* init other score tiles */
   for (i = 0; i < SBDead ; i ++) {
     pixScore[i] = ReadCchPixmap (imgPathScore, imgFileScoreTile[i], COLOR_BLACK, cfgColor->statusFg, cfgColor->statusBg);
-    if (None == pixScore[i]) {
+    if (NULL == pixScore[i]) {
       return XBFalse;
     }
   }
-  /* gc : draw block */
-  xgcv.fill_style = FillTiled;
-  gcDrawBlock     = XCreateGC(dpy, pix, GCFillStyle, &xgcv );
-  /* zero block and explosion tiles */
+  
+  /* init drawing lists */
   for (i = 0; i < MAX_TILE; i ++) {
-    pixBlock[i]  = None;
+    pixBlock[i]  = NULL;
     blockLast[i] = &blockList[i][0];
   }
+
   for (i = 0; i < MAX_EXPLOSION; i ++) {
-    pixExplBlock[i] = None;
-    explLast[i]     = &explList[i][0];
+    explLast[i]     = explList[i];
   }
+
+  temp = ReadCchPixmap(imgPathMisc, imgFileTitle, COLOR_BLACK, COLOR_GRAY_75, COLOR_MIDNIGHT_BLUE);
+  ClearPix = SDL_DisplayFormat(temp);
+  SDL_FreeSurface(temp);
+
+
   return XBTrue;
 } /* InitTiles */
 
@@ -133,19 +137,21 @@ GUI_DrawBlock (int x, int y, int block)
   assert (block < MAX_TILE);
 
   if (block >= 0) {
-    blockLast[block]->x      = x*BLOCK_WIDTH;
-    blockLast[block]->y      = y*BLOCK_HEIGHT;
-    blockLast[block]->width  = BLOCK_WIDTH;
-    blockLast[block]->height = BLOCK_HEIGHT;
+    // fprintf(stderr," block %i %i %i %p %i %i\n",x,y,block,blockLast[block],
+    //	    x*BLOCK_WIDTH,y*BLOCK_HEIGHT);
+    (blockLast[block])->x      = x*BLOCK_WIDTH;
+    (blockLast[block])->y      = y*BLOCK_HEIGHT;
+    (blockLast[block])->w      = BLOCK_WIDTH;
+    (blockLast[block])->h      = BLOCK_HEIGHT;
 
-    blockLast[block] ++;
+    (blockLast[block])++;
   } else {
-    voidLast->x      = x*BLOCK_WIDTH;
-    voidLast->y      = y*BLOCK_HEIGHT;
-    voidLast->width  = BLOCK_WIDTH;
-    voidLast->height = BLOCK_HEIGHT;
+    (voidLast)->x      = x*BLOCK_WIDTH;
+    (voidLast)->y      = y*BLOCK_HEIGHT;
+    (voidLast)->w      = BLOCK_WIDTH;
+    (voidLast)->h      = BLOCK_HEIGHT;
 
-    voidLast ++;
+    (voidLast)++;
   }
 } /* GUI_DrawBlock */
 
@@ -158,13 +164,28 @@ GUI_DrawExplosion (int x, int y, int block)
   assert (block >= 0);
   assert (block < MAX_EXPLOSION);
   
-  explLast[block]->x      = x*BLOCK_WIDTH;
-  explLast[block]->y      = y*BLOCK_HEIGHT;
-  explLast[block]->width  = BLOCK_WIDTH;
-  explLast[block]->height = BLOCK_HEIGHT;
+  (explLast[block])->x      = x*BLOCK_WIDTH;
+  (explLast[block])->y      = y*BLOCK_HEIGHT;
+  (explLast[block])->w      = BLOCK_WIDTH;
+  (explLast[block])->h      = BLOCK_HEIGHT;
   
-  explLast[block] ++;
+   (explLast[block])++;
 } /* GUI_DrawExplosion */
+
+
+/*
+ *
+ */
+static void
+MultiBlt (SDL_Surface *img, SDL_Rect *rect, int n_rect)
+{
+  int i;
+  for (i = 0; i < n_rect; i++)
+  {
+      SDL_BlitSurface(img, NULL, screen, &rect[i]);
+  }
+} /* MultiBlt */
+
 
 /* 
  *
@@ -172,32 +193,31 @@ GUI_DrawExplosion (int x, int y, int block)
 void
 GUI_FlushBlocks (void)
 {
-  int i;
-
+  int i,j;
+  
   /* void blocks */
   if (voidLast != voidList) {
-    XFillRectangles (dpy, pix, gcClearPix, voidList, voidLast - voidList);
+    MultiBlt (ClearPix, voidList, voidLast - voidList);
     voidLast = voidList;
   }
   /* normal blocks */
   for (i=0; i<MAX_TILE; i++) {
-    if (pixBlock[i]  != None &&
-	blockLast[i] != blockList[i]) {
-      XSetTile(dpy, gcDrawBlock, pixBlock[i]);
-      XFillRectangles(dpy, pix, gcDrawBlock, blockList[i], blockLast[i] - blockList[i]);
+    if (pixBlock[i] != NULL && blockLast[i] != blockList[i]) {
+      MultiBlt (pixBlock[i], blockList[i], blockLast[i] - blockList[i]);
     }
     blockLast[i] = blockList[i];
   }
   /* explosion blocks */
   for (i=0; i<MAX_EXPLOSION; i++) {
-    if (pixExplBlock[i] != None) {
+    if (pixExplBlock[i] != NULL) {
       if (explLast[i] != explList[i]) {
-	XSetTile(dpy, gcDrawBlock, pixExplBlock[i]);
-	XFillRectangles(dpy, pix, gcDrawBlock, explList[i], explLast[i] - explList[i]);
+        MultiBlt (pixExplBlock[i], explList[i], explLast[i] - explList[i]);
 	explLast[i] = explList[i];
       }
     }
   }
+
+
 } /* GUI_FlushBlocks */
 
 /*
@@ -208,13 +228,14 @@ GUI_LoadBlockRgb (int id, const char *name)
 {
   assert (id >= 0);
   assert (id < MAX_TILE);
-  assert (pixBlock[id] == None);
-
+  assert (pixBlock[id] == NULL);
+  
   pixBlock[id] = ReadRgbPixmap (imgPathBlock, name);
-  if(pixBlock[id]==None){
-    fprintf(stderr," Faile to load rgb Block %s.ppm \n",name);
-     pixBlock[id] =ReadRgbPixmap (imgPathBlock, "unknown-file");
+  if(pixBlock[id] == NULL){
+    Dbg_Out(" Faile to load rgb Block %s.ppm \n",name);
+    pixBlock[id] = ReadRgbPixmap (imgPathBlock, "unknown-file");
   }
+  Dbg_Out(" loaded rgb Block %s.ppm \n",name);
 } /* GUI_LoadBlock */
 
 /*
@@ -225,13 +246,14 @@ GUI_LoadBlockCch (int id, const char *name, XBColor fg, XBColor bg, XBColor add)
 {
   assert (id >= 0);
   assert (id < MAX_TILE);
-  assert (pixBlock[id] == None);  
-
+  assert (pixBlock[id] == NULL);  
+  
   pixBlock[id] = ReadCchPixmap (imgPathBlock, name, fg, bg, add);
-  if(pixBlock[id]==None){
-    fprintf(stderr," Faile to load Block %s.ppm \n",name);
+  if(pixBlock[id]==NULL){
+    Dbg_Out(" Faile to load Block %s.ppm \n",name);
     pixBlock[id] = ReadCchPixmap (imgPathBlock, "unknown-file", fg, bg, add);
   }
+  Dbg_Out(" loaded cch Block %s.ppm %i\n",name,id);
 } /* GUI_LoadBlock */
 
 /*
@@ -241,12 +263,19 @@ void
 GUI_InitExplosionBlocks (void)
 {
   int i;
-
+  
   for (i=0; i < MAX_EXPLOSION; i++) {
-    pixExplBlock[i] = XCreatePixmap(dpy, pix, BLOCK_WIDTH, BLOCK_HEIGHT, defDepth);
-    /* draw floor tile into it */
-    XSetTile (dpy, gcDrawBlock, pixBlock[0]);
-    XFillRectangle (dpy, pixExplBlock[i], gcDrawBlock, 0, 0, BLOCK_WIDTH, BLOCK_HEIGHT);
+    pixExplBlock[i] = SDL_CreateRGBSurface(screen->flags,
+                                           BLOCK_WIDTH, 
+                                           BLOCK_HEIGHT, 
+                                           screen->format->BitsPerPixel, 
+                                           screen->format->Rmask, 
+                                           screen->format->Gmask, 
+                                           screen->format->Bmask, 
+                                           screen->format->Amask);
+
+    SDL_BlitSurface(pixBlock[0], NULL, pixExplBlock[i], NULL);
+
     /* now copy explosion into it */
     CopyExplosion (pixExplBlock[i], i);
   }
@@ -261,9 +290,9 @@ GUI_FreeBlock (int in_pix)
   assert (in_pix >= 0);
   assert (in_pix < MAX_TILE);
   /* free pixmap */
-  if (None != pixBlock[in_pix]) {
-    XFreePixmap(dpy, pixBlock[in_pix]);
-    pixBlock[in_pix] = None;
+  if (NULL != pixBlock[in_pix]) {
+    SDL_FreeSurface(pixBlock[in_pix]);
+    pixBlock[in_pix]=NULL;
   }
 } /* GUI_FreeBlock */
 
@@ -276,7 +305,7 @@ GUI_FreeExplosionBlocks (void)
   int i;
   
   for (i = 0; i < MAX_EXPLOSION; i ++ ) {
-    XFreePixmap(dpy, pixExplBlock[i]);
+    SDL_FreeSurface(pixExplBlock[i]);
   }
 } /* GUI_FreeExplosionBlocks */
 
@@ -314,23 +343,25 @@ GUI_LoadPlayerScoreTiles (int player, const CFGPlayerGraphics *config)
 /*
  *
  */
-//#ifdef SMPF
 void 
 GUI_DrawScoreBlock (int x, int y, int block) // SMPF
-     /*#else
-void 
-GUI_DrawScoreBlock (int x, int block)
-#endif*/
 {
   assert (block < MAX_SCORE_TILES);
-  assert (pixScore[block] != None);
+  assert (pixScore[block] != NULL);
 
-  XSetTile (dpy, gcDrawBlock, pixScore[block]);
-  //#ifdef SMPF
-  XFillRectangle (dpy, pix, gcDrawBlock, x*STAT_WIDTH, MAZE_H*BLOCK_HEIGHT+y*STAT_HEIGHT, STAT_WIDTH, STAT_HEIGHT);
-  /*#else
-  XFillRectangle (dpy, pix, gcDrawBlock, x*STAT_WIDTH, MAZE_H*BLOCK_HEIGHT, STAT_WIDTH, STAT_HEIGHT);
-  #endif*/
+  SDL_Rect Rect;
+  
+  Rect.x = x * STAT_WIDTH;
+  #ifdef SMPF
+  Rect.y = MAZE_H * BLOCK_HEIGHT  +  y * STAT_HEIGHT;
+  #else
+  Rect.y = MAZE_H * BLOCK_HEIGHT;
+  #endif
+  Rect.w = pixScore[block]->w;
+  Rect.h = pixScore[block]->h;
+  
+  SDL_BlitSurface(pixScore[block], NULL,screen, &Rect);
+
 } /* GUI_DrawScoreBlock */
 
 /* 
@@ -339,16 +370,24 @@ GUI_DrawScoreBlock (int x, int block)
 void 
 GUI_DrawTimeLed (int x, int block)
 {
-  //  if(block > 1) { block = 1;}
-  assert (block < MAX_LEDS);
-  assert (pixLeds[block] != None);
 
-  XSetTile(dpy, gcDrawBlock, pixLeds[block]);
-#ifdef SMPF
-  XFillRectangle(dpy, pix, gcDrawBlock, x*LED_WIDTH, MAZE_H*BLOCK_HEIGHT + STAT_HEIGHT*2, LED_WIDTH, LED_HEIGHT);
-#else
-  XFillRectangle(dpy, pix, gcDrawBlock, x*LED_WIDTH, MAZE_H*BLOCK_HEIGHT + STAT_HEIGHT  , LED_WIDTH, LED_HEIGHT);
-#endif
+  assert (block >= 0);
+   assert (block < 5);
+  assert (pixLeds[block] != NULL);
+
+  SDL_Rect Rect;
+  
+  Rect.x = x * LED_WIDTH;
+  #ifdef SMPF
+  Rect.y = MAZE_H*BLOCK_HEIGHT + STAT_HEIGHT*2;
+  #else
+  Rect.y = MAZE_H*BLOCK_HEIGHT + STAT_HEIGHT;
+  #endif
+  Rect.w = pixLeds[block]->w;
+  Rect.h = pixLeds[block]->h;
+
+  SDL_BlitSurface(pixLeds[block], NULL,screen, &Rect);
+
 } /* GUI_DrawTimeLed  */
 
 /*
