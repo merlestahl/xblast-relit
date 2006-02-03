@@ -9,6 +9,7 @@
 #include "image.h"
 #include "geom.h"
 #include "version.h"
+#include "cfg_xblast.h"
 #include "sdl_common.h"
 #include "sdl_image.h"
 #include "sdl_keysym.h"
@@ -81,6 +82,17 @@ SDL_Surface *LoadIconSurface(char *file, Uint8 **maskp)
         }
 	*maskp = mask;
 	return(icon);
+}
+
+void SetupVideo(CFGVideoSetup *video)
+{
+	SDL_Surface *surface;
+
+	surface = SDL_GetVideoSurface();
+
+	if ( ((surface->flags & SDL_FULLSCREEN) && video->mode == XBVM_Windowed) ||
+			 ((surface->flags & SDL_FULLSCREEN) == 0 && video->mode == XBVM_Full))
+		SDL_WM_ToggleFullScreen(screen);
 }
 
 void HotKey_ToggleFullScreen(void)
@@ -251,6 +263,7 @@ InitDisplay()
 	int parsed;
 	int w, h;
     const SDL_VideoInfo *videoInfo;
+	CFGVideoSetup video;
 
 	if ( SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO) != 0 ) {
       fprintf(stderr,
@@ -308,6 +321,12 @@ InitDisplay()
 	/* See if it's really set */
 	SDL_WM_GetCaption(&title, NULL);
     
+	if (RetrieveVideoSetup (&video)) {
+		if (video.mode == XBVM_Full) {
+			video_flags |= SDL_FULLSCREEN;
+		}
+	}
+
 	/* Initialize the display */
 	if ( SetVideoMode(w, h) < 0 ) {
 		return(1);

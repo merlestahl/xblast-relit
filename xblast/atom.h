@@ -193,6 +193,7 @@ extern XBAtom atomUseStopKey;
 extern XBAtom atomVersionMajor;
 extern XBAtom atomVersionMinor;
 extern XBAtom atomVersionPatch;
+extern XBAtom atomVideo;
 extern XBAtom atomWallClick;
 extern XBAtom atomWin32;
 extern XBAtom atomWinner;

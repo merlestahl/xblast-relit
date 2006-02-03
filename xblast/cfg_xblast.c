@@ -45,6 +45,18 @@ static DBToInt convSoundModeTable[NUM_XBSM+1] = {
   { NULL,      NUM_XBSM },
 };
 
+/* default video */
+static const CFGVideoSetup defaultVideoSetup = {
+  XBVM_Windowed,
+};
+
+/* conversion tables for sound mode (alphanumeric sort by key) */
+static DBToInt convVideoModeTable[NUM_XBSM+1] = {
+  { "fullscreen",    XBVM_Full },
+  { "windowed",      XBVM_Windowed },
+  { NULL,            NUM_XBSM },
+};
+
 /* default central address */
 static const CFGCentralSetup defaultCentralSetup = {
   "xblast.debian.net", 16160,
@@ -140,6 +152,51 @@ RetrieveSoundSetup (CFGSoundSetup *sound)
   return XBTrue;
 } /* RetrieveSoundSetup */
 
+
+/*
+ * store video setup
+ */
+void
+StoreVideoSetup (const CFGVideoSetup *video)
+{
+  DBSection  *section;
+  const char *key;
+  assert (video);
+  assert (db);
+
+  section = DB_CreateSection (db, atomVideo);
+  assert (section);
+
+  /* add setup */
+  if ((key = DB_IntToString (convVideoModeTable, video->mode) ) ) {
+    DB_CreateEntryString (section, atomMode, key);
+  } else {
+    DB_DeleteEntry (section, atomMode);
+  }
+}
+
+/*
+ * get video setup from config
+ */
+XBBool
+RetrieveVideoSetup (CFGVideoSetup *video)
+{
+  const DBSection *section;
+
+  assert (db);
+  assert (video);
+
+  /* set default value */
+  *video = defaultVideoSetup;
+
+  if (NULL == (section = DB_GetSection (db, atomVideo) ) ) {
+    return XBFalse;
+  }
+
+  DB_ConvertEntryInt (section, atomMode, (int *) &video->mode, convVideoModeTable);
+
+  return XBTrue;
+}
 
 /*
  * store central ceonnection parameters

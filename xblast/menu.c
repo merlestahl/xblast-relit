@@ -72,6 +72,13 @@ static XBComboEntryList soundModeList[] = {
   { NULL,      0,            NULL, ATOM_INVALID, },
 };
 
+/* combo entries for video mode */
+static XBComboEntryList videoModeList[] = {
+  { "No",    XBVM_Windowed,  NULL, ATOM_INVALID, },
+  { "Yes",   XBVM_Full,      NULL, ATOM_INVALID, },
+  { NULL,    0,              NULL, ATOM_INVALID, },
+};
+
 static XBComboEntryList centralList[] = {
   { "xblast.debian.net (default)",  0, NULL, ATOM_INVALID, },
   { "Koen's Central",  1, NULL, ATOM_INVALID, },
@@ -244,6 +251,47 @@ CreateSoundMenu (void* par)
   return XBFalse;
 } /* CreateSoundMenu */
 
+#ifdef SDL
+
+/*
+ * save changed video setup
+ */
+static XBBool
+ButtonSaveVideo (void *par)
+{
+  assert (NULL != par);
+
+  StoreVideoSetup (par);
+
+	SetupVideo(par);
+
+  /* back to options */
+  return CreateOptionsMenu (NULL);
+}
+
+/*
+ * menu for video setup
+ */
+static XBBool
+CreateVideoMenu (void* par)
+{
+  static CFGVideoSetup videoSetup;
+
+  RetrieveVideoSetup (&videoSetup);
+
+  MenuClear ();
+  MenuAddLabel  (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Screen Setup");
+  MenuAddComboInt (5*CELL_W, MENU_ROW(0), 5*CELL_W, "Fullscreen:", 3*CELL_W, (int *)&videoSetup.mode, videoModeList);  MenuSetAbort   (MenuAddHButton ( 5 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Cancel", CreateOptionsMenu, NULL) );
+  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Ok",     ButtonSaveVideo,   &videoSetup) );
+
+  /* escape */
+  MenuSetLinks ();
+
+  return XBFalse;
+}
+
+#endif
+
 /*
  * menu for central setup XBCC 
  */ 
@@ -320,7 +368,10 @@ CreateOptionsMenu (void *par)
   MenuAddHButton (MENU_LEFT, MENU_ROW(0), MENU_WIDTH, "Players",  CreatePlayerOptionsMenu, NULL);
   MenuAddHButton (MENU_LEFT, MENU_ROW(1), MENU_WIDTH, "Controls", CreateConfigControlMenu, NULL);
   MenuAddHButton (MENU_LEFT, MENU_ROW(2), MENU_WIDTH, "Sound",    CreateSoundMenu,         NULL);
-  MenuAddHButton (MENU_LEFT, MENU_ROW(3), MENU_WIDTH, "Central",  CreateDefaultCentralMenu,  NULL); // XBCC
+#ifdef SDL
+  MenuAddHButton (MENU_LEFT, MENU_ROW(3), MENU_WIDTH, "Video",    CreateVideoMenu,  NULL);
+#endif
+  MenuAddHButton (MENU_LEFT, MENU_ROW(4), MENU_WIDTH, "Central",  CreateDefaultCentralMenu,  NULL); // XBCC
   /* leave menu */
   MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Main Menu", CreateMainMenu, NULL) );
   /* escape */

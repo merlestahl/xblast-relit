@@ -195,6 +195,7 @@ XBAtom atomUseStopKey;
 XBAtom atomVersionMajor;
 XBAtom atomVersionMinor;
 XBAtom atomVersionPatch;
+XBAtom atomVideo;
 XBAtom atomWallClick;
 XBAtom atomWin32;
 XBAtom atomWinner;
@@ -399,6 +400,7 @@ InitDefaultAtoms (void)
   atomVersionMajor      = GUI_StringToAtom ("major");
   atomVersionMinor      = GUI_StringToAtom ("minor");
   atomVersionPatch      = GUI_StringToAtom ("patch");
+  atomVideo             = GUI_StringToAtom ("video");
   atomWallClick	= GUI_StringToAtom ("wallClick");
   atomWin32	= GUI_StringToAtom ("win32");
   atomWinner	= GUI_StringToAtom ("winner");

@@ -37,6 +37,15 @@ typedef enum {
 } XBSoundMode;
 
 /*
+ * Video modes
+ */
+typedef enum {
+	XBVM_Windowed,
+	XBVM_Full,
+	NUM_VBSM
+} XBVideodMode;
+
+/*
  * default central XBCC
  */ 
 typedef struct {
@@ -52,7 +61,13 @@ typedef struct {
   XBBool      stereo;
 } CFGSoundSetup;
 
-
+/*
+ * mode definitions
+ */
+typedef struct {
+  XBVideodMode mode;
+  XBBool      full;
+} CFGVideoSetup;
 
 /*
  * global prototypes
@@ -63,6 +78,10 @@ extern void FinishXBlastConfig (void);
 
 extern void   StoreSoundSetup (const CFGSoundSetup *);
 extern XBBool RetrieveSoundSetup (CFGSoundSetup *);
+
+extern void StoreVideoSetup (const CFGVideoSetup *video);
+extern XBBool RetrieveVideoSetup (CFGVideoSetup *video);
+extern void SetupVideo(CFGVideoSetup *video);
 
 extern void   StoreCentralSetup (const CFGCentralSetup *); // XBCC
 extern XBBool RetrieveCentralSetup (CFGCentralSetup *);
