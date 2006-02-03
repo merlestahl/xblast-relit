@@ -58,6 +58,68 @@ CONFIG_CLEAN_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)"
 binPROGRAMS_INSTALL = $(INSTALL_PROGRAM)
 PROGRAMS = $(bin_PROGRAMS)
+am__xblast_SOURCES_DIST = xblast.c util.c str_util.c intro.c \
+	introdat.c map.c sprite.c color.c status.c player.c action.c \
+	bomb.c event.c image.c shrink.c func.c info.c ini_file.c \
+	atom.c scramble.c demo.c debug.c level.c random.c game_local.c \
+	game_demo.c game_server.c game_client.c game.c menu.c \
+	menu_player.c menu_level.c menu_control.c menu_game.c \
+	menu_network.c menu_extras.c mi_tool.c mi_base.c mi_button.c \
+	mi_color.c mi_combo.c mi_cyclic.c mi_host.c mi_int.c \
+	mi_keysym.c mi_label.c mi_player.c mi_string.c mi_tag.c \
+	mi_toggle.c mi_map.c mi_stat.c client.c server.c network.c \
+	com.c browse.c com_to_server.c com_listen.c com_to_client.c \
+	com_stream.c com_dg_client.c com_dg_server.c com_dgram.c \
+	com_query.c com_browse.c com_reply.c com_base.c net_socket.c \
+	net_tele.c net_dgram.c central.c com_newgame.c \
+	com_to_central.c com_from_central.c com_central.c user.c \
+	dat_rating.c cfg_main.c cfg_level.c cfg_player.c cfg_game.c \
+	cfg_control.c cfg_stat.c cfg_demo.c cfg_xblast.c bot.c \
+	xblast.h util.h str_util.h intro.h introdat.h map.h sprite.h \
+	color.h status.h player.h action.h bomb.h event.h image.h \
+	shrink.h func.h info.h ini_file.h atom.h scramble.h demo.h \
+	debug.h level.h random.h game_local.h game_demo.h \
+	game_server.h game_client.h game.h menu.h menu_player.h \
+	menu_level.h menu_control.h menu_game.h menu_network.h \
+	menu_extras.h mi_tool.h mi_base.h mi_button.h mi_color.h \
+	mi_combo.h mi_cyclic.h mi_host.h mi_int.h mi_keysym.h \
+	mi_label.h mi_player.h mi_string.h mi_tag.h mi_toggle.h \
+	mi_map.h mi_stat.h client.h server.h network.h com.h browse.h \
+	com_to_server.h com_listen.h com_to_client.h com_stream.h \
+	com_dg_client.h com_dg_server.h com_dgram.h com_query.h \
+	com_browse.h com_reply.h com_base.h net_socket.h net_tele.h \
+	net_dgram.h central.h com_newgame.h com_to_central.h \
+	com_from_central.h com_central.h user.h dat_rating.h \
+	cfg_main.h cfg_level.h cfg_player.h cfg_game.h cfg_control.h \
+	cfg_stat.h cfg_demo.h cfg_xblast.h bot.h shrinkdat.h version.h \
+	x11c_sprite.h socket.h gui.h geom.h config.h snd.h common.h \
+	menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c \
+	sdl_common.h sdl_event.h sdl_config.h sdl_image.h sdl_keysym.h \
+	sdl_text.h sdl_tile.h sdl_sprite.h sdl_pixmap.h sdl_common.c \
+	sdl_event.c sdl_atom.c sdl_config.c sdl_msgbox.c sdl_init.c \
+	sdl_image.c sdl_text.c sdl_tile.c sdl_sprite.c sdl_pixmap.c \
+	sdl_keysym.c sdl_socket.c sdl_joystick.c sdl_socket.h \
+	sdl_joystick.h sdl_sound.c x11_common.c x11_event.c x11_atom.c \
+	x11_config.c x11_msgbox.c x11c_init.c x11c_image.c x11c_text.c \
+	x11c_tile.c x11c_sprite.c x11c_pixmap.c x11_sound.c \
+	x11_socket.c x11_joystick.c x11_common.h x11_event.h \
+	x11_config.h x11c_image.h x11c_text.h x11c_tile.h \
+	x11c_pixmap.h x11_sound.h x11_socket.h x11_joystick.h
+@SDL_TRUE@am__objects_1 = sdl_common.$(OBJEXT) sdl_event.$(OBJEXT) \
+@SDL_TRUE@	sdl_atom.$(OBJEXT) sdl_config.$(OBJEXT) \
+@SDL_TRUE@	sdl_msgbox.$(OBJEXT) sdl_init.$(OBJEXT) \
+@SDL_TRUE@	sdl_image.$(OBJEXT) sdl_text.$(OBJEXT) \
+@SDL_TRUE@	sdl_tile.$(OBJEXT) sdl_sprite.$(OBJEXT) \
+@SDL_TRUE@	sdl_pixmap.$(OBJEXT) sdl_keysym.$(OBJEXT) \
+@SDL_TRUE@	sdl_socket.$(OBJEXT) sdl_joystick.$(OBJEXT) \
+@SDL_TRUE@	sdl_sound.$(OBJEXT)
+@SDL_FALSE@am__objects_2 = x11_common.$(OBJEXT) x11_event.$(OBJEXT) \
+@SDL_FALSE@	x11_atom.$(OBJEXT) x11_config.$(OBJEXT) \
+@SDL_FALSE@	x11_msgbox.$(OBJEXT) x11c_init.$(OBJEXT) \
+@SDL_FALSE@	x11c_image.$(OBJEXT) x11c_text.$(OBJEXT) \
+@SDL_FALSE@	x11c_tile.$(OBJEXT) x11c_sprite.$(OBJEXT) \
+@SDL_FALSE@	x11c_pixmap.$(OBJEXT) x11_sound.$(OBJEXT) \
+@SDL_FALSE@	x11_socket.$(OBJEXT) x11_joystick.$(OBJEXT)
 am_xblast_OBJECTS = xblast.$(OBJEXT) util.$(OBJEXT) str_util.$(OBJEXT) \
 	intro.$(OBJEXT) introdat.$(OBJEXT) map.$(OBJEXT) \
 	sprite.$(OBJEXT) color.$(OBJEXT) status.$(OBJEXT) \
@@ -89,7 +151,8 @@ am_xblast_OBJECTS = xblast.$(OBJEXT) util.$(OBJEXT) str_util.$(OBJEXT) \
 	cfg_main.$(OBJEXT) cfg_level.$(OBJEXT) cfg_player.$(OBJEXT) \
 	cfg_game.$(OBJEXT) cfg_control.$(OBJEXT) cfg_stat.$(OBJEXT) \
 	cfg_demo.$(OBJEXT) cfg_xblast.$(OBJEXT) bot.$(OBJEXT) \
-	chat.$(OBJEXT) menu_edit.$(OBJEXT) version.$(OBJEXT)
+	chat.$(OBJEXT) menu_edit.$(OBJEXT) version.$(OBJEXT) \
+	$(am__objects_1) $(am__objects_2)
 xblast_OBJECTS = $(am_xblast_OBJECTS)
 xblast_LDADD = $(LDADD)
 am_xbsndsrv_OBJECTS = xbsndsrv.$(OBJEXT)
@@ -103,7 +166,7 @@ COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
 SOURCES = $(xblast_SOURCES) $(xbsndsrv_SOURCES)
-DIST_SOURCES = $(xblast_SOURCES) $(xbsndsrv_SOURCES)
+DIST_SOURCES = $(am__xblast_SOURCES_DIST) $(xbsndsrv_SOURCES)
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -271,7 +334,8 @@ xblast_SOURCES = xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	cfg_game.h cfg_control.h 	cfg_stat.h cfg_demo.h cfg_xblast.h\
 	bot.h shrinkdat.h\
 	version.h  x11c_sprite.h socket.h  gui.h geom.h config.h snd.h\
-	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c
+	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c\
+    ${sdl_files} ${x11_files}
 
 EXTRA_DIST = xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
 	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
@@ -453,6 +517,21 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/player.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/random.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scramble.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_atom.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_common.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_config.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_event.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_image.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_init.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_joystick.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_keysym.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_msgbox.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_pixmap.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_socket.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_sound.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_sprite.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_text.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sdl_tile.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/server.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/shrink.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sprite.Po@am__quote@
@@ -461,6 +540,20 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/user.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/util.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/version.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_atom.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_common.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_config.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_event.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_joystick.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_msgbox.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_socket.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11_sound.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11c_image.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11c_init.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11c_pixmap.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11c_sprite.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11c_text.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/x11c_tile.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/xblast.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/xbsndsrv.Po@am__quote@
 
