@@ -72,7 +72,7 @@ static int bombHiddenComboValue;
 static int bombsNumBombs=0;
 static int bombsNumSpecials=0;
 static int bombsRange=0;
-static int block=0;
+static long block=0;
 static int loadedCreateSpecialExtrasMenu=0;
 static XBBool bombsNastyWalls;
 static int bombsNastyGentle;
@@ -960,13 +960,13 @@ XBBool SetOldBlock(){
  * This is called when the user presses a tool button in the map editor
  */
 XBBool MapToolClicked(void *par) {
-  if((int)par==1){
+  if((long)par==1){
     blockSelected=-2;
   }
   else{
-    blockSelected=(int)par-2;
+    blockSelected=(long)par-2;
   }
-  printf("Tool %d selected block %i\n", (int)par,blockSelected);
+  printf("Tool %ld selected block %i\n", (long)par,blockSelected);
   return XBTrue;
 } /* ButtonMapTool */
 /*
@@ -1038,7 +1038,7 @@ XBBool ApplyGraphics(void *par){
  * This is called when the user presses a map square
  */
 XBBool MapSquareClicked(void *par) {
-  printf("Square %d clicked\n", (int)par);
+  printf("Square %ld clicked\n", (long)par);
   return XBTrue;
 } /* ButtonMapSquare */
 
@@ -1530,7 +1530,8 @@ BuildColorsMenu(void *par){
  * Edit the map
  */
 XBBool CreateMapMenu(void *par) {
-  int i,j,p;
+	long i;
+  int j,p;
   BMRectangle get_box = {
     2*STAT_WIDTH/12, 
 #ifdef SMPF
@@ -1605,7 +1606,7 @@ XBBool CreateMapMenu(void *par) {
     for (i = 0; i < MAZE_H-1; i++) {
       for (j = 0; j < MAZE_W; j++) {
 	if(mazeSaveEvil[i][j]){
-	  fprintf(stderr," evil %i %i \n",i,j);
+	  fprintf(stderr," evil %li %i \n",i,j);
 	  SetMazeBlock (j,i,(BMMapTile) -2);
 	}
       }
