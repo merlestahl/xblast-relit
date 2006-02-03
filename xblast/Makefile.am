@@ -69,7 +69,8 @@ xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	cfg_game.h cfg_control.h 	cfg_stat.h cfg_demo.h cfg_xblast.h\
 	bot.h shrinkdat.h\
 	version.h  x11c_sprite.h socket.h  gui.h geom.h config.h snd.h\
-	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c
+	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c\
+    ${sdl_files} ${x11_files}
 
 EXTRA_DIST =  xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
 	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
