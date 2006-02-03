@@ -29,11 +29,11 @@
 
 typedef struct {
   XBAtom atom;
-  char *name;
+  const char *name;
 } AtomsTableStr;
 
 static AtomsTableStr atomsTable[MAX_ATOMS];
-static size_t atomsCount = 0;
+static int atomsCount;
 
 
 static int
@@ -71,7 +71,7 @@ GUI_StringToAtom (const char *string)
   AtomsTableStr **atom_ptr;
   assert (NULL != string);
 
-  key.name = strdup(string);
+  key.name = string;
 
 /*   printf("bsearch(%s) cnt = %d\n", string, atomsCount); */
   atom_ptr = bsearch(&key, atomsTable, atomsCount, sizeof(AtomsTableStr), AtomsTableCompare);
@@ -81,7 +81,8 @@ GUI_StringToAtom (const char *string)
 /*     printf("failed!!!!!!\n"); */
     atom = atomsCount+1;
     key.atom = atom;
-    atomsTable[atomsCount] = key;
+    atomsTable[atomsCount].atom = atom;
+    atomsTable[atomsCount].name = strdup(string);
     atomsCount++;
     qsort(atomsTable, atomsCount, sizeof(AtomsTableStr), AtomsTableCompare);
   }
