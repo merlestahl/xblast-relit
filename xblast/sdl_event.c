@@ -92,6 +92,9 @@ static GameKeyEvent *keyChatTable    = NULL;
 
 static SDL_Event event; /* Event structure */
 
+static void HandleAsciiKey(SDL_KeyboardEvent *KbEvent);
+static XBBool HandleChatKey (SDL_KeyboardEvent *KbEvent);
+
 /*
  * Set keyboard mode
  */
