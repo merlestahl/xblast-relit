@@ -131,7 +131,7 @@ AC_TYPE_SIGNAL
 AC_FUNC_STRFTIME
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS(gettimeofday mkdir select socket strstr)
-AC_CONFIG_FILES([Makefile ])
+AC_CONFIG_FILES([Makefile  po/Makefile.in])
 AC_OUTPUT
 
 dnl Display final configuration

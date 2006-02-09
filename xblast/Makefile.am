@@ -72,7 +72,7 @@ xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c\
     ${sdl_files} ${x11_files}
 
-EXTRA_DIST =  xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
+EXTRA_DIST = config.rpath   xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
 	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
 	image/misc/*.ppm image/misc/*.pbm  image/explosion/*.pbm \
 	image/explosion/*.ppm image/score/*.epm image/score/*.ppm \
@@ -104,3 +104,7 @@ install-data-local:
 
 indent:
 	 indent -npro -gnu -ts4 -i4 -br -lp -sob -l100 -ss -ncs *.[ch]
+
+SUBDIRS = po
+
+ACLOCAL_AMFLAGS = -I m4
