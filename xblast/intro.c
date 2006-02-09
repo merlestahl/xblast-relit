@@ -87,7 +87,7 @@ DrawIntroTextBoxes (const IntroTextBox * box)
 {
 	assert (box != NULL);
 	while (box->text != NULL) {
-		GUI_DrawTextbox (box->text, box->flags, &box->rect);
+		GUI_DrawTextbox (gettext(box->text), box->flags, &box->rect);
 		box++;
 	}
 }								/* DrawIntroTextBoxes */

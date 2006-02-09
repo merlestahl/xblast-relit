@@ -82,7 +82,8 @@ EXTRA_DIST = config.rpath   xblast.man autogen.sh Makefile.w32 Makefile.windows 
 xbsndsrv_SOURCES = xbsndsrv.c snd.h 
 
 game_datadir=@game_datadir@
-
+localedir = $(game_datadir)/locale
+DEFS = -DLOCALEDIR=\"$(localedir)\" @DEFS@
 
 install-data-local:
 	@$(NORMAL_INSTALL)

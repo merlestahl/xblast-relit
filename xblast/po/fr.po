@@ -1,0 +1,37 @@
+# French translations for xblast package
+# Traduction anglaise du package xblast.
+# Copyright (C) 2006 Frank Zago
+# This file is distributed under the same license as the xblast package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xblast 2.10.3\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2006-02-10 00:00+0100\n"
+"PO-Revision-Date: 2006-01-22 19:22+0100\n"
+"Last-Translator: fzago - frank [] zago net\n"
+"Language-Team: French\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: introdat.c:31
+msgid "On a Workstation not far away"
+msgstr "Dans un ordinateur, pas très loin d'ici ..."
+
+#: introdat.c:36
+msgid "Press Space or Return"
+msgstr "Appuyez sur espace ou entrée"
+
+#: introdat.c:78
+msgid "Coauthor Garth Denley"
+msgstr "Co-auteur Garth Denley"
+
+#: introdat.c:88
+msgid "Sound by Norbert Nicolay"
+msgstr "Sons par Norbert Nicolay"
+
+#: introdat.c:130
+msgid "visit http://xblast.sf.net/"
+msgstr "visitez http://xblast.sf.net/"

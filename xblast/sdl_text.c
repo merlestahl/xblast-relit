@@ -143,7 +143,7 @@ GUI_DrawSimpleTextbox (const char *text, unsigned flags, const BMRectangle * rec
 		fgColor = SDL_COLOR_BLACK;
 		bgColor = SDL_COLOR_WHITE;
 	}
-	text_surface = TTF_RenderText_Solid (font, text, SDL_COLOR_YELLOW);
+	text_surface = TTF_RenderUTF8_Solid (font, text, SDL_COLOR_YELLOW);
 	surface =
 		SDL_CreateRGBSurface (screen->flags, rect->w, rect->h, screen->format->BitsPerPixel,
 							  screen->format->Rmask, screen->format->Gmask,
@@ -155,7 +155,7 @@ GUI_DrawSimpleTextbox (const char *text, unsigned flags, const BMRectangle * rec
 		fprintf (stderr, "GUI_DrawSimpleTextbox error: %s\n", TTF_GetError ());
 	}
 	SDL_FillRect (surface, NULL, SDL_MapRGB (surface->format, 0x0, 0x0, 0x0));
-	TTF_SizeText (font, text, (int *)&(rects.x), (int *)&(rects.w));
+	TTF_SizeUTF8 (font, text, (int *)&(rects.x), (int *)&(rects.w));
 	rects.x = (surface->w - text_surface->w) / 2;
 	rects.y = (surface->h - text_surface->h) / 2;
 	rects.w = 0;
@@ -210,7 +210,7 @@ DrawAlignedText (const char *text, unsigned flags, SDL_Rect * rect, TTF_Font * f
 	else
 		text_surface = RenderOutlineText (font, text, *fgColor, *bgColor, 3);
 	if (text_surface == NULL) {
-		fprintf (stderr, "xblast: %s:%d:%s: TTF_RenderText_Solid failed: %s\n", __FILE__, __LINE__,
+		fprintf (stderr, "xblast: %s:%d:%s: TTF_RenderUTF8_Solid failed: %s\n", __FILE__, __LINE__,
 				  __FUNCTION__, TTF_GetError ());
 		return -1;
 	};
@@ -352,7 +352,7 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 	SDL_Surface * RenderSolidText (TTF_Font * font, const char *text, SDL_Color textColor) 
 {
 	SDL_Surface * text_surface = NULL;
-	text_surface = TTF_RenderText_Solid (font, text, textColor);
+	text_surface = TTF_RenderUTF8_Solid (font, text, textColor);
 	if (text_surface == NULL)
 		 {
 		fprintf (stderr, "Error: TTF could not render font!\n"  "Reason: %s\n", TTF_GetError ());
@@ -392,7 +392,7 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 		textColor.r = textColor.g = textColor.b = 1;
 	if (outlineColor.r == 0 && outlineColor.g == 0 && outlineColor.b == 0)
 		outlineColor.r = outlineColor.g = outlineColor.b = 1;
-	text_surface = TTF_RenderText_Solid (font, text, textColor);
+	text_surface = TTF_RenderUTF8_Solid (font, text, textColor);
 	if (text_surface == NULL)
 		 {
 		fprintf (stderr, "Error: TTF could not render font!\n"  "Reason: %s\n", TTF_GetError ());

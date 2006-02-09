@@ -28,12 +28,12 @@
  */
 const IntroTextBox introBox[] = {
 	{
-	 "On a Workstation not far away",
+	 N_("On a Workstation not far away"),
 	 FF_Large | FF_Black | FF_Outlined,
 	 {0, 0, PIXW, BLOCK_HEIGHT},
 	 },
 	{
-	 "Press Space or Return",
+	 N_("Press Space or Return"),
 	 FF_Large | FF_White | FF_Boxed,
 	 {5 * BLOCK_WIDTH, PIXH + 8, 5 * BLOCK_WIDTH, 2 * BLOCK_HEIGHT / 3,},
 	 },
@@ -75,7 +75,7 @@ const IntroTextBox creditsBox[] = {
 	 {36 * BASE_X, 53 * BASE_Y, 48 * BASE_X, 4 * BASE_Y,},
 	 },
 	{
-	 "Coauthor Garth Denley",
+	 N_("Coauthor Garth Denley"),
 	 FF_Medium | FF_White,
 	 {36 * BASE_X, 57 * BASE_Y, 48 * BASE_X, 6 * BASE_Y,},
 	 },
@@ -85,7 +85,7 @@ const IntroTextBox creditsBox[] = {
 	 {36 * BASE_X, 63 * BASE_Y, 48 * BASE_X, 4 * BASE_Y,},
 	 },
 	{
-	 "Sound by Norbert Nicolay",
+	 N_("Sound by Norbert Nicolay"),
 	 FF_Medium | FF_White,
 	 {36 * BASE_X, 67 * BASE_Y, 48 * BASE_X, 6 * BASE_Y,},
 	 },
@@ -127,7 +127,7 @@ IntroTextBox titleBox[] = {
 	 {5 * BLOCK_WIDTH / 2, 67 * BLOCK_HEIGHT / 6, 10 * BLOCK_WIDTH, 2 * BLOCK_HEIGHT / 3,}
 	 },
 	{
-	 "visit http://xblast.sf.net/",
+	 N_("visit http://xblast.sf.net/"),
 	 FF_White | FF_Boxed | FF_Small,
 	 {8 * BLOCK_WIDTH / 2, 73 * BLOCK_HEIGHT / 6, 7 * BLOCK_WIDTH, 2 * BLOCK_HEIGHT / 3,}
 	 },

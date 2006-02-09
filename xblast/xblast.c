@@ -77,6 +77,10 @@ main (int argc, char *argv[])
 	XBBool nsound;
 	XBBool check;
 
+	setlocale (LC_ALL, "");
+	bindtextdomain (PACKAGE, LOCALEDIR);
+	textdomain (PACKAGE);
+
 	autoCentral = XBFalse;
 	nsound = XBFalse;
 	check = XBFalse;
