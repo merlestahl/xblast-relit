@@ -23,9 +23,6 @@
 #ifndef _UTIL_H
 #define _UTIL_H
 
-#include "common.h"
-#include "xblast.h"
-
 /*
  *  type definitions
  */

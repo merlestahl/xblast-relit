@@ -23,8 +23,6 @@
 #ifndef _MI_STRING_H
 #define _MI_STRING_H
 
-#include "mi_base.h"
-
 extern XBMenuItem *MenuCreateString (int x, int y, int w_text, const char *text, int w,
 									 char *buffer, size_t len);
 extern void MenuDeleteString (XBMenuItem * item);

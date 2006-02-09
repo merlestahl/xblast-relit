@@ -24,9 +24,6 @@
 #ifndef XBLAST_COM_CENTRAL_H
 #define XBLAST_COM_CENTRAL_H
 
-#include "com.h"
-#include "cfg_game.h"
-
 /*
  * type definitions
  */

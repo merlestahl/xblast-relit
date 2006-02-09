@@ -21,17 +21,10 @@
  * 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#include "sdl_pixmap.h"
-#include "gui.h"
+#include "xblast.h"
 
 #include "sdl_common.h"
 #include "sdl_image.h"
-/* #include "x11_config.h" */
-
-#include <SDL.h>
-#include "geom.h"
-#include "color.h"
-#include "image.h"
 
 /*
  * local constants

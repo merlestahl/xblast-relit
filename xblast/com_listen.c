@@ -20,10 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "com_listen.h"
-#include "com_to_client.h"
-#include "com_from_central.h"
-#include "server.h"
+
+#include "xblast.h"
 
 /*
  * local types

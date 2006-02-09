@@ -23,13 +23,6 @@
 #ifndef XBLAST_MI_TOOL_H
 #define XBLAST_MI_TOOL_H
 
-#include "xblast.h"
-#include "cfg_demo.h"
-#include "cfg_player.h"
-#include "cfg_stat.h"
-#include "dat_rating.h"
-#include "client.h"
-
 /*
  * macros
  */

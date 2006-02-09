@@ -23,8 +23,6 @@
 #ifndef XBLAST_BROWSE_H
 #define XBLAST_BROWSE_H
 
-#include "xblast.h"
-
 /*
  * type definitions
  */

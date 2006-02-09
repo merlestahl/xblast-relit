@@ -24,11 +24,6 @@
 #ifndef XBLAST_COM_NEWGAME_H
 #define XBLAST_COM_NEWGAME_H
 
-#include "com.h"
-
-#include "common.h"
-#include "cfg_game.h"
-
 /*
  * global prototypes
  */

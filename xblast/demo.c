@@ -21,11 +21,8 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
-#include "demo.h"
-#include "atom.h"
-#include "cfg_demo.h"
-#include "cfg_player.h"
-#include "random.h"
+
+#include "xblast.h"
 
 /*
  * local variables

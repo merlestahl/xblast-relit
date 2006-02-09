@@ -23,9 +23,6 @@
 #ifndef XBLAST_MAP_H
 #define XBLAST_MAP_H
 
-#include "sprite.h"
-#include "ini_file.h"
-
 /*
  * type definitions
  */

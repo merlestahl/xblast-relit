@@ -21,10 +21,8 @@
  *
  * $Id$
  */
-#ifndef _SDL_EVENT_H
-#define _SDL_EVENT_H
-
-#include "xblast.h"
+#ifndef XBLAST_SDL_EVENT_H
+#define XBLAST_SDL_EVENT_H
 
 /*
  * constants

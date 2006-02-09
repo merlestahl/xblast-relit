@@ -24,9 +24,6 @@
 #ifndef _SHRINK_H
 #define _SHRINK_H
 
-#include "ini_file.h"
-#include "map.h"
-
 /*
  * prototypes
  */

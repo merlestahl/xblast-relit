@@ -21,12 +21,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "dat_rating.h"
-#include "cfg_player.h"
-#include "atom.h"
-#include "str_util.h"
 
-#include "gui.h"
+#include "xblast.h"
 
 /*
  * local variables
@@ -107,11 +103,11 @@ CreateCentralInfo (XBAtom atom, XBCentralData data)	// TODO pass *centralData (f
 {
 	XBCentralInfo *table;
 	CFGPlayerEx player;
-	char d[MAX_INFO][256];
+	char d[MAX_MENU_INFO][256];
 	int i;
 
-	table = calloc (MAX_INFO, sizeof (XBCentralInfo));
-	for (i = 0; i < MAX_INFO; i++) {
+	table = calloc (MAX_MENU_INFO, sizeof (XBCentralInfo));
+	for (i = 0; i < MAX_MENU_INFO; i++) {
 		(table + i)->name = "";
 		(table + i)->value = "";
 	}

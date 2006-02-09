@@ -21,10 +21,61 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
-#ifndef XBLAST_XBLAST_H
+
+#ifdef XBLAST_XBLAST_H
+#error
+#endif
 #define XBLAST_XBLAST_H
 
-#include "common.h"
+#include <unistd.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <string.h>
+#include <libintl.h>
+#include <math.h>
+#include <assert.h>
+#include <ctype.h>
+#include <stdarg.h>
+#include <errno.h>
+
+#ifdef HAVE_SYS_TIME_H
+#include <sys/time.h>
+#else
+#include <time.h>
+#endif
+
+#ifdef WIN32
+#include <windows.h>
+#endif
+
+#ifdef W32
+#ifndef WMS
+#include <windows.h>
+#include <winsock2.h>
+#endif
+#endif
+
+#if defined(__MINGW32__) || defined(WMS)
+#include <windows.h>
+#include <direct.h>
+#endif
+
+#ifndef __USE_W32_SOCKETS
+#ifndef W32
+#include <sys/socket.h>
+#endif
+#endif
+
+#ifdef WIN32
+#else
+#include <dirent.h>
+#endif
+
+#include "config.h"
+
+/*--------------------------------------------------------------------------*/
 
 /*
  * macros
@@ -182,7 +233,126 @@ typedef enum
 	MAX_SCORE_TILES = 4 + 5 * MAX_PLAYER
 } BMScoreTile;
 
+/*--------------------------------------------------------------------------*/
+
+#ifdef WMS
+#define GAME_DATADIR "."
 #endif
-/*
- * end of file xblast.h
- */
+
+/*--------------------------------------------------------------------------*/
+
+
+#include "debug.h"
+#include "socket.h"
+#include "util.h"
+#include "str_util.h"
+#include "event.h"
+#include "random.h"
+#include "version.h"
+
+#include "color.h"
+#include "sprite.h"
+#include "image.h"
+
+#include "cfg_xblast.h"
+#include "snd.h"
+
+#include "dat_rating.h"
+#include "net_tele.h"
+#include "action.h"
+#include "ini_file.h"
+
+#include "cfg_main.h"
+#include "cfg_game.h"
+#include "cfg_player.h"
+#include "cfg_stat.h"
+#include "cfg_demo.h"
+#include "cfg_level.h"
+#include "cfg_control.h"
+
+#include "gui.h"
+#include "browse.h"
+#include "chat.h"
+#include "atom.h"
+
+#include "net_dgram.h"
+#include "net_socket.h"
+
+#include "network.h"
+#include "com.h"
+#include "com_central.h"
+#include "com_base.h"
+#include "com_central.h"
+#include "com_dgram.h"
+#include "com_from_central.h"
+#include "com_newgame.h"
+#include "com_reply.h"
+#include "com_to_central.h"
+#include "com_to_server.h"
+#include "com_browse.h"
+#include "com_dg_client.h"
+#include "com_dg_server.h"
+#include "com_listen.h"
+#include "com_query.h"
+#include "com_stream.h"
+#include "com_to_client.h"
+
+#include "player.h"
+#include "client.h"
+#include "server.h"
+#include "central.h"
+#include "user.h"
+
+#include "mi_tool.h"
+#include "mi_base.h"
+#include "mi_button.h"
+#include "mi_color.h"
+#include "mi_cyclic.h"
+#include "mi_int.h"
+#include "mi_label.h"
+#include "mi_player.h"
+#include "mi_string.h"
+#include "mi_toggle.h"
+#include "mi_combo.h"
+#include "mi_host.h"
+#include "mi_keysym.h"
+#include "mi_map.h"
+#include "mi_stat.h"
+#include "mi_tag.h"
+
+#include "menu.h"
+#include "menu_level.h"
+#include "menu_game.h"
+#include "menu_layout.h"
+#include "menu_extras.h"
+#include "menu_player.h"
+#include "menu_control.h"
+#include "menu_network.h"
+#include "menu_level.h"
+#include "menu_edit.h"
+
+#include "game_local.h"
+#include "game_demo.h"
+#include "game_server.h"
+#include "game_client.h"
+
+#include "map.h"
+#include "level.h"
+#include "geom.h"
+#include "bomb.h"
+#include "shrink.h"
+#include "scramble.h"
+#include "func.h"
+#include "bot.h"
+
+#include "demo.h"
+#include "game.h"
+
+#include "status.h"
+
+#include "intro.h"
+#include "introdat.h"
+
+#include "info.h"
+
+#include "timeval.h"

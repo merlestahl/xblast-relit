@@ -20,28 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "mi_tool.h"
-#include "atom.h"
 
-#include  "server.h"
-#include "map.h"
-#include "mi_button.h"
-#include "mi_color.h"
-#include "mi_combo.h"
-#include "mi_cyclic.h"
-#include "mi_host.h"
-#include "mi_int.h"
-#include "mi_keysym.h"
-#include "mi_label.h"
-#include "mi_map.h"
-#include "mi_player.h"
-#include "mi_stat.h"
-#include "mi_string.h"
-#include "mi_tag.h"
-#include "mi_toggle.h"
-#include "menu_edit.h"
-#include "menu_game.h"
-#include "status.h"
+#include "xblast.h"
 
 /*
  * local variables

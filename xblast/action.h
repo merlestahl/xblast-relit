@@ -23,8 +23,6 @@
 #ifndef XBLAST_ACTION_H
 #define XBLAST_ACTION_H
 
-#include "xblast.h"
-
 /*
  * type definitions
  */

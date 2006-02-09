@@ -23,14 +23,6 @@
 #ifndef _INI_FILE_H
 #define _INI_FILE_H
 
-#ifdef WMS
-#define GAME_DATADIR "."
-#endif
-
-#include "xblast.h"
-#include "color.h"
-#include "gui.h"
-
 /*
  * type definitions
  */

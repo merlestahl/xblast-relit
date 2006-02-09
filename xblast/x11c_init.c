@@ -20,20 +20,9 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "gui.h"
 
+#include "xblast.h"
 #include "x11_common.h"
-#include "x11_event.h"
-#include "x11c_image.h"
-#include "x11c_text.h"
-#include "x11c_tile.h"
-#include "x11c_sprite.h"
-#include "x11c_pixmap.h"
-#include "x11_joystick.h"
-
-#include "image.h"
-#include "geom.h"
-#include "version.h"
 
 /*
  * local variables

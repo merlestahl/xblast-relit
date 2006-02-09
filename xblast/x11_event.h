@@ -24,8 +24,6 @@
 #ifndef _X11_EVENT_H
 #define _X11_EVENT_H
 
-#include "xblast.h"
-
 /*
  * constants
  */

@@ -25,10 +25,7 @@
 #ifndef _DAT_RATING_H
 #define _DAT_RATING_H
 
-#include "event.h"
-#include "cfg_player.h"
-
-#define MAX_INFO 15
+#define MAX_MENU_INFO 15
 
 /*
  * global prototypes

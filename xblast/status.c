@@ -19,14 +19,8 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
  */
-#include "status.h"
 
-#include "map.h"
-#include "geom.h"
-
-#include "gui.h"
-#include "shrink.h"				// XBCC
-#include "scramble.h"			// XBCC
+#include "xblast.h"
 
 /*
  * local constants

@@ -23,10 +23,6 @@
 #ifndef XBLAST_COM_BASE_H
 #define XBLAST_COM_BASE_H
 
-#include "com.h"
-#include "socket.h"
-#include "net_tele.h"
-
 /*
  * type definitions
  */

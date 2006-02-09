@@ -20,35 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "game.h"
 
-#include "atom.h"
-#include "bomb.h"
-#include "cfg_level.h"
-#include "cfg_stat.h"
-#include "client.h"
-#include "demo.h"
-#include "event.h"
-#include "func.h"
-#include "geom.h"
-#include "intro.h"
-#include "level.h"
-#include "map.h"
-#include "network.h"
-#include "player.h"
-#include "scramble.h"
-#include "server.h"
-#include "shrink.h"
-#include "status.h"
-#include "util.h"
-
-#include "gui.h"
-#include "snd.h"
-#include "bot.h"
-
-#include "random.h"
-#ifdef DEBUG_RANDOM
-#endif
+#include "xblast.h"
 
 /*
  * local variables

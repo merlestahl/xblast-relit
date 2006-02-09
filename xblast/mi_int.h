@@ -23,11 +23,6 @@
 #ifndef _MI_INT_H
 #define _MI_INT_H
 
-#include "mi_base.h"
-/*
- * type definitions
- */
-
 /*
  * global prototypes
  */

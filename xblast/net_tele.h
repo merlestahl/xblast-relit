@@ -23,9 +23,6 @@
 #ifndef _NET_TELE_H
 #define _NET_TELE_H
 
-#include "xblast.h"
-#include "net_socket.h"
-
 /*
  * type declarations
  */

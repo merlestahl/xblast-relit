@@ -23,10 +23,6 @@
 #ifndef XBLAST_INTRODAT_H
 #define XBLAST_INTRODAT_H
 
-#include "geom.h"
-#include "cfg_level.h"
-#include "map.h"
-
 /*
  * type definitions
  */

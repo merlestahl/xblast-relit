@@ -21,7 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */  
 	
-#include "version.h"
+#include "xblast.h"
 	
 /* initial joint version */ 
 static XBVersion jointVersion = { VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH, 

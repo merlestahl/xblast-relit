@@ -22,11 +22,8 @@
  */
 
 #include "xblast.h"
-#include "util.h"
-#include "color.h"
+
 #include "sdl_common.h"
-#include <string.h>
-#include <SDL_image.h>
 
 /*
  * library function: InitImages

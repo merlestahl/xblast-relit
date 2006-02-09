@@ -24,9 +24,6 @@
 #ifndef _CFG_LEVEL_H
 #define _CFG_LEVEL_H
 
-#include "ini_file.h"
-#include "cfg_game.h"
-
 /* 
  * game mode flags for levels 
  */

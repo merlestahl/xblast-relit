@@ -23,11 +23,6 @@
 #ifndef XBLAST_COM_QUERY_H
 #define XBLAST_COM_QUERY_H
 
-#include "com.h"
-
-#include "common.h"
-#include "xblast.h"
-
 /*
  * global prototypes
  */

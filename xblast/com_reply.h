@@ -23,9 +23,6 @@
 #ifndef XBLAST_COM_REPLY_H
 #define XBLAST_COM_REPLY_H
 
-#include "com.h"
-#include "cfg_game.h"
-
 /*
  * type definitions
  */

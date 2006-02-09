@@ -20,14 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "menu_game.h"
 
-#include "atom.h"
-#include "menu.h"
-#include "menu_layout.h"
-#include "menu_level.h"
-#include "menu_network.h"
-#include "random.h"
+#include "xblast.h"
 
 /*
  * local constants

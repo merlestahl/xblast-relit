@@ -23,9 +23,6 @@
 #ifndef XBCONFIG_H
 #define XBCONFIG_H
 
-#include "color.h"
-#include "xblast.h"
-
 /*
  * constants
  */

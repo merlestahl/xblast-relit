@@ -23,9 +23,6 @@
 #ifndef _COM_LISTEN_H
 #define _COM_LISTEN_H
 
-#include "cfg_game.h"
-#include "com_base.h"
-
 /*
  * type definitions
  */

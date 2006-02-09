@@ -23,7 +23,7 @@
 #ifndef XBLAST_MENU_NETWORK_H
 #define XBLAST_MENU_NETWORK_H
 
-#include "xblast.h"
+
 
 /*
  * global prototypes

@@ -23,8 +23,6 @@
 #ifndef XBLAST_DEBUG_H
 #define XBLAST_DEBUG_H
 
-#include "common.h"
-
 //#define DEBUG
 //#define DEBUG_FILE
 //#define DEBUG_CONFIG

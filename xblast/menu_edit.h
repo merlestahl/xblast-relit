@@ -25,32 +25,6 @@
 
 #define STRING_LENGTH 200
 
-#include "xblast.h"
-#include "mi_tool.h"
-//#include "mi_combo.h"
-
-/*
-  // class functions
-static   XBBool CreateSaveAsMenu(void* par);
-static   XBBool CreateLevelMenu(void* par);
-static   XBBool CreateInfoMenu(void *par);
-static   XBBool CreateBombsMenu(void *par);
-static   XBBool CreateBombsGSMenu(void *par);
-static   XBBool CreateNastyWallsMenu(void *par);
-static   XBBool CreateShrinkMenu(void *par);
-static   XBBool SaveLevel(void *par);
-static   XBBool SetInfo(void *par);
-static   XBBool SetShrink(void *par);
-static   XBBool SetBombs(void *par);
-static   XBBool SetNasty(void *par);
-static   XBBool ReturnFromMap(void *par);
-static   XBBool MapToolClicked(void *par);
-static   XBBool MapSquareClicked(void *par);
-static   XBBool CreateMapMenu(void *par);
-static   XBBool LoadLevel(void *par);
-static   XBBool CreateLevel(void *par);
-static   XBBool CreateLoadLevelMenu(void *par);
-*/
 extern XBBool CreateEditMenu (void *par);
 extern void SetEditMapBlock (int x, int y);
 extern XBBool SetToBlockFree (void);

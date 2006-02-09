@@ -24,9 +24,6 @@
 #ifndef _DEMO_H
 #define _DEMO_H
 
-#include "action.h"
-#include "cfg_game.h"
-
 /*
  * type definitions
  */

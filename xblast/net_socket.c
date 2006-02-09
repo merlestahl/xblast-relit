@@ -20,11 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#ifdef WIN32
-#include <windows.h>
-#endif
 
-#include "net_socket.h"
+#include "xblast.h"
 
 /* make sure that port range defines are in place */
 #ifndef USER_MINPORT

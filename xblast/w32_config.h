@@ -24,7 +24,7 @@
 #define _W32_CONFIG_H
 
 #include "w32_common.h"
-#include "xblast.h"
+
 
 /*
  * global prototypes

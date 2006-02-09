@@ -20,18 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "menu_extras.h"
 
-#include "menu.h"
-#include "menu_game.h"
-#include "menu_layout.h"
-#include "mi_tool.h"
-#include "menu_edit.h"
-
-#include "user.h"				// XBCC
-#include "cfg_xblast.h"			// XBCC
-#include "dat_rating.h"			// XBCC
-#include "menu_edit.h"
+#include "xblast.h"
 
 /*
  * local vriables
@@ -253,7 +243,7 @@ CreateLevelStatMenu (void *par)
  **********************/
 
 /* needed prototypes */
-static XBBool CreateCentralMenu (void *par);
+static XBBool CreateCentralMenu2 (void *par);
 
 /*
  * XBCC Forward in selection
@@ -264,7 +254,7 @@ ButtonCentralForward (void *par)
 	if (lastStat < numStat) {
 		firstStat = lastStat;
 	}
-	return CreateCentralMenu (par);
+	return CreateCentralMenu2 (par);
 }								/* ButtonForward */
 
 /*
@@ -277,7 +267,7 @@ ButtonCentralBackward (void *par)
 	if (firstStat < 0) {
 		firstStat = 0;
 	}
-	return CreateCentralMenu (par);
+	return CreateCentralMenu2 (par);
 }								/* ButtonForward */
 
 /*
@@ -319,7 +309,7 @@ CreatePlayerInfoMenu (void *par)
 	/* list buttons */
 	infoCentral = CreateCentralInfo (player, *ptr);
 	MenuSetActive (MenuAddInfoHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH, NULL), XBFalse);
-	for (i = 0; i < MAX_INFO; i++) {
+	for (i = 0; i < MAX_MENU_INFO; i++) {
 		MenuSetActive (MenuAddInfoEntry
 					   (GSTAT_LEFT, GSTAT_ROW (i), GSTAT_WIDTH, infoCentral + i, NULL,
 						infoCentral + i), 0);
@@ -342,7 +332,7 @@ CreatePlayerInfoMenu (void *par)
  * draw the central statistics menu
  */
 static XBBool
-CreateCentralMenu (void *par)
+CreateCentralMenu2 (void *par)
 {
 	size_t i, j;
 
@@ -399,7 +389,7 @@ CreateCentralStatMenu (void *par)
 	centralDat = XBTrue;
 	exitFunc = CreateExtrasMenu;
 	selectFunc = CreatePlayerInfoMenu;
-	return CreateCentralMenu ("Players");
+	return CreateCentralMenu2("Players");
 }								/* CreateLevelStatMenu */
 
 /*****************

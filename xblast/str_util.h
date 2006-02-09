@@ -23,8 +23,6 @@
 #ifndef _STR_UTIL_H
 #define _STR_UTIL_H
 
-#include "common.h"
-
 /*
  * prototypes
  */

@@ -23,10 +23,6 @@
 #ifndef XBLAST_COM_BROWSE_H
 #define XBLAST_COM_BROWSE_H
 
-#include "com_base.h"
-
-#include "browse.h"
-
 /*
  * type definitions
  */

@@ -23,8 +23,6 @@
 #ifndef _MI_CYCLIC_H
 #define _MI_CYCLIC_H
 
-#include "mi_base.h"
-
 /*
  * global prototypes
  */

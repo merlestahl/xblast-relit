@@ -19,15 +19,6 @@
 #ifndef XBLAST_COM_DGRAM_H
 #define XBLAST_COM_DGRAM_H
 
-#include "com_base.h"
-#include "action.h"
-#include "net_dgram.h"
-#include "xblast.h"
-
-#ifdef WMS
-#include "timeval.h"
-#endif
-
 /*
  * macros
  */

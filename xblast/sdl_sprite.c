@@ -20,18 +20,10 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "sdl_sprite.h"
-#include "gui.h"
+
+#include "xblast.h"
 
 #include "sdl_common.h"
-#include "sdl_image.h"
-#include "sdl_text.h"
-
-#include "geom.h"
-#include "image.h"
-#include "sprite.h"
-#include "cfg_player.h"
-#include <SDL.h>
 
 /*
  * local variables

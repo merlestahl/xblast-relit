@@ -23,8 +23,6 @@
 #ifndef _X11_COLOR_TEXT_H
 #define _X11_COLOR_TEXT_H
 
-#include "xblast.h"
-
 extern XBBool InitFonts (void);
 
 #endif

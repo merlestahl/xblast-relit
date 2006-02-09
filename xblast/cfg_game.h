@@ -23,13 +23,6 @@
 #ifndef XBLAST_CFG_GAME_H
 #define XBLAST_CFG_GAME_H
 
-#include "cfg_main.h"
-#include "color.h"
-#include "event.h"
-#include "net_tele.h"
-#include "snd.h"
-#include "version.h"
-
 /* player controls */
 typedef enum
 {

@@ -23,8 +23,6 @@
 #ifndef _MI_TAG_H
 #define _MI_TAG_H
 
-#include "mi_base.h"
-
 /*
  * global prototypes
  */

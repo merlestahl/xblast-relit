@@ -23,8 +23,6 @@
 #ifndef _X11_COLOR_TILE_H
 #define _X11_COLOR_TILE_H
 
-#include "xblast.h"
-
 extern XBBool InitTiles (void);
 
 #endif

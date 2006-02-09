@@ -23,13 +23,6 @@
 #ifndef _COM_TO_CLIENT_H
 #define _COM_TO_CLIENT_H
 
-#include "atom.h"
-#include "com_base.h"
-#include "net_socket.h"
-#include "network.h"
-#include "ini_file.h"
-#include "chat.h"
-
 /*
  * global prototypes
  */

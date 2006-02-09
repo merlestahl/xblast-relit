@@ -23,8 +23,6 @@
 #ifndef XBLAST_MENU_LEVEL_H
 #define XBLAST_MENU_LEVEL_H
 
-#include "mi_tool.h"
-
 /*
  * type defintions
  */

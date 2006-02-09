@@ -25,10 +25,6 @@
 
 #define CHAT_LINE_SIZE 50
 
-#include "common.h"
-#include "xblast.h"
-#include "event.h"
-
 /*
  * type declarations
  */

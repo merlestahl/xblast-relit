@@ -23,8 +23,6 @@
 #ifndef __SCRAMBLE_H
 #define __SCRAMBLE_H
 
-#include "ini_file.h"
-
 /*
  * global prototypes
  */

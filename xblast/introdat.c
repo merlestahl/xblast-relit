@@ -20,11 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "introdat.h"
 
-#include "version.h"
-
-#include "gui.h"
+#include "xblast.h"
 
 /*
  * text for first screen

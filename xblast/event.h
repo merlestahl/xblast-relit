@@ -23,8 +23,6 @@
 #ifndef XBLAST_EVENT_H
 #define XBLAST_EVENT_H
 
-#include "xblast.h"
-
 /*
  * atoms for faster and secure string handling
  */

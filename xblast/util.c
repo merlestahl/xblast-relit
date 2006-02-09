@@ -20,13 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "util.h"
-#if defined(__MINGW32__) || defined(WMS)
-#include <windows.h>
-#include <direct.h>
-#include <math.h>
-#endif
-#include "str_util.h"
+
+#include "xblast.h"
 
 /*
  * local macros

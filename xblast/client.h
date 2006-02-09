@@ -23,10 +23,6 @@
 #ifndef XBLAST_CLIENT_H
 #define XBLAST_CLIENT_H
 
-#include "player.h"
-#include "network.h"
-#include "chat.h"
-
 /*
  * global types
  */

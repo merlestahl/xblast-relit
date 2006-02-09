@@ -21,23 +21,9 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include <sys/time.h>
-
-#include <SDL.h>
-
-#include "sdl_event.h"
-#include "gui.h"
+#include "xblast.h"
 
 #include "sdl_common.h"
-
-#include "com.h"
-#include "event.h"
-#include "geom.h"
-#include "cfg_control.h"
-#include "player.h"
-#include "sdl_keysym.h"
-#include "sdl_joystick.h"
-#include "chat.h"
 
 /*
  * local constants

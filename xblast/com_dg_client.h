@@ -23,10 +23,6 @@
 #ifndef XBLAST_COM_DG_CLIENT_H
 #define XBLAST_COM_DG_CLIENT_H
 
-#include "com.h"
-
-#include "action.h"
-
 /*
  * global prototypes
  */

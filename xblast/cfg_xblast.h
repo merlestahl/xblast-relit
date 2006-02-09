@@ -23,8 +23,6 @@
 #ifndef _CFG_XBLAST_H
 #define _CFG_XBLAST_H
 
-#include "xblast.h"
-
 /*
  * modes of sound
  */

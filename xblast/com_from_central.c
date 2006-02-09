@@ -21,12 +21,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "com_from_central.h"
 
-#include "central.h"
-#include "com_stream.h"
-#include "net_tele.h"
-#include "cfg_level.h"
+#include "xblast.h"
 
 /*
  * local types

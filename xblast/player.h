@@ -23,12 +23,6 @@
 #ifndef XBLAST_PLAYER_H
 #define XBLAST_PLAYER_H
 
-#include "sprite.h"
-#include "cfg_game.h"
-#include "cfg_player.h"
-#include "ini_file.h"
-#include "action.h"
-
 /*
  * global macros
  */

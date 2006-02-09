@@ -23,8 +23,6 @@
 #ifndef XBLAST_GAME_CLIENT_H
 #define XBLAST_GAME_CLIENT_H
 
-#include "cfg_game.h"
-
 /*
  * global prototypes
  */

@@ -31,8 +31,6 @@
 #include <X11/keysym.h>
 #include <X11/Intrinsic.h>
 
-#include "common.h"
-
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/wait.h>
@@ -50,7 +48,17 @@
 #include <sys/sockio.h>
 #endif
 
-#include "xblast.h"
+#include "x11_event.h"
+#include "x11_config.h"
+#include "x11_joystick.h"
+#include "x11c_image.h"
+#include "x11c_pixmap.h"
+#include "x11_socket.h"
+#include "x11c_tile.h"
+#include "x11c_text.h"
+#include "x11_sound.h"
+#include "x11c_sprite.h"
+
 /*
  * global constants
  */

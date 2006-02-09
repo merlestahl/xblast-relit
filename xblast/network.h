@@ -23,12 +23,6 @@
 #ifndef XBLAST_NETWORK_H
 #define XBLAST_NETWORK_H
 
-#include "event.h"
-#include "cfg_main.h"
-#include "cfg_game.h"
-#include "atom.h"
-#include "version.h"
-
 /*
  * game config atoms in remote database
  */

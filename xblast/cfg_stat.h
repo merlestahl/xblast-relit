@@ -24,8 +24,6 @@
 #ifndef _CFG_STAT_H
 #define _CFG_STAT_H
 
-#include "event.h"
-
 /*
  * type definitions
  */

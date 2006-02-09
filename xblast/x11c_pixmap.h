@@ -23,8 +23,6 @@
 #ifndef _X11_COLOR_PIXMAP_H
 #define _X11_COLOR_PIXMAP_H
 
-#include "xblast.h"
-
 extern XBBool InitPixmap (void);
 
 #endif

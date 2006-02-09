@@ -23,7 +23,7 @@
 #ifndef _MENU_CONTROL_H
 #define _MENU_CONTROL_H
 
-#include "xblast.h"
+
 
 /*
  * global prototypes

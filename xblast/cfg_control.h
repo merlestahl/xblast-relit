@@ -23,9 +23,6 @@
 #ifndef _CFG_CONTROL_H
 #define _CFG_CONTROL_H
 
-#include "xblast.h"
-#include "event.h"
-
 /*
  * type definitions
  */

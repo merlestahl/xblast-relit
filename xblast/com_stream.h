@@ -23,8 +23,6 @@
 #ifndef XBLAST_COM_STREAM_H
 #define XBLAST_COM_STREAM_H
 
-#include "com_base.h"
-
 /*
  * type definitions
  */

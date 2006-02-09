@@ -20,31 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 675 Mass Ave, Cambridge, MA 02139, USA.
  */
-#include "menu_edit.h"
 
-#include "atom.h"
-#include "bomb.h"
-#include "func.h"
-#include "geom.h"
-#include "info.h"
-#include "intro.h"
-#include "level.h"
-#include "map.h"
-#include "menu_extras.h"
-#include "menu.h"
-#include "menu_game.h"
-#include "menu_layout.h"
-#include "menu_extras.h"
-#include "mi_button.h"
-#include "mi_int.h"
-#include "mi_map.h"
-#include "mi_label.h"
-#include "mi_string.h"
-#include "mi_tool.h"
-#include "shrink.h"
-#include "status.h"
-#include "str_util.h"
-#include "util.h"
+#include "xblast.h"
 
 #define TEXT_ATTR_NORMAL (FF_Medium|FF_White|FF_Boxed)
 #define FF_Scroll      0x40
@@ -124,7 +101,7 @@ static XBBool SaveLevel (void *par);
 static XBBool ReturnFromMap (void *par);
 static XBBool SetBombs (void *par);
 static XBBool CreateLevel (void *par);
-static XBBool CreateLevelMenu (void *par);
+static XBBool CreateLevelMainMenu (void *par);
 static XBBool CreateBombsMenu (void *par);
 static XBBool CreateBombsGSMenu (void *par);
 static XBBool CreateSpecialExtrasMenu (void *par);
@@ -235,7 +212,7 @@ SetInfo (void *par)
 	DB_CreateEntryString ((DBSection *) infoSection, atomGameMode, "R23456STDL");
 	recreate = XBFalse;
 	/* back to edit level menu */
-	return CreateLevelMenu (par);
+	return CreateLevelMainMenu (par);
 
 }								/* ButtonSetInfo */
 
@@ -267,7 +244,7 @@ CreateInfoMenu (void *par)
 	MenuAddString (DLG_LEFT, MENU_ROW (3), DLG_WIDTH + 2 * CELL_W, "Hint:",
 				   7 * CELL_W, hint, STRING_LENGTH);
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateLevelMenu, par));
+								  4 * CELL_W, "Abort", CreateLevelMainMenu, par));
 	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", SetInfo, par));
 
 	MenuSetLinks ();
@@ -441,7 +418,7 @@ SetExtras (void *par)
 		return XBTrue;
 	}
 	else {
-		return CreateLevelMenu (NULL);
+		return CreateLevelMainMenu (NULL);
 	}
 
 }								/* ButtonSetInfo */
@@ -549,7 +526,7 @@ CreateSpecialExtrasMenu (void *par)
 	MenuAddComboBool (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Init Kick", 2 * CELL_W, &useInitKick);
 	MenuAddComboBool (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Rev Kick", 2 * CELL_W, &useRevKick);
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateLevelMenu, par));
+								  4 * CELL_W, "Abort", CreateLevelMainMenu, par));
 	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM,
 									4 * CELL_W, "Ok", SetExtras, par));
 
@@ -633,7 +610,7 @@ CreateBombsMenu (void *par)
 					CreateNastyWallsMenu, par);
 
 	MenuSetDefault (MenuAddHButton
-					(5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", CreateLevelMenu, par));
+					(5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", CreateLevelMainMenu, par));
 	//  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Save", SaveLevel,     par) );
 
 	// ci->push(new ButtonItem("Hidden Bombs"));
@@ -785,7 +762,7 @@ SetShrink (void *par)
 		return XBTrue;
 	}
 	else {
-		return CreateLevelMenu (par);
+		return CreateLevelMainMenu (par);
 	}
 
 }								/* ButtonSetShrink */
@@ -837,7 +814,7 @@ CreateShrinkMenu (void *par)
 					2 * CELL_W, &scrambleDeleteTime, 0, GAME_TIME);
 
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateLevelMenu, par));
+								  4 * CELL_W, "Abort", CreateLevelMainMenu, par));
 	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM,
 									4 * CELL_W, "Ok", SetShrink, par));
 
@@ -944,7 +921,7 @@ ReturnFromMap (void *par)
 		FinishLevel ();
 		MenuLoadTiles ();
 		DeleteAllBombSprites ();
-		return CreateLevelMenu (par);
+		return CreateLevelMainMenu (par);
 	}
 }								/* ButtonReturnFromMap */
 
@@ -1271,7 +1248,7 @@ ExitGraphicsMenu (void *par)
 {
 	MenuUnloadTiles ();
 	MenuLoadTiles ();
-	return CreateLevelMenu (par);
+	return CreateLevelMainMenu (par);
 }
 
 /*
@@ -1705,7 +1682,7 @@ CreateMapMenu (void *par)
  * Create the Edit Level menu
  */
 static XBBool
-CreateLevelMenu (void *par)
+CreateLevelMainMenu (void *par)
 {
 
 	MenuClear ();
@@ -1749,7 +1726,7 @@ LoadLevel (void *par)
 		DB_Delete (level);
 		return XBFalse;
 	}
-	return CreateLevelMenu (par);
+	return CreateLevelMainMenu (par);
 }								/* ButtonLoadLevel */
 
 /*
@@ -1815,7 +1792,7 @@ CreateLevel (void *par)
 		return XBTrue;
 	}
 	else {
-		return CreateLevelMenu (par);
+		return CreateLevelMainMenu(par);
 	}
 }								/* ButtonCreateLevel */
 

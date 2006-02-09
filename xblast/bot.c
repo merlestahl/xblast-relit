@@ -25,6 +25,8 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#include "xblast.h"
+
 #define _BOT_C
 #define BOMB_STEP     2
 #define NUM_FUSES 3
@@ -42,21 +44,6 @@
 #define NORMAL_SPEED      8
 #define FAST_SPEED        4
 
-#include <stdio.h>
-#include <stdlib.h>
-
-#include "func.h"
-#include "map.h"
-#include "bomb.h"
-#include "xblast.h"
-#include "player.h"
-#include "intro.h"
-#include "shrink.h"
-#include "info.h"
-#include "bot.h"
-#include "geom.h"
-#include "scramble.h"
-
 typedef struct coord
 {
 	short x, y;
@@ -66,10 +53,6 @@ typedef struct coord
 } coord;
 
 static int fuse_times[NUM_FUSES] = { SHORT_FUSE, BOMB_TIME, LONG_FUSE };
-
-/* Variables déclarées dans bomb.c */
-extern Explosion *bombMaze[MAZE_W][MAZE_H];
-extern Explosion *explList;
 
 /* Tableau des bombes */
 /*static Explosion *laby_bomb[MAZE_W][MAZE_H];*/
@@ -942,7 +925,7 @@ init_laby_perf ()
 	for (i = 0; i < 100; i++)
 		bombes_tmp[i].range = -1;
 
-	for (p = explList, i = 1; p != NULL; p = p->next, i++)
+	for (p = exploList, i = 1; p != NULL; p = p->next, i++)
 		bombes_tmp[i] = *p;
 
 	calc_laby_perf ();
@@ -962,7 +945,7 @@ init_laby_perf_pose (int x, int y, int range, int count, int type)
 	for (i = 0; i < 100; i++)
 		bombes_tmp[i].range = -1;
 
-	for (p = explList, i = 1; p != NULL; p = p->next, i++)
+	for (p = exploList, i = 1; p != NULL; p = p->next, i++)
 		bombes_tmp[i] = *p;
 
 	bombes_tmp[i].x = x;
@@ -989,7 +972,7 @@ init_laby_perf_biscotte ()
 	for (i = 0; i < 100; i++)
 		bombes_tmp[i].range = -1;
 
-	for (p = explList, i = 1; p != NULL; p = p->next, i++) {
+	for (p = exploList, i = 1; p != NULL; p = p->next, i++) {
 		bombes_tmp[i] = *p;
 		if (p->player)
 			if (p->player->id == num_bot)
@@ -1170,7 +1153,7 @@ test_biscotte (BMPlayer * ps)
 	securite_init = laby_perf[x][y];
 
 	/* Parcours de toutes les bombes du plateau */
-	for (bombe = explList; bombe != NULL; bombe = bombe->next)
+	for (bombe = exploList; bombe != NULL; bombe = bombe->next)
 		/* Si cette bombe m'appartient... */
 		if (bombe->player == ps) {
 			mes_bombes++;

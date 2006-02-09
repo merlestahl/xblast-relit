@@ -23,8 +23,6 @@
 #ifndef _X11_COLOR_SPRITE_H
 #define _X11_COLOR_SPRITE_H
 
-#include "x11_common.h"
-
 /*
  * global prototypes
  */

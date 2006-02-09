@@ -24,8 +24,6 @@
 #ifndef _GEOM_H
 #define _GEOM_H
 
-#include "xblast.h"
-
 #ifdef MINI_XBLAST
 #define BASE_X 4
 #define BASE_Y 3

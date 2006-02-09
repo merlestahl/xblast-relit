@@ -21,15 +21,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "central.h"
 
-#include "cfg_player.h"
-#include "com_listen.h"
-#include "com_from_central.h"
-#include "random.h"
-
-#include <math.h>
-#include <limits.h>
+#include "xblast.h"
 
 #define RATING_WEIGTH 1.0
 #define RATING_STEP 0.1

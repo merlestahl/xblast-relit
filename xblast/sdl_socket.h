@@ -23,10 +23,6 @@
 #ifndef XBLAST_SDL_SOCKET_H
 #define XBLAST_SDL_SOCKET_H
 
-#include "xblast.h"
-
-#include "gui.h"
-
 /*
  * global prototypes
  */

@@ -23,9 +23,6 @@
 #ifndef _INFO_H
 #define _INFO_H
 
-#include "xblast.h"
-#include "ini_file.h"
-
 /*
  * prototypes
  */

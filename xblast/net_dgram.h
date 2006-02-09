@@ -23,10 +23,6 @@
 #ifndef XBLAST_NET_DGRAM_H
 #define XBLAST_NET_DGRAM_H
 
-#include "xblast.h"
-
-#include "net_socket.h"
-
 /*
  * global constants
  */

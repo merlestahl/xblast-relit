@@ -23,8 +23,6 @@
 #ifndef _MI_COMBO_H
 #define _MI_COMBO_H
 
-#include "mi_base.h"
-
 extern XBMenuItem *MenuCreateCombo (int x, int y, int w_text, const char *text, int w,
 									int *value, void **data, XBAtom * atom,
 									XBComboEntryList * table);

@@ -23,7 +23,7 @@
 #ifndef XBLAST_W32_SOCKET_H
 #define XBLAST_W32_SOCKET_H
 
-#include "xblast.h"
+
 
 /*
  * global prototypes

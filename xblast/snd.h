@@ -24,8 +24,6 @@
 #ifndef XBLAST_SND_H
 #define XBLAST_SND_H
 
-#include "cfg_xblast.h"
-
 /*
  * type definitions
  */

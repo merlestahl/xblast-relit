@@ -23,10 +23,6 @@
 #ifndef XBLAST_SERVER_H
 #define XBLAST_SERVER_H
 
-#include "player.h"
-#include "network.h"
-#include "chat.h"
-
 /*
  * global enums
  */

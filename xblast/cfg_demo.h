@@ -23,8 +23,6 @@
 #ifndef XBLAST_CFG_DEMO_H
 #define XBLAST_CFG_DEMO_H
 
-#include "ini_file.h"
-
 /*
  * type definitions
  */

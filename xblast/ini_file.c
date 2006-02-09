@@ -20,9 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "ini_file.h"
-#include "str_util.h"
-#include "util.h"
+
+#include "xblast.h"
 
 /*
  * local types

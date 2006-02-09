@@ -24,9 +24,6 @@
 #ifndef XBLAST_SPRITE_H
 #define XBLAST_SPRITE_H
 
-#include "xblast.h"
-#include "color.h"
-
 /*
  * some flags
  */

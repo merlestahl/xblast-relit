@@ -24,13 +24,6 @@
 #ifndef _COM_TO_CENTRAL_H
 #define _COM_TO_CENTRAL_H
 
-#include "atom.h"
-#include "com_base.h"
-#include "net_socket.h"
-#include "network.h"
-#include "ini_file.h"
-#include "cfg_xblast.h"
-
 /*
  * event codes
  */

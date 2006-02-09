@@ -23,11 +23,6 @@
 #ifndef XBLAST_CFG_PLAYER_H
 #define XBLAST_CFG_PLAYER_H
 
-#include "event.h"
-#include "color.h"
-#include "net_tele.h"
-#include "cfg_main.h"
-
 /*
  * macros
  */

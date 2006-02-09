@@ -20,16 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "game_demo.h"
 
-#include "cfg_demo.h"
-#include "cfg_level.h"
-#include "demo.h"
-#include "geom.h"
-#include "game.h"
-#include "intro.h"
-#include "level.h"
-#include "bomb.h"
+#include "xblast.h"
 
 /*
  * local variables

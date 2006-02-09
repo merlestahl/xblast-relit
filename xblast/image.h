@@ -23,10 +23,6 @@
 #ifndef _IMAGE_H
 #define _IMAGE_H
 
-#include "xblast.h"
-#include "sprite.h"
-#include "event.h"
-
 /* 
  * some constants 
  */

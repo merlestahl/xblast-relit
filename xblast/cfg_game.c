@@ -21,10 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "cfg_game.h"
-#include "atom.h"
-#include "ini_file.h"
-#include "str_util.h"
+#include "xblast.h"
 
 /*
  * local variables

@@ -20,16 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "func.h"
 
-#include "atom.h"
-#include "bomb.h"
-#include "geom.h"
-#include "info.h"
-#include "snd.h"
-#include "random.h"
-
-#include "status.h"
+#include "xblast.h"
 
 /*
  * global variables

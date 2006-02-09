@@ -20,9 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "com.h"
-#include "com_base.h"
-#include "net_socket.h"
+
+#include "xblast.h"
 
 /*
  * file descriptor becomes writeable

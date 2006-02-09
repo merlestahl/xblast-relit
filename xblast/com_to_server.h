@@ -23,12 +23,6 @@
 #ifndef XBLAST_COM_TO_SERVER_C
 #define XBLAST_COM_TO_SERVER_C
 
-#include "com_base.h"
-#include "com_stream.h"
-#include "cfg_game.h"
-#include "network.h"
-#include "chat.h"
-
 /*
  * global prototypes
  */

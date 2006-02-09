@@ -20,14 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "level.h"
-#include "atom.h"
-#include "bomb.h"
-#include "func.h"
-#include "info.h"
-#include "map.h"
-#include "scramble.h"
-#include "shrink.h"
+
+#include "xblast.h"
 
 static DBRoot *warnings = NULL;
 

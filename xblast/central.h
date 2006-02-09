@@ -24,10 +24,6 @@
 #ifndef XBLAST_CENTRAL_H
 #define XBLAST_CENTRAL_H
 
-/* #include "player.h" */
-#include "network.h"
-#include "com_central.h"
-
 /* possible game stat types */
 typedef enum
 {

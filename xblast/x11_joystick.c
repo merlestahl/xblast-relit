@@ -24,10 +24,8 @@
 #define NO_JOYSTICK
 #endif
 
-#include "x11_joystick.h"
-#include "gui.h"
-
-#include "x11_socket.h"
+#include "xblast.h"
+#include "x11_common.h"
 
 #ifndef NO_JOYSTICK
 #include <fcntl.h>

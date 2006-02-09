@@ -23,9 +23,6 @@
 #ifndef XBLAST_GUI_H
 #define XBLAST_GUI_H
 
-#include "sprite.h"
-#include "cfg_player.h"
-
 /*
  * constants
  */

@@ -21,16 +21,9 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include <unistd.h>
+#include "xblast.h"
 
-#include "snd.h"
-
-//#include "SDL.h"
 #include "SDL_mixer.h"
-
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
 
 /*
  * local constants

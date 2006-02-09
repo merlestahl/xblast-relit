@@ -20,20 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "player.h"
 
-#include "atom.h"
-#include "geom.h"
-#include "random.h"
-#include "map.h"
-#include "bomb.h"
-#include "func.h"
-#include "snd.h"
-#include "str_util.h"
-#include "status.h"
-#include "info.h"
-#include "sprite.h"
-#include "bot.h"
+#include "xblast.h"
 
 /*
  * local constants

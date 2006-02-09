@@ -24,8 +24,19 @@
 #ifndef XBLAST_SDL_COMMON_H
 #define XBLAST_SDL_COMMON_H
 
-#include <SDL.h>
-//#include <SDL_endian.h>
+#include <SDL/SDL.h>
+#include <SDL/SDL_image.h>
+#include <SDL/SDL_ttf.h>
+#include <SDL/SDL_gfxPrimitives.h>
+#include <SDL/SDL_keyboard.h>
+
+#include "sdl_event.h"
+#include "sdl_keysym.h"
+#include "sdl_joystick.h"
+#include "sdl_image.h"
+#include "sdl_config.h"
+#include "sdl_text.h"
+#include "sdl_sprite.h"
 
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
 #define RMASK 0x0000FF

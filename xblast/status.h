@@ -23,8 +23,6 @@
 #ifndef XBLAST_STATUS_H
 #define XBLAST_STATUS_H
 
-#include "player.h"
-
 extern void ClearStatusBar (int tile1, int tile2);
 extern void InitStatusBar (int numPlayer);
 extern void ResetStatusBar (const BMPlayer * ps, const char *msg, XBBool flag);

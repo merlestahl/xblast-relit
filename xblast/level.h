@@ -24,11 +24,6 @@
 #define _LEVEL_H
 
 /*
- * type definitions
- */
-#include "ini_file.h"
-
-/*
  * global prototypes
  */
 extern XBBool ParseLevel (const DBRoot * level);

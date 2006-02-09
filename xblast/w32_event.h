@@ -24,7 +24,7 @@
 #define XBLAST_W32_EVENT_H
 
 #include "w32_common.h"
-#include "xblast.h"
+
 
 /*
  * global macros

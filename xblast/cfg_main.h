@@ -23,8 +23,6 @@
 #ifndef XBLAST_CFG_MAIN_H
 #define XBLAST_CFG_MAIN_H
 
-#include "xblast.h"
-
 /*
  * global types
  */

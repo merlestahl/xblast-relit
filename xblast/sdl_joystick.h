@@ -23,7 +23,7 @@
 #ifndef XBLAST_SDL_JOYSTICK_H
 #define XBLAST_SDL_JOYSTICK_H
 
-#include "xblast.h"
+
 
 /*
  * global macros

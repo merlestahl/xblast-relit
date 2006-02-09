@@ -23,11 +23,6 @@
 #ifndef XBLAST_GAME_H
 #define XBLAST_GAME_H
 
-#include "action.h"
-#include "cfg_game.h"
-#include "cfg_player.h"
-#include "ini_file.h"
-
 /*
  * global macrors
  */

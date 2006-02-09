@@ -23,9 +23,6 @@
 #ifndef _MENU_GAME_H
 #define _MENU_GAME_H
 
-#include "xblast.h"
-#include "cfg_game.h"
-
 /*
  * prototypes
  */

@@ -20,12 +20,6 @@
 #ifndef SDL_KEYSYM_H
 #define SDL_KEYSYM_H
 
-#include "sdl_common.h"
-
-#include "xblast.h"
-#include "event.h"
-#include <SDL.h>
-
 /*
  * global prototypes
  */

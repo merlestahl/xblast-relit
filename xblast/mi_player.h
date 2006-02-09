@@ -23,10 +23,6 @@
 #ifndef _MI_PLAYER_H
 #define _MI_PLAYER_H
 
-#include "mi_base.h"
-#include "sprite.h"
-#include "cfg_player.h"
-
 /*
  * global prototypes
  */

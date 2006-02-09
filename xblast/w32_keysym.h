@@ -22,7 +22,7 @@
 
 #include "w32_common.h"
 
-#include "xblast.h"
+
 #include "event.h"
 
 /*

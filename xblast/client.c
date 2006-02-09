@@ -20,24 +20,9 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "client.h"
 
-#include "atom.h"
-#include "com_to_server.h"
-#include "com_dg_server.h"
-#include "com_query.h"
-#include "cfg_level.h"
-#include "util.h"
-#include "str_util.h"
-#include "random.h"
-#include "chat.h"
-#include "cfg_game.h"
-#include "timeval.h"
+#include "xblast.h"
 
-#include "cfg_xblast.h"
-#include "menu_game.h"			/* SetHostType */
-#include "game.h"				/* GetNumOfPlayers */
-#include "status.h"				/* SetChat */
 /*
  * local macros
  */

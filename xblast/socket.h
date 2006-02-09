@@ -23,8 +23,6 @@
 #ifndef XBLAST_SOCKET_H
 #define XBLAST_SOCKET_H
 
-#include "xblast.h"
-
 /*
  * global const
  */

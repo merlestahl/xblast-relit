@@ -23,9 +23,6 @@
 #ifndef _X11_COLOR_IMAGE_H
 #define _X11_COLOR_IMAGE_H
 
-#include "x11_common.h"
-#include "color.h"
-
 /*
  * global prototypes
  */

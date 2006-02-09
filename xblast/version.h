@@ -23,7 +23,7 @@
 #ifndef XBLAST_VERSION_H
 #define XBLAST_VERSION_H
 
-#include "xblast.h"
+
 
 /*
  * global macros

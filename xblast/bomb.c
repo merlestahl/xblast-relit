@@ -20,15 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "bomb.h"
 
-#include "atom.h"
-#include "func.h"
-#include "geom.h"
-#include "info.h"
-#include "map.h"
-#include "snd.h"
-#include "random.h"
+#include "xblast.h"
 
 /*
  * macros
@@ -154,7 +147,7 @@ static void SpreXDir (int lx, int ly, int range, int type, int type_extr, BMDire
 static Explosion *bombMaze[MAZE_W][MAZE_H];
 /* list with all bombs and explosions */
 static int numExpl = 0;
-Explosion *explList;
+Explosion *exploList;
 static Explosion *explEnd;
 int initialBombDir;
 static int hauntFactor;
@@ -373,7 +366,7 @@ ParseLevelBombs (const DBSection * section, DBSection * warn)
 {
 	void *ptr;
 
-	assert (NULL == explList);
+	assert (NULL == exploList);
 	assert (NULL == explEnd);
 	assert (0 == numExpl);
 	/* check if section exists */
@@ -835,14 +828,14 @@ DelExplosion (Explosion * ptr)
 		DeleteSprite (ptr->sprite);
 	}
 	/* remove form list */
-	if (ptr == explList) {
-		explList = ptr->next;
-		if (explList == NULL) {
+	if (ptr == exploList) {
+		exploList = ptr->next;
+		if (exploList == NULL) {
 			explEnd = NULL;
 		}
 	}
 	else {
-		for (hilf = explList; hilf->next != NULL; hilf = hilf->next) {
+		for (hilf = exploList; hilf->next != NULL; hilf = hilf->next) {
 			if (hilf->next == ptr) {
 				if (explEnd == ptr) {
 					explEnd = hilf;
@@ -865,10 +858,10 @@ DeleteAllExplosions (void)
 {
 	Dbg_Out ("delete all explosions\n");
 	/* just delete the first element as long as one exists */
-	while (NULL != explList) {
-		DelExplosion (explList);
+	while (NULL != exploList) {
+		DelExplosion (exploList);
 	}
-	assert (NULL == explList);
+	assert (NULL == exploList);
 	assert (NULL == explEnd);
 }								/* DeleteAllExplosions */
 
@@ -1227,7 +1220,7 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 		}
 	}
 
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->count == 0) {
 			/* Bomb is just exploding */
 			if (NULL != ptr->sprite) {
@@ -1513,7 +1506,7 @@ StopPlayersBombs (BMPlayer * ps)
 	Explosion *ptr;
 	int numberOfBombs = 0;
 
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->count < 0) {
 			/* draw a bomb */
 			if (ptr->player == ps) {
@@ -1536,7 +1529,7 @@ IgnitePlayersBombs (BMPlayer * ps)
 	Explosion *ptr;
 	int numberOfBombs = 0;
 
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->count < 0) {
 			/* draw a bomb */
 			if (ptr->player == ps) {
@@ -1557,7 +1550,7 @@ IgniteAllBombs (BMPlayer * ps)
 	Explosion *ptr;
 	int numberOfBombs = 0;
 
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->count < 0) {
 			ptr->count = 0;
 			numberOfBombs++;
@@ -1574,7 +1567,7 @@ IgniteBombs (void)
 {
 	Explosion *ptr;
 
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->count < 0) {
 			/* draw a bomb */
 			if (CheckExplosion (ptr->x, ptr->y)) {
@@ -1593,7 +1586,7 @@ DoExplosions (void)
 	Explosion *ptr, *nextPtr;
 	register int hilf;
 
-	ptr = explList;
+	ptr = exploList;
 	while (ptr != NULL) {
 
 		nextPtr = ptr->next;
@@ -1955,8 +1948,8 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 	bombMaze[x][y] = newExpl;
 	/* put in explosion list */
 	numExpl++;
-	if (explList == NULL) {
-		explList = newExpl;
+	if (exploList == NULL) {
+		exploList = newExpl;
 	}
 	else {
 		explEnd->next = newExpl;
@@ -2147,7 +2140,7 @@ StunPlayers (BMPlayer * ps, int numPlayer)
 	int player;
 	unsigned clickFlags;
 
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		/* only if bomb is moving */
 		if (ptr->dir != GoStop) {
 			clickFlags = 0;
@@ -2261,7 +2254,7 @@ CheckDistribExpl (unsigned *distExtra, int freeBlocks)
 	int x, y, ra;
 
 	/* Go through explosions */
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->count >= 0) {
 			ra = MIN (ptr->range, ptr->count + 1);
 			/* right */
@@ -2308,7 +2301,7 @@ DoAir (BMPlayer * ps)
 	int x, y, ex, ey;
 
 	assert (NULL != ps);
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->dir == GoStop) {
 			x = (ptr->x) * BLOCK_WIDTH;
 			y = (ptr->y - 1) * BLOCK_HEIGHT;
@@ -2364,7 +2357,7 @@ DoSuck (BMPlayer * ps)
 	int x, y, ex, ey;
 
 	assert (NULL != ps);
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if ((ptr->dir == GoStop)) {
 			x = (ptr->x) * BLOCK_WIDTH;
 			y = (ptr->y - 1) * BLOCK_HEIGHT;
@@ -2400,7 +2393,7 @@ DoJump (BMPlayer * ps)
 	Explosion *ptr;
 	int x, y, ex, ey;
 
-	for (ptr = explList; ptr != NULL; ptr = ptr->next) {
+	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if ((ptr->dir == GoStop)) {
 			x = (ptr->x) * BLOCK_WIDTH;
 			y = (ptr->y - 1) * BLOCK_HEIGHT;

@@ -23,11 +23,6 @@
 #ifndef XBLAST_MI_STAT_H
 #define XBLAST_MI_STAT_H
 
-#include "mi_base.h"
-#include "cfg_stat.h"
-#include "dat_rating.h"			// XBCC
-#include "cfg_demo.h"
-
 extern XBMenuItem *MenuCreateStatEntry (int x, int y, int w, const XBStatData * stat,
 										MIC_button func, void *funcPar);
 extern XBMenuItem *MenuCreateStatHeader (int x, int y, int w, const char *title);

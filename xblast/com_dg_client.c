@@ -20,11 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "com_dg_client.h"
 
-#include "com_dgram.h"
-#include "net_socket.h"
-#include "server.h"
+#include "xblast.h"
 
 /*
  * local macros

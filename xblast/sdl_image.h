@@ -20,14 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#ifndef _SDL_IMAGE_H
-#define _SDL_IMAGE_H
-
-#include "sdl_common.h"
-#include <SDL.h>
-
-#include "xblast.h"
-#include "color.h"
+#ifndef XBLAST_SDL_IMAGE_H
+#define XBLAST_SDL_IMAGE_H
 
 extern XBBool InitImages (void);
 extern void FinishImages (void);
@@ -39,6 +33,3 @@ extern SDL_Surface *ReadEpmPixmap (const char *path, const char *filename, int n
 								   const XBColor * color);
 
 #endif
-/*
- *
- */

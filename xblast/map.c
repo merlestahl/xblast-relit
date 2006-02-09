@@ -21,16 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "map.h"
-
-#include "atom.h"
-#include "bomb.h"
-#include "geom.h"
-#include "gui.h"
-#include "info.h"
-#include "str_util.h"
-#include "random.h"
-#include "version.h"
+#include "xblast.h"
 
 /*
  * local types

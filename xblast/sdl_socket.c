@@ -20,14 +20,14 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
+
+#include "xblast.h"
+
 #include "x11_socket.h"
 #include "socket.h"
 
 #include "x11_common.h"
 #include "x11_joystick.h"
-
-#include "str_util.h"
-#include "com.h"
 
 /*
  * local constants

@@ -21,25 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "atom.h"
-#include "cfg_main.h"
-#include "demo.h"
-#include "game_client.h"
-#include "game_demo.h"
-#include "game_local.h"
-#include "game_server.h"
-#include "image.h"
-#include "info.h"
-#include "intro.h"
-#include "menu.h"
-#include "menu_level.h"
-#include "random.h"
-#include "socket.h"
-#include "menu_game.h"
-
-#if defined(XBLAST_SOUND)
-#include "snd.h"
-#endif
+#include "xblast.h"
 
 /*
  * going down gracefully

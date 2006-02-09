@@ -23,8 +23,6 @@
 #ifndef _MI_KEYSYM_H
 #define _MI_KEYSYM_H
 
-#include "mi_base.h"
-
 /*
  * global prototypes
  */

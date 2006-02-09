@@ -25,7 +25,6 @@
 
 #ifndef _BOT_H
 #define _BOT_H
-#include "player.h"
 
 #define NB_DIR 5
 #define STOP  0

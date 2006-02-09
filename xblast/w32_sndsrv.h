@@ -25,7 +25,7 @@
 
 #include "w32_common.h"
 #include "snd.h"
-#include "xblast.h"
+
 
 /*
  * global macros

@@ -20,12 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "mi_map.h"
 
-#include "map.h"
-#include "status.h"
-
-#include <string.h>
+#include "xblast.h"
 
 /*
  * local variables

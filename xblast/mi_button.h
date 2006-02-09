@@ -23,9 +23,6 @@
 #ifndef _MI_BUTTON_H
 #define _MI_BUTTON_H
 
-#include "mi_base.h"
-#include "sprite.h"
-
 extern XBMenuItem *MenuCreateHButton (int x, int y, int w, const char *text, MIC_button func,
 									  void *funcData);
 extern XBMenuItem *MenuCreateVButton (int x, int y, int h, const char *text, MIC_button func,

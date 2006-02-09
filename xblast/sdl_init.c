@@ -1,14 +1,8 @@
 
 /* Test out the window manager interaction functions */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "xblast.h"
 
-#include "image.h"
-#include "geom.h"
-#include "version.h"
-#include "cfg_xblast.h"
 #include "sdl_common.h"
 #include "sdl_image.h"
 #include "sdl_keysym.h"
@@ -389,7 +383,7 @@ GUI_Finish (void)
 
 }								/* GUI_Finish */
 void
-GUI_OnQuit ()
+GUI_OnQuit (XBQuitFunction _quitFunc)
 {
 
 }								/* GUI_OnQuit */

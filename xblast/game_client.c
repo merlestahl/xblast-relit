@@ -20,20 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "game_client.h"
 
-#include "atom.h"
-#include "bomb.h"
-#include "client.h"
-#include "intro.h"
-#include "demo.h"
-#include "cfg_level.h"
-#include "game.h"
-#include "level.h"
-#include "status.h"
-#include "geom.h"
-#include "bot.h"
-#include "snd.h"
+#include "xblast.h"
 
 /*
  * local variables

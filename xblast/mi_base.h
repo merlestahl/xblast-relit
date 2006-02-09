@@ -23,9 +23,6 @@
 #ifndef _MI_BASE_H
 #define _MI_BASE_H
 
-#include "mi_tool.h"
-#include "geom.h"
-
 /*
  * global macros
  */

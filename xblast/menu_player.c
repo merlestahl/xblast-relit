@@ -20,16 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "menu_player.h"
 
-#include "image.h"
-#include "menu.h"
-#include "menu_layout.h"
-#include "mi_tool.h"
-#include "str_util.h"
-
-#include "gui.h"
-#include "user.h"				// XBCC
+#include "xblast.h"
 
 /*
  * local macros

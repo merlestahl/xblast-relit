@@ -24,10 +24,6 @@
 #ifndef _MENU_H
 #define _MENU_H
 
-#include "event.h"
-#include "cfg_player.h"
-#include "cfg_game.h"
-
 /*
  * global prototypes
  */

@@ -23,8 +23,6 @@
 #ifndef XBLAST_MI_HOST_H
 #define XBLAST_MI_HOST_H
 
-#include "mi_base.h"
-
 /*
  * global prototypes
  */

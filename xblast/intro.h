@@ -23,9 +23,6 @@
 #ifndef XBLAST_INTRO_H
 #define XBLAST_INTRO_H
 
-#include "gui.h"
-#include "player.h"
-
 /*
  * global prototypes
  */

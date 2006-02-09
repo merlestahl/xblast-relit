@@ -23,8 +23,6 @@
 #ifndef XBLAST_ATOM_H
 #define XBLAST_ATOM_H
 
-#include "gui.h"
-
 /*
  * global variables
  */

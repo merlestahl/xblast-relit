@@ -23,7 +23,7 @@
 #ifndef _MENU_PLAYER_H
 #define _MENU_PLAYER_H
 
-#include "xblast.h"
+
 
 /*
  * global prototypes

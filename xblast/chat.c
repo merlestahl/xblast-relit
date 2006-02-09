@@ -21,11 +21,7 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "chat.h"
-#include "network.h"
-#include "status.h"
-#include "server.h"
-#include "client.h"
+#include "xblast.h"
 
 /* max size for names */
 #define MAX_CHAT_NAME_DISP 4

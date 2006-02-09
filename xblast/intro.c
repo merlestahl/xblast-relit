@@ -20,21 +20,9 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#ifdef SMPF
-#include <math.h>
-#endif
 
-#include "intro.h"
+#include "xblast.h"
 
-#include "bomb.h"
-#include "event.h"
-#include "info.h"
-#include "introdat.h"
-#include "level.h"
-#include "status.h"
-#include "random.h"
-#include "chat.h"
-#include "snd.h"
 /*
  * local constants
  */

@@ -20,24 +20,9 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "x11_event.h"
-#include "gui.h"
 
+#include "xblast.h"
 #include "x11_common.h"
-#include "x11_socket.h"
-
-#include "com.h"
-#include "event.h"
-#include "geom.h"
-#include "cfg_control.h"
-#include "player.h"
-#include "chat.h"
-
-#ifdef HAVE_SYS_TIME_H
-#include <sys/time.h>
-#else
-#include <time.h>
-#endif
 
 /*
  * local constants

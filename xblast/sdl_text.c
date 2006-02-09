@@ -20,18 +20,10 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 675 Mass Ave, Cambridge, MA 02139, USA.
  */  
-#include "gui.h"
-	
+
+#include "xblast.h"
 #include "sdl_common.h"
-#include "sdl_text.h"
-#include "sdl_image.h"
-#include "sdl_config.h"
-	
-#include <SDL_ttf.h>
-#include <SDL_gfxPrimitives.h>
-	
-#include "geom.h"
-#include "image.h"
+
 static const SDL_Color SDL_COLOR_WHITE = { 0xFF, 0xFF, 0xFF };
 static const SDL_Color SDL_COLOR_BLACK = { 0x00, 0x00, 0x00 };
 static const SDL_Color SDL_COLOR_RED = { 0xFF, 0x00, 0x00 };

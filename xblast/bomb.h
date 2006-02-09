@@ -23,8 +23,6 @@
 #ifndef XBLAST_BOMB_H
 #define XBLAST_BOMB_H
 
-#include "player.h"
-
 /*
  * typedef definitions
  */
@@ -179,7 +177,7 @@ extern const char *GetBombName (BMBombType type);
 extern int StopPlayersBombs (BMPlayer * ps);
 extern void SetSlowMotionBurst (int flame);
 
-extern Explosion *explList;
+extern Explosion *exploList;
 extern int curBombTime;
 extern int defaultBMT;
 #endif

@@ -21,9 +21,9 @@
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include <SDL.h>
+#include "xblast.h"
 
-#include "gui.h"
+#include <SDL.h>
 
 #include "sdl_joystick.h"
 

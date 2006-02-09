@@ -20,12 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "cfg_player.h"
 
-#include "atom.h"
-#include "cfg_demo.h"
-#include "str_util.h"
-#include "image.h"
+#include "xblast.h"
 
 /*
  * global variables

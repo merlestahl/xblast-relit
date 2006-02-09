@@ -23,8 +23,6 @@
 #ifndef _MI_COLOR_H
 #define _MI_COLOR_H
 
-#include "mi_base.h"
-
 extern XBMenuItem *MenuCreateColor (int x, int y, int w, const char *text, XBColor * color,
 									XBRgbValue * pRgb);
 extern void MenuDeleteColor (XBMenuItem * item);

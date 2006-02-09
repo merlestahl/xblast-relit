@@ -20,23 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "game_server.h"
-#include <time.h>
-#include "random.h"
-#include "atom.h"
-#include "cfg_level.h"
-#include "bomb.h"
-#include "demo.h"
-#include "game.h"
-#include "geom.h"
-#include "intro.h"
-#include "level.h"
-#include "server.h"
-#include "status.h"
-#include "bot.h"
-#include "snd.h"
-#include "user.h"
-#include "str_util.h"
+
+#include "xblast.h"
 
 #ifndef MAX_REJECTS
 #define MAX_REJECTS 50
