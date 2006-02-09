@@ -101,3 +101,6 @@ install-data-local:
 	  $(mkinstalldirs) $(game_datadir)//sounds; \
 	  cp -r $(srcdir)/sounds/* $(game_datadir)//sounds;\
 	fi;
+
+indent:
+	 indent -npro -gnu -ts4 -i4 -br -lp -sob -l100 -ss -ncs *.[ch]
