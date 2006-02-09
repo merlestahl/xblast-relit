@@ -33,35 +33,37 @@
 typedef struct _xb_comm_stream XBCommStream;
 
 /* stream events */
-typedef enum {
-  XBST_IOREAD,
-  XBST_IOWRITE,
-  XBST_EOF,
-  XBST_BUSY,
-  XBST_WAIT,
-  XBST_CLOSE
+typedef enum
+{
+	XBST_IOREAD,
+	XBST_IOWRITE,
+	XBST_EOF,
+	XBST_BUSY,
+	XBST_WAIT,
+	XBST_CLOSE
 } XBStreamEvent;
-                                                                
 
 /* callback for handling incoming telegrams */
-typedef XBCommResult (*StreamHandleFunc) (XBCommStream *, const XBTelegram *tele);
-typedef XBBool       (*StreamEventFunc)  (XBCommStream *, const XBStreamEvent);
+typedef XBCommResult (*StreamHandleFunc) (XBCommStream *, const XBTelegram * tele);
+typedef XBBool (*StreamEventFunc) (XBCommStream *, const XBStreamEvent);
 
 /* base structure for all stream bases communications */
-struct _xb_comm_stream {
-  XBComm      comm;
-  XBBool      prepFinish;
-  XBSndQueue *sndQueue;
-  XBRcvQueue *rcvQueue;
-  StreamHandleFunc  handleFunc;
-  StreamEventFunc   eventFunc;
+struct _xb_comm_stream
+{
+	XBComm comm;
+	XBBool prepFinish;
+	XBSndQueue *sndQueue;
+	XBRcvQueue *rcvQueue;
+	StreamHandleFunc handleFunc;
+	StreamEventFunc eventFunc;
 };
 
 /*
  * global prototypes
  */
-extern void Stream_CommInit (XBCommStream *, XBCommType, XBSocket *, StreamHandleFunc, StreamEventFunc, XBCommFunc);
-extern void Stream_CommFinish (XBCommStream *stream);
+extern void Stream_CommInit (XBCommStream *, XBCommType, XBSocket *, StreamHandleFunc,
+							 StreamEventFunc, XBCommFunc);
+extern void Stream_CommFinish (XBCommStream * stream);
 
 #endif
 /*

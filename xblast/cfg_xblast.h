@@ -27,19 +27,21 @@
 
 /*
  * modes of sound
- */ 
-typedef enum {
-  XBSM_None,
-  XBSM_Beep,
-  XBSM_Waveout,
-  /* no new elements after this line */
-  NUM_XBSM
+ */
+typedef enum
+{
+	XBSM_None,
+	XBSM_Beep,
+	XBSM_Waveout,
+	/* no new elements after this line */
+	NUM_XBSM
 } XBSoundMode;
 
 /*
  * Video modes
  */
-typedef enum {
+typedef enum
+{
 	XBVM_Windowed,
 	XBVM_Full,
 	NUM_VBSM
@@ -47,26 +49,29 @@ typedef enum {
 
 /*
  * default central XBCC
- */ 
-typedef struct {
-  const char   *name;
-  int           port;
+ */
+typedef struct
+{
+	const char *name;
+	int port;
 } CFGCentralSetup;
 
 /*
  * mode definitions
  */
-typedef struct {
-  XBSoundMode mode;
-  XBBool      stereo;
+typedef struct
+{
+	XBSoundMode mode;
+	XBBool stereo;
 } CFGSoundSetup;
 
 /*
  * mode definitions
  */
-typedef struct {
-  XBVideodMode mode;
-  XBBool      full;
+typedef struct
+{
+	XBVideodMode mode;
+	XBBool full;
 } CFGVideoSetup;
 
 /*
@@ -76,17 +81,16 @@ extern void LoadXBlastConfig (void);
 extern void SaveXBlastConfig (void);
 extern void FinishXBlastConfig (void);
 
-extern void   StoreSoundSetup (const CFGSoundSetup *);
+extern void StoreSoundSetup (const CFGSoundSetup *);
 extern XBBool RetrieveSoundSetup (CFGSoundSetup *);
 
-extern void StoreVideoSetup (const CFGVideoSetup *video);
-extern XBBool RetrieveVideoSetup (CFGVideoSetup *video);
-extern void SetupVideo(CFGVideoSetup *video);
+extern void StoreVideoSetup (const CFGVideoSetup * video);
+extern XBBool RetrieveVideoSetup (CFGVideoSetup * video);
+extern void SetupVideo (CFGVideoSetup * video);
 
-extern void   StoreCentralSetup (const CFGCentralSetup *); // XBCC
+extern void StoreCentralSetup (const CFGCentralSetup *);	// XBCC
 extern XBBool RetrieveCentralSetup (CFGCentralSetup *);
 #endif
 /*
  * end of file cfg_xblast.h
  */
-

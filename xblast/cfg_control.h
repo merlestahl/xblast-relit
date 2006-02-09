@@ -35,33 +35,35 @@
 const XBEventCode keyEventType[NUM_KEYB_CONTROLS];
 
 /* ingame controls for editing*/
-typedef struct {
-  XBAtom keyUp;
-  XBAtom keyDown;
-  XBAtom keyLeft;
-  XBAtom keyRight;
-  XBAtom keyStop;
-  XBAtom keyBomb;
-  XBAtom keySpecial;
-  XBAtom keyPause;
-  XBAtom keyAbort;
-  XBAtom keyAbortCancel;
-    /* Skywalker */
-  XBAtom keyLaola;
-  XBAtom keyLooser;
-  XBAtom keyBot;
-  XBAtom keyChatStart;
-  XBAtom keyChatSend;
-  XBAtom keyChatCancel;
-  XBAtom keyChatChangeReceiver;
-    /* */
+typedef struct
+{
+	XBAtom keyUp;
+	XBAtom keyDown;
+	XBAtom keyLeft;
+	XBAtom keyRight;
+	XBAtom keyStop;
+	XBAtom keyBomb;
+	XBAtom keySpecial;
+	XBAtom keyPause;
+	XBAtom keyAbort;
+	XBAtom keyAbortCancel;
+	/* Skywalker */
+	XBAtom keyLaola;
+	XBAtom keyLooser;
+	XBAtom keyBot;
+	XBAtom keyChatStart;
+	XBAtom keyChatSend;
+	XBAtom keyChatCancel;
+	XBAtom keyChatChangeReceiver;
+	/* */
 } CFGControlKeyboard;
 
 /* key tables for GUI */
-typedef struct {
-  const char  *keysym;
-  XBEventCode  eventCode;
-  int          eventData;
+typedef struct
+{
+	const char *keysym;
+	XBEventCode eventCode;
+	int eventData;
 } CFGKeyTable;
 
 /*
@@ -70,8 +72,8 @@ typedef struct {
 extern void LoadControlConfig (void);
 extern void SaveControlConfig (void);
 extern void FinishControlConfig (void);
-extern void StoreControlKeyboard (XBEventCode type, const CFGControlKeyboard *ctrl);
-extern XBBool RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard *ctrl);
+extern void StoreControlKeyboard (XBEventCode type, const CFGControlKeyboard * ctrl);
+extern XBBool RetrieveControlKeyboard (XBEventCode type, CFGControlKeyboard * ctrl);
 extern const CFGKeyTable *GetGameKeyPressTable (void);
 extern const CFGKeyTable *GetChatKeyTable (void);
 extern const CFGKeyTable *GetGameKeyReleaseTable (void);

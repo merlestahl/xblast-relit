@@ -30,22 +30,24 @@
  */
 
 /* font configuration */
-typedef struct {
-  const int small;
-  const int medium;
-  const int large;
+typedef struct
+{
+	const int small;
+	const int medium;
+	const int large;
 } CFGFont;
 /* colors */
-typedef struct {
-  XBColor titleFg;
-  XBColor titleBg;
-  XBColor darkText1;
-  XBColor darkText2;
-  XBColor lightText1;
-  XBColor lightText2;
-  XBColor statusFg;
-  XBColor statusBg;
-  XBColor statusLed;
+typedef struct
+{
+	XBColor titleFg;
+	XBColor titleBg;
+	XBColor darkText1;
+	XBColor darkText2;
+	XBColor lightText1;
+	XBColor lightText2;
+	XBColor statusFg;
+	XBColor statusBg;
+	XBColor statusLed;
 } CFGColor;
 
 /*
@@ -54,8 +56,7 @@ typedef struct {
 extern const CFGFont *GetFontConfig (void);
 extern const CFGColor *GetColorConfig (void);
 
-
-#endif 
+#endif
 /*
  * end of file sdl_config.h
  */

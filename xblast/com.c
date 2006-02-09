@@ -30,23 +30,23 @@
 void
 CommWriteable (int fd)
 {
-  /* find associated XBComm */
-  XBComm *comm = CommFind (fd);
-  if (NULL != comm) {
-    /* call write handler */
-    assert (NULL != comm->writeFunc);
-    switch ((*comm->writeFunc) (comm)) {
-    case XCR_Finished:
-    case XCR_Error:
-      /* remove on error or finish */
-      assert (NULL != comm->deleteFunc);
-      (void) (*comm->deleteFunc) (comm);
-      break;
-    default:
-      break;
-    }
-  }
-} /* CommWriteable */
+	/* find associated XBComm */
+	XBComm *comm = CommFind (fd);
+	if (NULL != comm) {
+		/* call write handler */
+		assert (NULL != comm->writeFunc);
+		switch ((*comm->writeFunc) (comm)) {
+		case XCR_Finished:
+		case XCR_Error:
+			/* remove on error or finish */
+			assert (NULL != comm->deleteFunc);
+			(void)(*comm->deleteFunc) (comm);
+			break;
+		default:
+			break;
+		}
+	}
+}								/* CommWriteable */
 
 /*
  * file descriptor becomes readable
@@ -54,34 +54,34 @@ CommWriteable (int fd)
 void
 CommReadable (int fd)
 {
-  /* find associated XBComm */
-  XBComm *comm = CommFind (fd);
-  if (NULL != comm) {
-    /* call read handler */
-    assert (NULL != comm->readFunc);
-    switch ((*comm->readFunc) (comm)) {
-    case XCR_Finished:
-    case XCR_Error:
-      /* remove on error or finish */
-      assert (NULL != comm->deleteFunc);
-      (void) (*comm->deleteFunc) (comm);
-      break;
-    default:
-      break;
-    }
-  }
-} /* CommReadable */
+	/* find associated XBComm */
+	XBComm *comm = CommFind (fd);
+	if (NULL != comm) {
+		/* call read handler */
+		assert (NULL != comm->readFunc);
+		switch ((*comm->readFunc) (comm)) {
+		case XCR_Finished:
+		case XCR_Error:
+			/* remove on error or finish */
+			assert (NULL != comm->deleteFunc);
+			(void)(*comm->deleteFunc) (comm);
+			break;
+		default:
+			break;
+		}
+	}
+}								/* CommReadable */
 
 /*
  * delete given communication
  */
 void
-CommDelete (XBComm *comm)
+CommDelete (XBComm * comm)
 {
-  assert (NULL != comm);
-  assert (NULL != comm->deleteFunc);
-  (void) (*comm->deleteFunc) (comm);
-} /* CommDelete */
+	assert (NULL != comm);
+	assert (NULL != comm->deleteFunc);
+	(void)(*comm->deleteFunc) (comm);
+}								/* CommDelete */
 
 /*
  * end of file com.c

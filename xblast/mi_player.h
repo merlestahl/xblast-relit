@@ -30,10 +30,13 @@
 /*
  * global prototypes
  */
-extern XBMenuItem *MenuCreatePlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg,
-				     int nAnime, BMSpriteAnimation *anime);extern XBMenuItem *MenuCreateConfigPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg,
-				     int nAnime, BMSpriteAnimation *anime, XBRgbValue *pRgb);
-extern void MenuDeletePlayer (XBMenuItem *item);
+extern XBMenuItem *MenuCreatePlayer (int x, int y, int w, int sprite,
+									 const CFGPlayerGraphics ** cfg, int nAnime,
+									 BMSpriteAnimation * anime);
+extern XBMenuItem *MenuCreateConfigPlayer (int x, int y, int w, int sprite,
+										   const CFGPlayerGraphics ** cfg, int nAnime,
+										   BMSpriteAnimation * anime, XBRgbValue * pRgb);
+extern void MenuDeletePlayer (XBMenuItem * item);
 
 #endif
 /*

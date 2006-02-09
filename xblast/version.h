@@ -35,10 +35,11 @@
 #define COPYRIGHT_YEAR "1993-2005"
 
 /* version struct */
-typedef struct {
-  int major;
-  int minor;
-  int patch;
+typedef struct
+{
+	int major;
+	int minor;
+	int patch;
 } XBVersion;
 
 /* version types */
@@ -55,19 +56,19 @@ extern const XBVersion Ver_2_10_2;
 /* bug fix for swapcolor, earlier versions might crash (SMPF) */
 
 /* general tools */
-extern char * Version_ToString(const XBVersion *);
-extern void Version_Clear(XBVersion *);
-extern XBBool Version_isDefined(const XBVersion *);
-extern int Version_Compare(const XBVersion *v1, const XBVersion *v2);
+extern char *Version_ToString (const XBVersion *);
+extern void Version_Clear (XBVersion *);
+extern XBBool Version_isDefined (const XBVersion *);
+extern int Version_Compare (const XBVersion * v1, const XBVersion * v2);
 
 /* getting local data */
-extern void Version_Get(XBVerType, XBVersion *);
-extern XBBool Version_AtLeast(XBVerType, const XBVersion *);
+extern void Version_Get (XBVerType, XBVersion *);
+extern XBBool Version_AtLeast (XBVerType, const XBVersion *);
 
 /* modifying host versions */
-extern void Version_Reset();
-extern XBBool Version_Join(unsigned char, const XBVersion *);
-extern XBBool Version_Remove(unsigned char);
+extern void Version_Reset ();
+extern XBBool Version_Join (unsigned char, const XBVersion *);
+extern XBBool Version_Remove (unsigned char);
 
 #endif
 /*

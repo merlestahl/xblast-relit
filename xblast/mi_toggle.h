@@ -25,8 +25,8 @@
 
 #include "mi_base.h"
 
-extern XBMenuItem *MenuCreateToggle (int x, int y, int w, const char *text, XBBool *pState);
-extern void MenuDeleteToggle (XBMenuItem *item);
+extern XBMenuItem *MenuCreateToggle (int x, int y, int w, const char *text, XBBool * pState);
+extern void MenuDeleteToggle (XBMenuItem * item);
 
 #endif
 /*

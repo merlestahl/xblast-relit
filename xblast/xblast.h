@@ -91,7 +91,7 @@
 #define DEAD_TIME    8
 #define GAME_TIME   (60*TIME_STEP + DEAD_TIME)
 
-/* Added by Fouf on 09/14/99 23:55:18 */ /* Written by Amilhastre */
+																				 /* Added by Fouf on 09/14/99 23:55:18 *//* Written by Amilhastre */
 #define BOMB_SEARCH_X  (2.5*BLOCK_WIDTH)
 #define BOMB_SEARCH_Y  (2.5*BLOCK_HEIGHT)
 
@@ -101,53 +101,58 @@
 /*
  * fundamental types
  */
-typedef enum {
-  XBFalse = 0, XBTrue
+typedef enum
+{
+	XBFalse = 0, XBTrue
 } XBBool;
 
-typedef struct {
-  double x,y;
+typedef struct
+{
+	double x, y;
 } BMPoint;
 
-typedef struct {
-  int x, y;
-  int w, h;
+typedef struct
+{
+	int x, y;
+	int w, h;
 } BMRectangle;
 
 /*
  *  position vector
  */
-typedef struct {
-  short y,x;
+typedef struct
+{
+	short y, x;
 } BMPosition;
 
 /*
  *  PFV Pointer to void/int functions
  */
-typedef void (*PFV)();
-typedef int (*PFI)();
-typedef BMRectangle *(*PFR)();
+typedef void (*PFV) ();
+typedef int (*PFI) ();
+typedef BMRectangle *(*PFR) ();
 
 /*
  * player sprite animations phase
  */
-typedef enum {
-  SpriteStopDown = 0,
-  SpriteWalkDown0, SpriteWalkDown1, SpriteWalkDown2, SpriteWalkDown3,
-  SpriteStopUp,
-  SpriteWalkUp0, SpriteWalkUp1, SpriteWalkUp2, SpriteWalkUp3,
-  SpriteStopRight,
-  SpriteWalkRight0, SpriteWalkRight1, SpriteWalkRight2, SpriteWalkRight3,
-  SpriteStopLeft,
-  SpriteWalkLeft0, SpriteWalkLeft1, SpriteWalkLeft2, SpriteWalkLeft3,
-  SpriteDamagedDown, SpriteDamagedLeft, SpriteDamagedUp, SpriteDamagedRight,
-  SpriteLooser, SpriteLooser1, SpriteLooser2,
-  SpriteWinner, SpriteWinner2, SpriteWinner3,
-  SpriteBigWinner,
-  SpriteDeadDown, SpriteDeadLeft, SpriteDeadUp, SpriteDeadRight,
-  SpriteMorphed,
- SpriteZombie,
-  MAX_ANIME
+typedef enum
+{
+	SpriteStopDown = 0,
+	SpriteWalkDown0, SpriteWalkDown1, SpriteWalkDown2, SpriteWalkDown3,
+	SpriteStopUp,
+	SpriteWalkUp0, SpriteWalkUp1, SpriteWalkUp2, SpriteWalkUp3,
+	SpriteStopRight,
+	SpriteWalkRight0, SpriteWalkRight1, SpriteWalkRight2, SpriteWalkRight3,
+	SpriteStopLeft,
+	SpriteWalkLeft0, SpriteWalkLeft1, SpriteWalkLeft2, SpriteWalkLeft3,
+	SpriteDamagedDown, SpriteDamagedLeft, SpriteDamagedUp, SpriteDamagedRight,
+	SpriteLooser, SpriteLooser1, SpriteLooser2,
+	SpriteWinner, SpriteWinner2, SpriteWinner3,
+	SpriteBigWinner,
+	SpriteDeadDown, SpriteDeadLeft, SpriteDeadUp, SpriteDeadRight,
+	SpriteMorphed,
+	SpriteZombie,
+	MAX_ANIME
 } BMSpriteAnimation;
 
 #define MAX_ANIME_EPM ((int) SpriteDeadDown)
@@ -156,23 +161,25 @@ typedef enum {
 /*
  * player directions
  */
-typedef enum {
-  GoStop = 0, GoUp, GoLeft, GoDown, GoRight, GoDefault, GoAll,
-  MAX_DIR
+typedef enum
+{
+	GoStop = 0, GoUp, GoLeft, GoDown, GoRight, GoDefault, GoAll,
+	MAX_DIR
 } BMDirection;
 
 /*
  * ???
  */
-typedef enum {
- SBVoid = 0,
- SBTextLeft, SBTextMid, SBTextRight,
- SBDead=4,
- SBSick=4+MAX_PLAYER,
- SBPlayer=4+2*MAX_PLAYER,
- SBAbort=4+3*MAX_PLAYER,
- SBSickAbort=4+4*MAX_PLAYER,
- MAX_SCORE_TILES=4+5*MAX_PLAYER
+typedef enum
+{
+	SBVoid = 0,
+	SBTextLeft, SBTextMid, SBTextRight,
+	SBDead = 4,
+	SBSick = 4 + MAX_PLAYER,
+	SBPlayer = 4 + 2 * MAX_PLAYER,
+	SBAbort = 4 + 3 * MAX_PLAYER,
+	SBSickAbort = 4 + 4 * MAX_PLAYER,
+	MAX_SCORE_TILES = 4 + 5 * MAX_PLAYER
 } BMScoreTile;
 
 #endif

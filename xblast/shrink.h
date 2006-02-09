@@ -34,65 +34,59 @@ extern XBBool ConfigLevelShrink (const DBSection *);
 extern void FinishLevelShrink (void);
 extern void DoShrink (int g_time);
 extern void DoShrinkMapEdit (int g_time);
-extern XBBool ParseLevelShrink (const DBSection *section, DBSection *) ;
+extern XBBool ParseLevelShrink (const DBSection * section, DBSection *);
 
 /* generic shrink data */
-typedef struct {
-  int time;
-  BMMapTile block;
-  short x,y;
+typedef struct
+{
+	int time;
+	BMMapTile block;
+	short x, y;
 } ShrinkGeneric;
 extern ShrinkGeneric *GetShrinkPtr ();
 /* XBCC */
-extern int getShrinkTimes(int p_time);
+extern int getShrinkTimes (int p_time);
 /*
  * type definitions
  */
-typedef enum {
-  ST_Void,
-  ST_Spiral,
-  ST_SpeedSpiral,
-  ST_SpiralPlus,
-  ST_Spiral3,
-  ST_Spiral23,
-  ST_SpiralLego,
-  ST_EarlySpiral,
-  ST_Compound,
-  ST_CompoundF,
-  ST_Compound2F,
-  ST_LazyCompoundF,
-  ST_CompoundSolid,
-  ST_SavageCompound,
-  ST_CompoundExtra,
-  ST_Down,
-  ST_DownF,
-  ST_Quad,
-  ST_ConstrictWave,
-  ST_OutwardSpiral,
-  /* no new shrink after this line */
-  /* EPFL */
-  ST_Horiz,
-  ST_Circle,
-  ST_Move,
-  ST_IstySpiral3,
-  ST_IstyCompound2F,
-  ST_Diag,
-  ST_OutwardExtra,
-  ST_Spiral5,
-  /* EPFL */
-  NUM_ST
+typedef enum
+{
+	ST_Void,
+	ST_Spiral,
+	ST_SpeedSpiral,
+	ST_SpiralPlus,
+	ST_Spiral3,
+	ST_Spiral23,
+	ST_SpiralLego,
+	ST_EarlySpiral,
+	ST_Compound,
+	ST_CompoundF,
+	ST_Compound2F,
+	ST_LazyCompoundF,
+	ST_CompoundSolid,
+	ST_SavageCompound,
+	ST_CompoundExtra,
+	ST_Down,
+	ST_DownF,
+	ST_Quad,
+	ST_ConstrictWave,
+	ST_OutwardSpiral,
+	/* no new shrink after this line */
+	/* EPFL */
+	ST_Horiz,
+	ST_Circle,
+	ST_Move,
+	ST_IstySpiral3,
+	ST_IstyCompound2F,
+	ST_Diag,
+	ST_OutwardExtra,
+	ST_Spiral5,
+	/* EPFL */
+	NUM_ST
 } XBShrinkType;
 
-extern const char* GetShrinkName(XBShrinkType type);
+extern const char *GetShrinkName (XBShrinkType type);
 #endif
 /*
  * end of file shrink.h
  */
-
-
-
-
-
-
-
-

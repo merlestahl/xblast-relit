@@ -37,7 +37,6 @@
 #define BMASK 0x0000FF
 #endif
 
-
 /*
  * global constants
  */
@@ -50,8 +49,6 @@ extern SDL_Surface *screen;
 extern SDL_Surface *pix;
 
 extern const char *xblastClass;
-
-
 
 #endif
 /*

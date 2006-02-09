@@ -59,24 +59,24 @@
 /*
  * global variables;
  */
-extern Display  *dpy;
-extern int       defDepth;
-extern int       bitsPerPixel;
-extern Window    win;
-extern Colormap  cmap;
-extern Visual   *defVisual;
-extern int       whitePixel;
-extern int 	 blackPixel;
-extern int       iconified;
+extern Display *dpy;
+extern int defDepth;
+extern int bitsPerPixel;
+extern Window win;
+extern Colormap cmap;
+extern Visual *defVisual;
+extern int whitePixel;
+extern int blackPixel;
+extern int iconified;
 
-extern char     *xblastResName;
-extern char     *xblastResClass;
+extern char *xblastResName;
+extern char *xblastResClass;
 
-extern GC 	 gcFromPix;
-extern GC 	 gcWindow;
-extern GC        gcClearPix;
+extern GC gcFromPix;
+extern GC gcWindow;
+extern GC gcClearPix;
 
-extern Pixmap    pix;
+extern Pixmap pix;
 
 #endif
 /*

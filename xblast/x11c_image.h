@@ -32,8 +32,10 @@
 extern XBBool InitImage (int visual_class);
 extern Pixmap ReadPbmBitmap (const char *path, const char *filename);
 extern Pixmap ReadRgbPixmap (const char *path, const char *filename);
-extern Pixmap ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, XBColor add);
-extern Pixmap ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBColor *color);
+extern Pixmap ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg,
+							 XBColor add);
+extern Pixmap ReadEpmPixmap (const char *path, const char *filename, int n_colors,
+							 const XBColor * color);
 
 #endif
 /*

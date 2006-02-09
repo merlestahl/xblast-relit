@@ -29,7 +29,7 @@
 
 /* needed for debugging */
 #ifdef DEBUG_RANDOM
-#define GameRandomNumber(a) GameRandomNumber2(a, __FILE__, __LINE__) 
+#define GameRandomNumber(a) GameRandomNumber2(a, __FILE__, __LINE__)
 #else
 #define GameRandomNumber(a) GameRandomNumber1(a)
 #endif

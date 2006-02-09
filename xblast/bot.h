@@ -43,8 +43,9 @@
 
 #define NB_PRIORITY 6
 
-extern void gestionBot(BMPlayer *player_stat, PlayerAction *player_action, int numero_bot, int num_player);
-extern void SetBotTime(int game_time);
+extern void gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot,
+						int num_player);
+extern void SetBotTime (int game_time);
 
 #endif
 /*

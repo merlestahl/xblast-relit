@@ -36,87 +36,94 @@
 
 #define MAX_COLOR_SPRITES 6
 
-typedef enum {
-  ISA_Color1,
-  ISA_Color2,
-  ISA_Color3,
-  ISA_Color4,
-  ISA_Color5,
-  ISA_Color6,
-  ISA_LedOff,
-  ISA_LedOn,
-  ISA_Abort,
-  ISA_Default,
-  ISA_TeamNone,
-  ISA_TeamRed,
-  ISA_TeamGreen,
-  ISA_TeamBlue,
-  MAX_ICON_SPRITES
+typedef enum
+{
+	ISA_Color1,
+	ISA_Color2,
+	ISA_Color3,
+	ISA_Color4,
+	ISA_Color5,
+	ISA_Color6,
+	ISA_LedOff,
+	ISA_LedOn,
+	ISA_Abort,
+	ISA_Default,
+	ISA_TeamNone,
+	ISA_TeamRed,
+	ISA_TeamGreen,
+	ISA_TeamBlue,
+	MAX_ICON_SPRITES
 } IconSpriteAnimation;
 
 typedef union _sprite Sprite;
 
 /* type of sprite */
-typedef enum {
-  STNone = 0,
-  STPlayer,
-  STBomb,
-  STText,
-  STIcon
+typedef enum
+{
+	STNone = 0,
+	STPlayer,
+	STBomb,
+	STText,
+	STIcon
 } SpriteType;
 
-typedef void (*DrawFunc)(const Sprite *);
-typedef const BMRectangle *(*RectFunc)(const Sprite *);
+typedef void (*DrawFunc) (const Sprite *);
+typedef const BMRectangle *(*RectFunc) (const Sprite *);
 typedef struct _any_sprite AnySprite;
 /* common basis */
-struct _any_sprite {
-  SpriteType type;
-  XBBool     dirty;
-  AnySprite *prev;
-  AnySprite *next;
-  DrawFunc   draw;
-  RectFunc   rect;
-  int        ysort;
-  int        x;
-  int        y;
-  int        mode;
-  unsigned   anime;
-};  
+struct _any_sprite
+{
+	SpriteType type;
+	XBBool dirty;
+	AnySprite *prev;
+	AnySprite *next;
+	DrawFunc draw;
+	RectFunc rect;
+	int ysort;
+	int x;
+	int y;
+	int mode;
+	unsigned anime;
+};
 /* players */
-typedef struct {
-  AnySprite   any;
-  int         player;
+typedef struct
+{
+	AnySprite any;
+	int player;
 } PlayerSprite;
 
 /* bombs */
-typedef struct {
-  AnySprite   any;
-  int         bomb;
+typedef struct
+{
+	AnySprite any;
+	int bomb;
 } BombSprite;
 
 /* text (for menus) */
-typedef struct {
-  AnySprite   any;
-  int         w;
-  int         h;
-  const char *text;
+typedef struct
+{
+	AnySprite any;
+	int w;
+	int h;
+	const char *text;
 } TextSprite;
 
 /* icons for menus */
-typedef struct {
-  AnySprite   any;
+typedef struct
+{
+	AnySprite any;
 } IconSprite;
 
-union _sprite {
-  int          type ;
-  AnySprite    any;
-  PlayerSprite player;
-  BombSprite   bomb;
-  TextSprite   text;
-  IconSprite   icon;
+union _sprite
+{
+	int type;
+	AnySprite any;
+	PlayerSprite player;
+	BombSprite bomb;
+	TextSprite text;
+	IconSprite icon;
 };
 
-  
 /*
  * prototypes
  */
@@ -124,12 +131,12 @@ extern Sprite *CreatePlayerSprite (int p, int x, int y, unsigned a, int m);
 extern Sprite *CreateBombSprite (int b, int x, int y, unsigned a, int m);
 extern Sprite *CreateTextSprite (const char *t, int x, int y, int w, int h, unsigned a, int m);
 extern Sprite *CreateIconSprite (int x, int y, unsigned a, int m);
-extern void DeleteSprite (Sprite *spr);
-extern void MoveSprite (Sprite *sprite, int x, int y);
-extern void SetSpriteMode (Sprite *sprite, int mode);
-extern void SetSpriteAnime (Sprite *sprite, unsigned anime);
-extern void SetSpriteText (Sprite *sprite, const char *text);
-extern void SetSpriteColor (Sprite *sprite, XBColor color);
+extern void DeleteSprite (Sprite * spr);
+extern void MoveSprite (Sprite * sprite, int x, int y);
+extern void SetSpriteMode (Sprite * sprite, int mode);
+extern void SetSpriteAnime (Sprite * sprite, unsigned anime);
+extern void SetSpriteText (Sprite * sprite, const char *text);
+extern void SetSpriteColor (Sprite * sprite, XBColor color);
 extern void ShuffleAllSprites (void);
 extern void MarkAllSprites (void);
 extern void DrawAllSprites (void);
@@ -140,7 +147,7 @@ extern int SpriteBomb (const Sprite *);
 extern int SpritePlayer (const Sprite *);
 extern const char *SpriteText (const Sprite *);
 extern XBBool SpriteIsMasked (const Sprite *);
-extern  void MarkMazeSprite (const Sprite *spr);
+extern void MarkMazeSprite (const Sprite * spr);
 
 #endif
 /*

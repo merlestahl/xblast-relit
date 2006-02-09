@@ -28,8 +28,8 @@
 /*
  * global prototypes
  */
-extern XBMenuItem *MenuCreateKeysym (int x, int y, int w, const char *text, XBAtom *pKey);
-extern void MenuDeleteKeysym (XBMenuItem *item);
+extern XBMenuItem *MenuCreateKeysym (int x, int y, int w, const char *text, XBAtom * pKey);
+extern void MenuDeleteKeysym (XBMenuItem * item);
 
 #endif
 /*

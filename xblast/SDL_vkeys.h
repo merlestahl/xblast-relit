@@ -21,8 +21,7 @@
 */
 
 #ifdef SAVE_RCSID
-static char rcsid =
- "@(#) $Id$";
+static char rcsid = "@(#) $Id$";
 #endif
 
 #ifndef VK_0

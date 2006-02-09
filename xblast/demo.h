@@ -36,12 +36,12 @@
  */
 
 /* initialize recording */
-extern void DemoInitGame (CFGType cfgType, const CFGGame *cfgGame);
+extern void DemoInitGame (CFGType cfgType, const CFGGame * cfgGame);
 extern void DemoInitLevel (XBAtom level);
 /* game recording */
-extern void DemoRecordFrame (int gameTime, const PlayerAction *pa);
+extern void DemoRecordFrame (int gameTime, const PlayerAction * pa);
 /* finish recording */
-extern void DemoFinishLevel (int gameTime,int winner, const char *type);
+extern void DemoFinishLevel (int gameTime, int winner, const char *type);
 extern void DemoFinishGame (void);
 /* get game config for playback */
 extern XBBool DemoPlaybackConfig (CFGGame *);
@@ -50,7 +50,7 @@ extern XBAtom DemoPlaybackLevel (void);
 /* load actions for playback */
 extern XBBool DemoPlaybackStart (void);
 /* get action for playback */
-extern XBBool DemoPlaybackFrame (int gameTime, PlayerAction *pa);
+extern XBBool DemoPlaybackFrame (int gameTime, PlayerAction * pa);
 
 #endif
 /*

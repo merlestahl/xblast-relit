@@ -34,22 +34,22 @@ extern void (*specialKeyFunc) (BMPlayer *);
 /*
  * prototypes
  */
-extern  void SpecialExtraJunkie (BMPlayer *ps);
-extern  void SpecialExtraSlow (BMPlayer *ps);
-extern  void SpecialExtraStunOthers (BMPlayer *ps);
-extern  void SpecialExtraPoison (BMPlayer *ps);
-extern  void SpecialExtraGhost (BMPlayer *ps);
-extern XBBool ParseLevelFunc (const DBSection *section, DBSection *);
-extern void ConfigLevelFunc (const DBSection *section);
+extern void SpecialExtraJunkie (BMPlayer * ps);
+extern void SpecialExtraSlow (BMPlayer * ps);
+extern void SpecialExtraStunOthers (BMPlayer * ps);
+extern void SpecialExtraPoison (BMPlayer * ps);
+extern void SpecialExtraGhost (BMPlayer * ps);
+extern XBBool ParseLevelFunc (const DBSection * section, DBSection *);
+extern void ConfigLevelFunc (const DBSection * section);
 extern XBBool HasSpecialBombs (void);
-extern const char *GetKeyNameFunc(void *type);
-extern const char *GetExtraNameFunc(void *type);
-extern const char *GetKeyNameInt(int type);
-extern const char *GetExtraNameInt(int type);
-extern int GetNumberOfKeys( void  );
-extern int GetNumberOfExtras( void  );
-extern void SpecialExtraVoid (BMPlayer *ps);
-extern void SpecialKeyVoid (BMPlayer *ps);
+extern const char *GetKeyNameFunc (void *type);
+extern const char *GetExtraNameFunc (void *type);
+extern const char *GetKeyNameInt (int type);
+extern const char *GetExtraNameInt (int type);
+extern int GetNumberOfKeys (void);
+extern int GetNumberOfExtras (void);
+extern void SpecialExtraVoid (BMPlayer * ps);
+extern void SpecialKeyVoid (BMPlayer * ps);
 #endif
 /*
  * end of file func.h

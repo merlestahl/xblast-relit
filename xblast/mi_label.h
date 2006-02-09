@@ -28,7 +28,7 @@
 extern XBMenuItem *MenuCreateLabel (int x, int y, int w, const char *text);
 extern XBMenuItem *MenuCreateLabel1 (int x, int y, int w, const char *text);
 extern XBMenuItem *MenuCreateLabel2 (int x, int y, int w, const char *text);
-extern void MenuDeleteLabel (XBMenuItem *item);
+extern void MenuDeleteLabel (XBMenuItem * item);
 
 #endif
 /*

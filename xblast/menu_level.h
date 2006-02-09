@@ -28,20 +28,21 @@
 /*
  * type defintions
  */
-typedef struct {
-  const char *textAbort;
-  MIC_button  funcAbort;
-  void       *parAbort;
-  const char *textDefault;
-  MIC_button  funcDefault;
-  void       *parDefault;
+typedef struct
+{
+	const char *textAbort;
+	MIC_button funcAbort;
+	void *parAbort;
+	const char *textDefault;
+	MIC_button funcDefault;
+	void *parDefault;
 } XBMenuLevelPar;
 
 /*
  * global prototypes
  */
 extern XBBool CreateLevelMenu (void *par);
-extern void   FinishLevelSelection ();
+extern void FinishLevelSelection ();
 
 #endif
 /*

@@ -34,10 +34,10 @@
 /*
  * global variables
  */
-extern HANDLE      instance;
-extern HWND        window;
-extern HBITMAP     pix;
-extern HPALETTE    palette;
+extern HANDLE instance;
+extern HWND window;
+extern HBITMAP pix;
+extern HPALETTE palette;
 extern const char *xblastClass;
 
 #endif

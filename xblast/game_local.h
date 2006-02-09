@@ -30,7 +30,7 @@
 /*
  * global prototypes
  */
-extern void RunLocalGame  (void);
+extern void RunLocalGame (void);
 
 #endif
 /*

@@ -32,8 +32,10 @@ extern XBBool InitImages (void);
 extern void FinishImages (void);
 extern HBITMAP ReadPbmBitmap (const char *path, const char *filename);
 extern HBITMAP ReadRgbPixmap (const char *path, const char *filename);
-extern HBITMAP ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, XBColor add);
-extern HBITMAP ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBColor *color);
+extern HBITMAP ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg,
+							  XBColor add);
+extern HBITMAP ReadEpmPixmap (const char *path, const char *filename, int n_colors,
+							  const XBColor * color);
 
 #endif
 /*

@@ -35,7 +35,7 @@
  */
 
 /* constructor */
-extern XBComm *S2C_CreateComm (const XBSocket *socket);
+extern XBComm *S2C_CreateComm (const XBSocket * socket);
 
 /* get local data */
 extern XBBool S2C_Connected (unsigned id);
@@ -52,14 +52,15 @@ extern void S2C_QueryPlayerConfig (unsigned id, int player);
 extern void S2C_SendHostState (unsigned id, unsigned hostId, unsigned state);
 extern void S2C_SendTeamState (unsigned id, unsigned host, unsigned player, XBTeamState team);
 extern void S2C_SendHostStateReq (unsigned id, unsigned who, unsigned hostId, unsigned state);
-extern void S2C_SendTeamStateReq (unsigned id, unsigned who, unsigned hostId, unsigned player, XBTeamState team);
-extern void S2C_SendChat (unsigned id, XBChat *chat);
+extern void S2C_SendTeamStateReq (unsigned id, unsigned who, unsigned hostId, unsigned player,
+								  XBTeamState team);
+extern void S2C_SendChat (unsigned id, XBChat * chat);
 extern void S2C_HostDisconnected (unsigned id, unsigned hostID);
 extern void S2C_Disconnect (unsigned id);
 extern void S2C_StartGame (unsigned id);
 extern void S2C_SendRandomSeed (unsigned id, unsigned seed);
 extern void S2C_Sync (unsigned id, XBNetworkEvent event);
-extern void S2C_SendLevelConfig (unsigned id, const DBRoot *db);
+extern void S2C_SendLevelConfig (unsigned id, const DBRoot * db);
 extern void S2C_SendLevelActivate (unsigned id);
 extern void S2C_SendLevelReset (unsigned id);
 extern void S2C_SendLevelAsync (unsigned id);
@@ -69,8 +70,3 @@ extern void S2C_SendLevelSync (unsigned id);
 /*
  * end of file com_to_client.h
  */
-
-
-
-
-

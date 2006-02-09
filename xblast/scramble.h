@@ -28,15 +28,17 @@
 /*
  * global prototypes
  */
-extern XBBool ParseLevelScramble (const DBSection *sectionDraw, const DBSection *sectionDel, DBSection *warn1, DBSection *warn2);
+extern XBBool ParseLevelScramble (const DBSection * sectionDraw, const DBSection * sectionDel,
+								  DBSection * warn1, DBSection * warn2);
 extern void DoScramble (int gameTime);
- 
-extern int getScrambleTimes(int p_time); // XBCC
+
+extern int getScrambleTimes (int p_time);	// XBCC
 /* Scramble Structure */
 
-typedef struct {
-  int      time;
-  unsigned row[MAZE_H];
+typedef struct
+{
+	int time;
+	unsigned row[MAZE_H];
 } XBScrambleData;
 extern XBScrambleData scrambleDraw;
 extern XBScrambleData scrambleDel;

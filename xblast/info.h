@@ -30,7 +30,7 @@
  * prototypes
  */
 extern void ResetInfo (void);
-extern XBBool ParseLevelInfo (const DBSection *section, DBSection *warn);
+extern XBBool ParseLevelInfo (const DBSection * section, DBSection * warn);
 extern void ClearInfo (void);
 extern void AddPlayerInfo (const char *fmt, ...);
 extern void AddLevelInfo (const char *fmt, ...);
@@ -38,7 +38,7 @@ extern void AddExtraInfo (const char *fmt, ...);
 extern const char **GetPlayerInfo (int *pNum);
 extern const char **GetLevelInfo (int *pNum);
 extern const char **GetExtraInfo (int *pNum);
-extern unsigned GetGameModeInfo();
+extern unsigned GetGameModeInfo ();
 #endif
 /*
  * end of file info.h

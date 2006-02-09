@@ -36,14 +36,14 @@
 extern void Net_Init (void);
 extern XBSocket *Net_ConnectInet (const char *hostname, unsigned short port);
 extern XBSocket *Net_ListenInet (unsigned short port);
-extern XBSocket *Net_Accept (const XBSocket *pSocket);
+extern XBSocket *Net_Accept (const XBSocket * pSocket);
 extern XBSocket *Net_BindUdp (const char *device, unsigned port);
-extern XBBool Net_ConnectUdp (XBSocket *, const char *, unsigned short); 
-extern void Net_Close (XBSocket *socket);
-extern const char * Net_LocalName (const XBSocket *pSocket);
-extern const char * Net_RemoteName (const XBSocket *pSocket);
-extern unsigned Net_LocalPort (const XBSocket *pSocket);
-extern unsigned Net_RemotePort (const XBSocket *pSocket);
+extern XBBool Net_ConnectUdp (XBSocket *, const char *, unsigned short);
+extern void Net_Close (XBSocket * socket);
+extern const char *Net_LocalName (const XBSocket * pSocket);
+extern const char *Net_RemoteName (const XBSocket * pSocket);
+extern unsigned Net_LocalPort (const XBSocket * pSocket);
+extern unsigned Net_RemotePort (const XBSocket * pSocket);
 
 #endif
 /*

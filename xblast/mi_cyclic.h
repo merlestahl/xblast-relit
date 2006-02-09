@@ -29,8 +29,7 @@
  * global prototypes
  */
 extern XBMenuItem *MenuCreateCyclic (MIC_cyclic func, void *par);
-extern void MenuDeleteCyclic (XBMenuItem *item);
-
+extern void MenuDeleteCyclic (XBMenuItem * item);
 
 #endif
 /*

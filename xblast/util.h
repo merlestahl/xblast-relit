@@ -31,10 +31,11 @@
  */
 
 /* structure with directory entries */
-typedef struct _xb_dir {
-  char           *name;
-  time_t          mtime;
-  struct _xb_dir *next;
+typedef struct _xb_dir
+{
+	char *name;
+	time_t mtime;
+	struct _xb_dir *next;
 } XBDir;
 
 /*
@@ -42,17 +43,18 @@ typedef struct _xb_dir {
  */
 
 /* loading config file */
-extern FILE  *FileOpen (const char *path, const char *name, const char *ext, const char *mode);
+extern FILE *FileOpen (const char *path, const char *name, const char *ext, const char *mode);
 
 /* create/destroy dir lists */
 extern XBDir *CreateFileList (const char *path, const char *ext, XBBool rec);
-extern void DeleteFileList (XBDir *list);
+extern void DeleteFileList (XBDir * list);
 
 /* loading images */
 extern unsigned char *ReadPbmFile (const char *path, const char *file, int *width, int *height);
 extern unsigned char *ReadPpmFile (const char *path, const char *file, int *width, int *height);
-extern unsigned char *ReadEpmFile (const char *path, const char *file, int *width, int *height, int  *depth);
-extern char *ReadRawFile (const char *path, const char *filename, size_t *len);
+extern unsigned char *ReadEpmFile (const char *path, const char *file, int *width, int *height,
+								   int *depth);
+extern char *ReadRawFile (const char *path, const char *filename, size_t * len);
 
 #endif
 /*

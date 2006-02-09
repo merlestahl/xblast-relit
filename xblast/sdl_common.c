@@ -22,13 +22,11 @@
  */
 #include "sdl_common.h"
 
-
 /*
  * global variables
  */
 SDL_Surface *screen = NULL;
-SDL_Surface *pix    = NULL;
-
+SDL_Surface *pix = NULL;
 
 const char *xblastClass = "XBlast";
 

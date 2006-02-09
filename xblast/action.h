@@ -30,10 +30,11 @@
  */
 
 /* status of player abort */
-typedef enum {
-  ABORT_NONE = 0,
-  ABORT_TRUE,
-  ABORT_CANCEL
+typedef enum
+{
+	ABORT_NONE = 0,
+	ABORT_TRUE,
+	ABORT_CANCEL
 } PlayerAbort;
 
 /* chat defines */
@@ -44,18 +45,19 @@ typedef enum {
 #define CHAT_LEN     40
 
 /* player action(s) at last turn */
-typedef struct {
-  int         player;
-  BMDirection dir;
-  XBBool      bomb;
-  XBBool      special;
-  XBBool      pause;
-  PlayerAbort abort;
-  XBBool      suicide;
-  XBBool      laola;
-  XBBool      looser;
-  XBBool      bot;
-  XBBool      away;
+typedef struct
+{
+	int player;
+	BMDirection dir;
+	XBBool bomb;
+	XBBool special;
+	XBBool pause;
+	PlayerAbort abort;
+	XBBool suicide;
+	XBBool laola;
+	XBBool looser;
+	XBBool bot;
+	XBBool away;
 } PlayerAction;
 
 /*

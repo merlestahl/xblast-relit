@@ -28,12 +28,12 @@
 /*
  * global prototypes
  */
-extern XBBool CreateServerMenu    (void *par);
-extern XBBool CreateCentralMenu   (void *par); // XBCC
-extern XBBool CreateClientMenu    (void *par);
+extern XBBool CreateServerMenu (void *par);
+extern XBBool CreateCentralMenu (void *par);	// XBCC
+extern XBBool CreateClientMenu (void *par);
 extern XBBool CreateSearchLanMenu (void *par);
-extern XBBool CreateSearchCentralMenu   (void *par); // XBCC
-extern void setAutoCentral2(XBBool set);
+extern XBBool CreateSearchCentralMenu (void *par);	// XBCC
+extern void setAutoCentral2 (XBBool set);
 
 #endif
 /*

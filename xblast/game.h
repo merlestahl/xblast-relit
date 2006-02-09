@@ -36,26 +36,28 @@
 /*
  * global types
  */
-typedef struct {
-  CFGGame   game;
-  CFGPlayer player[MAX_PLAYER];
+typedef struct
+{
+	CFGGame game;
+	CFGPlayer player[MAX_PLAYER];
 } XBGameConfig;
 
 /*
  * global prototypes
  */
-extern void   	   ClearPlayerAction (PlayerAction *);
-extern XBBool 	   GameEventLoop (XBEventCode eCode, XBEventData *eData);
-extern XBBool 	   PauseEvalAction (int numPlayer, PlayerAction *playerAction, int pauseStatus);
-extern void   	   GameTurn (int gameTime, int numPlayer, int *numActive);
-extern int    	   GameEvalAction (int numPlayer, PlayerAction *playerAction);
-extern void        GameUpdateWindow (void);
-extern void        LevelBegin (const char *name);
-extern const char *LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot *level, XBBool store);
+extern void ClearPlayerAction (PlayerAction *);
+extern XBBool GameEventLoop (XBEventCode eCode, XBEventData * eData);
+extern XBBool PauseEvalAction (int numPlayer, PlayerAction * playerAction, int pauseStatus);
+extern void GameTurn (int gameTime, int numPlayer, int *numActive);
+extern int GameEvalAction (int numPlayer, PlayerAction * playerAction);
+extern void GameUpdateWindow (void);
+extern void LevelBegin (const char *name);
+extern const char *LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot * level,
+								XBBool store);
 
 extern XBBool InitGame (XBPlayerHost, CFGType, const CFGGame *, PlayerAction *);
 extern void FinishGame (const CFGGame *);
-extern int  GetNumOfPlayers (void);
+extern int GetNumOfPlayers (void);
 
 #endif
 /*

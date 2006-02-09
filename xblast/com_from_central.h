@@ -33,7 +33,7 @@
 /*
  * global prototypes
  */
-extern XBComm *C2X_CreateComm (const XBSocket *socket);
+extern XBComm *C2X_CreateComm (const XBSocket * socket);
 
 /* get data */
 extern XBBool C2X_Connected (unsigned id);
@@ -49,8 +49,3 @@ extern void C2X_QueueDisconnect (unsigned id);
 /*
  * end of file com_to_central.h
  */
-
-
-
-
-

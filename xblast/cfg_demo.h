@@ -30,24 +30,26 @@
  */
 
 /* demo parameters */
-typedef struct {
-  int    numPlayers;	/* number of players in game */
-  int    numFrames;	/* number of frames recorded */
-  int    numLives;	/* number of lives */
-  int    frameRate;     /* DEMOFIX */
-  XBBool randomPlayers; /* use random player positions */
-  XBAtom level;         /* atom for level file_name */
-  int    randomSeed;    /* seed for random generator */
-  time_t time;          /* start of recording */
-  int    winner;        /* winner of game */
+typedef struct
+{
+	int numPlayers;				/* number of players in game */
+	int numFrames;				/* number of frames recorded */
+	int numLives;				/* number of lives */
+	int frameRate;				/* DEMOFIX */
+	XBBool randomPlayers;		/* use random player positions */
+	XBAtom level;				/* atom for level file_name */
+	int randomSeed;				/* seed for random generator */
+	time_t time;				/* start of recording */
+	int winner;					/* winner of game */
 } CFGDemoInfo;
 
 /* demo entry data for GUI */
-typedef struct {
-  XBAtom atom;       /* name of demo file */
-  XBAtom level;      /* level played */
-  int    numPlayers; /* # of players */
-  time_t time;       /* recording time */
+typedef struct
+{
+	XBAtom atom;				/* name of demo file */
+	XBAtom level;				/* level played */
+	int numPlayers;				/* # of players */
+	time_t time;				/* recording time */
 } CFGDemoEntry;
 
 /*
@@ -62,18 +64,18 @@ extern DBRoot *dbDemo;
  */
 
 /* managing all demo data */
-extern void LoadDemoConfig   (void);
-extern void SaveDemoConfig   (void);
+extern void LoadDemoConfig (void);
+extern void SaveDemoConfig (void);
 extern void FinishDemoConfig (void);
-extern CFGDemoEntry *CreateDemoList (size_t *num);
+extern CFGDemoEntry *CreateDemoList (size_t * num);
 
 /* current demo: from/to file */
 extern XBBool LoadDemoFromFile (XBAtom atom);
-extern void SaveCurrentDemo   (const char *file);
+extern void SaveCurrentDemo (const char *file);
 
 /* current demo: config data */
-extern void StoreDemoConfig    (const CFGDemoInfo *cfgDemo);
-extern XBBool RetrieveDemoConfig (CFGDemoInfo *cfgDemo);
+extern void StoreDemoConfig (const CFGDemoInfo * cfgDemo);
+extern XBBool RetrieveDemoConfig (CFGDemoInfo * cfgDemo);
 
 /* current demo: frame data */
 extern void StoreDemoFrame (int gameTime, int numPlayer, const unsigned char *buf);

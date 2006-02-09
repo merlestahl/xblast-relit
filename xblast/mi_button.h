@@ -26,11 +26,13 @@
 #include "mi_base.h"
 #include "sprite.h"
 
-extern XBMenuItem * MenuCreateHButton (int x, int y, int w, const char *text, MIC_button func, void *funcData);
-extern XBMenuItem * MenuCreateVButton (int x, int y, int h, const char *text, MIC_button func, void *funcData);
-extern void MenuSetButtonIcon (XBMenuItem *item, IconSpriteAnimation anime);
-extern void MenuDeleteButton (XBMenuItem *item);
-extern void MenuActivateButton (XBMenuItem *ptr, XBBool flag);
+extern XBMenuItem *MenuCreateHButton (int x, int y, int w, const char *text, MIC_button func,
+									  void *funcData);
+extern XBMenuItem *MenuCreateVButton (int x, int y, int h, const char *text, MIC_button func,
+									  void *funcData);
+extern void MenuSetButtonIcon (XBMenuItem * item, IconSpriteAnimation anime);
+extern void MenuDeleteButton (XBMenuItem * item);
+extern void MenuActivateButton (XBMenuItem * ptr, XBBool flag);
 extern XBBool MenuExecButton ();
 extern void MenuButtonSetNextExec (MIC_button func, void *data);
 #endif

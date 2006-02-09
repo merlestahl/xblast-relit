@@ -25,23 +25,24 @@
 /*
  * local types
  */
-typedef struct {
-  XBMenuItem    item;
-  MIC_cyclic  func;
-  void         *par;
+typedef struct
+{
+	XBMenuItem item;
+	MIC_cyclic func;
+	void *par;
 } XBMenuCyclicItem;
 
 /*
  * cyclic function
  */
 static void
-MenuPollCyclic (XBMenuItem *item)
+MenuPollCyclic (XBMenuItem * item)
 {
-  XBMenuCyclicItem *cyclic = (XBMenuCyclicItem *) item;
-  
-  assert (cyclic != NULL);
-  (*cyclic->func) (cyclic->par);
-} /* MenuCyclicCyclic */
+	XBMenuCyclicItem *cyclic = (XBMenuCyclicItem *) item;
+
+	assert (cyclic != NULL);
+	(*cyclic->func) (cyclic->par);
+}								/* MenuCyclicCyclic */
 
 /*
  * create new item
@@ -49,27 +50,27 @@ MenuPollCyclic (XBMenuItem *item)
 XBMenuItem *
 MenuCreateCyclic (MIC_cyclic func, void *par)
 {
-  XBMenuCyclicItem *cyclic;
+	XBMenuCyclicItem *cyclic;
 
-  assert (func != NULL);
-  /* create item */
-  cyclic = calloc (1, sizeof (*cyclic));
-  assert (NULL != cyclic);
-  MenuSetItem (&cyclic->item, MIT_Cyclic, 0, 0, 0, 0, NULL, NULL, NULL, MenuPollCyclic);
-  /* set item specific values */
-  cyclic->func = func;
-  cyclic->par  = par;
-  /* that's all */
-  return &cyclic->item;
-} /* MenuCreateCyclic */
+	assert (func != NULL);
+	/* create item */
+	cyclic = calloc (1, sizeof (*cyclic));
+	assert (NULL != cyclic);
+	MenuSetItem (&cyclic->item, MIT_Cyclic, 0, 0, 0, 0, NULL, NULL, NULL, MenuPollCyclic);
+	/* set item specific values */
+	cyclic->func = func;
+	cyclic->par = par;
+	/* that's all */
+	return &cyclic->item;
+}								/* MenuCreateCyclic */
 
 /*
  * delete item
  */
-void 
-MenuDeleteCyclic (XBMenuItem *item)
+void
+MenuDeleteCyclic (XBMenuItem * item)
 {
-} /* MenuDeleteCyclic */
+}								/* MenuDeleteCyclic */
 
 /*
  * end of file mi_cyclic.c

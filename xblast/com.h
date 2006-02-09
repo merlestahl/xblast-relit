@@ -29,11 +29,12 @@
 typedef struct _xb_comm XBComm;
 
 /* types of communication */
-typedef enum {
-  XCR_OK = 0,
-  XCR_Error,
-  XCR_Finished,
-  XCR_NoComm
+typedef enum
+{
+	XCR_OK = 0,
+	XCR_Error,
+	XCR_Finished,
+	XCR_NoComm
 } XBCommResult;
 
 /*
@@ -41,7 +42,7 @@ typedef enum {
  */
 extern void CommWriteable (int fd);
 extern void CommReadable (int fd);
-extern void CommDelete (XBComm *comm);
+extern void CommDelete (XBComm * comm);
 
 #endif
 /*

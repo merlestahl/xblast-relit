@@ -40,14 +40,14 @@ extern XBBool D2S_Timeout (const XBComm *, const struct timeval *tv);
 extern XBBool D2S_Connected (const XBComm *);
 
 /* set local data */
-extern void   D2S_Reset (XBComm *comm);
-extern void   D2S_SetMaskBytes (XBComm *comm, unsigned);
+extern void D2S_Reset (XBComm * comm);
+extern void D2S_SetMaskBytes (XBComm * comm, unsigned);
 
 /* queue data */
-extern void   D2S_SendConnect (XBComm *comm);
-extern void   D2S_SendPlayerAction (XBComm *comm, int gameTime, const PlayerAction *data);
-extern void   D2S_SendFinish (XBComm *comm, int gameTime);
-extern XBBool D2S_Flush (XBComm *comm);
+extern void D2S_SendConnect (XBComm * comm);
+extern void D2S_SendPlayerAction (XBComm * comm, int gameTime, const PlayerAction * data);
+extern void D2S_SendFinish (XBComm * comm, int gameTime);
+extern XBBool D2S_Flush (XBComm * comm);
 
 #endif
 /*

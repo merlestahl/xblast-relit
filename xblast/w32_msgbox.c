@@ -32,13 +32,13 @@ static char msgText[1024];
 void
 GUI_ErrorMessage (const char *fmt, ...)
 {
-  va_list argList;
+	va_list argList;
 
-  va_start (argList, fmt);
-  vsprintf (msgText, fmt, argList);
-  va_end (argList);
-  MessageBox (window, msgText, "XBlast Error", MB_ICONSTOP | MB_OK);
-} /* GUI_ErrorMessage */
+	va_start (argList, fmt);
+	vsprintf (msgText, fmt, argList);
+	va_end (argList);
+	MessageBox (window, msgText, "XBlast Error", MB_ICONSTOP | MB_OK);
+}								/* GUI_ErrorMessage */
 
 /*
  * end of file w32_msgbox.c

@@ -30,11 +30,11 @@
 /*
  * global prototypes
  */
-extern void   RegisterDisplay  (int fd);
-extern XBBool SelectSockets    (XBKeyboardMode kbMode, struct timeval *timeout);
-extern void   RegisterJoystick (int fd);
-extern void   RegisterSound    (int fd);
-extern void   UnregisterSound  (int fd);
+extern void RegisterDisplay (int fd);
+extern XBBool SelectSockets (XBKeyboardMode kbMode, struct timeval *timeout);
+extern void RegisterJoystick (int fd);
+extern void RegisterSound (int fd);
+extern void UnregisterSound (int fd);
 
 #endif
 /*

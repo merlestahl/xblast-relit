@@ -33,7 +33,8 @@
 /*
  * global prototypes
  */
-extern XBComm* Reply_CreateComm (unsigned short replyPort, const CFGGameHost *cfg, const CFGGameSetup *);
+extern XBComm *Reply_CreateComm (unsigned short replyPort, const CFGGameHost * cfg,
+								 const CFGGameSetup *);
 
 #endif
 /*

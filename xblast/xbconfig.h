@@ -36,27 +36,29 @@
  */
 
 /* player data shape, colors, strings etc */
-typedef struct {
-  char    name[16];
-  char    shape[16];
-  XBColor helmet;
-  XBColor face;
-  XBColor body;
-  XBColor arms_legs;
-  XBColor hands_feet;
-  XBColor backpack;
-  XBColor white;
-  XBBool  useStopKey;
+typedef struct
+{
+	char name[16];
+	char shape[16];
+	XBColor helmet;
+	XBColor face;
+	XBColor body;
+	XBColor arms_legs;
+	XBColor hands_feet;
+	XBColor backpack;
+	XBColor white;
+	XBBool useStopKey;
 } XBPlayerConfig;
 
 /* game config (not complete now) */
-typedef struct {
-  int     num_players;
-  int     num_lives;
-  int     num_wins;
-  XBBool  random_levels;
-  XBBool  random_players;
-  XBBool *level_select;
+typedef struct
+{
+	int num_players;
+	int num_lives;
+	int num_wins;
+	XBBool random_levels;
+	XBBool random_players;
+	XBBool *level_select;
 } XBGameConfig;
 
 #endif

@@ -34,63 +34,64 @@
 #define MIF_DEACTIVATED 0x04
 
 /* known menu item types */
-typedef enum {
-  MIT_Button,
-  MIT_Toggle, 
-  MIT_Label,
-  MIT_Combo,
-  MIT_Player,
-  MIT_String,
-  MIT_Color,
-  MIT_Keysym, 
-  MIT_Cyclic,
-  MIT_Integer,
-  MIT_Host,
-  MIT_Tag,
-  MIT_Table,
-  MIT_Team
+typedef enum
+{
+	MIT_Button,
+	MIT_Toggle,
+	MIT_Label,
+	MIT_Combo,
+	MIT_Player,
+	MIT_String,
+	MIT_Color,
+	MIT_Keysym,
+	MIT_Cyclic,
+	MIT_Integer,
+	MIT_Host,
+	MIT_Tag,
+	MIT_Table,
+	MIT_Team
 } XBMenuItemType;
-
 
 struct _menu_item;
 
 /* function pointers for item specific behaviour */
-typedef void (*MIC_focus)  (struct _menu_item *, XBBool);
+typedef void (*MIC_focus) (struct _menu_item *, XBBool);
 typedef void (*MIC_select) (struct _menu_item *);
-typedef void (*MIC_mouse)  (struct _menu_item *, XBEventCode);
-typedef void (*MIC_poll)   (struct _menu_item *);
+typedef void (*MIC_mouse) (struct _menu_item *, XBEventCode);
+typedef void (*MIC_poll) (struct _menu_item *);
 
 /* generic item data */
-typedef struct _menu_item {
-  XBMenuItemType     type;
-  MENU_ID            id;
-  struct _menu_item *next;
-  struct _menu_item *prev;
-  struct _menu_item *left;
-  struct _menu_item *right;
-  struct _menu_item *up;
-  struct _menu_item *down;
-  int                x;
-  int                y;
-  int                w;
-  int                h;
-  unsigned           flags;
-  MIC_focus          focus;
-  MIC_select         select;
-  MIC_mouse          mouse;
-  MIC_poll           poll;
+typedef struct _menu_item
+{
+	XBMenuItemType type;
+	MENU_ID id;
+	struct _menu_item *next;
+	struct _menu_item *prev;
+	struct _menu_item *left;
+	struct _menu_item *right;
+	struct _menu_item *up;
+	struct _menu_item *down;
+	int x;
+	int y;
+	int w;
+	int h;
+	unsigned flags;
+	MIC_focus focus;
+	MIC_select select;
+	MIC_mouse mouse;
+	MIC_poll poll;
 } XBMenuItem;
 
 /*
  * prototypes
  */
 extern void MenuResetBase (void);
-extern void MenuSetItem (XBMenuItem *item, XBMenuItemType type, int x, int y, int w, int h, 
-			 MIC_focus focus, MIC_select select, MIC_mouse mouse, MIC_poll poll);
-extern XBMenuItem *MenuFindLeftItem (const XBMenuItem *item);
-extern XBMenuItem *MenuFindRightItem (const XBMenuItem *item);
-extern XBMenuItem *MenuFindUpperItem (const XBMenuItem *item);
-extern XBMenuItem *MenuFindLowerItem (const XBMenuItem *item);
+extern void MenuSetItem (XBMenuItem * item, XBMenuItemType type, int x, int y, int w, int h,
+						 MIC_focus focus, MIC_select select, MIC_mouse mouse, MIC_poll poll);
+extern XBMenuItem *MenuFindLeftItem (const XBMenuItem * item);
+extern XBMenuItem *MenuFindRightItem (const XBMenuItem * item);
+extern XBMenuItem *MenuFindUpperItem (const XBMenuItem * item);
+extern XBMenuItem *MenuFindLowerItem (const XBMenuItem * item);
 extern XBMenuItem *MenuGetMouseItem (int x, int y);
 
 #endif

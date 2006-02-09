@@ -32,9 +32,11 @@
 /*
  * global prototypes
  */
-extern XBComm *NewGame_CreateComm (const char *deviceAddress, unsigned short port, const char *broadcastAddress, const CFGGameHost *cfg, const CFGGameSetup *setup);
-extern void    NewGame_Send (XBComm *qComm, const struct timeval *tv, int num, const char *score);
-extern void    NewGame_Close (XBComm *comm, const struct timeval *tv);
+extern XBComm *NewGame_CreateComm (const char *deviceAddress, unsigned short port,
+								   const char *broadcastAddress, const CFGGameHost * cfg,
+								   const CFGGameSetup * setup);
+extern void NewGame_Send (XBComm * qComm, const struct timeval *tv, int num, const char *score);
+extern void NewGame_Close (XBComm * comm, const struct timeval *tv);
 #endif
 /*
  * end of file com_newGame.h

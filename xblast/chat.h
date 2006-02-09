@@ -34,19 +34,21 @@
  */
 typedef struct _xb_chat XBChat;
 
-typedef enum {
-  XBCM_Public,
-  XBCM_Team,
-  XBCM_Private,
-  XBCM_System,
+typedef enum
+{
+	XBCM_Public,
+	XBCM_Team,
+	XBCM_Private,
+	XBCM_System,
 } XBChatMode;
 
-typedef enum {
-  XBCS_Created,
-  XBCS_Input,
-  XBCS_Inactive,
-  XBCS_Sent,
-  XBCS_Received,
+typedef enum
+{
+	XBCS_Created,
+	XBCS_Input,
+	XBCS_Inactive,
+	XBCS_Sent,
+	XBCS_Received,
 } XBChatStatus;
 
 /*
@@ -54,43 +56,44 @@ typedef enum {
  */
 
 /* init */
-extern void Chat_Clear();
+extern void Chat_Clear ();
 
 /* start/stop chat handling */
-extern void Chat_Listen(XBBool);
-extern XBBool Chat_isListening();
+extern void Chat_Listen (XBBool);
+extern XBBool Chat_isListening ();
 
 /* create */
-extern XBChat * Chat_Create();
-extern XBChat * Chat_CreateSys();
+extern XBChat *Chat_Create ();
+extern XBChat *Chat_CreateSys ();
 
 /* modify */
-extern void Chat_Set(XBChat *chat, unsigned char fh, unsigned char fp, unsigned char th, unsigned char tp, unsigned char how, const char *txt);
-extern void Chat_SetText(XBChat *chat, const char *txt);
+extern void Chat_Set (XBChat * chat, unsigned char fh, unsigned char fp, unsigned char th,
+					  unsigned char tp, unsigned char how, const char *txt);
+extern void Chat_SetText (XBChat * chat, const char *txt);
 
 /* get */
-extern void Chat_Receive(XBChat *);
-extern XBChat * Chat_Pop();
+extern void Chat_Receive (XBChat *);
+extern XBChat *Chat_Pop ();
 
 /* packing/unpacking */
-extern size_t Chat_PackData (XBChat *chat, char **data, unsigned *iob);
-extern XBChat * Chat_UnpackData (const char* data, size_t len, unsigned iob);
+extern size_t Chat_PackData (XBChat * chat, char **data, unsigned *iob);
+extern XBChat *Chat_UnpackData (const char *data, size_t len, unsigned iob);
 
 /* chat input */
-extern void Chat_Deactivate();
-extern void Chat_ActivateInput(unsigned int local);
-extern void Chat_StartInput(unsigned int local);
-extern void Chat_SendInput(unsigned int local);
-extern void Chat_CancelInput(unsigned  int local);
-extern void Chat_Backspace();
-extern XBBool Chat_AddAscii(char ascii);
-extern void Chat_NextTarget(unsigned int local);
+extern void Chat_Deactivate ();
+extern void Chat_ActivateInput (unsigned int local);
+extern void Chat_StartInput (unsigned int local);
+extern void Chat_SendInput (unsigned int local);
+extern void Chat_CancelInput (unsigned int local);
+extern void Chat_Backspace ();
+extern XBBool Chat_AddAscii (char ascii);
+extern void Chat_NextTarget (unsigned int local);
 
 /* chat events */
-extern void Chat_AddEventCode(unsigned local, XBEventCode ev);
-extern XBEventCode Chat_GetCurrentCode();
-extern unsigned char Chat_FindCode(XBEventCode);
-extern XBBool Chat_Event(XBEventCode, XBEventData);
+extern void Chat_AddEventCode (unsigned local, XBEventCode ev);
+extern XBEventCode Chat_GetCurrentCode ();
+extern unsigned char Chat_FindCode (XBEventCode);
+extern XBBool Chat_Event (XBEventCode, XBEventData);
 
 #endif
 /*

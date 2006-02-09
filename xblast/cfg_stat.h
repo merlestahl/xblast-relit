@@ -29,14 +29,15 @@
 /*
  * type definitions
  */
-typedef struct {
-  XBAtom      atom;
-  const char *name;
-  int         numWon;
-  int         numTotal;
-  double      scoreTotal;
-  double      percent;
-  double      average;
+typedef struct
+{
+	XBAtom atom;
+	const char *name;
+	int numWon;
+	int numTotal;
+	double scoreTotal;
+	double percent;
+	double average;
 } XBStatData;
 
 /*
@@ -46,13 +47,13 @@ extern void LoadStatConfig (void);
 extern void SaveStatConfig (void);
 extern void FinishStatConfig (void);
 
-extern void StoreLevelStat (XBAtom level, XBAtom player, XBBool won, double points); 
+extern void StoreLevelStat (XBAtom level, XBAtom player, XBBool won, double points);
 
-extern XBStatData *CreateLevelStat (XBAtom level, size_t *num);
-extern XBStatData *CreatePlayerSingleStat (XBAtom level, size_t *num);
-extern XBStatData *CreatePlayerTotalStat (size_t *num);
-extern XBStatData *CreateLevelTotalStat (size_t *num);
-extern XBStatData *CreateLevelSingleStat (XBAtom level, size_t *num);
+extern XBStatData *CreateLevelStat (XBAtom level, size_t * num);
+extern XBStatData *CreatePlayerSingleStat (XBAtom level, size_t * num);
+extern XBStatData *CreatePlayerTotalStat (size_t * num);
+extern XBStatData *CreateLevelTotalStat (size_t * num);
+extern XBStatData *CreateLevelSingleStat (XBAtom level, size_t * num);
 
 #endif
 /*

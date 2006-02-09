@@ -28,65 +28,72 @@
 /*
  * type definitions
  */
-typedef enum {
-  XBBT_None,  /* invalid data */
-  XBBT_Query, /* query for games */
-  XBBT_Reply, /* direct reply from game server */
-  XBBT_NewGame, /* XBCC inform central of new game */
-  XBBT_NewGameOK /* XBCC inform central of new game */
+typedef enum
+{
+	XBBT_None,					/* invalid data */
+	XBBT_Query,					/* query for games */
+	XBBT_Reply,					/* direct reply from game server */
+	XBBT_NewGame,				/* XBCC inform central of new game */
+	XBBT_NewGameOK				/* XBCC inform central of new game */
 } XBBrowseTeleType;
 
-typedef struct {
-  XBBrowseTeleType type;
-  unsigned char    serial; /* Serial of request */
+typedef struct
+{
+	XBBrowseTeleType type;
+	unsigned char serial;		/* Serial of request */
 } XBBrowseTeleAny;
 
-typedef struct {
-  XBBrowseTeleAny any;
+typedef struct
+{
+	XBBrowseTeleAny any;
 } XBBrowseTeleQuery;
 
-typedef struct {
-  XBBrowseTeleAny  any;
-  unsigned short   port;       /* port for game */
-  unsigned char    version[3]; /* version numbers */
-  char             game[48];   /* name of the game */
-  char             host[32];   /* XBCC host address */
-  unsigned char    numLives;   /* number of lives */
-  unsigned char    numWins;    /* number of matches to win */
-  unsigned char    frameRate;  /* frames per second */
+typedef struct
+{
+	XBBrowseTeleAny any;
+	unsigned short port;		/* port for game */
+	unsigned char version[3];	/* version numbers */
+	char game[48];				/* name of the game */
+	char host[32];				/* XBCC host address */
+	unsigned char numLives;		/* number of lives */
+	unsigned char numWins;		/* number of matches to win */
+	unsigned char frameRate;	/* frames per second */
 } XBBrowseTeleReply;
 
-typedef struct {
-  XBBrowseTeleAny  any;
-  unsigned short   port;       /* port for game */
-  unsigned char    version[3]; /* version numbers */
-  char             game[48];   /* name of the game */
-  //char             host[32];   /* XBCC host address */
-  int              gameID;     /* XBCC */
-  unsigned char    numLives;   /* number of lives */
-  unsigned char    numWins;    /* number of matches to win */
-  unsigned char    frameRate;  /* frames per second */
+typedef struct
+{
+	XBBrowseTeleAny any;
+	unsigned short port;		/* port for game */
+	unsigned char version[3];	/* version numbers */
+	char game[48];				/* name of the game */
+	//char             host[32];   /* XBCC host address */
+	int gameID;					/* XBCC */
+	unsigned char numLives;		/* number of lives */
+	unsigned char numWins;		/* number of matches to win */
+	unsigned char frameRate;	/* frames per second */
 } XBBrowseTeleNewGame;
 
-typedef struct {
-  XBBrowseTeleAny  any;
-  int              gameID;       /* XBCC ID for game */
+typedef struct
+{
+	XBBrowseTeleAny any;
+	int gameID;					/* XBCC ID for game */
 } XBBrowseTeleNewGameOK;
 
-typedef union {
-  XBBrowseTeleType    type;
-  XBBrowseTeleAny     any;
-  XBBrowseTeleQuery   query;
-  XBBrowseTeleReply   reply;
-  XBBrowseTeleNewGame newGame;
-  XBBrowseTeleNewGameOK      newGameOK;
+typedef union
+{
+	XBBrowseTeleType type;
+	XBBrowseTeleAny any;
+	XBBrowseTeleQuery query;
+	XBBrowseTeleReply reply;
+	XBBrowseTeleNewGame newGame;
+	XBBrowseTeleNewGameOK newGameOK;
 } XBBrowseTele;
 
 /*
  * global prototypes
  */
 extern XBBrowseTeleType BrowseTele_Parse (XBBrowseTele *, const unsigned char *, size_t len);
-extern size_t           BrowseTele_Write (const XBBrowseTeleAny *, unsigned char *);
+extern size_t BrowseTele_Write (const XBBrowseTeleAny *, unsigned char *);
 
 #endif
 /*

@@ -41,11 +41,11 @@ extern XBAtom atomBombs;
 extern XBAtom atomBot;
 extern XBAtom atomBottom;
 extern XBAtom atomBrowseLan;
-extern XBAtom atomCentral; // XBCC
-extern XBAtom atomCentralJoinName; // XBCC
-extern XBAtom atomCentralJoinPort; // XBCC
-extern XBAtom atomCentralLocal; // XBCC
-extern XBAtom atomCentralRemote; // XBCC
+extern XBAtom atomCentral;		// XBCC
+extern XBAtom atomCentralJoinName;	// XBCC
+extern XBAtom atomCentralJoinPort;	// XBCC
+extern XBAtom atomCentralLocal;	// XBCC
+extern XBAtom atomCentralRemote;	// XBCC
 extern XBAtom atomClient;
 extern XBAtom atomColor;
 extern XBAtom atomControl;
@@ -80,7 +80,7 @@ extern XBAtom atomHint;
 extern XBAtom atomHost;
 extern XBAtom atomIfRecLives;
 extern XBAtom atomInfo;
-extern XBAtom atomInfoTime; // LRF
+extern XBAtom atomInfoTime;		// LRF
 extern XBAtom atomInitExtra;
 extern XBAtom atomInitVirus;
 extern XBAtom atomKey;
@@ -95,11 +95,11 @@ extern XBAtom atomKeySpecial;
 extern XBAtom atomKeyStop;
 extern XBAtom atomKeyUp;
 extern XBAtom atomLarge;
-extern XBAtom atomLastPlayed;  // LRF Better random leves (hopefully)
+extern XBAtom atomLastPlayed;	// LRF Better random leves (hopefully)
 extern XBAtom atomLeft;
 extern XBAtom atomLeftKeyboard;
 extern XBAtom atomLevel;
-extern XBAtom atomLevelOrder; // LRF
+extern XBAtom atomLevelOrder;	// LRF
 extern XBAtom atomLevelShuffled;
 extern XBAtom atomLevelSorted;
 extern XBAtom atomLevelStat;
@@ -134,11 +134,11 @@ extern XBAtom atomNumBlocks;
 extern XBAtom atomNumFrames;
 extern XBAtom atomNumPlayers;
 extern XBAtom atomOutOfTime;
-extern XBAtom atomPass; // XBCC
-extern XBAtom atomPID; // XBCC
+extern XBAtom atomPass;			// XBCC
+extern XBAtom atomPID;			// XBCC
 extern XBAtom atomPlayer;
 extern XBAtom atomPlayerClick;
-extern XBAtom atomPlayerRating; // XBCC
+extern XBAtom atomPlayerRating;	// XBCC
 extern XBAtom atomPlayerStat;
 extern XBAtom atomPort;
 extern XBAtom atomPorthis[10];
@@ -151,7 +151,7 @@ extern XBAtom atomRandomLevels;
 extern XBAtom atomRandomPlayers;
 extern XBAtom atomRandomSeed;
 extern XBAtom atomRange;
-extern XBAtom atomRatedGame; // XBCC
+extern XBAtom atomRatedGame;	// XBCC
 extern XBAtom atomRecLives;
 extern XBAtom atomRecordDemo;
 extern XBAtom atomRecorded;
@@ -199,7 +199,7 @@ extern XBAtom atomWin32;
 extern XBAtom atomWinner;
 extern XBAtom atomWins;
 extern XBAtom atomX11;
-extern XBAtom atomXBCCRating;      // XBCC
+extern XBAtom atomXBCCRating;	// XBCC
 extern XBAtom atomXBCCGamesPlayed;
 extern XBAtom atomXBCCRealWins;
 extern XBAtom atomXBCCRelativeWins;
@@ -207,24 +207,24 @@ extern XBAtom atomXBCCTimeUpdate;
 extern XBAtom atomXBCCTimeRegister;
 extern XBAtom atomXblast;
 
-    /* Skywalker */
-extern XBAtom atomKeyLaola 	 ;
-extern XBAtom atomKeyLooser	  ;
-extern XBAtom atomKeyBot	  ;
+	/* Skywalker */
+extern XBAtom atomKeyLaola;
+extern XBAtom atomKeyLooser;
+extern XBAtom atomKeyBot;
 
 extern XBAtom atomKeyChatStart;
 extern XBAtom atomKeyChatSend;
 extern XBAtom atomKeyChatCancel;
 extern XBAtom atomKeyChatChangeReceiver;
-    /* */
+	/* */
 extern XBAtom atomArrayBlock00[MAX_BLOCK];
-extern XBAtom atomArrayControl0[MAX_PLAYER+1];
+extern XBAtom atomArrayControl0[MAX_PLAYER + 1];
 extern XBAtom atomArrayHost0[MAX_HOSTS];
-extern XBAtom atomArrayPlayer0[MAX_PLAYER+1];
-extern XBAtom atomArrayPos0[MAX_PLAYER+1];
-extern XBAtom atomArrayPos000[MAZE_W*MAZE_H];
+extern XBAtom atomArrayPlayer0[MAX_PLAYER + 1];
+extern XBAtom atomArrayPos0[MAX_PLAYER + 1];
+extern XBAtom atomArrayPos000[MAZE_W * MAZE_H];
 extern XBAtom atomArrayRow00[MAZE_H];
-extern XBAtom atomArrayTeam0[MAX_PLAYER+1];
+extern XBAtom atomArrayTeam0[MAX_PLAYER + 1];
 
 /*
  * global prototypes

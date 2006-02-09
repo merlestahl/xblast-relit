@@ -33,32 +33,37 @@
 typedef struct _xb_comm_browse XBCommBrowse;
 typedef struct _xb_browse_data XBBrowseData;
 
-typedef enum {
-  XBBE_Wait,
-  XBBE_Write,
-  XBBE_Dgram,
-  XBBE_Browse,
-  XBBE_Close,
+typedef enum
+{
+	XBBE_Wait,
+	XBBE_Write,
+	XBBE_Dgram,
+	XBBE_Browse,
+	XBBE_Close,
 } XBBrowseEvent;
 
 /* receive handler */
-typedef void (*BrowseReceiveFunc) (XBCommBrowse *, const XBBrowseTele *tele, const char *, unsigned short);
+typedef void (*BrowseReceiveFunc) (XBCommBrowse *, const XBBrowseTele * tele, const char *,
+								   unsigned short);
 /* activity handler */
 typedef XBBool (*BrowseEventFunc) (XBCommBrowse *, XBBrowseEvent);
 
-struct _xb_comm_browse {
-  XBComm             comm;
-  XBBrowseData      *sndFirst;
-  XBBrowseData      *sndLast;
-  BrowseReceiveFunc  receiveFunc;
-  BrowseEventFunc   eventFunc;
+struct _xb_comm_browse
+{
+	XBComm comm;
+	XBBrowseData *sndFirst;
+	XBBrowseData *sndLast;
+	BrowseReceiveFunc receiveFunc;
+	BrowseEventFunc eventFunc;
 };
 
 /*
  * global prototypes
  */
-extern XBComm *Browse_CommInit (XBCommBrowse *, XBCommType, XBSocket *, BrowseReceiveFunc, BrowseEventFunc, XBCommFunc);
-extern void Browse_Send (XBCommBrowse *bComm, const char *hostname, unsigned port, XBBool broadcast, const XBBrowseTeleAny *tele);
+extern XBComm *Browse_CommInit (XBCommBrowse *, XBCommType, XBSocket *, BrowseReceiveFunc,
+								BrowseEventFunc, XBCommFunc);
+extern void Browse_Send (XBCommBrowse * bComm, const char *hostname, unsigned port,
+						 XBBool broadcast, const XBBrowseTeleAny * tele);
 extern void Browse_Finish (XBCommBrowse *);
 
 #endif

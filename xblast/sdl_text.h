@@ -26,8 +26,8 @@
 #include "xblast.h"
 
 extern XBBool InitFonts (void);
-extern Uint32 getpixel(SDL_Surface *surface, int x, int y);
-extern void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel);
+extern Uint32 getpixel (SDL_Surface * surface, int x, int y);
+extern void putpixel (SDL_Surface * surface, int x, int y, Uint32 pixel);
 
 #endif
 /*

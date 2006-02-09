@@ -25,22 +25,25 @@
 
 #include "mi_base.h"
 #include "cfg_stat.h"
-#include "dat_rating.h" // XBCC
+#include "dat_rating.h"			// XBCC
 #include "cfg_demo.h"
 
-extern XBMenuItem *MenuCreateStatEntry (int x, int y, int w, const XBStatData *stat, MIC_button func, void *funcPar);
+extern XBMenuItem *MenuCreateStatEntry (int x, int y, int w, const XBStatData * stat,
+										MIC_button func, void *funcPar);
 extern XBMenuItem *MenuCreateStatHeader (int x, int y, int w, const char *title);
-extern XBMenuItem *MenuCreateDemoEntry (int x, int y, int w, const CFGDemoEntry *demo, MIC_button func, void *funcPar);
+extern XBMenuItem *MenuCreateDemoEntry (int x, int y, int w, const CFGDemoEntry * demo,
+										MIC_button func, void *funcPar);
 extern XBMenuItem *MenuCreateDemoHeader (int x, int y, int w);
-extern XBMenuItem *MenuCreateGameEntry (int x, int y, int w, const XBNetworkGame **, MIC_button func);
+extern XBMenuItem *MenuCreateGameEntry (int x, int y, int w, const XBNetworkGame **,
+										MIC_button func);
 extern XBMenuItem *MenuCreateGameHeader (int x, int y, int w);
-extern XBMenuItem *MenuCreateCentralEntry (int x, int y, int w, const XBCentralData *data, MIC_button func, void *funcData); // XBCC
-extern XBMenuItem *MenuCreateCentralHeader (int x, int y, int w, const char *title); // XBCC
-extern XBMenuItem *MenuCreateInfoEntry (int x, int y, int w, const XBCentralInfo *data, MIC_button func, void *funcData); // XBCC
-extern XBMenuItem *MenuCreateInfoHeader (int x, int y, int w, const char *title); // XBCC
+extern XBMenuItem *MenuCreateCentralEntry (int x, int y, int w, const XBCentralData * data, MIC_button func, void *funcData);	// XBCC
+extern XBMenuItem *MenuCreateCentralHeader (int x, int y, int w, const char *title);	// XBCC
+extern XBMenuItem *MenuCreateInfoEntry (int x, int y, int w, const XBCentralInfo * data, MIC_button func, void *funcData);	// XBCC
+extern XBMenuItem *MenuCreateInfoHeader (int x, int y, int w, const char *title);	// XBCC
 
-extern void MenuDeleteTable (XBMenuItem *item);
-extern void MenuActivateTable (XBMenuItem *ptr, XBBool flag);
+extern void MenuDeleteTable (XBMenuItem * item);
+extern void MenuActivateTable (XBMenuItem * ptr, XBBool flag);
 
 #endif
 /*

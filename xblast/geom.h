@@ -31,7 +31,7 @@
 #define BASE_Y 3
 #endif
 /* Base Step in X direction */
-#ifndef BASE_X 
+#ifndef BASE_X
 #define BASE_X 8
 #endif
 /* Base Step in Y direction */
@@ -40,10 +40,10 @@
 #endif
 
 /* size of map tiles */
-#define BLOCK_WIDTH  (8*BASE_X) 
+#define BLOCK_WIDTH  (8*BASE_X)
 #define BLOCK_HEIGHT (8*BASE_Y)
 /* size of elements in status */
-#define STAT_WIDTH   (6*BASE_X) 
+#define STAT_WIDTH   (6*BASE_X)
 #define STAT_HEIGHT  (8*BASE_Y)
 /* size of leds in status displays */
 #define LED_WIDTH    (2*BASE_X)
@@ -53,9 +53,9 @@
 #define PIXH   	     (MAZE_H * BLOCK_HEIGHT)
 
 #ifdef SMPF
-#define SCOREH 	     (STAT_HEIGHT*3+LED_HEIGHT) // SMPF chat
+#define SCOREH 	     (STAT_HEIGHT*3+LED_HEIGHT)	// SMPF chat
 #else
-#define SCOREH 	     (STAT_HEIGHT*2+LED_HEIGHT) // chat
+#define SCOREH 	     (STAT_HEIGHT*2+LED_HEIGHT)	// chat
 #endif
 
 #endif

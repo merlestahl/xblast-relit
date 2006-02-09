@@ -29,8 +29,8 @@
 /*
  * global prototypes
  */
-extern XBBool RetrieveWindowRect (RECT *rect);
-extern void   StoreWindowRect (const RECT *cfg);
+extern XBBool RetrieveWindowRect (RECT * rect);
+extern void StoreWindowRect (const RECT * cfg);
 
 #endif
 /*

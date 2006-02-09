@@ -33,8 +33,10 @@ extern XBBool InitImages (void);
 extern void FinishImages (void);
 extern SDL_Surface *ReadPbmBitmap (const char *path, const char *filename);
 extern SDL_Surface *ReadRgbPixmap (const char *path, const char *filename);
-extern SDL_Surface *ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, XBColor add);
-extern SDL_Surface *ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBColor *color);
+extern SDL_Surface *ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg,
+								   XBColor add);
+extern SDL_Surface *ReadEpmPixmap (const char *path, const char *filename, int n_colors,
+								   const XBColor * color);
 
 #endif
 /*

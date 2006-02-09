@@ -25,10 +25,10 @@
 /*
  * global variables
  */
-HANDLE   instance = NULL;
-HWND     window   = NULL;
-HBITMAP  pix      = NULL;
-HPALETTE palette  = NULL;
+HANDLE instance = NULL;
+HWND window = NULL;
+HBITMAP pix = NULL;
+HPALETTE palette = NULL;
 
 const char *xblastClass = "XBlast";
 

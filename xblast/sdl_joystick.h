@@ -34,10 +34,10 @@
  * global prototypes
  */
 extern XBBool InitJoystick (void);
-extern void   FinishJoystick (void);
+extern void FinishJoystick (void);
 
-extern void   HandleMenuJoystick (SDL_Event *event);
-extern void   HandleXBlastJoystick (SDL_Event *event);
+extern void HandleMenuJoystick (SDL_Event * event);
+extern void HandleXBlastJoystick (SDL_Event * event);
 
 #endif
 /*

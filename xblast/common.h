@@ -31,13 +31,13 @@
 #ifdef HAVE_CONFIG
 #include "xbconfig.h"
 #define HAVE_CONFIG
-#endif/*
-#ifndef __USE_W32_SOCKETS
-#include <sys/types.h>
-#endif
-#ifndef W32
-#include <sys/types.h>
-#endif*/
+#endif /*
+	      #ifndef __USE_W32_SOCKETS
+	      #include <sys/types.h>
+	      #endif
+	      #ifndef W32
+	      #include <sys/types.h>
+	      #endif */
 #ifdef W32
 #ifndef WMS
 #include <windows.h>
@@ -59,7 +59,6 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
-
 
 #ifndef __USE_W32_SOCKETS
 

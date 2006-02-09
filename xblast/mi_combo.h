@@ -25,9 +25,10 @@
 
 #include "mi_base.h"
 
-extern XBMenuItem *MenuCreateCombo (int x, int y, int w_text, const char *text, int w, 
-				    int *value, void **data, XBAtom *atom, XBComboEntryList *table);
-extern void MenuDeleteCombo (XBMenuItem *item);
+extern XBMenuItem *MenuCreateCombo (int x, int y, int w_text, const char *text, int w,
+									int *value, void **data, XBAtom * atom,
+									XBComboEntryList * table);
+extern void MenuDeleteCombo (XBMenuItem * item);
 
 #endif
 /*

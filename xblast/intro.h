@@ -29,15 +29,16 @@
 /*
  * global prototypes
  */
-extern void   DoFade (XBFadeMode fadeMode, int maxLine);
-extern void   DoIntro (void);
+extern void DoFade (XBFadeMode fadeMode, int maxLine);
+extern void DoIntro (void);
 extern XBBool InitPlayerSprites (int numPlayers, const CFGPlayer *);
-extern void   InitScoreBoard (int numPlayers, int numWins);
-extern void   InitWinner (int numPlayers);
-extern XBBool LevelIntro (int numPlayers, const DBRoot *level, int timeOut);
+extern void InitScoreBoard (int numPlayers, int numWins);
+extern void InitWinner (int numPlayers);
+extern XBBool LevelIntro (int numPlayers, const DBRoot * level, int timeOut);
 extern XBBool LevelEnd (int numPlayers, int lastTeam, const char *msg, int timeOut);
-extern XBBool ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer *ps, int timeOut);
-extern void   ShowWinner (int lastTeam, int numPlayers, BMPlayer *ps);
+extern XBBool ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * ps,
+							  int timeOut);
+extern void ShowWinner (int lastTeam, int numPlayers, BMPlayer * ps);
 
 #endif
 /*

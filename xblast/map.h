@@ -31,29 +31,31 @@
  */
 
 /* tiles used in game */
-typedef enum {
-  BTEvil = - 2,      /* virtual tile: free space with bomb */
-  BTBackground = -1, /* virtual tile: don't draw this block */
-  BTFree = 0,        /* free tile */
-  BTBurned,          /* burned, free tile */
-  BTBlock,           /* solid wall */
-  BTBlockRise,       /* solid wall (rising) */
-  BTExtra,           /* extra block */
-  BTExtraOpen,       /* extras block (cracked/opening) */
-  BTBomb,            /* bomb extra */
-  BTRange,           /* range extra */
-  BTSick,            /* illness extra */
-  BTSpecial,         /* special extra */
-  BTVoid,            /* empty space for decoration */
-  BTNUM
+typedef enum
+{
+	BTEvil = -2,				/* virtual tile: free space with bomb */
+	BTBackground = -1,			/* virtual tile: don't draw this block */
+	BTFree = 0,					/* free tile */
+	BTBurned,					/* burned, free tile */
+	BTBlock,					/* solid wall */
+	BTBlockRise,				/* solid wall (rising) */
+	BTExtra,					/* extra block */
+	BTExtraOpen,				/* extras block (cracked/opening) */
+	BTBomb,						/* bomb extra */
+	BTRange,					/* range extra */
+	BTSick,						/* illness extra */
+	BTSpecial,					/* special extra */
+	BTVoid,						/* empty space for decoration */
+	BTNUM
 } BMMapTile;
 
 /* graphics definition for single tile */
-typedef struct {
-  const char *name;
-  XBColor     fg;
-  XBColor     bg;
-  XBColor     add;
+typedef struct
+{
+	const char *name;
+	XBColor fg;
+	XBColor bg;
+	XBColor add;
 } BMBlockTile;
 
 /* graphics definition for tile */
@@ -65,22 +67,22 @@ typedef BMMapTile XBScoreMap[MAZE_W][MAZE_H];
 /*
  * prototypes
  */
-extern XBBool ParseLevelGraphics (const DBSection *section, DBSection *warn);
-extern void   ConfigLevelGraphics (const DBSection *section);
-extern XBBool ParseLevelMap (const DBSection *section, DBSection *warn);
-extern void   ConfigLevelMap (const DBSection *section);
-extern void   ConfigScoreGraphics (const XBScoreGraphics data);
-extern void   ConfigScoreMap (const XBScoreMap data);
-extern void   FinishLevelGraphics (void);
-extern void   DrawMaze (void);
-extern void   SetRedrawRectangles (void);
-extern void   MarkMaze (int x1, int y1, int x2, int y2);
-extern void   MarkMazeTile (int x, int y);
-extern void   MarkMazeRect (int x, int y, int w, int h);
-extern XBBool SpriteMarked (const Sprite *spr);
-extern void   ClearRedrawMap (void);
-extern void   UpdateMaze (void);
-extern void   UpdateExpl (void);
+extern XBBool ParseLevelGraphics (const DBSection * section, DBSection * warn);
+extern void ConfigLevelGraphics (const DBSection * section);
+extern XBBool ParseLevelMap (const DBSection * section, DBSection * warn);
+extern void ConfigLevelMap (const DBSection * section);
+extern void ConfigScoreGraphics (const XBScoreGraphics data);
+extern void ConfigScoreMap (const XBScoreMap data);
+extern void FinishLevelGraphics (void);
+extern void DrawMaze (void);
+extern void SetRedrawRectangles (void);
+extern void MarkMaze (int x1, int y1, int x2, int y2);
+extern void MarkMazeTile (int x, int y);
+extern void MarkMazeRect (int x, int y, int w, int h);
+extern XBBool SpriteMarked (const Sprite * spr);
+extern void ClearRedrawMap (void);
+extern void UpdateMaze (void);
+extern void UpdateExpl (void);
 extern XBBool CheckMaze (int x, int y);
 extern XBBool CheckMazeFree (int x, int y);
 extern XBBool CheckMazeFree2 (int x, int y);
@@ -89,24 +91,24 @@ extern XBBool CheckMazeWall (int x, int y);
 extern XBBool CheckMazeSolid (int x, int y);
 extern XBBool CheckMazeExtra (int x, int y);
 extern XBBool CheckExplosion (int x, int y);
-extern void   SetBlockExtra (int x, int y, BMMapTile extra);
-extern void   SetMazeBlock (int x, int y, BMMapTile block);
-extern void   SetExplBlock (int x, int y, int value);
-extern int    GetExtra (int invincible, int x, int y);
+extern void SetBlockExtra (int x, int y, BMMapTile extra);
+extern void SetMazeBlock (int x, int y, BMMapTile block);
+extern void SetExplBlock (int x, int y, int value);
+extern int GetExtra (int invincible, int x, int y);
 extern XBBool DistribSpecial (void);
-extern void   DistributeExtras (int bombs, int range, int extras, int specials);
-extern void   BlastExtraBlock (int x, int y);
-extern void   CopyExplBlock (int x, int y, const int block[CHARH][CHARW]);
-extern BMMapTile GetBlockExtra (int x,int y);
-extern BMMapTile CheckBonuses (int x,int y);
-extern BMMapTile CheckBonuses2 (int x,int y);
-extern int   CheckMazePhantomWall (int x,int y);
-extern int   CheckMazeGhost (int ghost,int x, int y);
-extern BMMapTile GetMazeBlock (int x, int y); 
-extern void DeleteAllBombSprites(void);
-extern void DeleteAllMapBombSprites(void);
-extern void SetXBMapMode(XBBool mode);
-extern XBBool GetXBMapMode(void);
+extern void DistributeExtras (int bombs, int range, int extras, int specials);
+extern void BlastExtraBlock (int x, int y);
+extern void CopyExplBlock (int x, int y, const int block[CHARH][CHARW]);
+extern BMMapTile GetBlockExtra (int x, int y);
+extern BMMapTile CheckBonuses (int x, int y);
+extern BMMapTile CheckBonuses2 (int x, int y);
+extern int CheckMazePhantomWall (int x, int y);
+extern int CheckMazeGhost (int ghost, int x, int y);
+extern BMMapTile GetMazeBlock (int x, int y);
+extern void DeleteAllBombSprites (void);
+extern void DeleteAllMapBombSprites (void);
+extern void SetXBMapMode (XBBool mode);
+extern XBBool GetXBMapMode (void);
 #endif
 /*
  * end of file map.h

@@ -26,24 +26,24 @@
 /*
  * global variables
  */
-Display  *dpy = NULL;   /* connection to X11 display */
-Window    win;          /* the xblast window */
-Colormap  cmap;         /* colormap used */
-Visual   *defVisual;    /* used visual */
-int       defDepth;     /* color depth (in bits) */
-int       bitsPerPixel; /* pixel memroy size (in bits) */
-int 	  whitePixel;   /* id for color white */
-int 	  blackPixel;   /* id for color black */
-int       iconified;    /* flag if window is iconfified */
+Display *dpy = NULL;			/* connection to X11 display */
+Window win;						/* the xblast window */
+Colormap cmap;					/* colormap used */
+Visual *defVisual;				/* used visual */
+int defDepth;					/* color depth (in bits) */
+int bitsPerPixel;				/* pixel memroy size (in bits) */
+int whitePixel;					/* id for color white */
+int blackPixel;					/* id for color black */
+int iconified;					/* flag if window is iconfified */
 
-char *xblastResName  = "xblast"; 
+char *xblastResName = "xblast";
 char *xblastResClass = "XBlast";
 
-GC gcFromPix;  /* context to draw from pixmap into window */
-GC gcWindow;   /* context to clear window */
-GC gcClearPix; /* context to clear pixmap */
+GC gcFromPix;					/* context to draw from pixmap into window */
+GC gcWindow;					/* context to clear window */
+GC gcClearPix;					/* context to clear pixmap */
 
-Pixmap pix;    /* pixmap for double buffering */
+Pixmap pix;						/* pixmap for double buffering */
 
 /*
  * end of x11_file common.c

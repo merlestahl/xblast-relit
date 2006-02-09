@@ -26,10 +26,10 @@
 #include "w32_common.h"
 #include "xblast.h"
 
-extern XBBool InitJoystick   (void);
-extern void   FinishJoystick (void);
-extern void   HandleMenuJoy   (UINT message, UINT wParam, LONG lParam);
-extern void   HandleXBlastJoy (UINT message, UINT wParam, LONG lParam);
+extern XBBool InitJoystick (void);
+extern void FinishJoystick (void);
+extern void HandleMenuJoy (UINT message, UINT wParam, LONG lParam);
+extern void HandleXBlastJoy (UINT message, UINT wParam, LONG lParam);
 
 #endif
 /*

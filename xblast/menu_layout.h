@@ -27,7 +27,7 @@
  * global macros
  */
 #define TITLE_WIDTH    	 (5*CELL_W)
-#define TITLE_LEFT     	 (5*CELL_W) 
+#define TITLE_LEFT     	 (5*CELL_W)
 #define TITLE_TOP      	 (2*CELL_H)
 
 #define MENU_WIDTH     	 (6*CELL_W)

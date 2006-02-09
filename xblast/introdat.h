@@ -30,10 +30,11 @@
 /*
  * type definitions
  */
-typedef struct {
-  const char *text;
-  unsigned    flags;
-  BMRectangle rect;
+typedef struct
+{
+	const char *text;
+	unsigned flags;
+	BMRectangle rect;
 } IntroTextBox;
 
 /*
@@ -44,7 +45,7 @@ typedef struct {
 #define SIZE_OF_X              16
 #define CHAR_ANIME              7
 
-#define NUM_WINNER_ANIME        8 
+#define NUM_WINNER_ANIME        8
 #define NUM_LOOSER_ANIME       10
 #define NUM_OTHER_WINNER_ANIME 40
 #define NUM_OTHER_LOOSER_ANIME 42
@@ -68,16 +69,16 @@ extern const int blockS[CHAR_ANIME][CHARH][CHARW];
 extern const int blockT[CHAR_ANIME][CHARH][CHARW];
 
 /* title box for level intro */
-extern IntroTextBox titleBox [];
+extern IntroTextBox titleBox[];
 extern IntroTextBox playerInfoBox[];
 extern IntroTextBox levelInfoBox[];
 extern IntroTextBox extraInfoBox[];
 
 /* level data for scoreboard */
 extern const XBScoreGraphics graphicsScoreBoard;
-extern XBScoreMap            mapScoreBoard;
+extern XBScoreMap mapScoreBoard;
 /* level data for load sprite screen */
-extern const XBScoreGraphics  graphicsLoadSprite;
+extern const XBScoreGraphics graphicsLoadSprite;
 extern const XBScoreMap mapLoadSprite;
 
 /* audience for score board */

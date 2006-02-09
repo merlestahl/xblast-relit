@@ -34,9 +34,9 @@
 /*
  * global prototypes
  */
-extern int C2B_GetOpenGames();
-extern void C2B_ClearOldGames();
-extern XBComm* C2B_CreateComm (unsigned short centralPort);
+extern int C2B_GetOpenGames ();
+extern void C2B_ClearOldGames ();
+extern XBComm *C2B_CreateComm (unsigned short centralPort);
 
 #endif
 /*

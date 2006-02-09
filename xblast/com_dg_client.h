@@ -45,12 +45,12 @@ extern XBBool D2C_Connected (unsigned id);
 extern long D2C_LastPing (unsigned id);
 
 /* set local data */
-extern void   D2C_Reset (unsigned id);
-extern void   D2C_SetMaskBytes (unsigned bytes);
+extern void D2C_Reset (unsigned id);
+extern void D2C_SetMaskBytes (unsigned bytes);
 
 /* queue data */
-extern void   D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction *data);
-extern void   D2C_SendFinish (unsigned id, int gameTime);
+extern void D2C_SendPlayerAction (unsigned id, int gameTime, const PlayerAction * data);
+extern void D2C_SendFinish (unsigned id, int gameTime);
 extern XBBool D2C_Flush (unsigned id);
 
 #endif

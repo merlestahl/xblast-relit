@@ -31,7 +31,8 @@
 /*
  * global prototypes
  */
-extern XBMenuItem *MenuCreateInteger (int x, int y, int w_text, const char *text, int w, int *pValue, int min, int max);
+extern XBMenuItem *MenuCreateInteger (int x, int y, int w_text, const char *text, int w,
+									  int *pValue, int min, int max);
 extern void MenuDeleteInteger (XBMenuItem *);
 
 #endif

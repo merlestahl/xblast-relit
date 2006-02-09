@@ -29,15 +29,15 @@
 void
 GUI_ErrorMessage (const char *fmt, ...)
 {
-  va_list argList;
+	va_list argList;
 
-  GUI_Bell ();
-  fputs ("*** ", stderr);
-  va_start (argList, fmt);
-  vfprintf (stderr, fmt, argList);
-  va_end (argList);
-  fputs (" ***\n", stderr);
-} /* GUI_ErrorMessage */
+	GUI_Bell ();
+	fputs ("*** ", stderr);
+	va_start (argList, fmt);
+	vfprintf (stderr, fmt, argList);
+	va_end (argList);
+	fputs (" ***\n", stderr);
+}								/* GUI_ErrorMessage */
 
 /*
  * end of file x11_msgbox.c

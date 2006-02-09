@@ -32,7 +32,7 @@
  */
 extern XBBool InitPixmap (void);
 extern void FinishPixmap (void);
-extern void ClearRectangles (HDC hdc_dst, HDC hdc_src, RECT *rect, int n_rect);
+extern void ClearRectangles (HDC hdc_dst, HDC hdc_src, RECT * rect, int n_rect);
 extern void PaintPixmap (HWND);
 
 #endif

@@ -33,22 +33,24 @@
 /*
  * global prototypes
  */
-typedef struct {
-  XBAtom      atom;
-  const char *name;
-  int         numWon;
-  int         numTotal;
-  double      score;
-  double      percent;
-  int         rank;
+typedef struct
+{
+	XBAtom atom;
+	const char *name;
+	int numWon;
+	int numTotal;
+	double score;
+	double percent;
+	int rank;
 } XBCentralData;
 
-typedef struct {
-  const char *name;
-  const char *value;
+typedef struct
+{
+	const char *name;
+	const char *value;
 } XBCentralInfo;
 
-extern XBCentralData *CreateCentralStat (size_t *num);
+extern XBCentralData *CreateCentralStat (size_t * num);
 extern XBCentralInfo *CreateCentralInfo (XBAtom atom, XBCentralData data);
 
 #endif

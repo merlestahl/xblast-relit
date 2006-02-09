@@ -43,12 +43,14 @@ typedef struct _xb_datagram XBDatagram;
 extern XBDatagram *Net_CreateDatagram (const void *data, size_t len);
 extern void Net_DeleteDatagram (XBDatagram *);
 
-extern XBBool Net_SendDatagram (const XBDatagram *dgram, const XBSocket *pSocket);
-extern XBBool Net_SendDatagramTo (const XBDatagram *dgram, XBSocket *pSocket, const char *host, unsigned short port, XBBool broadcast);
-extern XBDatagram * Net_ReceiveDatagram (const XBSocket *pSocket);
-extern XBDatagram * Net_ReceiveDatagramFrom (XBSocket *pSocket, const char**host, unsigned short *port);
+extern XBBool Net_SendDatagram (const XBDatagram * dgram, const XBSocket * pSocket);
+extern XBBool Net_SendDatagramTo (const XBDatagram * dgram, XBSocket * pSocket, const char *host,
+								  unsigned short port, XBBool broadcast);
+extern XBDatagram *Net_ReceiveDatagram (const XBSocket * pSocket);
+extern XBDatagram *Net_ReceiveDatagramFrom (XBSocket * pSocket, const char **host,
+											unsigned short *port);
 
-extern const void *Net_DgramData (const XBDatagram *dgram, size_t *len);
+extern const void *Net_DgramData (const XBDatagram * dgram, size_t * len);
 
 #endif
 /*

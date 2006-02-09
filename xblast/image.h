@@ -56,7 +56,7 @@ extern const BMRectangle imgRectSprite[MAX_ANIME];
 extern const BMRectangle imgRectIcon[MAX_ICON_SPRITES];
 /*
  * global prototypes
- */ 
+ */
 extern const char *ImgFileSpriteEpm (XBAtom shape, int anime);
 extern const XBAtom *GetShapeList (int *pNum);
 extern void ClearShapeList (void);

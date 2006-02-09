@@ -46,48 +46,76 @@
 /*
  * local variables
  */
-static XBMenuItem *itemFirst	   = NULL;
-static XBMenuItem *itemLast	   = NULL;
-static XBMenuItem *itemFocus	   = NULL;
-static XBBool      execFlag        = XBTrue;
-static XBBool      fadeFlag        = XBFalse;
-static XBMenuItem *defaultItem     = NULL;
-static XBMenuItem *abortItem       = NULL;
-static XBBool      mapMode         = 0;
-static int         setPressed      = 0;
+static XBMenuItem *itemFirst = NULL;
+static XBMenuItem *itemLast = NULL;
+static XBMenuItem *itemFocus = NULL;
+static XBBool execFlag = XBTrue;
+static XBBool fadeFlag = XBFalse;
+static XBMenuItem *defaultItem = NULL;
+static XBMenuItem *abortItem = NULL;
+static XBBool mapMode = 0;
+static int setPressed = 0;
 static XBComboEntryList yesNoTable[] = {
-  { "no",  0, NULL},
-  { "yes", 1, NULL},
-  { NULL,  0, NULL},
+	{"no", 0, NULL},
+	{"yes", 1, NULL},
+	{NULL, 0, NULL},
 };
 
 /*
  * delete any menu item
  */
 static void
-DeleteMenuItem (XBMenuItem *item)
+DeleteMenuItem (XBMenuItem * item)
 {
-  assert (item != NULL);
-  switch (item->type) {
-  case MIT_Button:     MenuDeleteButton     (item); break;
-  case MIT_Color:      MenuDeleteColor      (item); break;
-  case MIT_Combo:      MenuDeleteCombo      (item); break;
-  case MIT_Cyclic:     MenuDeleteCyclic     (item); break;
-  case MIT_Keysym:     MenuDeleteKeysym     (item); break;
-  case MIT_Label:      MenuDeleteLabel      (item); break;
-  case MIT_Player:     MenuDeletePlayer     (item); break;
-  case MIT_String:     MenuDeleteString     (item); break;
-  case MIT_Toggle:     MenuDeleteToggle     (item); break;
-  case MIT_Integer:    MenuDeleteInteger    (item); break;
-  case MIT_Tag:        MenuDeleteTag        (item); break;
-  case MIT_Host:       MenuDeleteHost       (item); break;
-  case MIT_Table:      MenuDeleteTable      (item); break;
-  case MIT_Team:       MenuDeleteTeam       (item); break;
-  default:          break;
-  }
-  free (item);
-} /* DeleteMenuItem */
-
+	assert (item != NULL);
+	switch (item->type) {
+	case MIT_Button:
+		MenuDeleteButton (item);
+		break;
+	case MIT_Color:
+		MenuDeleteColor (item);
+		break;
+	case MIT_Combo:
+		MenuDeleteCombo (item);
+		break;
+	case MIT_Cyclic:
+		MenuDeleteCyclic (item);
+		break;
+	case MIT_Keysym:
+		MenuDeleteKeysym (item);
+		break;
+	case MIT_Label:
+		MenuDeleteLabel (item);
+		break;
+	case MIT_Player:
+		MenuDeletePlayer (item);
+		break;
+	case MIT_String:
+		MenuDeleteString (item);
+		break;
+	case MIT_Toggle:
+		MenuDeleteToggle (item);
+		break;
+	case MIT_Integer:
+		MenuDeleteInteger (item);
+		break;
+	case MIT_Tag:
+		MenuDeleteTag (item);
+		break;
+	case MIT_Host:
+		MenuDeleteHost (item);
+		break;
+	case MIT_Table:
+		MenuDeleteTable (item);
+		break;
+	case MIT_Team:
+		MenuDeleteTeam (item);
+		break;
+	default:
+		break;
+	}
+	free (item);
+}								/* DeleteMenuItem */
 
 /*****************
  * mouse buttons *
@@ -97,19 +125,19 @@ DeleteMenuItem (XBMenuItem *item)
  * store press status of mouse
  */
 void
-SetPressed(XBBool mode)
+SetPressed (XBBool mode)
 {
-  setPressed = mode;
-} /* SetPressed */
+	setPressed = mode;
+}								/* SetPressed */
 
 /*
  * get press status of mouse
  */
 XBBool
-GetPressed(void)
+GetPressed (void)
 {
-  return setPressed;
-} /* GetPressed */
+	return setPressed;
+}								/* GetPressed */
 
 /***************
  * editor mode *
@@ -119,19 +147,19 @@ GetPressed(void)
  * set editor mode
  */
 void
-SetXBEditMapMode(XBBool mode)
+SetXBEditMapMode (XBBool mode)
 {
-  mapMode = mode;
-} /* SetXBEditMapMode */
+	mapMode = mode;
+}								/* SetXBEditMapMode */
 
 /*
  * get editor mode
  */
 XBBool
-GetXBEditMapMode(void)
+GetXBEditMapMode (void)
 {
-  return mapMode;
-} /* GetXBEditMapMode */
+	return mapMode;
+}								/* GetXBEditMapMode */
 
 /***************
  * local tools *
@@ -143,15 +171,15 @@ GetXBEditMapMode(void)
 static XBMenuItem *
 FindItem (MENU_ID id)
 {
-  XBMenuItem *item;
+	XBMenuItem *item;
 
-  for (item = itemFirst; item != NULL; item = item->next) {
-    if (item->id == id) {
-      return item;
-    }
-  }
-  return NULL;
-} /* FindItem */
+	for (item = itemFirst; item != NULL; item = item->next) {
+		if (item->id == id) {
+			return item;
+		}
+	}
+	return NULL;
+}								/* FindItem */
 
 /**************
  * menu tools *
@@ -161,13 +189,12 @@ FindItem (MENU_ID id)
  * an menu item was selected (i.e Space was pressed)
  */
 static void
-SelectItem (XBMenuItem *item)
+SelectItem (XBMenuItem * item)
 {
-  if (item != NULL &&
-      item->select != NULL) {
-    (*item->select) (item);
-  }
-} /* SelectItem */
+	if (item != NULL && item->select != NULL) {
+		(*item->select) (item);
+	}
+}								/* SelectItem */
 
 /*
  * clear all menu items
@@ -175,19 +202,19 @@ SelectItem (XBMenuItem *item)
 void
 MenuClear (void)
 {
-  XBMenuItem *item_next;
-  while (itemFirst != NULL) {
-    item_next = itemFirst->next;
-    DeleteMenuItem (itemFirst);
-    itemFirst = item_next;
-  }
-  itemLast        = itemFocus = NULL;
-  fadeFlag	  = XBTrue;
-  defaultItem     = NULL;
-  abortItem       = NULL;
-  MenuResetBase ();
-  MenuClearMap ();
-} /* MenuClear */
+	XBMenuItem *item_next;
+	while (itemFirst != NULL) {
+		item_next = itemFirst->next;
+		DeleteMenuItem (itemFirst);
+		itemFirst = item_next;
+	}
+	itemLast = itemFocus = NULL;
+	fadeFlag = XBTrue;
+	defaultItem = NULL;
+	abortItem = NULL;
+	MenuResetBase ();
+	MenuClearMap ();
+}								/* MenuClear */
 
 /*
  * set directional links between items for arrow keys
@@ -195,17 +222,17 @@ MenuClear (void)
 void
 MenuSetLinks (void)
 {
-  XBMenuItem *ptr;
+	XBMenuItem *ptr;
 
-  for (ptr = itemFirst; ptr != NULL; ptr = ptr->next) {
-    if (NULL != ptr->mouse) {
-      ptr->left  = MenuFindLeftItem (ptr);
-      ptr->right = MenuFindRightItem (ptr);
-      ptr->up    = MenuFindUpperItem (ptr);
-      ptr->down  = MenuFindLowerItem (ptr);
-    }
-  }
-} /* MenuSetLinks */
+	for (ptr = itemFirst; ptr != NULL; ptr = ptr->next) {
+		if (NULL != ptr->mouse) {
+			ptr->left = MenuFindLeftItem (ptr);
+			ptr->right = MenuFindRightItem (ptr);
+			ptr->up = MenuFindUpperItem (ptr);
+			ptr->down = MenuFindLowerItem (ptr);
+		}
+	}
+}								/* MenuSetLinks */
 
 /*
  * select item
@@ -213,8 +240,8 @@ MenuSetLinks (void)
 void
 MenuSelect (MENU_ID id)
 {
-  SelectItem(FindItem(id));
-} /* MenuSelect */
+	SelectItem (FindItem (id));
+}								/* MenuSelect */
 
 /*
  * set default item
@@ -222,11 +249,11 @@ MenuSelect (MENU_ID id)
 void
 MenuSetDefault (MENU_ID id)
 {
-  defaultItem = FindItem (id);
-  if (NULL != defaultItem && MIT_Button == defaultItem->type) {
-    MenuSetButtonIcon (defaultItem, ISA_Default);
-  }
-} /* MenuSetDefault */
+	defaultItem = FindItem (id);
+	if (NULL != defaultItem && MIT_Button == defaultItem->type) {
+		MenuSetButtonIcon (defaultItem, ISA_Default);
+	}
+}								/* MenuSetDefault */
 
 /*
  * set abort item
@@ -234,11 +261,11 @@ MenuSetDefault (MENU_ID id)
 void
 MenuSetAbort (MENU_ID id)
 {
-  abortItem = FindItem (id);
-  if (NULL != abortItem && MIT_Button == abortItem->type) {
-    MenuSetButtonIcon (abortItem, ISA_Abort);
-  }
-} /* MenuSetDefault */
+	abortItem = FindItem (id);
+	if (NULL != abortItem && MIT_Button == abortItem->type) {
+		MenuSetButtonIcon (abortItem, ISA_Abort);
+	}
+}								/* MenuSetDefault */
 
 /*
  * async execution of function
@@ -246,9 +273,9 @@ MenuSetAbort (MENU_ID id)
 void
 MenuExecFunc (MIC_button func, void *data)
 {
-  execFlag = XBTrue;
-  MenuButtonSetNextExec (func, data);
-} /* MenuExecFunc */
+	execFlag = XBTrue;
+	MenuButtonSetNextExec (func, data);
+}								/* MenuExecFunc */
 
 /*
  * activate/deactivate item
@@ -256,21 +283,27 @@ MenuExecFunc (MIC_button func, void *data)
 void
 MenuSetActive (MENU_ID id, XBBool active)
 {
-  XBMenuItem *item = FindItem (id);
-  if (NULL != item) {
-    /* set flags */
-    if (active) {
-      item->flags &= ~MIF_DEACTIVATED;
-    } else {
-      item->flags |=  MIF_DEACTIVATED;
-    }
-    switch (item->type) {
-    case MIT_Button:     MenuActivateButton (item, active);     break;
-    case MIT_Table: MenuActivateTable (item, active); break;
-    default:             break;
-    }
-  }
-} /* MenuSetActive */
+	XBMenuItem *item = FindItem (id);
+	if (NULL != item) {
+		/* set flags */
+		if (active) {
+			item->flags &= ~MIF_DEACTIVATED;
+		}
+		else {
+			item->flags |= MIF_DEACTIVATED;
+		}
+		switch (item->type) {
+		case MIT_Button:
+			MenuActivateButton (item, active);
+			break;
+		case MIT_Table:
+			MenuActivateTable (item, active);
+			break;
+		default:
+			break;
+		}
+	}
+}								/* MenuSetActive */
 
 /*
  * get item id with focus
@@ -278,8 +311,8 @@ MenuSetActive (MENU_ID id, XBBool active)
 MENU_ID
 MenuGetFocus (void)
 {
-  return (NULL != itemFocus) ? itemFocus->id : 0;
-} /* MenuGetFocus */
+	return (NULL != itemFocus) ? itemFocus->id : 0;
+}								/* MenuGetFocus */
 
 /*------------------------------------------------------------------------*
  *
@@ -291,24 +324,24 @@ MenuGetFocus (void)
  * add a generic item to the menu
  */
 static MENU_ID
-MenuAdd (XBMenuItem *item)
+MenuAdd (XBMenuItem * item)
 {
-  if (itemLast == NULL) {
-    itemFirst = item;
-  }
-  if (itemLast != NULL) {
-    itemLast->next = item;
-    item->prev      = itemLast;
-  }
-  itemLast = item;
-  itemLast->next=NULL;
-  if (itemFocus == NULL && item->focus != NULL) {
-    item->flags |= MIF_FOCUS;
-    itemFocus    = item;
-    (*item->focus) (item, XBTrue);
-  }
-  return item->id;
-} /* MenuAdd */
+	if (itemLast == NULL) {
+		itemFirst = item;
+	}
+	if (itemLast != NULL) {
+		itemLast->next = item;
+		item->prev = itemLast;
+	}
+	itemLast = item;
+	itemLast->next = NULL;
+	if (itemFocus == NULL && item->focus != NULL) {
+		item->flags |= MIF_FOCUS;
+		itemFocus = item;
+		(*item->focus) (item, XBTrue);
+	}
+	return item->id;
+}								/* MenuAdd */
 
 /*
  * add horizontal button to menu
@@ -316,8 +349,8 @@ MenuAdd (XBMenuItem *item)
 MENU_ID
 MenuAddHButton (int x, int y, int w, const char *text, MIC_button func, void *funcData)
 {
-  return MenuAdd (MenuCreateHButton (x, y, w, text, func, funcData) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateHButton (x, y, w, text, func, funcData));
+}								/* MenuAddHButton */
 
 /*
  * add vertical button to menu
@@ -325,17 +358,17 @@ MenuAddHButton (int x, int y, int w, const char *text, MIC_button func, void *fu
 MENU_ID
 MenuAddVButton (int x, int y, int h, const char *text, MIC_button func, void *funcData)
 {
-  return MenuAdd (MenuCreateVButton (x, y, h, text, func, funcData) );
-} /* MenuAddVButton */
+	return MenuAdd (MenuCreateVButton (x, y, h, text, func, funcData));
+}								/* MenuAddVButton */
 
 /*
  * add a checkbox item to menu
  */
 MENU_ID
-MenuAddToggle (int x, int y, int w, const char *text, XBBool *pState)
+MenuAddToggle (int x, int y, int w, const char *text, XBBool * pState)
 {
-  return MenuAdd (MenuCreateToggle (x, y, w, text, pState) );
-} /* MenuAddToggle */
+	return MenuAdd (MenuCreateToggle (x, y, w, text, pState));
+}								/* MenuAddToggle */
 
 /*
  * add a label/title to menu
@@ -343,8 +376,8 @@ MenuAddToggle (int x, int y, int w, const char *text, XBBool *pState)
 MENU_ID
 MenuAddLabel (int x, int y, int w, const char *text)
 {
-  return MenuAdd (MenuCreateLabel (x, y, w, text) );
-} /* MenuAddLabel */
+	return MenuAdd (MenuCreateLabel (x, y, w, text));
+}								/* MenuAddLabel */
 
 /*
  * add label variant 1 to menu
@@ -352,8 +385,8 @@ MenuAddLabel (int x, int y, int w, const char *text)
 MENU_ID
 MenuAddLabel1 (int x, int y, int w, const char *text)
 {
-  return MenuAdd (MenuCreateLabel1 (x, y, w, text) );
-} /* MenuAddLabel1 */
+	return MenuAdd (MenuCreateLabel1 (x, y, w, text));
+}								/* MenuAddLabel1 */
 
 /*
  * add label variant 2 to menu
@@ -361,70 +394,77 @@ MenuAddLabel1 (int x, int y, int w, const char *text)
 MENU_ID
 MenuAddLabel2 (int x, int y, int w, const char *text)
 {
-  return MenuAdd (MenuCreateLabel2 (x, y, w, text) );
-} /* MenuAddLabel2 */
+	return MenuAdd (MenuCreateLabel2 (x, y, w, text));
+}								/* MenuAddLabel2 */
 
 /*
  * add a combobox to menu, check only integer keys
  */
 MENU_ID
-MenuAddComboInt (int x, int y, int w_text, const char *text, int w, int *value, XBComboEntryList *table)
+MenuAddComboInt (int x, int y, int w_text, const char *text, int w, int *value,
+				 XBComboEntryList * table)
 {
-  return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, value, NULL, NULL, table) );
-} /* MenuAddComboInt */
+	return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, value, NULL, NULL, table));
+}								/* MenuAddComboInt */
 
 /*
  * a simple yes/no combobox to menu
  */
 MENU_ID
-MenuAddComboBool (int x, int y, int w_text, const char *text, int w, XBBool *value)
+MenuAddComboBool (int x, int y, int w_text, const char *text, int w, XBBool * value)
 {
-  return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, (int *) value, NULL, NULL, yesNoTable) );
-} /* MenuAddComboInt */
+	return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, (int *)value, NULL, NULL, yesNoTable));
+}								/* MenuAddComboInt */
 
 /*
  * add a combobox to menu, check only data entry
  */
 MENU_ID
-MenuAddComboData (int x, int y, int w_text, const char *text, int w, void **data, XBComboEntryList *table)
+MenuAddComboData (int x, int y, int w_text, const char *text, int w, void **data,
+				  XBComboEntryList * table)
 {
-  return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, NULL, data, NULL, table) );
-} /* MenuAddComboData */
+	return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, NULL, data, NULL, table));
+}								/* MenuAddComboData */
 
 /*
  * add a combobox to menu, check only atom entry
  */
 MENU_ID
-MenuAddComboAtom (int x, int y, int w_text, const char *text, int w, XBAtom *atom, XBComboEntryList *table)
+MenuAddComboAtom (int x, int y, int w_text, const char *text, int w, XBAtom * atom,
+				  XBComboEntryList * table)
 {
-  return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, NULL, NULL, atom, table) );
-} /* MenuAddComboAtom */
+	return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, NULL, NULL, atom, table));
+}								/* MenuAddComboAtom */
 
 /*
  * add a combobox to menu, check all entries
  */
 MENU_ID
-MenuAddCombo (int x, int y, int w_text, const char *text, int w, int *value, void **data, XBAtom *atom, XBComboEntryList *table)
+MenuAddCombo (int x, int y, int w_text, const char *text, int w, int *value, void **data,
+			  XBAtom * atom, XBComboEntryList * table)
 {
-  return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, value, data, atom, table) );
-} /* MenuAddCombo */
+	return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, value, data, atom, table));
+}								/* MenuAddCombo */
 
 /*
  * add a player graphics to menu
  */
 MENU_ID
-MenuAddPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg, int n_anime, BMSpriteAnimation *anime)
+MenuAddPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics ** cfg, int n_anime,
+			   BMSpriteAnimation * anime)
 {
-  return MenuAdd (MenuCreatePlayer (x, y, w, sprite, cfg, n_anime, anime) );
-} /* MenuAddPlayer */
+	return MenuAdd (MenuCreatePlayer (x, y, w, sprite, cfg, n_anime, anime));
+}								/* MenuAddPlayer */
+
 /*
  * add a player graphics to menu
  */
 MENU_ID
-MenuAddConfigPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **cfg, int n_anime, BMSpriteAnimation *anime, XBRgbValue *pRgb )
+MenuAddConfigPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics ** cfg, int n_anime,
+					 BMSpriteAnimation * anime, XBRgbValue * pRgb)
 {
-  return MenuAdd (MenuCreateConfigPlayer (x, y, w, sprite, cfg, n_anime, anime, pRgb) );
-} /* MenuAddPlayer */
+	return MenuAdd (MenuCreateConfigPlayer (x, y, w, sprite, cfg, n_anime, anime, pRgb));
+}								/* MenuAddPlayer */
 
 /*
  * add an item for string input to menu
@@ -432,26 +472,26 @@ MenuAddConfigPlayer (int x, int y, int w, int sprite, const CFGPlayerGraphics **
 MENU_ID
 MenuAddString (int x, int y, int w_text, const char *text, int w, char *buffer, size_t len)
 {
-  return MenuAdd (MenuCreateString (x, y, w_text, text, w, buffer, len) );
-} /* MenuAddString */
+	return MenuAdd (MenuCreateString (x, y, w_text, text, w, buffer, len));
+}								/* MenuAddString */
 
 /*
  * add an item for changing a color to menu
  */
 MENU_ID
-MenuAddColor (int x, int y, int w, const char *text, XBColor *color, XBRgbValue *pRgb)
+MenuAddColor (int x, int y, int w, const char *text, XBColor * color, XBRgbValue * pRgb)
 {
-  return MenuAdd (MenuCreateColor (x, y, w, text, color, pRgb) );
-} /* MenuAddColor */
+	return MenuAdd (MenuCreateColor (x, y, w, text, color, pRgb));
+}								/* MenuAddColor */
 
 /*
  * add an item for assigning a key to menu
  */
 MENU_ID
-MenuAddKeysym (int x, int y, int w, const char *text, XBAtom *pKey)
+MenuAddKeysym (int x, int y, int w, const char *text, XBAtom * pKey)
 {
-  return MenuAdd (MenuCreateKeysym (x, y, w, text, pKey));
-} /* MenuAddKeysym */
+	return MenuAdd (MenuCreateKeysym (x, y, w, text, pKey));
+}								/* MenuAddKeysym */
 
 /*
  * add an invisble item for a poll function
@@ -459,8 +499,8 @@ MenuAddKeysym (int x, int y, int w, const char *text, XBAtom *pKey)
 MENU_ID
 MenuAddCyclic (MIC_cyclic func, void *par)
 {
-  return MenuAdd (MenuCreateCyclic (func, par));
-} /* MenuAddCyclic */
+	return MenuAdd (MenuCreateCyclic (func, par));
+}								/* MenuAddCyclic */
 
 /*
  * add an item for integer input to menu
@@ -468,8 +508,8 @@ MenuAddCyclic (MIC_cyclic func, void *par)
 MENU_ID
 MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, int min, int max)
 {
-  return MenuAdd (MenuCreateInteger (x, y, w_text, text, w, pValue, min, max));
-} /* MenuAddInteger */
+	return MenuAdd (MenuCreateInteger (x, y, w_text, text, w, pValue, min, max));
+}								/* MenuAddInteger */
 
 /*
  * add a name tag for players
@@ -477,8 +517,8 @@ MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue, 
 MENU_ID
 MenuAddTag (int x, int y, int w, const char **pText)
 {
-  return MenuAdd (MenuCreateTag (x, y, w, pText));
-} /* MenuAddTag */
+	return MenuAdd (MenuCreateTag (x, y, w, pText));
+}								/* MenuAddTag */
 
 /*
  * add integer tag (counter)
@@ -486,8 +526,8 @@ MenuAddTag (int x, int y, int w, const char **pText)
 MENU_ID
 MenuAddIntTag (int x, int y, int w, int *pNr)
 {
-  return MenuAdd (MenuCreateIntTag (x, y, w, pNr));
-} /* MenuAddIntTag */
+	return MenuAdd (MenuCreateIntTag (x, y, w, pNr));
+}								/* MenuAddIntTag */
 
 /*******************************************
  * host items for server/client wait menus *
@@ -497,10 +537,11 @@ MenuAddIntTag (int x, int y, int w, int *pNr)
  * add a generic host button
  */
 MENU_ID
-MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocusFunc focusFunc, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
+MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocusFunc focusFunc,
+			 XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc)
 {
-  return MenuAdd (MenuCreateHost (x, y, w, client, pText, focusFunc, chgFunc, upFunc) );
-} /* MenuAddHost */
+	return MenuAdd (MenuCreateHost (x, y, w, client, pText, focusFunc, chgFunc, upFunc));
+}								/* MenuAddHost */
 
 /*
  * host button (server)
@@ -508,26 +549,26 @@ MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocus
 MENU_ID
 MenuAddServer (int x, int y, int w, const char **pText)
 {
-  return MenuAdd (MenuCreateServer (x, y, w, pText) );
-} /* MenuAddServer */
+	return MenuAdd (MenuCreateServer (x, y, w, pText));
+}								/* MenuAddServer */
 
 /*
  * host button (client)
  */
 MENU_ID
-MenuAddClient (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing)
+MenuAddClient (int x, int y, int w, const char **pText, XBHostState * pState, const int *pPing)
 {
-  return MenuAdd (MenuCreateClient (x, y, w, pText, pState, pPing) );
-} /* MenuAddClient */
+	return MenuAdd (MenuCreateClient (x, y, w, pText, pState, pPing));
+}								/* MenuAddClient */
 
 /*
  * host button (peer)
  */
 MENU_ID
-MenuAddPeer (int x, int y, int w, const char **pText, XBHostState *pState, const int *pPing)
+MenuAddPeer (int x, int y, int w, const char **pText, XBHostState * pState, const int *pPing)
 {
-  return MenuAdd (MenuCreatePeer (x, y, w, pText, pState, pPing) );
-} /* MenuAddPeer */
+	return MenuAdd (MenuCreatePeer (x, y, w, pText, pState, pPing));
+}								/* MenuAddPeer */
 
 /*******************************************
  * team items for server/client wait menus *
@@ -537,28 +578,29 @@ MenuAddPeer (int x, int y, int w, const char **pText, XBHostState *pState, const
  * team button (generic)
  */
 MENU_ID
-MenuAddTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc focusFunc, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
+MenuAddTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc focusFunc,
+			 XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc)
 {
-  return MenuAdd (MenuCreateTeam (x, y, w, id, player, focusFunc, chgFunc, upFunc) );
-} /* MenuAddTeam */
+	return MenuAdd (MenuCreateTeam (x, y, w, id, player, focusFunc, chgFunc, upFunc));
+}								/* MenuAddTeam */
 
 /*
  * team button (server)
  */
 MENU_ID
-MenuAddServerTeam (int x, int y, int w, XBTeamState *pTeam)
+MenuAddServerTeam (int x, int y, int w, XBTeamState * pTeam)
 {
-  return MenuAdd (MenuCreateServerTeam (x, y, w, pTeam) );
-} /* MenuAddServerTeam */
+	return MenuAdd (MenuCreateServerTeam (x, y, w, pTeam));
+}								/* MenuAddServerTeam */
 
 /*
  * team button (peeer)
  */
 MENU_ID
-MenuAddPeerTeam (int x, int y, int w, XBTeamState *pTeam)
+MenuAddPeerTeam (int x, int y, int w, XBTeamState * pTeam)
 {
-  return MenuAdd (MenuCreatePeerTeam (x, y, w, pTeam) );
-} /* MenuAddPeerTeam */
+	return MenuAdd (MenuCreatePeerTeam (x, y, w, pTeam));
+}								/* MenuAddPeerTeam */
 
 /*
  * add statitics header to menu
@@ -566,26 +608,26 @@ MenuAddPeerTeam (int x, int y, int w, XBTeamState *pTeam)
 MENU_ID
 MenuAddStatHeader (int x, int y, int w, const char *title)
 {
-  return MenuAdd (MenuCreateStatHeader (x, y, w, title) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateStatHeader (x, y, w, title));
+}								/* MenuAddHButton */
 
 /*
  * add table entry to menu
  */
 MENU_ID
-MenuAddStatEntry (int x, int y, int w, const XBStatData *stat, MIC_button func, void *funcData)
+MenuAddStatEntry (int x, int y, int w, const XBStatData * stat, MIC_button func, void *funcData)
 {
-  return MenuAdd (MenuCreateStatEntry (x, y, w, stat, func, funcData) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateStatEntry (x, y, w, stat, func, funcData));
+}								/* MenuAddHButton */
 
 /*
  * add table entry to menu
  */
 MENU_ID
-MenuAddDemoEntry (int x, int y, int w, const CFGDemoEntry *demo, MIC_button func, void *funcData)
+MenuAddDemoEntry (int x, int y, int w, const CFGDemoEntry * demo, MIC_button func, void *funcData)
 {
-  return MenuAdd (MenuCreateDemoEntry (x, y, w, demo, func, funcData) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateDemoEntry (x, y, w, demo, func, funcData));
+}								/* MenuAddHButton */
 
 /*
  * add statitics header to menu
@@ -593,17 +635,17 @@ MenuAddDemoEntry (int x, int y, int w, const CFGDemoEntry *demo, MIC_button func
 MENU_ID
 MenuAddDemoHeader (int x, int y, int w)
 {
-  return MenuAdd (MenuCreateDemoHeader (x, y, w) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateDemoHeader (x, y, w));
+}								/* MenuAddHButton */
 
 /*
  * add statitics header to menu
  */
 MENU_ID
-MenuAddGameEntry (int x, int y, int w, const XBNetworkGame **game, MIC_button func)
+MenuAddGameEntry (int x, int y, int w, const XBNetworkGame ** game, MIC_button func)
 {
-  return MenuAdd (MenuCreateGameEntry (x, y, w, game, func) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateGameEntry (x, y, w, game, func));
+}								/* MenuAddHButton */
 
 /*
  * add statitics header to menu
@@ -611,8 +653,8 @@ MenuAddGameEntry (int x, int y, int w, const XBNetworkGame **game, MIC_button fu
 MENU_ID
 MenuAddGameHeader (int x, int y, int w)
 {
-  return MenuAdd (MenuCreateGameHeader (x, y, w) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateGameHeader (x, y, w));
+}								/* MenuAddHButton */
 
 /*
  * XBCC add statitics header to menu
@@ -620,17 +662,18 @@ MenuAddGameHeader (int x, int y, int w)
 MENU_ID
 MenuAddCentralHeader (int x, int y, int w, const char *title)
 {
-  return MenuAdd (MenuCreateCentralHeader (x, y, w, title) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateCentralHeader (x, y, w, title));
+}								/* MenuAddHButton */
 
 /*
  * XBCC add table entry to menu
  */
 MENU_ID
-MenuAddCentralEntry (int x, int y, int w, const XBCentralData *stat, MIC_button func, void *funcData)
+MenuAddCentralEntry (int x, int y, int w, const XBCentralData * stat, MIC_button func,
+					 void *funcData)
 {
-  return MenuAdd (MenuCreateCentralEntry (x, y, w, stat, func, funcData) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateCentralEntry (x, y, w, stat, func, funcData));
+}								/* MenuAddHButton */
 
 /*
  * XBCC add info header to menu
@@ -638,19 +681,17 @@ MenuAddCentralEntry (int x, int y, int w, const XBCentralData *stat, MIC_button 
 MENU_ID
 MenuAddInfoHeader (int x, int y, int w, const char *title)
 {
-  return MenuAdd (MenuCreateInfoHeader (x, y, w, title) );
-} /* MenuAddHButton */
+	return MenuAdd (MenuCreateInfoHeader (x, y, w, title));
+}								/* MenuAddHButton */
 
 /*
  * XBCC add table entry to menu
  */
 MENU_ID
-MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo *stat, MIC_button func, void *funcData)
+MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo * stat, MIC_button func, void *funcData)
 {
-  return MenuAdd (MenuCreateInfoEntry (x, y, w, stat, func, funcData) );
-} /* MenuAddHButton */
-
-
+	return MenuAdd (MenuCreateInfoEntry (x, y, w, stat, func, funcData));
+}								/* MenuAddHButton */
 
 /*------------------------------------------------------------------------
  *
@@ -664,40 +705,41 @@ MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo *stat, MIC_button fun
 void
 MenuUpdateWindow (void)
 {
-  XBMenuItem *item;
-  XBEventData eData;
+	XBMenuItem *item;
+	XBEventData eData;
 
-  /* call poll routines for all objects */
-  for (item = itemFirst; item != NULL; item = item->next) {
-    if (NULL != item->poll) {
-      (*item->poll) (item);
-    }
-  }
-  /* shuffle sprites and mark them */
-  ShuffleAllSprites ();
-  /* set rectangles to be redrawn */
-  SetRedrawRectangles ();
-  /* shuffle sprites and mark them */
-  MarkAllSprites ();
-  /* update maze pixmap */
-  UpdateMaze ();
-  /* draw sprites into pixmap */
-  DrawAllSprites ();
-  /* fade in if neccessary */
-  if (fadeFlag) {
-    fadeFlag = XBFalse;
-    /* inits */
-    GUI_InitFade (XBFM_IN, PIXH+SCOREH);
-    /* do it */
-    while (GUI_DoFade ()) {
-      while (XBE_TIMER != GUI_WaitEvent (&eData) ) continue;
-    }
-  }
-  /* update window from pixmap */
-  GUI_FlushPixmap (XBTrue);
-  /* clear the redraw map */
-  ClearRedrawMap();
-} /* MenuUpdateWindow */
+	/* call poll routines for all objects */
+	for (item = itemFirst; item != NULL; item = item->next) {
+		if (NULL != item->poll) {
+			(*item->poll) (item);
+		}
+	}
+	/* shuffle sprites and mark them */
+	ShuffleAllSprites ();
+	/* set rectangles to be redrawn */
+	SetRedrawRectangles ();
+	/* shuffle sprites and mark them */
+	MarkAllSprites ();
+	/* update maze pixmap */
+	UpdateMaze ();
+	/* draw sprites into pixmap */
+	DrawAllSprites ();
+	/* fade in if neccessary */
+	if (fadeFlag) {
+		fadeFlag = XBFalse;
+		/* inits */
+		GUI_InitFade (XBFM_IN, PIXH + SCOREH);
+		/* do it */
+		while (GUI_DoFade ()) {
+			while (XBE_TIMER != GUI_WaitEvent (&eData))
+				continue;
+		}
+	}
+	/* update window from pixmap */
+	GUI_FlushPixmap (XBTrue);
+	/* clear the redraw map */
+	ClearRedrawMap ();
+}								/* MenuUpdateWindow */
 
 /*
  * move focus to next item in list
@@ -705,68 +747,66 @@ MenuUpdateWindow (void)
 static void
 MoveFocus (XBMenuKey dir)
 {
-  if (itemFocus != NULL) {
-    XBMenuItem *newFocus;
-    switch (dir) {
-      /* arrow keys */
-    case XBMK_LEFT:
-      newFocus = itemFocus->left;
-      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-	newFocus = newFocus->left;
-      }
-      break;
-    case XBMK_RIGHT:
-      newFocus = itemFocus->right;
-      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-	newFocus = newFocus->right;
-      }
-      break;
-    case XBMK_UP:
-      newFocus = itemFocus->up;
-      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-	newFocus = newFocus->up;
-      }
-      break;
-    case XBMK_DOWN:
-      newFocus = itemFocus->down;
-      while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-	newFocus = newFocus->down;
-      }
-      break;
-      /* next in list */
-    case XBMK_NEXT:
-      newFocus = itemFocus->next;
-      while (newFocus != NULL) {
-	if (newFocus->focus != NULL &&
-	    ! (newFocus->flags & MIF_DEACTIVATED) ) {
-	  break;
+	if (itemFocus != NULL) {
+		XBMenuItem *newFocus;
+		switch (dir) {
+			/* arrow keys */
+		case XBMK_LEFT:
+			newFocus = itemFocus->left;
+			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
+				newFocus = newFocus->left;
+			}
+			break;
+		case XBMK_RIGHT:
+			newFocus = itemFocus->right;
+			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
+				newFocus = newFocus->right;
+			}
+			break;
+		case XBMK_UP:
+			newFocus = itemFocus->up;
+			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
+				newFocus = newFocus->up;
+			}
+			break;
+		case XBMK_DOWN:
+			newFocus = itemFocus->down;
+			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
+				newFocus = newFocus->down;
+			}
+			break;
+			/* next in list */
+		case XBMK_NEXT:
+			newFocus = itemFocus->next;
+			while (newFocus != NULL) {
+				if (newFocus->focus != NULL && !(newFocus->flags & MIF_DEACTIVATED)) {
+					break;
+				}
+				newFocus = newFocus->next;
+			}
+			break;
+			/* previous in list */
+		case XBMK_PREV:
+			newFocus = itemFocus->prev;
+			while (newFocus != NULL) {
+				if (newFocus->focus != NULL && !(newFocus->flags & MIF_DEACTIVATED)) {
+					break;
+				}
+				newFocus = newFocus->prev;
+			}
+			break;
+		default:
+			return;
+		}
+		if (NULL != newFocus) {
+			itemFocus->flags &= ~MIF_FOCUS;
+			newFocus->flags |= MIF_FOCUS;
+			(*itemFocus->focus) (itemFocus, XBFalse);
+			(*newFocus->focus) (newFocus, XBTrue);
+			itemFocus = newFocus;
+		}
 	}
-	newFocus = newFocus->next;
-      }
-      break;
-      /* previous in list */
-    case XBMK_PREV:
-      newFocus = itemFocus->prev;
-      while (newFocus != NULL) {
-	if (newFocus->focus != NULL &&
-	    ! (newFocus->flags & MIF_DEACTIVATED) ) {
-	  break;
-	}
-	newFocus = newFocus->prev;
-      }
-      break;
-    default:
-      return;
-    }
-    if (NULL != newFocus) {
-      itemFocus->flags &= ~MIF_FOCUS;
-      newFocus->flags  |=  MIF_FOCUS;
-      (*itemFocus->focus) (itemFocus, XBFalse);
-      (*newFocus->focus) (newFocus, XBTrue);
-      itemFocus = newFocus;
-    }
-  }
-} /* MoveFocus */
+}								/* MoveFocus */
 
 /*
  * set mouse to position
@@ -774,24 +814,22 @@ MoveFocus (XBMenuKey dir)
 static void
 SetMousePosition (int x, int y)
 {
-  XBMenuItem *newItem = MenuGetMouseItem (x, y);
-  /* set new focus if needed */
-  if (NULL != newItem &&
-      ! (newItem->flags & MIF_DEACTIVATED) &&
-      newItem != itemFocus) {
-    /* take back old focus */
-    if (NULL != itemFocus) {
-      itemFocus->flags &= ~MIF_FOCUS;
-      assert (NULL != itemFocus->focus);
-      (*itemFocus->focus) (itemFocus, XBFalse);
-    }
-    /* set new focus */
-    itemFocus = newItem;
-    itemFocus->flags |= MIF_FOCUS;
-    assert (NULL != itemFocus->focus);
-    (*itemFocus->focus) (itemFocus, XBTrue);
-  }
-} /* SetMousePosition */
+	XBMenuItem *newItem = MenuGetMouseItem (x, y);
+	/* set new focus if needed */
+	if (NULL != newItem && !(newItem->flags & MIF_DEACTIVATED) && newItem != itemFocus) {
+		/* take back old focus */
+		if (NULL != itemFocus) {
+			itemFocus->flags &= ~MIF_FOCUS;
+			assert (NULL != itemFocus->focus);
+			(*itemFocus->focus) (itemFocus, XBFalse);
+		}
+		/* set new focus */
+		itemFocus = newItem;
+		itemFocus->flags |= MIF_FOCUS;
+		assert (NULL != itemFocus->focus);
+		(*itemFocus->focus) (itemFocus, XBTrue);
+	}
+}								/* SetMousePosition */
 
 /*
  * determine item under mouse
@@ -799,97 +837,95 @@ SetMousePosition (int x, int y)
 static void
 MouseItem (XBEventCode button, int x, int y)
 {
-  if (itemFocus != NULL &&
-      itemFocus == MenuGetMouseItem (x, y) &&
-      itemFocus->mouse != NULL) {
-    (*itemFocus->mouse) (itemFocus, button);
-  }
-} /* MouseItem */
+	if (itemFocus != NULL && itemFocus == MenuGetMouseItem (x, y) && itemFocus->mouse != NULL) {
+		(*itemFocus->mouse) (itemFocus, button);
+	}
+}								/* MouseItem */
 
 /*
  * edit events
  */
 static XBBool
-EditEvent(XBEventCode event, XBEventData data)
+EditEvent (XBEventCode event, XBEventData data)
 {
-  if (! mapMode) {
-    return XBFalse;
-  }
-  switch (event) {
-  case XBE_RMOUSE_2:
-    SetOldBlock();
-  case XBE_RMOUSE_1:
-  case XBE_RMOUSE_3:
-    setPressed = 0;
-    break;
-  case XBE_MOUSE_2:
-    SetToBlockFree();
-  case XBE_MOUSE_1:
-  case XBE_MOUSE_3:
-    setPressed = 1;
-    fprintf(stderr,"mouse 1/3 pressed on  %i %i \n",data.pos.x, data.pos.y);
-    SetEditMapBlock(data.pos.x,data.pos.y);
-    return XBFalse; /* pass mouse buttons on to default */
-    /* mouse motion event */
-  case XBE_MOUSE_MOVE:
-    if (setPressed) {
-      SetEditMapBlock(data.pos.x,data.pos.y);
-    }
-    UpdateMaze();
-    return XBFalse; /* pass mouse move to default */
-  default:
-    return XBFalse;
-  }
-  return XBTrue;
-} /* EditEvent */
+	if (!mapMode) {
+		return XBFalse;
+	}
+	switch (event) {
+	case XBE_RMOUSE_2:
+		SetOldBlock ();
+	case XBE_RMOUSE_1:
+	case XBE_RMOUSE_3:
+		setPressed = 0;
+		break;
+	case XBE_MOUSE_2:
+		SetToBlockFree ();
+	case XBE_MOUSE_1:
+	case XBE_MOUSE_3:
+		setPressed = 1;
+		fprintf (stderr, "mouse 1/3 pressed on  %i %i \n", data.pos.x, data.pos.y);
+		SetEditMapBlock (data.pos.x, data.pos.y);
+		return XBFalse;			/* pass mouse buttons on to default */
+		/* mouse motion event */
+	case XBE_MOUSE_MOVE:
+		if (setPressed) {
+			SetEditMapBlock (data.pos.x, data.pos.y);
+		}
+		UpdateMaze ();
+		return XBFalse;			/* pass mouse move to default */
+	default:
+		return XBFalse;
+	}
+	return XBTrue;
+}								/* EditEvent */
 
 /*
  * default events
  */
 static XBBool
-DefaultEvent(XBEventCode event, XBEventData data)
+DefaultEvent (XBEventCode event, XBEventData data)
 {
-  switch (event) {
-    /* menu keys */
-  case  XBE_MENU:
-    switch (data.value) {
-    case XBMK_PREV:
-    case XBMK_NEXT:
-    case XBMK_LEFT:
-    case XBMK_RIGHT:
-    case XBMK_UP:
-    case XBMK_DOWN:
-      MoveFocus (data.value);
-      break;
-    case XBMK_SELECT:
-      SelectItem (itemFocus);
-      break;
-    case XBMK_ABORT:
-      SelectItem (abortItem);
-      break;
-    case XBMK_DEFAULT:
-      SelectItem (defaultItem);
-      break;
-    default:
-      break;
-    }
-    break;
-    /* mouse events */
-  case XBE_MOUSE_1:
-  case XBE_MOUSE_2:
-  case XBE_MOUSE_3:
-    SetMousePosition (data.pos.x, data.pos.y);
-    MouseItem (event, data.pos.x, data.pos.y);
-    break;
-    /* mouse motion event */
-  case XBE_MOUSE_MOVE:
-    SetMousePosition (data.pos.x, data.pos.y);
-    break;
-  default:
-    return XBFalse;
-  }
-  return XBTrue;
-} /* DefaultEvent */
+	switch (event) {
+		/* menu keys */
+	case XBE_MENU:
+		switch (data.value) {
+		case XBMK_PREV:
+		case XBMK_NEXT:
+		case XBMK_LEFT:
+		case XBMK_RIGHT:
+		case XBMK_UP:
+		case XBMK_DOWN:
+			MoveFocus (data.value);
+			break;
+		case XBMK_SELECT:
+			SelectItem (itemFocus);
+			break;
+		case XBMK_ABORT:
+			SelectItem (abortItem);
+			break;
+		case XBMK_DEFAULT:
+			SelectItem (defaultItem);
+			break;
+		default:
+			break;
+		}
+		break;
+		/* mouse events */
+	case XBE_MOUSE_1:
+	case XBE_MOUSE_2:
+	case XBE_MOUSE_3:
+		SetMousePosition (data.pos.x, data.pos.y);
+		MouseItem (event, data.pos.x, data.pos.y);
+		break;
+		/* mouse motion event */
+	case XBE_MOUSE_MOVE:
+		SetMousePosition (data.pos.x, data.pos.y);
+		break;
+	default:
+		return XBFalse;
+	}
+	return XBTrue;
+}								/* DefaultEvent */
 
 /*
  * event handling for menus
@@ -897,67 +933,67 @@ DefaultEvent(XBEventCode event, XBEventData data)
 XBBool
 MenuEventLoop (void)
 {
-  int result;
-  XBEventCode event;
-  XBEventData data;
+	int result;
+	XBEventCode event;
+	XBEventData data;
 
-  /* load background graphics */
-  MenuLoadTiles ();
-  /* wait for kb event */
-  GUI_SetTimer (FRAME_TIME, XBTrue);
-  GUI_SetKeyboardMode (KB_MENU);
-  GUI_SetMouseMode (XBTrue);
-  /* event loop */
-  while (1) {
-    /* update window contents */
-    MenuUpdateWindow ();
-    /* exec any delayed functions */
-    if (execFlag) {
-      execFlag = XBFalse;
-      result   = MenuExecButton ();
-      /* no menu left start (or quit) game */
-      if (NULL == itemFirst) {
+	/* load background graphics */
+	MenuLoadTiles ();
+	/* wait for kb event */
+	GUI_SetTimer (FRAME_TIME, XBTrue);
+	GUI_SetKeyboardMode (KB_MENU);
+	GUI_SetMouseMode (XBTrue);
+	/* event loop */
+	while (1) {
+		/* update window contents */
+		MenuUpdateWindow ();
+		/* exec any delayed functions */
+		if (execFlag) {
+			execFlag = XBFalse;
+			result = MenuExecButton ();
+			/* no menu left start (or quit) game */
+			if (NULL == itemFirst) {
+				/* unload background graphics */
+				MenuUnloadTiles ();
+				return result;
+			}
+		}
+		/* get event from gui */
+		while (XBE_TIMER != (event = GUI_WaitEvent (&data))) {
+			if (!Chat_Event (event, data) &&
+				!EditEvent (event, data) && !DefaultEvent (event, data)) {
+				continue;
+			}
+			result = MenuExecButton ();
+			/* no menu left start (or quit) game */
+			if (NULL == itemFirst) {
+				/* unload background graphics */
+				MenuUnloadTiles ();
+				return result;
+			}
+		}
+	}
 	/* unload background graphics */
 	MenuUnloadTiles ();
-	return result;
-      }
-    }
-    /* get event from gui */
-    while (XBE_TIMER != (event = GUI_WaitEvent (&data) ) ) {
-      if (! Chat_Event(event, data) &&
-	  ! EditEvent(event, data) &&
-	  ! DefaultEvent(event, data) ) {
-	continue;
-      }
-      result = MenuExecButton ();
-      /* no menu left start (or quit) game */
-      if (NULL == itemFirst) {
-	/* unload background graphics */
-	MenuUnloadTiles ();
-	return result;
-      }
-    }
-  }
-  /* unload background graphics */
-  MenuUnloadTiles ();
-  return XBTrue;
-} /* MenuEventLoop */
+	return XBTrue;
+}								/* MenuEventLoop */
+
 /*
  * set default item
  */
 void
 MenuDeleteItemById (MENU_ID id)
 {
-  XBMenuItem *itemTemp;
-  XBMenuItem *item_next;
-  itemTemp = FindItem (id);
-  if (itemTemp == NULL) {
-    return;
-  }
-  item_next = itemTemp->next;
-  DeleteMenuItem(itemTemp);
-  itemTemp = item_next;
-} /* MenuDeleteItemById */
+	XBMenuItem *itemTemp;
+	XBMenuItem *item_next;
+	itemTemp = FindItem (id);
+	if (itemTemp == NULL) {
+		return;
+	}
+	item_next = itemTemp->next;
+	DeleteMenuItem (itemTemp);
+	itemTemp = item_next;
+}								/* MenuDeleteItemById */
 
 /*
  * end of file mi_tool.c

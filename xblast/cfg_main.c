@@ -39,34 +39,34 @@
 void
 InitConfig (void)
 {
-  GUI_InitAtoms ();
-  InitDefaultAtoms ();
-  /* load databases */
-  LoadXBlastConfig ();
-  LoadDemoConfig ();
-  LoadPlayerConfig ();
-  LoadGameConfig (); 
-  LoadLevelConfig ();
-  LoadControlConfig ();
-  LoadStatConfig ();
-  GUI_LoadConfig ();
-} /* InitConfig */
+	GUI_InitAtoms ();
+	InitDefaultAtoms ();
+	/* load databases */
+	LoadXBlastConfig ();
+	LoadDemoConfig ();
+	LoadPlayerConfig ();
+	LoadGameConfig ();
+	LoadLevelConfig ();
+	LoadControlConfig ();
+	LoadStatConfig ();
+	GUI_LoadConfig ();
+}								/* InitConfig */
 
 /*
  * store all configurations
- */ 
+ */
 void
 SaveConfig (void)
 {
-  SaveXBlastConfig ();
-  SaveDemoConfig ();
-  SavePlayerConfig ();
-  SaveGameConfig ();
-  SaveLevelConfig ();
-  SaveControlConfig ();
-  SaveStatConfig ();
-  GUI_SaveConfig ();
-} /* FinishConfig */
+	SaveXBlastConfig ();
+	SaveDemoConfig ();
+	SavePlayerConfig ();
+	SaveGameConfig ();
+	SaveLevelConfig ();
+	SaveControlConfig ();
+	SaveStatConfig ();
+	GUI_SaveConfig ();
+}								/* FinishConfig */
 
 /*
  * check configurations
@@ -74,8 +74,8 @@ SaveConfig (void)
 XBBool
 CheckConfig (void)
 {
-  return CheckAllLevelConfigs();
-} /* CheckConfig */
+	return CheckAllLevelConfigs ();
+}								/* CheckConfig */
 
 /*
  * store all configurations
@@ -83,15 +83,15 @@ CheckConfig (void)
 void
 FinishConfig (void)
 {
-  FinishXBlastConfig ();
-  FinishDemoConfig ();
-  FinishPlayerConfig ();
-  FinishGameConfig ();
-  FinishLevelConfig ();
-  FinishControlConfig ();
-  FinishStatConfig ();
-  GUI_FinishConfig ();
-} /* FinishConfig */
+	FinishXBlastConfig ();
+	FinishDemoConfig ();
+	FinishPlayerConfig ();
+	FinishGameConfig ();
+	FinishLevelConfig ();
+	FinishControlConfig ();
+	FinishStatConfig ();
+	GUI_FinishConfig ();
+}								/* FinishConfig */
 
 /*
  * end of file cfg_main.c

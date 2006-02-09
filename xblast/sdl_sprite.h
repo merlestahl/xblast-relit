@@ -30,7 +30,7 @@
  * global prototypes
  */
 extern XBBool InitSprites (void);
-extern void CopyExplosion (SDL_Surface *pix_tile, int i);
+extern void CopyExplosion (SDL_Surface * pix_tile, int i);
 
 #endif
 /*
