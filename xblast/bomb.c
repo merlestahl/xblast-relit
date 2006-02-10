@@ -557,10 +557,10 @@ ConfigLevelBombs (const DBSection * section)
 	/* fuse time */
 	switch (curBombTime) {
 	case LONG_FUSE:
-		AddLevelInfo ("All bombs are long fused");
+		AddLevelInfo (N_("All bombs are long fused"));
 		break;
 	case SHORT_FUSE:
-		AddLevelInfo ("All bombs are short fused");
+		AddLevelInfo (N_("All bombs are short fused"));
 		break;
 	default:
 		break;
@@ -572,74 +572,74 @@ ConfigLevelBombs (const DBSection * section)
 	/* haunting */
 	switch (hauntFactor) {
 	case HAUNT_SLOW:
-		AddLevelInfo ("All bombs are haunted");
+		AddLevelInfo (N_("All bombs are haunted"));
 		break;
 	case HAUNT_FAST:
-		AddLevelInfo ("All bombs are haunted (and dangerous)");
+		AddLevelInfo (N_("All bombs are haunted (and dangerous)"));
 		break;
 	default:
 		break;
 	}
 	/* bomb click */
 	if (doBombClick == BombClickRebound) {
-		AddLevelInfo ("Bombs rebound from others");
+		AddLevelInfo (N_("Bombs rebound from others"));
 	}
 	else if (doBombClick == BombClickContact) {
-		AddLevelInfo ("Bombs explode on contact with others");
+		AddLevelInfo (N_("Bombs explode on contact with others"));
 	}
 	else if (doBombClick == BombClickClockwise) {
-		AddLevelInfo ("Bombs turn clockwise on hitting others");
+		AddLevelInfo (N_("Bombs turn clockwise on hitting others"));
 	}
 	else if (doBombClick == BombClickAnticlockwise) {
-		AddLevelInfo ("Bombs turn anticlockwise on hitting others");
+		AddLevelInfo (N_("Bombs turn anticlockwise on hitting others"));
 	}
 	else if (doBombClick == BombClickRandomdir) {
-		AddLevelInfo ("Bombs bounce off randomly from others");
+		AddLevelInfo (N_("Bombs bounce off randomly from others"));
 	}
 	else if (doBombClick == BombClickSnooker) {
-		AddLevelInfo ("Bombs are snooker bombs");
+		AddLevelInfo (N_("Bombs are snooker bombs"));
 	}
 	else if (doBombClick == BombClickSplit) {
 		fprintf (stderr, "Bombs split whith contact off Bombs");
-		AddLevelInfo ("Bombs split whith contact off Bombs");
+		AddLevelInfo (N_("Bombs split whith contact off Bombs"));
 	}
 	/* wall click */
 	if (doWallClick == BombClickRebound) {
-		AddLevelInfo ("Bombs rebound off walls");
+		AddLevelInfo (N_("Bombs rebound off walls"));
 	}
 	else if (doWallClick == BombClickContact) {
-		AddLevelInfo ("Bombs explode on contact with walls");
+		AddLevelInfo (N_("Bombs explode on contact with walls"));
 	}
 	else if (doWallClick == BombClickClockwise) {
-		AddLevelInfo ("Bombs turn clockwise on hitting walls");
+		AddLevelInfo (N_("Bombs turn clockwise on hitting walls"));
 	}
 	else if (doWallClick == BombClickAnticlockwise) {
-		AddLevelInfo ("Bombs turn anticlockwise on hitting walls");
+		AddLevelInfo (N_("Bombs turn anticlockwise on hitting walls"));
 	}
 	else if (doWallClick == BombClickRandomdir) {
-		AddLevelInfo ("Bombs bounce off randomly of walls");
+		AddLevelInfo (N_("Bombs bounce off randomly of walls"));
 	}
 	else if (doWallClick == BombClickSplit) {
 		fprintf (stderr, "Bombs split whith contact off walls");
-		AddLevelInfo ("Bombs split whith contact off Walls");
+		AddLevelInfo (N_("Bombs split whith contact off Walls"));
 	}
 	/* player click */
 	if (doPlayerClick == BombClickThru) {
-		AddLevelInfo ("Bombs stun players running through");
+		AddLevelInfo (N_("Bombs stun players running through"));
 	}
 	else if (doPlayerClick == BombClickContact) {
-		AddLevelInfo ("Bombs explode on contact with players");
+		AddLevelInfo (N_("Bombs explode on contact with players"));
 	}
 	else if (doPlayerClick == BombClickRebound) {
-		AddLevelInfo ("Bombs rebound off players");
+		AddLevelInfo (N_("Bombs rebound off players"));
 	}
 	else if (doPlayerClick == BombClickSplit) {
 		fprintf (stderr, "Bombs split whith contact off player");
-		AddLevelInfo ("Bombs split whith contact off player");
+		AddLevelInfo (N_("Bombs split whith contact off player"));
 	}
 	/* nasty walls */
 	if (gentleNasty != 0) {
-		AddLevelInfo ("The Walls launch bombs");
+		AddLevelInfo (N_("The Walls launch bombs"));
 	}
 	ChoiceDefaultBomb = defaultBMT;
 	/* that's all */

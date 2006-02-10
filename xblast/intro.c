@@ -373,7 +373,7 @@ InitPlayerSprites (int numPlayers, const CFGPlayer * cfgPlayer)
 	SND_Play (SND_WHIRL, SOUND_MIDDLE_POSITION);
 	/* text message */
 	sprite[MAX_PLAYER] =
-		CreateTextSprite ("Loading ...", PIXW / 2 - 3 * BLOCK_WIDTH, PIXH / 2 + BLOCK_HEIGHT,
+		CreateTextSprite (N_("Loading ..."), PIXW / 2 - 3 * BLOCK_WIDTH, PIXH / 2 + BLOCK_HEIGHT,
 						  6 * BLOCK_WIDTH, BLOCK_HEIGHT, FF_White | FF_Large | FF_Outlined,
 						  SPM_MAPPED);
 	assert (sprite[MAX_PLAYER] != NULL);
@@ -437,7 +437,7 @@ LevelIntro (int numPlayers, const DBRoot * level, int timeOut)
 	int numInfo;
 	const char **info;
 	static char tmp[128];
-	ResetStatusBar (player_stat, "Press Space or Return", XBFalse);
+	ResetStatusBar (player_stat, N_("Press Space or Return"), XBFalse);
 	/* draw player positions */
 	for (player = 0, ps = player_stat; player < numPlayers; player++, ps++) {
 		MoveSprite (ps->sprite, ps->x, ps->y);
@@ -886,7 +886,7 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 	ConfigScoreMap (mapScoreBoard);
 	/* draw maze in pximap */
 	DrawMaze ();
-	ResetStatusBar (playerStat, "Scoreboard", XBFalse);
+	ResetStatusBar (playerStat, N_("Scoreboard"), XBFalse);
 	for (i = 0, ps = playerStat; i < numPlayers; i++, ps++) {
 #ifdef SMPF
 		ps->x =

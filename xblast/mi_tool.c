@@ -36,8 +36,8 @@ static XBMenuItem *abortItem = NULL;
 static XBBool mapMode = 0;
 static int setPressed = 0;
 static XBComboEntryList yesNoTable[] = {
-	{"no", 0, NULL},
-	{"yes", 1, NULL},
+	{N_("no"), 0, NULL},
+	{N_("yes"), 1, NULL},
 	{NULL, 0, NULL},
 };
 

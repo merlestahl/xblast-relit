@@ -171,7 +171,7 @@ CreateLevelMenu (void *par)
 	}
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Level Selection");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Level Selection"));
 	/* levels */
 	c = 0;
 	r = 0;
@@ -190,14 +190,14 @@ CreateLevelMenu (void *par)
 	levelLast = i + 1;
 	/* backwards and forwards */
 	MenuSetActive (MenuAddVButton
-				   (0, 3 * CELL_H, LEVEL_ROWS * CELL_H / 2, "Backward", ButtonLevelBackward, mlp),
+				   (0, 3 * CELL_H, LEVEL_ROWS * CELL_H / 2, N_("Backward"), ButtonLevelBackward, mlp),
 				   (levelFirst > 0));
 	MenuSetActive (MenuAddVButton
-				   (14 * CELL_W, 3 * CELL_H, LEVEL_ROWS * CELL_H / 2, "Forward", ButtonLevelForward,
+				   (14 * CELL_W, 3 * CELL_H, LEVEL_ROWS * CELL_H / 2, N_("Forward"), ButtonLevelForward,
 					mlp), (levelLast < numLevels));
 	/* selection buttons */
-	MenuAddHButton (9 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "All", ButtonLevelSelectAll, mlp);
-	MenuAddHButton (15 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "None", ButtonLevelSelectNone, mlp);
+	MenuAddHButton (9 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("All"), ButtonLevelSelectAll, mlp);
+	MenuAddHButton (15 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("None"), ButtonLevelSelectNone, mlp);
 	/* cancel & ok */
 	MenuSetAbort (MenuAddHButton
 				  (3 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, mlp->textAbort, mlp->funcAbort,

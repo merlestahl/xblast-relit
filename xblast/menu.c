@@ -57,16 +57,16 @@ static BMSpriteAnimation player_anime[ANIME_WAVE + 2 * ANIME_HOLD] = {
 
 /* combo entries for sound mode */
 static XBComboEntryList soundModeList[] = {
-	{"None", XBSM_None, NULL, ATOM_INVALID,},
-	{"Beep", XBSM_Beep, NULL, ATOM_INVALID,},
-	{"Waveout", XBSM_Waveout, NULL, ATOM_INVALID,},
+	{N_("None"), XBSM_None, NULL, ATOM_INVALID,},
+	{N_("Beep"), XBSM_Beep, NULL, ATOM_INVALID,},
+	{N_("Waveout"), XBSM_Waveout, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
 /* combo entries for video mode */
 static XBComboEntryList videoModeList[] = {
-	{"No", XBVM_Windowed, NULL, ATOM_INVALID,},
-	{"Yes", XBVM_Full, NULL, ATOM_INVALID,},
+	{N_("No"), XBVM_Windowed, NULL, ATOM_INVALID,},
+	{N_("Yes"), XBVM_Full, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
@@ -143,26 +143,26 @@ CreateMainMenu (void *par)
 	/* setup menu */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "XBlast Main Menu");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("XBlast Main Menu"));
 	/* Buttons */
-	(void)MenuAddHButton (MENU_LEFT, MENU_TOP, MENU_WIDTH, "Start Local Game", ButtonStartLocal,
+	(void)MenuAddHButton (MENU_LEFT, MENU_TOP, MENU_WIDTH, N_("Start Local Game"), ButtonStartLocal,
 						  NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 1 * CELL_H, MENU_WIDTH, "Create Network Game",
+	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 1 * CELL_H, MENU_WIDTH, N_("Create Network Game"),
 						  ButtonCreateNet, NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 2 * CELL_H, MENU_WIDTH, "Join Network Game",
+	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 2 * CELL_H, MENU_WIDTH, N_("Join Network Game"),
 						  ButtonJoinNet, NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 3 * CELL_H, MENU_WIDTH, "Options",
+	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 3 * CELL_H, MENU_WIDTH, N_("Options"),
 						  CreateOptionsMenu, NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 4 * CELL_H, MENU_WIDTH, "Extras", CreateExtrasMenu,
+	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 4 * CELL_H, MENU_WIDTH, N_("Extras"), CreateExtrasMenu,
 						  NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 6 * CELL_H, MENU_WIDTH, "Start Central",
+	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 6 * CELL_H, MENU_WIDTH, N_("Start Central"),
 						  ButtonStartCentral, NULL);
 	/* exit game */
 
-	MenuAddLabel1 (10, 79, TITLE_WIDTH + 60, "to talk to others go to http://xblast.sf.net/irc/");
-	MenuAddLabel1 (10, 63, TITLE_WIDTH + 60, "visit http://xblast.sf.net/");
+	MenuAddLabel1 (10, 79, TITLE_WIDTH + 60, N_("to talk to others go to http://xblast.sf.net/irc/"));
+	MenuAddLabel1 (10, 63, TITLE_WIDTH + 60, N_("visit http://xblast.sf.net/"));
 	MenuSetAbort (MenuAddHButton
-				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Quit", ButtonMainQuit, NULL));
+				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Quit"), ButtonMainQuit, NULL));
 	/* audience */
 	for (i = 0; i < NUM_DEFAULT_PLAYERS; i++) {
 		audience_ptr[i] = DefaultPlayerGraphics (i % NUM_DEFAULT_PLAYERS);
@@ -234,18 +234,18 @@ CreateSoundMenu (void *par)
 	/* --- */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Sound Setup");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Sound Setup"));
 	/* Buttons */
-	MenuAddComboInt (5 * CELL_W, MENU_ROW (0), 5 * CELL_W, "Mode:", 3 * CELL_W,
+	MenuAddComboInt (5 * CELL_W, MENU_ROW (0), 5 * CELL_W, N_("Mode:"), 3 * CELL_W,
 					 (int *)&soundSetup.mode, soundModeList);
-	MenuAddComboBool (5 * CELL_W, MENU_ROW (1), 5 * CELL_W, "Stereo:", 3 * CELL_W,
+	MenuAddComboBool (5 * CELL_W, MENU_ROW (1), 5 * CELL_W, N_("Stereo:"), 3 * CELL_W,
 					  &soundSetup.stereo);
 	/* leave menu */
 	/* ok and cancel */
 	MenuSetAbort (MenuAddHButton
-				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Cancel", CreateOptionsMenu, NULL));
+				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
 	MenuSetDefault (MenuAddHButton
-					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", ButtonSaveSound, &soundSetup));
+					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveSound, &soundSetup));
 	/* escape */
 	MenuSetLinks ();
 	/* that's all */
@@ -281,13 +281,13 @@ CreateVideoMenu (void *par)
 	RetrieveVideoSetup (&videoSetup);
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Screen Setup");
-	MenuAddComboInt (5 * CELL_W, MENU_ROW (0), 5 * CELL_W, "Fullscreen:", 3 * CELL_W,
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Screen Setup"));
+	MenuAddComboInt (5 * CELL_W, MENU_ROW (0), 5 * CELL_W, N_("Fullscreen:"), 3 * CELL_W,
 					 (int *)&videoSetup.mode, videoModeList);
 	MenuSetAbort (MenuAddHButton
-				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Cancel", CreateOptionsMenu, NULL));
+				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
 	MenuSetDefault (MenuAddHButton
-					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", ButtonSaveVideo, &videoSetup));
+					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveVideo, &videoSetup));
 
 	/* escape */
 	MenuSetLinks ();
@@ -307,23 +307,23 @@ CreateCentralSetupMenu (void *par)
 	/* --- */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Central Setup");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Central Setup"));
 	/* Buttons */
 	if (NULL != centralSetup.name) {
 		strncpy (centralname, centralSetup.name, MSG_LENGTH);
 	}
-	MenuAddString (DLG_LEFT, MSG_TOP, DLG_WIDTH, "Hostname:", 4 * CELL_W, centralname, MSG_LENGTH);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "TCP-Port:", 4 * CELL_W, &centralSetup.port,
+	MenuAddString (DLG_LEFT, MSG_TOP, DLG_WIDTH, N_("Hostname:"), 4 * CELL_W, centralname, MSG_LENGTH);
+	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("TCP-Port:"), 4 * CELL_W, &centralSetup.port,
 					4096, 65535);
 
 	/* leave menu */
 	/* ok and cancel */
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Cancel", CreateOptionsMenu, NULL));
+				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
 	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", ButtonSaveCentral,
+					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveCentral,
 					 &centralSetup));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Select Central",
+	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Select Central"),
 					CreateDefaultCentralMenu, NULL);
 	/* escape */
 	MenuSetLinks ();
@@ -341,25 +341,25 @@ CreateDefaultCentralMenu (void *par)
 	/* --- */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Central Setup");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Central Setup"));
 	/* Buttons */
 	if (NULL != centralSetup.name) {
 		strncpy (centralname, centralSetup.name, MSG_LENGTH);
 	}
-	MenuAddCombo (DLG_LEFT, MSG_TOP, DLG_WIDTH + CELL_W, "Hostname List:", 5 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MSG_TOP, DLG_WIDTH + CELL_W, N_("Hostname List:"), 5 * CELL_W,
 				  &defaultCentral, NULL, NULL, (void *)centralList);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "TCP-Port:", 4 * CELL_W, &centralSetup.port,
+	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("TCP-Port:"), 4 * CELL_W, &centralSetup.port,
 					4096, 65535);
-	// MenuAddString (DLG_LEFT, MSG_TOP,  DLG_WIDTH, "Hostname:",    4*CELL_W, centralname,   MSG_LENGTH);
+	// MenuAddString (DLG_LEFT, MSG_TOP,  DLG_WIDTH, N_("Hostname:"),    4*CELL_W, centralname,   MSG_LENGTH);
 
 	/* leave menu */
 	/* ok and cancel */
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Cancel", CreateOptionsMenu, NULL));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Enter Manually",
+				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
+	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Enter Manually"),
 					CreateCentralSetupMenu, NULL);
 	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", ButtonSaveDefaultCentral,
+					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveDefaultCentral,
 					 &centralSetup));
 	/* escape */
 	MenuSetLinks ();
@@ -375,18 +375,18 @@ CreateOptionsMenu (void *par)
 {
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "XBlast Options Menu");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("XBlast Options Menu"));
 	/* Buttons */
-	MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, "Players", CreatePlayerOptionsMenu, NULL);
-	MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, "Controls", CreateConfigControlMenu, NULL);
-	MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, "Sound", CreateSoundMenu, NULL);
+	MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, N_("Players"), CreatePlayerOptionsMenu, NULL);
+	MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, N_("Controls"), CreateConfigControlMenu, NULL);
+	MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, N_("Sound"), CreateSoundMenu, NULL);
 #ifdef SDL
-	MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, "Video", CreateVideoMenu, NULL);
+	MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, N_("Video"), CreateVideoMenu, NULL);
 #endif
-	MenuAddHButton (MENU_LEFT, MENU_ROW (4), MENU_WIDTH, "Central", CreateDefaultCentralMenu, NULL);	// XBCC
+	MenuAddHButton (MENU_LEFT, MENU_ROW (4), MENU_WIDTH, N_("Central"), CreateDefaultCentralMenu, NULL);	// XBCC
 	/* leave menu */
 	MenuSetAbort (MenuAddHButton
-				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Main Menu", CreateMainMenu, NULL));
+				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), CreateMainMenu, NULL));
 	/* escape */
 	MenuSetLinks ();
 	/* that's all */

@@ -84,42 +84,42 @@ CreateConfigKeyboardMenu (void *par)
 	}
 	MenuClear ();
 	/* title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Configure Keyboard");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Configure Keyboard"));
 	/* Buttons */
 	row = MENU_TOP;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Go up:", &cfgKeyboard.keyUp);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Drop Bomb:", &cfgKeyboard.keyBomb);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Go up:"), &cfgKeyboard.keyUp);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Drop Bomb:"), &cfgKeyboard.keyBomb);
 	row += CELL_H;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Go down:", &cfgKeyboard.keyDown);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Special extra:", &cfgKeyboard.keySpecial);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Go down:"), &cfgKeyboard.keyDown);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Special extra:"), &cfgKeyboard.keySpecial);
 	row += CELL_H;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Go left:", &cfgKeyboard.keyLeft);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Pause game:", &cfgKeyboard.keyPause);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Go left:"), &cfgKeyboard.keyLeft);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Pause game:"), &cfgKeyboard.keyPause);
 	row += CELL_H;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Go right:", &cfgKeyboard.keyRight);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Abort level:", &cfgKeyboard.keyAbort);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Go right:"), &cfgKeyboard.keyRight);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Abort level:"), &cfgKeyboard.keyAbort);
 	/* Skywalker */
 	row += CELL_H;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Laola:", &cfgKeyboard.keyLaola);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Looser:", &cfgKeyboard.keyLooser);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Laola:"), &cfgKeyboard.keyLaola);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Looser:"), &cfgKeyboard.keyLooser);
 	/* */
 	row += CELL_H;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Stop:", &cfgKeyboard.keyStop);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Cancel abort:", &cfgKeyboard.keyAbortCancel);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Stop:"), &cfgKeyboard.keyStop);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Cancel abort:"), &cfgKeyboard.keyAbortCancel);
 	row += CELL_H;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Bot:", &cfgKeyboard.keyBot);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Chat Send:", &cfgKeyboard.keyChatSend);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Bot:"), &cfgKeyboard.keyBot);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Chat Send:"), &cfgKeyboard.keyChatSend);
 	row += CELL_H;
-	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, "Chat Start:", &cfgKeyboard.keyChatStart);
-	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, "Chat Cancel:", &cfgKeyboard.keyChatCancel);
+	MenuAddKeysym (2 * CELL_W, row, 5 * CELL_W, N_("Chat Start:"), &cfgKeyboard.keyChatStart);
+	MenuAddKeysym (8 * CELL_W, row, 5 * CELL_W, N_("Chat Cancel:"), &cfgKeyboard.keyChatCancel);
 	/* ok and cancel */
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Cancel", CreateConfigControlMenu,
+				  (3 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Cancel"), CreateConfigControlMenu,
 				   NULL));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Next", CreateConfigKeyboardMenu1,
+	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Next"), CreateConfigKeyboardMenu1,
 					par);
 	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Ok", ButtonSaveKeyboard, par));
+					(19 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Ok"), ButtonSaveKeyboard, par));
 	/* --- */
 	MenuSetLinks ();
 	/* that's all */
@@ -158,7 +158,7 @@ CreateConfigKeyboardMenu1 (void *par)
 	}
 	MenuClear ();
 	/* title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Configure Keyboard");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Configure Keyboard"));
 	/* Buttons */
 	row = MENU_TOP;
 	/* ok and cancel */
@@ -166,12 +166,12 @@ CreateConfigKeyboardMenu1 (void *par)
 				   &cfgKeyboard.keyChatChangeReceiver);
 
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Cancel", CreateConfigControlMenu,
+				  (3 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Cancel"), CreateConfigControlMenu,
 				   NULL));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Last", BackToCreateConfigKeyboard,
+	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Last"), BackToCreateConfigKeyboard,
 					par);
 	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Ok", ButtonSaveKeyboard, par));
+					(19 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Ok"), ButtonSaveKeyboard, par));
 	/* --- */
 	MenuSetLinks ();
 	/* that's all */
@@ -190,13 +190,13 @@ CreateConfigControlMenu (void *par)
 
 	MenuClear ();
 	/* title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Configure Controls");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Configure Controls"));
 	/* Buttons */
 	row = MENU_TOP;
-	MenuAddHButton (MENU_LEFT, row, MENU_WIDTH, "Right Keyboard", CreateConfigKeyboardMenu,
+	MenuAddHButton (MENU_LEFT, row, MENU_WIDTH, N_("Right Keyboard"), CreateConfigKeyboardMenu,
 					ctrl + PLAYER_KEYB_1);
 	row += CELL_H;
-	MenuAddHButton (MENU_LEFT, row, MENU_WIDTH, "Left Keyboard", CreateConfigKeyboardMenu,
+	MenuAddHButton (MENU_LEFT, row, MENU_WIDTH, N_("Left Keyboard"), CreateConfigKeyboardMenu,
 					ctrl + PLAYER_KEYB_2);
 	row += CELL_H;
 	for (i = 0; i < numJoysticks; i++) {
@@ -205,7 +205,7 @@ CreateConfigControlMenu (void *par)
 		row += CELL_H;
 	}
 	MenuSetAbort (MenuAddHButton
-				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Options Menu", CreateOptionsMenu, NULL));
+				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Options Menu"), CreateOptionsMenu, NULL));
 	row += CELL_H;
 	MenuSetLinks ();
 	/* that's all */

@@ -125,7 +125,7 @@ CreateStatMenu (void *par)
 
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Player Statistics");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Statistics"));
 	/* list buttons */
 	MenuSetActive (MenuAddStatHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH, par), XBFalse);
 	for (i = 0, j = firstStat; j < numStat && i < MAX_GSTAT_ROWS; i++, j++) {
@@ -139,7 +139,7 @@ CreateStatMenu (void *par)
 				   (GSTAT_BACK_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonBackward, par),
 				   (firstStat > 0));
 	MenuSetAbort (MenuAddHButton
-				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Up", ButtonBack,
+				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, N_("Up"), ButtonBack,
 				   (void *)exitFunc));
 	MenuSetActive (MenuAddHButton
 				   (GSTAT_FORW_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, ">>>", ButtonForward, par),
@@ -174,7 +174,7 @@ CreateSinglePlayerStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreatePlayerStatMenu;
 	selectFunc = NULL;
-	return CreateStatMenu ("Level");
+	return CreateStatMenu N_(("Level"));
 }								/* CreatePlayerStatMenu */
 
 /*
@@ -191,7 +191,7 @@ CreatePlayerStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreateExtrasMenu;
 	selectFunc = CreateSinglePlayerStatMenu;
-	return CreateStatMenu ("Player");
+	return CreateStatMenu N_(("Player"));
 }								/* CreatePlayerStatMenu */
 
 /********************
@@ -218,7 +218,7 @@ CreateSingleLevelStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreateLevelStatMenu;
 	selectFunc = NULL;
-	return CreateStatMenu ("Player");
+	return CreateStatMenu N_(("Player"));
 }								/* CreateLevelStatMenu */
 
 /*
@@ -235,7 +235,7 @@ CreateLevelStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreateExtrasMenu;
 	selectFunc = CreateSingleLevelStatMenu;
-	return CreateStatMenu ("Level");
+	return CreateStatMenu N_(("Level"));
 }								/* CreateLevelStatMenu */
 
 /**********************
@@ -305,7 +305,7 @@ CreatePlayerInfoMenu (void *par)
 
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Player Info");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Info"));
 	/* list buttons */
 	infoCentral = CreateCentralInfo (player, *ptr);
 	MenuSetActive (MenuAddInfoHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH, NULL), XBFalse);
@@ -323,7 +323,7 @@ CreatePlayerInfoMenu (void *par)
 	}
 
 	MenuSetAbort (MenuAddHButton
-				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Back", CreateCentralStatMenu,
+				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, N_("Back"), CreateCentralStatMenu,
 				   NULL));
 	return XBFalse;
 }								/* CreatePlayerInfoMenu */
@@ -338,7 +338,7 @@ CreateCentralMenu2 (void *par)
 
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Player Statistics");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Statistics"));
 	/* list buttons */
 	MenuSetActive (MenuAddCentralHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH, par), XBFalse);
 	for (i = 0, j = firstStat; j < numStat && i < MAX_GSTAT_ROWS; i++, j++) {
@@ -352,7 +352,7 @@ CreateCentralMenu2 (void *par)
 				   (GSTAT_BACK_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonCentralBackward, par),
 				   (firstStat > 0));
 	MenuSetAbort (MenuAddHButton
-				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Up", ButtonCentralBack,
+				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, N_("Up"), ButtonCentralBack,
 				   (void *)exitFunc));
 	MenuSetActive (MenuAddHButton
 				   (GSTAT_FORW_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, ">>>", ButtonCentralForward, par),
@@ -389,7 +389,7 @@ CreateCentralStatMenu (void *par)
 	centralDat = XBTrue;
 	exitFunc = CreateExtrasMenu;
 	selectFunc = CreatePlayerInfoMenu;
-	return CreateCentralMenu2("Players");
+	return CreateCentralMenu2(N_("Players"));
 }								/* CreateLevelStatMenu */
 
 /*****************
@@ -465,7 +465,7 @@ CreateDemoMenu (void *par)
 	}
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Demo Playback");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Demo Playback"));
 	/* list buttons */
 	MenuSetActive (MenuAddDemoHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH), XBFalse);
 	for (i = 0, j = firstDemo; j < numDemos && i < MAX_GSTAT_ROWS; i++, j++) {
@@ -478,7 +478,7 @@ CreateDemoMenu (void *par)
 				   (GSTAT_BACK_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonDemoBackward, NULL),
 				   (firstDemo > 0));
 	MenuSetAbort (MenuAddHButton
-				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "Extras", CreateExtrasMenu,
+				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, N_("Extras"), CreateExtrasMenu,
 				   NULL));
 	MenuSetActive (MenuAddHButton
 				   (GSTAT_FORW_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, ">>>", ButtonDemoForward, NULL),
@@ -525,7 +525,7 @@ PollNetwork (void *par)
 			cnt++;
 			break;
 		case XBNW_Disconnected:
-			MenuAddLabel (5 * CELL_W / 2, MENU_ROW (5), 10 * CELL_W, "Update finished!");
+			MenuAddLabel (5 * CELL_W / 2, MENU_ROW (5), 10 * CELL_W, N_("Update finished!"));
 			SavePlayerCentral ();
 			break;
 		case XBNW_Error:
@@ -557,7 +557,7 @@ CreateCentralUpdateMenu (void *par)
 	/* clear menu */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Update statistics");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Update statistics"));
 	/* connect to central */
 	RetrieveCentralSetup (&central);
 	if (User_Connect (&central)) {
@@ -565,18 +565,18 @@ CreateCentralUpdateMenu (void *par)
 		User_RequestUpdate ();
 		/* build menu items */
 		received = 0;
-		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (2), 10 * CELL_W, "Connected...");
-		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (3), 10 * CELL_W, "Receiving players...");
+		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (2), 10 * CELL_W, N_("Connected..."));
+		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (3), 10 * CELL_W, N_("Receiving players..."));
 		MenuAddIntTag (12 * CELL_W / 2, MENU_ROW (4), 6 * CELL_W / 2, &received);
 		MenuSetAbort (MenuAddHButton
-					  (8 * CELL_W / 2, MENU_BOTTOM, 7 * CELL_W, "Back", ButtonAbortUpdate, par));
+					  (8 * CELL_W / 2, MENU_BOTTOM, 7 * CELL_W, N_("Back"), ButtonAbortUpdate, par));
 		/* poll function */
 		MenuAddCyclic (PollNetwork, par);
 	}
 	else {
-		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (2), 10 * CELL_W, "Unable to connect to central.");
+		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (2), 10 * CELL_W, N_("Unable to connect to central."));
 		MenuSetAbort (MenuAddHButton
-					  (8 * CELL_W / 2, MENU_BOTTOM, 7 * CELL_W, "Damn", CreateExtrasMenu, par));
+					  (8 * CELL_W / 2, MENU_BOTTOM, 7 * CELL_W, N_("Damn"), CreateExtrasMenu, par));
 	}
 	/* */
 	MenuSetLinks ();
@@ -610,20 +610,20 @@ CreateExtrasMenu (void *par)
 	LoadPlayerCentral (XBFalse);
 	centralDat = XBFalse;
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Extras Menu");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Extras Menu"));
 	/* Buttons */
-	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, "Player Statistics",
+	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, N_("Player Statistics"),
 						  CreatePlayerStatMenu, NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, "Level Statistics",
+	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, N_("Level Statistics"),
 						  CreateLevelStatMenu, NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, "Demo Playback", CreateDemoMenu,
+	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, N_("Demo Playback"), CreateDemoMenu,
 						  NULL);
-	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, "Edit Levels", CreateEditMenu, NULL);	// XBCC
-	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (5), MENU_WIDTH, "Central Statistics", CreateCentralStatMenu, NULL);	// XBCC
-	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (6), MENU_WIDTH, "Update Central Statistics", CreateCentralUpdateMenu, NULL);	// XBCC
+	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, N_("Edit Levels"), CreateEditMenu, NULL);	// XBCC
+	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (5), MENU_WIDTH, N_("Central Statistics"), CreateCentralStatMenu, NULL);	// XBCC
+	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (6), MENU_WIDTH, N_("Update Central Statistics"), CreateCentralUpdateMenu, NULL);	// XBCC
 	/* leave menu */
-	// MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Main Menu", CreateMainMenu, NULL) );
-	MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Main Menu", ButtonExitExtras, par));	// XBCC close central DB
+	// MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), CreateMainMenu, NULL) );
+	MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), ButtonExitExtras, par));	// XBCC close central DB
 	/* escape */
 	MenuSetLinks ();
 	/* that's all */

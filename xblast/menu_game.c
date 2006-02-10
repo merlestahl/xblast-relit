@@ -64,12 +64,12 @@ static const XBPlayerControl _gameControl[NUM_LOCAL_PLAYER] = {
 	XBPC_Joystick4,
 };
 static const char *playerControl[NUM_LOCAL_PLAYER] = {
-	"Right Keyboard:",
-	"Left Keyboard:",
-	"Joystick 1:",
-	"Joystick 2:",
-	"Joystick 3:",
-	"Joystick 4:",
+	N_("Right Keyboard:"),
+	N_("Left Keyboard:"),
+	N_("Joystick 1:"),
+	N_("Joystick 2:"),
+	N_("Joystick 3:"),
+	N_("Joystick 4:"),
 };
 
 /* local player selection */
@@ -107,9 +107,9 @@ static XBComboEntryList waitInfoList[] = {	// LRF
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 static XBComboEntryList levelOrderList[] = {	// LRF
-	{"Alfabet", 1, NULL, ATOM_INVALID,},
-	{"Random", 2, NULL, ATOM_INVALID,},
-	{"Time", 3, NULL, ATOM_INVALID,},
+	{N_("Alfabet"), 1, NULL, ATOM_INVALID,},
+	{N_("Random"), 2, NULL, ATOM_INVALID,},
+	{N_("Time"), 3, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 static XBComboEntryList musicList[] = {	// LRF
@@ -149,8 +149,8 @@ static XBComboEntryList frameRateList[] = {
 
 #ifdef DEBUG_TEAM
 static XBComboEntryList teamModeList[] = {
-	{"None", XBTM_None, NULL},
-	{"Team", XBTM_Team, NULL},
+	{N_("None"), XBTM_None, NULL},
+	{N_("Team"), XBTM_Team, NULL},
 	{NULL, 0, NULL},
 };
 #endif
@@ -537,27 +537,27 @@ static void
 CreateSetupItems (int x, CFGGameSetup * gameSetup, XBBool networkGame)
 {
 	assert (gameSetup != NULL);
-	MenuAddComboInt (x, MENU_ROW (0), 5 * CELL_W, "Lives:", 2 * CELL_W, &gameSetup->numLives,
+	MenuAddComboInt (x, MENU_ROW (0), 5 * CELL_W, N_("Lives:"), 2 * CELL_W, &gameSetup->numLives,
 					 numLivesList);
-	MenuAddComboInt (x, MENU_ROW (1), 5 * CELL_W, "Victories:", 2 * CELL_W, &gameSetup->numWins,
+	MenuAddComboInt (x, MENU_ROW (1), 5 * CELL_W, N_("Victories:"), 2 * CELL_W, &gameSetup->numWins,
 					 numWinsList);
-	MenuAddComboInt (x, MENU_ROW (2), 5 * CELL_W, "Frame Rate:", 2 * CELL_W, &gameSetup->frameRate,
+	MenuAddComboInt (x, MENU_ROW (2), 5 * CELL_W, N_("Frame Rate:"), 2 * CELL_W, &gameSetup->frameRate,
 					 frameRateList);
-	//MenuAddComboBool (x, MENU_ROW (3), 5*CELL_W, "Random Levels:",   2*CELL_W, &gameSetup->randomLevels);
-	//MenuAddComboBool (x, MENU_ROW (4), 5*CELL_W, "Random Position:", 2*CELL_W, &gameSetup->randomPlayers);
-	MenuAddComboInt (x, MENU_ROW (3), 5 * CELL_W, "Level Order:", 2 * CELL_W,
+	//MenuAddComboBool (x, MENU_ROW (3), 5*CELL_W, N_("Random Levels:"),   2*CELL_W, &gameSetup->randomLevels);
+	//MenuAddComboBool (x, MENU_ROW (4), 5*CELL_W, N_("Random Position:"), 2*CELL_W, &gameSetup->randomPlayers);
+	MenuAddComboInt (x, MENU_ROW (3), 5 * CELL_W, N_("Level Order:"), 2 * CELL_W,
 					 &gameSetup->levelOrder, levelOrderList);
-	MenuAddComboInt (x, MENU_ROW (4), 5 * CELL_W, "Info screen:", 2 * CELL_W, &gameSetup->infoTime,
+	MenuAddComboInt (x, MENU_ROW (4), 5 * CELL_W, N_("Info screen:"), 2 * CELL_W, &gameSetup->infoTime,
 					 waitInfoList);
-	MenuAddComboBool (x, MENU_ROW (5), 5 * CELL_W, "Record Demo:", 2 * CELL_W,
+	MenuAddComboBool (x, MENU_ROW (5), 5 * CELL_W, N_("Record Demo:"), 2 * CELL_W,
 					  &gameSetup->recordDemo);
-	MenuAddComboBool (x, MENU_ROW (6), 5 * CELL_W, "Bot:", 2 * CELL_W, &gameSetup->bot);
-	MenuAddComboBool (x - 6 * CELL_W, MENU_ROW (5), 5 * CELL_W, "Recom. Lives:", 2 * CELL_W,
+	MenuAddComboBool (x, MENU_ROW (6), 5 * CELL_W, N_("Bot:"), 2 * CELL_W, &gameSetup->bot);
+	MenuAddComboBool (x - 6 * CELL_W, MENU_ROW (5), 5 * CELL_W, N_("Recom. Lives:"), 2 * CELL_W,
 					  &gameSetup->ifRecLives);
-	MenuAddComboInt (x - 6 * CELL_W, MENU_ROW (6), 5 * CELL_W, "Music:", 2 * CELL_W,
+	MenuAddComboInt (x - 6 * CELL_W, MENU_ROW (6), 5 * CELL_W, N_("Music:"), 2 * CELL_W,
 					 (int *)&gameSetup->Music, musicList);
 	if (networkGame) {
-		MenuAddComboBool (x, MENU_ROW (7), 5 * CELL_W, "Rated Game:", 2 * CELL_W, &gameSetup->rated);	// XBCC
+		MenuAddComboBool (x, MENU_ROW (7), 5 * CELL_W, N_("Rated Game:"), 2 * CELL_W, &gameSetup->rated);	// XBCC
 	}
 }								/* CreateSetupItems */
 
@@ -621,28 +621,28 @@ CreateLocalGameMenu (void *par)
 	hostType = XBPH_Local;
 	RetrieveGameConfig (*atom);
 	/* setup level selection */
-	mlp.textAbort = "Back";
+	mlp.textAbort = N_("Back");
 	mlp.funcAbort = CreateLocalGameMenu;
 	mlp.parAbort = par;
-	mlp.textDefault = "Start";
+	mlp.textDefault = N_("Start");
 	mlp.funcDefault = ButtonStartLocalGame;
 	mlp.parDefault = NULL;
 	/* build menu */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Setup Local Game");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Setup Local Game"));
 	/* create player selection */
 	CreatePlayerItems (2 * CELL_W);
 	/* --- */
 	CreateSetupItems (8 * CELL_W, &gameSetup, XBFalse);
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", ButtonMainMenu, NULL));
+				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Back"), ButtonMainMenu, NULL));
 	idButtonLevels =
-		MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Select Levels",
+		MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Select Levels"),
 						ButtonSelectLevels, par);
 	idButtonStart =
-		MenuAddHButton (19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Start", ButtonAllLevels, par);
+		MenuAddHButton (19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Start"), ButtonAllLevels, par);
 	MenuSetDefault (idButtonStart);
 	/* polling */
 	MenuAddCyclic (PollStartGame, par);
@@ -665,28 +665,28 @@ CreateStartNetGameMenu (void *par)
 	hostType = XBPH_Server;
 	RetrieveGameConfig (*atom);
 	/* setup level selection */
-	mlp.textAbort = "Back";
+	mlp.textAbort = N_("Back");
 	mlp.funcAbort = CreateStartNetGameMenu;
 	mlp.parAbort = par;
-	mlp.textDefault = "Cont.";
+	mlp.textDefault = N_("Cont.");
 	mlp.funcDefault = CreateServerMenu;
 	mlp.parDefault = par;
 	/* build menu */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Start Network Game");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Start Network Game"));
 	/* create player selection */
 	CreatePlayerItems (2 * CELL_W);
 	/* --- */
 	CreateSetupItems (8 * CELL_W, &gameSetup, XBTrue);
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", ButtonMainMenu, NULL));
+				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Back"), ButtonMainMenu, NULL));
 	idButtonLevels =
-		MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Select Levels",
+		MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Select Levels"),
 						ButtonSelectLevels, par);
 	idButtonStart =
-		MenuAddHButton (19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Continue", ButtonStartServer,
+		MenuAddHButton (19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Continue"), ButtonStartServer,
 						par);
 	MenuSetDefault (idButtonStart);
 	/* polling */
@@ -711,29 +711,29 @@ CreateJoinNetGameMenu (void *par)
 	RetrieveGameConfig (*atom);
 	/* build menu */
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Join Network Game");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Join Network Game"));
 	/* create player selection */
 	CreatePlayerItems (2 * CELL_W);
 	/* demo recording */
-	MenuAddComboBool (8 * CELL_W, MENU_ROW (0), 5 * CELL_W, "Record Demo:", 2 * CELL_W,
+	MenuAddComboBool (8 * CELL_W, MENU_ROW (0), 5 * CELL_W, N_("Record Demo:"), 2 * CELL_W,
 					  &gameSetup.recordDemo);
 /* bot */
-	MenuAddComboBool (8 * CELL_W, MENU_ROW (1), 5 * CELL_W, "bot:", 2 * CELL_W, &gameSetup.bot);
-	MenuAddComboBool (8 * CELL_W, MENU_ROW (2), 5 * CELL_W, "Beep at start:", 2 * CELL_W,
+	MenuAddComboBool (8 * CELL_W, MENU_ROW (1), 5 * CELL_W, N_("bot:"), 2 * CELL_W, &gameSetup.bot);
+	MenuAddComboBool (8 * CELL_W, MENU_ROW (2), 5 * CELL_W, N_("Beep at start:"), 2 * CELL_W,
 					  &gameSetup.beep);
-	MenuAddComboInt (8 * CELL_W, MENU_ROW (3), 5 * CELL_W, "Music:", 2 * CELL_W,
+	MenuAddComboInt (8 * CELL_W, MENU_ROW (3), 5 * CELL_W, N_("Music:"), 2 * CELL_W,
 					 (int *)&gameSetup.Music, musicList);
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
-				  (4 * CELL_W / 2, MENU_BOTTOM, 5 * CELL_W, "Back", ButtonMainMenu, NULL));
+				  (4 * CELL_W / 2, MENU_BOTTOM, 5 * CELL_W, N_("Back"), ButtonMainMenu, NULL));
 	idButtonCentral =
-		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (6), 5 * CELL_W, "Search Central",
+		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (6), 5 * CELL_W, N_("Search Central"),
 						ButtonSearchCentral, par);
 	idButtonStart =
-		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (7), 5 * CELL_W, "Connect ...", ButtonStartClient,
+		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (7), 5 * CELL_W, N_("Connect ..."), ButtonStartClient,
 						par);
 	idButtonLevels =
-		MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 5 * CELL_W, "Search LAN", ButtonSearchLan,
+		MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 5 * CELL_W, N_("Search LAN"), ButtonSearchLan,
 						par);
 	MenuSetDefault (idButtonLevels);
 	/* polling */
