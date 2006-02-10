@@ -124,15 +124,19 @@ LoadFont (const char *fontName, int fontSize)
  * draw simple textbox (in game)
  */ 
 void 
-GUI_DrawSimpleTextbox (const char *text, unsigned flags, const BMRectangle * rect) 
+GUI_DrawSimpleTextbox (const char *text_in, unsigned flags, const BMRectangle * rect) 
 {
 	SDL_Surface * text_surface = NULL;
 	SDL_Surface * surface = NULL;
 	TTF_Font * font = NULL;
 	SDL_Rect rects;
 	int ret, x, y;
-	if (strlen (text) == 0)
+	const char *text;
+
+	if (strlen (text_in) == 0)
 		return;				// SDL_ttf doesn't like rendering 0 width text
+
+	text = gettext(text_in);
 	font = fontStruct[FM_Size & flags];
 	SDL_Color fgColor, bgColor;
 	if (flags & FM_Color) {
@@ -329,10 +333,10 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 	}
 	if (*text != 0) {
 		if (flags & FM_Color)
-			DrawAlignedText (text, flags, &rects, font, fgColor, NULL);
+			DrawAlignedText (gettext(text), flags, &rects, font, fgColor, NULL);
 		
 		else
-			DrawAlignedText (text, flags, &rects, font, fgColor, bgColor);
+			DrawAlignedText (gettext(text), flags, &rects, font, fgColor, bgColor);
 	}
 	
 	else {
