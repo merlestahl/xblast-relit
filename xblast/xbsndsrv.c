@@ -68,7 +68,8 @@
 #endif
 #endif
 #include <signal.h>
-#include "snd.h"
+
+#include "xblast.h"
 
 #if !defined(TRUE)
 #define TRUE 1
