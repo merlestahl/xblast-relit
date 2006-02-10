@@ -28,8 +28,8 @@ static DBRoot *warnings = NULL;
 /*
  * initialize level problem database
  */
-void
-InitLevelWarnings ()
+static void
+InitLevelWarnings (void)
 {
 	if (warnings != NULL) {
 		DB_DeleteAll (warnings);

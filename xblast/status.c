@@ -291,7 +291,7 @@ SetStatusText (const char *msg)
 /* Added by VVL (Chat) 12/11/99 : Begin */
  /**/
 /* local function set chat text */
-	void
+static void
 SetChatText (char *msg)
 {
 	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Scroll, &chat_box);
@@ -641,7 +641,7 @@ SetMessage (const char *msg, XBBool perm)
 /* public function set_get
  */
 	void
-SetGet (char *msg, int perm)
+SetGet (const char *msg, int perm)
 {
 
 	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);

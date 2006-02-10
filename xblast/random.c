@@ -85,7 +85,7 @@ int test = 0;
    number generator can create 900 million different subsequences -- with
    each subsequence having a length of approximately 10^30.
 */
-void
+static void
 RandomInitialise (int ij, int kl)
 {
 	double s, t;
@@ -136,7 +136,7 @@ RandomInitialise (int ij, int kl)
    This is the random number generator proposed by George Marsaglia in
    Florida State University Report: FSU-SCRI-87-50
 */
-double
+static double
 RandomUniform (void)
 {
 	double uni;
@@ -165,6 +165,7 @@ RandomUniform (void)
 	return (uni);
 }								/* RandomUniform */
 
+#ifdef unused
 /*
   ALGORITHM 712, COLLECTED ALGORITHMS FROM ACM.
   THIS WORK PUBLISHED IN TRANSACTIONS ON MATHEMATICAL SOFTWARE,
@@ -176,7 +177,7 @@ RandomUniform (void)
   The algorithm uses the ratio of uniforms method of A.J. Kinderman
   and J.F. Monahan augmented with quadratic bounding curves.
 */
-double
+static double
 RandomGaussian (double mean, double stddev)
 {
 	double q, u, v, x, y;
@@ -210,24 +211,27 @@ RandomGaussian (double mean, double stddev)
 	/*  Return ratio of P's coordinates as the normal deviate */
 	return (mean + stddev * v / u);
 }								/* RandomGaussian */
+#endif
 
 /*
    Return random integer within a range, lower -> upper INCLUSIVE
 */
-int
+static int
 RandomInt (int lower, int upper)
 {
 	return ((int)(RandomUniform () * (upper - lower + 1)) + lower);
 }								/* RandomInt */
 
+#ifdef unused
 /*
    Return random float within a range, lower -> upper
 */
-double
+static double
 RandomDouble (double lower, double upper)
 {
 	return ((upper - lower) * RandomUniform () + lower);
 }								/* RandomDouble */
+#endif
 
 /*
  * seeds both random number generators

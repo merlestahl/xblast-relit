@@ -131,7 +131,7 @@ PlayerStrings p_string[2 * MAX_PLAYER];
 /*
  * extern variables
  */
-extern void (*special_extra_function) ();
+extern void (*special_extra_function) (void);
 
 /*
  * local variables - retrieved from level data
@@ -2020,6 +2020,7 @@ SwapColorOtherPlayers (int team)
 	}
 }
 
+#if unused
  /**/
 /* public function Swap_color_other_players2 */
 	 /**/ void
@@ -2081,6 +2082,7 @@ SwapColorOtherPlayers2 (int team)
 		}
 	}
 }
+#endif
 
 /*Skywalker */
 
@@ -2165,6 +2167,7 @@ SwapPositionOtherPlayers (int team)
 	}
 }
 
+#ifdef unused
  /**/
 /* public function Swap_position_other_players2 */
 	 /**/ void
@@ -2220,6 +2223,7 @@ SwapPositionOtherPlayers2 (int team)
 		player_stat[1].y = y;
 	}
 }
+#endif
 
 /* added by Skywalker */
  /**/

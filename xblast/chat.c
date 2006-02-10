@@ -266,8 +266,8 @@ Chat_Receive (XBChat * chat)
 /*
  * flush out all messages with status 0
  */
-void
-Chat_Flush ()
+static void
+Chat_Flush (void)
 {
 	XBChat *next;
 	while (listFirst != NULL) {
@@ -516,7 +516,7 @@ Chat_NextTarget (unsigned int local)
 			chat->how = XBCM_Private;
 			if (Network_GetFirstOtherPlayer (chat->fh, local, &chat->th, &chat->tp)) {
 				atom = Network_GetPlayer2 (chat->th, chat->tp);
-				SetGet ((char *)GUI_AtomToString (atom), XBTrue);
+				SetGet (GUI_AtomToString (atom), XBTrue);
 				Dbg_Chat ("first other player = %s (%u,%u)\n", GUI_AtomToString (atom), chat->th,
 						  chat->tp);
 			}
@@ -528,7 +528,7 @@ Chat_NextTarget (unsigned int local)
 		case XBCM_Private:
 			if (Network_GetNextOtherPlayer (chat->fh, local, &chat->th, &chat->tp)) {
 				atom = Network_GetPlayer2 (chat->th, chat->tp);
-				SetGet ((char *)GUI_AtomToString (atom), XBTrue);
+				SetGet (GUI_AtomToString (atom), XBTrue);
 				Dbg_Chat ("next other player = %s (%u,%u)\n", GUI_AtomToString (atom), chat->th,
 						  chat->tp);
 			}
@@ -553,7 +553,7 @@ Chat_NextTarget (unsigned int local)
  * handle backspace for active input
  */
 void
-Chat_Backspace ()
+Chat_Backspace (void)
 {
 	assert (initialized);
 	if (active < 0) {
@@ -706,7 +706,7 @@ Chat_Event (XBEventCode event, XBEventData data)
 			Chat_SendInput (local);
 			break;
 		case XBCE_BACK:
-			Chat_Backspace (local);
+			Chat_Backspace ();
 			break;
 		default:
 			return XBFalse;

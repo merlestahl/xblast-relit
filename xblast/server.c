@@ -289,7 +289,7 @@ Server_SendDisconnectAll (void)
  * disconnect all clients that are out
  */
 void
-Server_SendDisconnectOut ()
+Server_SendDisconnectOut (void)
 {
 	unsigned id;
 	for (id = 1; id < MAX_HOSTS; id++) {

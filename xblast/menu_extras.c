@@ -157,7 +157,7 @@ CreateStatMenu (void *par)
 /*
  * create menu with info for selected player
  */
-XBBool
+static XBBool
 CreateSinglePlayerStatMenu (void *par)
 {
 	XBStatData *ptr = par;
@@ -201,7 +201,7 @@ CreatePlayerStatMenu (void *par)
 /*
  * create menu with info for a selected level
  */
-XBBool
+static XBBool
 CreateSingleLevelStatMenu (void *par)
 {
 	XBStatData *ptr = par;
@@ -273,7 +273,7 @@ ButtonCentralBackward (void *par)
 /*
  * back to extras menu
  */
-XBBool
+static XBBool
 ButtonCentralBack (void *par)
 {
 	MIC_button func = (MIC_button) par;

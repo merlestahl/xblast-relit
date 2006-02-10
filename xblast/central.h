@@ -55,7 +55,7 @@ extern void Central_Accept (unsigned id, unsigned cnt, const char *host, unsigne
 /* get data */
 extern void Central_GetStatistics (int *nPlayers, int *nGames, int *nGamesPlayed, int *nTotalGames,
 								   int *nLogins);
-extern int Central_Connected ();
+extern int Central_Connected (void);
 
 /* receive data */
 extern XBGameStatType Central_ReceiveGameStat (const char *line);

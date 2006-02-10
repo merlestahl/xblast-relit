@@ -30,7 +30,7 @@ extern XBMenuItem *MenuCreateVButton (int x, int y, int h, const char *text, MIC
 extern void MenuSetButtonIcon (XBMenuItem * item, IconSpriteAnimation anime);
 extern void MenuDeleteButton (XBMenuItem * item);
 extern void MenuActivateButton (XBMenuItem * ptr, XBBool flag);
-extern XBBool MenuExecButton ();
+extern XBBool MenuExecButton (void);
 extern void MenuButtonSetNextExec (MIC_button func, void *data);
 #endif
 /*

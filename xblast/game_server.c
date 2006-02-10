@@ -115,7 +115,7 @@ GetActivePlayers (int *pa, int *pl, int *tm)
  * update the central game with current result
  */
 static void
-UpdateCentralGame ()
+UpdateCentralGame (void)
 {
 	int i;
 	static char res[20];
@@ -132,7 +132,7 @@ UpdateCentralGame ()
  * check connections
  */
 static void
-CheckConnections ()
+CheckConnections (void)
 {
 	int pl, id;
 	for (pl = 0; pl < serverGame.players.num; pl++) {

@@ -146,7 +146,7 @@ Version_AtLeast (XBVerType type, const XBVersion * ver)
  * reset host versions
  */
 void
-Version_Reset ()
+Version_Reset (void)
 {
 	unsigned char id;
 	for (id = 0; id < MAX_HOSTS; id++) {

@@ -30,10 +30,11 @@
 /* font configuration */
 typedef struct
 {
-	const int small;
-	const int medium;
-	const int large;
+	int small;
+	int medium;
+	int large;
 } CFGFont;
+
 /* colors */
 typedef struct
 {

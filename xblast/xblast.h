@@ -179,9 +179,9 @@ typedef struct
 /*
  *  PFV Pointer to void/int functions
  */
-typedef void (*PFV) ();
-typedef int (*PFI) ();
-typedef BMRectangle *(*PFR) ();
+typedef void (*PFV) (void);
+typedef int (*PFI) (void);
+typedef BMRectangle *(*PFR) (void);
 
 /*
  * player sprite animations phase
@@ -359,6 +359,7 @@ typedef enum
 
 /* i18n */
 #include <libintl.h>
+#include <locale.h>
 #define _(String) gettext (String)
 #define gettext_noop(String) String
 #define N_(String) gettext_noop (String)

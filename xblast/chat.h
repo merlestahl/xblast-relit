@@ -52,15 +52,15 @@ typedef enum
  */
 
 /* init */
-extern void Chat_Clear ();
+extern void Chat_Clear (void);
 
 /* start/stop chat handling */
 extern void Chat_Listen (XBBool);
-extern XBBool Chat_isListening ();
+extern XBBool Chat_isListening (void);
 
 /* create */
-extern XBChat *Chat_Create ();
-extern XBChat *Chat_CreateSys ();
+extern XBChat *Chat_Create (void);
+extern XBChat *Chat_CreateSys (void);
 
 /* modify */
 extern void Chat_Set (XBChat * chat, unsigned char fh, unsigned char fp, unsigned char th,
@@ -69,25 +69,19 @@ extern void Chat_SetText (XBChat * chat, const char *txt);
 
 /* get */
 extern void Chat_Receive (XBChat *);
-extern XBChat *Chat_Pop ();
+extern XBChat *Chat_Pop (void);
 
 /* packing/unpacking */
 extern size_t Chat_PackData (XBChat * chat, char **data, unsigned *iob);
 extern XBChat *Chat_UnpackData (const char *data, size_t len, unsigned iob);
 
 /* chat input */
-extern void Chat_Deactivate ();
-extern void Chat_ActivateInput (unsigned int local);
-extern void Chat_StartInput (unsigned int local);
-extern void Chat_SendInput (unsigned int local);
-extern void Chat_CancelInput (unsigned int local);
-extern void Chat_Backspace ();
 extern XBBool Chat_AddAscii (char ascii);
 extern void Chat_NextTarget (unsigned int local);
 
 /* chat events */
 extern void Chat_AddEventCode (unsigned local, XBEventCode ev);
-extern XBEventCode Chat_GetCurrentCode ();
+extern XBEventCode Chat_GetCurrentCode (void);
 extern unsigned char Chat_FindCode (XBEventCode);
 extern XBBool Chat_Event (XBEventCode, XBEventData);
 

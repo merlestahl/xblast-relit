@@ -33,7 +33,7 @@ extern void FinishLevel (void);
 extern const char *GetLevelName (const DBRoot * level);
 extern const char *GetLevelAuthor (const DBRoot * level);
 extern const char *GetLevelHint (const DBRoot * level);
-extern unsigned GetWarningCount ();
+extern unsigned GetWarningCount (void);
 
 #endif
 /*

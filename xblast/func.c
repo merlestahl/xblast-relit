@@ -430,13 +430,13 @@ SpecialExtraMultiple (BMPlayer * ps)
 
 /* Written by VVL */
 /* Electrify */
-void
+static void
 SpecialExtraElectrify (BMPlayer * ps)
 {
 	ps->electrify = EXTRA_ELECTRIFY_COUNT;
 }
 
-void
+static void
 SpecialKeyElectrify (BMPlayer * ps)
 {
 	if ((ps->lives > 0) && (ps->electrify)) {
@@ -561,14 +561,14 @@ SpecialKeyMorph (BMPlayer * ps)
 	}
 }								/* SpecialKeyMorph */
 
-void
+static void
 SpecialExtraStop (BMPlayer * ps)
 {
 
 	ps->stop = XBTrue;
 }
 
-void
+static void
 SpecialKeyStop (BMPlayer * ps)
 {
 	if (ps->stop > 0) {
@@ -634,14 +634,14 @@ SpecialKeySnipe (BMPlayer * ps)
 
 /* EPFL */
 
-void
+static void
 SpecialExtraJump (BMPlayer * ps)
 {
 	SND_Play (SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
 	ps->jump_button += 1;
 }
 
-void
+static void
 SpecialKeyJump (BMPlayer * ps)
 {
 	if ((ps->jump_button > 0) && (ps->lives > 0)) {

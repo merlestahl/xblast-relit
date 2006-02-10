@@ -554,7 +554,7 @@ CountHostPlayers (unsigned id)
  * count valid players
  */
 static unsigned
-CountPlayers ()
+CountPlayers (void)
 {
 	unsigned i, cnt = 0;
 	for (i = 0; i < MAX_HOSTS; i++) {
@@ -671,7 +671,7 @@ CreateHostItems (XBBool server)
  * create team items in menu, non-SMPF
  */
 static void
-CreateTeamItems ()
+CreateTeamItems (void)
 {
 	int x, y;
 	int client = 0;
@@ -941,7 +941,7 @@ PollServerWaitMenu (void *par)
  * init display variables for server
  */
 static void
-ServerInit ()
+ServerInit (void)
 {
 	unsigned player;
 	CFGGamePlayers cfgGame;
@@ -1175,7 +1175,7 @@ PollClientWaitMenu (void *par)
  * init display variables for client
  */
 static void
-ClientInit ()
+ClientInit (void)
 {
 	/* clear all data */
 	memset (hostName, 0, sizeof (hostName));
@@ -1249,7 +1249,7 @@ CreateClientWaitMenu (void *par)
 /*
  * start the server
  */
-XBBool
+static XBBool
 ButtonServerListen (void *par)
 {
 	XBAtom *atom = par;
@@ -1274,7 +1274,7 @@ ButtonServerListen (void *par)
 /*
  * back button activated
  */
-XBBool
+static XBBool
 ButtonServerBack (void *par)
 {
 	return CreateStartNetGameMenu (par);
@@ -1434,7 +1434,7 @@ setAutoCentral2 (XBBool set)
 /*
  * start central button activated
  */
-XBBool
+static XBBool
 ButtonCentralListen (void *par)
 {
 	XBAtom *atom = par;
@@ -1521,7 +1521,7 @@ XBBool CreateHistoryNetGameMenu (void *par);
  * reset history data
  */
 static void
-ResetHistoryData ()
+ResetHistoryData (void)
 {
 	int i;
 	/* check if something to do */
@@ -1748,7 +1748,7 @@ PollNetworkGame (void *par)
 		if (msg == XBNW_NetworkGame) {
 			const XBNetworkGame *game = Client_NextNetworkGame ();
 			if (gameID < NUM_SEARCH_ROWS) {
-				networkGame[gameID] = (XBNetworkGame *) game;
+				networkGame[gameID] = game;
 				MenuSetActive (networkItem[gameID], ((NULL != game) && (game->frameRate != 0)
 													 && (game->frameRate != 255)));
 			}

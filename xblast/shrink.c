@@ -188,7 +188,7 @@ getShrinkTimes (int p_time)
 static int
 CmpShrink (const void *a, const void *b)
 {
-	return (((ShrinkGeneric *) a)->time - ((ShrinkGeneric *) b)->time);
+	return (((const ShrinkGeneric *) a)->time - ((const ShrinkGeneric *) b)->time);
 }								/* CmpShrink */
 
 /*

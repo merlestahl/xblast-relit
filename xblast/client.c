@@ -102,8 +102,8 @@ Client_Connect (CFGGameHost * cfg)
 /*
  * close dgram connection to server
  */
-void
-Client_DgramDisconnect ()
+static void
+Client_DgramDisconnect (void)
 {
 	if (dgram != NULL) {
 		Dbg_Client ("disconnecting Dgram to server\n");
@@ -119,8 +119,8 @@ Client_DgramDisconnect ()
 /*
  * close stream connection to server
  */
-void
-Client_StreamDisconnect ()
+static void
+Client_StreamDisconnect (void)
 {
 	if (comm != NULL) {
 		Dbg_Client ("disconnecting Stream to server\n");
@@ -133,7 +133,7 @@ Client_StreamDisconnect ()
  * close all connections to server
  */
 void
-Client_Disconnect ()
+Client_Disconnect (void)
 {
 	Network_Clear ();
 	Network_ClearEvents ();
@@ -258,7 +258,7 @@ Client_DgramEvent (XBClientConstants code)
  * override game config with local options
  */
 static void
-OverrideGameConfig ()
+OverrideGameConfig (void)
 {
 	CFGGameHost cfgHost;
 	CFGGameSetup cfgLocal;
@@ -1234,10 +1234,11 @@ Client_ReceiveReply (unsigned id, const char *host, unsigned short port, int pin
 	Network_QueueEvent (XBNW_NetworkGame, numGames++);
 }								/* Client_ReceiveReply */
 
+#ifdef unused
 /*
  * game info for application
  */
-const XBNetworkGame *
+static const XBNetworkGame *
 Client_FirstNetworkGame (unsigned index)
 {
 	unsigned i;
@@ -1258,6 +1259,7 @@ Client_FirstNetworkGame (unsigned index)
 	nextGame = nextGame->next;
 	return ptr;
 }								/* Client_FirstNetworkGame */
+#endif
 
 /*
  * game info for application

@@ -17,7 +17,7 @@ static int visible = 1;
 static Uint8 video_bpp;
 static Uint32 video_flags = 0;
 
-SDL_Surface *
+static SDL_Surface *
 LoadIconSurface (char *file, Uint8 ** maskp)
 {
 	SDL_Surface *icon;
@@ -87,7 +87,7 @@ SetupVideo (CFGVideoSetup * video)
 		SDL_WM_ToggleFullScreen (screen);
 }
 
-void
+static void
 HotKey_ToggleFullScreen (void)
 {
 	SDL_Surface *screen;
@@ -102,7 +102,7 @@ HotKey_ToggleFullScreen (void)
 	}
 }
 
-void
+static void
 HotKey_ToggleGrab (void)
 {
 	SDL_GrabMode mode;
@@ -124,14 +124,14 @@ HotKey_ToggleGrab (void)
 	}
 }
 
-void
+static void
 HotKey_Iconify (void)
 {
 	printf ("Ctrl-Z: iconifying window!\n");
 	SDL_WM_IconifyWindow ();
 }
 
-void
+static void
 HotKey_Quit (void)
 {
 	SDL_Event event;
@@ -141,7 +141,7 @@ HotKey_Quit (void)
 	SDL_PushEvent (&event);
 }
 
-int
+static int
 FilterEvents (const SDL_Event * event)
 {
 	static int reallyquit = 0;
@@ -246,7 +246,7 @@ SetVideoMode (int w, int h)
 }
 
 static XBBool
-InitDisplay ()
+InitDisplay (void)
 {
 	char *title;
 	int parsed;

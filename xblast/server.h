@@ -82,7 +82,7 @@ extern void Server_ReceiveFinish (unsigned id);
 extern void Server_ReceiveWinnerTeam (unsigned id, unsigned team);
 
 /* retrieving local data */
-extern XBBool GetIsServer ();
+extern XBBool GetIsServer (void);
 extern void SetIsServer (XBBool value);
 extern int Server_GetPingTime (unsigned id);
 extern XBHostState Server_GetHostState (unsigned id);
@@ -118,8 +118,8 @@ extern void Server_SendDisconnectInfo (unsigned clientID);
 extern void Server_SendChat (XBChat * chat);
 extern void Server_SysChat (const char *);
 
-extern void Server_SendStart ();
-extern void Server_SendRandomSeed ();
+extern void Server_SendStart (void);
+extern void Server_SendRandomSeed (void);
 extern void Server_SendLevel (const DBRoot * level);
 extern void Server_SendLevelActivate (void);
 extern void Server_SendLevelReset (void);

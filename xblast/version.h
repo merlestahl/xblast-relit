@@ -66,7 +66,7 @@ extern void Version_Get (XBVerType, XBVersion *);
 extern XBBool Version_AtLeast (XBVerType, const XBVersion *);
 
 /* modifying host versions */
-extern void Version_Reset ();
+extern void Version_Reset (void);
 extern XBBool Version_Join (unsigned char, const XBVersion *);
 extern XBBool Version_Remove (unsigned char);
 

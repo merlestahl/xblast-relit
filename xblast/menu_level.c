@@ -48,7 +48,7 @@ static int levelLast = 0;
 static int
 CompareLevelSelections (const void *a, const void *b)
 {
-	return strcmp (((XBLevelSelection *) a)->name, ((XBLevelSelection *) b)->name);
+	return strcmp (((const XBLevelSelection *) a)->name, ((const XBLevelSelection *) b)->name);
 }								/* CompareLevelSelections */
 
 /*

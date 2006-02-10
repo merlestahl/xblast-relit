@@ -112,14 +112,14 @@ extern void Client_SetLevelAsync (XBBool);
 
 /* queueing data */
 extern void Client_SendDgramPort (XBBool nat);
-extern void Client_SendGameConfig ();
-extern void Client_SendPlayerConfigs ();
+extern void Client_SendGameConfig (void);
+extern void Client_SendPlayerConfigs (void);
 extern void Client_SendHostState (unsigned state);
 extern void Client_SendHostStateReq (unsigned id, unsigned state);
 extern void Client_SendTeamStateReq (unsigned id, unsigned player, unsigned team);
 extern void Client_SendChat (XBChat * chat);
 extern void Client_SendSync (XBNetworkEvent);
-extern void Client_SendLevelCheck ();
+extern void Client_SendLevelCheck (void);
 extern void Client_SendPlayerAction (int, const PlayerAction *);
 extern void Client_FinishPlayerAction (int gameTime);
 extern XBBool Client_FlushPlayerAction (void);

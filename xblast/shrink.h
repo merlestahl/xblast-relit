@@ -40,7 +40,7 @@ typedef struct
 	BMMapTile block;
 	short x, y;
 } ShrinkGeneric;
-extern ShrinkGeneric *GetShrinkPtr ();
+extern ShrinkGeneric *GetShrinkPtr (void);
 /* XBCC */
 extern int getShrinkTimes (int p_time);
 /*

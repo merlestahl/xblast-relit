@@ -50,7 +50,7 @@ static const XBColor colorIcon[MAX_ICON_SPRITES] = {
 	COLOR_GRAY_75, COLOR_RED, COLOR_GREEN, COLOR_BLUE,
 };
 
-void
+static void
 InvertBlackAndWhiteSurface (SDL_Surface * mask)
 {
 
@@ -77,7 +77,7 @@ InvertBlackAndWhiteSurface (SDL_Surface * mask)
  * in sprite's surface->format.
  * ie. If sprite is 8bpp, keep sdl_color < 256.
  */
-void
+static void
 MaskSprite (SDL_Surface * mask, SDL_Surface * sprite, Uint32 sdl_color)
 {
 	SDL_Color colors[2] = { {0, 0, 0, 0}, {0xFF, 0xFF, 0xFF, 0} };
@@ -123,7 +123,7 @@ MaskSprite (SDL_Surface * mask, SDL_Surface * sprite, Uint32 sdl_color)
 problems of ppm has black and pbm has also black 
 so letting some parts of the bomb be invisible like the 
 shadow... */
-void
+static void
 MaskBombSprite (SDL_Surface * mask, SDL_Surface * sprite, Uint32 sdl_color)
 {
 	int i, j;

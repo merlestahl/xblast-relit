@@ -157,7 +157,7 @@ D2S_CreateComm (const char *localname, const char *hostname, unsigned short port
 unsigned short
 D2S_Port (const XBComm * comm)
 {
-	return Dgram_Port ((XBCommDgram *) comm);
+	return Dgram_Port ((const XBCommDgram *) comm);
 }								/* D2C_Port */
 
 /******************
@@ -190,7 +190,7 @@ D2S_SetMaskBytes (XBComm * comm, unsigned num)
 XBBool
 D2S_Timeout (const XBComm * comm, const struct timeval *tv)
 {
-	XBCommDgram *dgram = (XBCommDgram *) comm;
+	const XBCommDgram *dgram = (const XBCommDgram *) comm;
 	assert (NULL != dgram);
 	assert (NULL != tv);
 	return (0 != dgram->lastSnd.tv_sec && tv->tv_sec - dgram->lastSnd.tv_sec > LINK_LOST);
@@ -202,7 +202,7 @@ D2S_Timeout (const XBComm * comm, const struct timeval *tv)
 XBBool
 D2S_Connected (const XBComm * comm)
 {
-	XBCommDgram *dgram = (XBCommDgram *) comm;
+	const XBCommDgram *dgram = (const XBCommDgram *) comm;
 	assert (NULL != dgram);
 	return dgram->connected;
 }								/* D2S_Connected */

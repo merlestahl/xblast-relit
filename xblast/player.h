@@ -187,11 +187,11 @@ extern void SwapColorOtherPlayers (int team);
 extern void SwapPositionOtherPlayers (int team);
 
 /* bot related stuff */
-extern void Player_CheckLocalAway ();
-extern XBBool Player_CheckLocalBot ();
+extern void Player_CheckLocalAway (void);
+extern XBBool Player_CheckLocalBot (void);
 extern void Player_BotAction (PlayerAction * pa);
 extern void Player_ActivateBot (BMPlayer * ps, XBBool activate);
-extern XBBool Player_isLocalBot ();
+extern XBBool Player_isLocalBot (BMPlayer * ps);
 
 #endif
 /*

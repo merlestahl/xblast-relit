@@ -169,7 +169,7 @@ static KeyNameTable keyTable[] = {
 static int
 CompareByCode (const void *a, const void *b)
 {
-	return ((AtomCodeTable *) a)->code - ((AtomCodeTable *) b)->code;
+	return ((const AtomCodeTable *) a)->code - ((const AtomCodeTable *) b)->code;
 }								/* CompareByCode */
 
 /*
@@ -178,7 +178,7 @@ CompareByCode (const void *a, const void *b)
 static int
 CompareByAtom (const void *a, const void *b)
 {
-	return ((AtomCodeTable *) a)->atom - ((AtomCodeTable *) b)->atom;
+	return ((const AtomCodeTable *) a)->atom - ((const AtomCodeTable *) b)->atom;
 }								/* CompareByAtom */
 
 /*

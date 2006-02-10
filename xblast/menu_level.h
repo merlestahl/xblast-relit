@@ -40,7 +40,7 @@ typedef struct
  * global prototypes
  */
 extern XBBool CreateLevelMenu (void *par);
-extern void FinishLevelSelection ();
+extern void FinishLevelSelection (void);
 
 #endif
 /*

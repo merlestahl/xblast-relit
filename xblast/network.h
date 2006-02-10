@@ -127,20 +127,20 @@ typedef enum
 
 /* init */
 extern void Network_ClearHost (unsigned id);
-extern void Network_Clear ();
+extern void Network_Clear (void);
 
 /* events */
-extern void Network_ClearEvents ();
+extern void Network_ClearEvents (void);
 extern XBNetworkEvent Network_GetEvent (unsigned *pId);
 extern void Network_QueueEvent (XBNetworkEvent msg, unsigned id);
 
 /* type of network */
-extern XBNetworkType Network_GetType ();
+extern XBNetworkType Network_GetType (void);
 extern void Network_SetType (XBNetworkType type);
 
 /* local host id */
 extern void Network_ReceiveLocalHostId (unsigned id);
-extern unsigned char Network_LocalHostId ();
+extern unsigned char Network_LocalHostId (void);
 
 /* ping times */
 extern int Network_GetPingTime (unsigned id);
@@ -163,7 +163,7 @@ extern XBGameConfigResult Network_CreateGlobalGameConfig (CFGGame * cfg);
 extern XBGameConfigResult Network_ReceiveGameConfig (unsigned id, const char *data);
 extern unsigned Network_CreateLocalPlayers (unsigned);
 extern unsigned Network_CreateGlobalPlayers (unsigned);
-extern unsigned Network_GetMaskBytes ();
+extern unsigned Network_GetMaskBytes (void);
 
 /* player configs */
 extern XBAtom Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player,
@@ -183,7 +183,7 @@ extern XBHostState *Network_GetHostStateReq (unsigned id);
 extern XBTeamState Network_GetTeamState (unsigned id, unsigned pl);
 extern XBTeamState *Network_GetTeamStateReq (unsigned id, unsigned pl);
 extern XBBool Network_HostReqClientsAgree (unsigned host, XBHostState state);
-extern XBBool Network_ClientsReady ();
+extern XBBool Network_ClientsReady (void);
 extern XBBool Network_TeamReqClientsAgree (unsigned host, unsigned player, unsigned state);
 
 #endif

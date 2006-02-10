@@ -139,7 +139,7 @@ extern XBBool DB_LoadDir (DBRoot * db, const char *path, const char *ext, DBType
 extern int ReadMessageOfTheDay (int m, char *s, int *l);
 
 /* clear all data */
-extern void DB_Finish ();
+extern void DB_Finish (void);
 
 #endif
 /*

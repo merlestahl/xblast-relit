@@ -40,10 +40,10 @@ extern void User_Disconnect (void);
 extern XBBool User_EventToCentral (const XBEventToCentral);
 
 /* get data */
-extern XBBool User_Connected ();
-extern int User_GetPID ();
-extern int User_Received ();
-extern void User_NoMorePlayers ();
+extern XBBool User_Connected (void);
+extern int User_GetPID (void);
+extern int User_Received (void);
+extern void User_NoMorePlayers (void);
 
 /* receive data */
 extern void User_ReceivePlayerPID (const char *data);
@@ -51,7 +51,7 @@ extern void User_ReceivePlayerConfig (const char *data);
 
 /* queue data */
 extern void User_SendDisconnect (void);
-extern void User_RequestUpdate ();
+extern void User_RequestUpdate (void);
 extern void User_SendRegisterPlayer (XBAtom);
 extern void User_SendUnregisterPlayer (XBAtom);
 extern void User_SendGameStat (int numPlayers, BMPlayer * playerStat, int *pa);

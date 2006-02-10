@@ -1175,7 +1175,7 @@ MoveBombRight (Explosion * ptr)
 /*
  * move bomb one step left
  */
-void
+static void
 MoveBombLeft (Explosion * ptr)
 {
 	int tt;
