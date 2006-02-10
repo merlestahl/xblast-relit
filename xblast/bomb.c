@@ -600,8 +600,8 @@ ConfigLevelBombs (const DBSection * section)
 		AddLevelInfo (N_("Bombs are snooker bombs"));
 	}
 	else if (doBombClick == BombClickSplit) {
-		fprintf (stderr, "Bombs split whith contact off Bombs");
-		AddLevelInfo (N_("Bombs split whith contact off Bombs"));
+		fprintf (stderr, "Bombs split with contact off Bombs");
+		AddLevelInfo (N_("Bombs split with contact off Bombs"));
 	}
 	/* wall click */
 	if (doWallClick == BombClickRebound) {
@@ -620,8 +620,8 @@ ConfigLevelBombs (const DBSection * section)
 		AddLevelInfo (N_("Bombs bounce off randomly of walls"));
 	}
 	else if (doWallClick == BombClickSplit) {
-		fprintf (stderr, "Bombs split whith contact off walls");
-		AddLevelInfo (N_("Bombs split whith contact off Walls"));
+		fprintf (stderr, "Bombs split with contact off walls");
+		AddLevelInfo (N_("Bombs split with contact off Walls"));
 	}
 	/* player click */
 	if (doPlayerClick == BombClickThru) {
@@ -634,8 +634,8 @@ ConfigLevelBombs (const DBSection * section)
 		AddLevelInfo (N_("Bombs rebound off players"));
 	}
 	else if (doPlayerClick == BombClickSplit) {
-		fprintf (stderr, "Bombs split whith contact off player");
-		AddLevelInfo (N_("Bombs split whith contact off player"));
+		fprintf (stderr, "Bombs split with contact off player");
+		AddLevelInfo (N_("Bombs split with contact off player"));
 	}
 	/* nasty walls */
 	if (gentleNasty != 0) {
