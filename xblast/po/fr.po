@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xblast 2.10.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2006-02-10 12:03+0100\n"
-"PO-Revision-Date: 2006-02-10 12:07+0100\n"
+"POT-Creation-Date: 2006-02-10 16:41+0100\n"
+"PO-Revision-Date: 2006-02-10 14:10+0100\n"
 "Last-Translator: fzago - frank [] zago net\n"
 "Language-Team: French\n"
 "MIME-Version: 1.0\n"
@@ -16,13 +16,111 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: bomb.c:560
+msgid "All bombs are long fused"
+msgstr "Mèches longues"
+
+#: bomb.c:563
+msgid "All bombs are short fused"
+msgstr "mèches courtes"
+
+#: bomb.c:575
+msgid "All bombs are haunted"
+msgstr "Les bombes sont hantées"
+
+#: bomb.c:578
+msgid "All bombs are haunted (and dangerous)"
+msgstr "Les bombes sont hantées (et dangereuses)"
+
+#: bomb.c:585
+msgid "Bombs rebound from others"
+msgstr "Bombes rebondissent sur les autres"
+
+#: bomb.c:588
+msgid "Bombs explode on contact with others"
+msgstr "Bombes explsent au contact des autres"
+
+#: bomb.c:591
+msgid "Bombs turn clockwise on hitting others"
+msgstr ""
+
+#: bomb.c:594
+msgid "Bombs turn anticlockwise on hitting others"
+msgstr ""
+
+#: bomb.c:597
+msgid "Bombs bounce off randomly from others"
+msgstr "Bombes rebondissent aléatoirement sur les autres"
+
+#: bomb.c:600
+msgid "Bombs are snooker bombs"
+msgstr "Bombes boules de billard"
+
+#: bomb.c:604
+msgid "Bombs split with contact off Bombs"
+msgstr ""
+
+#: bomb.c:608
+msgid "Bombs rebound off walls"
+msgstr "Bombes rebondissent sur les murs"
+
+#: bomb.c:611
+msgid "Bombs explode on contact with walls"
+msgstr "Bombes explosent au contact des murs"
+
+#: bomb.c:614
+msgid "Bombs turn clockwise on hitting walls"
+msgstr ""
+
+#: bomb.c:617
+msgid "Bombs turn anticlockwise on hitting walls"
+msgstr ""
+
+#: bomb.c:620
+msgid "Bombs bounce off randomly of walls"
+msgstr "Bombes rebondissent aléatoirement sur les murs"
+
+#: bomb.c:624
+#, fuzzy
+msgid "Bombs split with contact off Walls"
+msgstr "Bombes explosent au contact des murs"
+
+#: bomb.c:628
+msgid "Bombs stun players running through"
+msgstr ""
+
+#: bomb.c:631
+msgid "Bombs explode on contact with players"
+msgstr "Bombes explosent au contact des joueurs"
+
+#: bomb.c:634
+msgid "Bombs rebound off players"
+msgstr "Bombes rebomdissent sur les joueurs"
+
+#: bomb.c:638
+#, fuzzy
+msgid "Bombs split with contact off player"
+msgstr "Bombes explosent au contact des joueurs"
+
+#: bomb.c:642
+msgid "The Walls launch bombs"
+msgstr "Les murs lancent des bombes"
+
+#: intro.c:376
+msgid "Loading ..."
+msgstr "Chargement ..."
+
+#: intro.c:440 introdat.c:36
+msgid "Press Space or Return"
+msgstr "Appuyez sur espace ou entrée"
+
+#: intro.c:889
+msgid "Scoreboard"
+msgstr "Table des scores"
+
 #: introdat.c:31
 msgid "On a Workstation not far away"
 msgstr "Dans un ordinateur, pas très loin d'ici ..."
-
-#: introdat.c:36
-msgid "Press Space or Return"
-msgstr "Appuyez sur espace ou entrée"
 
 #: introdat.c:78
 msgid "Coauthor Garth Denley"
@@ -36,7 +134,7 @@ msgstr "Sons par Norbert Nicolay"
 msgid "visit http://xblast.sf.net/"
 msgstr "visitez http://xblast.sf.net/"
 
-#: menu.c:60
+#: menu.c:60 menu_game.c:152 menu_level.c:200
 msgid "None"
 msgstr "Aucun"
 
@@ -68,7 +166,7 @@ msgstr "Créer un jeu local"
 msgid "Create Network Game"
 msgstr "Créer un jeu réseau"
 
-#: menu.c:152
+#: menu.c:152 menu_game.c:714
 msgid "Join Network Game"
 msgstr "Joindre un jeu réseau"
 
@@ -76,7 +174,7 @@ msgstr "Joindre un jeu réseau"
 msgid "Options"
 msgstr "Options"
 
-#: menu.c:156
+#: menu.c:156 menu_extras.c:481
 msgid "Extras"
 msgstr "Extras"
 
@@ -86,7 +184,6 @@ msgid "Start Central"
 msgstr "Démarrer Central"
 
 #: menu.c:162
-#, fuzzy
 msgid "to talk to others go to http://xblast.sf.net/irc/"
 msgstr "Pour tchater avec d'autres joueurs, visitez http://xblast.sf.net/irc/"
 
@@ -106,11 +203,13 @@ msgstr "Mode:"
 msgid "Stereo:"
 msgstr "Stéreo"
 
-#: menu.c:246 menu.c:288 menu.c:322 menu.c:358
+#: menu.c:246 menu.c:288 menu.c:322 menu.c:358 menu_control.c:117
+#: menu_control.c:169
 msgid "Cancel"
 msgstr "Annuler"
 
-#: menu.c:248 menu.c:290 menu.c:324 menu.c:362
+#: menu.c:248 menu.c:290 menu.c:324 menu.c:362 menu_control.c:122
+#: menu_control.c:174
 msgid "Ok"
 msgstr "Ok"
 
@@ -128,7 +227,7 @@ msgstr "Configration Central"
 
 #: menu.c:315
 msgid "Hostname:"
-msgstr ""
+msgstr "Machine :"
 
 #: menu.c:316 menu.c:351
 msgid "TCP-Port:"
@@ -136,7 +235,6 @@ msgstr "Port TCP :"
 
 # Démarrer Central
 #: menu.c:326
-#, fuzzy
 msgid "Select Central"
 msgstr ""
 
@@ -146,15 +244,15 @@ msgstr ""
 
 #: menu.c:359
 msgid "Enter Manually"
-msgstr ""
+msgstr "Entrer manuellement"
 
 #: menu.c:378
 msgid "XBlast Options Menu"
-msgstr ""
+msgstr "Menu des options"
 
-#: menu.c:380
+#: menu.c:380 menu_extras.c:392
 msgid "Players"
-msgstr ""
+msgstr "Joueurs"
 
 #: menu.c:381
 msgid "Controls"
@@ -162,18 +260,320 @@ msgstr ""
 
 #: menu.c:382
 msgid "Sound"
-msgstr ""
+msgstr "Sons"
 
 #: menu.c:384
 msgid "Video"
-msgstr ""
+msgstr "Vidéo"
 
 # Démarrer Central
 #: menu.c:386
-#, fuzzy
 msgid "Central"
-msgstr "Démarrer Central"
+msgstr "Central"
 
-#: menu.c:389
+#: menu.c:389 menu_extras.c:626
 msgid "Main Menu"
+msgstr "Menu principal"
+
+#: menu_control.c:87 menu_control.c:161
+msgid "Configure Keyboard"
+msgstr "Configuration clavier"
+
+#: menu_control.c:90
+msgid "Go up:"
+msgstr "Haut :"
+
+#: menu_control.c:91
+msgid "Drop Bomb:"
+msgstr "Larguer bombe :"
+
+#: menu_control.c:93
+msgid "Go down:"
+msgstr "Bas :"
+
+# Spécial :
+#: menu_control.c:94
+msgid "Special extra:"
+msgstr "Spécial :"
+
+#: menu_control.c:96
+msgid "Go left:"
+msgstr "Gauche :"
+
+#: menu_control.c:97
+msgid "Pause game:"
+msgstr "Pause :"
+
+#: menu_control.c:99
+msgid "Go right:"
+msgstr "Droite :"
+
+#: menu_control.c:100
+msgid "Abort level:"
+msgstr "Abandon niveau :"
+
+#: menu_control.c:103
+msgid "Laola:"
+msgstr "Laola :"
+
+#: menu_control.c:104
+msgid "Looser:"
+msgstr "Perdant :"
+
+#: menu_control.c:107
+msgid "Stop:"
+msgstr "Stop :"
+
+#: menu_control.c:108
+msgid "Cancel abort:"
+msgstr "Annuler abandon :"
+
+#: menu_control.c:110 menu_game.c:554
+msgid "Bot:"
+msgstr "Bot :"
+
+#: menu_control.c:111
+msgid "Chat Send:"
+msgstr "Envoyer message :"
+
+#: menu_control.c:113
+msgid "Chat Start:"
 msgstr ""
+
+#: menu_control.c:114
+msgid "Chat Cancel:"
+msgstr "Annuler message :"
+
+#: menu_control.c:119
+msgid "Next"
+msgstr "Suivant"
+
+#: menu_control.c:171
+msgid "Last"
+msgstr "Dernier"
+
+#: menu_control.c:193
+msgid "Configure Controls"
+msgstr ""
+
+#: menu_control.c:196
+msgid "Right Keyboard"
+msgstr "Clavier droit"
+
+#: menu_control.c:199
+msgid "Left Keyboard"
+msgstr "Clavier gauche"
+
+#: menu_control.c:208
+msgid "Options Menu"
+msgstr "Menu des options"
+
+#: menu_extras.c:128 menu_extras.c:341 menu_extras.c:615
+msgid "Player Statistics"
+msgstr "Statistiques joueurs"
+
+#: menu_extras.c:142 menu_extras.c:355
+msgid "Up"
+msgstr "Haut"
+
+#: menu_extras.c:308
+msgid "Player Info"
+msgstr "Infos joueurs"
+
+#: menu_extras.c:326 menu_extras.c:572 menu_game.c:624 menu_game.c:640
+#: menu_game.c:668 menu_game.c:684 menu_game.c:728
+msgid "Back"
+msgstr "Retour"
+
+#: menu_extras.c:468 menu_extras.c:619
+msgid "Demo Playback"
+msgstr ""
+
+#: menu_extras.c:528
+msgid "Update finished!"
+msgstr ""
+
+#: menu_extras.c:560
+msgid "Update statistics"
+msgstr ""
+
+#: menu_extras.c:568
+msgid "Connected..."
+msgstr ""
+
+#: menu_extras.c:569
+msgid "Receiving players..."
+msgstr ""
+
+#: menu_extras.c:577
+msgid "Unable to connect to central."
+msgstr ""
+
+#: menu_extras.c:579
+msgid "Damn"
+msgstr ""
+
+#: menu_extras.c:613
+msgid "Extras Menu"
+msgstr "Menu extras"
+
+#: menu_extras.c:617
+msgid "Level Statistics"
+msgstr "Statistiques par niveaux"
+
+#: menu_extras.c:621
+msgid "Edit Levels"
+msgstr "Editeur de niveaux"
+
+#: menu_extras.c:622
+msgid "Central Statistics"
+msgstr "Statistiques Central"
+
+#: menu_extras.c:623
+msgid "Update Central Statistics"
+msgstr ""
+
+#: menu_game.c:67
+msgid "Right Keyboard:"
+msgstr "Clavier droit :"
+
+#: menu_game.c:68
+msgid "Left Keyboard:"
+msgstr "Clavier gauche :"
+
+#: menu_game.c:69
+msgid "Joystick 1:"
+msgstr "Joystick 1 :"
+
+#: menu_game.c:70
+msgid "Joystick 2:"
+msgstr "Joystick 2 :"
+
+#: menu_game.c:71
+msgid "Joystick 3:"
+msgstr "Joystick 3 :"
+
+#: menu_game.c:72
+msgid "Joystick 4:"
+msgstr "Joystick 4 :"
+
+#: menu_game.c:110
+msgid "Alfabet"
+msgstr "Alphabétique"
+
+#: menu_game.c:111
+msgid "Random"
+msgstr "Aléatoire"
+
+#: menu_game.c:112
+msgid "Time"
+msgstr "Durée"
+
+#: menu_game.c:153
+msgid "Team"
+msgstr "Equipe"
+
+#: menu_game.c:540
+msgid "Lives:"
+msgstr "Vies :"
+
+#: menu_game.c:542
+msgid "Victories:"
+msgstr "Victoires :"
+
+#: menu_game.c:544
+msgid "Frame Rate:"
+msgstr ""
+
+#: menu_game.c:548
+msgid "Level Order:"
+msgstr ""
+
+#: menu_game.c:550
+msgid "Info screen:"
+msgstr "Ecran d'infos :"
+
+#: menu_game.c:552 menu_game.c:718
+msgid "Record Demo:"
+msgstr ""
+
+#: menu_game.c:555
+msgid "Recom. Lives:"
+msgstr ""
+
+#: menu_game.c:557 menu_game.c:724
+msgid "Music:"
+msgstr "Musique :"
+
+#: menu_game.c:560
+msgid "Rated Game:"
+msgstr ""
+
+#: menu_game.c:627 menu_game.c:645
+msgid "Start"
+msgstr "Commencer"
+
+#: menu_game.c:633
+msgid "Setup Local Game"
+msgstr "Configurer un jeu local"
+
+#: menu_game.c:642 menu_game.c:686
+msgid "Select Levels"
+msgstr "Choix des niveaux"
+
+#: menu_game.c:671
+msgid "Cont."
+msgstr "Cont."
+
+#: menu_game.c:677
+msgid "Start Network Game"
+msgstr "Démarrer un jeu réseau"
+
+#: menu_game.c:689
+msgid "Continue"
+msgstr "Continuer"
+
+#: menu_game.c:721
+msgid "bot:"
+msgstr "bot :"
+
+#: menu_game.c:722
+msgid "Beep at start:"
+msgstr ""
+
+# Démarrer Central
+#: menu_game.c:730
+msgid "Search Central"
+msgstr "Chercher sur Central"
+
+#: menu_game.c:733
+msgid "Connect ..."
+msgstr ""
+
+#: menu_game.c:736
+msgid "Search LAN"
+msgstr "Cherche sur réseau local"
+
+#: menu_level.c:174
+msgid "Level Selection"
+msgstr "Choix des niveaux"
+
+#: menu_level.c:193
+msgid "Backward"
+msgstr ""
+
+#: menu_level.c:196
+msgid "Forward"
+msgstr ""
+
+#: menu_level.c:199
+msgid "All"
+msgstr "Tous"
+
+#: mi_tool.c:39
+msgid "no"
+msgstr "non"
+
+#: mi_tool.c:40
+msgid "yes"
+msgstr "oui"
