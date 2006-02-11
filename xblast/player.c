@@ -233,42 +233,42 @@ static DBToInt reviveFlagsTable[] = {
 /* info text data */
 static const char *permHealthInfo[MAX_ILL] = {
 	NULL,
-	"Permanent random bombing",
-	"Permanent slowdown",
-	"Permanent running",
-	"Permanent mini bombs",
-	"No bombs while healthy",
-	"Permanent invisibility",
-	"Permanent malfunctions",
-	"Permanent reverse controls",
-	"Permanent reverse(2) controls",
-	"Permanent random teleporting",
+	N_("Permanent random bombing"),
+	N_("Permanent slowdown"),
+	N_("Permanent running"),
+	N_("Permanent mini bombs"),
+	N_("No bombs while healthy"),
+	N_("Permanent invisibility"),
+	N_("Permanent malfunctions"),
+	N_("Permanent reverse controls"),
+	N_("Permanent reverse(2) controls"),
+	N_("Permanent random teleporting"),
 };
 static const char *initHealthInfo[MAX_ILL] = {
 	NULL,
-	"Initial random bombing",
-	"Initial slowdown",
-	"Initial running",
-	"Initial mini bombs",
-	"No bombs while healthy",
-	"Initial invisibility",
-	"Initial malfunctions",
-	"Initial reverse controls",
-	"Initial reverse(2) controls",
-	"Initial random teleporting",
+	N_("Initial random bombing"),
+	N_("Initial slowdown"),
+	N_("Initial running"),
+	N_("Initial mini bombs"),
+	N_("No bombs while healthy"),
+	N_("Initial invisibility"),
+	N_("Initial malfunctions"),
+	N_("Initial reverse controls"),
+	N_("Initial reverse(2) controls"),
+	N_("Initial random teleporting"),
 };
 static const char *reviveHealthInfo[MAX_ILL] = {
 	NULL,
-	"Revived with random bombing",
-	"Revived with slowdown",
-	"Revived with running",
-	"Revived with mini bombs",
-	"Revived with bombs while healthy",
-	"Revived with invisibility",
-	"Revived with malfunctions",
-	"Revived with reverse controls",
-	"Revived with reverse(2) controls",
-	"Revived with random teleporting",
+	N_("Revived with random bombing"),
+	N_("Revived with slowdown"),
+	N_("Revived with running"),
+	N_("Revived with mini bombs"),
+	N_("Revived with bombs while healthy"),
+	N_("Revived with invisibility"),
+	N_("Revived with malfunctions"),
+	N_("Revived with reverse controls"),
+	N_("Revived with reverse(2) controls"),
+	N_("Revived with random teleporting"),
 };
 
 /*
@@ -560,24 +560,24 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 	/* set text for info screen */
 	switch (minBombs) {
 	case 0:
-		AddPlayerInfo ("No bombs");
+		AddPlayerInfo (N_("No bombs"));
 		break;
 	case 1:
-		AddPlayerInfo ("1 bomb");
+		AddPlayerInfo (N_("1 bomb"));
 		break;
 	default:
-		AddPlayerInfo ("%d bomb", minBombs);
+		AddPlayerInfo N_(("%d bomb", minBombs));
 		break;
 	}
 	switch (minRange) {
 	case 0:
-		AddPlayerInfo ("No initial range");
+		AddPlayerInfo (N_("No initial range"));
 		break;
 	case 1:
-		AddPlayerInfo ("Only mini bombs");
+		AddPlayerInfo (N_("Only mini bombs"));
 		break;
 	default:
-		AddPlayerInfo ("Initial range %d", minRange);
+		AddPlayerInfo (N_("Initial range %d"), minRange);
 		break;
 	}
 	if (initHealth == reviveHealth) {
@@ -595,36 +595,36 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 	}
 	if (iniplayerflags == LF_Daleif) {
 		if (revplayerflags == RF_Daleif) {
-			AddPlayerInfo ("Daleif as default");
+			AddPlayerInfo (N_("Daleif as default"));
 		}
 		else {
-			AddPlayerInfo ("Initital Daleif");
+			AddPlayerInfo (N_("Initital Daleif"));
 		}
 	}
 	else if ((revplayerflags == RF_Daleif)) {
-		AddPlayerInfo ("Revived with Daleif");
+		AddPlayerInfo (N_("Revived with Daleif"));
 	}
 	if (iniplayerflags == LF_RC) {
 		if (revplayerflags == RF_RC) {
-			AddPlayerInfo ("Remote control as default");
+			AddPlayerInfo (N_("Remote control as default"));
 		}
 		else {
-			AddPlayerInfo ("Initital remote control");
+			AddPlayerInfo (N_("Initital remote control"));
 		}
 	}
 	else if ((revplayerflags == RF_RC)) {
-		AddPlayerInfo ("Revived with remote control");
+		AddPlayerInfo (N_("Revived with remote control"));
 	}
 	if (iniplayerflags == LF_Jump) {
 		if (revplayerflags == RF_Jump) {
-			AddPlayerInfo ("Jump as default");
+			AddPlayerInfo (N_("Jump as default"));
 		}
 		else {
-			AddPlayerInfo ("Initital Jump");
+			AddPlayerInfo (N_("Initital Jump"));
 		}
 	}
 	else if ((revplayerflags == RF_Jump)) {
-		AddPlayerInfo ("Revived with Jump");
+		AddPlayerInfo (N_("Revived with Jump"));
 	}
 	if (iniplayerflags == LF_Airpump) {
 		if (revplayerflags == RF_Airpump) {
@@ -2716,10 +2716,10 @@ Player_ActivateBot (BMPlayer * ps, XBBool activate)
 	}
 	ps->bot = activate;
 	if (activate) {
-		SetMessage ("Bot Activated", XBFalse);
+		SetMessage (N_("Bot Activated"), XBFalse);
 	}
 	else {
-		SetMessage ("Bot Deactivated", XBFalse);
+		SetMessage (N_("Bot Deactivated"), XBFalse);
 	}
 }								/* Player_ActivateBot */
 
