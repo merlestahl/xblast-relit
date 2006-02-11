@@ -634,8 +634,8 @@ ConfigLevelBombs (const DBSection * section)
 		AddLevelInfo (N_("Bombs rebound off players"));
 	}
 	else if (doPlayerClick == BombClickSplit) {
-		fprintf (stderr, "Bombs split with contact off player");
-		AddLevelInfo (N_("Bombs split with contact off player"));
+		fprintf (stderr, "Bombs split with contact off players");
+		AddLevelInfo (N_("Bombs split with contact off players"));
 	}
 	/* nasty walls */
 	if (gentleNasty != 0) {
