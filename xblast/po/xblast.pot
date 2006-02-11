@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2006-02-10 16:41+0100\n"
+"POT-Creation-Date: 2006-02-11 14:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -97,11 +97,159 @@ msgid "Bombs rebound off players"
 msgstr ""
 
 #: bomb.c:638
-msgid "Bombs split with contact off player"
+msgid "Bombs split with contact off players"
 msgstr ""
 
 #: bomb.c:642
 msgid "The Walls launch bombs"
+msgstr ""
+
+#: func.c:37
+msgid "No Special Extra"
+msgstr ""
+
+#: func.c:38
+msgid "No Special Key"
+msgstr ""
+
+#: func.c:788
+msgid "Airpump as an extra"
+msgstr ""
+
+#: func.c:791
+msgid "Bfarter as an extra"
+msgstr ""
+
+#: func.c:794
+msgid "Choice as an extra"
+msgstr ""
+
+#: func.c:797
+msgid "Cloak as an extra"
+msgstr ""
+
+#: func.c:800
+msgid "Daleif as an extra"
+msgstr ""
+
+#: func.c:803
+msgid "Electrify as an extra"
+msgstr ""
+
+#: func.c:806
+msgid "Farter as an extra"
+msgstr ""
+
+#: func.c:809
+msgid "Frogger as an extra"
+msgstr ""
+
+#: func.c:812
+msgid "Ghost as an extra"
+msgstr ""
+
+#: func.c:815
+msgid "The Holy Grail as an extra"
+msgstr ""
+
+#: func.c:818
+msgid "Button as an extra"
+msgstr ""
+
+#: func.c:821
+msgid "Invincibility as an extra"
+msgstr ""
+
+#: func.c:824
+msgid "Jump as an extra"
+msgstr ""
+
+#: func.c:827
+msgid "Junkie virus as an extra"
+msgstr ""
+
+#: func.c:830
+msgid "Kick as an extra"
+msgstr ""
+
+#: func.c:833
+msgid "Free life as an extra"
+msgstr ""
+
+#: func.c:836
+msgid "Spinner as an extra"
+msgstr ""
+
+#: func.c:839
+msgid "Mayhem /Kick & Run) as an extra"
+msgstr ""
+
+#: func.c:842
+msgid "Morphing as an extra"
+msgstr ""
+
+#: func.c:845
+msgid "Random special extra"
+msgstr ""
+
+#: func.c:848
+msgid "Phantom as an extra"
+msgstr ""
+
+#: func.c:851
+msgid "Poison as an extra"
+msgstr ""
+
+#: func.c:854
+msgid "Remote control as an extra"
+msgstr ""
+
+#: func.c:857
+msgid "Revive control as an extra"
+msgstr ""
+
+#: func.c:860
+msgid "Snipe as an extra"
+msgstr ""
+
+#: func.c:863 func.c:884
+msgid "Stop as an extra"
+msgstr ""
+
+#: func.c:866
+msgid "Sucker as an extra"
+msgstr ""
+
+#: func.c:869
+msgid "Swapcolor as an extra"
+msgstr ""
+
+#: func.c:872
+msgid "Swapposition as an extra"
+msgstr ""
+
+#: func.c:875
+msgid "Slowdown as an extra"
+msgstr ""
+
+#: func.c:878
+msgid "Speed as an extra"
+msgstr ""
+
+#: func.c:881
+msgid "SpeedII as an extra"
+msgstr ""
+
+#: func.c:887
+msgid "Stunner as an extra"
+msgstr ""
+
+#: func.c:890
+msgid "Teleporter as an extra"
+msgstr ""
+
+#: func.c:893
+msgid "Through as an extra"
 msgstr ""
 
 #: intro.c:376
@@ -130,6 +278,75 @@ msgstr ""
 
 #: introdat.c:130 menu.c:163
 msgid "visit http://xblast.sf.net/"
+msgstr ""
+
+#: introdat.c:154 menu_extras.c:308
+msgid "Player Info"
+msgstr ""
+
+#: introdat.c:212
+msgid "Level Info"
+msgstr ""
+
+#: introdat.c:270
+msgid "Extra Info"
+msgstr ""
+
+#: map.c:209
+msgid "Walls are invisible"
+msgstr ""
+
+#: map.c:214
+msgid "Extras all look the same"
+msgstr ""
+
+#: map.c:217
+msgid "Some walls are blastable"
+msgstr ""
+
+#: map.c:233
+msgid "scarce"
+msgstr ""
+
+#: map.c:236
+msgid "rare"
+msgstr ""
+
+#: map.c:239
+msgid "uncommon"
+msgstr ""
+
+#: map.c:242
+msgid "common"
+msgstr ""
+
+#: map.c:245
+msgid "plentiful"
+msgstr ""
+
+#: map.c:396
+#, c-format
+msgid "Bomb extras are %s"
+msgstr ""
+
+#: map.c:399
+#, c-format
+msgid "Rang extras are %s"
+msgstr ""
+
+#: map.c:402
+#, c-format
+msgid "Infections are %s"
+msgstr ""
+
+#: map.c:405
+#, c-format
+msgid "Special extras are %s"
+msgstr ""
+
+#: map.c:408
+#, c-format
+msgid "Hidden bombs are %s"
 msgstr ""
 
 #: menu.c:60 menu_game.c:152 menu_level.c:200
@@ -370,8 +587,12 @@ msgstr ""
 msgid "Up"
 msgstr ""
 
-#: menu_extras.c:308
-msgid "Player Info"
+#: menu_extras.c:177 menu_extras.c:238
+msgid "Level"
+msgstr ""
+
+#: menu_extras.c:194 menu_extras.c:221
+msgid "Player"
 msgstr ""
 
 #: menu_extras.c:326 menu_extras.c:572 menu_game.c:624 menu_game.c:640
@@ -569,4 +790,262 @@ msgstr ""
 
 #: mi_tool.c:40
 msgid "yes"
+msgstr ""
+
+#: player.c:236
+msgid "Permanent random bombing"
+msgstr ""
+
+#: player.c:237
+msgid "Permanent slowdown"
+msgstr ""
+
+#: player.c:238
+msgid "Permanent running"
+msgstr ""
+
+#: player.c:239
+msgid "Permanent mini bombs"
+msgstr ""
+
+#: player.c:240 player.c:253
+msgid "No bombs while healthy"
+msgstr ""
+
+#: player.c:241
+msgid "Permanent invisibility"
+msgstr ""
+
+#: player.c:242
+msgid "Permanent malfunctions"
+msgstr ""
+
+#: player.c:243
+msgid "Permanent reverse controls"
+msgstr ""
+
+#: player.c:244
+msgid "Permanent reverse(2) controls"
+msgstr ""
+
+#: player.c:245
+msgid "Permanent random teleporting"
+msgstr ""
+
+#: player.c:249
+msgid "Initial random bombing"
+msgstr ""
+
+#: player.c:250
+msgid "Initial slowdown"
+msgstr ""
+
+#: player.c:251
+msgid "Initial running"
+msgstr ""
+
+#: player.c:252
+msgid "Initial mini bombs"
+msgstr ""
+
+#: player.c:254
+msgid "Initial invisibility"
+msgstr ""
+
+#: player.c:255
+msgid "Initial malfunctions"
+msgstr ""
+
+#: player.c:256
+msgid "Initial reverse controls"
+msgstr ""
+
+#: player.c:257
+msgid "Initial reverse(2) controls"
+msgstr ""
+
+#: player.c:258
+msgid "Initial random teleporting"
+msgstr ""
+
+#: player.c:262
+msgid "Revived with random bombing"
+msgstr ""
+
+#: player.c:263
+msgid "Revived with slowdown"
+msgstr ""
+
+#: player.c:264
+msgid "Revived with running"
+msgstr ""
+
+#: player.c:265
+msgid "Revived with mini bombs"
+msgstr ""
+
+#: player.c:266
+msgid "Revived with bombs while healthy"
+msgstr ""
+
+#: player.c:267
+msgid "Revived with invisibility"
+msgstr ""
+
+#: player.c:268
+msgid "Revived with malfunctions"
+msgstr ""
+
+#: player.c:269
+msgid "Revived with reverse controls"
+msgstr ""
+
+#: player.c:270
+msgid "Revived with reverse(2) controls"
+msgstr ""
+
+#: player.c:271
+msgid "Revived with random teleporting"
+msgstr ""
+
+#: player.c:563
+msgid "No bombs"
+msgstr ""
+
+#: player.c:566
+msgid "1 bomb"
+msgstr ""
+
+#: player.c:569
+#, c-format
+msgid "%d bomb"
+msgstr ""
+
+#: player.c:574
+msgid "No initial range"
+msgstr ""
+
+#: player.c:577
+msgid "Only mini bombs"
+msgstr ""
+
+#: player.c:580
+#, c-format
+msgid "Initial range %d"
+msgstr ""
+
+#: player.c:598
+msgid "Daleif as default"
+msgstr ""
+
+#: player.c:601
+msgid "Initial Daleif"
+msgstr ""
+
+#: player.c:605
+msgid "Revived with Daleif"
+msgstr ""
+
+#: player.c:609
+msgid "Remote control as default"
+msgstr ""
+
+#: player.c:612
+msgid "Initial remote control"
+msgstr ""
+
+#: player.c:616
+msgid "Revived with remote control"
+msgstr ""
+
+#: player.c:620
+msgid "Jump as default"
+msgstr ""
+
+#: player.c:623
+msgid "Initial Jump"
+msgstr ""
+
+#: player.c:627
+msgid "Revived with Jump"
+msgstr ""
+
+#: player.c:631
+msgid "Airpump as default"
+msgstr ""
+
+#: player.c:634
+msgid "Initial airpump"
+msgstr ""
+
+#: player.c:638
+msgid "Revived with airpump"
+msgstr ""
+
+#: player.c:642
+msgid "Cloak as default"
+msgstr ""
+
+#: player.c:645
+msgid "Initial cloak"
+msgstr ""
+
+#: player.c:649
+msgid "Revived with cloak"
+msgstr ""
+
+#: player.c:653 player.c:656
+msgid "Initial kick"
+msgstr ""
+
+#: player.c:660
+msgid "Revived with kick"
+msgstr ""
+
+#: player.c:664
+msgid "Morphing as default"
+msgstr ""
+
+#: player.c:667
+msgid "Initial morphing"
+msgstr ""
+
+#: player.c:671
+msgid "Revived with morphing"
+msgstr ""
+
+#: player.c:675
+msgid "Throughing as default"
+msgstr ""
+
+#: player.c:678
+msgid "Initial throughing"
+msgstr ""
+
+#: player.c:682
+msgid "Revived with throughing"
+msgstr ""
+
+#: player.c:687
+msgid "Sucker as default"
+msgstr ""
+
+#: player.c:690
+msgid "Initial sucker"
+msgstr ""
+
+#: player.c:694
+msgid "Revived with sucker"
+msgstr ""
+
+#: player.c:794
+msgid "CONGRATULATIONS!"
+msgstr ""
+
+#: player.c:2719
+msgid "Bot Activated"
+msgstr ""
+
+#: player.c:2722
+msgid "Bot Deactivated"
 msgstr ""
