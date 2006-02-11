@@ -598,7 +598,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo (N_("Daleif as default"));
 		}
 		else {
-			AddPlayerInfo (N_("Initital Daleif"));
+			AddPlayerInfo (N_("Initial Daleif"));
 		}
 	}
 	else if ((revplayerflags == RF_Daleif)) {
@@ -609,7 +609,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo (N_("Remote control as default"));
 		}
 		else {
-			AddPlayerInfo (N_("Initital remote control"));
+			AddPlayerInfo (N_("Initial remote control"));
 		}
 	}
 	else if ((revplayerflags == RF_RC)) {
@@ -620,7 +620,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo (N_("Jump as default"));
 		}
 		else {
-			AddPlayerInfo (N_("Initital Jump"));
+			AddPlayerInfo (N_("Initial Jump"));
 		}
 	}
 	else if ((revplayerflags == RF_Jump)) {
@@ -631,7 +631,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo ("Airpump as default");
 		}
 		else {
-			AddPlayerInfo ("Initital airpump");
+			AddPlayerInfo ("Initial airpump");
 		}
 	}
 	else if (revplayerflags == RF_Airpump) {
@@ -642,7 +642,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo ("Cloak as default");
 		}
 		else {
-			AddPlayerInfo ("Initital cloak");
+			AddPlayerInfo ("Initial cloak");
 		}
 	}
 	else if (revplayerflags == RF_Cloak) {
@@ -650,10 +650,10 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 	}
 	if (iniplayerflags & LF_Kick) {
 		if (revplayerflags == RF_Kick) {
-			AddPlayerInfo ("Initital kick");
+			AddPlayerInfo ("Initial kick");
 		}
 		else {
-			AddPlayerInfo ("Initital kick");
+			AddPlayerInfo ("Initial kick");
 		}
 	}
 	else if (revplayerflags == RF_Kick) {
@@ -664,7 +664,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo ("Morphing as default");
 		}
 		else {
-			AddPlayerInfo ("Initital morphing");
+			AddPlayerInfo ("Initial morphing");
 		}
 	}
 	else if (revplayerflags == RF_Morph) {
@@ -675,7 +675,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo ("Throughing as default");
 		}
 		else {
-			AddPlayerInfo ("Initital throughing");
+			AddPlayerInfo ("Initial throughing");
 		}
 	}
 	else if (revplayerflags == RF_Through) {
@@ -687,7 +687,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 			AddPlayerInfo ("Sucker as default");
 		}
 		else {
-			AddPlayerInfo ("Initital sucker");
+			AddPlayerInfo ("Initial sucker");
 		}
 	}
 	else if (revplayerflags == RF_Suck) {
