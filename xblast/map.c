@@ -206,15 +206,15 @@ ConfigLevelGraphics (const DBSection * section)
 	GUI_InitExplosionBlocks ();
 	/* set level info */
 	if (CompareTile (tile + BTFree, tile + BTBlock)) {
-		AddLevelInfo ("Walls are invisible");
+		AddLevelInfo (N_("Walls are invisible"));
 	}
 	if (CompareTile (tile + BTBomb, tile + BTRange) &&
 		CompareTile (tile + BTBomb, tile + BTSick) &&
 		CompareTile (tile + BTBomb, tile + BTSpecial)) {
-		AddLevelInfo ("Extras all look the same");
+		AddLevelInfo (N_("Extras all look the same"));
 	}
 	if (CompareTile (tile + BTExtra, tile + BTBlock)) {
-		AddLevelInfo ("Some walls are blastable");
+		AddLevelInfo (N_("Some walls are blastable"));
 	}
 	Dbg_Out ("checked graphics\n");
 	/* that's all */
@@ -230,19 +230,19 @@ ExtraProbString (int val)
 		return NULL;
 	}
 	else if (val <= 4) {
-		return "scarce";
+		return N_("scarce");
 	}
 	else if (val <= 8) {
-		return "rare";
+		return N_("rare");
 	}
 	else if (val <= 16) {
-		return "uncommon";
+		return N_("uncommon");
 	}
 	else if (val <= 32) {
-		return "common";
+		return N_("common");
 	}
 	else {
-		return "plentiful";
+		return N_("plentiful");
 	}
 }								/* ExtraProbName */
 
@@ -393,19 +393,19 @@ ConfigLevelMap (const DBSection * section)
 	assert (section != NULL);
 	/* set level info */
 	if (NULL != (s = ExtraProbString (extraProb.bomb))) {
-		AddExtraInfo ("Bomb extras are %s", s);
+		AddExtraInfo (N_("Bomb extras are %s"), gettext(s));
 	}
 	if (NULL != (s = ExtraProbString (extraProb.range - extraProb.bomb))) {
-		AddExtraInfo ("Rang extras are %s", s);
+		AddExtraInfo (N_("Rang extras are %s"), gettext(s));
 	}
 	if (NULL != (s = ExtraProbString (extraProb.ill - extraProb.range))) {
-		AddExtraInfo ("Infections are %s", s);
+		AddExtraInfo (N_("Infections are %s"), gettext(s));
 	}
 	if (NULL != (s = ExtraProbString (extraProb.invinc - extraProb.ill))) {
-		AddExtraInfo ("Special extras are %s", s);
+		AddExtraInfo (N_("Special extras are %s"), gettext(s));
 	}
 	if (NULL != (s = ExtraProbString (extraProb.evil - extraProb.invinc))) {
-		AddExtraInfo ("Hidden bombs are %s", s);
+		AddExtraInfo (N_("Hidden bombs are %s"), gettext(s));
 	}
 	/* the layout */
 	for (y = 0; y < MAZE_H; y++) {

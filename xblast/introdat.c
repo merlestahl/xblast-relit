@@ -151,7 +151,7 @@ IntroTextBox playerInfoBox[] = {
 	 },
 	/* header */
 	{
-	 "Player Info",
+	 N_("Player Info"),
 	 FF_Black | FF_Boxed | FF_Medium,
 	 {BLOCK_WIDTH / 2, 8 * BLOCK_HEIGHT / 3, 4 * BLOCK_WIDTH, 2 * BLOCK_HEIGHT / 3,},
 	 },
@@ -209,7 +209,7 @@ IntroTextBox levelInfoBox[] = {
 	 },
 	/* header */
 	{
-	 "Level Info",
+	 N_("Level Info"),
 	 FF_Black | FF_Boxed | FF_Medium,
 	 {21 * BLOCK_WIDTH / 4, 8 * BLOCK_HEIGHT / 3, 9 * BLOCK_WIDTH / 2, 2 * BLOCK_HEIGHT / 3,},
 	 },
@@ -267,7 +267,7 @@ IntroTextBox extraInfoBox[] = {
 	 },
 	/* header */
 	{
-	 "Extra Info",
+	 N_("Extra Info"),
 	 FF_Black | FF_Boxed | FF_Medium,
 	 {42 * BLOCK_WIDTH / 4, 8 * BLOCK_HEIGHT / 3, 4 * BLOCK_WIDTH, 2 * BLOCK_HEIGHT / 3,},
 	 },

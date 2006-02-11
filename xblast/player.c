@@ -566,7 +566,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 		AddPlayerInfo (N_("1 bomb"));
 		break;
 	default:
-		AddPlayerInfo N_(("%d bomb", minBombs));
+		AddPlayerInfo (N_("%d bomb"), minBombs);
 		break;
 	}
 	switch (minRange) {
@@ -628,70 +628,70 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 	}
 	if (iniplayerflags == LF_Airpump) {
 		if (revplayerflags == RF_Airpump) {
-			AddPlayerInfo ("Airpump as default");
+			AddPlayerInfo (N_("Airpump as default"));
 		}
 		else {
-			AddPlayerInfo ("Initial airpump");
+			AddPlayerInfo (N_("Initial airpump"));
 		}
 	}
 	else if (revplayerflags == RF_Airpump) {
-		AddPlayerInfo ("Revived with airpump");
+		AddPlayerInfo (N_("Revived with airpump"));
 	}
 	if (iniplayerflags == LF_Cloak) {
 		if (revplayerflags == RF_Cloak) {
-			AddPlayerInfo ("Cloak as default");
+			AddPlayerInfo (N_("Cloak as default"));
 		}
 		else {
-			AddPlayerInfo ("Initial cloak");
+			AddPlayerInfo (N_("Initial cloak"));
 		}
 	}
 	else if (revplayerflags == RF_Cloak) {
-		AddPlayerInfo ("Revived with cloak");
+		AddPlayerInfo (N_("Revived with cloak"));
 	}
 	if (iniplayerflags & LF_Kick) {
 		if (revplayerflags == RF_Kick) {
-			AddPlayerInfo ("Initial kick");
+			AddPlayerInfo (N_("Initial kick"));
 		}
 		else {
-			AddPlayerInfo ("Initial kick");
+			AddPlayerInfo (N_("Initial kick"));
 		}
 	}
 	else if (revplayerflags == RF_Kick) {
-		AddPlayerInfo ("Revived with kick");
+		AddPlayerInfo (N_("Revived with kick"));
 	}
 	if (iniplayerflags == LF_Morph) {
 		if (revplayerflags == RF_Morph) {
-			AddPlayerInfo ("Morphing as default");
+			AddPlayerInfo (N_("Morphing as default"));
 		}
 		else {
-			AddPlayerInfo ("Initial morphing");
+			AddPlayerInfo (N_("Initial morphing"));
 		}
 	}
 	else if (revplayerflags == RF_Morph) {
-		AddPlayerInfo ("Revived with morphing");
+		AddPlayerInfo (N_("Revived with morphing"));
 	}
 	if (iniplayerflags == LF_Through) {
 		if (revplayerflags == RF_Through) {
-			AddPlayerInfo ("Throughing as default");
+			AddPlayerInfo (N_("Throughing as default"));
 		}
 		else {
-			AddPlayerInfo ("Initial throughing");
+			AddPlayerInfo (N_("Initial throughing"));
 		}
 	}
 	else if (revplayerflags == RF_Through) {
-		AddPlayerInfo ("Revived with throughing");
+		AddPlayerInfo (N_("Revived with throughing"));
 	}
 
 	if (iniplayerflags == LF_Suck) {
 		if (revplayerflags == RF_Suck) {
-			AddPlayerInfo ("Sucker as default");
+			AddPlayerInfo (N_("Sucker as default"));
 		}
 		else {
-			AddPlayerInfo ("Initial sucker");
+			AddPlayerInfo (N_("Initial sucker"));
 		}
 	}
 	else if (revplayerflags == RF_Suck) {
-		AddPlayerInfo ("Revived with sucker");
+		AddPlayerInfo (N_("Revived with sucker"));
 	}
 	/* that's all folks */
 }								/* ConfigLevelPlayers */
@@ -791,7 +791,7 @@ InitPlayerMessages (PlayerStrings * str, const CFGPlayer * cfgPlayer)
 		str->wingame = DupString (cfgPlayer->messages.msgWinGame);
 	}
 	else {
-		str->wingame = DupString ("CONGRATULATIONS!");
+		str->wingame = DupString (N_("CONGRATULATIONS!"));
 	}
 	assert (NULL != str->wingame);
 	/* request abort */

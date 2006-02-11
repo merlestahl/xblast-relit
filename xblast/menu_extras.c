@@ -174,7 +174,7 @@ CreateSinglePlayerStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreatePlayerStatMenu;
 	selectFunc = NULL;
-	return CreateStatMenu N_(("Level"));
+	return CreateStatMenu (N_("Level"));
 }								/* CreatePlayerStatMenu */
 
 /*
@@ -191,7 +191,7 @@ CreatePlayerStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreateExtrasMenu;
 	selectFunc = CreateSinglePlayerStatMenu;
-	return CreateStatMenu N_(("Player"));
+	return CreateStatMenu (N_("Player"));
 }								/* CreatePlayerStatMenu */
 
 /********************
@@ -218,7 +218,7 @@ CreateSingleLevelStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreateLevelStatMenu;
 	selectFunc = NULL;
-	return CreateStatMenu N_(("Player"));
+	return CreateStatMenu (N_("Player"));
 }								/* CreateLevelStatMenu */
 
 /*
@@ -235,7 +235,7 @@ CreateLevelStatMenu (void *par)
 	firstStat = 0;
 	exitFunc = CreateExtrasMenu;
 	selectFunc = CreateSingleLevelStatMenu;
-	return CreateStatMenu N_(("Level"));
+	return CreateStatMenu (N_("Level"));
 }								/* CreateLevelStatMenu */
 
 /**********************

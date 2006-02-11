@@ -34,8 +34,8 @@ void (*specialKeyFunc) (BMPlayer *);
  */
 typedef void (*SpecialExtraFunc) (BMPlayer *);
 typedef void (*SpecialKeyFunc) (BMPlayer *);
-static char *seVoidName = "No Special Extra";
-static char *skVoidName = "No Special Key";
+static char *seVoidName = N_("No Special Extra");
+static char *skVoidName = N_("No Special Key");
 
 /* 
  * void functions 
@@ -785,112 +785,112 @@ ConfigLevelFunc (const DBSection * section)
 {
 	/* set extra info */
 	if (specialExtraFunc == SpecialExtraAir) {
-		AddExtraInfo ("Airpump as an extra");
+		AddExtraInfo (N_("Airpump as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraBfarter) {	/* skywalker */
-		AddExtraInfo ("Bfarter as an extra");
+		AddExtraInfo (N_("Bfarter as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraChoice) {	/* skywalker */
-		AddExtraInfo ("Choice as an extra");
+		AddExtraInfo (N_("Choice as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraCloak) {
-		AddExtraInfo ("Cloak as an extra");
+		AddExtraInfo (N_("Cloak as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraDaleif) {
-		AddExtraInfo ("Daleif as an extra");
+		AddExtraInfo (N_("Daleif as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraElectrify) {
-		AddExtraInfo ("Electrify as an extra");
+		AddExtraInfo (N_("Electrify as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraFarter) {	/* skywalker */
-		AddExtraInfo ("Farter as an extra");
+		AddExtraInfo (N_("Farter as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraFrogger) {	/* skywalker */
-		AddExtraInfo ("Frogger as an extra");
+		AddExtraInfo (N_("Frogger as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraGhost) {	/* skywalker */
-		AddExtraInfo ("Ghost as an extra");
+		AddExtraInfo (N_("Ghost as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraHolyGrail) {
-		AddExtraInfo ("The Holy Grail as an extra");
+		AddExtraInfo (N_("The Holy Grail as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraIgniteAll) {
-		AddExtraInfo ("Button as an extra");
+		AddExtraInfo (N_("Button as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraInvincible) {
-		AddExtraInfo ("Invincibility as an extra");
+		AddExtraInfo (N_("Invincibility as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraJump) {
-		AddExtraInfo ("Jump as an extra");
+		AddExtraInfo (N_("Jump as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraJunkie) {
-		AddExtraInfo ("Junkie virus as an extra");
+		AddExtraInfo (N_("Junkie virus as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraKick) {
-		AddExtraInfo ("Kick as an extra");
+		AddExtraInfo (N_("Kick as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraLife) {
-		AddExtraInfo ("Free life as an extra");
+		AddExtraInfo (N_("Free life as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraLongStunned) {
-		AddExtraInfo ("Spinner as an extra");
+		AddExtraInfo (N_("Spinner as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraMayhem) {
-		AddExtraInfo ("Mayhem /Kick & Run) as an extra");
+		AddExtraInfo (N_("Mayhem /Kick & Run) as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraMorph) {
-		AddExtraInfo ("Morphing as an extra");
+		AddExtraInfo (N_("Morphing as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraMultiple) {
-		AddExtraInfo ("Random special extra");
+		AddExtraInfo (N_("Random special extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraPhantom) {
-		AddExtraInfo ("Phantom as an extra");
+		AddExtraInfo (N_("Phantom as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraPoison) {
-		AddExtraInfo ("Poison as an extra");
+		AddExtraInfo (N_("Poison as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraRC) {
-		AddExtraInfo ("Remote control as an extra");
+		AddExtraInfo (N_("Remote control as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraRevive) {
-		AddExtraInfo ("Revive control as an extra");
+		AddExtraInfo (N_("Revive control as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraSnipe) {	/* skywalker */
-		AddExtraInfo ("Snipe as an extra");
+		AddExtraInfo (N_("Snipe as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraStop) {	/* skywalker */
-		AddExtraInfo ("Stop as an extra");
+		AddExtraInfo (N_("Stop as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraSuck) {	/* skywalker */
-		AddExtraInfo ("Sucker as an extra");
+		AddExtraInfo (N_("Sucker as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraSwapColor) {	/* skywalker */
-		AddExtraInfo ("Swapcolor as an extra");
+		AddExtraInfo (N_("Swapcolor as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraSwapPosition) {	/* skywalker */
-		AddExtraInfo ("Swapposition as an extra");
+		AddExtraInfo (N_("Swapposition as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraSlow) {
-		AddExtraInfo ("Slowdown as an extra");
+		AddExtraInfo (N_("Slowdown as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraSpeed) {
-		AddExtraInfo ("Speed as an extra");
+		AddExtraInfo (N_("Speed as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraSpeed2) {
-		AddExtraInfo ("SpeedII as an extra");
+		AddExtraInfo (N_("SpeedII as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraStop) {
-		AddExtraInfo ("Stop as an extra");
+		AddExtraInfo (N_("Stop as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraStunOthers) {
-		AddExtraInfo ("Stunner as an extra");
+		AddExtraInfo (N_("Stunner as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraTeleport) {
-		AddExtraInfo ("Teleporter as an extra");
+		AddExtraInfo (N_("Teleporter as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraThrough) {
-		AddExtraInfo ("Through as an extra");
+		AddExtraInfo (N_("Through as an extra"));
 	}
 }								/* ConfigLevelFunc */
 

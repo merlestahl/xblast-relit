@@ -179,7 +179,7 @@ AddInfo (char **info, int *count, const char *fmt, va_list argList)
 	assert (info[*count] != NULL);
 	assert (fmt != NULL);
 	/* add text */
-	(void)vsprintf (info[*count], fmt, argList);
+	vsprintf (info[*count], gettext(fmt), argList);
 	/* next line */
 	*count = *count + 1;
 }								/* AddInfo */
