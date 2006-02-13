@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xblast 2.10.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2006-02-11 14:24+0100\n"
-"PO-Revision-Date: 2006-02-11 14:29+0100\n"
+"POT-Creation-Date: 2006-02-13 21:52+0100\n"
+"PO-Revision-Date: 2006-02-13 22:16+0100\n"
 "Last-Translator: fzago - frank [] zago net\n"
 "Language-Team: French\n"
 "MIME-Version: 1.0\n"
@@ -103,6 +103,18 @@ msgstr "Bombes se divisent au contact des joueurs"
 #: bomb.c:642
 msgid "The Walls launch bombs"
 msgstr "Les murs lancent des bombes"
+
+#: cfg_stat.c:369
+msgid "All Levels"
+msgstr "Tous les niveaux"
+
+#: cfg_stat.c:383
+msgid "Draw Games"
+msgstr "Matchs nul"
+
+#: cfg_stat.c:386
+msgid "Out of Time"
+msgstr "Temps épuisé"
 
 # Spécial :
 #: func.c:37
@@ -269,7 +281,7 @@ msgstr "Appuyez sur espace ou entrée"
 
 #: intro.c:889
 msgid "Scoreboard"
-msgstr "Table des scores"
+msgstr "Tableau des scores"
 
 #: introdat.c:31
 msgid "On a Workstation not far away"
@@ -293,11 +305,11 @@ msgstr "Infos joueurs"
 
 #: introdat.c:212
 msgid "Level Info"
-msgstr ""
+msgstr "Infos niveau"
 
 #: introdat.c:270
 msgid "Extra Info"
-msgstr "Menu extras"
+msgstr "Infos extras"
 
 #: map.c:209
 msgid "Walls are invisible"
@@ -427,12 +439,13 @@ msgid "Stereo:"
 msgstr "Stéreo"
 
 #: menu.c:246 menu.c:288 menu.c:322 menu.c:358 menu_control.c:117
-#: menu_control.c:169
+#: menu_control.c:169 menu_edit.c:1711
 msgid "Cancel"
 msgstr "Annuler"
 
 #: menu.c:248 menu.c:290 menu.c:324 menu.c:362 menu_control.c:122
-#: menu_control.c:174
+#: menu_control.c:174 menu_edit.c:248 menu_edit.c:359 menu_edit.c:531
+#: menu_edit.c:587 menu_edit.c:819 menu_edit.c:1815
 msgid "Ok"
 msgstr "Ok"
 
@@ -591,26 +604,313 @@ msgstr "Clavier gauche"
 msgid "Options Menu"
 msgstr "Menu des options"
 
+#: menu_edit.c:119
+msgid "Save Level"
+msgstr "Sauver niveau"
+
+#: menu_edit.c:120
+msgid "Name:"
+msgstr "Nom :"
+
+#: menu_edit.c:122 menu_edit.c:247 menu_edit.c:358 menu_edit.c:529
+#: menu_edit.c:586 menu_edit.c:817 menu_edit.c:1507 menu_edit.c:1813
+msgid "Abort"
+msgstr "Annuler"
+
+#: menu_edit.c:124 menu_edit.c:1510
+msgid "Save"
+msgstr "Enregistrer"
+
+#: menu_edit.c:239 menu_edit.c:1690
+msgid "Edit Level Info"
+msgstr "Editer infos niveau"
+
+#: menu_edit.c:240
+msgid "Title:"
+msgstr "Nom du niveau :"
+
+#: menu_edit.c:242
+msgid "Author:"
+msgstr "Auteur :"
+
+#: menu_edit.c:244
+msgid "Hint:"
+msgstr "Indice :"
+
+#: menu_edit.c:322
+msgid "Edit Bomb Settings"
+msgstr ""
+
+#: menu_edit.c:344
+msgid "Default Bomb Type"
+msgstr ""
+
+#: menu_edit.c:346
+msgid "Initial Range"
+msgstr "Portée initiale"
+
+#: menu_edit.c:348
+msgid "Initial Bombs"
+msgstr "Bombes initiales"
+
+#: menu_edit.c:350
+msgid "Special Bombs"
+msgstr ""
+
+#: menu_edit.c:353
+msgid "Special Bomb Type"
+msgstr ""
+
+#: menu_edit.c:355
+msgid "Hidden Bomb Type"
+msgstr "Type de bombes cachées"
+
+#: menu_edit.c:515
+msgid "Edit Extras Settings"
+msgstr ""
+
+#: menu_edit.c:516
+msgid "Extra Type"
+msgstr "Type extra"
+
+#: menu_edit.c:519
+msgid "Key Type"
+msgstr ""
+
+#: menu_edit.c:522
+msgid "Init Extra"
+msgstr ""
+
+#: menu_edit.c:524
+msgid "Revive Extra"
+msgstr ""
+
+#: menu_edit.c:526
+msgid "Init Kick"
+msgstr "Coup de pied initial"
+
+#: menu_edit.c:527
+msgid "Rev Kick"
+msgstr ""
+
+#: menu_edit.c:577
+msgid "Edit Nasty Walls"
+msgstr ""
+
+#: menu_edit.c:579
+msgid "Nasty Walls:"
+msgstr ""
+
+#: menu_edit.c:581
+msgid "Intensity"
+msgstr ""
+
+#: menu_edit.c:583
+msgid "Range"
+msgstr "Portée"
+
+#: menu_edit.c:606 menu_edit.c:1697
+msgid "Edit Bombs"
+msgstr ""
+
+#: menu_edit.c:607
+msgid "General Settings"
+msgstr ""
+
+#: menu_edit.c:609
+msgid "Nasty Walls"
+msgstr ""
+
+#: menu_edit.c:613 menu_extras.c:326 menu_extras.c:572 menu_game.c:624
+#: menu_game.c:640 menu_game.c:668 menu_game.c:684 menu_game.c:728
+msgid "Back"
+msgstr "Retour"
+
+#: menu_edit.c:791 menu_edit.c:1691
+msgid "Edit Shrink"
+msgstr ""
+
+#: menu_edit.c:803
+msgid "Shrink Type"
+msgstr ""
+
+#: menu_edit.c:806
+msgid "Use Scramble Draw"
+msgstr ""
+
+#: menu_edit.c:809
+msgid "Scramble Draw Time (%)"
+msgstr ""
+
+#: menu_edit.c:811
+msgid "Use Scramble Delete"
+msgstr ""
+
+#: menu_edit.c:813
+msgid "Scramble DeleteTime (%)"
+msgstr ""
+
+#: menu_edit.c:1331 menu_edit.c:1491
+msgid "Free Block"
+msgstr ""
+
+#: menu_edit.c:1345
+msgid "Burned Block"
+msgstr ""
+
+#: menu_edit.c:1359 menu_edit.c:1494
+msgid "Solid Block"
+msgstr ""
+
+#: menu_edit.c:1373 menu_edit.c:1495
+msgid "Rising Block"
+msgstr ""
+
+#: menu_edit.c:1387 menu_edit.c:1496
+msgid "Blastable Block"
+msgstr ""
+
+#: menu_edit.c:1401 menu_edit.c:1471 menu_edit.c:1504
+msgid "Void Block"
+msgstr ""
+
+#: menu_edit.c:1415
+msgid "Bomb Block"
+msgstr ""
+
+#: menu_edit.c:1429
+msgid "Range Block"
+msgstr ""
+
+#: menu_edit.c:1443
+msgid "Trap Block"
+msgstr ""
+
+#: menu_edit.c:1457
+msgid "Special Block"
+msgstr ""
+
+#: menu_edit.c:1487
+msgid "Select Block"
+msgstr "Choix du bloc"
+
+#: menu_edit.c:1492
+msgid "Shadowed Block"
+msgstr ""
+
+#: menu_edit.c:1498
+msgid "Blasted Block"
+msgstr ""
+
+#: menu_edit.c:1499
+msgid "Extra Bomb"
+msgstr "Bombe extra"
+
+#: menu_edit.c:1500
+msgid "Extra Range"
+msgstr "Portée extra"
+
+#: menu_edit.c:1501
+msgid "Trap"
+msgstr ""
+
+# Spécial :
+#: menu_edit.c:1502
+msgid "Special Extra"
+msgstr "Extra spécial"
+
+#: menu_edit.c:1508 menu_edit.c:1550
+msgid "Apply"
+msgstr ""
+
+#: menu_edit.c:1543
+msgid "Return"
+msgstr ""
+
+#: menu_edit.c:1545
+msgid "Change Block"
+msgstr ""
+
+#: menu_edit.c:1547
+msgid "Change Colors"
+msgstr ""
+
+#: menu_edit.c:1615
+msgid "exit"
+msgstr "sortie"
+
+#: menu_edit.c:1689
+msgid "Edit Level"
+msgstr "Editer niveau"
+
+# Spécial :
+#: menu_edit.c:1694
+msgid "Edit Special Extras"
+msgstr "Editer extras"
+
+#: menu_edit.c:1700
+msgid "Edit Graphics"
+msgstr ""
+
+#: menu_edit.c:1703
+msgid "Edit Map"
+msgstr ""
+
+#: menu_edit.c:1708
+msgid "Save as ..."
+msgstr "Enregistrer sous ..."
+
+#: menu_edit.c:1783
+msgid "Write something clever here"
+msgstr "Ecrivez quelquechose ici"
+
+#: menu_edit.c:1784
+msgid "My name"
+msgstr "Mon nom"
+
+#: menu_edit.c:1785
+msgid "My new level"
+msgstr "Mon nouveau niveau"
+
+#: menu_edit.c:1808
+msgid "Load Level"
+msgstr "Charger niveau"
+
+#: menu_edit.c:1809
+msgid "Level File:"
+msgstr "Fichier de niveau"
+
+#: menu_edit.c:1826 menu_extras.c:621
+msgid "Edit Levels"
+msgstr "Editeur de niveaux"
+
+#: menu_edit.c:1827
+msgid "Create New Level"
+msgstr "Créer un niveau"
+
+#: menu_edit.c:1829
+msgid "Load Existing Level"
+msgstr "Charger niveau existant"
+
+#: menu_edit.c:1831 menu_extras.c:613
+msgid "Extras Menu"
+msgstr "Menu extras"
+
 #: menu_extras.c:128 menu_extras.c:341 menu_extras.c:615
 msgid "Player Statistics"
 msgstr "Statistiques joueurs"
 
 #: menu_extras.c:142 menu_extras.c:355
 msgid "Up"
-msgstr "Haut"
+msgstr "Retour"
 
-#: menu_extras.c:177 menu_extras.c:238
+#: menu_extras.c:177 menu_extras.c:238 mi_stat.c:407
 msgid "Level"
-msgstr "Niveaux"
+msgstr "Niveau"
 
 #: menu_extras.c:194 menu_extras.c:221
 msgid "Player"
 msgstr "Joueur"
-
-#: menu_extras.c:326 menu_extras.c:572 menu_game.c:624 menu_game.c:640
-#: menu_game.c:668 menu_game.c:684 menu_game.c:728
-msgid "Back"
-msgstr "Retour"
 
 #: menu_extras.c:468 menu_extras.c:619
 msgid "Demo Playback"
@@ -640,17 +940,9 @@ msgstr ""
 msgid "Damn"
 msgstr ""
 
-#: menu_extras.c:613
-msgid "Extras Menu"
-msgstr "Menu extras"
-
 #: menu_extras.c:617
 msgid "Level Statistics"
 msgstr "Statistiques par niveaux"
-
-#: menu_extras.c:621
-msgid "Edit Levels"
-msgstr "Editeur de niveaux"
 
 #: menu_extras.c:622
 msgid "Central Statistics"
@@ -722,7 +1014,7 @@ msgstr "Ecran d'infos :"
 
 #: menu_game.c:552 menu_game.c:718
 msgid "Record Demo:"
-msgstr ""
+msgstr "Enregistrer démo :"
 
 #: menu_game.c:555
 msgid "Recom. Lives:"
@@ -796,6 +1088,79 @@ msgstr ""
 #: menu_level.c:199
 msgid "All"
 msgstr "Tous"
+
+#: mi_stat.c:288
+msgid "Score"
+msgstr "Score"
+
+#: mi_stat.c:290
+msgid "Avg. Score"
+msgstr "Score moy."
+
+#: mi_stat.c:291 mi_stat.c:336
+msgid "# Won"
+msgstr "nb Vict."
+
+#: mi_stat.c:292 mi_stat.c:337
+#, c-format
+msgid "%% Won"
+msgstr "%% Vict."
+
+#: mi_stat.c:293 mi_stat.c:338
+msgid "# Total"
+msgstr "nb total"
+
+#: mi_stat.c:334
+msgid "Rating"
+msgstr "Classement"
+
+#: mi_stat.c:335
+msgid "Rank"
+msgstr "Rang"
+
+#: mi_stat.c:372
+msgid "Parameter"
+msgstr "Paramêtre"
+
+#: mi_stat.c:373
+msgid "Value"
+msgstr "Valeur"
+
+#: mi_stat.c:406
+msgid "Date & Time"
+msgstr "Date & heure"
+
+#: mi_stat.c:409
+msgid "#players"
+msgstr "nb. Joueurs"
+
+#: mi_stat.c:442
+msgid "Game"
+msgstr "Jeu"
+
+#: mi_stat.c:443
+msgid "Host"
+msgstr "Machine"
+
+#: mi_stat.c:444
+msgid "Ping"
+msgstr "Ping"
+
+#: mi_stat.c:446
+msgid "Version"
+msgstr "Version"
+
+#: mi_stat.c:447
+msgid "#lives"
+msgstr "nb vies :"
+
+#: mi_stat.c:448
+msgid "#wins"
+msgstr "#Vict."
+
+#: mi_stat.c:449
+msgid "FPS"
+msgstr "IPS"
 
 #: mi_tool.c:39
 msgid "no"
