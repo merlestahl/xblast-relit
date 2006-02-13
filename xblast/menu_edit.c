@@ -116,12 +116,12 @@ CreateSaveAsMenu (void *par)
 	XBAtom *atom = par;
 	assert (atom != NULL);
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Save Level");
-	MenuAddString (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Name:", 4 * CELL_W, fileName, STRING_LENGTH);
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Save Level"));
+	MenuAddString (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, N_("Name:"), 4 * CELL_W, fileName, STRING_LENGTH);
 	MenuSetAbort (MenuAddHButton
-				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Abort", CreateEditMenu, par));
+				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Abort"), CreateEditMenu, par));
 	MenuSetDefault (MenuAddHButton
-					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Save", SaveLevel, par));
+					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Save"), SaveLevel, par));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -236,16 +236,16 @@ CreateInfoMenu (void *par)
 	strcpy (hint, tmp);
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Level Info");
-	MenuAddString (DLG_LEFT, MENU_ROW (1), DLG_WIDTH + 2 * CELL_W, "Title:",
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Level Info"));
+	MenuAddString (DLG_LEFT, MENU_ROW (1), DLG_WIDTH + 2 * CELL_W, N_("Title:"),
 				   7 * CELL_W, title, STRING_LENGTH);
-	MenuAddString (DLG_LEFT, MENU_ROW (2), DLG_WIDTH + 2 * CELL_W, "Author:",
+	MenuAddString (DLG_LEFT, MENU_ROW (2), DLG_WIDTH + 2 * CELL_W, N_("Author:"),
 				   7 * CELL_W, author, STRING_LENGTH);
-	MenuAddString (DLG_LEFT, MENU_ROW (3), DLG_WIDTH + 2 * CELL_W, "Hint:",
+	MenuAddString (DLG_LEFT, MENU_ROW (3), DLG_WIDTH + 2 * CELL_W, N_("Hint:"),
 				   7 * CELL_W, hint, STRING_LENGTH);
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateLevelMainMenu, par));
-	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", SetInfo, par));
+								  4 * CELL_W, N_("Abort"), CreateLevelMainMenu, par));
+	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), SetInfo, par));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -319,7 +319,7 @@ CreateBombsGSMenu (void *par)
 		currentHiddenBomb = GetBombName (BMTnormal);
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Bomb Settings");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Bomb Settings"));
 
 	xbcel = (XBComboEntryList *) calloc (NUM_BMT + 1, sizeof (XBComboEntryList));
 	memset (xbcel, 0, (NUM_BMT + 1) * sizeof (XBComboEntryList));
@@ -341,22 +341,22 @@ CreateBombsGSMenu (void *par)
 		}
 	}
 	xbcel[i].text = NULL;
-	MenuAddCombo (DLG_LEFT, MENU_ROW (0), DLG_WIDTH, "Default Bomb Type", 3 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MENU_ROW (0), DLG_WIDTH, N_("Default Bomb Type"), 3 * CELL_W,
 				  &bombDefaultComboValue, NULL, NULL, (void *)xbcel);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "Initial Range",
+	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("Initial Range"),
 					4 * CELL_W, &bombsRange, 0, 255);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, "Initial Bombs",
+	MenuAddInteger (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, N_("Initial Bombs"),
 					4 * CELL_W, &bombsNumBombs, 0, 255);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, "Special Bombs",
+	MenuAddInteger (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, N_("Special Bombs"),
 					4 * CELL_W, &bombsNumSpecials, 0, 255);
 
-	MenuAddCombo (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Special Bomb Type", 3 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, N_("Special Bomb Type"), 3 * CELL_W,
 				  &bombSpecialComboValue, NULL, NULL, (void *)xbcel);
-	MenuAddCombo (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Hidden Bomb Type", 3 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, N_("Hidden Bomb Type"), 3 * CELL_W,
 				  &bombHiddenComboValue, NULL, NULL, (void *)xbcel);
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateBombsMenu, par));
-	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", SetBombs, par));
+								  4 * CELL_W, N_("Abort"), CreateBombsMenu, par));
+	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), SetBombs, par));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -512,23 +512,23 @@ CreateSpecialExtrasMenu (void *par)
 	LoadExtras ();
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Extras Settings");
-	MenuAddCombo (DLG_LEFT, MENU_ROW (0), DLG_WIDTH, "Extra Type", 3 * CELL_W,
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Extras Settings"));
+	MenuAddCombo (DLG_LEFT, MENU_ROW (0), DLG_WIDTH, N_("Extra Type"), 3 * CELL_W,
 				  &specialExtraDefaultComboValue, NULL, NULL, (void *)xbcel1);
 
-	MenuAddCombo (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "Key Type", 3 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("Key Type"), 3 * CELL_W,
 				  &specialKeyDefaultComboValue, NULL, NULL, (void *)xbcel);
 
-	MenuAddCombo (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, "Init Extra", 3 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, N_("Init Extra"), 3 * CELL_W,
 				  &specialInitExtraDefaultComboValue, NULL, NULL, (void *)xbcel1);
-	MenuAddCombo (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, "Revive Extra", 3 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, N_("Revive Extra"), 3 * CELL_W,
 				  &specialRevExtraDefaultComboValue, NULL, NULL, (void *)xbcel1);
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Init Kick", 2 * CELL_W, &useInitKick);
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Rev Kick", 2 * CELL_W, &useRevKick);
+	MenuAddComboBool (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, N_("Init Kick"), 2 * CELL_W, &useInitKick);
+	MenuAddComboBool (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, N_("Rev Kick"), 2 * CELL_W, &useRevKick);
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateLevelMainMenu, par));
+								  4 * CELL_W, N_("Abort"), CreateLevelMainMenu, par));
 	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM,
-									4 * CELL_W, "Ok", SetExtras, par));
+									4 * CELL_W, N_("Ok"), SetExtras, par));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -574,17 +574,17 @@ CreateNastyWallsMenu (void *par)
 	bombSection = DB_GetSection (level, atomBombs);
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Nasty Walls");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Nasty Walls"));
 
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (1), 5 * CELL_W, "Nasty Walls:",
+	MenuAddComboBool (DLG_LEFT, MENU_ROW (1), 5 * CELL_W, N_("Nasty Walls:"),
 					  2 * CELL_W, &bombsNastyWalls);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, "Intensity",
+	MenuAddInteger (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, N_("Intensity"),
 					4 * CELL_W, &bombsNastyGentle, 1, 255);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, "Range",
+	MenuAddInteger (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, N_("Range"),
 					4 * CELL_W, &bombsNastyRange, 1, 255);
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateBombsMenu, par));
-	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Ok", SetNasty, par));
+								  4 * CELL_W, N_("Abort"), CreateBombsMenu, par));
+	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), SetNasty, par));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -603,15 +603,15 @@ CreateBombsMenu (void *par)
 	bombSection = DB_GetSection (level, atomBombs);
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Bombs");
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP, 4 * CELL_W, "General Settings", CreateBombsGSMenu,
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Bombs"));
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP, 4 * CELL_W, N_("General Settings"), CreateBombsGSMenu,
 					par);
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 1 * CELL_H, 4 * CELL_W, "Nasty Walls",
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 1 * CELL_H, 4 * CELL_W, N_("Nasty Walls"),
 					CreateNastyWallsMenu, par);
 
 	MenuSetDefault (MenuAddHButton
-					(5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", CreateLevelMainMenu, par));
-	//  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, "Save", SaveLevel,     par) );
+					(5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Back"), CreateLevelMainMenu, par));
+	//  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, N_("Save"), SaveLevel,     par) );
 
 	// ci->push(new ButtonItem("Hidden Bombs"));
 	//  ci->push(new ButtonItem("Bomb Behaviour"));
@@ -788,7 +788,7 @@ CreateShrinkMenu (void *par)
 	fflush (stdout);
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Shrink");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Shrink"));
 
 	xbcel = (XBComboEntryList *) calloc (NUM_ST + 1, sizeof (XBComboEntryList));
 	memset (xbcel, 0, (NUM_ST + 1) * sizeof (XBComboEntryList));
@@ -800,23 +800,23 @@ CreateShrinkMenu (void *par)
 
 	}
 	xbcel[i].text = NULL;
-	MenuAddCombo (DLG_LEFT, MENU_ROW (0), DLG_WIDTH, "Shrink Type", 3 * CELL_W,
+	MenuAddCombo (DLG_LEFT, MENU_ROW (0), DLG_WIDTH, N_("Shrink Type"), 3 * CELL_W,
 				  &shrinkComboValue, NULL, NULL, (void *)xbcel);
 
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "Use Scramble Draw",
+	MenuAddComboBool (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("Use Scramble Draw"),
 					  2 * CELL_W, &shrinkUseDraw);
 
-	MenuAddInteger (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, "Scramble Draw Time (%)",
+	MenuAddInteger (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, N_("Scramble Draw Time (%)"),
 					2 * CELL_W, &scrambleDrawTime, 0, GAME_TIME);
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, "Use Scramble Delete",
+	MenuAddComboBool (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, N_("Use Scramble Delete"),
 					  2 * CELL_W, &shrinkUseDelete);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Scramble DeleteTime (%)",
+	MenuAddInteger (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, N_("Scramble DeleteTime (%)"),
 					2 * CELL_W, &scrambleDeleteTime, 0, GAME_TIME);
 
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateLevelMainMenu, par));
+								  4 * CELL_W, N_("Abort"), CreateLevelMainMenu, par));
 	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM,
-									4 * CELL_W, "Ok", SetShrink, par));
+									4 * CELL_W, N_("Ok"), SetShrink, par));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -1328,7 +1328,7 @@ FreeBlockMenu (void *par)
 	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (0);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Free Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Free Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1342,7 +1342,7 @@ ShawdowedBlockMenu (void *par)
 	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (1);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Burned Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Burned Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1356,7 +1356,7 @@ SolidBlockMenu (void *par)
 	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (2);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Solid Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Solid Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1370,7 +1370,7 @@ RisingBlockMenu (void *par)
 	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (3);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Rising Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Rising Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1384,7 +1384,7 @@ BlastableBlockMenu (void *par)
 	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (4);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Blastable Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Blastable Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1398,7 +1398,7 @@ BlastedBlockMenu (void *par)
 	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (5);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Void Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Void Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1412,7 +1412,7 @@ ExtraBlockBombMenu (void *par)
 	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (6);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Bomb Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Bomb Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1426,7 +1426,7 @@ ExtraBlockRangeMenu (void *par)
 	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (7);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Range Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Range Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1440,7 +1440,7 @@ BlockTrapMenu (void *par)
 	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (8);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Trap Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Trap Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1454,7 +1454,7 @@ ExtraBlockSpecialMenu (void *par)
 	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (9);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Special Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Special Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1468,7 +1468,7 @@ VoidBlockMenu (void *par)
 	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (10);
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Void Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Void Block"));
 	BuildColorsMenu (par);
 	MenuSetLinks ();
 	/* that's all */
@@ -1484,30 +1484,30 @@ CreateGraphicsMenu (void *par)
 	// MenuLoadTiles ();
 	MenuClear ();
 	SetOldBlock ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Select Block");
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Select Block"));
 	if (NULL == colorValueList) {
 		colorValueList = CreateColorValueList ();
 	}
-	MenuAddHButton (2 * CELL_W, MENU_ROW (0), 4 * CELL_W, "Free Block", FreeBlockMenu, par);
-	MenuAddHButton (9 * CELL_W, MENU_ROW (0), 4 * CELL_W, "Shadowed Block",
+	MenuAddHButton (2 * CELL_W, MENU_ROW (0), 4 * CELL_W, N_("Free Block"), FreeBlockMenu, par);
+	MenuAddHButton (9 * CELL_W, MENU_ROW (0), 4 * CELL_W, N_("Shadowed Block"),
 					ShawdowedBlockMenu, par);
-	MenuAddHButton (2 * CELL_W, MENU_ROW (1), 4 * CELL_W, "Solid Block", SolidBlockMenu, par);
-	MenuAddHButton (9 * CELL_W, MENU_ROW (1), 4 * CELL_W, "Rising Block", RisingBlockMenu, par);
-	MenuAddHButton (2 * CELL_W, MENU_ROW (2), 4 * CELL_W, "Blastable Block",
+	MenuAddHButton (2 * CELL_W, MENU_ROW (1), 4 * CELL_W, N_("Solid Block"), SolidBlockMenu, par);
+	MenuAddHButton (9 * CELL_W, MENU_ROW (1), 4 * CELL_W, N_("Rising Block"), RisingBlockMenu, par);
+	MenuAddHButton (2 * CELL_W, MENU_ROW (2), 4 * CELL_W, N_("Blastable Block"),
 					BlastableBlockMenu, par);
-	MenuAddHButton (9 * CELL_W, MENU_ROW (2), 4 * CELL_W, "Blasted Block", BlastedBlockMenu, par);
-	MenuAddHButton (2 * CELL_W, MENU_ROW (3), 4 * CELL_W, "Extra Bomb", ExtraBlockBombMenu, par);
-	MenuAddHButton (9 * CELL_W, MENU_ROW (3), 4 * CELL_W, "Extra Range", ExtraBlockRangeMenu, par);
-	MenuAddHButton (2 * CELL_W, MENU_ROW (4), 4 * CELL_W, "Trap", BlockTrapMenu, par);
-	MenuAddHButton (9 * CELL_W, MENU_ROW (4), 4 * CELL_W, "Special Extra",
+	MenuAddHButton (9 * CELL_W, MENU_ROW (2), 4 * CELL_W, N_("Blasted Block"), BlastedBlockMenu, par);
+	MenuAddHButton (2 * CELL_W, MENU_ROW (3), 4 * CELL_W, N_("Extra Bomb"), ExtraBlockBombMenu, par);
+	MenuAddHButton (9 * CELL_W, MENU_ROW (3), 4 * CELL_W, N_("Extra Range"), ExtraBlockRangeMenu, par);
+	MenuAddHButton (2 * CELL_W, MENU_ROW (4), 4 * CELL_W, N_("Trap"), BlockTrapMenu, par);
+	MenuAddHButton (9 * CELL_W, MENU_ROW (4), 4 * CELL_W, N_("Special Extra"),
 					ExtraBlockSpecialMenu, par);
-	MenuAddHButton (2 * CELL_W, MENU_ROW (5), 4 * CELL_W, "Void Block", VoidBlockMenu, par);
+	MenuAddHButton (2 * CELL_W, MENU_ROW (5), 4 * CELL_W, N_("Void Block"), VoidBlockMenu, par);
 
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Abort", ExitGraphicsMenu, par));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Apply", ApplyGraphics, par);
+				  (3 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Abort"), ExitGraphicsMenu, par));
+	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Apply"), ApplyGraphics, par);
 	MenuSetDefault (MenuAddHButton
-					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Save", SaveGraphics, par));
+					(17 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Save"), SaveGraphics, par));
 	MenuSetLinks ();
 	/* that's all */
 	return XBFalse;
@@ -1540,14 +1540,14 @@ BuildColorsMenu (void *par)
 	MenuAddComboInt (2 * CELL_W, MENU_ROW (5), 3 * CELL_W, "Add B",
 					 3 * CELL_W / 2, &rgbs[blockSelected][2].blue, colorValueList);
 	MenuSetDefault (MenuAddHButton (2 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W,
-									"Return", CreateGraphicsMenu, par));
+									N_("Return"), CreateGraphicsMenu, par));
 	ppmList = CreateFileList (GAME_DATADIR "/image/block/", "ppm", XBFalse);
-	MenuAddHButton (3 * CELL_W, MENU_ROW (6), CELL_W * 6, "Change Block",
+	MenuAddHButton (3 * CELL_W, MENU_ROW (6), CELL_W * 6, N_("Change Block"),
 					BlockGraphicToolClicked, (void *)block);
-	MenuAddComboBool (3 * CELL_W, MENU_ROW (7), 5 * CELL_W, "Change Colors",
+	MenuAddComboBool (3 * CELL_W, MENU_ROW (7), 5 * CELL_W, N_("Change Colors"),
 					  2 * CELL_W, &useFg[blockSelected]);
 	GUI_DrawBlock (10, 9, blockSelected);
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, "Apply", ApplyGraphics, par);
+	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 3 * CELL_W, N_("Apply"), ApplyGraphics, par);
 
 	return XBFalse;
 }
@@ -1612,7 +1612,7 @@ CreateMapMenu (void *par)
 		}
 
 	}
-	MenuAddHButton ((BTNUM + 1) * CELL_W, MENU_ROW (10), CELL_W, "exit", ReturnFromMap, NULL);
+	MenuAddHButton ((BTNUM + 1) * CELL_W, MENU_ROW (10), CELL_W, N_("exit"), ReturnFromMap, NULL);
 
 	DrawMaze ();
 	GUI_DrawBlock (0, 13, 2);
@@ -1686,29 +1686,29 @@ CreateLevelMainMenu (void *par)
 {
 
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Level");
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP, 6 * CELL_W, "Edit Level Info", CreateInfoMenu, par);
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 1 * CELL_H, 6 * CELL_W, "Edit Shrink",
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Level"));
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP, 6 * CELL_W, N_("Edit Level Info"), CreateInfoMenu, par);
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 1 * CELL_H, 6 * CELL_W, N_("Edit Shrink"),
 					CreateShrinkMenu, par);
 
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 2 * CELL_H, 6 * CELL_W, "Edit Special Extras",
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 2 * CELL_H, 6 * CELL_W, N_("Edit Special Extras"),
 					CreateSpecialExtrasMenu, par);
 
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 3 * CELL_H, 6 * CELL_W, "Edit Bombs",
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 3 * CELL_H, 6 * CELL_W, N_("Edit Bombs"),
 					CreateBombsMenu, par);
 
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 4 * CELL_H, 6 * CELL_W, "Edit Graphics",
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 4 * CELL_H, 6 * CELL_W, N_("Edit Graphics"),
 					CreateGraphicsMenu, par);
 
-	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 5 * CELL_H, 6 * CELL_W, "Edit Map", CreateMapMenu,
+	MenuAddHButton (9 * CELL_W / 2, MENU_TOP + 5 * CELL_H, 6 * CELL_W, N_("Edit Map"), CreateMapMenu,
 					par);
 
 	MenuSetDefault (MenuAddHButton (3 * CELL_W / 2, MENU_BOTTOM,
 									4 * CELL_W, "Save", SaveLevel, par));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Save as ...", CreateSaveAsMenu, par);
+	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Save as ..."), CreateSaveAsMenu, par);
 
 	MenuSetAbort (MenuAddHButton (19 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Cancel", CreateEditMenu, par));
+								  4 * CELL_W, N_("Cancel"), CreateEditMenu, par));
 
 	MenuSetLinks ();
 	return XBFalse;
@@ -1780,9 +1780,9 @@ CreateLevel (void *par)
 	/* info */
 	section = DB_CreateSection (level, atomInfo);
 	DB_CreateEntryString ((DBSection *) section, atomGameMode, "R23456STDL");
-	DB_CreateEntryString ((DBSection *) section, atomHint, "Write something clever here");
-	DB_CreateEntryString ((DBSection *) section, atomAuthor, "My name");
-	DB_CreateEntryString ((DBSection *) section, atomName, "My new level");
+	DB_CreateEntryString ((DBSection *) section, atomHint, _("Write something clever here"));
+	DB_CreateEntryString ((DBSection *) section, atomAuthor, _("My name"));
+	DB_CreateEntryString ((DBSection *) section, atomName, _("My new level"));
 	DB_Store (level);
 	memset (mazeSave, 0, MAZE_H * MAZE_W);
 	init = 1;
@@ -1805,14 +1805,14 @@ CreateLoadLevelMenu (void *par)
 
 	MenuClear ();
 
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Load Level");
-	MenuAddString (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, "Level File:",
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Load Level"));
+	MenuAddString (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("Level File:"),
 				   4 * CELL_W, fileName, STRING_LENGTH);
 
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
-								  4 * CELL_W, "Abort", CreateEditMenu, par));
+								  4 * CELL_W, N_("Abort"), CreateEditMenu, par));
 	MenuSetDefault (MenuAddHButton (17 * CELL_W / 2, MENU_BOTTOM,
-									4 * CELL_W, "Ok", LoadLevel, par));
+									4 * CELL_W, N_("Ok"), LoadLevel, par));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -1823,12 +1823,12 @@ XBBool
 CreateEditMenu (void *par)
 {
 	MenuClear ();
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Edit Levels");
-	MenuAddHButton (9 * CELL_W / 2, MENU_ROW (0), 6 * CELL_W, "Create New Level", CreateLevel, par);
+	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Levels"));
+	MenuAddHButton (9 * CELL_W / 2, MENU_ROW (0), 6 * CELL_W, N_("Create New Level"), CreateLevel, par);
 	MenuAddHButton (9 * CELL_W / 2, MENU_ROW (1),
-					6 * CELL_W, "Load Existing Level", CreateLoadLevelMenu, par);
+					6 * CELL_W, N_("Load Existing Level"), CreateLoadLevelMenu, par);
 	MenuSetAbort (MenuAddHButton (9 * CELL_W / 2, MENU_BOTTOM,
-								  6 * CELL_W, "Extras Menu", CreateExtrasMenu, par));
+								  6 * CELL_W, N_("Extras Menu"), CreateExtrasMenu, par));
 
 	/* return and escape */
 	MenuSetLinks ();

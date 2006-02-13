@@ -285,12 +285,12 @@ MenuCreateStatHeader (int x, int y, int w, const char *title)
 	XBMenuTableItem *table = CreateTableItem (x, y, w, NULL, NULL, NULL, NULL, 6);
 	/* set cells ... */
 	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, w - 6 * CELL_W - 2, title);
-	SetTableCell (table, 1, FF_Boxed | FF_Right, w - 1 - 12 * CELL_W / 2, CELL_W, "Score");
+	SetTableCell (table, 1, FF_Boxed | FF_Right, w - 1 - 12 * CELL_W / 2, CELL_W, N_("Score"));
 	SetTableCell (table, 2, FF_Boxed | FF_Right, w - 1 - 10 * CELL_W / 2, 3 * CELL_W / 2,
-				  "Avg. Score");
-	SetTableCell (table, 3, FF_Boxed | FF_Right, w - 1 - 7 * CELL_W / 2, CELL_W, "# Won");
-	SetTableCell (table, 4, FF_Boxed | FF_Right, w - 1 - 5 * CELL_W / 2, 3 * CELL_W / 2, "%% Won");
-	SetTableCell (table, 5, FF_Boxed | FF_Right, w - 1 - 2 * CELL_W / 2, CELL_W, "# Total");
+				  N_("Avg. Score"));
+	SetTableCell (table, 3, FF_Boxed | FF_Right, w - 1 - 7 * CELL_W / 2, CELL_W, N_("# Won"));
+	SetTableCell (table, 4, FF_Boxed | FF_Right, w - 1 - 5 * CELL_W / 2, 3 * CELL_W / 2, N_("%% Won"));
+	SetTableCell (table, 5, FF_Boxed | FF_Right, w - 1 - 2 * CELL_W / 2, CELL_W, N_("# Total"));
 	/* --- */
 	return &table->item;
 }								/* MenuCreateStatHeader */
@@ -331,11 +331,11 @@ MenuCreateCentralHeader (int x, int y, int w, const char *title)
 	XBMenuTableItem *table = CreateTableItem (x, y, w, NULL, NULL, NULL, NULL, 6);
 	/* set cells ... */
 	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, w - 6 * CELL_W - 2, title);
-	SetTableCell (table, 1, FF_Boxed | FF_Right, w - 1 - 12 * CELL_W / 2, 3 * CELL_W / 2, "Rating");
-	SetTableCell (table, 2, FF_Boxed | FF_Right, w - 1 - 9 * CELL_W / 2, CELL_W, "Rank");
-	SetTableCell (table, 3, FF_Boxed | FF_Right, w - 1 - 7 * CELL_W / 2, CELL_W, "# Won");
-	SetTableCell (table, 4, FF_Boxed | FF_Right, w - 1 - 5 * CELL_W / 2, 3 * CELL_W / 2, "%% Won");
-	SetTableCell (table, 5, FF_Boxed | FF_Right, w - 1 - 2 * CELL_W / 2, CELL_W, "# Total");
+	SetTableCell (table, 1, FF_Boxed | FF_Right, w - 1 - 12 * CELL_W / 2, 3 * CELL_W / 2, N_("Rating"));
+	SetTableCell (table, 2, FF_Boxed | FF_Right, w - 1 - 9 * CELL_W / 2, CELL_W, N_("Rank"));
+	SetTableCell (table, 3, FF_Boxed | FF_Right, w - 1 - 7 * CELL_W / 2, CELL_W, N_("# Won"));
+	SetTableCell (table, 4, FF_Boxed | FF_Right, w - 1 - 5 * CELL_W / 2, 3 * CELL_W / 2, N_("%% Won"));
+	SetTableCell (table, 5, FF_Boxed | FF_Right, w - 1 - 2 * CELL_W / 2, CELL_W, N_("# Total"));
 	/* --- */
 	return &table->item;
 }								/* MenuCreateCentralHeader */
@@ -369,8 +369,8 @@ MenuCreateInfoHeader (int x, int y, int w, const char *title)
 {
 	XBMenuTableItem *table = CreateTableItem (x, y, w, NULL, NULL, NULL, NULL, 2);
 	/* set cells ... */
-	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, w - 6 * CELL_W - 2, "Parameter");
-	SetTableCell (table, 1, FF_Boxed | FF_Left, w - 1 - 12 * CELL_W / 2, 12 * CELL_W / 2, "Value");
+	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, w - 6 * CELL_W - 2, N_("Parameter"));
+	SetTableCell (table, 1, FF_Boxed | FF_Left, w - 1 - 12 * CELL_W / 2, 12 * CELL_W / 2, N_("Value"));
 	/* --- */
 	return &table->item;
 }								/* MenuCreateInfoHeader */
@@ -403,10 +403,10 @@ MenuCreateDemoHeader (int x, int y, int w)
 {
 	XBMenuTableItem *table = CreateTableItem (x, y, w, NULL, NULL, NULL, NULL, 3);
 	/* set cells */
-	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, 5 * CELL_W / 2, "Date & Time");
-	SetTableCell (table, 1, FF_Boxed | FF_Left, 1 + 5 * CELL_W / 2, (w - 4 * CELL_W - 2), "Level");
+	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, 5 * CELL_W / 2, N_("Date & Time"));
+	SetTableCell (table, 1, FF_Boxed | FF_Left, 1 + 5 * CELL_W / 2, (w - 4 * CELL_W - 2), N_("Level"));
 	SetTableCell (table, 2, FF_Boxed | FF_Center, w - 1 - 3 * CELL_W / 2, 3 * CELL_W / 2,
-				  "#players");
+				  N_("#players"));
 	/* --- */
 	return &table->item;
 }								/* MenuCreateDemoHeader */
@@ -439,14 +439,14 @@ MenuCreateGameHeader (int x, int y, int w)
 {
 	XBMenuTableItem *table = CreateTableItem (x, y, w, NULL, NULL, NULL, NULL, 7);
 	/* set cells */
-	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, w - 2 - 16 * CELL_W / 2, "Game");
-	SetTableCell (table, 1, FF_Boxed | FF_Center, w - 1 - 16 * CELL_W / 2, 11 * CELL_W / 4, "Host");
-	SetTableCell (table, 2, FF_Boxed | FF_Center, w - 1 - 21 * CELL_W / 4, 2 * CELL_W / 2, "Ping");
+	SetTableCell (table, 0, FF_Boxed | FF_Left, 1, w - 2 - 16 * CELL_W / 2, N_("Game"));
+	SetTableCell (table, 1, FF_Boxed | FF_Center, w - 1 - 16 * CELL_W / 2, 11 * CELL_W / 4, N_("Host"));
+	SetTableCell (table, 2, FF_Boxed | FF_Center, w - 1 - 21 * CELL_W / 4, 2 * CELL_W / 2, N_("Ping"));
 	SetTableCell (table, 3, FF_Boxed | FF_Center, w - 1 - 17 * CELL_W / 4, 5 * CELL_W / 4,
-				  "Version");
-	SetTableCell (table, 4, FF_Boxed | FF_Center, w - 1 - 6 * CELL_W / 2, 2 * CELL_W / 2, "#lives");
-	SetTableCell (table, 5, FF_Boxed | FF_Center, w - 1 - 4 * CELL_W / 2, 2 * CELL_W / 2, "#wins");
-	SetTableCell (table, 6, FF_Boxed | FF_Center, w - 1 - 2 * CELL_W / 2, 2 * CELL_W / 2, "FPS");
+				  N_("Version"));
+	SetTableCell (table, 4, FF_Boxed | FF_Center, w - 1 - 6 * CELL_W / 2, 2 * CELL_W / 2, N_("#lives"));
+	SetTableCell (table, 5, FF_Boxed | FF_Center, w - 1 - 4 * CELL_W / 2, 2 * CELL_W / 2, N_("#wins"));
+	SetTableCell (table, 6, FF_Boxed | FF_Center, w - 1 - 2 * CELL_W / 2, 2 * CELL_W / 2, N_("FPS"));
 	/* --- */
 	return &table->item;
 }								/* MenuCreateGameHeader */

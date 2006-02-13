@@ -366,7 +366,7 @@ static const char *
 LevelAtomToName (XBAtom atom)
 {
 	if (atomTotal == atom) {
-		return "All Levels";
+		return N_("All Levels");
 	}
 	else {
 		return GetLevelNameByAtom (atom);
@@ -380,10 +380,10 @@ static const char *
 PlayerAtomToName (XBAtom atom)
 {
 	if (atom == atomDrawGame) {
-		return "Draw Games";
+		return N_("Draw Games");
 	}
 	else if (atom == atomOutOfTime) {
-		return "Out of Time";
+		return N_("Out of Time");
 	}
 	else {
 		return NULL;
