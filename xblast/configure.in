@@ -24,6 +24,9 @@ case "${target_os}" in
   solaris*)
     LDFLAGS="$LDFLAGS -lX11 -lsocket -lnsl"
     ;;
+  cygwin*)
+    LDFLAGS="$LDFLAGS $LIBINTL"
+    ;;
 esac
 AC_TYPE_PID_T
 AC_TYPE_SIZE_T
