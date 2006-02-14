@@ -65,7 +65,6 @@ static unsigned explOldDirty;
 
 static unsigned redrawMaze[MAZE_H];
 static unsigned redrawStat[STAT_H + 1];
-static Sprite *bombSprites[MAZE_W][MAZE_H];
 
 static BMMapTile maze[MAZE_W + 1][MAZE_H + 1];
 static BMMapTile extra[MAZE_W][MAZE_H];
@@ -1039,9 +1038,9 @@ SetMazeBlock (int x, int y, BMMapTile block)
 		break;
 	default:
 		if (mapMode) {
-			if (bombSprites[x][y]) {
-				DeleteSprite (bombSprites[x][y]);
-				bombSprites[x][y] = NULL;
+			if (bombSprite[x][y]) {
+				DeleteSprite (bombSprite[x][y]);
+				bombSprite[x][y] = NULL;
 			}
 		}
 		maze[x][y] = block;
