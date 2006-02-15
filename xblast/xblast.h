@@ -33,7 +33,6 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <string.h>
-#include <libintl.h>
 #include <math.h>
 #include <assert.h>
 #include <ctype.h>
@@ -358,8 +357,14 @@ typedef enum
 #include "timeval.h"
 
 /* i18n */
+#ifdef ENABLE_NLS
 #include <libintl.h>
 #include <locale.h>
 #define _(String) gettext (String)
 #define gettext_noop(String) String
 #define N_(String) gettext_noop (String)
+#else
+#define _(String) String
+#define N_(String) String
+#define gettext(String) String
+#endif
