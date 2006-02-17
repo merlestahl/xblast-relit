@@ -633,7 +633,7 @@ Socket_Send (const XBSocket * pSocket, const void *buf, size_t len)
 			return XB_SOCKET_WOULD_BLOCK;
 		}
 		else {
-			Dbg_Socket ("send error %u on fd=%u\n", pSocket->fd);
+			Dbg_Socket ("send error on fd=%u\n", pSocket->fd);
 			return XB_SOCKET_ERROR;
 		}
 	}
@@ -733,7 +733,7 @@ Socket_ReceiveFrom (XBSocket * pSocket, void *buf, size_t len, const char **host
 			}
 		}
 	}
-	Dbg_Socket ("received %u bytes on fd=%u from %s:%u\n", numRead, pSocket->fd, *host, *port);
+	Dbg_Socket ("received %lu bytes on fd=%u from %s:%u\n", (unsigned long)numRead, pSocket->fd, *host, *port);
 	return numRead;
 }								/* Socket_ReceiveFrom */
 

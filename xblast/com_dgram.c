@@ -147,7 +147,7 @@ HandleFrames (XBCommDgram * dComm, unsigned gameTime, const unsigned char *data,
 	/* this frame is in the future ... */
 	assert (NULL != dComm->infoFunc);
 	if (gameTime > dComm->expect) {
-		Dbg_Out ("DGRAM: handle frames %d-%d lost\n", dComm->expect, gameTime - 1);
+		Dbg_Out ("DGRAM: handle frames %ld-%d lost\n", (unsigned long)dComm->expect, gameTime - 1);
 		if ((*dComm->infoFunc) (dComm, XBDI_LOSS)) {
 			return;
 		}

@@ -679,7 +679,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	}
 	/* check if player is requested out, no mode change */
 	if (state == XBTS_Out) {
-		Dbg_Server ("setting player %u(%u) out\n");
+		Dbg_Server ("setting player %u(%u) out\n", host, player);
 		Server_ReceiveTeamState (host, player, state);
 		return;
 	}

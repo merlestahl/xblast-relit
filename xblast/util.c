@@ -760,7 +760,7 @@ ReadRawFile (const char *path, const char *filename, size_t * len)
 	}
 	*len = statBuf.st_size;
 #ifdef DEBUG
-	fprintf (stderr, "length of file \"%s/%s.%s\" is %u\n", path, filename, "raw", *len);
+	fprintf (stderr, "length of file \"%s/%s.%s\" is %lu\n", path, filename, "raw", (unsigned long)*len);
 #endif
 	/* allocate buffer */
 	if (NULL == (buf = malloc (*len))) {

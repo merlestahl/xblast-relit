@@ -144,7 +144,7 @@ EventQuery (XBCommBrowse * bComm, XBBrowseEvent ev)
 		Dbg_Query ("browse shutdown complete for #%u\n", id);
 		break;
 	default:
-		Dbg_Query ("unknown browse event on #%u, ignoring!\n");
+		Dbg_Query ("unknown browse event on #%u, ignoring!\n", ev);
 	}
 	return XBFalse;
 }								/* EventQuery */

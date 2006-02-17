@@ -1067,11 +1067,11 @@ Client_StartQuery (void)
 			NULL != (query[j] =
 					 Query_CreateComm (i, inter[i].addrDevice, inter[i].addrBroadcast, 16168,
 									   XBTrue))) {
-			Dbg_Client ("starting LAN query on #%u to %s\n", i, inter[i].addrBroadcast);
+			Dbg_Client ("starting LAN query on #%lu to %s\n", (unsigned long)i, inter[i].addrBroadcast);
 			j++;
 		}
 		else {
-			Dbg_Client ("failed to start LAN query on #%u to %s\n", i, inter[i].addrBroadcast);
+			Dbg_Client ("failed to start LAN query on #%lu to %s\n", (unsigned long)i, inter[i].addrBroadcast);
 		}
 	}
 	Client_RestartQuery ();
