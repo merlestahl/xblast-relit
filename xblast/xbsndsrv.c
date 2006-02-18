@@ -29,6 +29,8 @@
  *
  */
 
+#include "config.h"
+
 #if defined(XBLAST_SOUND)
 
 #define _SOUND_C_
@@ -45,6 +47,7 @@
 #include <sys/time.h>
 
 #ifdef __sun__
+
 /* format for pids on sun */
 #define PID_FORMAT "%lu"
 /* needed for bzero(), open()*/
@@ -57,16 +60,24 @@
 #include <sys/audioio.h>
 #include <sys/stropts.h>
 #endif
+
 #else
+
 /* format for pids, non-sun */
 #define PID_FORMAT "%u"
 /* non-sun audio includes */
-#ifdef __FreeBSD__
+#ifdef HAVE_SYS_SOUNDCARD_H
+#include <sys/soundcard.h>
+#endif
+#ifdef HAVE_MACHINE_SOUNDCARD_H
 #include <machine/soundcard.h>
-#else
+#endif
+#ifdef HAVE_LINUX_SOUNDCARD_H
 #include <linux/soundcard.h>
 #endif
+
 #endif
+
 #include <signal.h>
 
 #include "xblast.h"
