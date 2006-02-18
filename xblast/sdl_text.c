@@ -76,7 +76,7 @@ InitFonts (void)
 	/*
 	 * Initialize SDL_ttf library
 	 */
-	printf ("Initialising font...");
+	Dbg_Out ("Initialising font...");
 
 	/* Initialize the TTF library */
 	if (TTF_Init () != 0) {
@@ -84,7 +84,7 @@ InitFonts (void)
 				 __FUNCTION__, TTF_GetError ());
 		return (XBFalse);
 	}
-	printf ("OK!\n");
+	Dbg_Out ("OK!\n");
 	atexit (TTF_Quit);
 
 	/* get config */
@@ -150,7 +150,6 @@ GUI_DrawSimpleTextbox (const char *text_in, unsigned flags, const BMRectangle * 
 
 	// text_surface = RenderOutlineText(font, text, fgColor, bgColor, 3);
 	if (text_surface == NULL) {
-		printf ("GUI_DrawSimpleTextbox error: %s\n", TTF_GetError ());
 		fprintf (stderr, "GUI_DrawSimpleTextbox error: %s\n", TTF_GetError ());
 	}
 	SDL_FillRect (surface, NULL, SDL_MapRGB (surface->format, 0x0, 0x0, 0x0));

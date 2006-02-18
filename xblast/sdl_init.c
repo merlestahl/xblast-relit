@@ -53,7 +53,7 @@ LoadIconSurface (char *file, Uint8 ** maskp)
 
 	/* Create the mask */
 	pixels = (Uint8 *) icon->pixels;
-	printf ("Transparent pixel: (%d,%d,%d)\n",
+	Dbg_Out ("Transparent pixel: (%d,%d,%d)\n",
 			icon->format->palette->colors[*pixels].r,
 			icon->format->palette->colors[*pixels].g, icon->format->palette->colors[*pixels].b);
 	mlen = (icon->w * icon->h + 7) / 8;
@@ -94,11 +94,11 @@ HotKey_ToggleFullScreen (void)
 
 	screen = SDL_GetVideoSurface ();
 	if (SDL_WM_ToggleFullScreen (screen)) {
-		printf ("Toggled fullscreen mode - now %s\n",
+		Dbg_Out ("Toggled fullscreen mode - now %s\n",
 				(screen->flags & SDL_FULLSCREEN) ? "fullscreen" : "windowed");
 	}
 	else {
-		printf ("Unable to toggle fullscreen mode\n");
+		Dbg_Out ("Unable to toggle fullscreen mode\n");
 	}
 }
 
@@ -107,27 +107,27 @@ HotKey_ToggleGrab (void)
 {
 	SDL_GrabMode mode;
 
-	printf ("Ctrl-G: toggling input grab!\n");
+	Dbg_Out ("Ctrl-G: toggling input grab!\n");
 	mode = SDL_WM_GrabInput (SDL_GRAB_QUERY);
 	if (mode == SDL_GRAB_ON) {
-		printf ("Grab was on\n");
+		Dbg_Out ("Grab was on\n");
 	}
 	else {
-		printf ("Grab was off\n");
+		Dbg_Out ("Grab was off\n");
 	}
 	mode = SDL_WM_GrabInput (mode ? SDL_GRAB_OFF : SDL_GRAB_ON);
 	if (mode == SDL_GRAB_ON) {
-		printf ("Grab is now on\n");
+		Dbg_Out ("Grab is now on\n");
 	}
 	else {
-		printf ("Grab is now off\n");
+		Dbg_Out ("Grab is now off\n");
 	}
 }
 
 static void
 HotKey_Iconify (void)
 {
-	printf ("Ctrl-Z: iconifying window!\n");
+	Dbg_Out ("Ctrl-Z: iconifying window!\n");
 	SDL_WM_IconifyWindow ();
 }
 
@@ -136,7 +136,7 @@ HotKey_Quit (void)
 {
 	SDL_Event event;
 
-	printf ("Posting internal quit request\n");
+	Dbg_Out ("Posting internal quit request\n");
 	event.type = SDL_USEREVENT;
 	SDL_PushEvent (&event);
 }
@@ -150,18 +150,18 @@ FilterEvents (const SDL_Event * event)
 
 	case SDL_ACTIVEEVENT:
 		/* See what happened */
-		printf ("App %s ", event->active.gain ? "gained" : "lost");
+		Dbg_Out ("App %s ", event->active.gain ? "gained" : "lost");
 		if (event->active.state & SDL_APPACTIVE)
-			printf ("active ");
+			Dbg_Out ("active ");
 		if (event->active.state & SDL_APPMOUSEFOCUS)
-			printf ("mouse ");
+			Dbg_Out ("mouse ");
 		if (event->active.state & SDL_APPINPUTFOCUS)
-			printf ("input ");
-		printf ("focus\n");
+			Dbg_Out ("input ");
+		Dbg_Out ("focus\n");
 
 		/* See if we are iconified or restored */
 		if (event->active.state & SDL_APPACTIVE) {
-			printf ("App has been %s\n", event->active.gain ? "restored" : "iconified");
+			Dbg_Out ("App has been %s\n", event->active.gain ? "restored" : "iconified");
 		}
 		return (0);
 
@@ -172,7 +172,7 @@ FilterEvents (const SDL_Event * event)
 			visible = !visible;
 			SDL_ShowCursor (visible);
 		}
-		printf ("Mouse button %d has been %s\n",
+		Dbg_Out ("Mouse button %d has been %s\n",
 				event->button.button,
 				(event->button.state == SDL_PRESSED) ? "pressed" : "released");
 		return (0);
@@ -180,7 +180,7 @@ FilterEvents (const SDL_Event * event)
 		/* Show relative mouse motion */
 	case SDL_MOUSEMOTION:
 #if 0
-		printf ("Mouse relative motion: {%d,%d}\n", event->motion.xrel, event->motion.yrel);
+		Dbg_Out ("Mouse relative motion: {%d,%d}\n", event->motion.xrel, event->motion.yrel);
 #endif
 		return (0);
 
@@ -207,10 +207,10 @@ FilterEvents (const SDL_Event * event)
 	case SDL_QUIT:
 		if (!reallyquit) {
 			reallyquit = 1;
-			printf ("Quit requested\n");
+			Dbg_Out ("Quit requested\n");
 			return (0);
 		}
-		printf ("Quit demanded\n");
+		Dbg_Out ("Quit demanded\n");
 		return (1);
 
 		/* This will never happen because events queued directly
@@ -231,16 +231,16 @@ SetVideoMode (int w, int h)
 	/* screen is a global variable defined in sdl_common.c */
 	screen = SDL_SetVideoMode (w, h, video_bpp, video_flags);
 	if (screen == NULL) {
-		fprintf (stderr, "Couldn't set %dx%dx%d video mode: %s\n",
+		Dbg_Out (stderr, "Couldn't set %dx%dx%d video mode: %s\n",
 				 w, h, video_bpp, SDL_GetError ());
 		return (-1);
 	}
 
 	if (!screen->flags) {
-		printf ("No hardware support.\n");
+		Dbg_Out ("No hardware support.\n");
 	}
 
-	printf ("Running in %s mode\n", screen->flags & SDL_FULLSCREEN ? "fullscreen" : "windowed");
+	Dbg_Out ("Running in %s mode\n", screen->flags & SDL_FULLSCREEN ? "fullscreen" : "windowed");
 
 	return (0);
 }
@@ -261,34 +261,34 @@ InitDisplay (void)
 	atexit (SDL_Quit);
 
 	videoInfo = SDL_GetVideoInfo ();
-	printf ("Hardware available:...............................%s\n",
+	Dbg_Out ("Hardware available:...............................%s\n",
 			videoInfo->hw_available ? "yes" : "no");
-	printf ("Window manager_available:.........................%s\n",
+	Dbg_Out ("Window manager_available:.........................%s\n",
 			videoInfo->wm_available ? "yes" : "no");
-	printf ("Hardware to hardware blits accelerated?:..........%s\n",
+	Dbg_Out ("Hardware to hardware blits accelerated?:..........%s\n",
 			videoInfo->blit_hw ? "yes" : "no");
-	printf ("Hardware to hardware colorkey blits accelerated?:.%s\n",
+	Dbg_Out ("Hardware to hardware colorkey blits accelerated?:.%s\n",
 			videoInfo->blit_hw_CC ? "yes" : "no");
-	printf ("Hardware to hardware alpha blits accelerated?:....%s\n",
+	Dbg_Out ("Hardware to hardware alpha blits accelerated?:....%s\n",
 			videoInfo->blit_hw_A ? "yes" : "no");
-	printf ("Software to hardware blits accelerated?:..........%s\n",
+	Dbg_Out ("Software to hardware blits accelerated?:..........%s\n",
 			videoInfo->blit_sw ? "yes" : "no");
-	printf ("Software to hardware colorkey blits accelerated?:.%s\n",
+	Dbg_Out ("Software to hardware colorkey blits accelerated?:.%s\n",
 			videoInfo->blit_sw_CC ? "yes" : "no");
-	printf ("Software to hardware alpha blits accelerated?:....%s\n",
+	Dbg_Out ("Software to hardware alpha blits accelerated?:....%s\n",
 			videoInfo->blit_sw_A ? "yes" : "no");
-	printf ("Color fills accelerated?:.........................%s\n",
+	Dbg_Out ("Color fills accelerated?:.........................%s\n",
 			videoInfo->blit_fill ? "yes" : "no");
-	printf ("Total amount of video memory in Kilobytes:........%d\n", videoInfo->video_mem);
+	Dbg_Out ("Total amount of video memory in Kilobytes:........%d\n", videoInfo->video_mem);
 
-	printf ("Display pixel format:\n");
-	printf ("  Bits per pixel:.%d\n", videoInfo->vfmt->BitsPerPixel);
-	printf ("  Rmask:..........%08x\n", videoInfo->vfmt->Rmask);
-	printf ("  Gmask:..........%08x\n", videoInfo->vfmt->Gmask);
-	printf ("  Bmask:..........%08x\n", videoInfo->vfmt->Bmask);
-	printf ("  Amask:..........%08x\n", videoInfo->vfmt->Amask);
-	printf ("  Colorkey:.......%08x\n", videoInfo->vfmt->colorkey);
-	printf ("  Alpha:..........%08x\n", videoInfo->vfmt->alpha);
+	Dbg_Out ("Display pixel format:\n");
+	Dbg_Out ("  Bits per pixel:.%d\n", videoInfo->vfmt->BitsPerPixel);
+	Dbg_Out ("  Rmask:..........%08x\n", videoInfo->vfmt->Rmask);
+	Dbg_Out ("  Gmask:..........%08x\n", videoInfo->vfmt->Gmask);
+	Dbg_Out ("  Bmask:..........%08x\n", videoInfo->vfmt->Bmask);
+	Dbg_Out ("  Amask:..........%08x\n", videoInfo->vfmt->Amask);
+	Dbg_Out ("  Colorkey:.......%08x\n", videoInfo->vfmt->colorkey);
+	Dbg_Out ("  Alpha:..........%08x\n", videoInfo->vfmt->alpha);
 
 	/* Try Hardware surfaces if available. */
 	video_flags |= (videoInfo->hw_available ? SDL_HWSURFACE : SDL_SWSURFACE);
