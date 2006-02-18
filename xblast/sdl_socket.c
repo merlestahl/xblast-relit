@@ -23,10 +23,25 @@
 
 #include "xblast.h"
 
-#include "x11_socket.h"
 #include "socket.h"
 
-#include "x11_common.h"
+//#include "x11_common.h"
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/wait.h>
+#ifdef HAVE_FCNTL_H
+#include <fcntl.h>
+#else
+#include <sys/fcntl.h>
+#endif
+#include <netdb.h>
+#include <netinet/in.h>
+#include <signal.h>
+#include <net/if.h>
+#include <sys/ioctl.h>
+#if defined (sun)
+#include <sys/sockio.h>
+#endif
 
 /*
  * local constants
@@ -70,10 +85,8 @@ struct _xb_socket
  * local variables
  */
 static int socketMax = 0;		/* current max */
-static int socketX11 = -1;		/* x11 socket */
 static fd_set socketReadSet;	/* current read set */
 static fd_set socketWriteSet;	/* current write set */
-static fd_set fdJoystickSet;	/* current joystick set */
 
 /* interface list */
 static XBSocketInterface *inter = NULL;
@@ -183,9 +196,9 @@ DebugInterfaceData (const struct ifconf *ifConf)
 }								/* DebugInterfaceData */
 #endif
 
-/*******************
- * socket managing *
- *******************/
+/*********************
+ * socket management *
+ *********************/
 
 /*
  * initialisation routine
@@ -203,8 +216,7 @@ Socket_Init (void)
 	/* clear fd_Set for sockets */
 	FD_ZERO (&socketReadSet);
 	FD_ZERO (&socketWriteSet);
-	FD_ZERO (&fdJoystickSet);
-	Dbg_Socket ("initializing socket managing\n");
+	Dbg_Socket ("initializing socket management\n");
 	return XBTrue;
 }								/* Socket_Init */
 
@@ -738,7 +750,8 @@ Socket_ReceiveFrom (XBSocket * pSocket, void *buf, size_t len, const char **host
 			}
 		}
 	}
-	Dbg_Socket ("received %lu bytes on fd=%u from %s:%u\n", (unsigned long)numRead, pSocket->fd, *host, *port);
+	Dbg_Socket ("received %lu bytes on fd=%u from %s:%u\n", (unsigned long)numRead, pSocket->fd,
+				*host, *port);
 	return numRead;
 }								/* Socket_ReceiveFrom */
 
@@ -756,12 +769,12 @@ GetInterfaceConfig (int fd)
 	char *buf = NULL;
 	struct ifconf *ifconf;
 
-	ifconf = malloc(sizeof(struct ifconf));
-	assert(ifconf);
+	ifconf = malloc (sizeof (struct ifconf));
+	assert (ifconf);
 
 	lastLen = 0;
 
-	for (len = 10 * sizeof (struct ifreq); ; len += 10 * sizeof (struct ifreq)) {
+	for (len = 10 * sizeof (struct ifreq);; len += 10 * sizeof (struct ifreq)) {
 		/* alloc buffer to receive data */
 		buf = calloc (1, len);
 		assert (NULL != buf);
@@ -772,7 +785,7 @@ GetInterfaceConfig (int fd)
 		if (-1 == ioctl (fd, SIOCGIFCONF, ifconf)) {
 			if (errno != EINVAL || lastLen != 0) {
 				free (buf);
-				free(ifconf);
+				free (ifconf);
 				return NULL;
 			}
 		}
@@ -788,7 +801,7 @@ GetInterfaceConfig (int fd)
 		free (buf);
 	}
 
-	free(ifconf);
+	free (ifconf);
 	return NULL;
 }								/* GetInterfaceConfig */
 
@@ -805,11 +818,11 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
 
 	/* TODO: the previous code seemed to think we could get AF_INET6
 	 * addresses. In that case, ifreq might be too small to hold IPv6
-	 * addresses on some platforms. */ 
-	
-	strcpy(ifreq.ifr_name, ifname);
-    ifreq.ifr_addr.sa_family = AF_INET;
-    if (ioctl(fd, SIOCGIFADDR, &ifreq) == -1) {
+	 * addresses on some platforms. */
+
+	strcpy (ifreq.ifr_name, ifname);
+	ifreq.ifr_addr.sa_family = AF_INET;
+	if (ioctl (fd, SIOCGIFADDR, &ifreq) == -1) {
 		Dbg_Out ("SIOCGIFADDR failed for interface %s, rejecting\n", ifname);
 		return XBFalse;
 	}
@@ -817,8 +830,8 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
 	inetDevice = *(struct sockaddr_in *)&ifreq.ifr_addr;
 
 	/* get flags */
-	strcpy(ifreq.ifr_name, ifname);
-    ifreq.ifr_addr.sa_family = AF_INET;
+	strcpy (ifreq.ifr_name, ifname);
+	ifreq.ifr_addr.sa_family = AF_INET;
 	if (ioctl (fd, SIOCGIFFLAGS, &ifreq) == -1) {
 		Dbg_Out ("failed to get flags for interface %s, rejecting\n", ifname);
 		return XBFalse;
@@ -827,11 +840,12 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
 
 	/* try to get broadcast adress */
 	if (IFF_BROADCAST & flags) {
-		strcpy(ifreq.ifr_name, ifname);
+		strcpy (ifreq.ifr_name, ifname);
 		ifreq.ifr_addr.sa_family = AF_INET;
 		if (-1 != (ioctl (fd, SIOCGIFBRDADDR, &ifreq))) {
 			inetBroadcast = *(struct sockaddr_in *)&ifreq.ifr_broadaddr;
-		} else {
+		}
+		else {
 			flags &= ~IFF_BROADCAST;
 		}
 	}
@@ -851,7 +865,8 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
 	/* store data */
 	pInter->name = DupString (ifname);
 	pInter->addrDevice = DupString (inet_ntoa (inetDevice.sin_addr));
-	pInter->addrBroadcast = flags & IFF_BROADCAST ? DupString (inet_ntoa (inetBroadcast.sin_addr)) : NULL;
+	pInter->addrBroadcast =
+		flags & IFF_BROADCAST ? DupString (inet_ntoa (inetBroadcast.sin_addr)) : NULL;
 
 	return XBTrue;
 }								/* GetSingleInterface */
@@ -880,7 +895,7 @@ Socket_GetInterfaces (size_t * pNum)
 	}
 
 	/* get config */
-	ifconf = GetInterfaceConfig(fd);
+	ifconf = GetInterfaceConfig (fd);
 	if (ifconf == NULL) {
 		Dbg_Socket ("failed to get interface data\n");
 		goto Error;
@@ -896,7 +911,7 @@ Socket_GetInterfaces (size_t * pNum)
 	}
 
 	/* now walk through buffer */
-	for (cur = 0; cur  <maxInter; cur++) {
+	for (cur = 0; cur < maxInter; cur++) {
 		struct ifreq *ifreq = &ifconf->ifc_req[cur];
 
 		Dbg_Out ("### interface %s ###\n", ifreq->ifr_name);
@@ -914,11 +929,11 @@ Socket_GetInterfaces (size_t * pNum)
 	*pNum = numInter;
 	return inter;
 
- Error:
+  Error:
 	if (ifconf) {
 		if (ifconf->ifc_buf)
 			free (ifconf->ifc_buf);
-		free(ifconf);
+		free (ifconf);
 	}
 
 	if (-1 != fd) {
@@ -931,38 +946,6 @@ Socket_GetInterfaces (size_t * pNum)
 	return NULL;
 }								/* Socket_GetInterfaces */
 
-/*******************
- * special sockets *
- *******************/
-
-/*
- * register a socket as x11
- */
-void
-RegisterDisplay (int fd)
-{
-	if (fd > socketMax) {
-		socketMax = fd;
-	}
-	FD_SET (fd, &socketReadSet);
-	socketX11 = fd;
-	Dbg_Socket ("x11 socket registered as fd=%u\n", fd);
-}								/* RegisterDisplay */
-
-/*
- * register a socket as joystick
- */
-void
-RegisterJoystick (int fd)
-{
-	if (fd > socketMax) {
-		socketMax = fd;
-	}
-	FD_SET (fd, &socketReadSet);
-	FD_SET (fd, &fdJoystickSet);
-	Dbg_Socket ("joystick socket registered as fd=%u\n", fd);
-}								/* RegisterJoystick */
-
 /*****************
  * socket events *
  *****************/
@@ -970,48 +953,26 @@ RegisterJoystick (int fd)
 /*
  * handle select
  */
-XBBool
-SelectSockets (XBKeyboardMode kbMode, struct timeval *timeout)
+void
+SelectSockets (struct timeval *timeout)
 {
-	XBBool xEvents = XBFalse;
 	int fd;
 	fd_set rdfs;
 	fd_set wrfs;
 
-	/* now poll X11 and other sockets */
-	memcpy (&rdfs, &socketReadSet, sizeof (fd_set));
-	memcpy (&wrfs, &socketWriteSet, sizeof (fd_set));
+	/* poll network sockets */
+	rdfs = socketReadSet;
+	wrfs = socketWriteSet;
 	select (socketMax + 1, &rdfs, &wrfs, NULL, timeout);
+
 	/* check each socket */
 	for (fd = 0; fd <= socketMax; fd++) {
 		/* socket is readable */
 		if (FD_ISSET (fd, &rdfs)) {
-			if (fd == socketX11) {
-				xEvents = XBTrue;
-			}
-			else if (FD_ISSET (fd, &fdJoystickSet)) {
-				switch (kbMode) {
-				case KB_XBLAST:
-					HandleXBlastJoystick (fd);
-					break;
-				case KB_MENU:
-					HandleMenuJoystick (fd);
-					break;
-				default:
-					break;
-				}
-			}
-			else {
-				CommReadable (fd);
-			}
+			CommReadable (fd);
 		}
 		if (FD_ISSET (fd, &wrfs)) {
 			CommWriteable (fd);
 		}
 	}
-	return xEvents;
 }
-
-/*
- * end of file x11_socket.c
- */

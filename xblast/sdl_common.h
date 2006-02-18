@@ -37,6 +37,7 @@
 #include "sdl_config.h"
 #include "sdl_text.h"
 #include "sdl_sprite.h"
+#include "sdl_socket.h"
 
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
 #define RMASK 0x0000FF

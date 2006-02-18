@@ -80,9 +80,6 @@ static GameKeyEvent *keyMenuTable = NULL;
 static GameKeyEvent *keyPressTable = NULL;
 static GameKeyEvent *keyReleaseTable = NULL;
 static GameKeyEvent *keyChatTable = NULL;
-
-static SDL_Event event;			/* Event structure */
-
 static void HandleAsciiKey (SDL_KeyboardEvent * KbEvent);
 static XBBool HandleChatKey (SDL_KeyboardEvent * KbEvent);
 
@@ -368,34 +365,11 @@ GUI_SubtractPollFunction (XBPollFunction func)
 	}
 }								/* GUI_SubtractPollFunction */
 
-static void
-LookupKeyTable (SDLKey keyCode, int numKey, const GameKeyEvent * keyTable)
+static GameKeyEvent *
+LookupKeyTable (const SDLKey keyCode, const int numKey, const GameKeyEvent * keyTable)
 {
-	GameKeyEvent *key;
-	key = bsearch (&keyCode, keyTable, numKey, sizeof (GameKeyEvent), CompareKeyCode);
-	if (NULL != key) {
-		QueueEventValue (key->code, key->value);
-	}
-}								/* LookupKeyTable */
-
-static void
-LookupKeyChatTable (SDL_KeyboardEvent * KbEvent, int numKey, const GameKeyEvent * keyTable)
-{
-	GameKeyEvent *key;
-	SDLKey keyCode;
-	keyCode = KbEvent->keysym.sym;
-	key = bsearch (&keyCode, keyTable, numKey, sizeof (GameKeyEvent), CompareKeyCode);
-	if (NULL != key) {
-		QueueEventValue (key->code, key->value + 1000);
-	}
-	else {
-		if (Chat_GetCurrentCode () != XBE_NONE) {
-			HandleAsciiKey (KbEvent);
-			return XBTrue;
-		}
-		return XBFalse;
-	}
-}								/* LookupKeyTable */
+	return bsearch (&keyCode, keyTable, numKey, sizeof (GameKeyEvent), CompareKeyCode);
+}
 
 /*
  * Handle Keyboard-Event by looking up Menu Event
@@ -404,11 +378,17 @@ static void
 HandleMenuKey (SDL_KeyboardEvent * KbEvent)
 {
 	SDLKey keyCode;
+
 	keyCode = KbEvent->keysym.sym;
 	if (!HandleChatKey (KbEvent)) {
-		LookupKeyTable (keyCode, numKeyMenu, keyMenuTable);
+		GameKeyEvent *key;
+
+		key = LookupKeyTable (keyCode, numKeyMenu, keyMenuTable);
+		if (key) {
+			QueueEventValue (key->code, key->value);
+		}
 	}
-}								/* HandleMenuKey */
+}
 
 /*
  * Handle Keyboard-Event by looking XBlast Event
@@ -419,6 +399,8 @@ HandleXBlastKey (SDL_KeyboardEvent * KbEvent)
 	GameKeyEvent *key_table;
 	int num_key;
 	SDLKey keyCode;
+	GameKeyEvent *key;
+
 	/* which table to loopkup */
 	if (KbEvent->state == SDL_PRESSED) {
 		key_table = keyPressTable;
@@ -433,7 +415,10 @@ HandleXBlastKey (SDL_KeyboardEvent * KbEvent)
 	}
 	/* search for key */
 	keyCode = KbEvent->keysym.sym;
-	LookupKeyTable (keyCode, num_key, key_table);
+	key = LookupKeyTable (keyCode, num_key, key_table);
+	if (key) {
+		QueueEventValue (key->code, key->value);
+	}
 }								/* HandleXBlastKey */
 
 /*
@@ -443,21 +428,28 @@ static XBBool
 HandleChatKey (SDL_KeyboardEvent * KbEvent)
 {
 	SDLKey keyCode;
-	if (KbEvent != NULL) {
-		keyCode = KbEvent->keysym.sym;
+	GameKeyEvent *key;
 
-		if (Chat_isListening ()) {
-			if ((keyCode == SDLK_BACKSPACE || keyCode == SDLK_ESCAPE || keyCode == SDLK_RETURN)
-				&& Chat_GetCurrentCode () == XBE_NONE) {
-
-				return XBFalse;
-			}
-			LookupKeyChatTable (KbEvent, numKeyChat, keyChatTable);
-			return XBTrue;
+	keyCode = KbEvent->keysym.sym;
+	key = LookupKeyTable (keyCode, numKeyChat, keyChatTable);
+	if (key && Chat_isListening ()) {
+		if ((keyCode == SDLK_BACKSPACE || keyCode == SDLK_ESCAPE || keyCode == SDLK_RETURN)
+			&& Chat_GetCurrentCode () == XBE_NONE) {
+			return XBFalse;
 		}
+
+		QueueEventValue (key->code, key->value + 1000);
+		return XBTrue;
 	}
+
 	/* if chat input is active, expect character event */
-}								/* HandleChatKey */
+	if (Chat_GetCurrentCode () != XBE_NONE) {
+		HandleAsciiKey (KbEvent);
+		return XBTrue;
+	}
+
+	return XBFalse;
+}
 
 /*
  * Handle Keyboard-Event by looking up ascii value of key
@@ -465,7 +457,6 @@ HandleChatKey (SDL_KeyboardEvent * KbEvent)
 static void
 HandleAsciiKey (SDL_KeyboardEvent * KbEvent)
 {
-
 	SDLKey keyCode;
 	keyCode = KbEvent->keysym.sym;
 
@@ -538,6 +529,7 @@ HandleSDLEvent (SDL_Event * event)
 		default:
 			break;
 		}
+		break;
 
 	case SDL_KEYUP:
 		switch (keyboardMode) {
@@ -548,11 +540,14 @@ HandleSDLEvent (SDL_Event * event)
 			break;
 		}
 		break;
+
 	case SDL_MOUSEMOTION:
 		QueueEventPos (XBE_MOUSE_MOVE, event->motion.x / BASE_X, event->motion.y / BASE_Y);
 		break;
+
 	case SDL_MOUSEBUTTONUP:
 		break;
+
 	case SDL_MOUSEBUTTONDOWN:
 		switch (event->button.button) {
 		case SDL_BUTTON_LEFT:
@@ -568,6 +563,7 @@ HandleSDLEvent (SDL_Event * event)
 			break;
 		}
 		break;
+
 	case SDL_JOYAXISMOTION:
 	case SDL_JOYBALLMOTION:
 	case SDL_JOYHATMOTION:
@@ -578,9 +574,10 @@ HandleSDLEvent (SDL_Event * event)
 		else
 			HandleXBlastJoystick (event);
 		break;
+
 	case SDL_QUIT:
-//    printf("quit event detected\n");
 		exit (1);
+
 	default:
 		GUI_FlushPixmap (XBFalse);
 		break;
@@ -669,7 +666,7 @@ XBEventCode
 GUI_WaitEvent (XBEventData * data)
 {
 	XBEventCode ecode;
-//  SDL_Event event; /* Event structure */
+	SDL_Event event;			/* Event structure */
 	//  XEvent      xev;
 	struct timeval *timeout;
 
@@ -679,20 +676,13 @@ GUI_WaitEvent (XBEventData * data)
 		timeout = HandleTimeout (XBFalse);
 		/* are their any X11-Events in the Queue */
 
+		SelectSockets (timeout);
+
 		/* Check for events */
 		/* Loop until there are no events left on the queue */
 		while (SDL_PollEvent (&event)) {
 			HandleSDLEvent (&event);
 		}
-
-		/*  if (SelectSockets (keyboardMode, timeout)) {
-
-		   while(SDL_PollEvent(&event)){
-		   HandleSDLEvent(&event);
-		   }
-
-		   }
-		 */
 	}
 	/* we have an event, return it */
 	return ecode;
@@ -705,7 +695,7 @@ XBEventCode
 GUI_PeekEvent (XBEventData * data)
 {
 	XBEventCode ecode;
-//  SDL_Event event; /* Event structure */
+	SDL_Event event;			/* Event structure */
 	struct timeval *timeout;
 
 	/* only if there are no events in our xblast event queue */
@@ -716,19 +706,14 @@ GUI_PeekEvent (XBEventData * data)
 	timeout = HandleTimeout (XBTrue);
 	/* are their any X11-Events in the Queue */
 
+	SelectSockets (timeout);
+
 	/* Check for events */
 	/* Loop until there are no events left on the queue */
 	while (SDL_PollEvent (&event)) {
 		HandleSDLEvent (&event);
 	}
-	/* 
-	   if (SelectSockets (keyboardMode, timeout)) {
 
-	   while(SDL_PollEvent(&event)){
-	   HandleSDLEvent(&event);
-	   }
-
-	   } *//* we have check everything now return event if any */
 	return NextEvent (data);
 }								/* WaitEvent */
 
