@@ -187,7 +187,7 @@ GUI_DrawSimpleTextbox (const char *text_in, unsigned flags, const BMRectangle * 
 /*
  *
  */
-static int
+static void
 DrawAlignedText (const char *text, unsigned flags, SDL_Rect * rect, TTF_Font * font,
 				 const SDL_Color * fgColor, const SDL_Color * bgColor)
 {
@@ -206,7 +206,7 @@ DrawAlignedText (const char *text, unsigned flags, SDL_Rect * rect, TTF_Font * f
 	if (text_surface == NULL) {
 		fprintf (stderr, "xblast: %s:%d:%s: TTF_RenderUTF8_Solid failed: %s\n", __FILE__, __LINE__,
 				 __FUNCTION__, TTF_GetError ());
-		return -1;
+		return;
 	};
 	switch (flags & FM_Align) {
 	case FF_Left:
