@@ -535,7 +535,7 @@ Network_CreateGlobalGameConfig (CFGGame * cfg)
 		for (pl = 0; pl < localcfg.num; pl++) {
 			team = Network_GetTeamState (id, pl);
 			if (team == XBTS_Out) {
-				Dbg_Network ("player %u(%u) is out, ignoring\n");
+				Dbg_Network ("player %u(%u) is out, ignoring\n", id, pl);
 				continue;
 			}
 			if (p >= MAX_PLAYER) {
@@ -560,7 +560,7 @@ Network_CreateGlobalGameConfig (CFGGame * cfg)
 			t[team] += 1;
 		}
 		if (save == p) {
-			Dbg_Network ("host %u has no active players, will only watch/chat!\n");
+			Dbg_Network ("host %u has no active players, will only watch/chat!\n", id);
 		}
 	}
 	cfg->players.num = p;
@@ -727,15 +727,15 @@ Network_CreateLocalPlayers (unsigned id)
 		if (localId == id) {
 			switch (cfg.players.control[p]) {
 			case XBPC_RightKeyboard:
-				Dbg_Network ("local player #%u on right keyboard, enabling chat\n");
+				Dbg_Network ("local player #%u on right keyboard, enabling chat\n", id);
 				Chat_AddEventCode (p, XBE_KEYB_1);
 				break;
 			case XBPC_LeftKeyboard:
-				Dbg_Network ("local player #%u on left keyboard, enabling chat\n");
+				Dbg_Network ("local player #%u on left keyboard, enabling chat\n", id);
 				Chat_AddEventCode (p, XBE_KEYB_2);
 				break;
 			default:
-				Dbg_Network ("local player #%u has no keyboard control, no chatting\n");
+				Dbg_Network ("local player #%u has no keyboard control, no chatting\n", id);
 				break;
 			}
 		}

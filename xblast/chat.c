@@ -314,8 +314,8 @@ Chat_PackData (XBChat * chat, char **data, unsigned *iob)
 	static char buf[CHAT_LINE_SIZE + 2];
 	unsigned char from;
 	assert (chat != NULL);
-	Dbg_Chat ("packing (%u,%u)->(%u,%u)-%u-%s(%u)\n", chat->fh, chat->fp, chat->th, chat->tp,
-			  chat->how, chat->txt, chat->len);
+	Dbg_Chat ("packing (%u,%u)->(%u,%u)-%u-%s(%lu)\n", chat->fh, chat->fp, chat->th, chat->tp,
+			  chat->how, chat->txt, (unsigned long)chat->len);
 	/* redefine local sender */
 	from = (chat->fp == NUM_LOCAL_PLAYER) ? 0xFF : chat->fp;
 	/* build buffer */
@@ -344,8 +344,8 @@ Chat_UnpackData (const char *data, size_t len, unsigned iob)
 			from = NUM_LOCAL_PLAYER;
 		}
 		Chat_Set (chat, data[0] >> 4, from, data[1] >> 4, data[1] & 0x0F, iob, data + 2);
-		Dbg_Chat ("unpacking (%u,%u)->(%u,%u)-%u-%s(%u)\n", chat->fh, chat->fp, chat->th, chat->tp,
-				  chat->how, chat->txt, chat->len);
+		Dbg_Chat ("unpacking (%u,%u)->(%u,%u)-%u-%s(%lu)\n", chat->fh, chat->fp, chat->th, chat->tp,
+				  chat->how, chat->txt, (unsigned long)chat->len);
 	}
 	return chat;
 }								/* Chat_UnpackData */
@@ -596,8 +596,8 @@ Chat_AddAscii (char ascii)
 		input[active]->txt[len] = (char)0;
 		input[active]->len = len;
 		SetGet (input[active]->txt, XBTrue);
-		Dbg_Chat ("adding character to chat input #%u, length %u = %s\n", active,
-				  strlen (input[active]->txt), input[active]->txt);
+		Dbg_Chat ("adding character to chat input #%u, length %lu = %s\n", active,
+				  (unsigned long)strlen (input[active]->txt), input[active]->txt);
 		return XBTrue;
 	}
 	else {

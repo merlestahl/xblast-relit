@@ -333,7 +333,7 @@ GetLastIndexShuffled (void)
 			max++;
 		}
 	}
-	Dbg_Level ("update max value\n", max);
+	Dbg_Level ("update max value to %d\n", max);
 	/* shuffle missing values */
 	for (i = 0; i < numLevels; i++) {
 		if (shuffledTable[i].key.value < 0) {

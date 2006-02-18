@@ -199,7 +199,8 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 				num++;
 			}
 		}
-		Dbg_Game ("waiting for players |%s|, remaining = %u\n", ShowPlayerFlags (playerWait), num);
+		Dbg_Game ("waiting for players |%s|, remaining = %lu\n", ShowPlayerFlags (playerWait),
+				  (unsigned long)num);
 		/* update window */
 		GameUpdateWindow ();
 		/* get next event */

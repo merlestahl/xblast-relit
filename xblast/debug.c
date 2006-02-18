@@ -562,7 +562,7 @@ Dbg_FinishAlloc (void)
 	fprintf (stderr, "%u/%u unfree memory segments with total %u/%u/%u bytes\n", sumAlloc, count,
 			 sumBytes, maxAlloc, sumTotal);
 #else
-	fprintf (stderr, "count=%u current=%u bytes max=%u bytes\n", count, currentAlloc, maxAlloc);
+	fprintf (stderr, "count=%u current=%lu bytes max=%lu bytes\n", count, (unsigned long)currentAlloc, (unsigned long)maxAlloc);
 #endif
 }								/* Finish */
 
@@ -593,7 +593,7 @@ Dbg_Malloc (const char *file, int line, size_t nBytes)
 	if (NULL == fout) {
 		fout = (outFile == NULL) ? stderr : fopen (outFile, "w");
 	}
-	fprintf (fout, "[%d] 0x%08lX = malloc (%u); %s:%d\n", count, (unsigned long)result, nBytes,
+	fprintf (fout, "[%d] 0x%08lX = malloc (%lu); %s:%d\n", count, (unsigned long)result,(unsigned long)nBytes,
 			 file, line);
 	count++;
 	return result;
@@ -627,8 +627,8 @@ Dbg_Calloc (const char *file, int line, size_t nElem, size_t sElem)
 		fout = (outFile == NULL) ? stderr : fopen (outFile, "w");
 	}
 	/* hook in clean up function */
-	fprintf (fout, "[%d] 0x%08lX = calloc (%u,%u); %s:%d\n", count, (unsigned long)result, nElem,
-			 sElem, file, line);
+	fprintf (fout, "[%d] 0x%08lX = calloc (%lu,%lu); %s:%d\n", count, (unsigned long)result, 
+			 (unsigned long)nElem, (unsigned long)sElem, file, line);
 	count++;
 	return result;
 }								/* Calloc */

@@ -106,11 +106,11 @@ void
 CurrentStatus (XBCommDgram * dComm)
 {
 	assert (NULL != dComm);
-	Dbg_Dgram ("rcv=(%u,%u), buf=(%u,%u), snd=(%u,%u), exp=%u, queue=%u\n",
-			   dComm->rcvfirst, dComm->rcvfirst ? dComm->rcvnext - 1 : 0,
-			   dComm->buffirst, dComm->buffirst ? dComm->bufnext - 1 : 0,
-			   dComm->sndfirst, dComm->sndfirst ? dComm->sndnext - 1 : 0,
-			   dComm->expect, dComm->queue);
+	Dbg_Dgram ("rcv=(%lu,%lu), buf=(%lu,%lu), snd=(%lu,%lu), exp=%lu, queue=%lu\n",
+			   dComm->rcvfirst, (unsigned long)dComm->rcvfirst ? (unsigned long)dComm->rcvnext - 1 : 0,
+			   dComm->buffirst, (unsigned long)dComm->buffirst ? (unsigned long)dComm->bufnext - 1 : 0,
+			   dComm->sndfirst, (unsigned long)dComm->sndfirst ? (unsigned long)dComm->sndnext - 1 : 0,
+			   (unsigned long)dComm->expect, (unsigned long)dComm->queue);
 }								/* CurrentStatus */
 
 /*
@@ -131,7 +131,7 @@ HandlePing (XBCommDgram * dComm, const unsigned char *data, size_t len)
 	}
 	/* call pingFunc for empty ping */
 	(*dComm->pingFunc) (dComm, 0, 0);
-	Dbg_Dgram ("handle pings, len=%u\n", len);
+	Dbg_Dgram ("handle pings, len=%lu\n", (unsigned long)len);
 }								/* HandlePing */
 
 /*
@@ -171,7 +171,7 @@ HandleFrames (XBCommDgram * dComm, unsigned gameTime, const unsigned char *data,
 		else {
 			i += UnpackPlayerAction (playerAction, data + i, dComm->maskbytes);
 			if (gameTime != dComm->expect) {
-				Dbg_Dgram ("ignoring action for gt=%u, expected gt=%u\n", gameTime, dComm->expect);
+				Dbg_Dgram ("ignoring action for gt=%u, expected gt=%lu\n", gameTime, (unsigned long)dComm->expect);
 				dComm->ignore = gameTime;
 				(void)((*dComm->infoFunc) (dComm, XBDI_IGNORE));
 				ignored = XBTrue;
@@ -190,7 +190,7 @@ HandleFrames (XBCommDgram * dComm, unsigned gameTime, const unsigned char *data,
 		gameTime++;
 	}
 	if (len > i) {
-		Dbg_Dgram ("ignoring %u of received bytes\n", len - i);
+		Dbg_Dgram ("ignoring %lu of received bytes\n", (unsigned long)(len - i));
 	}
 	dComm->rcvnext = gameTime;
 	(void)((*dComm->infoFunc) (dComm, XBDI_PARSED));
@@ -318,7 +318,7 @@ WriteDgram (XBComm * comm)
 		/* store send time for ping calculations */
 		gettimeofday (&dComm->lastSnd, NULL);
 		if (dComm->sndfirst < dComm->sndnext) {
-			Dbg_Dgram ("sent frames [%u,%u]\n", dComm->sndfirst, dComm->sndnext - 1);
+			Dbg_Dgram ("sent frames [%lu,%lu]\n", (unsigned long)dComm->sndfirst,(unsigned long) dComm->sndnext - 1);
 		}
 		else {
 			Dbg_Dgram ("sent pings\n");
@@ -410,7 +410,7 @@ Dgram_Reset (XBCommDgram * dComm)
 	Dbg_Dgram ("resetting\n");
 	/* clear any old datagrams */
 	if (NULL != dComm->snd) {
-		Dbg_Dgram ("clear buffer [%u:%u]\n", dComm->buffirst, dComm->bufnext - 1);
+		Dbg_Dgram ("clear buffer [%lu:%lu]\n", (unsigned long)dComm->buffirst, (unsigned long)dComm->bufnext - 1);
 		Net_DeleteDatagram (dComm->snd);
 		dComm->snd = NULL;
 	}
@@ -495,7 +495,7 @@ CreateBuffer (XBCommDgram * dComm, int first, int next)
 	assert (dComm != NULL);
 	/* clear any old datagrams */
 	if (NULL != dComm->snd) {
-		Dbg_Dgram ("update buffer [%u:%u]\n", dComm->buffirst, dComm->bufnext - 1);
+		Dbg_Dgram ("update buffer [%lu:%lu]\n", (unsigned long)dComm->buffirst, (unsigned long)dComm->bufnext - 1);
 		Net_DeleteDatagram (dComm->snd);
 		dComm->snd = NULL;
 	}

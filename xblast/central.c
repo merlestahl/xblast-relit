@@ -262,7 +262,7 @@ Central_ReceiveGameStat (const char *line)
 				}
 			}
 			else {
-				Dbg_Central ("player pid %hu unrated (rating = %f)\n", (rating + i)->rating);
+				Dbg_Central ("player pid %hu unrated (rating = %f)\n", PID[i], (rating + i)->rating);
 			}
 		}
 		else {

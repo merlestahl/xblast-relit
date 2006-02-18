@@ -154,11 +154,11 @@ ReceiveInfo (XBCommDgram * dgram, XBDgramInfo info)
 		Dbg_D2C ("future frames from client %u\n", dComm->id);
 		return (Server_DgramEvent (dComm->id, XBSC_GameTime));
 	case XBDI_PARSED:
-		Dbg_D2C ("Frames parsed [%u,%u]\n", dgram->rcvfirst, dgram->rcvnext);
+		Dbg_D2C ("Frames parsed [%lu,%lu]\n", (unsigned long)dgram->rcvfirst, (unsigned long)dgram->rcvnext);
 		dgram->queue = dgram->rcvnext;
 		return XBFalse;
 	case XBDI_IGNORE:
-		Dbg_D2C ("gametime %u from client %u ignored\n", dgram->ignore, dComm->id);
+		Dbg_D2C ("gametime %lu from client %u ignored\n", (unsigned long)dgram->ignore, dComm->id);
 		return XBFalse;
 	case XBDI_FINISH:
 		Dbg_D2C ("Receiving FINISH from client %u\n", dComm->id);

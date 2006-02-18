@@ -325,7 +325,7 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
 		}
 		num = Network_CreateLocalPlayers (id);
 		if (num > NUM_LOCAL_PLAYER) {
-			Dbg_Client ("failed to create local players, disconnect\n", id);
+			Dbg_Client ("failed to create local players, disconnect\n");
 			Client_Disconnect ();
 			Network_QueueEvent (XBNW_Error, 0);
 			return XBFalse;
@@ -344,7 +344,7 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
 		OverrideGameConfig ();
 		num = Network_CreateGlobalPlayers (id);
 		if (num > MAX_PLAYER) {
-			Dbg_Client ("failed to create global players, disconnect\n", id);
+			Dbg_Client ("failed to create global players, disconnect\n");
 			Client_Disconnect ();
 			Network_QueueEvent (XBNW_Error, 0);
 			return XBFalse;
@@ -352,7 +352,7 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
 		Dbg_Client ("created %u global players from game config #%u\n", num, id);
 		num = Network_GetMaskBytes ();
 		if (num == 0) {
-			Dbg_Client ("failed to set mask bytes, disconnect\n", id);
+			Dbg_Client ("failed to set mask bytes, disconnect\n");
 			Client_Disconnect ();
 			Network_QueueEvent (XBNW_Error, 0);
 			return XBFalse;
