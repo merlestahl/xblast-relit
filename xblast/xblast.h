@@ -27,6 +27,17 @@
 #endif
 #define XBLAST_XBLAST_H
 
+/* include config header first */
+#ifdef HAVE_CONFIG_H
+/* autoconf generated */
+#include "config.h"
+#else
+/* non-autoconf generated, include target specific header */
+#ifdef __MINGW32__
+#include "config_mingw.h"
+#endif
+#endif
+
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,8 +82,6 @@
 #else
 #include <dirent.h>
 #endif
-
-#include "config.h"
 
 /*--------------------------------------------------------------------------*/
 
