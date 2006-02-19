@@ -59,7 +59,7 @@ struct _xb_socket
 	int fd;						/* file descriptor of socket */
 	XBSocketAddress sock;		/* local address */
 	XBSocketAddress peer;		/* remote address */
-	XBBool shutDown;			/* shutodwn flag */
+	XBBool shutDown;			/* shutdown flag, indicates if close has been called already */
 };
 
 /*
@@ -483,7 +483,7 @@ void
 Socket_Close (XBSocket * pSocket)
 {
 	assert (NULL != pSocket);
-	if (pSocket->fd < 0 || pSocket->shutDown) {
+	if (pSocket->fd < 0) {
 		return;
 	}
 	if (0 != close (pSocket->fd)) {
@@ -512,7 +512,6 @@ Socket_ShutdownWrite (XBSocket * pSocket)
 	}
 	else {
 		Dbg_Socket ("socket fd=%u shutdown write\n", pSocket->fd);
-		pSocket->shutDown = XBTrue;
 	}
 }								/* Socket_ShutdownWrite */
 
