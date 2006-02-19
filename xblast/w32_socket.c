@@ -20,6 +20,7 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
+#include "xblast.h"
 #define __USE_W32_SOCKETS
 #include <winsock2.h>
 #include <ws2tcpip.h>

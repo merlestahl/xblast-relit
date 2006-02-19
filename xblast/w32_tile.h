@@ -24,8 +24,6 @@
 #ifndef _W32_TILE_H
 #define _W32_TILE_H
 
-#include "xblast.h"
-
 extern XBBool InitTiles (void);
 extern void FinishTiles (void);
 

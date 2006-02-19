@@ -23,8 +23,6 @@
 #ifndef _W32_TEXT_H
 #define _W32_TEXT_H
 
-#include "xblast.h"
-
 extern XBBool InitText (void);
 extern void FinishText (void);
 

@@ -24,7 +24,6 @@
 #define XBLAST_W32_JOYSTICK_H
 
 #include "w32_common.h"
-#include "xblast.h"
 
 extern XBBool InitJoystick (void);
 extern void FinishJoystick (void);
