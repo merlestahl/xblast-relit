@@ -55,6 +55,14 @@ static TTF_Font *
 LoadFont (const char *fontName, int fontSize)
 {
 	TTF_Font *font;
+
+	/* Workaround SDL_ttf bug. TTF_OpenFont segfaults if the font doesn't exist. */
+	if (access(fontName, R_OK) == -1) {
+		fprintf (stderr, "xblast: font \"%s\" doesn't exist or isn't readable\n",
+				 fontName);
+		return NULL;
+	}
+
 	font = TTF_OpenFont (fontName, fontSize);
 	if (NULL == font) {
 		fprintf (stderr, "xblast: %s:%d:%s: TTF_OpenFont(fontName, fontSize) failed: %s\n",
@@ -101,17 +109,23 @@ InitFonts (void)
 					   cfgColor->lightText2);
 	assert (fgTextSurface != NULL);
 	fontStruct[FF_Large] = LoadFont (fontName, 24);
-	if (fontStruct[FF_Large] == NULL)
+	if (fontStruct[FF_Large] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
-	assert (fontStruct[FF_Large] != NULL);
+		return XBFalse;
+	}
+
 	fontStruct[FF_Medium] = LoadFont (fontName, 18);
-	if (fontStruct[FF_Medium] == NULL)
+	if (fontStruct[FF_Medium] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
-	assert (fontStruct[FF_Medium] != NULL);
+		return XBFalse;
+	}
+
 	fontStruct[FF_Small] = LoadFont (fontName, 12);
-	if (fontStruct[FF_Small] == NULL)
+	if (fontStruct[FF_Small] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
-	assert (fontStruct[FF_Small] != NULL);
+		return XBFalse;
+	}
+
 	return XBTrue;
 }								/* InitFonts */
 
