@@ -122,6 +122,11 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	}
 	/* sorry file opening failed */
 	fprintf (stderr, "failed to open file \"%s/%s.%s\".\n", path, name, ext);
+	for (i = 0; i < NUM_XBLAST_PATH; i++) {
+		if (NULL != pathList[i]) {
+			fprintf(stderr,"%i : %s\n",i,pathList[i]);
+		}
+	}
 	return NULL;
 }								/* FileOpen */
 
