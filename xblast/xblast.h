@@ -34,7 +34,7 @@
 #else
 /* non-autoconf generated, include target specific header */
 #ifdef __MINGW32__
-#include "config_mingw.h"
+#include "config-mingw.h"
 #endif
 #endif
 
