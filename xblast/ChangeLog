@@ -1,3 +1,428 @@
+2006-02-20 10:26  lodott
+
+	* xblast.h: correcting include for mingw-config makes 'make -f
+	  Makefile.windows' work on cygwin
+
+2006-02-19 18:22  fzago
+
+	* xblast.h: Always include time.h
+
+2006-02-19 15:49  lodott
+
+	* x11_socket.c: enabling socket close after shutdown for writing
+
+2006-02-19 14:41  lodott
+
+	* Makefile.windows: updating mingw Makefile to use config-mingw.h
+
+2006-02-19 14:39  lodott
+
+	* xblast.h: fixing include order, enable non-autoconf config
+	  headers
+
+2006-02-19 14:37  lodott
+
+	* config-mingw.h: mingw-specific config file, can probably be
+	  trimmed
+
+2006-02-19 14:33  lodott
+
+	* w32_atom.c, w32_config.c, w32_event.c, w32_image.c, w32_init.c,
+	  w32_joystick.c, w32_joystick.h, w32_keysym.c, w32_msgbox.c,
+	  w32_pixmap.c, w32_sndsrv.c, w32_socket.c, w32_sound.c,
+	  w32_sprite.c, w32_text.c, w32_text.h, w32_tile.c, w32_tile.h:
+	  fixing xblast.h inclusion to enable mingw-compilation under
+	  cygwin
+
+2006-02-19 14:26  lodott
+
+	* util.c: print search path list for files not found
+
+2006-02-19 14:06  fzago
+
+	* sdl_text.c: TTF_OpenFont() segfaults if the font doesn't exist.
+	  So test for the presence of the file before calling
+	  TTF_OpenFont().
+
+2006-02-19 00:31  fzago
+
+	* sdl_text.c: Changed the return type of DrawAlignedText from int
+	  to void, since the result was never used.
+
+2006-02-19 00:26  fzago
+
+	* sdl_init.c, sdl_text.c: Replaced several printf() by Dbg_Out().
+
+2006-02-18 22:40  fzago
+
+	* central.c, cfg_level.c, chat.c, client.c, com_dg_client.c,
+	  com_dg_server.c, com_dgram.c, debug.c, game_server.c, network.c,
+	  server.c: Fixed warnings in debug format strings (64 bits fixes,
+	  missing arguments, extra arguments).
+
+2006-02-18 14:38  fzago
+
+	* sdl_common.h, sdl_event.c, sdl_socket.c, sdl_socket.h: Straighten
+	  SDL event handling. This fixes network games and chat.
+
+2006-02-18 13:24  lodott
+
+	* configure.in, xbsndsrv.c: adding checks for sound headers and
+	  using them
+
+2006-02-17 23:57  fzago
+
+	* sdl_socket.c: Fix network interfaces enumeration.
+
+2006-02-17 21:32  fzago
+
+	* sdl_socket.c: Fix format warnings in debug traces.
+
+2006-02-17 20:52  fzago
+
+	* client.c, com_dgram.c, com_query.c, server.c, util.c,
+	  x11_socket.c: Fixed some warnings in debug traces.
+
+2006-02-15 23:30  fzago
+
+	* xblast.c, xblast.h: Do not use nls includes and functions when
+	  nls is not enabled, or not present.
+
+2006-02-14 21:51  fzago
+
+	* map.c: Fixed crash in map editor.
+
+2006-02-14 20:52  lodott
+
+	* configure.in: corrected checkin, library has to be added to LIBS,
+	  not LDFLAGS (sorry)
+
+2006-02-14 20:29  lodott
+
+	* configure.in: adding LIBINTL library for linking in cygwin,
+	  needed because gettext not in libc (probably)
+
+2006-02-14 20:29  lodott
+
+	* m4/sdl.m4: autoconf macro definition for sdl, for systems without
+	  sdl taken from sdl distribution
+
+2006-02-14 20:28  lodott
+
+	* autogen.sh: corrected: adding m4 as search directory for aclocal
+
+2006-02-14 20:28  lodott
+
+	* central.c: corrected: manually including limits.h to define
+	  INT_MAX in cygwin
+
+2006-02-14 20:28  lodott
+
+	* Makefile.in, aclocal.m4, configure: unintended checkin, but
+	  probably doesn't hurt
+
+2006-02-13 22:35  fzago
+
+	* po/: fr.po, xblast.pot: More translations.
+
+2006-02-13 22:34  fzago
+
+	* cfg_stat.c, menu_edit.c, mi_stat.c: Added some translation tags.
+
+2006-02-11 14:51  fzago
+
+	* po/: fr.po, xblast.pot: Updated translation strings.
+
+2006-02-11 14:50  fzago
+
+	* func.c, info.c, introdat.c, map.c, menu_extras.c, player.c: Added
+	  translation markers.
+
+2006-02-11 13:30  fzago
+
+	* bomb.c: Fixed typo.
+
+2006-02-11 13:28  fzago
+
+	* player.c: s/Initital/Initial/
+
+2006-02-11 13:27  fzago
+
+	* player.c: Added translation markers.
+
+2006-02-10 16:35  fzago
+
+	* po/: fr.po, xblast.pot: Updated pot file and partial french
+	  translation.
+
+2006-02-10 16:07  fzago
+
+	* version.h, xblast.h, version.c, user.h, server.c, server.h,
+	  shrink.c, shrink.h, snd.h, status.c, status.h, random.c,
+	  scramble.h, sdl_config.h, sdl_init.c, sdl_keysym.c, sdl_sprite.c,
+	  bomb.c, central.h, chat.c, chat.h, client.c, client.h,
+	  com_central.h, com_dg_server.c, func.c, game_server.c, info.h,
+	  ini_file.h, level.c, level.h, menu_extras.c, menu_level.c,
+	  menu_level.h, menu_network.c, mi_button.h, network.h, player.c,
+	  player.h: Fix non-ansi prototypes. Added static to some
+	  functions. Commented out some dead code. Fixed some compilation
+	  warnings.
+
+2006-02-10 14:28  fzago
+
+	* sdl_text.c, version.c, w32_event.c, x11c_text.c: dos2unix and
+	  make indent
+
+2006-02-10 14:23  fzago
+
+	* bomb.c: s/whith/with/
+
+2006-02-10 14:22  fzago
+
+	* bomb.c, intro.c, menu.c, menu_control.c, menu_extras.c,
+	  menu_game.c, menu_level.c, mi_tool.c: Added translation markers.
+
+2006-02-10 12:02  fzago
+
+	* po/fr.po: [no log message]
+
+2006-02-10 11:53  fzago
+
+	* intro.c, sdl_text.c: Move the call to gettext to where it
+	  belongs.
+
+2006-02-10 11:27  fzago
+
+	* xbsndsrv.c: Includes xblast.h
+
+2006-02-10 00:44  fzago
+
+	* Makefile.am, Makefile.in, config.h.in, configure, intro.c,
+	  introdat.c, sdl_text.c, xblast.c, xblast.h, po/LINGUAS,
+	  po/POTFILES.in, po/fr.po, po/xblast.pot: i18n
+
+2006-02-09 23:10  fzago
+
+	* po/Makevars: From Makevars.template
+
+2006-02-09 23:10  fzago
+
+	* configure.in: i18n
+
+2006-02-09 23:09  fzago
+
+	* aclocal.m4: Regenerated (aclocal -I m4)
+
+2006-02-09 22:56  fzago
+
+	* ABOUT-NLS, Makefile.am, Makefile.in, config.rpath, configure.in,
+	  m4/codeset.m4, m4/gettext.m4, m4/glibc2.m4, m4/glibc21.m4,
+	  m4/iconv.m4, m4/intdiv0.m4, m4/intmax.m4, m4/inttypes-pri.m4,
+	  m4/inttypes.m4, m4/inttypes_h.m4, m4/isc-posix.m4,
+	  m4/lcmessage.m4, m4/lib-ld.m4, m4/lib-link.m4, m4/lib-prefix.m4,
+	  m4/longdouble.m4, m4/longlong.m4, m4/nls.m4, m4/po.m4,
+	  m4/printf-posix.m4, m4/progtest.m4, m4/signed.m4, m4/size_max.m4,
+	  m4/stdint_h.m4, m4/uintmax_t.m4, m4/ulonglong.m4, m4/wchar_t.m4,
+	  m4/wint_t.m4, m4/xsize.m4, po/Makefile.in.in,
+	  po/Makevars.template, po/POTFILES.in, po/Rules-quot,
+	  po/boldquot.sed, po/en@boldquot.header, po/en@quot.header,
+	  po/insert-header.sin, po/quot.sed, po/remove-potcdate.sin: i18n
+	  first pass.
+
+2006-02-09 22:31  fzago
+
+	* common.h[DEAD]: Removed.
+
+2006-02-09 22:21  fzago
+
+	* action.c, action.h, atom.c, atom.h, bomb.c, bomb.h, bot.c, bot.h,
+	  browse.c, browse.h, central.c, central.h, cfg_control.c,
+	  cfg_control.h, cfg_demo.c, cfg_demo.h, cfg_game.c, cfg_game.h,
+	  cfg_level.c, cfg_level.h, cfg_main.c, cfg_main.h, cfg_player.c,
+	  cfg_player.h, cfg_stat.c, cfg_stat.h, cfg_xblast.c, cfg_xblast.h,
+	  chat.c, chat.h, client.c, client.h, color.c, color.h, com.c,
+	  com_base.c, com_base.h, com_browse.c, com_browse.h,
+	  com_central.c, com_central.h, com_dg_client.c, com_dg_client.h,
+	  com_dg_server.c, com_dg_server.h, com_dgram.c, com_dgram.h,
+	  com_from_central.c, com_from_central.h, com_listen.c,
+	  com_listen.h, com_newgame.c, com_newgame.h, com_query.c,
+	  com_query.h, com_reply.c, com_reply.h, com_stream.c,
+	  com_stream.h, com_to_central.c, com_to_central.h,
+	  com_to_client.c, com_to_client.h, com_to_server.c,
+	  com_to_server.h, dat_rating.c, dat_rating.h, debug.c, debug.h,
+	  demo.c, demo.h, event.c, event.h, func.c, func.h, game.c, game.h,
+	  game_client.c, game_client.h, game_demo.c, game_local.c,
+	  game_server.c, geom.h, gui.h, image.c, image.h, info.c, info.h,
+	  ini_file.c, ini_file.h, intro.c, intro.h, introdat.c, introdat.h,
+	  level.c, level.h, map.c, map.h, menu.c, menu.h, menu_control.c,
+	  menu_control.h, menu_edit.c, menu_edit.h, menu_extras.c,
+	  menu_extras.h, menu_game.c, menu_game.h, menu_level.c,
+	  menu_level.h, menu_network.c, menu_network.h, menu_player.c,
+	  menu_player.h, mi_base.c, mi_base.h, mi_button.c, mi_button.h,
+	  mi_color.c, mi_color.h, mi_combo.c, mi_combo.h, mi_cyclic.c,
+	  mi_cyclic.h, mi_host.c, mi_host.h, mi_int.c, mi_int.h,
+	  mi_keysym.c, mi_keysym.h, mi_label.c, mi_label.h, mi_map.c,
+	  mi_player.c, mi_player.h, mi_stat.c, mi_stat.h, mi_string.c,
+	  mi_string.h, mi_tag.c, mi_tag.h, mi_toggle.c, mi_toggle.h,
+	  mi_tool.c, mi_tool.h, net_dgram.c, net_dgram.h, net_socket.c,
+	  net_socket.h, net_tele.c, net_tele.h, network.c, network.h,
+	  player.c, player.h, random.c, scramble.c, scramble.h, sdl_atom.c,
+	  sdl_common.c, sdl_common.h, sdl_config.c, sdl_config.h,
+	  sdl_event.c, sdl_event.h, sdl_image.c, sdl_image.h, sdl_init.c,
+	  sdl_joystick.c, sdl_joystick.h, sdl_keysym.c, sdl_keysym.h,
+	  sdl_msgbox.c, sdl_pixmap.c, sdl_pixmap.h, sdl_socket.c,
+	  sdl_socket.h, sdl_sound.c, sdl_sprite.c, sdl_sprite.h,
+	  sdl_text.c, sdl_text.h, sdl_tile.c, sdl_tile.h, server.c,
+	  server.h, shrink.c, shrink.h, snd.h, socket.h, sprite.c,
+	  sprite.h, status.c, status.h, str_util.c, str_util.h, user.c,
+	  user.h, util.c, util.h, version.c, version.h, w32_config.h,
+	  w32_event.h, w32_image.h, w32_keysym.h, w32_pixmap.h,
+	  w32_sndsrv.h, w32_socket.h, w32_sprite.h, x11_atom.c,
+	  x11_common.c, x11_common.h, x11_config.c, x11_event.c,
+	  x11_event.h, x11_joystick.c, x11_joystick.h, x11_msgbox.c,
+	  x11_socket.c, x11_socket.h, x11_sound.c, x11c_image.c,
+	  x11c_image.h, x11c_init.c, x11c_pixmap.c, x11c_pixmap.h,
+	  x11c_sprite.c, x11c_sprite.h, x11c_text.c, x11c_text.h,
+	  x11c_tile.c, x11c_tile.h, xbconfig.h, xblast.c, xblast.h:
+	  Reorganize include. Only (almost) one include per C file, and no
+	  include in headers. Paves the way for i18n and split into
+	  libraries.
+
+2006-02-09 19:31  fzago
+
+	* action.c, action.h, atom.c, atom.h, bomb.c, bomb.h, bot.c, bot.h,
+	  browse.c, browse.h, central.c, central.h, cfg_control.c,
+	  cfg_control.h, cfg_demo.c, cfg_demo.h, cfg_game.c, cfg_game.h,
+	  cfg_level.c, cfg_level.h, cfg_main.c, cfg_main.h, cfg_player.c,
+	  cfg_player.h, cfg_stat.c, cfg_stat.h, cfg_xblast.c, cfg_xblast.h,
+	  chat.c, chat.h, client.c, client.h, color.c, color.h, com.c,
+	  com_base.c, com_base.h, com_browse.c, com_browse.h,
+	  com_central.c, com_central.h, com_dg_client.c, com_dg_client.h,
+	  com_dg_server.c, com_dg_server.h, com_dgram.c, com_dgram.h,
+	  com_from_central.c, com.h, com_from_central.h, com_listen.c,
+	  com_newgame.c, com_newgame.h, com_query.c, com_query.h,
+	  com_reply.c, com_reply.h, com_stream.c, com_stream.h,
+	  com_to_central.c, com_to_central.h, com_to_client.c,
+	  com_to_client.h, com_to_server.c, com_to_server.h, common.h,
+	  dat_rating.c, dat_rating.h, debug.c, debug.h, demo.c, demo.h,
+	  event.c, event.h, func.c, func.h, game.c, game.h, game_client.c,
+	  game_demo.c, game_local.c, game_local.h, game_server.c, geom.h,
+	  gui.h, image.c, image.h, info.c, info.h, ini_file.c, ini_file.h,
+	  intro.c, intro.h, introdat.c, introdat.h, level.c, level.h,
+	  map.c, map.h, menu.c, menu_control.c, menu_edit.c, menu_edit.h,
+	  menu_extras.c, menu_game.c, menu_game.h, menu_layout.h,
+	  menu_level.c, menu_level.h, menu_network.c, menu_network.h,
+	  menu_player.c, mi_base.c, mi_base.h, mi_button.c, mi_button.h,
+	  mi_color.c, mi_color.h, mi_combo.c, mi_combo.h, mi_cyclic.c,
+	  mi_cyclic.h, mi_host.c, mi_host.h, mi_int.c, mi_int.h,
+	  mi_keysym.c, mi_keysym.h, mi_label.c, mi_label.h, mi_map.c,
+	  mi_player.c, mi_player.h, mi_stat.c, mi_stat.h, mi_string.c,
+	  mi_string.h, mi_tag.c, mi_toggle.c, mi_toggle.h, mi_tool.c,
+	  mi_tool.h, net_dgram.c, net_dgram.h, net_socket.c, net_socket.h,
+	  net_tele.c, net_tele.h, network.c, network.h, player.c, player.h,
+	  random.c, random.h, randomlib.c, randomlib.h, scramble.c,
+	  scramble.h, sdl_atom.c, sdl_common.c, sdl_common.h, sdl_config.c,
+	  sdl_config.h, sdl_event.c, sdl_image.c, sdl_image.h, sdl_init.c,
+	  sdl_joystick.c, sdl_joystick.h, sdl_keysym.c, sdl_msgbox.c,
+	  sdl_pixmap.c, sdl_ppm.c, sdl_socket.c, sdl_socket.h, SDL_vkeys.h,
+	  sdl_sound.c, sdl_sprite.c, sdl_sprite.h, sdl_text.c, sdl_text.h,
+	  sdl_tile.c, server.c, server.h, shrink.c, shrink.h, shrinkdat.h,
+	  snd.h, socket.h, sprite.c, sprite.h, status.c, status.h,
+	  str_util.c, str_util.h, time.c, timeval.h, try.c, user.c, user.h,
+	  util.c, util.h, version.c, version.h, w32_atom.c, w32_common.c,
+	  w32_common.h, w32_config.c, w32_config.h, w32_event.c,
+	  w32_image.c, w32_image.h, w32_init.c, w32_joystick.c,
+	  w32_joystick.h, w32_keysym.c, w32_mm.h, w32_msgbox.c,
+	  w32_pixmap.c, w32_pixmap.h, w32_sndsrv.c, w32_sndsrv.h,
+	  w32_socket.c, w32_sound.c, w32_sprite.c, w32_text.c, w32_tile.c,
+	  x11_atom.c, x11_common.c, x11_common.h, x11_config.c,
+	  x11_config.h, x11_event.c, x11_joystick.c, x11_joystick.h,
+	  x11_msgbox.c, x11_socket.c, x11_socket.h, x11_sound.c,
+	  x11c_image.c, x11c_image.h, x11c_init.c, x11c_pixmap.c,
+	  x11c_sprite.c, x11c_text.c, x11c_tile.c, xbconfig.h, xblast.c,
+	  xblast.h, xbsndsrv.c: Reindent (make indent)
+
+2006-02-09 19:29  fzago
+
+	* Makefile.am, Makefile.in: Added indent rule.
+
+2006-02-08 21:23  fzago
+
+	* debug.h: Added possible DEBUG_*. Added __attribute__ ((format
+	  (printf, 1, 2))) to prototypes of debug functions.
+
+2006-02-04 00:47  fzago
+
+	* atom.c, atom.h, cfg_xblast.c, cfg_xblast.h, menu.c, sdl_init.c:
+	  Added a fullscreen option for SDL.
+
+2006-02-04 00:43  fzago
+
+	* sdl_atom.c: fix memleak in sdl_atom.c.
+
+2006-02-04 00:41  fzago
+
+	* menu_edit.c: 64 bits fixes.
+
+2006-02-04 00:39  fzago
+
+	* com_central.c, func.c, sdl_atom.c, sdl_event.c, sdl_image.c,
+	  sdl_init.c, sdl_sound.c, sdl_sprite.c, sdl_text.c, sdl_text.h,
+	  sdl_tile.c: Fixes compilation warnings.
+
+2006-02-04 00:28  fzago
+
+	* configure, configure.in: Changed summary of options selected.
+
+2006-02-04 00:27  fzago
+
+	* Makefile.in: Regenerated.
+
+2006-02-04 00:22  fzago
+
+	* config.guess, config.sub, depcomp, install-sh, missing,
+	  mkinstalldirs: Updates (from autoupdate).
+
+2006-02-04 00:19  fzago
+
+	* Makefile.am: Add missing files.
+
+2006-02-03 23:52  fzago
+
+	* Makefile.am, Makefile.in, acinclude.m4, aclocal.m4, config.h.in,
+	  configure, configure.in: Update build system for SDL target.
+
+2006-02-03 23:36  fzago
+
+	* sdl_event.c: Fix compile issue.
+
+2006-02-03 21:32  fzago
+
+	* sdl_atom.c, sdl_common.c, sdl_common.h, sdl_config.c,
+	  sdl_config.h, sdl_event.c, sdl_event.h, sdl_image.c, sdl_image.h,
+	  sdl_init.c, sdl_joystick.c, sdl_joystick.h, sdl_keysym.c,
+	  sdl_keysym.h, sdl_msgbox.c, sdl_pixmap.c, sdl_pixmap.h,
+	  sdl_ppm.c, sdl_socket.c, sdl_socket.h, sdl_sound.c, sdl_sound.h,
+	  sdl_sprite.c, sdl_sprite.h, sdl_text.c, sdl_text.h, sdl_tile.c,
+	  sdl_tile.h: Imported sdl files from the sdl branch, and updated
+	  existing ones.
+
+2005-12-30 18:18  lodott
+
+	* game.c, game_server.c, network.h, server.c, server.h: moving
+	  winning team codes to network.h; output of winning teams per host
+	  in case of async; server system messages via chat
+
+2005-12-30 18:12  lodott
+
+	* chat.c, chat.h: support for system messages; slight extension of
+	  max message length
+
+2005-12-30 18:09  lodott
+
+	* str_util.c, str_util.h:
+	  adding helper function: temporary string creation
+
 2005-11-14 15:18  alfie
 
 	* configure: network debugging switch
