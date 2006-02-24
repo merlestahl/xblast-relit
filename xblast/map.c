@@ -493,7 +493,7 @@ ConfigScoreMap (const XBScoreMap data)
 			explMaze[x][y] = 0;
 			oldExplMaze[x][y] = 0;
 			redrawMaze[y] &= ~(1 << x);
-			SetMazeBlock (x, y, (BMMapTile) data[x][y]);
+			SetMazeBlock (x, y, data[x][y]);
 		}
 	}
 }								/* ConfigScoreMap */
