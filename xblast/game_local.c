@@ -220,6 +220,9 @@ RunLocalGame (void)
 		goto Exit;
 	}
 	initDone = XBTrue;
+
+	GUI_ShowCursor(XBFalse);
+
 	/* game loop */
 	maxNumWins = 0;
 	numActive = localGame.players.num;
@@ -250,6 +253,9 @@ RunLocalGame (void)
 		}
 		Dbg_Out ("%d active players\n", numActive);
 	} while (numActive > 1 && maxNumWins < localGame.setup.numWins);
+
+	GUI_ShowCursor(XBTrue);
+
 	/* end screen */
 	InitWinner (localGame.players.num);
 	ShowWinner (lastTeam, localGame.players.num, player_stat);
@@ -258,6 +264,9 @@ RunLocalGame (void)
 	return;
 
   Exit:
+
+	GUI_ShowCursor(XBTrue);
+
 	if (initDone) {
 		FinishGame (&localGame);
 	}

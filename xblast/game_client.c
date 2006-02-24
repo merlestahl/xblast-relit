@@ -469,6 +469,9 @@ RunClientGame (XBPlayerHost hostType)
 	/* update active players/teams */
 	UpdatePlayerLink ();
 	GetActivePlayers (pa, &numActive, &teamActive);
+
+	GUI_ShowCursor(XBFalse);
+
 	/* start the game */
 	do {
 		/* load and run next level */
@@ -519,6 +522,9 @@ RunClientGame (XBPlayerHost hostType)
 		UpdatePlayerLink ();
 		GetActivePlayers (pa, &numActive, &teamActive);
 	} while (numActive > 1 && teamActive > 1 && maxNumWins < clientGame.setup.numWins);
+
+	GUI_ShowCursor(XBTrue);
+
 	Dbg_Game ("game ended\n");
 	SetMessage ("Waiting for server", XBTrue);
 	/* show winner */
@@ -527,8 +533,11 @@ RunClientGame (XBPlayerHost hostType)
 	/* wait till network queue is cleared */
 	Dbg_Game ("waiting for server to shutdown!\n");
 	(void)WaitForServerEvent (XBNW_None, XBFalse);
+
   Exit:
+	GUI_ShowCursor(XBTrue);
 	FinishGame (&clientGame);
+
   Disconnect:
 	Client_Disconnect ();
 	if (strlen (exitMsg) > 0) {
