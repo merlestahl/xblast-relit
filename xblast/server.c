@@ -288,7 +288,7 @@ Server_SendDisconnectAll (void)
 /*
  * disconnect all clients that are out
  */
-void
+static void
 Server_SendDisconnectOut (void)
 {
 	unsigned id;

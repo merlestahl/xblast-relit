@@ -110,7 +110,7 @@ static XBBool LoadExtras (void);
 /*
  * Save a level file using a new name
  */
-XBBool
+static XBBool
 CreateSaveAsMenu (void *par)
 {
 	XBAtom *atom = par;
@@ -174,7 +174,7 @@ SaveLevel (void *par)
 /*
  * Set the level info in the level database. 
  */
-XBBool
+static XBBool
 SetInfo (void *par)
 {
 
@@ -219,7 +219,7 @@ SetInfo (void *par)
 /*
  * Edit the level info (title, author, hint).
  */
-XBBool
+static XBBool
 CreateInfoMenu (void *par)
 {
 
@@ -538,7 +538,7 @@ CreateSpecialExtrasMenu (void *par)
 /*
  * Set the level info in the level database. 
  */
-XBBool
+static XBBool
 SetNasty (void *par)
 {
 
@@ -566,7 +566,7 @@ SetNasty (void *par)
 /*
  * Edit the nasty walls settings
  */
-XBBool
+static XBBool
 CreateNastyWallsMenu (void *par)
 {
 	const DBSection *bombSection;
@@ -624,7 +624,7 @@ CreateBombsMenu (void *par)
 /*
  * Set the shrink info in the level database. 
  */
-XBBool
+static XBBool
 SetShrink (void *par)
 {
 
@@ -770,7 +770,7 @@ SetShrink (void *par)
 /*
  * Edit the shrink
  */
-XBBool
+static XBBool
 CreateShrinkMenu (void *par)
 {
 
@@ -933,7 +933,7 @@ SetToBlockFree ()
 	return XBTrue;
 }
 
-XBBool
+static XBBool
 SetBlockGraphics (int block)
 {
 	tempBlock = blockSelected;
@@ -951,7 +951,7 @@ SetOldBlock ()
 /*
  * This is called when the user presses a tool button in the map editor
  */
-XBBool
+static XBBool
 MapToolClicked (void *par)
 {
 	if ((long)par == 1) {
@@ -1019,7 +1019,7 @@ BlockGraphicToolClicked (void *par)
 	return XBTrue;
 }								/* ButtonMapTool */
 
-XBBool
+static XBBool
 ApplyGraphics (void *par)
 {
 
@@ -1042,7 +1042,7 @@ ApplyGraphics (void *par)
 /*
  * This is called when the user presses a map square
  */
-XBBool
+static XBBool
 MapSquareClicked (void *par)
 {
 	printf ("Square %ld clicked\n", (long)par);
@@ -1271,7 +1271,7 @@ CreateColorValueList (void)
 	return list;
 }								/* CreateColorValueList */
 
-XBBool
+static XBBool
 SetFg (void *par)
 {
 	useFg[blockSelected] = !useFg[blockSelected];
@@ -1555,7 +1555,7 @@ BuildColorsMenu (void *par)
 /*
  * Edit the map
  */
-XBBool
+static XBBool
 CreateMapMenu (void *par)
 {
 	long i;

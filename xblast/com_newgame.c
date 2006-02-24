@@ -186,7 +186,7 @@ NewGame_CreateComm (const char *addrDevice, unsigned short port, const char *add
 /*
  * prepend waiting/scores to game name
  */
-void
+static void
 PrependData (int num, const char *score, char *name)
 {
 	char tempString[48];

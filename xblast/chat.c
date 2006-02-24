@@ -357,8 +357,8 @@ Chat_UnpackData (const char *data, size_t len, unsigned iob)
 /*
  * deactivate all input
  */
-void
-Chat_Deactivate ()
+static void
+Chat_Deactivate (void)
 {
 	int p;
 	assert (initialized);
@@ -375,7 +375,7 @@ Chat_Deactivate ()
 /*
  * activate chat input for a player
  */
-void
+static void
 Chat_ActivateInput (unsigned int local)
 {
 	assert (local >= 0);
@@ -391,7 +391,7 @@ Chat_ActivateInput (unsigned int local)
 /*
  * start chat input for a local player
  */
-void
+static void
 Chat_StartInput (unsigned int local)
 {
 	unsigned char id = Network_LocalHostId ();
@@ -414,7 +414,7 @@ Chat_StartInput (unsigned int local)
 /*
  * send input for a local player
  */
-void
+static void
 Chat_SendInput (unsigned int local)
 {
 	assert (local <= NUM_LOCAL_PLAYER);
@@ -457,7 +457,7 @@ Chat_SendInput (unsigned int local)
 /*
  * cancel input for local player
  */
-void
+static void
 Chat_CancelInput (unsigned int local)
 {
 	assert (local <= NUM_LOCAL_PLAYER);
@@ -490,7 +490,7 @@ Chat_CancelInput (unsigned int local)
 /*
  * choose next target
  */
-void
+static void
 Chat_NextTarget (unsigned int local)
 {
 	XBAtom atom;
@@ -552,7 +552,7 @@ Chat_NextTarget (unsigned int local)
 /*
  * handle backspace for active input
  */
-void
+static void
 Chat_Backspace (void)
 {
 	assert (initialized);
@@ -579,7 +579,7 @@ Chat_Backspace (void)
 /*
  * add a character for active input, return if overflow
  */
-XBBool
+static XBBool
 Chat_AddAscii (char ascii)
 {
 	size_t len;

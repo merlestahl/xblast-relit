@@ -31,8 +31,8 @@ XBComm *list = NULL;
 /*
  * display current XBComm list
  */
-void
-CommDisplay ()
+static void
+CommDisplay (void)
 {
 	unsigned int cnt = 0;
 	XBComm *comm;

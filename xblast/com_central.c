@@ -78,7 +78,7 @@ XBBool html = XBFalse;
  * clear game table
  */
 static void
-ClearGameTable ()
+ClearGameTable (void)
 {
 	unsigned int i;
 	for (i = 0; i < MAX_GAMES; i++) {
@@ -174,7 +174,7 @@ ClearEntry (unsigned int i)
  * create a html file with current game entries
  */
 static void
-MakeGameHtml ()
+MakeGameHtml (void)
 {
 	FILE *f;
 	time_t ltime;
@@ -217,7 +217,7 @@ MakeGameHtml ()
  * create html file with shutdown message
  */
 static void
-MakeShutdownHtml ()
+MakeShutdownHtml (void)
 {
 	FILE *f;
 	time_t ltime;
@@ -231,7 +231,7 @@ MakeShutdownHtml ()
  * init game table
  */
 static void
-InitGameTable ()
+InitGameTable (void)
 {
 	char s[1024];
 	int l[16];

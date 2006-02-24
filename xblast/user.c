@@ -181,7 +181,7 @@ User_ReceivePlayerPID (const char *data)
 /*
  * central has disconnected
  */
-void
+static void
 User_ReceiveDisconnect (unsigned id)
 {
 	Network_QueueEvent (XBNW_Disconnected, CENTRAL_DISCONNECT);

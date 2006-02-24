@@ -103,7 +103,7 @@ CompareDemoEntries (const void *a, const void *b)
 {
 	assert (NULL != a);
 	assert (NULL != b);
-	return ((CFGDemoEntry *) b)->time - ((CFGDemoEntry *) a)->time;
+	return ((const CFGDemoEntry *) b)->time - ((const CFGDemoEntry *) a)->time;
 }								/* CompareDemoEntries */
 
 /*

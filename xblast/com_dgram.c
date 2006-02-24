@@ -102,7 +102,7 @@ UnpackPlayerAction (PlayerAction * dst, const unsigned char *buf, size_t mbytes)
 /*
  * show current status
  */
-void
+static void
 CurrentStatus (XBCommDgram * dComm)
 {
 	assert (NULL != dComm);

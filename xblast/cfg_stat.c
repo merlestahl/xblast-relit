@@ -88,7 +88,7 @@ GetStatEntry (const DBSection * section, XBAtom atom, StatEntry * stat)
 /*
  *
  */
-void
+static void
 SetStatData (XBStatData * data, XBAtom atom, const char *name, const StatEntry * stat)
 {
 	assert (NULL != data);

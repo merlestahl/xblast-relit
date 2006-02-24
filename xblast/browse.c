@@ -312,16 +312,16 @@ BrowseTele_Write (const XBBrowseTeleAny * tele, unsigned char *buf)
 	nBytes = WriteAny (tele, buf);
 	switch (tele->type) {
 	case XBBT_Query:
-		nBytes += WriteQuery ((XBBrowseTeleQuery *) tele, buf + nBytes);
+		nBytes += WriteQuery ((const XBBrowseTeleQuery *) tele, buf + nBytes);
 		break;
 	case XBBT_Reply:
-		nBytes += WriteReply ((XBBrowseTeleReply *) tele, buf + nBytes);
+		nBytes += WriteReply ((const XBBrowseTeleReply *) tele, buf + nBytes);
 		break;
 	case XBBT_NewGame:
-		nBytes += WriteNewGame ((XBBrowseTeleNewGame *) tele, buf + nBytes);
+		nBytes += WriteNewGame ((const XBBrowseTeleNewGame *) tele, buf + nBytes);
 		break;
 	case XBBT_NewGameOK:
-		nBytes += WriteNewGameOK ((XBBrowseTeleNewGameOK *) tele, buf + nBytes);
+		nBytes += WriteNewGameOK ((const XBBrowseTeleNewGameOK *) tele, buf + nBytes);
 		break;
 	default:
 		break;

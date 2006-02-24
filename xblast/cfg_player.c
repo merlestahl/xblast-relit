@@ -155,8 +155,8 @@ DefaultPlayerGraphics (size_t i)
 /*
  * XBCC
  */
-const CFGPlayerGraphics *
-AdministratorPlayerGraphics ()
+static const CFGPlayerGraphics *
+AdministratorPlayerGraphics (void)
 {
 	if (ATOM_INVALID == administratorPlayerGraphics.shape) {
 		administratorPlayerGraphics.shape = GUI_StringToAtom (administratorShape);
@@ -184,7 +184,7 @@ StoreAnyPlayerName (DBRoot * db, XBAtom atom, const char *name)
 /*
  *
  */
-void
+static void
 StorePlayerName (CFGType cfgType, XBAtom atom, const char *name)
 {
 	StoreAnyPlayerName (GetDB (cfgType), atom, name);
@@ -1023,7 +1023,7 @@ AddToPlayerConfig (CFGType cfgType, XBAtom atom, const char *line)
 /*
  * XBST Store game results
  */
-void
+static void
 StoreAnyGameResult (DBRoot * db, XBAtom atom, int k, int *regPl, int *PID, int *Score)	// XBST
 {
 	DBSection *section;
@@ -1066,7 +1066,7 @@ AppendGameResult (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl,
 	DB_Delete (res);
 }								/* AppendGameResult */
 
-void
+static void
 StoreAnyTimePlayerRating (DBRoot * db, XBAtom atom, int k, int *regPl, int *PID, float *rating)	// XBST
 {
 	DBSection *section;

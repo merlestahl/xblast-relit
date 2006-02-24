@@ -310,7 +310,7 @@ StoreGameHost (CFGType cfgType, XBAtom atom, const CFGGameHost * host)
 /*
  * store version data in any database
  */
-extern void
+static void
 StoreAnyGameVersion (DBRoot * db, XBAtom atom, const XBVersion * ver)
 {
 	DBSection *section;
@@ -339,7 +339,7 @@ StoreGameVersion (CFGType cfgType, XBAtom atom, const XBVersion * ver)
 /*
  * store constants in any database
  */
-extern void
+static void
 StoreAnyGameConst (DBRoot * db, XBAtom atom, const CFGGameConst * con)
 {
 	DBSection *section;
@@ -387,7 +387,7 @@ StoreGameConstLocal (CFGType cfgType, XBAtom atom)
 /*
  * retrieve game setup from any database
  */
-XBBool
+static XBBool
 RetrieveAnyGameSetup (const DBRoot * db, XBAtom atom, CFGGameSetup * game)
 {
 	const DBSection *section;
@@ -440,7 +440,7 @@ RetrieveGameSetup (CFGType cfgType, XBAtom atom, CFGGameSetup * game)
  * fill default player data, call only once when accessing game players
  */
 static void
-DefaultPlayerData ()
+DefaultPlayerData (void)
 {
 	static int init = 0;
 	int p;
@@ -575,7 +575,7 @@ RetrieveGameHost (CFGType cfgType, XBAtom atom, CFGGameHost * game)
 /*
  * get version data from any database
  */
-extern XBBool
+static XBBool
 RetrieveAnyGameVersion (const DBRoot * db, XBAtom atom, XBVersion * ver)
 {
 	const DBSection *section;
@@ -615,7 +615,7 @@ RetrieveGameVersion (CFGType cfgType, XBAtom atom, XBVersion * ver)
 /*
  * get game constants any database
  */
-extern XBBool
+static XBBool
 RetrieveAnyGameConst (const DBRoot * db, XBAtom atom, CFGGameConst * con)
 {
 	const DBSection *section;

@@ -75,10 +75,6 @@ extern XBChat *Chat_Pop (void);
 extern size_t Chat_PackData (XBChat * chat, char **data, unsigned *iob);
 extern XBChat *Chat_UnpackData (const char *data, size_t len, unsigned iob);
 
-/* chat input */
-extern XBBool Chat_AddAscii (char ascii);
-extern void Chat_NextTarget (unsigned int local);
-
 /* chat events */
 extern void Chat_AddEventCode (unsigned local, XBEventCode ev);
 extern XBEventCode Chat_GetCurrentCode (void);
