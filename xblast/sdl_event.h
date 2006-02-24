@@ -25,12 +25,6 @@
 #define XBLAST_SDL_EVENT_H
 
 /*
- * constants
- */
-#define EVENT_MASK_NORMAL (ExposureMask | StructureNotifyMask | KeyPressMask | KeyReleaseMask)
-#define EVENT_MASK_MOUSE  (EVENT_MASK_NORMAL | ButtonPressMask |ButtonReleaseMask| PointerMotionMask)
-
-/*
  * prototypes
  */
 extern XBBool InitEvent (void);
