@@ -40,7 +40,7 @@ static int
 AtomsTableCompare (const void *a, const void *b)
 {
 /*   printf("comparing %s with %s\n", ((AtomsTableStr *)a)->name, ((AtomsTableStr *)b)->name); */
-	return strcmp (((AtomsTableStr *) a)->name, ((AtomsTableStr *) b)->name);
+	return strcmp (((const AtomsTableStr *) a)->name, ((const AtomsTableStr *) b)->name);
 }
 
 /*

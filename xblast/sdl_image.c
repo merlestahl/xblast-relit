@@ -54,7 +54,7 @@ FinishImages (void)
  *                   filename - name of image file
  * return value:     Absolute filename.
  */
-char *
+static char *
 CatPathAndFilename (const char *path, const char *filename)
 {
 	char *absPath;
@@ -83,7 +83,7 @@ CatPathAndFilename (const char *path, const char *filename)
  *                   - Extension (duh!)
  * return value:     Filename + Extension.
  */
-char *
+static char *
 AddExtension (const char *Filename, const char *Extension)
 {
 	char *result;

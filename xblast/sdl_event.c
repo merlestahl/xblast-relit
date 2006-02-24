@@ -93,7 +93,7 @@ GUI_SetKeyboardMode (XBKeyboardMode Mode)
 }								/* GUI_SetKeyboardMode */
 
 /*
- * Set mouse moude
+ * Set mouse mode
  */
 void
 GUI_SetMouseMode (XBBool enable)
@@ -118,12 +118,12 @@ GUI_SetMouseMode (XBBool enable)
 }								/* GUI_SetMouseMode */
 
 /*
- * Comapre to GameKeyCode
+ * Compare to GameKeyCode
  */
 static int
 CompareKeyCode (const void *a, const void *b)
 {
-	return (*(SDLKey *) a) - (*(SDLKey *) b);
+	return (*(const SDLKey *) a) - (*(const SDLKey *) b);
 }								/* CompareKeyCode */
 
 /*
@@ -587,7 +587,7 @@ HandleSDLEvent (SDL_Event * event)
 /*
  * check application and poll timer
  */
-struct timeval *
+static struct timeval *
 HandleTimeout (XBBool peek)
 {
 	struct timeval now;
