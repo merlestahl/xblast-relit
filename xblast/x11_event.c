@@ -110,6 +110,14 @@ GUI_SetMouseMode (XBBool enable)
 }								/* GUI_SetMouseMode */
 
 /*
+ * Show/Hide cursor
+ */
+void GUI_ShowCursor(XBBool enable)
+{
+	/* TODO: show or hide the mouse cursor */
+}
+
+/*
  * Comapre to GameKeyCode
  */
 static int

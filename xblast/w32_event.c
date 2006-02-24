@@ -364,6 +364,14 @@ GUI_SetMouseMode (XBBool _enable)
 }								/* GUI_SetMouseMode */
 
 /*
+ * Show/Hide cursor
+ */
+void GUI_ShowCursor(XBBool enable)
+{
+	/* TODO: show or hide the mouse cursor */
+}
+
+/*
  * lookup a key table, return success and match
  */
 static XBBool

@@ -102,6 +102,18 @@ GUI_SetMouseMode (XBBool enable)
 }
 
 /*
+ * Show/Hide cursor
+ */
+void GUI_ShowCursor(XBBool enable)
+{
+	if (enable) {
+		SDL_ShowCursor(SDL_ENABLE);
+	} else {
+		SDL_ShowCursor(SDL_DISABLE);
+	}
+}
+
+/*
  * Compare to GameKeyCode
  */
 static int

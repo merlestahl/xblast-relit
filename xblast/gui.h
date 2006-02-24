@@ -94,6 +94,8 @@ extern void GUI_Bell (void);
 extern int GUI_NumJoysticks (void);
 extern void GUI_AddPollFunction (XBPollFunction func);
 extern void GUI_SubtractPollFunction (XBPollFunction func);
+extern void GUI_ShowCursor(XBBool enable);
+
 /* pixmap */
 extern void GUI_AddMazeRectangle (int x, int y);
 extern void GUI_AddStatRectangle (int x, int y);
