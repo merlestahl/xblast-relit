@@ -98,24 +98,8 @@ GUI_SetKeyboardMode (XBKeyboardMode Mode)
 void
 GUI_SetMouseMode (XBBool enable)
 {
-// FIXME: not sure what this func do?
-// does it show/hide cursor?
-
-	if (enable)
-		SDL_ShowCursor (SDL_ENABLE);
-	else
-		SDL_ShowCursor (SDL_DISABLE);
-
-// old code:
-	/*  XSetWindowAttributes xswa;
-
-	   if (enable) {
-	   xswa.event_mask = EVENT_MASK_MOUSE;
-	   } else {
-	   xswa.event_mask = EVENT_MASK_NORMAL;
-	   } */
-	//  XChangeWindowAttributes (dpy, win, CWEventMask, &xswa);
-}								/* GUI_SetMouseMode */
+	/* TODO?: Enable or disable mouse events. We probably don't care. */
+}
 
 /*
  * Compare to GameKeyCode
