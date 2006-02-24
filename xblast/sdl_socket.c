@@ -24,6 +24,7 @@
 #include "xblast.h"
 
 #include "socket.h"
+#include "sdl_socket.h"
 
 //#include "x11_common.h"
 #include <unistd.h>
