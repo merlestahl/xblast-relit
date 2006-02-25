@@ -67,7 +67,7 @@ CatPathAndFilename (const char *path, const char *filename)
 	/* 1 seperator "/" char + 1 string terminating NULL = 2 */
 	absPath = (char *)calloc (pathLength + filenameLength + 2, sizeof (char));
 	if (!absPath) {
-		fprintf (stderr, "Could not allocate memory in CatPathAndFile(%s, %s)", path, filename);
+		fprintf (stderr, "Could not allocate memory in CatPathAndFile(%s, %s)\n", path, filename);
 		return NULL;
 	};
 	strcat (absPath, path);
@@ -96,7 +96,7 @@ AddExtension (const char *Filename, const char *Extension)
 	/* 1 "." char + 1 string terminating NULL = 2 */
 	result = calloc (FilenameLength + ExtensionLength + 2, sizeof (char));
 	if (!result) {
-		fprintf (stderr, "Could not allocate memory in AddExtension(%s, %s)", Filename, Extension);
+		fprintf (stderr, "Could not allocate memory in AddExtension(%s, %s)\n", Filename, Extension);
 		return NULL;
 	};
 	strcat (result, Filename);
@@ -157,7 +157,7 @@ ReadPbmBitmap (const char *path, const char *filename)
 
 	temp = IMG_Load (absFilename);
 	if (!temp) {
-		fprintf (stderr, "Could not create bitmap (%s)", SDL_GetError ());
+		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
 		return NULL;
 	};
 
@@ -188,7 +188,7 @@ ReadRgbPixmap (const char *path, const char *filename)
 
 	temp = IMG_Load (absFilename);
 	if (!temp) {
-		fprintf (stderr, "Could not create bitmap (%s)", SDL_GetError ());
+		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
 		return NULL;
 	};
 
@@ -222,7 +222,7 @@ ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, X
 
 	/* load ppm file */
 	if (NULL == (ppm = ReadPpmFile (path, filename, &width, &height))) {
-		fprintf (stderr, "ReadPpmFile(%s, %d) failed", path, width);
+		fprintf (stderr, "ReadPpmFile(%s, %d) failed\n", path, width);
 		return NULL;
 	}
 	/* convert color */
@@ -231,7 +231,7 @@ ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, X
 
 	bitmap = BitmapFromRGBPixel (ppm, width, height);
 	if (!bitmap) {
-		fprintf (stderr, "Could not create bitmap (%s)", SDL_GetError ());
+		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
 		return NULL;
 	};
 
@@ -265,7 +265,7 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 	assert (NULL != filename);
 	/* load ppm file */
 	if (NULL == (epm = ReadEpmFile (path, filename, &width, &height, &depth))) {
-		fprintf (stderr, "ReadEpmFile(%s, %s) failed.", path, filename);
+		fprintf (stderr, "ReadEpmFile(%s, %s) failed.\n", path, filename);
 		return NULL;
 	}
 
@@ -299,7 +299,7 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 	}
 
 	if (!bitmap) {
-		fprintf (stderr, "Could not create bitmap (%s)", SDL_GetError ());
+		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
 		return NULL;
 	};
 
