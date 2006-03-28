@@ -138,7 +138,7 @@ Network_ClearHost (unsigned id)
  * clear all host, event, chat and version data
  */
 void
-Network_Clear ()
+Network_Clear (void)
 {
 	unsigned id, pl;
 	/* clear data */
@@ -242,7 +242,7 @@ NWEventName (XBNetworkEvent msg)
  * clear event queue
  */
 void
-Network_ClearEvents ()
+Network_ClearEvents (void)
 {
 	unsigned id;
 	while (NULL != queueFirst) {
@@ -317,7 +317,7 @@ Network_GetEvent (unsigned *pId)
  * get network type
  */
 XBNetworkType
-Network_GetType ()
+Network_GetType (void)
 {
 	return nettype;
 }								/* Network_GetType */
@@ -352,7 +352,7 @@ Network_ReceiveLocalHostId (unsigned id)
  * get local host id
  */
 unsigned char
-Network_LocalHostId ()
+Network_LocalHostId (void)
 {
 	return localId;
 }								/* Network_LocalHostId */
@@ -796,7 +796,7 @@ Network_CreateGlobalPlayers (unsigned id)
  * getting current mask bytes
  */
 unsigned
-Network_GetMaskBytes ()
+Network_GetMaskBytes (void)
 {
 	/* no mask bytes if no global game config */
 	if (!global) {
@@ -1024,7 +1024,7 @@ Network_HostReqClientsAgree (unsigned host, XBHostState state)
  * check if all clients are ready (at least one)
  */
 XBBool
-Network_ClientsReady ()
+Network_ClientsReady (void)
 {
 	unsigned id;
 	unsigned count = 0;

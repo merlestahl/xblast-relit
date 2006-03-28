@@ -771,7 +771,7 @@ GameTurn (int gameTime, int numPlayer, int *numActive)
  * return number of players in game
  */
 int
-GetNumOfPlayers ()
+GetNumOfPlayers (void)
 {
 	return numOfPlayers;
 }								/* GetNumOfPlayers */

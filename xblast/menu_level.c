@@ -215,7 +215,7 @@ CreateLevelMenu (void *par)
  * finish list with all levels configs
  */
 void
-FinishLevelSelection ()
+FinishLevelSelection (void)
 {
 	if (NULL != selectList) {
 		free (selectList);

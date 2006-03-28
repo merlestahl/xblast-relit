@@ -101,13 +101,13 @@ SetScrambleData (XBScrambleData * scramble, const DBSection * section, DBSection
 }								/* SetScrambleData */
 
 XBScrambleData *
-GetScrDel ()
+GetScrDel (void)
 {
 	return &scrambleDel;
 }
 
 XBScrambleData *
-GetScrDraw ()
+GetScrDraw (void)
 {
 	return &scrambleDraw;
 }

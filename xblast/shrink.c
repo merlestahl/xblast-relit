@@ -201,7 +201,7 @@ SortShrinkArray (ShrinkGeneric * data, int nelem)
 }								/* SortShrinkArray */
 
 ShrinkGeneric *
-GetShrinkPtr ()
+GetShrinkPtr (void)
 {
 	return shrink_ptr;
 }

@@ -105,7 +105,7 @@ ButtonBack (void *par)
 	assert (datStat != NULL);
 	/* --- */
 	free (datStat);
-	datStat = 0;
+	datStat = NULL;
 	numStat = 0;
 	firstStat = 0;
 	lastStat = 0;
@@ -282,7 +282,7 @@ ButtonCentralBack (void *par)
 	assert (datCentral != NULL);
 	/* --- */
 	free (datCentral);
-	datCentral = 0;
+	datCentral = NULL;
 	numStat = 0;
 	firstStat = 0;
 	lastStat = 0;

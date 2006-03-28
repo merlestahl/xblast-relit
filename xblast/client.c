@@ -667,7 +667,7 @@ Client_ReceivePlayerAction (int gameTime, const PlayerAction * keys)
  * receive level finish
  */
 void
-Client_ReceiveFinish ()
+Client_ReceiveFinish (void)
 {
 	/* inform application */
 	Dbg_Client ("receive level finish\n");
@@ -829,7 +829,7 @@ Client_SetLevelAsync (XBBool as)
  * clear all action data
  */
 void
-Client_ClearPlayerAction ()
+Client_ClearPlayerAction (void)
 {
 	unsigned gt;
 	int player;
@@ -885,7 +885,7 @@ Client_SendDgramPort (XBBool nat)
  * queue game config to server
  */
 void
-Client_SendGameConfig ()
+Client_SendGameConfig (void)
 {
 	/* TODO: currently only for completeness, move from com_to_server.c */
 }								/* Client_SendGameConfig */
@@ -894,7 +894,7 @@ Client_SendGameConfig ()
  * queue player configs to server
  */
 void
-Client_SendPlayerConfigs ()
+Client_SendPlayerConfigs (void)
 {
 	/* TODO: currently only for completeness, move from com_to_server.c */
 }								/* Client_SendPlayerConfigs */
@@ -964,7 +964,7 @@ Client_SendTeamStateReq (unsigned id, unsigned player, unsigned team)
  * queue level negotiation status to server
  */
 void
-Client_SendLevelCheck ()
+Client_SendLevelCheck (void)
 {
 	if (NULL != comm) {
 		Dbg_Client ("queueing LevelCheck %u on stream\n", rejected);

@@ -862,7 +862,7 @@ Server_ReceiveWinnerTeam (unsigned id, unsigned team)
  * get server flag
  */
 XBBool
-GetIsServer ()
+GetIsServer (void)
 {
 	return isServer;
 }								/* GetIsServer */
@@ -958,7 +958,7 @@ Server_GetPlayerAction (unsigned id, int player, PlayerAction * action)
  * check winner list for async
  */
 XBBool
-Server_LevelAsync ()
+Server_LevelAsync (void)
 {
 	if (currentWinner != TEAM_ASYNC) {
 		Dbg_Server ("level results match!\n");
@@ -1299,7 +1299,7 @@ Server_SendDisconnectInfo (unsigned clientID)
  * queue start game to single client
  */
 void
-Server_SendStart ()
+Server_SendStart (void)
 {
 	unsigned client;
 	Server_StopListen ();
@@ -1318,7 +1318,7 @@ Server_SendStart ()
  * queue random seed to clients
  */
 void
-Server_SendRandomSeed ()
+Server_SendRandomSeed (void)
 {
 	unsigned client;
 	unsigned seed = GetRandomSeed ();
@@ -1349,7 +1349,7 @@ Server_SendLevel (const DBRoot * level)
  * queue level activation to all clients
  */
 void
-Server_SendLevelActivate ()
+Server_SendLevelActivate (void)
 {
 	unsigned clientID;
 	/* to all connected client */
@@ -1365,7 +1365,7 @@ Server_SendLevelActivate ()
  * queue level reset to all clients
  */
 void
-Server_SendLevelReset ()
+Server_SendLevelReset (void)
 {
 	unsigned clientID;
 	/* to all connected client */
@@ -1449,7 +1449,7 @@ Server_SendSync (XBNetworkEvent event)
  * queue a level sync result to all clients
  */
 void
-Server_SendLevelSync ()
+Server_SendLevelSync (void)
 {
 	unsigned id;
 	/* to all connected client */
@@ -1465,7 +1465,7 @@ Server_SendLevelSync ()
  * queue a level async signal to all clients
  */
 void
-Server_SendLevelAsync ()
+Server_SendLevelAsync (void)
 {
 	unsigned id;
 	/* to all connected client */

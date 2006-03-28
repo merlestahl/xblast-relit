@@ -260,7 +260,7 @@ GetExtraInfo (int *pNum)
  * get current gamemode
  */
 unsigned
-GetGameModeInfo ()
+GetGameModeInfo (void)
 {
 	return gameMode;
 }								/* GetGameModeInfo */

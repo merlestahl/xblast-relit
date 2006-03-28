@@ -258,7 +258,7 @@ InitGameTable (void)
  * return number of open games
  */
 int
-C2B_GetOpenGames ()
+C2B_GetOpenGames (void)
 {
 	return used;
 }								/* C2B_GetOpenGames */
@@ -267,7 +267,7 @@ C2B_GetOpenGames ()
  * check all game entries for last update and delete dead games
  */
 void
-C2B_ClearOldGames ()
+C2B_ClearOldGames (void)
 {
 	int n = 0, i;
 	time_t now;

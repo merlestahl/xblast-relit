@@ -154,7 +154,7 @@ Central_GetStatistics (int *nPlayers, int *nGames, int *nGamesPlayed, int *nTota
  * return currently connected user
  */
 int
-Central_Connected ()
+Central_Connected (void)
 {
 	return connected;
 }								/* Central_Connected */
@@ -387,7 +387,7 @@ Central_ReceiveGameStat (const char *line)
 /*
  * check passwords, for update request
  */
-XBBool
+static XBBool
 PasswordCheck (const char *a, const char *b)
 {
 	if ((NULL == a) && (NULL == b)) {

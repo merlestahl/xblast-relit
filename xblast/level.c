@@ -45,7 +45,7 @@ InitLevelWarnings (void)
  * get number of warnings found in last parse
  */
 unsigned
-GetWarningCount ()
+GetWarningCount (void)
 {
 	unsigned cnt = DB_NumAllEntries (warnings);
 	Dbg_Out ("warnings = %u\n", cnt);

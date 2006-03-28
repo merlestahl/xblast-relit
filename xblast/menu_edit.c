@@ -424,7 +424,7 @@ SetExtras (void *par)
 }								/* ButtonSetInfo */
 
 static XBBool
-LoadExtras ()
+LoadExtras (void)
 {
 	int i, num;
 	const DBSection *specialSection;
@@ -926,7 +926,7 @@ ReturnFromMap (void *par)
 }								/* ButtonReturnFromMap */
 
 XBBool
-SetToBlockFree ()
+SetToBlockFree (void)
 {
 	tempBlock = blockSelected;
 	blockSelected = 0;
@@ -942,7 +942,7 @@ SetBlockGraphics (int block)
 }
 
 XBBool
-SetOldBlock ()
+SetOldBlock (void)
 {
 	blockSelected = tempBlock;
 	return XBTrue;
@@ -1039,6 +1039,7 @@ ApplyGraphics (void *par)
 
 }
 
+#ifdef unused
 /*
  * This is called when the user presses a map square
  */
@@ -1048,6 +1049,7 @@ MapSquareClicked (void *par)
 	printf ("Square %ld clicked\n", (long)par);
 	return XBTrue;
 }								/* ButtonMapSquare */
+#endif
 
 /*
 static

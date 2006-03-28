@@ -141,13 +141,14 @@ GUI_DrawSimpleTextbox (const char *text_in, unsigned flags, const BMRectangle * 
 	SDL_Rect rects;
 	int ret, x, y;
 	const char *text;
+	SDL_Color fgColor, bgColor;
 
 	if (strlen (text_in) == 0)
 		return;					// SDL_ttf doesn't like rendering 0 width text
 
 	text = gettext (text_in);
 	font = fontStruct[FM_Size & flags];
-	SDL_Color fgColor, bgColor;
+
 	if (flags & FM_Color) {
 		fgColor = SDL_COLOR_WHITE;
 		bgColor = SDL_COLOR_BLACK;
@@ -253,16 +254,16 @@ void
 GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 {
 	TTF_Font *font;
-
-//  int          x, y;
-//  int          width, height;
 	int offset, i;
 	SDL_Surface *rect_surface;
 	const SDL_Color *fgColor, *bgColor;
 	SDL_Surface *TextImage;
 	Uint32 BackGround;
+	SDL_Rect rects;
+
 	if (text == NULL)
 		return;
+
 	if (flags & FM_Color) {
 		offset = 2;
 		TextImage = bgTextSurface;
@@ -279,7 +280,7 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 	font = fontStruct[FM_Size & flags];
 	assert (font != NULL);
 	assert (text != NULL);
-	SDL_Rect rects;
+
 	rects.x = rect->x;
 	rects.y = rect->y;
 	rects.w = rect->w;
@@ -358,13 +359,15 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 SDL_Surface *
 RenderSolidText (TTF_Font * font, const char *text, SDL_Color textColor)
 {
-	SDL_Surface *text_surface = NULL;
+	SDL_Surface *text_surface;
+	SDL_Surface *surface;
+
 	text_surface = TTF_RenderUTF8_Solid (font, text, textColor);
 	if (text_surface == NULL) {
 		fprintf (stderr, "Error: TTF could not render font!\n" "Reason: %s\n", TTF_GetError ());
 		return NULL;
 	}
-	SDL_Surface *surface = SDL_CreateRGBSurface (SDL_SWSURFACE, text_surface->w, text_surface->h,
+	surface = SDL_CreateRGBSurface (SDL_SWSURFACE, text_surface->w, text_surface->h,
 												 screen->format->BitsPerPixel,
 												 screen->format->Rmask,
 												 screen->format->Gmask, screen->format->Bmask, 0);
@@ -460,7 +463,7 @@ RenderOutlineText (TTF_Font * font, const char *text, SDL_Color textColor,
 }								/* RenderOutlineText */
 
 /*
- * draw a filled and outlinded polygon
+ * draw a filled and outlined polygon
  */
 void
 GUI_DrawPolygon (int x, int y, int w, int h, int lw, const BMPoint * points, int npoints,

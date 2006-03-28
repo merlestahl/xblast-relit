@@ -333,7 +333,7 @@ LoadUpdateWindow (void)
 /*
  * poll events
  */
-XBBool
+static XBBool
 LoadPoll (void)
 {
 	XBEventCode eCode;

@@ -349,10 +349,10 @@ GUI_LoadPlayerScoreTiles (int player, const CFGPlayerGraphics * config)
 void
 GUI_DrawScoreBlock (int x, int y, int block)	// SMPF
 {
+	SDL_Rect Rect;
+
 	assert (block < MAX_SCORE_TILES);
 	assert (pixScore[block] != NULL);
-
-	SDL_Rect Rect;
 
 	Rect.x = x * STAT_WIDTH;
 #ifdef SMPF
@@ -373,12 +373,11 @@ GUI_DrawScoreBlock (int x, int y, int block)	// SMPF
 void
 GUI_DrawTimeLed (int x, int block)
 {
+	SDL_Rect Rect;
 
 	assert (block >= 0);
 	assert (block < 5);
 	assert (pixLeds[block] != NULL);
-
-	SDL_Rect Rect;
 
 	Rect.x = x * LED_WIDTH;
 #ifdef SMPF

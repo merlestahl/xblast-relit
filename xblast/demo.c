@@ -68,7 +68,7 @@ DemoInitGame (CFGType cfgType, const CFGGame * cfgGame)
  * finish demo recordings
  */
 void
-DemoFinishGame ()
+DemoFinishGame (void)
 {
 }								/* DemoFinishGame */
 

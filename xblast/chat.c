@@ -68,7 +68,7 @@ static XBChat *listLast = NULL;
  * clear all chat data
  */
 void
-Chat_Clear ()
+Chat_Clear (void)
 {
 	XBChat *next;
 	memset (input, 0, sizeof (input));
@@ -102,7 +102,7 @@ Chat_Listen (XBBool flag)
  * return if listening
  */
 XBBool
-Chat_isListening ()
+Chat_isListening (void)
 {
 	if (!initialized) {
 		return XBFalse;
@@ -114,7 +114,7 @@ Chat_isListening ()
  * create a chat structure
  */
 XBChat *
-Chat_Create ()
+Chat_Create (void)
 {
 	XBChat *dat;
 	Dbg_Chat ("creating\n");
@@ -141,7 +141,7 @@ Chat_Create ()
  * create a chat structure
  */
 XBChat *
-Chat_CreateSys ()
+Chat_CreateSys (void)
 {
 	XBChat *chat = Chat_Create ();
 	Chat_Set (chat, Network_LocalHostId (), NUM_LOCAL_PLAYER, 0x00, 0x00, XBCM_System, "");
@@ -287,7 +287,7 @@ Chat_Flush (void)
  * remove and return first line
  */
 XBChat *
-Chat_Pop ()
+Chat_Pop (void)
 {
 	XBChat *ret = NULL;
 	Chat_Flush ();
@@ -644,7 +644,7 @@ Chat_FindCode (XBEventCode ev)
  * get current event code of active chatter
  */
 XBEventCode
-Chat_GetCurrentCode ()
+Chat_GetCurrentCode (void)
 {
 	if (!initialized || !listening || active < 0) {
 		return XBE_NONE;

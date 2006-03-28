@@ -245,7 +245,7 @@ GetLevelWasLast (XBAtom level, XBAtom entry)
 static int
 CompareSorted (const void *a, const void *b)
 {
-	return strcmp (((LevelTable *) a)->key.name, ((LevelTable *) b)->key.name);
+	return strcmp (((const LevelTable *) a)->key.name, ((const LevelTable *) b)->key.name);
 }								/* CompareSorted */
 
 /*
@@ -254,7 +254,7 @@ CompareSorted (const void *a, const void *b)
 static int
 CompareShuffle (const void *a, const void *b)
 {
-	return ((LevelTable *) a)->key.value - ((LevelTable *) b)->key.value;
+	return ((const LevelTable *) a)->key.value - ((const LevelTable *) b)->key.value;
 }								/* CompareShuffle */
 
 /*
@@ -263,7 +263,7 @@ CompareShuffle (const void *a, const void *b)
 static int
 CompareTime (const void *a, const void *b)
 {
-	return ((LevelTable *) a)->key.lastplayed - ((LevelTable *) b)->key.lastplayed;
+	return ((const LevelTable *) a)->key.lastplayed - ((const LevelTable *) b)->key.lastplayed;
 }								/* CompareTime */
 
 /*
@@ -975,7 +975,7 @@ AddToRemoteLevelConfig (unsigned iob, const char *data)
  * check local level for version (server)
  */
 XBBool
-CheckLocalLevelConfig ()
+CheckLocalLevelConfig (void)
 {
 	assert (levelLocal != NULL);
 	return CheckAnyLevelConfig (levelLocal);
@@ -985,7 +985,7 @@ CheckLocalLevelConfig ()
  * check remote level for version (client)
  */
 XBBool
-CheckRemoteLevelConfig ()
+CheckRemoteLevelConfig (void)
 {
 	assert (levelRemote != NULL);
 	return CheckAnyLevelConfig (levelRemote);
@@ -1014,7 +1014,7 @@ CheckAnyLevelConfig (const DBRoot * level)
  * check all levels in database
  */
 XBBool
-CheckAllLevelConfigs ()
+CheckAllLevelConfigs (void)
 {
 	XBAtom atom;
 	const DBRoot *lvl;

@@ -73,7 +73,7 @@ User_Connect (CFGCentralSetup * cfg)
  * disconnect from server by shutting down
  */
 void
-User_Disconnect ()
+User_Disconnect (void)
 {
 	if (comm != NULL) {
 		Dbg_User ("disconnecting from central\n");
@@ -160,7 +160,7 @@ User_ReceivePlayerConfig (const char *data)
  * received last player
  */
 void
-User_NoMorePlayers ()
+User_NoMorePlayers (void)
 {
 	Dbg_User ("received %u players\n", received);
 	User_SendDisconnect ();
@@ -178,6 +178,7 @@ User_ReceivePlayerPID (const char *data)
 	}
 }								/* User_ReceivePlayerPID */
 
+#ifdef unused
 /*
  * central has disconnected
  */
@@ -186,6 +187,7 @@ User_ReceiveDisconnect (unsigned id)
 {
 	Network_QueueEvent (XBNW_Disconnected, CENTRAL_DISCONNECT);
 }								/* User_ReceiveDisconnect */
+#endif
 
 /******************
  * get local data *
@@ -195,7 +197,7 @@ User_ReceiveDisconnect (unsigned id)
  * return if connection is up
  */
 XBBool
-User_Connected ()
+User_Connected (void)
 {
 	return (comm != NULL);
 }								/* User_Connected */
@@ -204,7 +206,7 @@ User_Connected ()
  * return PID
  */
 int
-User_GetPID ()
+User_GetPID (void)
 {
 	return PID;
 }								/* User_GetPID */
@@ -213,7 +215,7 @@ User_GetPID ()
  * return number of players received
  */
 int
-User_Received ()
+User_Received (void)
 {
 	return received;
 }								/* User_Received */
@@ -226,7 +228,7 @@ User_Received ()
  * send disconnect sequence, will shutdown after send
  */
 void
-User_SendDisconnect ()
+User_SendDisconnect (void)
 {
 	if (comm != NULL) {
 		Dbg_User ("queueing disconnect sequence to central\n");
@@ -260,7 +262,7 @@ User_SendUnregisterPlayer (XBAtom atom)
  * queue request for scores
  */
 void
-User_RequestUpdate ()
+User_RequestUpdate (void)
 {
 	received = 0;
 	RemoveAllPlayers (CT_Central);

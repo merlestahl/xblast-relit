@@ -2659,7 +2659,7 @@ CheckPlayerHit (void)
  * check if local players are away, make them bot, reset away flag
  */
 void
-Player_CheckLocalAway ()
+Player_CheckLocalAway (void)
 {
 	BMPlayer *ps;
 	for (ps = player_stat; ps < player_stat + numPlayer; ps++) {
@@ -2678,7 +2678,7 @@ Player_CheckLocalAway ()
  * check if all local players are bots
  */
 XBBool
-Player_CheckLocalBot ()
+Player_CheckLocalBot (void)
 {
 	BMPlayer *ps;
 	for (ps = player_stat; ps < player_stat + numPlayer; ps++) {

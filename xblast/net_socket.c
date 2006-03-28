@@ -45,7 +45,7 @@ Net_Close (XBSocket * pSocket)
 /*
  * bind a socket to a user port on given interface
  */
-XBBool
+static XBBool
 Net_BindUserPort (XBSocket * pSocket, const char *localname)
 {
 	unsigned short port;

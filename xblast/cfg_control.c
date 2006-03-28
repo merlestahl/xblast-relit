@@ -145,7 +145,7 @@ AtomType (XBEventCode type)
 /*
  * store single key entry
  */
-void
+static void
 StoreEntry (DBSection * section, XBAtom atomEntry, XBAtom atomValue)
 {
 	if (ATOM_INVALID != atomValue) {
