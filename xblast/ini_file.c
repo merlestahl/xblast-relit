@@ -1504,7 +1504,7 @@ ReadMessageOfTheDay (int m, char *s, int *l)
  * clean up databases
  */
 void
-DB_Finish ()
+DB_Finish (void)
 {
 	DBType t;
 	for (t = DT_Config; t < NUM_DT; t++) {

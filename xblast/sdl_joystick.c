@@ -91,13 +91,14 @@ GUI_NumJoysticks (void)
 XBBool
 InitJoystick (void)
 {
+	int i;
+
 	if (SDL_InitSubSystem (SDL_INIT_JOYSTICK) == -1) {
 		fprintf (stderr, "Error: Could not initializate joystick!\n"
 				 "Reason: %s\n", SDL_GetError ());
 		return XBFalse;
 	}
 
-	int i;
 	for (i = 0; i < SDL_NumJoysticks () && i < NUM_JOYSTICKS; i++) {
 		joystick[i].joy = SDL_JoystickOpen (i);
 		if (joystick[i].joy) {

@@ -117,9 +117,10 @@ static SDL_Surface *
 BitmapFromRGBPixel (unsigned char *data, int width, int height)
 {
 
-	SDL_Surface *temp = NULL;
-	SDL_Surface *bitmap = NULL;
-	unsigned char *pixels = NULL;
+	SDL_Surface *temp;
+	SDL_Surface *bitmap;
+	unsigned char *pixels;
+	int i;
 
 	// Create new empty surface with correct dimensions
 	temp = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
@@ -127,7 +128,7 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
 	// Copy all pixels from data to surface.
 	SDL_LockSurface (temp);
 	pixels = (unsigned char *)temp->pixels;
-	int i = 0;
+
 	for (i = 0; i < (3 * width * height); i++) {
 		*(pixels + i) = *(data + i);
 	};
