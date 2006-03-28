@@ -72,6 +72,10 @@ InitPixmap (void)
 	SDL_Surface *temp;
 	temp =
 		ReadCchPixmap (imgPathMisc, imgFileTitle, COLOR_BLACK, COLOR_GRAY_75, COLOR_MIDNIGHT_BLUE);
+	if (!temp) {
+		fprintf (stderr, "Error: file not found.\n");
+		return XBFalse;
+	}
 	clearPix = SDL_DisplayFormat (temp);
 	SDL_FreeSurface (temp);
 	if (clearPix == NULL) {
@@ -288,6 +292,9 @@ GUI_InitFade (XBFadeMode mode, int maxLines)
 XBBool
 GUI_DoFade (void)
 {
+	int y;
+	SDL_Rect r;
+
 	if (fadeStep <= 0) {
 		if (fadeMode != XBFM_IN)
 			SDL_FillRect (screen, NULL, fadeColor);
@@ -298,8 +305,6 @@ GUI_DoFade (void)
 		return XBFalse;
 	}
 
-	int y;
-	SDL_Rect r;
 	r.x = 0;
 	r.w = screen->w;
 	r.h = (FADE_STEP + 1) - fadeStep;
