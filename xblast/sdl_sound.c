@@ -36,15 +36,14 @@
 #define SND_ACK_OK      0
 #define SND_ACK_ERROR   1
 
-typedef unsigned char u8;
 typedef short s16;
 
 static struct _sound_name
 {
 	int sound_id;				/* the sound's id to refer to it */
 	const char *name;			/* raw samples data file name */
-	u8 *samples;				/* pointer to samples memory */
-	long length;				/* length in samples of the sound */
+	uint8_t *samples;			/* pointer to samples memory */
+	int length;					/* length in samples of the sound */
 	int repeat;					/* repeat flag to play sound endlessly */
 	int mono;					/* mono flag indicating mono sounds */
 } sound_name[] = {
@@ -191,44 +190,32 @@ static XBBool boom = XBFalse;
 
 static XBBool soundInitialized = XBFalse;
 
-// FIXME: should be replaced:
-#define XBLAST_SOUND_SERVER "xbsndsrv"
-
-static char *monoArgs[] = {
-	XBLAST_SOUND_SERVER,
-	"-mono",
-	NULL,
-};
-
-static char *stereoArgs[] = {
-	XBLAST_SOUND_SERVER,
-	NULL,
-};
-
 /*
  * Open Audio 
  */
 XBBool
 SND_Init (const CFGSoundSetup * setup)
 {
-	char **serverArgs = NULL;
+	int i;
 
 	assert (NULL != setup);
+
 	/* mode selection */
 	switch (setup->mode) {
-		/* wave sound via xbsndsrv */
+
 	case XBSM_Waveout:
-		serverArgs = setup->stereo ? stereoArgs : monoArgs;
 		isActive = XBTrue;
 		break;
-		/* out via X11-bell */
+
 	case XBSM_Beep:
 		isActive = XBTrue;
 		return XBTrue;
-		/* no sound at all */
+
 	case XBSM_None:
+		/* no sound at all */
 		isActive = XBFalse;
 		return XBTrue;
+
 	default:
 		return XBFalse;
 	}
@@ -242,10 +229,9 @@ SND_Init (const CFGSoundSetup * setup)
 		return XBFalse;
 	}
 
-	// reset sound stuff
-	int i;
+	/* reset sound stuff */
 	for (i = 0; i < SND_MAX; i++) {
-		sound_chunk[i] = 0;
+		sound_chunk[i] = NULL;
 		sound_channel[i] = -1;
 	}
 
@@ -263,7 +249,6 @@ SND_Stop (SND_Id id)
 {
 	if (soundInitialized) {
 		if (id == STOP_ALL_SOUNDS) {
-			fprintf (stderr, "stop all sounds\n");
 			Mix_HaltChannel (-1);
 		}
 		else					// stop specific sound
@@ -342,28 +327,27 @@ SND_Load (SND_Id id)
 			if (path_list[i] != NULL) {
 				sprintf (fname, "%s/%s/%s", path_list[i], "sounds", sound_name[id].name);
 				if ((f = open (fname, O_RDONLY)) >= 0) {
-					long sound_size;
-					long new_size, j;
-					u8 *sb, *sb1;
+					int sound_size;
+					uint8_t *sb, *sb1;
 					struct stat snd_stat;
 
 #ifdef DEBUG
 					fprintf (stderr, "Opened file \"%s\".\n", fname);
 #endif
 					(void)fstat (f, &snd_stat);
-					sound_size = snd_stat.st_size / sizeof (u8);
+					sound_size = snd_stat.st_size / sizeof (uint8_t);
 					if (sound_name[id].samples != NULL) {
 						free (sound_name[id].samples);
 						sound_name[id].samples = NULL;
 						sound_name[id].length = 0;
 					}
 
-					if ((sb = (u8 *) malloc (sound_size * sizeof (u8))) == NULL) {
+					if ((sb = malloc (sound_size * sizeof (uint8_t))) == NULL) {
 						close (f);
 						return (-1);
 					}
 					else {
-						read (f, sb, sound_size * sizeof (u8));
+						read (f, sb, sound_size * sizeof (uint8_t));
 						close (f);
 #if defined(SERVER_STATISTICS)
 						total_loaded++;
@@ -372,27 +356,19 @@ SND_Load (SND_Id id)
 						   same problem as the 2 channels issue
 						 */
 						if (mono_mode != XBTrue && sound_name[id].mono == XBTrue) {
-							new_size = sound_size * 2;
-							if ((sb1 = (u8 *) malloc (new_size * sizeof (u8))) == NULL) {
+							if ((sb1 = malloc (2 * sound_size * sizeof (uint8_t))) == NULL) {
 								free (sb);
 								return (-1);
 							}
-							memcpy (sb1, sb, sound_size * sizeof (u8));
-							for (j = 0, i = 0; i < sound_size; i++, j += 2) {
-								sb1[j] = (u8) sb[i];
-								sb1[j + 1] = (u8) sb[i];
+							for (i = 0; i < sound_size; i++) {
+								sb1[2*i] = sb1[2*i + 1] = sb[i];
 
 							}
 							/* we free sb afterwards so we need
 							   to pass sb1 to sb */
 							free (sb);
-							sound_size = new_size;
-							if ((sb = (u8 *) malloc (sound_size * sizeof (u8))) == NULL) {
-								return (-1);
-							}
-
-							memcpy (sb, sb1, sound_size);
-							free (sb1);
+							sb = sb1;
+							sound_size *= 2;
 						}
 						sound_name[id].samples = sb;
 						sound_name[id].length = sound_size;
@@ -402,7 +378,7 @@ SND_Load (SND_Id id)
 
 						if (mono_mode == XBTrue && sound_name[id].mono == XBFalse) {
 							int i;
-							u8 *m, *s;
+							uint8_t *m, *s;
 							s16 sum;
 
 							m = s = sound_name[id].samples;
