@@ -237,7 +237,7 @@ static const char *permHealthInfo[MAX_ILL] = {
 	N_("Permanent slowdown"),
 	N_("Permanent running"),
 	N_("Permanent mini bombs"),
-	N_("No bombs while healthy"),
+	N_("No bomb while healthy"),
 	N_("Permanent invisibility"),
 	N_("Permanent malfunctions"),
 	N_("Permanent reverse controls"),
@@ -250,7 +250,7 @@ static const char *initHealthInfo[MAX_ILL] = {
 	N_("Initial slowdown"),
 	N_("Initial running"),
 	N_("Initial mini bombs"),
-	N_("No bombs while healthy"),
+	N_("No bomb while healthy"),
 	N_("Initial invisibility"),
 	N_("Initial malfunctions"),
 	N_("Initial reverse controls"),
@@ -560,7 +560,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 	/* set text for info screen */
 	switch (minBombs) {
 	case 0:
-		AddPlayerInfo (N_("No bombs"));
+		AddPlayerInfo (N_("No bomb"));
 		break;
 	case 1:
 		AddPlayerInfo (N_("1 bomb"));
