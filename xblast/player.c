@@ -566,7 +566,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 		AddPlayerInfo (N_("1 bomb"));
 		break;
 	default:
-		AddPlayerInfo (N_("%d bomb"), minBombs);
+		AddPlayerInfo (N_("%d bombs"), minBombs);
 		break;
 	}
 	switch (minRange) {
