@@ -836,7 +836,7 @@ ConfigLevelFunc (const DBSection * section)
 		AddExtraInfo (N_("Spinner as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraMayhem) {
-		AddExtraInfo (N_("Mayhem /Kick & Run) as an extra"));
+		AddExtraInfo (N_("Mayhem (Kick & Run) as an extra"));
 	}
 	else if (specialExtraFunc == SpecialExtraMorph) {
 		AddExtraInfo (N_("Morphing as an extra"));
