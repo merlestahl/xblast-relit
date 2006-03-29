@@ -6,9 +6,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: xblast 2.10.3\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2006-02-13 21:52+0100\n"
-"PO-Revision-Date: 2006-02-13 22:16+0100\n"
+"Report-Msgid-Bugs-To: xblast-devel@lists.sourceforge.net\n"
+"POT-Creation-Date: 2006-03-29 22:43+0200\n"
+"PO-Revision-Date: 2006-03-29 22:53+0200\n"
 "Last-Translator: fzago - frank [] zago net\n"
 "Language-Team: French\n"
 "MIME-Version: 1.0\n"
@@ -311,60 +311,60 @@ msgstr "Infos niveau"
 msgid "Extra Info"
 msgstr "Infos extras"
 
-#: map.c:209
+#: map.c:208
 msgid "Walls are invisible"
 msgstr "Murs invisibles"
 
-#: map.c:214
+#: map.c:213
 msgid "Extras all look the same"
 msgstr "Les extras se ressemblent"
 
-#: map.c:217
+#: map.c:216
 msgid "Some walls are blastable"
 msgstr "Certains murs sont destructibles"
 
-#: map.c:233
+#: map.c:232
 msgid "scarce"
 msgstr "exceptionnels"
 
-#: map.c:236
+#: map.c:235
 msgid "rare"
 msgstr "rares"
 
-#: map.c:239
+#: map.c:238
 msgid "uncommon"
 msgstr "peu courants"
 
-#: map.c:242
+#: map.c:241
 msgid "common"
 msgstr "courants"
 
-#: map.c:245
+#: map.c:244
 msgid "plentiful"
 msgstr "abondants"
 
-#: map.c:396
+#: map.c:395
 #, c-format
 msgid "Bomb extras are %s"
 msgstr "Bombes extras sont : %s"
 
-#: map.c:399
+#: map.c:398
 #, c-format
 msgid "Rang extras are %s"
 msgstr ""
 
-#: map.c:402
+#: map.c:401
 #, c-format
 msgid "Infections are %s"
 msgstr "Les maladies sont : %s"
 
 # Spécial :
-#: map.c:405
+#: map.c:404
 #, c-format
 msgid "Special extras are %s"
 msgstr "Les extras sont : %s"
 
-#: map.c:408
+#: map.c:407
 #, c-format
 msgid "Hidden bombs are %s"
 msgstr "Bombes cachées sont : %s"
@@ -439,13 +439,13 @@ msgid "Stereo:"
 msgstr "Stéreo"
 
 #: menu.c:246 menu.c:288 menu.c:322 menu.c:358 menu_control.c:117
-#: menu_control.c:169 menu_edit.c:1711
+#: menu_control.c:169 menu_edit.c:1706
 msgid "Cancel"
 msgstr "Annuler"
 
 #: menu.c:248 menu.c:290 menu.c:324 menu.c:362 menu_control.c:122
-#: menu_control.c:174 menu_edit.c:248 menu_edit.c:359 menu_edit.c:531
-#: menu_edit.c:587 menu_edit.c:819 menu_edit.c:1815
+#: menu_control.c:174 menu_edit.c:246 menu_edit.c:356 menu_edit.c:527
+#: menu_edit.c:582 menu_edit.c:810 menu_edit.c:1809
 msgid "Ok"
 msgstr "Ok"
 
@@ -612,287 +612,287 @@ msgstr "Sauver niveau"
 msgid "Name:"
 msgstr "Nom :"
 
-#: menu_edit.c:122 menu_edit.c:247 menu_edit.c:358 menu_edit.c:529
-#: menu_edit.c:586 menu_edit.c:817 menu_edit.c:1507 menu_edit.c:1813
+#: menu_edit.c:122 menu_edit.c:245 menu_edit.c:355 menu_edit.c:525
+#: menu_edit.c:581 menu_edit.c:808 menu_edit.c:1502 menu_edit.c:1807
 msgid "Abort"
 msgstr "Annuler"
 
-#: menu_edit.c:124 menu_edit.c:1510
+#: menu_edit.c:124 menu_edit.c:1505
 msgid "Save"
 msgstr "Enregistrer"
 
-#: menu_edit.c:239 menu_edit.c:1690
+#: menu_edit.c:237 menu_edit.c:1685
 msgid "Edit Level Info"
 msgstr "Editer infos niveau"
 
-#: menu_edit.c:240
+#: menu_edit.c:238
 msgid "Title:"
 msgstr "Nom du niveau :"
 
-#: menu_edit.c:242
+#: menu_edit.c:240
 msgid "Author:"
 msgstr "Auteur :"
 
-#: menu_edit.c:244
+#: menu_edit.c:242
 msgid "Hint:"
 msgstr "Indice :"
 
-#: menu_edit.c:322
+#: menu_edit.c:319
 msgid "Edit Bomb Settings"
 msgstr ""
 
-#: menu_edit.c:344
+#: menu_edit.c:341
 msgid "Default Bomb Type"
 msgstr ""
 
-#: menu_edit.c:346
+#: menu_edit.c:343
 msgid "Initial Range"
 msgstr "Portée initiale"
 
-#: menu_edit.c:348
+#: menu_edit.c:345
 msgid "Initial Bombs"
 msgstr "Bombes initiales"
 
-#: menu_edit.c:350
+#: menu_edit.c:347
 msgid "Special Bombs"
 msgstr ""
 
-#: menu_edit.c:353
+#: menu_edit.c:350
 msgid "Special Bomb Type"
 msgstr ""
 
-#: menu_edit.c:355
+#: menu_edit.c:352
 msgid "Hidden Bomb Type"
 msgstr "Type de bombes cachées"
 
-#: menu_edit.c:515
+#: menu_edit.c:511
 msgid "Edit Extras Settings"
 msgstr ""
 
-#: menu_edit.c:516
+#: menu_edit.c:512
 msgid "Extra Type"
 msgstr "Type extra"
 
-#: menu_edit.c:519
+#: menu_edit.c:515
 msgid "Key Type"
 msgstr ""
 
-#: menu_edit.c:522
+#: menu_edit.c:518
 msgid "Init Extra"
 msgstr ""
 
-#: menu_edit.c:524
+#: menu_edit.c:520
 msgid "Revive Extra"
 msgstr ""
 
-#: menu_edit.c:526
+#: menu_edit.c:522
 msgid "Init Kick"
 msgstr "Coup de pied initial"
 
-#: menu_edit.c:527
+#: menu_edit.c:523
 msgid "Rev Kick"
 msgstr ""
 
-#: menu_edit.c:577
+#: menu_edit.c:572
 msgid "Edit Nasty Walls"
 msgstr ""
 
-#: menu_edit.c:579
+#: menu_edit.c:574
 msgid "Nasty Walls:"
 msgstr ""
 
-#: menu_edit.c:581
+#: menu_edit.c:576
 msgid "Intensity"
 msgstr ""
 
-#: menu_edit.c:583
+#: menu_edit.c:578
 msgid "Range"
 msgstr "Portée"
 
-#: menu_edit.c:606 menu_edit.c:1697
+#: menu_edit.c:600 menu_edit.c:1692
 msgid "Edit Bombs"
 msgstr ""
 
-#: menu_edit.c:607
+#: menu_edit.c:601
 msgid "General Settings"
 msgstr ""
 
-#: menu_edit.c:609
+#: menu_edit.c:603
 msgid "Nasty Walls"
 msgstr ""
 
-#: menu_edit.c:613 menu_extras.c:326 menu_extras.c:572 menu_game.c:624
+#: menu_edit.c:607 menu_extras.c:326 menu_extras.c:572 menu_game.c:624
 #: menu_game.c:640 menu_game.c:668 menu_game.c:684 menu_game.c:728
 msgid "Back"
 msgstr "Retour"
 
-#: menu_edit.c:791 menu_edit.c:1691
+#: menu_edit.c:782 menu_edit.c:1686
 msgid "Edit Shrink"
 msgstr ""
 
-#: menu_edit.c:803
+#: menu_edit.c:794
 msgid "Shrink Type"
 msgstr ""
 
-#: menu_edit.c:806
+#: menu_edit.c:797
 msgid "Use Scramble Draw"
 msgstr ""
 
-#: menu_edit.c:809
+#: menu_edit.c:800
 msgid "Scramble Draw Time (%)"
 msgstr ""
 
-#: menu_edit.c:811
+#: menu_edit.c:802
 msgid "Use Scramble Delete"
 msgstr ""
 
-#: menu_edit.c:813
+#: menu_edit.c:804
 msgid "Scramble DeleteTime (%)"
 msgstr ""
 
-#: menu_edit.c:1331 menu_edit.c:1491
+#: menu_edit.c:1326 menu_edit.c:1486
 msgid "Free Block"
 msgstr ""
 
-#: menu_edit.c:1345
+#: menu_edit.c:1340
 msgid "Burned Block"
 msgstr ""
 
-#: menu_edit.c:1359 menu_edit.c:1494
+#: menu_edit.c:1354 menu_edit.c:1489
 msgid "Solid Block"
 msgstr ""
 
-#: menu_edit.c:1373 menu_edit.c:1495
+#: menu_edit.c:1368 menu_edit.c:1490
 msgid "Rising Block"
 msgstr ""
 
-#: menu_edit.c:1387 menu_edit.c:1496
+#: menu_edit.c:1382 menu_edit.c:1491
 msgid "Blastable Block"
 msgstr ""
 
-#: menu_edit.c:1401 menu_edit.c:1471 menu_edit.c:1504
+#: menu_edit.c:1396 menu_edit.c:1466 menu_edit.c:1499
 msgid "Void Block"
 msgstr ""
 
-#: menu_edit.c:1415
+#: menu_edit.c:1410
 msgid "Bomb Block"
 msgstr ""
 
-#: menu_edit.c:1429
+#: menu_edit.c:1424
 msgid "Range Block"
 msgstr ""
 
-#: menu_edit.c:1443
+#: menu_edit.c:1438
 msgid "Trap Block"
 msgstr ""
 
-#: menu_edit.c:1457
+#: menu_edit.c:1452
 msgid "Special Block"
 msgstr ""
 
-#: menu_edit.c:1487
+#: menu_edit.c:1482
 msgid "Select Block"
 msgstr "Choix du bloc"
 
-#: menu_edit.c:1492
+#: menu_edit.c:1487
 msgid "Shadowed Block"
 msgstr ""
 
-#: menu_edit.c:1498
+#: menu_edit.c:1493
 msgid "Blasted Block"
 msgstr ""
 
-#: menu_edit.c:1499
+#: menu_edit.c:1494
 msgid "Extra Bomb"
 msgstr "Bombe extra"
 
-#: menu_edit.c:1500
+#: menu_edit.c:1495
 msgid "Extra Range"
 msgstr "Portée extra"
 
-#: menu_edit.c:1501
+#: menu_edit.c:1496
 msgid "Trap"
 msgstr ""
 
 # Spécial :
-#: menu_edit.c:1502
+#: menu_edit.c:1497
 msgid "Special Extra"
 msgstr "Extra spécial"
 
-#: menu_edit.c:1508 menu_edit.c:1550
+#: menu_edit.c:1503 menu_edit.c:1545
 msgid "Apply"
 msgstr ""
 
-#: menu_edit.c:1543
+#: menu_edit.c:1538
 msgid "Return"
 msgstr ""
 
-#: menu_edit.c:1545
+#: menu_edit.c:1540
 msgid "Change Block"
 msgstr ""
 
-#: menu_edit.c:1547
+#: menu_edit.c:1542
 msgid "Change Colors"
 msgstr ""
 
-#: menu_edit.c:1615
+#: menu_edit.c:1610
 msgid "exit"
 msgstr "sortie"
 
-#: menu_edit.c:1689
+#: menu_edit.c:1684
 msgid "Edit Level"
 msgstr "Editer niveau"
 
 # Spécial :
-#: menu_edit.c:1694
+#: menu_edit.c:1689
 msgid "Edit Special Extras"
 msgstr "Editer extras"
 
-#: menu_edit.c:1700
+#: menu_edit.c:1695
 msgid "Edit Graphics"
 msgstr ""
 
-#: menu_edit.c:1703
+#: menu_edit.c:1698
 msgid "Edit Map"
 msgstr ""
 
-#: menu_edit.c:1708
+#: menu_edit.c:1703
 msgid "Save as ..."
 msgstr "Enregistrer sous ..."
 
-#: menu_edit.c:1783
+#: menu_edit.c:1777
 msgid "Write something clever here"
 msgstr "Ecrivez quelquechose ici"
 
-#: menu_edit.c:1784
+#: menu_edit.c:1778
 msgid "My name"
 msgstr "Mon nom"
 
-#: menu_edit.c:1785
+#: menu_edit.c:1779
 msgid "My new level"
 msgstr "Mon nouveau niveau"
 
-#: menu_edit.c:1808
+#: menu_edit.c:1802
 msgid "Load Level"
 msgstr "Charger niveau"
 
-#: menu_edit.c:1809
+#: menu_edit.c:1803
 msgid "Level File:"
 msgstr "Fichier de niveau"
 
-#: menu_edit.c:1826 menu_extras.c:621
+#: menu_edit.c:1820 menu_extras.c:621
 msgid "Edit Levels"
 msgstr "Editeur de niveaux"
 
-#: menu_edit.c:1827
+#: menu_edit.c:1821
 msgid "Create New Level"
 msgstr "Créer un niveau"
 
-#: menu_edit.c:1829
+#: menu_edit.c:1823
 msgid "Load Existing Level"
 msgstr "Charger niveau existant"
 
-#: menu_edit.c:1831 menu_extras.c:613
+#: menu_edit.c:1825 menu_extras.c:613
 msgid "Extras Menu"
 msgstr "Menu extras"
 
@@ -1187,7 +1187,7 @@ msgid "Permanent mini bombs"
 msgstr "Mini bombes permanentes"
 
 #: player.c:240 player.c:253
-msgid "No bombs while healthy"
+msgid "No bomb while healthy"
 msgstr ""
 
 #: player.c:241
@@ -1287,12 +1287,12 @@ msgid "Revived with random teleporting"
 msgstr "Renaît avec la téléportation aléatoire"
 
 #: player.c:563
-msgid "No bombs"
-msgstr "Sans bombes"
+msgid "No bomb"
+msgstr "Sans bombe"
 
 #: player.c:566
 msgid "1 bomb"
-msgstr "Une bombe"
+msgstr "1 bombe"
 
 #: player.c:569
 #, c-format
