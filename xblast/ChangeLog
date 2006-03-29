@@ -1,3 +1,89 @@
+2006-03-29 11:44  alfie
+
+	* po/: de.po, xblast.pot: Updated some of the default headers with
+	  sensible data.  Added initial german file.
+
+2006-03-28 13:58  fzago
+
+	* xblast.h: Include stdint.h
+
+2006-03-28 13:54  fzago
+
+	* sdl_sound.c: Change file lengths from long to int (better on 64
+	  bits platforms). Removed some dead code and unused variables.
+	  When converting a sound from mono to stereo, avoid allocating
+	  some memory.
+
+2006-03-28 13:50  fzago
+
+	* sdl_pixmap.c: Handle case where pixmap is not found (avoids
+	  segfault). Move variables declarations at the beggining of the
+	  block.
+
+2006-03-28 13:49  fzago
+
+	* sdl_common.h: Includes 2 more headers.
+
+2006-03-28 13:48  fzago
+
+	* ini_file.c, sdl_image.c, sdl_joystick.c: Minor code cleanups:
+	  moved variables declaraions at the beggining of the block, fixed
+	  functions prototypes.
+
+2006-03-28 13:41  fzago
+
+	* central.c, cfg_control.c, cfg_level.c, chat.c, client.c,
+	  com_central.c, demo.c, game.c, info.c, intro.c, level.c,
+	  menu_edit.c, menu_extras.c, menu_level.c, net_socket.c,
+	  network.c, player.c, scramble.c, sdl_text.c, sdl_tile.c,
+	  server.c, shrink.c, user.c: Minor code cleanups: fixed function
+	  declarations, moved variables declarations at the beggining of
+	  blocks, added static/const keywords, removed/commented out dead
+	  code, replaced 0 by NULL whenever possible.
+
+2006-02-25 17:13  fzago
+
+	* sdl_image.c: Added missing CR.
+
+2006-02-24 23:14  fzago
+
+	* sdl_event.h: Removed unused defines.
+
+2006-02-24 23:13  fzago
+
+	* map.c: emoved bad cast.
+
+2006-02-24 23:09  fzago
+
+	* game_client.c, game_local.c: Hide the mouse pointer during a
+	  game.
+
+2006-02-24 22:57  fzago
+
+	* gui.h, sdl_event.c, w32_event.c, x11_event.c: Introducing
+	  GUI_ShowCursor() to show or hide the mouse cursor.
+
+2006-02-24 22:52  fzago
+
+	* sdl_event.c: GUI_SetMouseMode is intended to mask/unmask mouse
+	  events. So ignore it for SDL.
+
+2006-02-24 22:42  fzago
+
+	* sdl_atom.c, sdl_event.c, sdl_image.c: Cleanups: fix typos, use
+	  correct casts, made a couple functions static.
+
+2006-02-24 22:36  fzago
+
+	* sdl_socket.c: includes sdl_socket.h
+
+2006-02-24 22:29  fzago
+
+	* browse.c, cfg_demo.c, cfg_game.c, cfg_player.c, cfg_stat.c,
+	  chat.c, chat.h, com_base.c, com_central.c, com_dgram.c,
+	  com_newgame.c, menu_edit.c, server.c, user.c: Cleanups: make some
+	  functions static, fixed some prototypes, use proper casts.
+
 2006-02-20 10:26  lodott
 
 	* xblast.h: correcting include for mingw-config makes 'make -f
