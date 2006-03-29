@@ -566,6 +566,7 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 		AddPlayerInfo (N_("1 bomb"));
 		break;
 	default:
+                /* TRANSLATORS: %d > 1 (multiple bombs only) */
 		AddPlayerInfo (N_("%d bombs"), minBombs);
 		break;
 	}

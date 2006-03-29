@@ -5,10 +5,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: xblast VERSION\n"
+"Project-Id-Version: xblast 2.10.3\n"
 "Report-Msgid-Bugs-To: xblast-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2006-02-13 21:52+0100\n"
-"PO-Revision-Date: 2006-03-29 11:28+0200\n"
+"POT-Creation-Date: 2006-03-29 23:41+0200\n"
+"PO-Revision-Date: 2006-03-29 22:45+0200\n"
 "Last-Translator: Gerfried Fuchs <alfie@ist.org>\n"
 "Language-Team: German <de@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -105,7 +105,7 @@ msgstr ""
 
 #: cfg_stat.c:369
 msgid "All Levels"
-msgstr ""
+msgstr "Alle Level"
 
 #: cfg_stat.c:383
 msgid "Draw Games"
@@ -113,7 +113,7 @@ msgstr "Unentschieden"
 
 #: cfg_stat.c:386
 msgid "Out of Time"
-msgstr ""
+msgstr "Zeit überschritten"
 
 #: func.c:37
 msgid "No Special Extra"
@@ -192,10 +192,10 @@ msgid "Spinner as an extra"
 msgstr ""
 
 #: func.c:839
-msgid "Mayhem /Kick & Run) as an extra"
+msgid "Mayhem (Kick & Run) as an extra"
 msgstr ""
-# XXX 
 
+# XXX 
 #: func.c:842
 msgid "Morphing as an extra"
 msgstr ""
@@ -270,7 +270,7 @@ msgstr "Lade ..."
 
 #: intro.c:440 introdat.c:36
 msgid "Press Space or Return"
-msgstr ""
+msgstr "Space oder Enter drücken"
 
 #: intro.c:889
 msgid "Scoreboard"
@@ -304,59 +304,59 @@ msgstr "Level-Info"
 msgid "Extra Info"
 msgstr "Extra-Info"
 
-#: map.c:209
+#: map.c:208
 msgid "Walls are invisible"
 msgstr "Wände sind unsichtbar"
 
-#: map.c:214
+#: map.c:213
 msgid "Extras all look the same"
 msgstr ""
 
-#: map.c:217
+#: map.c:216
 msgid "Some walls are blastable"
 msgstr ""
 
-#: map.c:233
+#: map.c:232
 msgid "scarce"
 msgstr "vereinzelt"
 
-#: map.c:236
+#: map.c:235
 msgid "rare"
 msgstr "selten"
 
-#: map.c:239
+#: map.c:238
 msgid "uncommon"
 msgstr "unüblich"
 
-#: map.c:242
+#: map.c:241
 msgid "common"
 msgstr "üblich"
 
-#: map.c:245
+#: map.c:244
 msgid "plentiful"
 msgstr "reichlich"
 
-#: map.c:396
+#: map.c:395
 #, c-format
 msgid "Bomb extras are %s"
 msgstr ""
 
-#: map.c:399
+#: map.c:398
 #, c-format
 msgid "Rang extras are %s"
 msgstr ""
 
-#: map.c:402
+#: map.c:401
 #, c-format
 msgid "Infections are %s"
 msgstr ""
 
-#: map.c:405
+#: map.c:404
 #, c-format
 msgid "Special extras are %s"
 msgstr ""
 
-#: map.c:408
+#: map.c:407
 #, c-format
 msgid "Hidden bombs are %s"
 msgstr ""
@@ -376,13 +376,13 @@ msgstr ""
 #: menu.c:68
 msgid "No"
 msgstr "Nein"
-# XXX No - no ?
 
+# XXX No - no ?
 #: menu.c:69
 msgid "Yes"
 msgstr "Ja"
-# XXX Yes - yes ?
 
+# XXX Yes - yes ?
 #: menu.c:146
 msgid "XBlast Main Menu"
 msgstr "XBlast Hauptmenü"
@@ -432,13 +432,13 @@ msgid "Stereo:"
 msgstr "Stereo:"
 
 #: menu.c:246 menu.c:288 menu.c:322 menu.c:358 menu_control.c:117
-#: menu_control.c:169 menu_edit.c:1711
+#: menu_control.c:169 menu_edit.c:1713
 msgid "Cancel"
 msgstr "Abbrechen"
 
 #: menu.c:248 menu.c:290 menu.c:324 menu.c:362 menu_control.c:122
 #: menu_control.c:174 menu_edit.c:248 menu_edit.c:359 menu_edit.c:531
-#: menu_edit.c:587 menu_edit.c:819 menu_edit.c:1815
+#: menu_edit.c:587 menu_edit.c:819 menu_edit.c:1817
 msgid "Ok"
 msgstr ""
 
@@ -603,15 +603,15 @@ msgid "Name:"
 msgstr "Name:"
 
 #: menu_edit.c:122 menu_edit.c:247 menu_edit.c:358 menu_edit.c:529
-#: menu_edit.c:586 menu_edit.c:817 menu_edit.c:1507 menu_edit.c:1813
+#: menu_edit.c:586 menu_edit.c:817 menu_edit.c:1509 menu_edit.c:1815
 msgid "Abort"
 msgstr ""
 
-#: menu_edit.c:124 menu_edit.c:1510
+#: menu_edit.c:124 menu_edit.c:1512
 msgid "Save"
 msgstr "Speichern"
 
-#: menu_edit.c:239 menu_edit.c:1690
+#: menu_edit.c:239 menu_edit.c:1692
 msgid "Edit Level Info"
 msgstr ""
 
@@ -699,7 +699,7 @@ msgstr ""
 msgid "Range"
 msgstr ""
 
-#: menu_edit.c:606 menu_edit.c:1697
+#: menu_edit.c:606 menu_edit.c:1699
 msgid "Edit Bombs"
 msgstr "Bomben editieren"
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: menu_edit.c:791 menu_edit.c:1691
+#: menu_edit.c:791 menu_edit.c:1693
 msgid "Edit Shrink"
 msgstr ""
 
@@ -740,147 +740,147 @@ msgstr ""
 msgid "Scramble DeleteTime (%)"
 msgstr ""
 
-#: menu_edit.c:1331 menu_edit.c:1491
+#: menu_edit.c:1333 menu_edit.c:1493
 msgid "Free Block"
 msgstr ""
 
-#: menu_edit.c:1345
+#: menu_edit.c:1347
 msgid "Burned Block"
 msgstr ""
 
-#: menu_edit.c:1359 menu_edit.c:1494
+#: menu_edit.c:1361 menu_edit.c:1496
 msgid "Solid Block"
 msgstr ""
 
-#: menu_edit.c:1373 menu_edit.c:1495
+#: menu_edit.c:1375 menu_edit.c:1497
 msgid "Rising Block"
 msgstr ""
 
-#: menu_edit.c:1387 menu_edit.c:1496
+#: menu_edit.c:1389 menu_edit.c:1498
 msgid "Blastable Block"
 msgstr ""
 
-#: menu_edit.c:1401 menu_edit.c:1471 menu_edit.c:1504
+#: menu_edit.c:1403 menu_edit.c:1473 menu_edit.c:1506
 msgid "Void Block"
 msgstr ""
 
-#: menu_edit.c:1415
+#: menu_edit.c:1417
 msgid "Bomb Block"
 msgstr ""
 
-#: menu_edit.c:1429
+#: menu_edit.c:1431
 msgid "Range Block"
 msgstr ""
 
-#: menu_edit.c:1443
+#: menu_edit.c:1445
 msgid "Trap Block"
 msgstr ""
 
-#: menu_edit.c:1457
+#: menu_edit.c:1459
 msgid "Special Block"
 msgstr ""
 
-#: menu_edit.c:1487
+#: menu_edit.c:1489
 msgid "Select Block"
 msgstr ""
 
-#: menu_edit.c:1492
+#: menu_edit.c:1494
 msgid "Shadowed Block"
 msgstr ""
 
-#: menu_edit.c:1498
+#: menu_edit.c:1500
 msgid "Blasted Block"
 msgstr ""
 
-#: menu_edit.c:1499
+#: menu_edit.c:1501
 msgid "Extra Bomb"
 msgstr ""
 
-#: menu_edit.c:1500
+#: menu_edit.c:1502
 msgid "Extra Range"
 msgstr ""
 
-#: menu_edit.c:1501
+#: menu_edit.c:1503
 msgid "Trap"
 msgstr ""
 
-#: menu_edit.c:1502
+#: menu_edit.c:1504
 msgid "Special Extra"
 msgstr ""
 
-#: menu_edit.c:1508 menu_edit.c:1550
+#: menu_edit.c:1510 menu_edit.c:1552
 msgid "Apply"
 msgstr ""
 
-#: menu_edit.c:1543
+#: menu_edit.c:1545
 msgid "Return"
 msgstr ""
 
-#: menu_edit.c:1545
+#: menu_edit.c:1547
 msgid "Change Block"
 msgstr "Block ändern"
 
-#: menu_edit.c:1547
+#: menu_edit.c:1549
 msgid "Change Colors"
 msgstr "Farben ändern"
 
-#: menu_edit.c:1615
+#: menu_edit.c:1617
 msgid "exit"
 msgstr ""
 
-#: menu_edit.c:1689
+#: menu_edit.c:1691
 msgid "Edit Level"
 msgstr "Level editieren"
 
-#: menu_edit.c:1694
+#: menu_edit.c:1696
 msgid "Edit Special Extras"
 msgstr ""
 
-#: menu_edit.c:1700
+#: menu_edit.c:1702
 msgid "Edit Graphics"
 msgstr "Grafiken editieren"
 
-#: menu_edit.c:1703
+#: menu_edit.c:1705
 msgid "Edit Map"
 msgstr "Karte editieren"
 
-#: menu_edit.c:1708
+#: menu_edit.c:1710
 msgid "Save as ..."
 msgstr "Speichern als ..."
 
-#: menu_edit.c:1783
+#: menu_edit.c:1785
 msgid "Write something clever here"
 msgstr "Hier etwas Sinnvolles hinschreiben"
 
-#: menu_edit.c:1784
+#: menu_edit.c:1786
 msgid "My name"
 msgstr "Mein Name"
 
-#: menu_edit.c:1785
+#: menu_edit.c:1787
 msgid "My new level"
 msgstr "Mein neues Level"
 
-#: menu_edit.c:1808
+#: menu_edit.c:1810
 msgid "Load Level"
 msgstr "Lade Level"
 
-#: menu_edit.c:1809
+#: menu_edit.c:1811
 msgid "Level File:"
 msgstr "Level-Datei:"
 
-#: menu_edit.c:1826 menu_extras.c:621
+#: menu_edit.c:1828 menu_extras.c:621
 msgid "Edit Levels"
 msgstr "Levels editieren"
 
-#: menu_edit.c:1827
+#: menu_edit.c:1829
 msgid "Create New Level"
 msgstr "Neues Level erstellen"
 
-#: menu_edit.c:1829
+#: menu_edit.c:1831
 msgid "Load Existing Level"
 msgstr "Vorhandenes Level laden"
 
-#: menu_edit.c:1831 menu_extras.c:613
+#: menu_edit.c:1833 menu_extras.c:613
 msgid "Extras Menu"
 msgstr ""
 
@@ -1174,7 +1174,7 @@ msgid "Permanent mini bombs"
 msgstr "Permanente Mini-Bomben"
 
 #: player.c:240 player.c:253
-msgid "No bombs while healthy"
+msgid "No bomb while healthy"
 msgstr ""
 
 #: player.c:241
@@ -1183,7 +1183,7 @@ msgstr ""
 
 #: player.c:242
 msgid "Permanent malfunctions"
-msgstr ""
+msgstr "Permanente Fehlfunktionen"
 
 #: player.c:243
 msgid "Permanent reverse controls"
@@ -1219,7 +1219,7 @@ msgstr "Anfängliche Unsichtbarkeit"
 
 #: player.c:255
 msgid "Initial malfunctions"
-msgstr ""
+msgstr "Anfängliche Fehlfunktionen"
 
 #: player.c:256
 msgid "Initial reverse controls"
@@ -1247,7 +1247,7 @@ msgstr ""
 
 #: player.c:265
 msgid "Revived with mini bombs"
-msgstr ""
+msgstr "Erholung mit Mini-Bomben"
 
 #: player.c:266
 msgid "Revived with bombs while healthy"
@@ -1259,7 +1259,7 @@ msgstr ""
 
 #: player.c:268
 msgid "Revived with malfunctions"
-msgstr ""
+msgstr "Erholung mit Fehlfunktionen"
 
 #: player.c:269
 msgid "Revived with reverse controls"
@@ -1274,143 +1274,145 @@ msgid "Revived with random teleporting"
 msgstr ""
 
 #: player.c:563
-msgid "No bombs"
+#, fuzzy
+msgid "No bomb"
 msgstr "Keine Bomben"
 
 #: player.c:566
 msgid "1 bomb"
 msgstr "Eine Bombe"
 
-#: player.c:569
+#. TRANSLATORS: %d > 1 (multiple bombs only)
+#: player.c:570
 #, c-format
-msgid "%d bomb"
+msgid "%d bombs"
 msgstr "%d Bomben"
 
-#: player.c:574
+#: player.c:575
 msgid "No initial range"
 msgstr ""
 
-#: player.c:577
+#: player.c:578
 msgid "Only mini bombs"
 msgstr "Nur Mini-Bomben"
 
-#: player.c:580
+#: player.c:581
 #, c-format
 msgid "Initial range %d"
 msgstr ""
 
-#: player.c:598
+#: player.c:599
 msgid "Daleif as default"
 msgstr ""
 
-#: player.c:601
+#: player.c:602
 msgid "Initial Daleif"
 msgstr ""
 
-#: player.c:605
+#: player.c:606
 msgid "Revived with Daleif"
 msgstr ""
 
-#: player.c:609
+#: player.c:610
 msgid "Remote control as default"
 msgstr ""
 
-#: player.c:612
+#: player.c:613
 msgid "Initial remote control"
 msgstr "Anfängliche Fernbedienung"
 
-#: player.c:616
+#: player.c:617
 msgid "Revived with remote control"
 msgstr ""
 
-#: player.c:620
+#: player.c:621
 msgid "Jump as default"
 msgstr ""
 
-#: player.c:623
+#: player.c:624
 msgid "Initial Jump"
 msgstr ""
 
-#: player.c:627
+#: player.c:628
 msgid "Revived with Jump"
 msgstr ""
 
-#: player.c:631
+#: player.c:632
 msgid "Airpump as default"
 msgstr ""
 
-#: player.c:634
+#: player.c:635
 msgid "Initial airpump"
 msgstr ""
 
-#: player.c:638
+#: player.c:639
 msgid "Revived with airpump"
 msgstr ""
 
-#: player.c:642
+#: player.c:643
 msgid "Cloak as default"
 msgstr ""
 
-#: player.c:645
+#: player.c:646
 msgid "Initial cloak"
 msgstr ""
 
-#: player.c:649
+#: player.c:650
 msgid "Revived with cloak"
 msgstr ""
 
-#: player.c:653 player.c:656
+#: player.c:654 player.c:657
 msgid "Initial kick"
 msgstr ""
 
-#: player.c:660
+#: player.c:661
 msgid "Revived with kick"
 msgstr ""
 
-#: player.c:664
+#: player.c:665
 msgid "Morphing as default"
 msgstr ""
 
-#: player.c:667
+#: player.c:668
 msgid "Initial morphing"
 msgstr ""
 
-#: player.c:671
+#: player.c:672
 msgid "Revived with morphing"
 msgstr ""
 
-#: player.c:675
+#: player.c:676
 msgid "Throughing as default"
 msgstr ""
 
-#: player.c:678
+#: player.c:679
 msgid "Initial throughing"
 msgstr ""
 
-#: player.c:682
+#: player.c:683
 msgid "Revived with throughing"
 msgstr ""
 
-#: player.c:687
+#: player.c:688
 msgid "Sucker as default"
 msgstr ""
 
-#: player.c:690
+#: player.c:691
 msgid "Initial sucker"
 msgstr ""
 
-#: player.c:694
+#: player.c:695
 msgid "Revived with sucker"
 msgstr ""
 
-#: player.c:794
+#: player.c:795
 msgid "CONGRATULATIONS!"
 msgstr "GRATULIERE!"
 
-#: player.c:2719
+#: player.c:2720
 msgid "Bot Activated"
 msgstr "Bot aktiviert"
 
-#: player.c:2722
+#: player.c:2723
 msgid "Bot Deactivated"
 msgstr "Bot deaktiviert"
