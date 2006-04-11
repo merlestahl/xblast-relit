@@ -303,7 +303,7 @@ static int total_unloaded = 0;
  * Abort signal handler
  */
 static void
-server_abort ()
+server_abort (int signnum)
 {
 #if defined(SERVER_STATISTICS)
 	fprintf (stderr, "XBlast sound server statistics:\n");
@@ -323,7 +323,7 @@ server_abort ()
  * alarm signal handler for sound server calibration
  */
 static void
-calibration_stop ()
+calibration_stop (int signum)
 {
 	calibration_ready = TRUE;
 }
@@ -533,7 +533,7 @@ server_unload_sound (id)
 	}
 }
 
-int
+static int
 RunningInstances (void)
 {
 	FILE *ptr;
