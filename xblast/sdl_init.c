@@ -12,11 +12,10 @@
 #include "sdl_text.h"
 #include "sdl_tile.h"
 
-/* Is the cursor visible? */
-static int visible = 1;
 static Uint8 video_bpp;
 static Uint32 video_flags = 0;
 
+#ifdef unused
 static SDL_Surface *
 LoadIconSurface (char *file, Uint8 ** maskp)
 {
@@ -74,6 +73,7 @@ LoadIconSurface (char *file, Uint8 ** maskp)
 	*maskp = mask;
 	return (icon);
 }
+#endif
 
 void
 SetupVideo (CFGVideoSetup * video)
@@ -165,39 +165,31 @@ FilterEvents (const SDL_Event * event)
 		}
 		return (0);
 
-		/* We want to toggle visibility on buttonpress */
+		/* Pass various input events */
 	case SDL_MOUSEBUTTONDOWN:
 	case SDL_MOUSEBUTTONUP:
-		if (event->button.state == SDL_PRESSED) {
-			visible = !visible;
-			SDL_ShowCursor (visible);
-		}
-		Dbg_Out ("Mouse button %d has been %s\n",
-				event->button.button,
-				(event->button.state == SDL_PRESSED) ? "pressed" : "released");
-		return (0);
-
-		/* Show relative mouse motion */
 	case SDL_MOUSEMOTION:
-#if 0
-		Dbg_Out ("Mouse relative motion: {%d,%d}\n", event->motion.xrel, event->motion.yrel);
-#endif
-		return (0);
+	case SDL_KEYUP:
+		return (1);
 
 	case SDL_KEYDOWN:
 		if (event->key.keysym.sym == SDLK_ESCAPE) {
 			HotKey_Quit ();
+			return(1);
 		}
 		if ((event->key.keysym.sym == SDLK_g) && (event->key.keysym.mod & KMOD_CTRL)) {
 			HotKey_ToggleGrab ();
+			return(0);
 		}
 		if ((event->key.keysym.sym == SDLK_z) && (event->key.keysym.mod & KMOD_CTRL)) {
 			HotKey_Iconify ();
+			return(0);
 		}
 		if ((event->key.keysym.sym == SDLK_RETURN) && (event->key.keysym.mod & KMOD_ALT)) {
 			HotKey_ToggleFullScreen ();
+			return(0);
 		}
-		return (0);
+		return (1);
 
 		/* Pass the video resize event through .. */
 	case SDL_VIDEORESIZE:
@@ -211,12 +203,6 @@ FilterEvents (const SDL_Event * event)
 			return (0);
 		}
 		Dbg_Out ("Quit demanded\n");
-		return (1);
-
-		/* This will never happen because events queued directly
-		   to the event queue are not filtered.
-		 */
-	case SDL_USEREVENT:
 		return (1);
 
 		/* Drop all other events */
@@ -333,11 +319,8 @@ InitDisplay (void)
 	/* TODO: Test effects of SDL_SRCCOLORKEY flag */
 	SDL_SetColorKey (screen, SDL_RLEACCEL, SDL_MapRGB (screen->format, 0xFF, 0xFF, 0xFF));
 
-	/* Set an event filter that discards everything but QUIT */
-	//SDL_SetEventFilter(FilterEvents);
-
-	/* Ignore key up events, they don't even get filtered */
-	SDL_EventState (SDL_KEYUP, SDL_IGNORE);
+	/* Set an event filter. */
+	SDL_SetEventFilter(FilterEvents);
 
 	return XBTrue;
 }
