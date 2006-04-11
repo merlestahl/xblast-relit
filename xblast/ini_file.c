@@ -546,10 +546,10 @@ DB_CreateSection (DBRoot * db, XBAtom atom)
 /*
  * return pointer to a named section in given database
  */
-const DBSection *
+DBSection *
 DB_GetSection (const DBRoot * db, XBAtom atom)
 {
-	const DBSection *ptr;
+	DBSection *ptr;
 
 	assert (NULL != db);
 	assert (ATOM_INVALID != atom);

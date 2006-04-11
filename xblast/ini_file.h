@@ -81,7 +81,7 @@ extern void DB_Delete (DBRoot * db);
 
 /* sections */
 extern DBSection *DB_CreateSection (DBRoot * db, XBAtom atom);
-extern const DBSection *DB_GetSection (const DBRoot * db, XBAtom atom);
+extern DBSection *DB_GetSection (const DBRoot * db, XBAtom atom);
 extern XBAtom DB_SectionAtom (const DBSection * section);
 extern int DB_NumSections (const DBRoot * db);
 extern XBAtom DB_IndexSection (const DBRoot * db, int index);
