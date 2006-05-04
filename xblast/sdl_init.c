@@ -144,8 +144,6 @@ HotKey_Quit (void)
 static int
 FilterEvents (const SDL_Event * event)
 {
-	static int reallyquit = 0;
-
 	switch (event->type) {
 
 	case SDL_ACTIVEEVENT:
@@ -197,11 +195,6 @@ FilterEvents (const SDL_Event * event)
 
 		/* This is important!  Queue it if we want to quit. */
 	case SDL_QUIT:
-		if (!reallyquit) {
-			reallyquit = 1;
-			Dbg_Out ("Quit requested\n");
-			return (0);
-		}
 		Dbg_Out ("Quit demanded\n");
 		return (1);
 
