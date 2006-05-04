@@ -279,7 +279,7 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 		y = rect->y + (height + rect->h) / 2;
 		if (flags & FF_Vertical) {
 
-			/* vertcial text layout */
+			/* vertical text layout */
 			int i;
 			for (i = 0; i < len; i++) {
 				int h2 = font->max_bounds.ascent + font->max_bounds.descent;
