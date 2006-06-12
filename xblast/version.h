@@ -32,7 +32,7 @@
 #define VERSION_MAJOR  2
 #define VERSION_MINOR  10
 #define VERSION_PATCH  3
-#define COPYRIGHT_YEAR "1993-2005"
+#define COPYRIGHT_YEAR "1993-2006"
 
 /* version struct */
 typedef struct
