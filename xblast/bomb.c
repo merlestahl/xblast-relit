@@ -292,38 +292,38 @@ static DBToInt hauntFactorTable[] = {
 /* bomb extra info */
 static char *bombName[] = {
 	NULL,
-	"Napalm bomb",
-	"Instant bomb",
+	N_("Napalm bomb"),
+	N_("Instant bomb"),
 	NULL,
-	"Firecracker",
+	N_("Firecracker"),
 	NULL,
-	"Construction bomb",
-	"Three bomb",
-	"Grenade",
-	"Triangle bomb",
-	"Destruction bomb",
-	"Fungus bomb",
-	"Renovation bomb",
-	"Pyro bomb",
+	N_("Construction bomb"),
+	N_("Three bomb"),
+	N_("Grenade"),
+	N_("Triangle bomb"),
+	N_("Destruction bomb"),
+	N_("Fungus bomb"),
+	N_("Renovation bomb"),
+	N_("Pyro bomb"),
 	NULL,
-	"Random bomb",
-	"Fast bomb",
-	"Diagonal bomb",			/* EPFL */
-	"Scissor bomb >",
-	"Scissor bomb <",
-	"Parallel bomb",
-	"Distance bomb",
-	"Lucky bomb",
-	"Parasol bomb",
-	"Combo bomb",
-	"Farpyro bomb",
-	"Nuclear bomb",
-	"Protection bomb",
-	"Ring of Fire",
-	"Mine",
-	"Row",
-	"Column",
-	"Psycho",
+	N_("Random bomb"),
+	N_("Fast bomb"),
+	N_("Diagonal bomb"),
+	N_("Scissor bomb >"),
+	N_("Scissor bomb <"),
+	N_("Parallel bomb"),
+	N_("Distance bomb"),
+	N_("Lucky bomb"),
+	N_("Parasol bomb"),
+	N_("Combo bomb"),
+	N_("Farpyro bomb"),
+	N_("Nuclear bomb"),
+	N_("Protection bomb"),
+	N_("Ring of Fire"),
+	N_("Mine"),
+	N_("Row"),
+	N_("Column"),
+	N_("Psycho"),
 };
 
 /* bomb direction info */
@@ -543,13 +543,13 @@ ConfigLevelBombs (const DBSection * section)
 
 	/* bomb types */
 	if (NULL != bombName[defaultBMT]) {
-		AddLevelInfo ("%s as default", bombName[defaultBMT]);
+		AddLevelInfo (_("%s as default"), bombName[defaultBMT]);
 	}
 	if (0 != NumSpecialBombs () && NULL != bombName[specialBMT]) {
 		AddLevelInfo ("%d %ss", NumSpecialBombs (), bombName[specialBMT]);
 	}
 	if (HasSpecialBombs () && NULL != bombName[specialBMT]) {
-		AddLevelInfo ("%s as an extra", bombName[specialBMT]);
+		AddLevelInfo (_("%s as an extra"), bombName[specialBMT]);
 	}
 	if (NULL != bombName[evilBMT]) {
 		AddLevelInfo ("Hidden %ss", bombName[evilBMT]);
@@ -1584,7 +1584,7 @@ void
 DoExplosions (void)
 {
 	Explosion *ptr, *nextPtr;
-	register int hilf;
+	int hilf;
 
 	ptr = exploList;
 	while (ptr != NULL) {
@@ -1606,7 +1606,7 @@ DoExplosions (void)
 				/* get exploding time */
 				if ((hilf = ptr->count) == 0) {
 
-					/* set any free tiel to burned */
+					/* set any free tile to burned */
 					if (CheckMazeFree (ptr->x, ptr->y)) {
 						SetMazeBlock (ptr->x, ptr->y, BTBurned);
 					}
