@@ -98,6 +98,10 @@ typedef enum
 #define MAX_SOUND_POSITION     15
 #define SOUND_MIDDLE_POSITION  7
 
+/*
+ * Special id to stop all sounds */
+#define STOP_ALL_SOUNDS     0
+
 /* 
  * function protoypes 
  */

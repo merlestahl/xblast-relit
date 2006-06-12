@@ -534,6 +534,7 @@ LevelEnd (int numPlayers, int lastTeam, const char *msg, int timeOut)
 	SetMessage (msg, XBTrue);
 	/* player applause */
 	if (lastTeam >= 0) {
+		SND_Stop(STOP_ALL_SOUNDS);
 		SND_Play (SND_WON, SOUND_MIDDLE_POSITION);
 	}
 	/* negative timeout, just return */

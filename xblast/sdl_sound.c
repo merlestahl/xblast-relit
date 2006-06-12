@@ -29,9 +29,6 @@
  * local constants
  */
 
-/* arguments to the commands */
-#define STOP_ALL_SOUNDS     0
-
 /* values to be used in acknowledge pipe */
 #define SND_ACK_OK      0
 #define SND_ACK_ERROR   1
