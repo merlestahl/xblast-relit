@@ -412,7 +412,7 @@ RetrieveAnyPlayerMisc (const DBRoot * db, XBAtom atom, CFGPlayerMisc * misc)
 }								/* RetrievePlayerMisc */
 
 /*
- * retrive misc player data
+ * retrieve misc player data
  */
 XBBool
 RetrievePlayerMisc (CFGType cfgType, XBAtom atom, CFGPlayerMisc * misc)
