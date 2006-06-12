@@ -35,7 +35,7 @@ const IntroTextBox introBox[] = {
 	{
 	 N_("Press Space or Return"),
 	 FF_Large | FF_White | FF_Boxed,
-	 {5 * BLOCK_WIDTH, PIXH + 8, 5 * BLOCK_WIDTH, 2 * BLOCK_HEIGHT / 3,},
+	 {4 * BLOCK_WIDTH, PIXH + 30, 7 * BLOCK_WIDTH, 2 * BLOCK_HEIGHT / 3,},
 	 },
 	/* end of array */
 	{
