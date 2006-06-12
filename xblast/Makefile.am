@@ -69,11 +69,11 @@ xblast_SOURCES=xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	cfg_game.h cfg_control.h 	cfg_stat.h cfg_demo.h cfg_xblast.h\
 	bot.h shrinkdat.h\
 	version.h  x11c_sprite.h socket.h  gui.h geom.h config.h snd.h\
-	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c\
+	menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c\
     ${sdl_files} ${x11_files}
 
 EXTRA_DIST = config.rpath   xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
-	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
+	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Imakefile\
 	image/misc/*.ppm image/misc/*.pbm  image/explosion/*.pbm \
 	image/explosion/*.ppm image/score/*.epm image/score/*.ppm \
 	image/sprite/*.pbm image/sprite/*.ppm image/block/*.ppm \
@@ -88,19 +88,19 @@ DEFS = -DLOCALEDIR=\"$(localedir)\" @DEFS@
 install-data-local:
 	@$(NORMAL_INSTALL)
 	if test -d $(srcdir)/image; then \
-	  $(mkinstalldirs)     $(game_datadir); \
-	  $(mkinstalldirs) $(game_datadir)/image; \
-	  cp -r $(srcdir)/image/* $(game_datadir)/image;\
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir); \
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/image; \
+	  cp -r $(srcdir)/image/* $(DESTDIR)$(game_datadir)/image;\
 	fi; \
 	if test -d $(srcdir)/level; then \
-	  $(mkinstalldirs) $(game_datadir)/ ; \
-	  $(mkinstalldirs) $(game_datadir)//level; \
-	  cp -r $(srcdir)/level/* $(game_datadir)//level;\
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/ ; \
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/level; \
+	  cp -r $(srcdir)/level/* $(DESTDIR)$(game_datadir)/level;\
 	fi; \
 	if test -d $(srcdir)/sounds; then \
-	  $(mkinstalldirs) $(game_datadir)/ ; \
-	  $(mkinstalldirs) $(game_datadir)//sounds; \
-	  cp -r $(srcdir)/sounds/* $(game_datadir)//sounds;\
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/ ; \
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/sounds; \
+	  cp -r $(srcdir)/sounds/* $(DESTDIR)$(game_datadir)/sounds;\
 	fi;
 
 indent:
