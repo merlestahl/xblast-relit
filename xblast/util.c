@@ -473,7 +473,7 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 {
 	FILE *fp = NULL;
 	unsigned char *pbm = NULL;
-	int pbmSize;
+	size_t pbmSize;
 	assert (width != NULL);
 	assert (height != NULL);
 	/* try to open file name */
@@ -568,7 +568,7 @@ ReadPpmFile (const char *path, const char *filename, int *width, int *height)
 {
 	FILE *fp = NULL;
 	unsigned char *ppm = NULL;
-	int nPixel;
+	size_t nPixel;
 	assert (width != NULL);
 	assert (height != NULL);
 	/* try to open for reading */
@@ -656,7 +656,7 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 	FILE *fp = NULL;
 	unsigned char *epm = NULL;
 	unsigned char *buf = NULL;
-	int nPixel;
+	size_t nPixel;
 	assert (width != NULL);
 	assert (height != NULL);
 	assert (depth != NULL);
