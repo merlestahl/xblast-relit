@@ -107,7 +107,7 @@ static XBComboEntryList waitInfoList[] = {	// LRF
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 static XBComboEntryList levelOrderList[] = {	// LRF
-	{N_("Alfabet"), 1, NULL, ATOM_INVALID,},
+	{N_("Alphabetic"), 1, NULL, ATOM_INVALID,},
 	{N_("Random"), 2, NULL, ATOM_INVALID,},
 	{N_("Time"), 3, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},

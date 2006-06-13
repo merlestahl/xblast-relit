@@ -171,7 +171,7 @@ static int sound_channel[SND_MAX];
 
 #define SOUND_DEVICE "/dev/dsp"
 #define SAMPLE_RATE     22050
-/* SDL_Mixer doesnt allow one channel with
+/* SDL_Mixer doesn't allow one channel with
 left and right, so we need 2 output channels
 */
 #define SAMPLE_CHANNELS     2
