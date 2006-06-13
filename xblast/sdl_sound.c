@@ -226,6 +226,11 @@ SND_Init (const CFGSoundSetup * setup)
 		return XBFalse;
 	}
 
+	/* Add more mixing channels. The default of MIX_CHANNELS (8) is
+	 * not enough when there is many bombs. Is the new number too big
+	 * for slow machines? */
+	Mix_AllocateChannels(20);
+
 	/* reset sound stuff */
 	for (i = 0; i < SND_MAX; i++) {
 		sound_chunk[i] = NULL;
@@ -270,15 +275,16 @@ SND_Play (SND_Id id, int position)
 		int col1 = 255 - ((position * 255) / MAX_SOUND_POSITION);
 		int col2 = (position * 255) / MAX_SOUND_POSITION;
 
+		/* When there is too many bombs on the screen,
+		 * this function will fails. */
 		sound_channel[id] = Mix_PlayChannel (-1, sound_chunk[id], 0);
-		/*
-
-		   Panning must be after the channel opened,
-		   since we dont know the channel before
-		 */
-		if (!Mix_SetPanning (sound_channel[id], col2, col1)) {
-			fprintf (stderr, "Mix_SetPanning(0, %d, %d) failed!\n", (int)col1, (int)col2);
-			fprintf (stderr, "Reason: [%s].\n", Mix_GetError ());
+		if (sound_channel[id] != -1) {
+			/* Panning must be after the channel opened,
+			 * since we dont know the channel before */
+			if (!Mix_SetPanning (sound_channel[id], col2, col1)) {
+				fprintf (stderr, "Mix_SetPanning(%d, %d, %d) failed!\n", sound_channel[id], col1, col2);
+				fprintf (stderr, "Reason: [%s].\n", Mix_GetError ());
+			}
 		}
 	}
 	else {
