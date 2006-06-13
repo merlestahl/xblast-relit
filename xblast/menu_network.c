@@ -1096,12 +1096,12 @@ CreateServerWaitMenu (void *par)
 	CreateHostItems (XBTrue);
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Disconnect", ButtonServerDisconnect,
+				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, _("Disconnect"), ButtonServerDisconnect,
 				   par));
-	(void)MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Kick out", ButtonServerKickOut,
+	(void)MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, _("Kick out"), ButtonServerKickOut,
 						  par);
 	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Start", ButtonServerStart, NULL));
+					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, _("Start"), ButtonServerStart, NULL));
 	/* directional item linking */
 	MenuSetLinks ();
 	/* that's all */
@@ -1231,10 +1231,10 @@ CreateClientWaitMenu (void *par)
 	teamMode = 0;
 	CreateHostItems (XBFalse);
 	MenuAddLabel1 (10, 79, TITLE_WIDTH + 60,
-				   "Chat with lamer Rado and others in http://xblast.sf.net/irc/");
+				   _("Chat with lamer Rado and others in http://xblast.sf.net/irc/"));
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Disconnect", ButtonClientDisconnect,
+				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, _("Disconnect"), ButtonClientDisconnect,
 				   par));
 	/* --- */
 	MenuSetLinks ();

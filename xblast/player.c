@@ -783,7 +783,7 @@ InitPlayerMessages (PlayerStrings * str, const CFGPlayer * cfgPlayer)
 		str->winlevel = DupString (cfgPlayer->messages.msgWinLevel);
 	}
 	else {
-		sprintf (tmp, "%s wins", str->name);
+		sprintf (tmp, _("%s wins"), str->name);
 		str->winlevel = DupString (tmp);
 	}
 	assert (NULL != str->winlevel);

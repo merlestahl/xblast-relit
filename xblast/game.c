@@ -587,7 +587,7 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot * level, 
 	}
 	else if (*lastTeam == TEAM_NOWINNER) {
 		Dbg_Game ("draw game\n");
-		msg = "Draw Game";
+		msg = _("Draw Game");
 		drawGame = XBTrue;
 	}
 	else if (*lastTeam == TEAM_LOCALASYNC) {
