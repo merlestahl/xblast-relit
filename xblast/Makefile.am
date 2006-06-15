@@ -1,9 +1,3 @@
-if XBSNDSRV
-soundbinaries =  xbsndsrv
-else
-soundbinaries =  
-endif
-
 if SDL
 
 sdl_files=sdl_common.h sdl_event.h  sdl_config.h  sdl_image.h sdl_keysym.h\
@@ -16,6 +10,12 @@ sdl_files=sdl_common.h sdl_event.h  sdl_config.h  sdl_image.h sdl_keysym.h\
 x11_files= x11_sound.h 
 
 else
+
+if XBSNDSRV
+soundbinaries =  xbsndsrv
+else
+soundbinaries =
+endif
 
 sdl_files=
 x11_files=	x11_common.c x11_event.c x11_atom.c x11_config.c\
