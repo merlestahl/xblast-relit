@@ -1,3 +1,7 @@
+2006-06-16 23:27  alfie
+
+	* config.guess, config.sub: Updated config.{guess,sub}
+
 2006-06-16 22:09  alfie
 
 	* Makefile.in, config.h.in, configure, version.h: autogen for
