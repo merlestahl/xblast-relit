@@ -7,14 +7,151 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xblast 2.10.3\n"
 "Report-Msgid-Bugs-To: xblast-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2006-03-29 23:41+0200\n"
-"PO-Revision-Date: 2006-04-03 15:16+0200\n"
+"POT-Creation-Date: 2006-06-11 15:51+0200\n"
+"PO-Revision-Date: 2006-06-16 16:59-0500\n"
 "Last-Translator: Gerfried Fuchs <alfie@ist.org>\n"
 "Language-Team: German <de@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=iso-8859-15\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: bomb.c:295
+msgid "Napalm bomb"
+msgstr "Napalm-Bombe"
+
+#: bomb.c:296
+#, fuzzy
+msgid "Instant bomb"
+msgstr "Anfängliche Mini-Bomben"
+
+#: bomb.c:298
+msgid "Firecracker"
+msgstr ""
+
+#: bomb.c:300
+msgid "Construction bomb"
+msgstr ""
+
+#: bomb.c:301
+#, fuzzy
+msgid "Three bomb"
+msgstr "Eine Bombe"
+
+#: bomb.c:302
+msgid "Grenade"
+msgstr ""
+
+#: bomb.c:303
+msgid "Triangle bomb"
+msgstr ""
+
+#: bomb.c:304
+msgid "Destruction bomb"
+msgstr ""
+
+#: bomb.c:305
+msgid "Fungus bomb"
+msgstr ""
+
+#: bomb.c:306
+msgid "Renovation bomb"
+msgstr ""
+
+#: bomb.c:307
+#, fuzzy
+msgid "Pyro bomb"
+msgstr "Keine Bomben"
+
+#: bomb.c:309
+msgid "Random bomb"
+msgstr "Zufällige Bombe"
+
+#: bomb.c:310
+#, fuzzy
+msgid "Fast bomb"
+msgstr "Eine Bombe"
+
+#: bomb.c:311
+#, fuzzy
+msgid "Diagonal bomb"
+msgstr "Keine Bomben"
+
+#: bomb.c:312
+msgid "Scissor bomb >"
+msgstr ""
+
+#: bomb.c:313
+msgid "Scissor bomb <"
+msgstr ""
+
+#: bomb.c:314
+msgid "Parallel bomb"
+msgstr ""
+
+#: bomb.c:315
+msgid "Distance bomb"
+msgstr ""
+
+#: bomb.c:316
+#, fuzzy
+msgid "Lucky bomb"
+msgstr "Eine Bombe"
+
+#: bomb.c:317
+#, fuzzy
+msgid "Parasol bomb"
+msgstr "Keine Bomben"
+
+#: bomb.c:318
+#, fuzzy
+msgid "Combo bomb"
+msgstr "Keine Bomben"
+
+#: bomb.c:319
+#, fuzzy
+msgid "Farpyro bomb"
+msgstr "Keine Bomben"
+
+#: bomb.c:320
+#, fuzzy
+msgid "Nuclear bomb"
+msgstr "Keine Bomben"
+
+#: bomb.c:321
+#, fuzzy
+msgid "Protection bomb"
+msgstr "Permanente Mini-Bomben"
+
+#: bomb.c:322
+msgid "Ring of Fire"
+msgstr ""
+
+#: bomb.c:323
+msgid "Mine"
+msgstr "Mine"
+
+#: bomb.c:324
+msgid "Row"
+msgstr "Reihe"
+
+#: bomb.c:325
+msgid "Column"
+msgstr "Spalte"
+
+#: bomb.c:326
+msgid "Psycho"
+msgstr ""
+
+#: bomb.c:546
+#, c-format
+msgid "%s as default"
+msgstr ""
+
+#: bomb.c:552
+#, c-format
+msgid "%s as an extra"
+msgstr "%s als Extra"
 
 #: bomb.c:560
 msgid "All bombs are long fused"
@@ -264,6 +401,10 @@ msgstr "Teleportieren als Extra"
 msgid "Through as an extra"
 msgstr ""
 
+#: game.c:628
+msgid "Draw Game"
+msgstr "Unentschieden"
+
 #: intro.c:376
 msgid "Loading ..."
 msgstr "Laden ..."
@@ -272,7 +413,7 @@ msgstr "Laden ..."
 msgid "Press Space or Return"
 msgstr "Space oder Enter drücken"
 
-#: intro.c:889
+#: intro.c:890
 msgid "Scoreboard"
 msgstr ""
 
@@ -361,7 +502,7 @@ msgstr "Spezial-Extras sind %s"
 msgid "Hidden bombs are %s"
 msgstr "Versteckte Bomben sind %s"
 
-#: menu.c:60 menu_game.c:152 menu_level.c:200
+#: menu.c:60 menu_game.c:172 menu_level.c:200
 msgid "None"
 msgstr "Keines"
 
@@ -395,7 +536,7 @@ msgstr "Lokales Spiel starten"
 msgid "Create Network Game"
 msgstr "Netzwerkspiel erstellen"
 
-#: menu.c:152 menu_game.c:714
+#: menu.c:152 menu_game.c:778
 msgid "Join Network Game"
 msgstr "Netzwerkspiel beitreten"
 
@@ -432,13 +573,13 @@ msgid "Stereo:"
 msgstr "Stereo:"
 
 #: menu.c:246 menu.c:288 menu.c:322 menu.c:358 menu_control.c:117
-#: menu_control.c:169 menu_edit.c:1713
+#: menu_control.c:169 menu_edit.c:1706
 msgid "Cancel"
 msgstr "Abbrechen"
 
 #: menu.c:248 menu.c:290 menu.c:324 menu.c:362 menu_control.c:122
-#: menu_control.c:174 menu_edit.c:248 menu_edit.c:359 menu_edit.c:531
-#: menu_edit.c:587 menu_edit.c:819 menu_edit.c:1817
+#: menu_control.c:174 menu_edit.c:246 menu_edit.c:356 menu_edit.c:527
+#: menu_edit.c:582 menu_edit.c:810 menu_edit.c:1809
 msgid "Ok"
 msgstr ""
 
@@ -554,7 +695,7 @@ msgstr ""
 msgid "Cancel abort:"
 msgstr ""
 
-#: menu_control.c:110 menu_game.c:554
+#: menu_control.c:110
 msgid "Bot:"
 msgstr "Bot:"
 
@@ -582,11 +723,11 @@ msgstr ""
 msgid "Configure Controls"
 msgstr ""
 
-#: menu_control.c:196
+#: menu_control.c:196 menu_game.c:62
 msgid "Right Keyboard"
 msgstr "Rechte Tastatur"
 
-#: menu_control.c:199
+#: menu_control.c:199 menu_game.c:63
 msgid "Left Keyboard"
 msgstr "Linke Tastatur"
 
@@ -602,285 +743,285 @@ msgstr "Level speichern"
 msgid "Name:"
 msgstr "Name:"
 
-#: menu_edit.c:122 menu_edit.c:247 menu_edit.c:358 menu_edit.c:529
-#: menu_edit.c:586 menu_edit.c:817 menu_edit.c:1509 menu_edit.c:1815
+#: menu_edit.c:122 menu_edit.c:245 menu_edit.c:355 menu_edit.c:525
+#: menu_edit.c:581 menu_edit.c:808 menu_edit.c:1502 menu_edit.c:1807
 msgid "Abort"
 msgstr ""
 
-#: menu_edit.c:124 menu_edit.c:1512
+#: menu_edit.c:124 menu_edit.c:1505
 msgid "Save"
 msgstr "Speichern"
 
-#: menu_edit.c:239 menu_edit.c:1692
+#: menu_edit.c:237 menu_edit.c:1685
 msgid "Edit Level Info"
 msgstr "Level-Infos editieren"
 
-#: menu_edit.c:240
+#: menu_edit.c:238
 msgid "Title:"
 msgstr "Titel:"
 
-#: menu_edit.c:242
+#: menu_edit.c:240
 msgid "Author:"
 msgstr "Autor:"
 
-#: menu_edit.c:244
+#: menu_edit.c:242
 msgid "Hint:"
 msgstr "Tipp:"
 
-#: menu_edit.c:322
+#: menu_edit.c:319
 msgid "Edit Bomb Settings"
 msgstr "Bomben-Einstellungen editieren"
 
-#: menu_edit.c:344
+#: menu_edit.c:341
 msgid "Default Bomb Type"
 msgstr ""
 
-#: menu_edit.c:346
+#: menu_edit.c:343
 msgid "Initial Range"
 msgstr ""
 
-#: menu_edit.c:348
+#: menu_edit.c:345
 msgid "Initial Bombs"
 msgstr ""
 
-#: menu_edit.c:350
+#: menu_edit.c:347
 msgid "Special Bombs"
 msgstr ""
 
-#: menu_edit.c:353
+#: menu_edit.c:350
 msgid "Special Bomb Type"
 msgstr ""
 
-#: menu_edit.c:355
+#: menu_edit.c:352
 msgid "Hidden Bomb Type"
 msgstr ""
 
-#: menu_edit.c:515
+#: menu_edit.c:511
 msgid "Edit Extras Settings"
 msgstr ""
 
-#: menu_edit.c:516
+#: menu_edit.c:512
 msgid "Extra Type"
 msgstr ""
 
-#: menu_edit.c:519
+#: menu_edit.c:515
 msgid "Key Type"
 msgstr ""
 
-#: menu_edit.c:522
+#: menu_edit.c:518
 msgid "Init Extra"
 msgstr ""
 
-#: menu_edit.c:524
+#: menu_edit.c:520
 msgid "Revive Extra"
 msgstr ""
 
-#: menu_edit.c:526
+#: menu_edit.c:522
 msgid "Init Kick"
 msgstr ""
 
-#: menu_edit.c:527
+#: menu_edit.c:523
 msgid "Rev Kick"
 msgstr ""
 
-#: menu_edit.c:577
+#: menu_edit.c:572
 msgid "Edit Nasty Walls"
 msgstr ""
 
-#: menu_edit.c:579
+#: menu_edit.c:574
 msgid "Nasty Walls:"
 msgstr ""
 
-#: menu_edit.c:581
+#: menu_edit.c:576
 msgid "Intensity"
 msgstr ""
 
-#: menu_edit.c:583
+#: menu_edit.c:578
 msgid "Range"
 msgstr ""
 
-#: menu_edit.c:606 menu_edit.c:1699
+#: menu_edit.c:600 menu_edit.c:1692
 msgid "Edit Bombs"
 msgstr "Bomben editieren"
 
-#: menu_edit.c:607
+#: menu_edit.c:601
 msgid "General Settings"
 msgstr "Allgemeine Einstellungen"
 
-#: menu_edit.c:609
+#: menu_edit.c:603
 msgid "Nasty Walls"
 msgstr ""
 
-#: menu_edit.c:613 menu_extras.c:326 menu_extras.c:572 menu_game.c:624
-#: menu_game.c:640 menu_game.c:668 menu_game.c:684 menu_game.c:728
+#: menu_edit.c:607 menu_extras.c:326 menu_extras.c:572 menu_game.c:688
+#: menu_game.c:704 menu_game.c:732 menu_game.c:748 menu_game.c:792
 msgid "Back"
 msgstr "Zurück"
 
-#: menu_edit.c:791 menu_edit.c:1693
+#: menu_edit.c:782 menu_edit.c:1686
 msgid "Edit Shrink"
 msgstr "Schrumpfen editieren"
 
-#: menu_edit.c:803
+#: menu_edit.c:794
 msgid "Shrink Type"
 msgstr "Schrumpf-Typ"
 
-#: menu_edit.c:806
+#: menu_edit.c:797
 msgid "Use Scramble Draw"
 msgstr ""
 
-#: menu_edit.c:809
+#: menu_edit.c:800
 msgid "Scramble Draw Time (%)"
 msgstr ""
 
-#: menu_edit.c:811
+#: menu_edit.c:802
 msgid "Use Scramble Delete"
 msgstr ""
 
-#: menu_edit.c:813
+#: menu_edit.c:804
 msgid "Scramble DeleteTime (%)"
 msgstr ""
 
-#: menu_edit.c:1333 menu_edit.c:1493
+#: menu_edit.c:1326 menu_edit.c:1486
 msgid "Free Block"
 msgstr ""
 
-#: menu_edit.c:1347
+#: menu_edit.c:1340
 msgid "Burned Block"
 msgstr ""
 
-#: menu_edit.c:1361 menu_edit.c:1496
+#: menu_edit.c:1354 menu_edit.c:1489
 msgid "Solid Block"
 msgstr ""
 
-#: menu_edit.c:1375 menu_edit.c:1497
+#: menu_edit.c:1368 menu_edit.c:1490
 msgid "Rising Block"
 msgstr ""
 
-#: menu_edit.c:1389 menu_edit.c:1498
+#: menu_edit.c:1382 menu_edit.c:1491
 msgid "Blastable Block"
 msgstr ""
 
-#: menu_edit.c:1403 menu_edit.c:1473 menu_edit.c:1506
+#: menu_edit.c:1396 menu_edit.c:1466 menu_edit.c:1499
 msgid "Void Block"
 msgstr ""
 
-#: menu_edit.c:1417
+#: menu_edit.c:1410
 msgid "Bomb Block"
 msgstr ""
 
-#: menu_edit.c:1431
+#: menu_edit.c:1424
 msgid "Range Block"
 msgstr ""
 
-#: menu_edit.c:1445
+#: menu_edit.c:1438
 msgid "Trap Block"
 msgstr ""
 
-#: menu_edit.c:1459
+#: menu_edit.c:1452
 msgid "Special Block"
 msgstr ""
 
-#: menu_edit.c:1489
+#: menu_edit.c:1482
 msgid "Select Block"
 msgstr ""
 
-#: menu_edit.c:1494
+#: menu_edit.c:1487
 msgid "Shadowed Block"
 msgstr ""
 
-#: menu_edit.c:1500
+#: menu_edit.c:1493
 msgid "Blasted Block"
 msgstr ""
 
-#: menu_edit.c:1501
+#: menu_edit.c:1494
 msgid "Extra Bomb"
 msgstr ""
 
-#: menu_edit.c:1502
+#: menu_edit.c:1495
 msgid "Extra Range"
 msgstr ""
 
-#: menu_edit.c:1503
+#: menu_edit.c:1496
 msgid "Trap"
 msgstr ""
 
-#: menu_edit.c:1504
+#: menu_edit.c:1497
 msgid "Special Extra"
 msgstr ""
 
-#: menu_edit.c:1510 menu_edit.c:1552
+#: menu_edit.c:1503 menu_edit.c:1545
 msgid "Apply"
 msgstr ""
 
-#: menu_edit.c:1545
+#: menu_edit.c:1538
 msgid "Return"
 msgstr ""
 
-#: menu_edit.c:1547
+#: menu_edit.c:1540
 msgid "Change Block"
 msgstr "Block ändern"
 
-#: menu_edit.c:1549
+#: menu_edit.c:1542
 msgid "Change Colors"
 msgstr "Farben ändern"
 
-#: menu_edit.c:1617
+#: menu_edit.c:1610
 msgid "exit"
 msgstr ""
 
-#: menu_edit.c:1691
+#: menu_edit.c:1684
 msgid "Edit Level"
 msgstr "Level editieren"
 
-#: menu_edit.c:1696
+#: menu_edit.c:1689
 msgid "Edit Special Extras"
 msgstr ""
 
-#: menu_edit.c:1702
+#: menu_edit.c:1695
 msgid "Edit Graphics"
 msgstr "Grafiken editieren"
 
-#: menu_edit.c:1705
+#: menu_edit.c:1698
 msgid "Edit Map"
 msgstr "Karte editieren"
 
-#: menu_edit.c:1710
+#: menu_edit.c:1703
 msgid "Save as ..."
 msgstr "Speichern als ..."
 
-#: menu_edit.c:1785
+#: menu_edit.c:1777
 msgid "Write something clever here"
 msgstr "Hier etwas Sinnvolles hinschreiben"
 
-#: menu_edit.c:1786
+#: menu_edit.c:1778
 msgid "My name"
 msgstr "Mein Name"
 
-#: menu_edit.c:1787
+#: menu_edit.c:1779
 msgid "My new level"
 msgstr "Mein neues Level"
 
-#: menu_edit.c:1810
+#: menu_edit.c:1802
 msgid "Load Level"
 msgstr "Lade Level"
 
-#: menu_edit.c:1811
+#: menu_edit.c:1803
 msgid "Level File:"
 msgstr "Level-Datei:"
 
-#: menu_edit.c:1828 menu_extras.c:621
+#: menu_edit.c:1820 menu_extras.c:621
 msgid "Edit Levels"
 msgstr "Levels editieren"
 
-#: menu_edit.c:1829
+#: menu_edit.c:1821
 msgid "Create New Level"
 msgstr "Neues Level erstellen"
 
-#: menu_edit.c:1831
+#: menu_edit.c:1823
 msgid "Load Existing Level"
 msgstr "Vorhandenes Level laden"
 
-#: menu_edit.c:1833 menu_extras.c:613
+#: menu_edit.c:1825 menu_extras.c:613
 msgid "Extras Menu"
 msgstr ""
 
@@ -940,123 +1081,120 @@ msgstr ""
 msgid "Update Central Statistics"
 msgstr ""
 
+#: menu_game.c:61
+#, fuzzy
+msgid "none"
+msgstr "Keines"
+
+#: menu_game.c:64
+msgid "Joystick 1"
+msgstr "Joystick 1"
+
+#: menu_game.c:65
+msgid "Joystick 2"
+msgstr "Joystick 2"
+
+#: menu_game.c:66
+msgid "Joystick 3"
+msgstr "Joystick 3"
+
 #: menu_game.c:67
-msgid "Right Keyboard:"
-msgstr "Rechte Tastatur:"
+msgid "Joystick 4"
+msgstr "Joystick 4"
 
-#: menu_game.c:68
-msgid "Left Keyboard:"
-msgstr "Linke Tastatur:"
-
-#: menu_game.c:69
-msgid "Joystick 1:"
-msgstr "Joystick 1:"
-
-#: menu_game.c:70
-msgid "Joystick 2:"
-msgstr "Joystick 2:"
-
-#: menu_game.c:71
-msgid "Joystick 3:"
-msgstr "Joystick 3:"
-
-#: menu_game.c:72
-msgid "Joystick 4:"
-msgstr "Joystick 4:"
-
-#: menu_game.c:110
-msgid "Alfabet"
+#: menu_game.c:107
+msgid "Alphabetic"
 msgstr "Alphabetisch"
 
-#: menu_game.c:111
+#: menu_game.c:108
 msgid "Random"
 msgstr "Zufällig"
 
-#: menu_game.c:112
+#: menu_game.c:109
 msgid "Time"
 msgstr "Zeit"
 
-#: menu_game.c:153
+#: menu_game.c:173
 msgid "Team"
 msgstr "Team"
 
-#: menu_game.c:540
+#: menu_game.c:581
 msgid "Lives:"
 msgstr "Leben:"
 
-#: menu_game.c:542
+#: menu_game.c:583
 msgid "Victories:"
 msgstr "Siege:"
 
-#: menu_game.c:544
+#: menu_game.c:585
 msgid "Frame Rate:"
 msgstr ""
 
-#: menu_game.c:548
+#: menu_game.c:589
 msgid "Level Order:"
 msgstr ""
 
-#: menu_game.c:550
+#: menu_game.c:591
 msgid "Info screen:"
 msgstr "Info-Schirm:"
 
-#: menu_game.c:552 menu_game.c:718
+#: menu_game.c:593 menu_game.c:782
 msgid "Record Demo:"
 msgstr "Demo aufnehmen:"
 
-#: menu_game.c:555
+#: menu_game.c:596
+msgid "Maximum bots:"
+msgstr ""
+
+#: menu_game.c:599
 msgid "Recom. Lives:"
 msgstr ""
 
-#: menu_game.c:557 menu_game.c:724
+#: menu_game.c:601 menu_game.c:788
 msgid "Music:"
 msgstr "Musik:"
 
-#: menu_game.c:560
+#: menu_game.c:605
 msgid "Rated Game:"
 msgstr ""
 
-#: menu_game.c:627 menu_game.c:645
+#: menu_game.c:691 menu_game.c:709 menu_network.c:1104
 msgid "Start"
 msgstr "Starten"
 
-#: menu_game.c:633
+#: menu_game.c:697
 msgid "Setup Local Game"
 msgstr ""
 
-#: menu_game.c:642 menu_game.c:686
+#: menu_game.c:706 menu_game.c:750
 msgid "Select Levels"
 msgstr "Level auswählen"
 
-#: menu_game.c:671
+#: menu_game.c:735
 msgid "Cont."
 msgstr ""
 
-#: menu_game.c:677
+#: menu_game.c:741
 msgid "Start Network Game"
 msgstr "Netzwerkspiel starten"
 
-#: menu_game.c:689
+#: menu_game.c:753
 msgid "Continue"
 msgstr ""
 
-#: menu_game.c:721
-msgid "bot:"
-msgstr "Bot:"
-
-#: menu_game.c:722
+#: menu_game.c:786
 msgid "Beep at start:"
 msgstr ""
 
-#: menu_game.c:730
+#: menu_game.c:794
 msgid "Search Central"
 msgstr ""
 
-#: menu_game.c:733
+#: menu_game.c:797
 msgid "Connect ..."
 msgstr "Verbinden ..."
 
-#: menu_game.c:736
+#: menu_game.c:800
 msgid "Search LAN"
 msgstr ""
 
@@ -1075,6 +1213,19 @@ msgstr "Weiter"
 #: menu_level.c:199
 msgid "All"
 msgstr "Alle"
+
+#: menu_network.c:1099 menu_network.c:1237
+msgid "Disconnect"
+msgstr ""
+
+#: menu_network.c:1101
+msgid "Kick out"
+msgstr ""
+
+#: menu_network.c:1234
+#, fuzzy
+msgid "Chat with lamer Rado and others in http://xblast.sf.net/irc/"
+msgstr "http://xblast.sf.net/irc/ besuchen und mit anderen reden"
 
 #: mi_stat.c:288
 msgid "Score"
@@ -1404,6 +1555,11 @@ msgstr ""
 msgid "Revived with sucker"
 msgstr ""
 
+#: player.c:786
+#, c-format
+msgid "%s wins"
+msgstr ""
+
 #: player.c:795
 msgid "CONGRATULATIONS!"
 msgstr "GRATULIERE!"
@@ -1415,3 +1571,12 @@ msgstr "Bot aktiviert"
 #: player.c:2723
 msgid "Bot Deactivated"
 msgstr "Bot deaktiviert"
+
+#~ msgid "Right Keyboard:"
+#~ msgstr "Rechte Tastatur:"
+
+#~ msgid "Left Keyboard:"
+#~ msgstr "Linke Tastatur:"
+
+#~ msgid "bot:"
+#~ msgstr "Bot:"
