@@ -58,7 +58,7 @@ am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = config.h
 CONFIG_CLEAN_FILES =
-@XBSNDSRV_TRUE@am__EXEEXT_1 = xbsndsrv$(EXEEXT)
+@SDL_FALSE@@XBSNDSRV_TRUE@am__EXEEXT_1 = xbsndsrv$(EXEEXT)
 am__installdirs = "$(DESTDIR)$(bindir)"
 binPROGRAMS_INSTALL = $(INSTALL_PROGRAM)
 PROGRAMS = $(bin_PROGRAMS)
@@ -96,7 +96,7 @@ am__xblast_SOURCES_DIST = xblast.c util.c str_util.c intro.c \
 	com_from_central.h com_central.h user.h dat_rating.h \
 	cfg_main.h cfg_level.h cfg_player.h cfg_game.h cfg_control.h \
 	cfg_stat.h cfg_demo.h cfg_xblast.h bot.h shrinkdat.h version.h \
-	x11c_sprite.h socket.h gui.h geom.h config.h snd.h common.h \
+	x11c_sprite.h socket.h gui.h geom.h config.h snd.h \
 	menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c \
 	sdl_common.h sdl_event.h sdl_config.h sdl_image.h sdl_keysym.h \
 	sdl_text.h sdl_tile.h sdl_sprite.h sdl_pixmap.h sdl_common.c \
@@ -213,6 +213,7 @@ ECHO_T = @ECHO_T@
 EGREP = @EGREP@
 EXEEXT = @EXEEXT@
 GMSGFMT = @GMSGFMT@
+GREP = @GREP@
 INSTALL_DATA = @INSTALL_DATA@
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
 INSTALL_SCRIPT = @INSTALL_SCRIPT@
@@ -253,12 +254,12 @@ VERSION = @VERSION@
 XBSNDSRV_FALSE = @XBSNDSRV_FALSE@
 XBSNDSRV_TRUE = @XBSNDSRV_TRUE@
 XGETTEXT = @XGETTEXT@
+XMKMF = @XMKMF@
 X_CFLAGS = @X_CFLAGS@
 X_EXTRA_LIBS = @X_EXTRA_LIBS@
 X_LIBS = @X_LIBS@
 X_PRE_LIBS = @X_PRE_LIBS@
 ac_ct_CC = @ac_ct_CC@
-ac_ct_STRIP = @ac_ct_STRIP@
 am__fastdepCC_FALSE = @am__fastdepCC_FALSE@
 am__fastdepCC_TRUE = @am__fastdepCC_TRUE@
 am__include = @am__include@
@@ -273,6 +274,9 @@ build_cpu = @build_cpu@
 build_os = @build_os@
 build_vendor = @build_vendor@
 datadir = @datadir@
+datarootdir = @datarootdir@
+docdir = @docdir@
+dvidir = @dvidir@
 exec_prefix = @exec_prefix@
 game_datadir = @game_datadir@
 host = @host@
@@ -280,17 +284,21 @@ host_alias = @host_alias@
 host_cpu = @host_cpu@
 host_os = @host_os@
 host_vendor = @host_vendor@
+htmldir = @htmldir@
 includedir = @includedir@
 infodir = @infodir@
 install_sh = @install_sh@
 libdir = @libdir@
 libexecdir = @libexecdir@
+localedir = $(game_datadir)/locale
 localstatedir = @localstatedir@
 mandir = @mandir@
 mkdir_p = @mkdir_p@
 oldincludedir = @oldincludedir@
+pdfdir = @pdfdir@
 prefix = @prefix@
 program_transform_name = @program_transform_name@
+psdir = @psdir@
 sbindir = @sbindir@
 sharedstatedir = @sharedstatedir@
 sysconfdir = @sysconfdir@
@@ -299,8 +307,6 @@ target_alias = @target_alias@
 target_cpu = @target_cpu@
 target_os = @target_os@
 target_vendor = @target_vendor@
-@XBSNDSRV_FALSE@soundbinaries = 
-@XBSNDSRV_TRUE@soundbinaries = xbsndsrv
 @SDL_FALSE@sdl_files = 
 @SDL_TRUE@sdl_files = sdl_common.h sdl_event.h  sdl_config.h  sdl_image.h sdl_keysym.h\
 @SDL_TRUE@	sdl_text.h sdl_tile.h sdl_sprite.h 	sdl_pixmap.h\
@@ -319,6 +325,8 @@ target_vendor = @target_vendor@
 @SDL_FALSE@	x11_sound.h x11_socket.h x11_joystick.h  
 
 @SDL_TRUE@x11_files = x11_sound.h 
+@SDL_FALSE@@XBSNDSRV_FALSE@soundbinaries = 
+@SDL_FALSE@@XBSNDSRV_TRUE@soundbinaries = xbsndsrv
 xblast_SOURCES = xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	color.c status.c player.c action.c bomb.c event.c image.c\
 	shrink.c func.c info.c ini_file.c atom.c scramble.c \
@@ -358,18 +366,17 @@ xblast_SOURCES = xblast.c util.c str_util.c intro.c introdat.c map.c sprite.c \
 	cfg_game.h cfg_control.h 	cfg_stat.h cfg_demo.h cfg_xblast.h\
 	bot.h shrinkdat.h\
 	version.h  x11c_sprite.h socket.h  gui.h geom.h config.h snd.h\
-	common.h menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c\
+	menu_layout.h chat.h chat.c menu_edit.c menu_edit.h version.c\
     ${sdl_files} ${x11_files}
 
 EXTRA_DIST = config.rpath   xblast.man autogen.sh Makefile.w32 Makefile.windows *.ico \
-	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Makefile.dist Imakefile\
+	*.coff xblast.rc w32*.h w32*.c time.c timeval.h Imakefile\
 	image/misc/*.ppm image/misc/*.pbm  image/explosion/*.pbm \
 	image/explosion/*.ppm image/score/*.epm image/score/*.ppm \
 	image/sprite/*.pbm image/sprite/*.ppm image/block/*.ppm \
 	image/sprite/*.epm level/*.xal sounds/*.raw
 
 xbsndsrv_SOURCES = xbsndsrv.c snd.h 
-localedir = $(game_datadir)/locale
 SUBDIRS = po
 ACLOCAL_AMFLAGS = -I m4
 all: config.h
@@ -980,19 +987,19 @@ uninstall-info: uninstall-info-recursive
 install-data-local:
 	@$(NORMAL_INSTALL)
 	if test -d $(srcdir)/image; then \
-	  $(mkinstalldirs)     $(game_datadir); \
-	  $(mkinstalldirs) $(game_datadir)/image; \
-	  cp -r $(srcdir)/image/* $(game_datadir)/image;\
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir); \
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/image; \
+	  cp -r $(srcdir)/image/* $(DESTDIR)$(game_datadir)/image;\
 	fi; \
 	if test -d $(srcdir)/level; then \
-	  $(mkinstalldirs) $(game_datadir)/ ; \
-	  $(mkinstalldirs) $(game_datadir)//level; \
-	  cp -r $(srcdir)/level/* $(game_datadir)//level;\
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/ ; \
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/level; \
+	  cp -r $(srcdir)/level/* $(DESTDIR)$(game_datadir)/level;\
 	fi; \
 	if test -d $(srcdir)/sounds; then \
-	  $(mkinstalldirs) $(game_datadir)/ ; \
-	  $(mkinstalldirs) $(game_datadir)//sounds; \
-	  cp -r $(srcdir)/sounds/* $(game_datadir)//sounds;\
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/ ; \
+	  $(mkinstalldirs) $(DESTDIR)$(game_datadir)/sounds; \
+	  cp -r $(srcdir)/sounds/* $(DESTDIR)$(game_datadir)/sounds;\
 	fi;
 
 indent:
