@@ -795,19 +795,23 @@ static void
 SetMousePosition (int x, int y)
 {
 	XBMenuItem *newItem = MenuGetMouseItem (x, y);
-	/* set new focus if needed */
-	if (NULL != newItem && !(newItem->flags & MIF_DEACTIVATED) && newItem != itemFocus) {
-		/* take back old focus */
-		if (NULL != itemFocus) {
+
+	if (itemFocus != newItem) {
+		if (itemFocus) {
+			/* take back old focus */
 			itemFocus->flags &= ~MIF_FOCUS;
 			assert (NULL != itemFocus->focus);
 			(*itemFocus->focus) (itemFocus, XBFalse);
+			itemFocus = NULL;
 		}
-		/* set new focus */
-		itemFocus = newItem;
-		itemFocus->flags |= MIF_FOCUS;
-		assert (NULL != itemFocus->focus);
-		(*itemFocus->focus) (itemFocus, XBTrue);
+
+		if (newItem && !(newItem->flags & MIF_DEACTIVATED)) {
+			/* set new focus */
+			itemFocus = newItem;
+			itemFocus->flags |= MIF_FOCUS;
+			assert (NULL != itemFocus->focus);
+			(*itemFocus->focus) (itemFocus, XBTrue);
+		}
 	}
 }								/* SetMousePosition */
 
