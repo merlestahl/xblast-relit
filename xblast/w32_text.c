@@ -73,10 +73,6 @@ static HPEN hPen[NUM_PEN];
 static HBRUSH hBrush[NUM_BRUSH];
 static HFONT hfont[NUM_FONTS];
 
-#ifdef MINI_XBLAST
-static int fontSize[NUM_FONTS] = {
-	14, 12, 10
-};
 static int fontSize[NUM_FONTS] = {
 	32, 24, 18
 };

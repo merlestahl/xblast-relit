@@ -108,19 +108,19 @@ InitFonts (void)
 		ReadCchPixmap (imgPathMisc, imgFileTextFg, COLOR_BLACK, cfgColor->lightText1,
 					   cfgColor->lightText2);
 	assert (fgTextSurface != NULL);
-	fontStruct[FF_Large] = LoadFont (fontName, 24);
+	fontStruct[FF_Large] = LoadFont (fontName, 3*GetBaseX()+2);
 	if (fontStruct[FF_Large] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
 		return XBFalse;
 	}
 
-	fontStruct[FF_Medium] = LoadFont (fontName, 18);
+	fontStruct[FF_Medium] = LoadFont (fontName, 3*GetBaseX());
 	if (fontStruct[FF_Medium] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
 		return XBFalse;
 	}
 
-	fontStruct[FF_Small] = LoadFont (fontName, 12);
+	fontStruct[FF_Small] = LoadFont (fontName, 3*GetBaseX()-2);
 	if (fontStruct[FF_Small] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
 		return XBFalse;
