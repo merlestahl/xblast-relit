@@ -86,18 +86,21 @@ int ChoiceDefaultBomb;
 /* pointer to function with type specifix behaviour */
 typedef XBBool (*XBSpecialBombFunc) (Explosion *);
 
-
-int GetBombVx(){
+int GetBombVx(void);
+int GetBombVy(void);
+int GetBombStunX(void);
+int GetBombStunY(void);
+int GetBombVx(void){
   return GetBaseX()*2;
 }
-int GetBombVy(){
+int GetBombVy(void){
   return GetBaseY()*2;
 
 }
-int GetBombStunX(){
+int GetBombStunX(void){
   return GetBaseX()*4;
 }
-int GetBombStunY(){
+int GetBombStunY(void){
   return GetBaseY()*4;
 
   }

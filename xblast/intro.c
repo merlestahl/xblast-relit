@@ -38,6 +38,8 @@
 #define TIMEOUT_LEVEL_END    3
 
 #define MAX_AUDIENCE (3*(MAZE_W+1))+100
+int GetScoreNameWidth(void);
+int GetScoreNameHeight(void);
 
 int GetScoreNameWidth(void){
   return (2*GetBlockWidth()+4*GetBaseX());

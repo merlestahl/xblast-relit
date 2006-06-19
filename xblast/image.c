@@ -217,12 +217,8 @@ const char *imgFileIcon[MAX_ICON_SPRITES] = {
 static int     numShapes  = 0;
 static XBAtom *shapeTable = NULL;
 
-void SetImagesToRightSize(){
+void SetImagesToRightSize(void){
   int i=0;
-  int j=0;
-  int k=0;
-  int numSprite[10]={5,5,5,5,4,3,3,1,4,2};
-  int numIcon[2]={6,4};
   for(;i<MAX_ANIME;i++){
 	  imgRectSprite[i].y=imgRectSprite[i].y*GetBaseY();
 	  imgRectSprite[i].h=imgRectSprite[i].h*GetBaseY();

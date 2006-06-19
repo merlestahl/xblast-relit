@@ -127,24 +127,24 @@ int GetBlockHeight(void){
   return baseY*8;
 }
 /* size of elements in status */
-extern int GetStatWidth(void){
+int GetStatWidth(void){
   return baseX*6;
 }
-extern int GetStatHeight(void){
+int GetStatHeight(void){
   return baseY*8;
 }
 /* size of leds in status displays */
-extern int GetLedWidth(void){
+int GetLedWidth(void){
   return baseX*2;
 }
-extern int GetLedHeight(void){
+int GetLedHeight(void){
   return (8*baseY/3);
 }
 /* some window dimensions */
-extern int GetPixW(void){
+int GetPixW(void){
   return MAZE_W*GetBlockWidth();
 }
-extern int GetPixH(void)
+int GetPixH(void)
 {
   return MAZE_H*GetBlockHeight();
 }
@@ -203,7 +203,7 @@ ParseLevelGraphics (const DBSection * section, DBSection * warn)
 		argv[i] = SplitString (s, &argc);
 		assert (NULL != argv[i]);
 		if (NULL != tile[i].name) {
-			free ((void *)tile[i].name);
+			free ((void *)(tile[i].name));
 			tile[i].name = NULL;
 		}
 		/* check block type */

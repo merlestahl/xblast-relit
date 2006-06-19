@@ -56,7 +56,7 @@ extern  BMRectangle imgRectIcon[MAX_ICON_SPRITES];
 extern const char *ImgFileSpriteEpm (XBAtom shape, int anime);
 extern const XBAtom *GetShapeList (int *pNum);
 extern void ClearShapeList (void);
-
+extern void SetImagesToRightSize(void);
 #endif
 /*
  * end of file image.h

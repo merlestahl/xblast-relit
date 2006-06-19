@@ -34,7 +34,7 @@ static MENU_ID currentID = 0;
 static XBMenuItem ***mouseMap;
 int menu_cols,menu_rows;
 
-void SetMenuVars(){
+void SetMenuVars(void){
   int i=0;
   menu_cols=((GetPixW()+GetBaseX()-1)/GetBaseX());
   menu_rows=((GetPixH()+GetScoreH()+GetBaseY() - 1)/GetBaseY());

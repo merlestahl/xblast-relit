@@ -55,7 +55,7 @@ typedef struct
  */
 extern const CFGFont *GetFontConfig (void);
 extern const CFGColor *GetColorConfig (void);
-
+extern void SetFont(void);
 #endif
 /*
  * end of file x11_config.h

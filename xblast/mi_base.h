@@ -90,7 +90,7 @@ extern XBMenuItem *MenuFindRightItem (const XBMenuItem * item);
 extern XBMenuItem *MenuFindUpperItem (const XBMenuItem * item);
 extern XBMenuItem *MenuFindLowerItem (const XBMenuItem * item);
 extern XBMenuItem *MenuGetMouseItem (int x, int y);
-
+extern void SetMenuVars(void);
 #endif
 /*
  * end of file mi_base.h

@@ -241,7 +241,7 @@ static BMRectangle statusNumberBox2[STAT_W] = {
 /*
  *
  */
-void ChangeImagesOfStatus(){
+void ChangeImagesOfStatus(void){
   int i=0;
   int smpf=STAT_W;
 #ifdef SMPF

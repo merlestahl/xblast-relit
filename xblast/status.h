@@ -31,7 +31,7 @@ extern void SetMessage (const char *msg, XBBool perm);
 extern void ResetMessage (void);
 extern void SetGet (const char *msg, int perm);
 extern void SetChat (char *msg, int perm);
-
+extern void ChangeImagesOfStatus(void);
 #endif
 /*
  * end of file status.c

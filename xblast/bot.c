@@ -92,6 +92,12 @@ static int bonus_extra;
 
 int dirige_vers_bonus (int x, int y, int dir);
 										   /* Fouf lenteur -- *//* static int trace; */
+coord * creer_coord (int x, int y, int temps, int malus);
+void enfiler (int x, int y, int temps, int malus);
+coord *
+defiler (void);
+int
+test_murs (BMPlayer * ps);
 
 void
 SetBotTime (int game_time)

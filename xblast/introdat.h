@@ -51,6 +51,8 @@ typedef struct
  * global variables
  */
 
+extern void ChangeImagesOfIntro(void);
+
 /* text for first screen */
 extern  IntroTextBox introBox[];
 /* text with copyright notice */

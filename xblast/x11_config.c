@@ -49,7 +49,7 @@ static CFGColor defaultColorConfig = {
 	COLOR_SPRING_GREEN,
 };
 
-void SetFont(){
+void SetFont(void){
   if(GetBaseX()==4){
     defaultFontConfig.small="-misc-fixed-medium-r-normal--7-70-75-75-c-50-iso8859-1";
     defaultFontConfig.medium="-misc-fixed-medium-r-normal--10-100-75-75-c-60-iso8859-1";
