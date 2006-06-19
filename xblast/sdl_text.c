@@ -40,6 +40,7 @@ static TTF_Font *fontStruct[NUM_FONTS];
 static SDL_Surface *bgTextSurface;
 static SDL_Surface *fgTextSurface;
 
+int fontSize[NUM_FONTS]={24,18,12};
 //static Uint32 darkTextColor1;
 //static Uint32 darkTextColor2;
 //static Uint32 lightTextColor1;
@@ -71,6 +72,17 @@ LoadFont (const char *fontName, int fontSize)
 	return font;
 }								/* LoadFont */
 
+void SetFont(void){
+
+
+	if(GetBaseX()==4){
+
+    fontSize[0]=14;
+    fontSize[1]=12;
+    fontSize[2]=10;
+
+	}
+}
 /*
  *
  */
@@ -108,19 +120,19 @@ InitFonts (void)
 		ReadCchPixmap (imgPathMisc, imgFileTextFg, COLOR_BLACK, cfgColor->lightText1,
 					   cfgColor->lightText2);
 	assert (fgTextSurface != NULL);
-	fontStruct[FF_Large] = LoadFont (fontName, 3*GetBaseX()+2);
+	fontStruct[FF_Large] = LoadFont (fontName, fontSize[0]);
 	if (fontStruct[FF_Large] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
 		return XBFalse;
 	}
 
-	fontStruct[FF_Medium] = LoadFont (fontName, 3*GetBaseX());
+	fontStruct[FF_Medium] = LoadFont (fontName, fontSize[1]);
 	if (fontStruct[FF_Medium] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
 		return XBFalse;
 	}
 
-	fontStruct[FF_Small] = LoadFont (fontName, 3*GetBaseX()-2);
+	fontStruct[FF_Small] = LoadFont (fontName, fontSize[2]);
 	if (fontStruct[FF_Small] == NULL) {
 		fprintf (stderr, "Error: unable to load font.\n" "Possible reason: %s\n", TTF_GetError ());
 		return XBFalse;
