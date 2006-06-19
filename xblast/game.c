@@ -88,6 +88,21 @@ static SND_Id levelSounds[] = {
 	SND_MAX
 };
 
+static struct {
+	XBPlayerControl control;
+	XBEventCode event;
+} map_control_event[] = {
+	{ XBPC_RightKeyboard, XBE_KEYB_1 },
+	{ XBPC_LeftKeyboard, XBE_KEYB_2 },
+	{ XBPC_Joystick1, XBE_JOYST_1 },
+	{ XBPC_Joystick2, XBE_JOYST_2 },
+	{ XBPC_Joystick3, XBE_JOYST_3 },
+	{ XBPC_Joystick4, XBE_JOYST_4 },
+
+	/* Last entry */
+	{ XBPC_None, XBE_NONE }
+};
+
 /*
  * init ingame sound
  */
@@ -123,6 +138,7 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers * gamePlayers,
 				 const CFGPlayer * cfgPlayer, PlayerAction * playerAction)
 {
 	int i;
+	int j;
 	XBEventCode code;
 	XBBool stopkey;
 	assert (NULL != gamePlayers);
@@ -139,27 +155,14 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers * gamePlayers,
 			/* default stopkey value, joysticks override */
 			stopkey = cfgPlayer[i].misc.useStopKey;
 			/* assign event codes for local */
-			switch (gamePlayers->control[i]) {
-			case XBPC_RightKeyboard:
-				code = XBE_KEYB_1;
-				break;
-			case XBPC_LeftKeyboard:
-				code = XBE_KEYB_2;
-				break;
-			case XBPC_Joystick1:
-				code = XBE_JOYST_1;
-				stopkey = XBTrue;
-				break;
-			case XBPC_Joystick2:
-				code = XBE_JOYST_2;
-				stopkey = XBTrue;
-				break;
-			default:
-				fprintf (stderr, "player %u (local) with unsupported control %u\n", i,
-						 gamePlayers->control[i]);
-				code = XBE_NONE;
-				break;
+			code = XBE_NONE;
+			for (j=0; map_control_event[j].control != XBPC_None; j++) {
+				if (gamePlayers->control[i] == map_control_event[j].control) {
+					code = map_control_event[j].event;
+					break;
+				}
 			}
+
 			/* set values, if event code was assigned */
 			if (code != XBE_NONE) {
 				actionTable[code] = &playerAction[i];
