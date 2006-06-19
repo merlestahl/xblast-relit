@@ -40,7 +40,7 @@ static char centralname[MSG_LENGTH];
  */
 static int defaultCentral;
 static XBAtom gameType;
-static const CFGPlayerGraphics *audience_ptr[MAX_PLAYER];
+static const CFGPlayerGraphics *audience_ptr[NUM_AUDIENCE];
 static BMSpriteAnimation player_anime[ANIME_WAVE + 2 * ANIME_HOLD] = {
 	SpriteStopDown, SpriteStopDown, SpriteStopDown,
 	SpriteStopDown, SpriteStopDown, SpriteStopDown,
@@ -164,9 +164,9 @@ CreateMainMenu (void *par)
 	MenuSetAbort (MenuAddHButton
 				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Quit"), ButtonMainQuit, NULL));
 	/* audience */
-	for (i = 0; i < NUM_DEFAULT_PLAYERS; i++) {
+	for (i = 0; i < NUM_AUDIENCE; i++) {
 		audience_ptr[i] = DefaultPlayerGraphics (i % NUM_DEFAULT_PLAYERS);
-		MenuAddPlayer (PLAYER_LEFT (i, NUM_DEFAULT_PLAYERS), PLAYER_TOP, PLAYER_WIDTH, i,
+		MenuAddPlayer (PLAYER_LEFT (i, NUM_AUDIENCE), PLAYER_TOP, PLAYER_WIDTH, i,
 					   audience_ptr + i, ANIME_LENGTH, player_anime + ANIME_HOLD - 2 * i - 2);
 	}
 	/* return and escape */

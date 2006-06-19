@@ -110,6 +110,9 @@
 #define MAX_PLAYER 6
 #endif
 
+/* Number of players in intro */
+#define NUM_AUDIENCE 6
+
 /* maximum mask bytes allowed, affects player maximum in network game */
 #define MAX_MASK_BYTES     4
 

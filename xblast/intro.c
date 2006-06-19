@@ -628,10 +628,10 @@ InitScoreBoard (int numPlayers, int numWins)
 	}
 #endif
 	/* load additional sprites for audience */
-	for (i = numPlayers; i < NUM_DEFAULT_PLAYERS; i++) {
-		const CFGPlayerGraphics *gfx = DefaultPlayerGraphics (i);
+	for (i = numPlayers; i < NUM_AUDIENCE; i++) {
+		const CFGPlayerGraphics *gfx = DefaultPlayerGraphics (i % NUM_DEFAULT_PLAYERS);
 		for (j = 0; audienceSpriteAnime[j] != MAX_ANIME; j++) {
-			GUI_LoadPlayerSprite (i, audienceSpriteAnime[j], gfx);
+			GUI_LoadPlayerSprite (i % MAX_PLAYER, audienceSpriteAnime[j], gfx);
 		}
 	}
 	/* set audience positions and sprite */
@@ -641,7 +641,7 @@ InitScoreBoard (int numPlayers, int numWins)
 		for (x = xStart; x < PIXW; x += BLOCK_WIDTH) {
 			audience[numAudience].xPos = x + OtherRandomNumber (BASE_X) - BASE_X / 2;
 			audience[numAudience].yPos = y - OtherRandomNumber (BASE_Y) - 4 * BLOCK_HEIGHT / 3;
-			audience[numAudience].team = OtherRandomNumber (MAX (NUM_DEFAULT_PLAYERS, numPlayers));
+			audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
 			numAudience++;
 		}
 	}
@@ -654,7 +654,7 @@ InitScoreBoard (int numPlayers, int numWins)
 		audience[numAudience].yPos =
 			(int)floor (3 * PIXH * sin (M_PI + (2 * M_PI * i / 16)) / 12 + PIXH / 2 -
 						BLOCK_HEIGHT / 2);
-		audience[numAudience].team = OtherRandomNumber (MAX (NUM_DEFAULT_PLAYERS, numPlayers));
+		audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
 		numAudience++;
 	}
 #endif
@@ -729,7 +729,7 @@ InitWinner (int numPlayers)
 		for (x = xStart; x < PIXW; x += BLOCK_WIDTH) {
 			audience[numAudience].xPos = x + OtherRandomNumber (BASE_X) - BASE_X / 2;
 			audience[numAudience].yPos = y - OtherRandomNumber (BASE_Y) - 4 * BLOCK_HEIGHT / 3;
-			audience[numAudience].team = OtherRandomNumber (MAX (numPlayers, NUM_DEFAULT_PLAYERS));
+			audience[numAudience].team = OtherRandomNumber (MAX (numPlayers, NUM_AUDIENCE));
 			numAudience++;
 		}
 	}
@@ -741,7 +741,7 @@ InitWinner (int numPlayers)
 						BLOCK_WIDTH / 2);
 		audience[numAudience].yPos =
 			(int)floor (3 * PIXH * sin (M_PI + (2 * M_PI * i / 16)) / 12 + PIXH / 2 + BLOCK_HEIGHT);
-		audience[numAudience].team = OtherRandomNumber (MAX (NUM_DEFAULT_PLAYERS, numPlayers));
+		audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
 		numAudience++;
 	}
 #endif
