@@ -68,11 +68,11 @@ StoreFontConfig (const CFGFont * cfgFont)
 	/* sanity check */
 	assert (NULL != cfgFont);
 	/* create new section */
-#ifdef MINI_XBLAST
+  if(GetBaseX()==4){
 	section = DB_CreateSection (dbGui, atomFontMini);
-#else
+  }else{
 	section = DB_CreateSection (dbGui, atomFont);
-#endif
+  }
 	assert (section != NULL);
 	/* set values */
 	DB_CreateEntryString (section, atomSmall, cfgFont->small);
@@ -90,12 +90,12 @@ GetFontConfig (void)
 	static CFGFont cfgFont;
 
 	memcpy (&cfgFont, &defaultFontConfig, sizeof (CFGFont));
-	/* get database entrry */
-#ifdef MINI_XBLAST
+	/* get database entry */
+  if(GetBaseX()==4){
 	section = DB_GetSection (dbGui, atomFontMini);
-#else
+  }else{
 	section = DB_GetSection (dbGui, atomFont);
-#endif
+  }
 	if (NULL != section) {
 		DB_GetEntryString (section, atomSmall, &cfgFont.small);
 		DB_GetEntryString (section, atomMedium, &cfgFont.medium);

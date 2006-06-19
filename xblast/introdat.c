@@ -726,7 +726,7 @@ const BMSpriteAnimation laOlaAnime[NUM_LAOLA_ANIME] = {
   SpriteStopDown, SpriteStopDown, SpriteStopDown, SpriteStopDown, 
 };
 
-void ChangeImagesOfIntro(){
+void ChangeImagesOfIntro(void){
   //titleBoxintroBox
 
   int i=0;
