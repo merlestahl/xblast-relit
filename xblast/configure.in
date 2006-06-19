@@ -115,12 +115,20 @@ AC_SUBST(game_datadir)
 
 AC_ARG_ENABLE([sound],[  --enable-sound, enable compilation of xbsndsrv!], [
 case "${enableval}" in
-  yes) xbsndsrv=true 
-  CFLAGS="$CFLAGS -DXBLAST_SOUND";;
+  yes) xbsndsrv=true ;;
   no)  xbsndsrv=false ;;
   *) AC_MSG_ERROR(bad value ${enableval} for --enable-sound) ;;
-esac],[xbsndsrv=false])
+esac],[
+if test x$sdl = xtrue ; then
+  xbsndsrv=true;
+else
+  xbsndsrv=false;
+fi
+])
 AM_CONDITIONAL(XBSNDSRV, test x$xbsndsrv = xtrue)
+if test x$xbsndsrv = xtrue ; then
+  CFLAGS="$CFLAGS -DXBLAST_SOUND"
+fi
 
 AC_ARG_ENABLE([mini],[  --enable-mini, enable compilation with -DMINI!], [
 case "${enableval}" in
@@ -170,8 +178,8 @@ if test "${sdl}" = "true"; then
 	echo "selected GUI is      SDL"
 else
 	echo "selected GUI is      X11"
-    echo "sound compilation    $xbsndsrv"
 fi
+echo "enable sound:        $xbsndsrv"
 echo "mini compilation:    $mini"
 echo "nat compilation:     $nat"
 echo "SMPF compilation:    $smpf"
