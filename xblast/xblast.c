@@ -59,6 +59,7 @@ static void display_usage(const char *progname)
 	printf("Usage: %s [OPTIONS]\n", progname);
 	printf("Options are:\n");
 	printf("  --nosound            turn sounds off\n");
+	printf("  --mini               run in a small window\n");
 	printf("  --check              check all level files\n");
 	printf("  --central            start a central server\n");
 	printf("  --help               this help\n");
@@ -115,11 +116,11 @@ main (int argc, char *argv[])
 
 		struct option long_options[] = {
 			{ "nosound", 0, &nsound, XBTrue },
-			{ "mini", 0, &mini, XBTrue },
 			{ "check", 0, &check, XBTrue },
 			{ "central", 0, &autoCentral, XBTrue },
 			{ "help", 0, NULL, 0 },
 			{ "version", 0, NULL, 0 },
+			{ "mini", 0, &mini, XBTrue },
 			{ NULL, 0, NULL, 0 },
 		};
 
