@@ -23,6 +23,9 @@
 
 #include "xblast.h"
 
+#define _GNU_SOURCE
+#include <getopt.h>
+
 /*
  * going down gracefully
  */
@@ -51,6 +54,25 @@ Finish (void)
 #endif
 }								/* Finish */
 
+static void display_usage(const char *progname)
+{
+	printf("Usage: %s [OPTIONS]\n", progname);
+	printf("Options are:\n");
+	printf("  --nosound            turn sounds off\n");
+	printf("  --check              check all level files\n");
+	printf("  --central            start a central server\n");
+	printf("  --help               this help\n");
+	printf("  --version            display version\n");
+}
+
+static void display_version(void)
+{
+	printf("XBlast " VERSION_STRING "\n");
+	printf("Copyright (C) " COPYRIGHT_YEAR " Oliver Vogel and XBlast dev team\n");
+	printf("This is free software; see the source for copying conditions. There is NO\n");
+	printf("warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n");
+}
+
 /*
  * main routine
  */
@@ -69,13 +91,10 @@ main (int argc, char *argv[])
 #if defined(XBLAST_SOUND)
 	CFGSoundSetup soundSetup;
 #endif
-#ifndef WMS
-	int i;
-#endif
 	XBPlayerHost hostType;
-	XBBool autoCentral;
-	XBBool nsound;
-	XBBool check;
+	int autoCentral;
+	int nsound;
+	int check;
 
 #ifdef ENABLE_NLS
 	setlocale (LC_ALL, "");
@@ -86,31 +105,46 @@ main (int argc, char *argv[])
 	autoCentral = XBFalse;
 	nsound = XBFalse;
 	check = XBFalse;
+
 #ifndef WMS
-	if (argc > 1) {
-		i = 1;
-		while (i < argc) {
-			if (0 == strcmp ("-central", argv[i])) {
-				autoCentral = XBTrue;
-				i++;
-				continue;
-			}
-			else if (0 == strcmp ("-ns", argv[i])) {
-				nsound = XBTrue;
-				i++;
-				continue;
-			}
-			else if (0 == strcmp ("-check", argv[i])) {
-				check = XBTrue;
-				i++;
-				continue;
-			}
-			else {
-				break;
-			}
+	while(1) {
+		int c;
+		int option_index;
+
+		struct option long_options[] = {
+			{ "nosound", 0, &nsound, XBTrue },
+			{ "check", 0, &check, XBTrue },
+			{ "central", 0, &autoCentral, XBTrue },
+			{ "help", 0, NULL, 0 },
+			{ "version", 0, NULL, 0 },
+			{ NULL, 0, NULL, 0 },
+		};
+
+		c = getopt_long (argc, argv, "",
+						 long_options, &option_index);
+		if (c == EOF)
+            break;
+		else if (c == '?')
+			return -1;
+
+		switch(option_index) {
+		case 3:
+			display_usage(argv[0]);
+			return 0;
+			break;
+		case 4:
+			display_version();
+			return 0;
+			break;
 		}
 	}
+
+	if (optind < argc) {
+		printf ("Extra arguments: %s\n", argv[optind++]);
+		return 1;
+	}
 #endif
+
 	/* init new configuration */
 	InitConfig ();
 	/* initialize network */
