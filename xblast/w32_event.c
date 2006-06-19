@@ -673,37 +673,37 @@ WindowProc (HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		/* mouse */
 	case WM_LBUTTONDOWN:
 		if (mouseEnable) {
-			QueueEventPos (XBE_MOUSE_1, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y);
+			QueueEventPos (XBE_MOUSE_1, LOWORD (lParam) / GetBaseX(), HIWORD (lParam) / GetBaseY());
 		}
 		return 0;
 	case WM_RBUTTONDOWN:
 		if (mouseEnable) {
-			QueueEventPos (XBE_MOUSE_2, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y);
+			QueueEventPos (XBE_MOUSE_2, LOWORD (lParam) / GetBaseX(), HIWORD (lParam) / GetBaseY());
 		}
 		return 0;
 	case WM_MBUTTONDOWN:
 		if (mouseEnable) {
-			QueueEventPos (XBE_MOUSE_3, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y);
+			QueueEventPos (XBE_MOUSE_3, LOWORD (lParam) / GetBaseX(), HIWORD (lParam) / GetBaseY());
 		}
 		return 0;
 	case WM_LBUTTONUP:
 		if (mouseEnable) {
-			QueueEventPos (XBE_RMOUSE_1, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y);
+			QueueEventPos (XBE_RMOUSE_1, LOWORD (lParam) / GetBaseX(), HIWORD (lParam) / GetBaseY());
 		}
 		return 0;
 	case WM_RBUTTONUP:
 		if (mouseEnable) {
-			QueueEventPos (XBE_RMOUSE_2, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y);
+			QueueEventPos (XBE_RMOUSE_2, LOWORD (lParam) / GetBaseX(), HIWORD (lParam) / GetBaseY());
 		}
 		return 0;
 	case WM_MBUTTONUP:
 		if (mouseEnable) {
-			QueueEventPos (XBE_RMOUSE_3, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y);
+			QueueEventPos (XBE_RMOUSE_3, LOWORD (lParam) / GetBaseX(), HIWORD (lParam) / GetBaseY());
 		}
 		return 0;
 	case WM_MOUSEMOVE:
 		if (mouseEnable) {
-			QueueEventPos (XBE_MOUSE_MOVE, LOWORD (lParam) / BASE_X, HIWORD (lParam) / BASE_Y);
+			QueueEventPos (XBE_MOUSE_MOVE, LOWORD (lParam) / GetBaseX(), HIWORD (lParam) / GetBaseY());
 		}
 		return 0;
 		/* xblast event */

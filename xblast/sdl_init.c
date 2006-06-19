@@ -278,8 +278,8 @@ InitDisplay (void)
 	video_bpp = videoInfo->vfmt->BitsPerPixel;
 
 	/* Check command line arguments */
-	w = PIXW;
-	h = PIXH + SCOREH;
+	w = GetPixW();
+	h = GetPixH() + GetScoreH();
 	parsed = 1;
 
 	/* Set the icon -- this must be done before the first mode set */

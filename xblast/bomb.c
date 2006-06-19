@@ -86,6 +86,22 @@ int ChoiceDefaultBomb;
 /* pointer to function with type specifix behaviour */
 typedef XBBool (*XBSpecialBombFunc) (Explosion *);
 
+
+int GetBombVx(){
+  return GetBaseX()*2;
+}
+int GetBombVy(){
+  return GetBaseY()*2;
+
+}
+int GetBombStunX(){
+  return GetBaseX()*4;
+}
+int GetBombStunY(){
+  return GetBaseY()*4;
+
+  }
+
 /*
  * local prototypes
  */
@@ -773,8 +789,8 @@ DelExplosion (Explosion * ptr)
 		if (ptr->isMorphed) {
 			/* remorph player, if he was this bomb */
 			ptr->player->morphed = 0;
-			ptr->player->x = ptr->x * BLOCK_WIDTH;
-			ptr->player->y = (ptr->y - 1) * BLOCK_HEIGHT;
+			ptr->player->x       =  ptr->x      * GetBlockWidth();
+			ptr->player->y       = (ptr->y - 1) * GetBlockHeight();
 			ptr->player->num_extras--;
 		}
 	/** Skywalker **/
@@ -782,8 +798,8 @@ DelExplosion (Explosion * ptr)
 
 			ptr->player->sniping = 0;
 			ptr->player->num_extras--;
-			//     ptr->player->x = ptr->x * BLOCK_WIDTH;
-			//  ptr->player->y = (ptr->y-1) * BLOCK_HEIGHT;
+			//     ptr->player->x = ptr->x * GetBlockWidth();
+			//  ptr->player->y = (ptr->y-1) * GetBlockHeight();
 		}
 	/** **/
 	}
@@ -895,26 +911,26 @@ BombClickInitial (Explosion * bomb)
 		break;
 	case GoRight:
 		if (CheckMazeFree (bomb->x + 1, bomb->y)) {
-			bomb->dx = BOMB_VX;
+		  bomb->dx = GetBombVx();
 		}
 		bomb->dy = 0;
 		break;
 	case GoLeft:
 		if (CheckMazeFree (bomb->x - 1, bomb->y)) {
-			bomb->dx = -BOMB_VX;
+		  bomb->dx = -GetBombVx();
 		}
 		bomb->dy = 0;
 		break;
 	case GoDown:
 		bomb->dx = 0;
 		if (CheckMazeFree (bomb->x, bomb->y + 1)) {
-			bomb->dy = BOMB_VY;
+			bomb->dy = GetBombVy();
 		}
 		break;
 	case GoUp:
 		bomb->dx = 0;
 		if (CheckMazeFree (bomb->x, bomb->y - 1)) {
-			bomb->dy = -BOMB_VY;
+			bomb->dy = -GetBombVy();
 		}
 		break;
 	}
@@ -1102,11 +1118,11 @@ MoveBombUp (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-		ptr->dy -= BOMB_VY;
-		if (ptr->dy <= -BLOCK_HEIGHT / 2) {
-			SND_Play (SND_SLIDE, (ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
+	  ptr->dy -= GetBombVy();
+	  if (ptr->dy <= -GetBlockHeight()/2) {
+	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
 			bombMaze[ptr->x][ptr->y] = NULL;
-			ptr->dy += BLOCK_HEIGHT;
+			ptr->dy += GetBlockHeight();
 			ptr->y -= 1;
 			ptr->y = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1131,11 +1147,11 @@ MoveBombDown (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-		ptr->dy += BOMB_VY;
-		if (ptr->dy >= BLOCK_HEIGHT / 2) {
-			SND_Play (SND_SLIDE, (ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
-			bombMaze[ptr->x][ptr->y] = NULL;
-			ptr->dy -= BLOCK_HEIGHT;
+	  ptr->dy += GetBombVy();
+	  if (ptr->dy >= GetBlockHeight()/2) {
+	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
+	    bombMaze[ptr->x][ptr->y] = NULL;
+	    ptr->dy -= GetBlockHeight();
 			ptr->y += 1;
 			ptr->y = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1160,11 +1176,12 @@ MoveBombRight (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-		ptr->dx += BOMB_VX;
-		if (ptr->dx >= BLOCK_WIDTH / 2) {
-			SND_Play (SND_SLIDE, (ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
+	  ptr->dx += GetBombVx();
+	  if (ptr->dx >= GetBlockWidth()/2) {
+	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
+
 			bombMaze[ptr->x][ptr->y] = NULL;
-			ptr->dx -= BLOCK_WIDTH;
+			ptr->dx -= GetBlockWidth();
 			ptr->x += 1;
 			ptr->x = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1189,11 +1206,11 @@ MoveBombLeft (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-		ptr->dx -= BOMB_VX;
-		if (ptr->dx <= -BLOCK_WIDTH / 2) {
-			SND_Play (SND_SLIDE, (ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
+	  ptr->dx -= GetBombVx();
+	  if (ptr->dx <= -GetBlockWidth()/2) {
+	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
 			bombMaze[ptr->x][ptr->y] = NULL;
-			ptr->dx += BLOCK_WIDTH;
+			ptr->dx += GetBlockWidth();
 			ptr->x -= 1;
 			ptr->x = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1227,7 +1244,8 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				ptr->anime = MAX_BOMB_ANIME - 1;
 				SetSpriteAnime (ptr->sprite, ptr->anime);
 				SetSpriteMode (ptr->sprite, SPM_MAPPED);
-				MoveSprite (ptr->sprite, ptr->x * BLOCK_WIDTH, ptr->y * BLOCK_HEIGHT);
+				MoveSprite (ptr->sprite, ptr->x*GetBlockWidth(), ptr->y*GetBlockHeight());
+				
 			}
 		}
 		else if (ptr->count < 0) {
@@ -1253,17 +1271,17 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 /* Written by Amilhastre */ if (ptr->type == BMTsearch && ptr->dir != GoStop) {
 				/* Written by Amilhastre */ if (ptr->dir == GoUp || ptr->dir == GoDown) {
 					/* Written by Amilhastre */ if (ptr->dy == 0) {
-						/* Written by Amilhastre */ bwX = ptr->x * BLOCK_WIDTH;
-						/* Written by Amilhastre */ bwY = ((ptr->y) - 1) * BLOCK_HEIGHT;
+					
+					  /* Written by Amilhastre */ 	    bwX = ptr->x*GetBlockWidth() ;
+					  /* Written by Amilhastre */ 	    bwY = ((ptr->y)-1)*GetBlockHeight();
 						/* Written by Amilhastre */ for (tt = 0; tt < numPlayer; tt++) {
 							/* Written by Amilhastre */ if ((ps[tt].lives)
 															&& ((ptr->player != NULL)
 																? (ps[tt].team !=
 																   ptr->player->team) : 1)) {
 								/* Written by Amilhastre */ difX = bwX - ps[tt].x;
-								/* Written by Amilhastre */ if ((ABS (difX) <= BOMB_SEARCH_X)
-																&& (ABS (bwY - ps[tt].y) <
-																	BLOCK_HEIGHT)) {
+							
+								/* Written by Amilhastre */ 		if((ABS(difX) <= (2.5*GetBlockWidth())) && (ABS(bwY-ps[tt].y) < GetBlockHeight() ) ) {
 									/* Written by Amilhastre */ if (difX > 0
 																	&&
 																	(CheckMazeFree
@@ -1287,17 +1305,15 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				/* Written by Amilhastre */
 				else if (ptr->dir == GoLeft || ptr->dir == GoRight) {
 					/* Written by Amilhastre */ if (ptr->dx == 0) {
-						/* Written by Amilhastre */ bwX = ptr->x * BLOCK_WIDTH;
-						/* Written by Amilhastre */ bwY = ((ptr->y) - 1) * BLOCK_HEIGHT;
+					  /* Written by Amilhastre */ 	    bwX = ptr->x*GetBlockWidth() ;
+					  /* Written by Amilhastre */ 	    bwY = ((ptr->y)-1)*GetBlockHeight();
 						/* Written by Amilhastre */ for (tt = 0; tt < numPlayer; tt++) {
 							/* Written by Amilhastre */ if ((ps[tt].lives)
 															&& ((ptr->player != NULL)
 																? (ps[tt].team !=
 																   ptr->player->team) : 1)) {
 								/* Written by Amilhastre */ difY = bwY - ps[tt].y;
-								/* Written by Amilhastre */ if ((ABS (difY) <= BOMB_SEARCH_Y)
-																&& (ABS (bwX - ps[tt].x) <
-																	BLOCK_WIDTH)) {
+								/* Written by Amilhastre */ 		if ((ABS(difY) <= (2.5*GetBlockHeight())) && (ABS(bwX-ps[tt].x) <  GetBlockWidth())){
 									/* Written by Amilhastre */ if (difY > 0
 																	&&
 																	(CheckMazeFree
@@ -1340,13 +1356,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 																							  jump >
 																							  0) {
 						ptr->type = BMTshort;
-						if (ptr->dy <= -BLOCK_HEIGHT / 2) {
+						if (ptr->dy <= -GetBlockHeight()/2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dy += BLOCK_HEIGHT;
+							ptr->dy += GetBlockHeight();
 							ptr->y -= 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dy -= BOMB_VY;
+						ptr->dy -= GetBombVy();
 						if (ptr->y <= 1) {
 							ptr->dy = 0;
 						}
@@ -1360,13 +1376,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 					MoveBombDown (ptr);
 					if (ptr->jump > 0) {
 						ptr->type = BMTshort;
-						if (ptr->dy >= BLOCK_HEIGHT / 2) {
+						if (ptr->dy >= GetBlockHeight()/2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dy -= BLOCK_HEIGHT;
+							ptr->dy -= GetBlockHeight();
 							ptr->y += 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dy += BOMB_VY;
+						ptr->dy += GetBombVy();
 						if (ptr->y >= MAZE_H - 2) {
 							ptr->dy = 0;
 						}
@@ -1378,13 +1394,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				case GoRight:
 					MoveBombRight (ptr);
 					if (ptr->jump > 0) {
-						if (ptr->dx >= BLOCK_WIDTH / 2) {
+					  if (ptr->dx >= GetBlockWidth()/2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dx -= BLOCK_WIDTH;
+							ptr->dx -= GetBlockWidth();
 							ptr->x += 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dx += BOMB_VX;
+						ptr->dx += GetBombVx();
 						if (ptr->x >= MAZE_W - 2) {
 							ptr->dx = 0;
 						}
@@ -1396,13 +1412,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				case GoLeft:
 					MoveBombLeft (ptr);
 					if (ptr->jump > 0) {
-						if (ptr->dx <= -BLOCK_WIDTH / 2) {
+						if (ptr->dx <= -GetBlockWidth()/2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dx += BLOCK_WIDTH;
+							ptr->dx += GetBlockWidth();
 							ptr->x -= 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dx -= BOMB_VX;
+						ptr->dx -= GetBombVx();
 						if (ptr->x <= 1) {
 							ptr->dx = 0;
 						}
@@ -1418,9 +1434,9 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 			}
 			else {
 				if (NULL != ptr->player) {
-					//  ptr->player->x = ptr->dx + ptr->x * BLOCK_WIDTH;
-					//  ptr->player->y = ptr->dy + (ptr->y-1) * BLOCK_HEIGHT; 
-					//  move_sprite (ptr->player->sprite, ptr->player->x, ptr->player->y + BASE_Y); 
+				  //	ptr->player->x = ptr->dx + ptr->x * GetBlockWidth();
+				  //	ptr->player->y = ptr->dy + (ptr->y-1) * GetBlockHeight(); 
+					//  move_sprite (ptr->player->sprite, ptr->player->x, ptr->player->y + GetBaseY()); 
 					switch (ptr->player->d_soll) {
 					case GoUp:
 						MoveBombUp (ptr);
@@ -1461,14 +1477,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 
 			/* move bomb sprite */
 			if (NULL != ptr->sprite) {
-				MoveSprite (ptr->sprite, ptr->x * BLOCK_WIDTH + ptr->dx,
-							ptr->y * BLOCK_HEIGHT + ptr->dy);
+			  MoveSprite (ptr->sprite, ptr->x*GetBlockWidth() + ptr->dx, ptr->y*GetBlockHeight() + ptr->dy);
 			}
 			/* if player is morphed */
-			if (ptr->isMorphed && NULL != ptr->player) {
-				ptr->player->x = ptr->dx + ptr->x * BLOCK_WIDTH;
-				ptr->player->y = ptr->dy + (ptr->y - 1) * BLOCK_HEIGHT;
-				MoveSprite (ptr->player->sprite, ptr->player->x, ptr->player->y + BASE_Y);
+			if (ptr->isMorphed && NULL != ptr->player) {	
+			  ptr->player->x = ptr->dx + ptr->x * GetBlockWidth();
+			  ptr->player->y = ptr->dy + (ptr->y-1) * GetBlockHeight();
+			  MoveSprite (ptr->player->sprite, ptr->player->x, ptr->player->y + GetBaseY());
 			}
 			/* check if bomb is on an explosion */
 			if (CheckExplosion (ptr->x, ptr->y)) {
@@ -1613,11 +1628,10 @@ DoExplosions (void)
 					/* play according sound */
 					if (ptr->range == 1 ||
 						ptr->type == BMTfirecracker || ptr->type == BMTfirecracker2) {
-						SND_Play (SND_MINIBOMB,
-								  (ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
+					  SND_Play (SND_MINIBOMB, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
 					}
 					else {
-						SND_Play (SND_EXPL, (ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
+					  SND_Play (SND_EXPL, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
 					}
 				}
 				/* now do the explosion */
@@ -2018,23 +2032,23 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 		switch (newExpl->dir) {
 		case GoDown:
 			if (CheckMazeFree (newExpl->x, newExpl->y + 1)) {
-				newExpl->dy = BOMB_VY;
+				newExpl->dy = GetBombVy();
 			}
 			break;
 		case GoUp:
 			if (CheckMazeFree (newExpl->x, newExpl->y - 1)) {
-				newExpl->dy = -BOMB_VY;
+				newExpl->dy = -GetBombVy();
 			}
 			break;
 		case GoLeft:
 			if (CheckMazeFree (newExpl->x - 1, newExpl->y)) {
-				newExpl->dx = -BOMB_VX;
+				newExpl->dx = -GetBombVx();
 			}
 			break;
 
 		case GoRight:
 			if (CheckMazeFree (newExpl->x + 1, newExpl->y)) {
-				newExpl->dx = BOMB_VX;
+				newExpl->dx = -GetBombVx();
 			}
 			break;
 
@@ -2095,14 +2109,12 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 	}
 	else if ((range == 1) || (type == BMTfirecracker) || (type == BMTfungus) || (type == BMTpyro)) {
 		/* these bombs are shown as mini bombs */
-		newExpl->sprite =
-			CreateBombSprite (BB_MINI, newExpl->x * BLOCK_WIDTH, newExpl->y * BLOCK_HEIGHT,
+	  newExpl->sprite = CreateBombSprite (BB_MINI, newExpl->x*GetBlockWidth(), newExpl->y*GetBlockHeight(),
 							  newExpl->anime, SPM_MAPPED);
 	}
 	else {
 		/* just the normalbomb sprite */
-		newExpl->sprite =
-			CreateBombSprite (BB_NORMAL, newExpl->x * BLOCK_WIDTH, newExpl->y * BLOCK_HEIGHT,
+	  newExpl->sprite = CreateBombSprite (BB_NORMAL, newExpl->x*GetBlockWidth(), newExpl->y*GetBlockHeight(),
 							  newExpl->anime, SPM_MAPPED);
 	}
 	return XBTrue;
@@ -2114,11 +2126,11 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 XBBool
 NewPlayerBomb (BMPlayer * ps, BMBombType type)
 {
-	return NewExplosion (ps, (ps->x + BLOCK_WIDTH / 2) / BLOCK_WIDTH,
-						 (ps->y + BLOCK_HEIGHT + BLOCK_HEIGHT / 2) / BLOCK_HEIGHT,
-						 (ps->illness == IllMini) ? 1 : ps->range,
-						 (ps->remote_control > 0),
-						 (ps->illness == IllMalfunction), type, 0, GoDefault);
+  return NewExplosion (ps, (ps->x + GetBlockWidth()/2)/GetBlockWidth(),
+		       (ps->y + GetBlockHeight() + GetBlockHeight()/2)/GetBlockHeight(),
+		       (ps->illness == IllMini) ? 1 : ps->range,
+		       (ps->remote_control > 0),
+		       (ps->illness == IllMalfunction), type, 0, GoDefault);
 }								/* NewPlayerBomb */
 
 /*
@@ -2147,9 +2159,9 @@ StunPlayers (BMPlayer * ps, int numPlayer)
 			for (player = 0; player < numPlayer; player++) {
 				/* check if any is vulnerable player is in range */
 				if ((ps[player].invincible == 0) && (ps[player].morphed == 0) && -(ps[player].daleifing == 0) &&	/* (galatius) Sky */
-					(ABS (ptr->x * BLOCK_WIDTH + ptr->dx - ps[player].x) < BOMB_STUN_X) &&
-					(ABS (ptr->y * BLOCK_HEIGHT + ptr->dy - ps[player].y - BLOCK_HEIGHT) <
-					 BOMB_STUN_Y)) {
+				    (ABS(ptr->x*GetBlockWidth() + ptr->dx - ps[player].x ) < GetBombStunX() ) && 
+				    (ABS(ptr->y*GetBlockHeight() + ptr->dy - ps[player].y - GetBlockHeight() ) < GetBombStunY() ) ) 
+					 {
 					/* we need to correct some graphics here */
 					if (ptr->dx == 0) {
 						if (ptr->dy < 0) {
@@ -2179,7 +2191,7 @@ StunPlayers (BMPlayer * ps, int numPlayer)
 						/* ... stun player */
 						if (0 == ps[player].stunned) {
 							ps[player].stunned = STUN_TIME;
-							SND_Play (SND_STUN, ps[player].x / (PIXW / MAX_SOUND_POSITION));
+							SND_Play (SND_STUN, ps[player].x / (GetPixW()/MAX_SOUND_POSITION) );
 						}
 					}
 				}
@@ -2303,13 +2315,16 @@ DoAir (BMPlayer * ps)
 	assert (NULL != ps);
 	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->dir == GoStop) {
-			x = (ptr->x) * BLOCK_WIDTH;
-			y = (ptr->y - 1) * BLOCK_HEIGHT;
+
+		  x  = (ptr->x)   * GetBlockWidth();
+		  y  = (ptr->y-1) * GetBlockHeight();
 			ex = x - ps->x;
 			ey = y - ps->y;
-			if (ABS (ex) < 2 * BLOCK_WIDTH && ABS (ey) < 2 * BLOCK_HEIGHT && (ex != 0 || ey != 0)) {
-				if (ABS (ex) * BLOCK_HEIGHT >= ABS (ey) * BLOCK_WIDTH) {
-					if (ex < 0) {
+			if ( ABS (ex) < 2*GetBlockWidth() && 
+			     ABS (ey) < 2*GetBlockHeight() && 
+			     (ex != 0 || ey != 0)) {
+				if (ABS (ex) * GetBlockHeight() >= ABS(ey) * GetBlockWidth())  {
+				  if (ex < 0) {
 						ptr->dir = GoLeft;
 						if (CheckMaze (ptr->x - 1, ptr->y)) {
 							if (ey < 0) {
@@ -2359,14 +2374,14 @@ DoSuck (BMPlayer * ps)
 	assert (NULL != ps);
 	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if ((ptr->dir == GoStop)) {
-			x = (ptr->x) * BLOCK_WIDTH;
-			y = (ptr->y - 1) * BLOCK_HEIGHT;
+		  x = (ptr->x) * GetBlockWidth();
+		  y = (ptr->y-1) * GetBlockHeight();
 			ex = x - ps->x;
 			ey = y - ps->y;
-			if ((ABS (ex) < BLOCK_WIDTH * 2) && (ABS (ey) < BLOCK_HEIGHT * 2)
-				&& ((ex != 0) || (ey != 0))) {
-				if (ABS (ex) * BLOCK_HEIGHT >= ABS (ey) * BLOCK_WIDTH) {
-					if (ex < 0) {
+			 if ((ABS(ex)<GetBlockWidth()*2)&&(ABS(ey)<GetBlockHeight()*2)
+ 				&& ((ex != 0) || (ey != 0))) {
+			   if ((ABS(ex)<GetBlockWidth()*2)&&(ABS(ey)<GetBlockHeight()*2)) {
+ 					if (ex < 0) {
 						ptr->dir = GoRight;
 					}
 					else {
@@ -2395,18 +2410,19 @@ DoJump (BMPlayer * ps)
 
 	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if ((ptr->dir == GoStop)) {
-			x = (ptr->x) * BLOCK_WIDTH;
-			y = (ptr->y - 1) * BLOCK_HEIGHT;
+
+		  x = (ptr->x) * GetBlockWidth();
+		  y = (ptr->y-1) * GetBlockHeight();
 			ex = x - ps->x;
 			ey = y - ps->y;
-			if ((ABS (ex) < BLOCK_WIDTH * 2) && (ABS (ey) < BLOCK_HEIGHT * 2)
-				&& ((ex != 0) || (ey != 0))) {
+			 if ((ABS(ex)<GetBlockWidth()*2)&&(ABS(ey)<GetBlockHeight()*2)
+ 				&& ((ex != 0) || (ey != 0))) {
 #ifdef SCORE
 				ptr->score_flag |= 1 << (ps->id);
 #endif
 				ptr->jump = (int)(7 * ps->jump_button);
-				if (ABS (ex) * BLOCK_HEIGHT >= ABS (ey) * BLOCK_WIDTH) {
-					if (ex < 0) {
+				if (ABS(ex)*GetBlockHeight() >= ABS(ey)*GetBlockWidth())  {
+				  if (ex < 0) {
 						ptr->dir = GoLeft;
 					}
 					else {
@@ -2714,8 +2730,9 @@ SpecialBombMine (Explosion * ptr)
 	if (c >= (-curBombTime) * 1 / 3) {
 		/* if a player is near : go BOOM ! *//* should be < num_player, but I can't get it ?? */
 		for (player = 0; player < MAX_PLAYER; player++) {
-			gridx = (player_stat[player].x + (BLOCK_WIDTH >> 1)) / BLOCK_WIDTH;
-			gridy = (player_stat[player].y + (BLOCK_HEIGHT >> 1)) / BLOCK_HEIGHT + 1;
+		  gridx = (player_stat[player].x + (GetBlockWidth()>>1))/GetBlockWidth();
+		  gridy = (player_stat[player].y + (GetBlockHeight()>>1))/GetBlockHeight() +1;
+ 
 
 			if (player_stat[player].lives && ((x + 1 == gridx && y - 1 == gridy)
 											  || (x == gridx && y - 1 == gridy) || (x - 1 == gridx

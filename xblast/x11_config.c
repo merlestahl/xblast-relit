@@ -31,18 +31,9 @@ static DBRoot *dbGui = NULL;
 
 /* default font config */
 static CFGFont defaultFontConfig = {
-#ifdef MINI_XBLAST
-	"-misc-fixed-medium-r-normal--7-70-75-75-c-50-iso8859-1",	/* small */
-	"-misc-fixed-medium-r-normal--10-100-75-75-c-60-iso8859-1",	/* medium */
-	"-misc-fixed-medium-r-semicondensed--13-120-75-75-c-60-iso8859-1",	/* large */
-	//  "-*-helvetica-medium-r-*-*-8-*-*-*-*-*-iso8859-*",  /* small */
-	//"-*-helvetica-medium-r-*-*-10-*-*-*-*-*-iso8859-*", /* medium */
-	// "-*-helvetica-medium-r-*-*-12-*-*-*-*-*-iso8859-*", /* large */
-#else
 	"-*-helvetica-bold-r-*-*-14-*-*-*-*-*-iso8859-*",	/* small */
 	"-*-helvetica-bold-r-*-*-18-*-*-*-*-*-iso8859-*",	/* medium */
 	"-*-helvetica-bold-r-*-*-24-*-*-*-*-*-iso8859-*",	/* large */
-#endif
 };
 
 /* default colors */
@@ -58,6 +49,14 @@ static CFGColor defaultColorConfig = {
 	COLOR_SPRING_GREEN,
 };
 
+void SetFont(){
+  if(GetBaseX()==4){
+    defaultFontConfig.small="-misc-fixed-medium-r-normal--7-70-75-75-c-50-iso8859-1";
+    defaultFontConfig.medium="-misc-fixed-medium-r-normal--10-100-75-75-c-60-iso8859-1";
+    defaultFontConfig.large="-misc-fixed-medium-r-semicondensed--13-120-75-75-c-60-iso8859-1";
+  }
+
+}
 /*
  * store font config
  */

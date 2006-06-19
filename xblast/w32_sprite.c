@@ -105,7 +105,7 @@ InitSprites (void)
 			if (NULL == pixBombMask[i][j] || NULL == pixBombBits[i][j]) {
 				return XBFalse;
 			}
-			ClipSpriteBitmap (pixBombBits[i][j], pixBombMask[i][j], BLOCK_WIDTH, BLOCK_HEIGHT);
+			ClipSpriteBitmap (pixBombBits[i][j], pixBombMask[i][j], GetBlockWidth(), GetBlockHeight());
 		}
 	}
 	/* create explosion sprites */
@@ -115,7 +115,7 @@ InitSprites (void)
 		if (NULL == pixExplMask[i] || NULL == pixExplBits[i]) {
 			return XBFalse;
 		}
-		ClipSpriteBitmap (pixExplBits[i], pixExplMask[i], BLOCK_WIDTH, BLOCK_HEIGHT);
+		ClipSpriteBitmap (pixExplBits[i], pixExplMask[i], GetBlockWidth(), GetBlockHeight());
 	}
 	/* load icon sprites */
 	for (i = 0; i < MAX_ICON_SPRITES; i++) {
@@ -329,10 +329,10 @@ CopyExplosion (HBITMAP pix_tile, int i)
 	oldPix = SelectObject (hdcPix, pix_tile);
 	/* draw mask */
 	oldSprite = SelectObject (hdcSprite, pixExplMask[i]);
-	BitBlt (hdcPix, 0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, hdcSprite, 0, 0, SRCAND);
+	BitBlt (hdcPix, 0, 0, GetBlockWidth(), GetBlockHeight(), hdcSprite, 0, 0, SRCAND);
 	/* draw bits */
 	SelectObject (hdcSprite, pixExplBits[i]);
-	BitBlt (hdcPix, 0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, hdcSprite, 0, 0, SRCPAINT);
+	BitBlt (hdcPix, 0, 0, GetBlockWidth(), GetBlockHeight(), hdcSprite, 0, 0, SRCPAINT);
 	/* finish drawing */
 	SelectObject (hdcSprite, oldSprite);
 	SelectObject (hdcPix, oldPix);
@@ -348,10 +348,10 @@ GUI_DrawExplosionSprite (int x, int y, int block)
 
 	assert (block < MAX_EXPLOSION);
 	/* set region */
-	rect.x = x * BLOCK_WIDTH;
-	rect.y = y * BLOCK_HEIGHT;
-	rect.w = BLOCK_WIDTH;
-	rect.h = BLOCK_HEIGHT;
+	rect.x = x * GetBlockWidth();
+	rect.y = y * GetBlockHeight();
+	rect.w = GetBlockWidth();
+	rect.h = GetBlockHeight();
 	/* draw sprite */
 	DrawSprite (&rect, pixExplBits[block], pixExplMask[block]);
 }								/* GUI_DrawExplosionSprite */

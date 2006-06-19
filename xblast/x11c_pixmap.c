@@ -58,7 +58,7 @@ InitPixmap (void)
 	cfgColor = GetColorConfig ();
 	assert (cfgColor != NULL);
 	/* where to draw pixmap */
-	pix = XCreatePixmap (dpy, win, PIXW, PIXH + SCOREH, defDepth);
+	pix = XCreatePixmap (dpy, win, GetPixW(), GetPixH() + GetScoreH(), defDepth);
 	/* gc : copy pixmap to window */
 	xgcv.fill_style = FillTiled;
 	xgcv.tile = pix;
@@ -79,7 +79,7 @@ InitPixmap (void)
 void
 GUI_ClearPixmap (void)
 {
-	XFillRectangle (dpy, pix, gcClearPix, 0, 0, PIXW, PIXH + SCOREH);
+	XFillRectangle (dpy, pix, gcClearPix, 0, 0, GetPixW(), GetPixH() + GetScoreH());
 }								/* GUI_ClearPixmap */
 
 /*
@@ -88,15 +88,15 @@ GUI_ClearPixmap (void)
 void
 GUI_AddMazeRectangle (int x, int y)
 {
-	xrecMax->x = BLOCK_WIDTH * x;
-	xrecMax->y = BLOCK_HEIGHT * y;
-	xrecMax->width = BLOCK_WIDTH;
-	xrecMax->height = BLOCK_HEIGHT;
+	xrecMax->x = GetBlockWidth() * x;
+	xrecMax->y = GetBlockHeight() * y;
+	xrecMax->width = GetBlockWidth();
+	xrecMax->height = GetBlockHeight();
 
 	if (xrecMax != xrec) {
 		XRectangle *prev = xrecMax - 1;
 		if ((prev->y == xrecMax->y) && ((xrecMax->x - prev->x) == prev->width)) {
-			prev->width += BLOCK_WIDTH;
+			prev->width += GetBlockWidth();
 			xrecMax = prev;
 		}
 	}
@@ -110,16 +110,16 @@ GUI_AddMazeRectangle (int x, int y)
 void
 GUI_AddStatRectangle (int x, int y)
 {
-	xrecMax->x = x * STAT_WIDTH;
-	xrecMax->y = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT;
-	xrecMax->width = STAT_WIDTH;
-	xrecMax->height = (y < STAT_H) ? STAT_HEIGHT : LED_HEIGHT;
+	xrecMax->x = x * GetStatWidth();
+	xrecMax->y = MAZE_H * GetBlockHeight() + y * GetStatHeight();
+	xrecMax->width = GetStatWidth();
+	xrecMax->height = (y < STAT_H) ? GetStatHeight() : GetLedHeight();
 
 	if (xrecMax != xrec) {
 		XRectangle *prev = xrecMax - 1;
 		/* try to join rectangles */
 		if ((prev->y == xrecMax->y) && ((xrecMax->x - prev->x) == prev->width)) {
-			prev->width += BLOCK_WIDTH;
+			prev->width += GetBlockWidth();
 			xrecMax = prev;
 		}
 	}
@@ -136,16 +136,16 @@ GUI_AddChatRectangle (int x, int y)
 #else
 	int i = 1;
 #endif
-	xrecMax->height = i * STAT_HEIGHT + BLOCK_HEIGHT + 8;
-	xrecMax->x = x * STAT_WIDTH;
-	xrecMax->y = (MAZE_H + i) * BLOCK_HEIGHT;
-	xrecMax->width = STAT_WIDTH;
+	xrecMax->height = i * GetStatHeight() + GetBlockHeight() + 8;
+	xrecMax->x = x * GetStatWidth();
+	xrecMax->y = (MAZE_H + i) * GetBlockHeight();
+	xrecMax->width = GetStatWidth();
 	if (xrecMax != xrec) {
 		XRectangle *prev = xrecMax - 1;
 
 		if ((prev->y == xrecMax->y)
 			&& ((xrecMax->x - prev->x) == prev->width)) {
-			prev->width += BLOCK_WIDTH;
+			prev->width += GetBlockWidth();
 			xrecMax = prev;
 		}
 	}
@@ -163,16 +163,16 @@ GUI_AddTilesRectangle (int x, int y)
 #else
 	int i = 0;
 #endif
-	xrecMax->height = i * STAT_HEIGHT;
-	xrecMax->x = x * STAT_WIDTH;
-	xrecMax->y = (MAZE_H + i) * BLOCK_HEIGHT;
-	xrecMax->width = STAT_WIDTH;
+	xrecMax->height = i * GetStatHeight();
+	xrecMax->x = x * GetStatWidth();
+	xrecMax->y = (MAZE_H + i) * GetBlockHeight();
+	xrecMax->width = GetStatWidth();
 	if (xrecMax != xrec) {
 		XRectangle *prev = xrecMax - 1;
 
 		if ((prev->y == xrecMax->y)
 			&& ((xrecMax->x - prev->x) == prev->width)) {
-			prev->width += BLOCK_WIDTH;
+			prev->width += GetBlockWidth();
 			xrecMax = prev;
 		}
 	}
@@ -193,8 +193,8 @@ GUI_FlushPixmap (XBBool flag)
 	if (!flag) {
 		/* Copy Pixmap to Window */
 		for (i = 0; i < 4; i++) {
-			XFillRectangle (dpy, win, gcFromPix, 0, (PIXH + SCOREH) / 4 * i, PIXW,
-							(PIXH + SCOREH) / 4);
+			XFillRectangle (dpy, win, gcFromPix, 0, (GetPixH() + GetScoreH()) / 4 * i, GetPixW(),
+							(GetPixH() + GetScoreH()) / 4);
 		}
 	}
 	else {
@@ -212,7 +212,7 @@ GUI_FlushPixmap (XBBool flag)
 void
 GUI_FlushScoreBoard (void)
 {
-	XFillRectangle (dpy, win, gcFromPix, 0, PIXH, PIXW, SCOREH);
+	XFillRectangle (dpy, win, gcFromPix, 0, GetPixH(), GetPixW(), GetScoreH());
 	GUI_Sync ();
 }								/* GUI_FlushScoreBoard  */
 
@@ -222,7 +222,7 @@ GUI_FlushScoreBoard (void)
 void
 GUI_InitFade (XBFadeMode mode, int maxLines)
 {
-	assert (maxLines <= PIXH + SCOREH);
+	assert (maxLines <= GetPixH() + GetScoreH());
 	fadeMax = maxLines;
 	fadeStep = FADE_STEP;
 	switch (mode) {
@@ -261,7 +261,7 @@ GUI_DoFade (void)
 		yStep = 2 * fadeStep;
 	}
 	for (y = fadeStep; y < fadeMax; y += yStep) {
-		XFillRectangle (dpy, win, fadeGC, 0, y, PIXW, 1);
+		XFillRectangle (dpy, win, fadeGC, 0, y, GetPixW(), 1);
 	}
 	GUI_Sync ();
 	/* prepare next step */

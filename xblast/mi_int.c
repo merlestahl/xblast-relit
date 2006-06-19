@@ -178,8 +178,8 @@ MenuCreateInteger (int x, int y, int w, const char *text, int wEdit, int *pValue
 	/* set label */
 	integer->text = text;
 	integer->lSprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y, (w - wEdit - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_TEXT_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - wEdit - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_TEXT_NO_FOCUS, SPM_MAPPED);
 	/* create work buffer */
 	sprintf (integer->work, "%d", *pValue);
 	integer->pValue = pValue;
@@ -188,8 +188,8 @@ MenuCreateInteger (int x, int y, int w, const char *text, int wEdit, int *pValue
 	integer->pos = strlen (integer->work);
 	/* create editor */
 	integer->eSprite =
-		CreateTextSprite (integer->work, (x + w - wEdit + 1) * BASE_X, (y + 2) * BASE_Y,
-						  (wEdit - 2) * BASE_X, (CELL_H - 4) * BASE_Y, FF_VALUE_NO_SELECT,
+		CreateTextSprite (integer->work, (x + w - wEdit + 1) * GetBaseX(), (y + 2) * GetBaseY(),
+						  (wEdit - 2) * GetBaseX(), (CELL_H - 4) * GetBaseY(), FF_VALUE_NO_SELECT,
 						  SPM_MAPPED);
 	/* graphics */
 	MenuAddLargeFrame ((x - CELL_W / 2) / CELL_W, (x + w + CELL_W / 2 - 1) / CELL_W, y / CELL_H);

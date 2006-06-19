@@ -39,8 +39,13 @@
 
 #define MAX_AUDIENCE (3*(MAZE_W+1))+100
 
-#define SCORE_NAME_WIDTH  (2*BLOCK_WIDTH+4*BASE_X)
-#define SCORE_NAME_HEIGHT (5*BASE_Y)
+int GetScoreNameWidth(void){
+  return (2*GetBlockWidth()+4*GetBaseX());
+}
+
+int GetScoreNameHeight(void){
+  return (5*GetBaseY());
+ }
 
 /*
  * local types
@@ -203,11 +208,12 @@ DoIntro (void)
 	int count;
 	int x, y, w, h, lw;
 
-	rect.x = BLOCK_WIDTH * 6;
-	rect.y = BLOCK_HEIGHT * 5;
-	rect.w = BLOCK_WIDTH * 3;
-	rect.h = BLOCK_HEIGHT;
 
+	rect.x = GetBlockWidth()*6;
+	rect.y = GetBlockHeight()*5;
+	rect.w = GetBlockWidth()*3;
+	rect.h = GetBlockHeight();
+ 
 	/* clear pixmap with default bitmap */
 	GUI_ClearPixmap ();
 	/* standard init text */
@@ -229,10 +235,10 @@ DoIntro (void)
 		}
 		/* draw growing poly */
 		pfactor = (double)(count + 1) / INTRO_LENGTH;
-		x = (int)(0.5 + (7.5 - pfactor * 4.5) * BLOCK_WIDTH);
-		y = (int)(0.5 + (7.5 - pfactor * 6.0) * BLOCK_HEIGHT);
-		w = (int)(0.5 + pfactor * 9.0 * BLOCK_WIDTH);
-		h = (int)(0.5 + pfactor * 12.0 * BLOCK_HEIGHT);
+		x = (int) (0.5 + (7.5 - pfactor * 4.5) * GetBlockWidth());
+		y = (int) (0.5 + (7.5 - pfactor * 6.0) * GetBlockHeight());
+		w = (int) (0.5 + pfactor *  9.0 * GetBlockWidth());
+		h = (int) (0.5 + pfactor * 12.0 * GetBlockHeight());
 		lw = (int)(0.5 + pfactor * 8);
 		GUI_DrawPolygon (x, y, w, h, lw, pointx, SIZE_OF_X, XBTrue);
 		MarkMazeRect (x - lw / 2, y - lw / 2, w + lw, h + lw);
@@ -305,7 +311,7 @@ DoIntro (void)
 	SND_Unload (SND_EXPL);
 	SND_Unload (SND_INTRO);
 	/* fade out screen */
-	DoFade (XBFM_BLACK_OUT, PIXH + SCOREH);
+	DoFade (XBFM_BLACK_OUT,  GetPixH()+GetScoreH());
 }								/* DoIntro */
 
 /*
@@ -372,25 +378,25 @@ InitPlayerSprites (int numPlayers, const CFGPlayer * cfgPlayer)
 	SND_Load (SND_WHIRL);
 	SND_Play (SND_WHIRL, SOUND_MIDDLE_POSITION);
 	/* text message */
-	sprite[MAX_PLAYER] =
-		CreateTextSprite (N_("Loading ..."), PIXW / 2 - 3 * BLOCK_WIDTH, PIXH / 2 + BLOCK_HEIGHT,
-						  6 * BLOCK_WIDTH, BLOCK_HEIGHT, FF_White | FF_Large | FF_Outlined,
-						  SPM_MAPPED);
+	
+	sprite[MAX_PLAYER] = CreateTextSprite ("Loading ...",  GetPixW()/2 - 3*GetBlockWidth(),  GetPixH()/2 + GetBlockHeight(),
+					       6*GetBlockWidth(), GetBlockHeight(), FF_White | FF_Large | FF_Outlined,
+					       SPM_MAPPED);
 	assert (sprite[MAX_PLAYER] != NULL);
 #ifdef DEBUG
 	Dbg_StartClock ();
 #endif
 	ok = XBFalse;
 	/* show first animation for each player */
-	x = (PIXW - numPlayers * BLOCK_WIDTH) / 2;
+	x = ( GetPixW() - numPlayers*GetBlockWidth()) / 2;
 	for (i = 0; i < numPlayers; i++) {
 		GUI_LoadPlayerSprite (i, 0, &cfgPlayer[i].graphics);
 		if (!LoadPoll ()) {
 			goto Finish;
 		}
-		sprite[i] = CreatePlayerSprite (i, x, PIXH / 2 - BLOCK_HEIGHT, SpriteStopDown, SPM_MAPPED);
+		sprite[i] = CreatePlayerSprite (i, x,  GetPixH()/2 - GetBlockHeight(), SpriteStopDown, SPM_MAPPED);
 		assert (sprite[i] != NULL);
-		x += BLOCK_WIDTH;
+		x += GetBlockWidth();
 	}
 	LoadUpdateWindow ();
 	/* load rest of animation */
@@ -475,7 +481,7 @@ LevelIntro (int numPlayers, const DBRoot * level, int timeOut)
 	extraInfoBox[2 + i].text = NULL;
 	DrawIntroTextBoxes (extraInfoBox);
 	/* update window from pixmap */
-	DoFade (XBFM_IN, PIXH + SCOREH);
+	DoFade (XBFM_IN, GetPixH() + GetScoreH());
 	GUI_FlushPixmap (XBFalse);
 	/* clear the redraw map */
 	ClearRedrawMap ();
@@ -621,10 +627,10 @@ InitScoreBoard (int numPlayers, int numWins)
 	}
 	/* set player positions */
 	for (i = 0; i < numPlayers; i++) {
-		scorePos[i].x = BLOCK_WIDTH * 4;
-		scorePos[i].y = (yStart + yStep * i - 1) * BLOCK_HEIGHT + 4 * BASE_Y;
-		namePos[i].x = BLOCK_WIDTH / 4;
-		namePos[i].y = (yStart + yStep * i + 1) * BLOCK_HEIGHT + 3 * BASE_Y / 2;
+		scorePos[i].x = GetBlockWidth() * 4;
+		scorePos[i].y = (yStart + yStep * i - 1) * GetBlockHeight() + 4 * GetBaseY();
+		namePos[i].x = GetBlockWidth() / 4;
+		namePos[i].y = (yStart + yStep * i + 1) * GetBlockHeight() + 3 * GetBaseY() / 2;
 	}
 #endif
 	/* load additional sprites for audience */
@@ -636,11 +642,11 @@ InitScoreBoard (int numPlayers, int numWins)
 	}
 	/* set audience positions and sprite */
 	numAudience = 0;
-	for (y = 0; y < BLOCK_HEIGHT * yAudience; y += BLOCK_HEIGHT) {
-		xStart = (y == BLOCK_HEIGHT) ? -BLOCK_WIDTH / 2 : 0;
-		for (x = xStart; x < PIXW; x += BLOCK_WIDTH) {
-			audience[numAudience].xPos = x + OtherRandomNumber (BASE_X) - BASE_X / 2;
-			audience[numAudience].yPos = y - OtherRandomNumber (BASE_Y) - 4 * BLOCK_HEIGHT / 3;
+	for (y = 0; y < GetBlockHeight() * yAudience; y += GetBlockHeight()) {
+		xStart = (y == GetBlockHeight()) ? -GetBlockWidth() / 2 : 0;
+		for (x = xStart; x < GetPixW(); x += GetBlockWidth()) {
+			audience[numAudience].xPos = x + OtherRandomNumber (GetBaseX()) - GetBaseX() / 2;
+			audience[numAudience].yPos = y - OtherRandomNumber (GetBaseY()) - 4 * GetBlockHeight() / 3;
 			audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
 			numAudience++;
 		}
@@ -649,11 +655,11 @@ InitScoreBoard (int numPlayers, int numWins)
 	/* SMPF circle test */
 	for (i = 0; i < 16; i++) {
 		audience[numAudience].xPos =
-			(int)floor (3 * PIXW * cos (M_PI + (2 * M_PI * i / 16)) / 12 + PIXW / 2 -
-						BLOCK_WIDTH / 2);
+			(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixW() / 2 -
+						GetBlockWidth() / 2);
 		audience[numAudience].yPos =
-			(int)floor (3 * PIXH * sin (M_PI + (2 * M_PI * i / 16)) / 12 + PIXH / 2 -
-						BLOCK_HEIGHT / 2);
+			(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixH() / 2 -
+						GetBlockHeight() / 2);
 		audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
 		numAudience++;
 	}
@@ -713,22 +719,22 @@ InitWinner (int numPlayers)
 	}
 	/* winner */
 	for (x = MAZE_W / 2 - 1; x < MAZE_W / 2 + 2; x++) {
-		scorePos[0].x = (PIXW - BLOCK_WIDTH) / 2;
-		scorePos[0].y = 4 * BLOCK_HEIGHT + 6 * BASE_Y;
+		scorePos[0].x = (GetPixW() - GetBlockWidth()) / 2;
+		scorePos[0].y = 4 * GetBlockHeight() + 6 * GetBaseY();
 	}
 	/* other players */
 	for (i = 1, x = xStart; i < numPlayers; i++) {
-		scorePos[i].x = x * BLOCK_WIDTH;;
-		scorePos[i].y = 9 * BLOCK_HEIGHT + 4 * BASE_Y;
+		scorePos[i].x = x * GetBlockWidth();;
+		scorePos[i].y = 9 * GetBlockHeight() + 4 * GetBaseY();
 		x += xStep;
 	}
 	/* set audience positions and sprite */
 	numAudience = 0;
-	for (y = BLOCK_HEIGHT; y <= BLOCK_HEIGHT * yAudience; y += BLOCK_HEIGHT) {
-		xStart = (y == 2 * BLOCK_HEIGHT) ? -BLOCK_WIDTH / 2 : 0;
-		for (x = xStart; x < PIXW; x += BLOCK_WIDTH) {
-			audience[numAudience].xPos = x + OtherRandomNumber (BASE_X) - BASE_X / 2;
-			audience[numAudience].yPos = y - OtherRandomNumber (BASE_Y) - 4 * BLOCK_HEIGHT / 3;
+	for (y = GetBlockHeight(); y <= GetBlockHeight() * yAudience; y += GetBlockHeight()) {
+		xStart = (y == 2 * GetBlockHeight()) ? -GetBlockWidth() / 2 : 0;
+		for (x = xStart; x < GetPixW(); x += GetBlockWidth()) {
+			audience[numAudience].xPos = x + OtherRandomNumber (GetBaseX()) - GetBaseX() / 2;
+			audience[numAudience].yPos = y - OtherRandomNumber (GetBaseY()) - 4 * GetBlockHeight() / 3;
 			audience[numAudience].team = OtherRandomNumber (MAX (numPlayers, NUM_AUDIENCE));
 			numAudience++;
 		}
@@ -737,10 +743,10 @@ InitWinner (int numPlayers)
 #if 0
 	for (i = 0; i < 16; i++) {
 		audience[numAudience].xPos =
-			(int)floor (3 * PIXW * cos (M_PI + (2 * M_PI * i / 16)) / 12 + PIXW / 2 -
-						BLOCK_WIDTH / 2);
+			(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixW() / 2 -
+						GetBlockWidth() / 2);
 		audience[numAudience].yPos =
-			(int)floor (3 * PIXH * sin (M_PI + (2 * M_PI * i / 16)) / 12 + PIXH / 2 + BLOCK_HEIGHT);
+			(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixH() / 2 + GetBlockHeight());
 		audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
 		numAudience++;
 	}
@@ -801,7 +807,7 @@ ShowLaOla (void)
 		ptr->data = laOlaAnime;
 		ptr->numData = NUM_LAOLA_ANIME;
 		ptr->phase =
-			(2 * NUM_LAOLA_ANIME - 2 * ptr->xPos / BLOCK_WIDTH +
+			(2 * NUM_LAOLA_ANIME - 2 * ptr->xPos / GetBlockWidth() +
 			 OtherRandomNumber (5)) % NUM_LAOLA_ANIME;
 		/* create sprite */
 		ptr->sprite =
@@ -891,11 +897,11 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 	for (i = 0, ps = playerStat; i < numPlayers; i++, ps++) {
 #ifdef SMPF
 		ps->x =
-			(int)floor (3 * PIXW * cos (M_PI + (2 * M_PI * i / numPlayers)) / 12 + PIXW / 2 -
-						BLOCK_WIDTH / 2);
+			(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixW() / 2 -
+						GetBlockWidth() / 2);
 		ps->y =
-			(int)floor (3 * PIXH * sin (M_PI + (2 * M_PI * i / numPlayers)) / 12 + PIXH / 2 -
-						BLOCK_HEIGHT / 2);
+			(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixH() / 2 -
+						GetBlockHeight() / 2);
 #else
 		ps->x = scorePos[i].x;
 		ps->y = scorePos[i].y;
@@ -920,20 +926,20 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 #ifndef SMPF
 		for (j = 0; j < ps->victories; j++) {
 			trophy[numTrophies++] =
-				CreateBombSprite (BB_NORMAL, (6 + j) * BLOCK_WIDTH, ps->y + BLOCK_HEIGHT, 0,
+				CreateBombSprite (BB_NORMAL, (6 + j) * GetBlockWidth(), ps->y + GetBlockHeight(), 0,
 								  SPM_MAPPED);
 		}
 		/* draw player names */
 		name[i] =
-			CreateTextSprite (p_string[i].name, namePos[i].x, namePos[i].y, SCORE_NAME_WIDTH,
-							  SCORE_NAME_HEIGHT, FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
+			CreateTextSprite (p_string[i].name, namePos[i].x, namePos[i].y, GetScoreNameWidth(),
+							  GetScoreNameHeight(), FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
 #endif
 	}
 #ifdef SMPF
 	for (j = 0; j < n; j++) {
 		trophy[numTrophies++] =
-			CreateBombSprite (BB_NORMAL, (j - n / 2) * BLOCK_WIDTH + BLOCK_WIDTH * MAZE_W / 2,
-							  BLOCK_HEIGHT * (MAZE_H - 2) + BLOCK_HEIGHT / 2, 0, SPM_MAPPED);
+			CreateBombSprite (BB_NORMAL, (j - n / 2) * GetBlockWidth() + GetBlockWidth() * MAZE_W / 2,
+							  GetBlockHeight() * (MAZE_H - 2) + GetBlockHeight() / 2, 0, SPM_MAPPED);
 	}
 #endif
 	/* now show audience */
@@ -948,7 +954,7 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 	DrawAllSprites ();
 	/* update window */
 	GUI_FlushScoreBoard ();
-	DoFade (XBFM_IN, PIXH);
+	DoFade (XBFM_IN, GetPixH());
 	GUI_FlushPixmap (XBFalse);
 	/* applause */
 	SND_Play (SND_APPL, SOUND_MIDDLE_POSITION);
@@ -957,7 +963,7 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 		result = DoWait (timeOut ? TIMEOUT_SCOREBOARD : 0, XBTrue, ScoreUpdateWindow);
 	}
 	/* fade out screen */
-	DoFade (XBFM_BLACK_OUT, PIXH);
+	DoFade (XBFM_BLACK_OUT, GetPixH());
 	/* clean up */
 	for (i = 0; i < numTrophies; i++) {
 		assert (trophy[i] != NULL);
@@ -1064,11 +1070,11 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 #endif
 	for (x = xStart, i = 0; i < n; i++) {
 		/* draw big podests */
-		scorePos[i].x = x * BLOCK_WIDTH;
+		scorePos[i].x = x * GetBlockWidth();
 #ifdef SMPF
-		scorePos[i].y = 7 * BLOCK_HEIGHT + 0 * BASE_Y;
+		scorePos[i].y = 7 * GetBlockHeight() + 0 * GetBaseY();
 #else
-		scorePos[i].y = 4 * BLOCK_HEIGHT + 6 * BASE_Y;
+		scorePos[i].y = 4 * GetBlockHeight() + 6 * GetBaseY();
 #endif
 		x += xStep;
 	}
@@ -1076,11 +1082,11 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 	for (i = 0, j = 0, ps = playerStat; i < numPlayers; ps++, i++) {
 		if (ps->team != lastTeam) {
 			scorePos[j + n].x =
-				(int)floor (3 * PIXW * cos (M_PI + (2 * M_PI * j / (numPlayers - n))) / 12 +
-							PIXW / 2 - BLOCK_WIDTH / 2);
+				(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * j / (numPlayers - n))) / 12 +
+							GetPixW() / 2 - GetBlockWidth() / 2);
 			scorePos[j + n].y =
-				(int)floor (3 * PIXH * sin (M_PI + (2 * M_PI * j / (numPlayers - n))) / 12 +
-							PIXH / 2 + BLOCK_HEIGHT);
+				(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * j / (numPlayers - n))) / 12 +
+							GetPixH() / 2 + GetBlockHeight());
 			j++;
 		}
 	}
@@ -1097,8 +1103,8 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 				mapScoreBoard[x + 1][10] = 4;
 				mapScoreBoard[x + 1][11] = 5;
 			}
-			scorePos[j + n].x = x * BLOCK_WIDTH;
-			scorePos[j + n].y = 9 * BLOCK_HEIGHT + 4 * BASE_Y;
+			scorePos[j + n].x = x * GetBlockWidth();
+			scorePos[j + n].y = 9 * GetBlockHeight() + 4 * GetBaseY();
 			j++;
 		}
 	}
@@ -1147,8 +1153,8 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 	}
 #ifndef SMPF
 	name =
-		CreateTextSprite (totalName, (30 - (n * 3)) * BLOCK_WIDTH / 4, 49 * BLOCK_HEIGHT / 6,
-						  n * 3 * BLOCK_WIDTH / 2, 2 * BLOCK_HEIGHT / 3,
+		CreateTextSprite (totalName, (30 - (n * 3)) * GetBlockWidth() / 4, 49 * GetBlockHeight() / 6,
+						  n * 3 * GetBlockWidth() / 2, 2 * GetBlockHeight() / 3,
 						  FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
 #endif
 	/* display message */
@@ -1160,7 +1166,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 	DrawAllSprites ();
 	/* update window */
 	GUI_FlushScoreBoard ();
-	DoFade (XBFM_IN, PIXH);
+	DoFade (XBFM_IN, GetPixH());
 	GUI_FlushPixmap (XBFalse);
 	/* sound */
 	SND_Load (SND_FINALE);
@@ -1168,7 +1174,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 	/* wait for select key to continue */
 	DoWait (0, XBFalse, ScoreUpdateWindow);
 	/* fade out screen */
-	DoFade (XBFM_WHITE_OUT, PIXH + SCOREH);
+	DoFade (XBFM_WHITE_OUT, GetPixH() + GetScoreH());
 	/* clean up */
 	if (NULL != name) {
 		DeleteSprite (name);

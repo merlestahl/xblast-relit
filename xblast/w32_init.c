@@ -87,11 +87,11 @@ InitWindow (const char *title)
 		width = wRect.right - wRect.left;
 		height = wRect.bottom - wRect.top;
 		/* adjust width and height, if client region has wrong size */
-		if (PIXW != cRect.right - cRect.left) {
-			width -= cRect.right - cRect.left - PIXW;
+		if (GetPixW() != cRect.right - cRect.left) {
+			width -= cRect.right - cRect.left - GetPixW();
 		}
-		if (PIXH + SCOREH != cRect.bottom - cRect.top) {
-			height -= cRect.bottom - cRect.top - PIXH - SCOREH;
+		if (GetPixH() + GetScoreH() != cRect.bottom - cRect.top) {
+			height -= cRect.bottom - cRect.top - GetPixH() - GetScoreH();
 		}
 		Dbg_Out ("Window geom %dx%d+%d+%d\n", width, height, x, y);
 		MoveWindow (window, x, y, width, height, TRUE);

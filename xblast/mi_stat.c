@@ -216,8 +216,8 @@ SetTableCell (XBMenuTableItem * table, size_t cell, unsigned align, int x, int w
 	table->cell[cell].text = DupString (tmp);
 	table->cell[cell].align = align;
 	table->cell[cell].sprite =
-		CreateTextSprite (table->cell[cell].text, BASE_X * (table->item.x + x),
-						  BASE_Y * table->item.y, BASE_X * w, (CELL_H / 2) * BASE_Y,
+		CreateTextSprite (table->cell[cell].text, GetBaseX() * (table->item.x + x),
+						  GetBaseY() * table->item.y, GetBaseX() * w, (CELL_H / 2) * GetBaseY(),
 						  FF_TABLE_NO_FOCUS | align, SPM_MAPPED);
 	/* checks */
 	assert (NULL != table->cell[cell].text);

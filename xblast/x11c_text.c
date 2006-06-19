@@ -68,7 +68,7 @@ InitFonts (void)
 	xgcv.tile =
 		ReadCchPixmap (imgPathMisc, imgFileTextBg, COLOR_BLACK, cfgColor->darkText1,
 					   cfgColor->darkText2);
-	xgcv.line_width = BASE_X / 4;
+	xgcv.line_width = GetBaseX() / 4;
 	gcTextBlack = XCreateGC (dpy, pix, GCTile | GCFillStyle | GCLineWidth, &xgcv);
 
 	/* gc white text */
@@ -76,7 +76,7 @@ InitFonts (void)
 	xgcv.tile =
 		ReadCchPixmap (imgPathMisc, imgFileTextFg, COLOR_BLACK, cfgColor->lightText1,
 					   cfgColor->lightText2);
-	xgcv.line_width = BASE_X / 4;
+	xgcv.line_width = GetBaseX() / 4;
 	gcTextWhite = XCreateGC (dpy, pix, GCTile | GCFillStyle | GCLineWidth, &xgcv);
 
 	/* try to load fonts */
@@ -119,9 +119,9 @@ GUI_DrawSimpleTextbox (const char *text, unsigned flags, const BMRectangle * rec
 	}
 
 	/* draw boxes if needed */
-	XSetTSOrigin (dpy, gcFg, 0, rect->y + (rect->h - BLOCK_HEIGHT) / 2);
+	XSetTSOrigin (dpy, gcFg, 0, rect->y + (rect->h - GetBlockHeight()) / 2);
 	if (flags & FM_Boxed) {
-		XSetTSOrigin (dpy, gcBg, 0, rect->y + (rect->h - BLOCK_HEIGHT) / 2);
+		XSetTSOrigin (dpy, gcBg, 0, rect->y + (rect->h - GetBlockHeight()) / 2);
 		XFillRectangle (dpy, pix, gcBg, rect->x, rect->y, rect->w, rect->h);
 		XDrawRectangle (dpy, pix, gcFg, rect->x, rect->y, rect->w, rect->h);
 	}
@@ -174,15 +174,15 @@ DrawAlignedText (const char *text, int len, unsigned flags, int x, int y, int w,
 	do {
 		len--;
 		width = XTextWidth (font, text, len);
-	} while (width > w - 2 * BASE_X);
+	} while (width > w - 2 * GetBaseX());
 
 	/* x- location */
 	switch (flags & FM_Align) {
 	case FF_Left:
-		x += BASE_X;
+		x += GetBaseX();
 		break;
 	case FF_Right:
-		x += w - width - BASE_X;
+		x += w - width - GetBaseX();
 		break;
 	default:
 		x += (w - width) / 2;
@@ -195,7 +195,7 @@ DrawAlignedText (const char *text, int len, unsigned flags, int x, int y, int w,
 			step = 1;
 		}
 		else {
-			step = BASE_X / 4;
+			step = GetBaseX() / 4;
 		}
 		for (dx = -step; dx <= step; dx += step) {
 			for (dy = -step; dy <= step; dy += step) {
@@ -238,10 +238,10 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 	}
 
 	/* draw boxes if needed */
-	XSetTSOrigin (dpy, gcFg, 0, rect->y + (rect->h - BLOCK_HEIGHT) / 2);
+	XSetTSOrigin (dpy, gcFg, 0, rect->y + (rect->h - GetBlockHeight()) / 2);
 	if (flags & FM_Boxed) {
 		if (!(flags & FM_Transparent)) {
-			XSetTSOrigin (dpy, gcBg, 0, rect->y + (rect->h - BLOCK_HEIGHT) / 2);
+			XSetTSOrigin (dpy, gcBg, 0, rect->y + (rect->h - GetBlockHeight()) / 2);
 			XFillRectangle (dpy, pix, gcBg, rect->x, rect->y, rect->w, rect->h);
 		}
 		else {

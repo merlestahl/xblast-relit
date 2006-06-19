@@ -52,9 +52,9 @@ typedef struct
  */
 
 /* text for first screen */
-extern const IntroTextBox introBox[];
+extern  IntroTextBox introBox[];
 /* text with copyright notice */
-extern const IntroTextBox creditsBox[];
+extern  IntroTextBox creditsBox[];
 /* Big X for intro screen */
 extern const BMPoint pointx[SIZE_OF_X];
 /* explosion data for letter animations */

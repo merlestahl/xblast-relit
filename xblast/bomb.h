@@ -32,11 +32,15 @@
 #define SHORT_FUSE  32
 #define LONG_FUSE  128
 
-#define BOMB_VX        (2*BASE_X)
-#define BOMB_VY        (2*BASE_Y)
+extern int GetBombVx(void);
+extern int GetBombVY(void);
+extern int GetBombStunX(void);
+extern int GetBombStunY(void);
+//#define BOMB_VX        (2*BASE_X)
+//#define BOMB_VY        (2*BASE_Y)
 
-#define BOMB_STUN_X    (4*BASE_X)
-#define BOMB_STUN_Y    (4*BASE_Y)
+//#define BOMB_STUN_X    (4*BASE_X)
+//#define BOMB_STUN_Y    (4*BASE_Y)
 
 /* bomb sprites */
 typedef enum

@@ -1122,7 +1122,7 @@ SetEditMapBlock (int x, int y)
 	int p, i;
 	BMRectangle get_box = {
 		69 * CELL_W, 79 * CELL_H,
-		STAT_WIDTH * 13, 2 * STAT_HEIGHT / 3,
+		GetStatWidth() * 13, 2 * GetStatHeight() / 3,
 	};
 	if ((y / CELL_H) < 12 && (x / CELL_W) != 0 && (x / CELL_W) != 14 && (y / CELL_H) != 0) {
 		if (blockSelected == 1) {
@@ -1555,14 +1555,14 @@ CreateMapMenu (void *par)
 	long i;
 	int j, p;
 	BMRectangle get_box = {
-		2 * STAT_WIDTH / 12,
+		2 * GetStatWidth() / 12,
 #ifdef SMPF
-		93 * STAT_HEIGHT / 6,
+		93 * GetStatHeight() / 6,
 #else
-		87 * STAT_HEIGHT / 6,
+		87 * GetStatHeight() / 6,
 
 #endif
-		STAT_WIDTH * 16, 2 * STAT_HEIGHT / 3,
+		GetStatWidth() * 16, 2 * GetStatHeight() / 3,
 	};
 	char *msg = "Select a block above and put on the maze!";
 

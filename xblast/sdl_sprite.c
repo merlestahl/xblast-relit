@@ -350,10 +350,10 @@ GUI_DrawExplosionSprite (int x, int y, int block)
 	BMRectangle rect;
 
 	assert (block < MAX_EXPLOSION);
-	rect.x = x * BLOCK_WIDTH;
-	rect.y = y * BLOCK_HEIGHT;
-	rect.w = BLOCK_WIDTH;
-	rect.h = BLOCK_HEIGHT;
+	rect.x = x * GetBlockWidth();
+	rect.y = y * GetBlockHeight();
+	rect.w = GetBlockWidth();
+	rect.h = GetBlockHeight();
 	DrawSprite (&rect, pixExplBits[block], pixExplMask[block]);
 }								/* GUI_DrawExplosionSprite */
 

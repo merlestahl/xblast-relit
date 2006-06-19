@@ -588,13 +588,13 @@ HandleX11Event (XEvent * xev)
 	case ButtonPress:
 		switch (xev->xbutton.button) {
 		case Button1:
-			QueueEventPos (XBE_MOUSE_1, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y);
+			QueueEventPos (XBE_MOUSE_1, xev->xbutton.x / GetBaseX(), xev->xbutton.y / GetBaseY());
 			break;
 		case Button2:
-			QueueEventPos (XBE_MOUSE_3, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y);
+			QueueEventPos (XBE_MOUSE_3, xev->xbutton.x / GetBaseX(), xev->xbutton.y / GetBaseY());
 			break;
 		case Button3:
-			QueueEventPos (XBE_MOUSE_2, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y);
+			QueueEventPos (XBE_MOUSE_2, xev->xbutton.x / GetBaseX(), xev->xbutton.y / GetBaseY());
 			break;
 		default:
 			break;
@@ -604,13 +604,13 @@ HandleX11Event (XEvent * xev)
 	case ButtonRelease:
 		switch (xev->xbutton.button) {
 		case Button1:
-			QueueEventPos (XBE_RMOUSE_1, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y);
+			QueueEventPos (XBE_RMOUSE_1, xev->xbutton.x / GetBaseX(), xev->xbutton.y / GetBaseY());
 			break;
 		case Button2:
-			QueueEventPos (XBE_RMOUSE_3, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y);
+			QueueEventPos (XBE_RMOUSE_3, xev->xbutton.x / GetBaseX(), xev->xbutton.y / GetBaseY());
 			break;
 		case Button3:
-			QueueEventPos (XBE_RMOUSE_2, xev->xbutton.x / BASE_X, xev->xbutton.y / BASE_Y);
+			QueueEventPos (XBE_RMOUSE_2, xev->xbutton.x / GetBaseX(), xev->xbutton.y / GetBaseY());
 			break;
 		default:
 			break;
@@ -618,7 +618,7 @@ HandleX11Event (XEvent * xev)
 		break;
 		/* the mouse pointer has been moved */
 	case MotionNotify:
-		QueueEventPos (XBE_MOUSE_MOVE, xev->xmotion.x / BASE_X, xev->xmotion.y / BASE_Y);
+		QueueEventPos (XBE_MOUSE_MOVE, xev->xmotion.x / GetBaseX(), xev->xmotion.y / GetBaseY());
 		break;
 	}
 }								/* HandleX11Event */

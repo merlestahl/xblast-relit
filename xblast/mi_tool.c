@@ -708,7 +708,7 @@ MenuUpdateWindow (void)
 	if (fadeFlag) {
 		fadeFlag = XBFalse;
 		/* inits */
-		GUI_InitFade (XBFM_IN, PIXH + SCOREH);
+		GUI_InitFade (XBFM_IN, GetPixH() + GetScoreH());
 		/* do it */
 		while (GUI_DoFade ()) {
 			while (XBE_TIMER != GUI_WaitEvent (&eData))

@@ -29,8 +29,8 @@
 /*
  * local constants
  */
-#define CLEAR_WIDTH  (24*BASE_X)
-#define CLEAR_HEIGHT (24*BASE_Y)
+#define CLEAR_WIDTH  (24*GetBaseX())
+#define CLEAR_HEIGHT (24*GetBaseY())
 #define FADE_STEP 16
 
 /*
@@ -109,9 +109,9 @@ GUI_ClearPixmap (void)
 	SDL_Rect DstRect;
 	DstRect.x = 0;
 	DstRect.y = 0;
-	DstRect.w = PIXW;
-	for (DstRect.x = 0; DstRect.x < PIXW; x += CLEAR_WIDTH) {
-		for (DstRect.y = 0; DstRect.y < PIXH + SCOREH; y += CLEAR_HEIGHT) {
+	DstRect.w = GetPixW();
+	for (DstRect.x = 0; DstRect.x < GetPixW(); x += CLEAR_WIDTH) {
+		for (DstRect.y = 0; DstRect.y < GetPixH() + GetScoreH(); y += CLEAR_HEIGHT) {
 			SDL_BlitSurface (clearPix, NULL, screen, &DstRect);
 			DstRect.y += clearPix->h;
 		}
@@ -127,15 +127,15 @@ GUI_ClearPixmap (void)
 void
 GUI_AddMazeRectangle (int x, int y)
 {
-	xrecMax->x = BLOCK_WIDTH * x;
-	xrecMax->y = BLOCK_HEIGHT * y;
-	xrecMax->w = BLOCK_WIDTH;
-	xrecMax->h = BLOCK_HEIGHT;
+	xrecMax->x = GetBlockWidth() * x;
+	xrecMax->y = GetBlockHeight() * y;
+	xrecMax->w = GetBlockWidth();
+	xrecMax->h = GetBlockHeight();
 
 	if (xrecMax != xrec) {
 		SDL_Rect *prev = xrecMax - 1;
 		if ((prev->y == xrecMax->y) && ((xrecMax->x - prev->x) == prev->w)) {
-			prev->w += BLOCK_WIDTH;
+			prev->w += GetBlockWidth();
 			xrecMax = prev;
 		}
 	}
@@ -149,16 +149,16 @@ GUI_AddMazeRectangle (int x, int y)
 void
 GUI_AddStatRectangle (int x, int y)
 {
-	xrecMax->x = x * STAT_WIDTH;
-	xrecMax->y = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT;
-	xrecMax->w = STAT_WIDTH;
-	xrecMax->h = (y < STAT_H) ? STAT_HEIGHT : LED_HEIGHT;
+	xrecMax->x = x * GetStatWidth();
+	xrecMax->y = MAZE_H * GetBlockHeight() + y * GetStatHeight();
+	xrecMax->w = GetStatWidth();
+	xrecMax->h = (y < STAT_H) ? GetStatHeight() : GetLedHeight();
 
 	if (xrecMax != xrec) {
 		SDL_Rect *prev = xrecMax - 1;
 		/* try to join rectangles */
 		if ((prev->y == xrecMax->y) && ((xrecMax->x - prev->x) == prev->w)) {
-			prev->w += BLOCK_WIDTH;
+			prev->w += GetBlockWidth();
 			xrecMax = prev;
 			counter--;
 		}
@@ -179,16 +179,16 @@ GUI_AddChatRectangle (int x, int y)
 #endif
 	int j;
 	j = MAZE_W * (MAZE_H + 1) + STAT_W * 4;
-	xrecMax->h = i * STAT_HEIGHT + BLOCK_HEIGHT + 8;
-	xrecMax->x = x * STAT_WIDTH;
-	xrecMax->y = (MAZE_H + i) * BLOCK_HEIGHT;
-	xrecMax->w = STAT_WIDTH;
+	xrecMax->h = i * GetStatHeight() + GetBlockHeight() + 8;
+	xrecMax->x = x * GetStatWidth();
+	xrecMax->y = (MAZE_H + i) * GetBlockHeight();
+	xrecMax->w = GetStatWidth();
 
 	if (xrecMax != xrec) {
 		SDL_Rect *prev = xrecMax - 1;
 		if ((prev->y == xrecMax->y)
 			&& ((xrecMax->x - prev->x) == prev->w)) {
-			prev->w += BLOCK_WIDTH;
+			prev->w += GetBlockWidth();
 			xrecMax = prev;
 
 		}
@@ -217,16 +217,16 @@ GUI_AddTilesRectangle (int x, int y)
 #else
 	int i = 0;
 #endif
-	xrecMax->h = i * STAT_HEIGHT;
-	xrecMax->x = x * STAT_WIDTH;
-	xrecMax->y = (MAZE_H + i) * BLOCK_HEIGHT;
-	xrecMax->w = STAT_WIDTH;
+	xrecMax->h = i * GetStatHeight();
+	xrecMax->x = x * GetStatWidth();
+	xrecMax->y = (MAZE_H + i) * GetBlockHeight();
+	xrecMax->w = GetStatWidth();
 	if (xrecMax != xrec) {
 		SDL_Rect *prev = xrecMax - 1;
 
 		if ((prev->y == xrecMax->y)
 			&& ((xrecMax->x - prev->x) == prev->w)) {
-			prev->w += BLOCK_WIDTH;
+			prev->w += GetBlockWidth();
 			xrecMax = prev;
 		}
 	}

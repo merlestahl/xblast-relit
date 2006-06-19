@@ -140,19 +140,19 @@ GUI_DrawBlock (int x, int y, int block)
 
 	if (block >= 0) {
 		// fprintf(stderr," block %i %i %i %p %i %i\n",x,y,block,blockLast[block],
-		//      x*BLOCK_WIDTH,y*BLOCK_HEIGHT);
-		(blockLast[block])->x = x * BLOCK_WIDTH;
-		(blockLast[block])->y = y * BLOCK_HEIGHT;
-		(blockLast[block])->w = BLOCK_WIDTH;
-		(blockLast[block])->h = BLOCK_HEIGHT;
+		//      x*GetBlockWidth(),y*GetBlockHeight());
+		(blockLast[block])->x = x * GetBlockWidth();
+		(blockLast[block])->y = y * GetBlockHeight();
+		(blockLast[block])->w = GetBlockWidth();
+		(blockLast[block])->h = GetBlockHeight();
 
 		(blockLast[block])++;
 	}
 	else {
-		(voidLast)->x = x * BLOCK_WIDTH;
-		(voidLast)->y = y * BLOCK_HEIGHT;
-		(voidLast)->w = BLOCK_WIDTH;
-		(voidLast)->h = BLOCK_HEIGHT;
+		(voidLast)->x = x * GetBlockWidth();
+		(voidLast)->y = y * GetBlockHeight();
+		(voidLast)->w = GetBlockWidth();
+		(voidLast)->h = GetBlockHeight();
 
 		(voidLast)++;
 	}
@@ -167,10 +167,10 @@ GUI_DrawExplosion (int x, int y, int block)
 	assert (block >= 0);
 	assert (block < MAX_EXPLOSION);
 
-	(explLast[block])->x = x * BLOCK_WIDTH;
-	(explLast[block])->y = y * BLOCK_HEIGHT;
-	(explLast[block])->w = BLOCK_WIDTH;
-	(explLast[block])->h = BLOCK_HEIGHT;
+	(explLast[block])->x = x * GetBlockWidth();
+	(explLast[block])->y = y * GetBlockHeight();
+	(explLast[block])->w = GetBlockWidth();
+	(explLast[block])->h = GetBlockHeight();
 
 	(explLast[block])++;
 }								/* GUI_DrawExplosion */
@@ -265,8 +265,8 @@ GUI_InitExplosionBlocks (void)
 
 	for (i = 0; i < MAX_EXPLOSION; i++) {
 		pixExplBlock[i] = SDL_CreateRGBSurface (screen->flags,
-												BLOCK_WIDTH,
-												BLOCK_HEIGHT,
+												GetBlockWidth(),
+												GetBlockHeight(),
 												screen->format->BitsPerPixel,
 												screen->format->Rmask,
 												screen->format->Gmask,
@@ -354,11 +354,11 @@ GUI_DrawScoreBlock (int x, int y, int block)	// SMPF
 	assert (block < MAX_SCORE_TILES);
 	assert (pixScore[block] != NULL);
 
-	Rect.x = x * STAT_WIDTH;
+	Rect.x = x * GetStatWidth();
 #ifdef SMPF
-	Rect.y = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT;
+	Rect.y = MAZE_H * GetBlockHeight() + y * GetStatHeight();
 #else
-	Rect.y = MAZE_H * BLOCK_HEIGHT;
+	Rect.y = MAZE_H * GetBlockHeight();
 #endif
 	Rect.w = pixScore[block]->w;
 	Rect.h = pixScore[block]->h;
@@ -379,11 +379,11 @@ GUI_DrawTimeLed (int x, int block)
 	assert (block < 5);
 	assert (pixLeds[block] != NULL);
 
-	Rect.x = x * LED_WIDTH;
+	Rect.x = x * GetLedWidth();
 #ifdef SMPF
-	Rect.y = MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT * 2;
+	Rect.y = MAZE_H * GetBlockHeight() + GetStatHeight() * 2;
 #else
-	Rect.y = MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT;
+	Rect.y = MAZE_H * GetBlockHeight() + GetStatHeight();
 #endif
 	Rect.w = pixLeds[block]->w;
 	Rect.h = pixLeds[block]->h;

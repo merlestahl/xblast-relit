@@ -26,15 +26,26 @@
 /*
  * local constants
  */
-#define MENU_COLS  ((PIXW+BASE_X-1)/BASE_X)
-#define MENU_ROWS ((PIXH+SCOREH+BASE_Y - 1)/BASE_Y)
 
 /*
  * local variables
  */
 static MENU_ID currentID = 0;
-static XBMenuItem *mouseMap[MENU_COLS][MENU_ROWS];
+static XBMenuItem ***mouseMap;
+int menu_cols,menu_rows;
 
+void SetMenuVars(){
+  int i=0;
+  menu_cols=((GetPixW()+GetBaseX()-1)/GetBaseX());
+  menu_rows=((GetPixH()+GetScoreH()+GetBaseY() - 1)/GetBaseY());
+  mouseMap=malloc(menu_cols*sizeof(XBMenuItem **));
+  for(i=0; i<menu_cols; i++)
+    {
+      mouseMap[i]=malloc(menu_rows*sizeof(XBMenuItem *));
+    } /*for */
+
+
+}
 /*
  * reset id counter
  */
@@ -42,7 +53,14 @@ void
 MenuResetBase (void)
 {
 	currentID = 0;
-	memset (mouseMap, 0, sizeof (mouseMap));
+	int i,j;
+	//memset (mouseMap, 0, sizeof (mouseMap));
+	
+	for(i=0; i<menu_cols; i++){
+	  for(j=0; j<menu_rows; j++){
+	    mouseMap[i][j]=0;
+	  }
+	}
 }								/* MenuResetId */
 
 /*
@@ -70,8 +88,8 @@ MenuSetItem (XBMenuItem * ptr, XBMenuItemType type, int x, int y, int w, int h,
 	if (NULL != ptr->mouse) {
 		for (xPos = x; xPos < x + w; xPos++) {
 			for (yPos = y; yPos < y + h; yPos++) {
-				assert (xPos < MENU_COLS);
-				assert (yPos < MENU_ROWS);
+				assert (xPos < menu_cols);
+				assert (yPos < menu_rows);
 				mouseMap[xPos][yPos] = ptr;
 			}
 		}
@@ -93,7 +111,7 @@ MenuFindLeftItem (const XBMenuItem * item)
 	while (1) {
 		x--;
 		if (x < 0) {
-			x = MENU_COLS - 1;
+		  x = menu_cols - 1;
 		}
 		for (y = item->y; y < item->y + item->h; y++) {
 			if (NULL != mouseMap[x][y]) {
@@ -117,7 +135,7 @@ MenuFindRightItem (const XBMenuItem * item)
 
 	x = item->x + item->w;
 	while (1) {
-		if (x >= MENU_COLS) {
+		if (x >= menu_cols) {
 			x = 0;
 		}
 		for (y = item->y; y < item->y + item->h; y++) {
@@ -145,7 +163,7 @@ MenuFindUpperItem (const XBMenuItem * item)
 	while (1) {
 		y--;
 		if (y < 0) {
-			y = MENU_ROWS - 1;
+			y = menu_rows - 1;
 		}
 		for (x = item->x; x < item->x + item->w; x++) {
 			if (NULL != mouseMap[x][y]) {
@@ -169,7 +187,7 @@ MenuFindLowerItem (const XBMenuItem * item)
 
 	y = item->y + item->h;
 	while (1) {
-		if (y >= MENU_ROWS) {
+		if (y >= menu_rows) {
 			y = 0;
 		}
 		for (x = item->x; x < item->x + item->w; x++) {
@@ -191,13 +209,13 @@ MenuGetMouseItem (int x, int y)
 	/* on which item are we */
 	/*
 	   assert (x >= 0);
-	   assert (x < MENU_COLS);
+	   assert (x < menu_cols);
 	   assert (y >= 0);
-	   assert (y < MENU_ROWS);
+	   assert (y < menu_rows);
 	   return mouseMap[x][y];
 	 */
 	/* CHANGED TO MAKE X-BRESSE HAPPY */
-	if ((x >= 0) && (x < MENU_COLS) && (y >= 0) && (y < MENU_ROWS)) {
+	if ((x >= 0) && (x < menu_cols) && (y >= 0) && (y < menu_rows)) {
 		return mouseMap[x][y];
 	}
 	else {

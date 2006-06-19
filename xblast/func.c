@@ -56,7 +56,7 @@ SpecialKeyVoid (BMPlayer * ps)
 static void
 SpecialExtraInvincible (BMPlayer * ps)
 {
-	SND_Play (SND_INVINC, ps->x / (PIXW / MAX_SOUND_POSITION));
+  SND_Play (SND_INVINC, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->illtime = 0;
 	ps->illness = ps->health;
 	ps->invincible += EXTRA_INVINCIBLE;
@@ -68,7 +68,7 @@ SpecialExtraInvincible (BMPlayer * ps)
 static void
 SpecialExtraKick (BMPlayer * ps)
 {
-	SND_Play (SND_NEWKICK, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWKICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->kick = XBTrue;
 }								/* SpecialExtraKick */
 
@@ -78,7 +78,7 @@ SpecialExtraKick (BMPlayer * ps)
 static void
 SpecialExtraRC (BMPlayer * ps)
 {
-	SND_Play (SND_NEWRC, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWRC, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->remote_control = XBTrue;
 }								/* SpecialExtraRC */
 
@@ -87,7 +87,7 @@ SpecialKeyRC (BMPlayer * ps)
 {
 	if (ps->remote_control > 0) {
 		if (IgnitePlayersBombs (ps)) {
-			SND_Play (SND_SHOOT, ps->x / (PIXW / MAX_SOUND_POSITION));
+			SND_Play (SND_SHOOT, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 		}
 	}
 }								/* SpecialKeyRC */
@@ -159,7 +159,7 @@ SpecialExtraThrough (BMPlayer * ps)
 static void
 SpecialExtraTeleport (BMPlayer * ps)
 {
-	SND_Play (SND_NEWTELE, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWTELE, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	if (ps->teleport == 0) {
 		ps->teleport = 1;
 	}
@@ -179,7 +179,7 @@ SpecialKeyTeleport (BMPlayer * ps)
 static void
 SpecialExtraFrogger (BMPlayer * ps)
 {
-	// SND_Play (SND_NEWTELE, ps->x / (PIXW / MAX_SOUND_POSITION));
+	// SND_Play (SND_NEWTELE, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 
 	ps->frogger++;
 }								/* SpecialExtraFrogger */
@@ -209,7 +209,7 @@ SpecialExtraDaleif (BMPlayer * ps)
 static void
 SpecialExtraIgniteAll (BMPlayer * ps)
 {
-	SND_Play (SND_BUTT, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_BUTT, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	IgniteAllBombs (ps);
 }								/* SpecialExtraIgniteAll */
 
@@ -222,7 +222,7 @@ SpecialKeySpecialBomb (BMPlayer * ps)
 static void
 SpecialExtraSpecialBomb (BMPlayer * ps)
 {
-	SND_Play (SND_SPBOMB, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_SPBOMB, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->special_bombs += 3;
 }								/* SpecialextraSpecialBomb */
 
@@ -232,7 +232,7 @@ SpecialExtraSpecialBomb (BMPlayer * ps)
 void
 SpecialExtraJunkie (BMPlayer * ps)
 {
-	SND_Play (SND_INJ, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_INJ, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->junkie = MAX_JUNKIE_TIME;
 }								/* SpecialExtraJunkie */
 
@@ -242,7 +242,7 @@ SpecialExtraJunkie (BMPlayer * ps)
 static void
 SpecialExtraAir (BMPlayer * ps)
 {
-	SND_Play (SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWPUMP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->air_button = XBTrue;
 }								/* SpecialExtraAir */
 
@@ -250,7 +250,7 @@ static void
 SpecialKeyAir (BMPlayer * ps)
 {
 	if ((ps->air_button > 0) && (ps->lives > 0)) {
-		SND_Play (SND_PUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+		SND_Play (SND_PUMP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 		DoAir (ps);
 	}
 }								/* SpecialKeyAir */
@@ -261,7 +261,7 @@ SpecialKeyAir (BMPlayer * ps)
 static void
 SpecialExtraSuck (BMPlayer * ps)
 {
-	SND_Play (SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWPUMP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->suck_button = XBTrue;
 }								/* SpecialExtraSuck */
 
@@ -271,7 +271,7 @@ SpecialExtraSuck (BMPlayer * ps)
 void
 SpecialExtraGhost (BMPlayer * ps)
 {
-	SND_Play (SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWPUMP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->ghost = EXTRA_GHOST_TIME;
 
 }								/* SpecialExtraGhost */
@@ -280,7 +280,7 @@ static void
 SpecialKeySuck (BMPlayer * ps)
 {
 	if ((ps->suck_button > 0) && (ps->lives > 0)) {
-		SND_Play (SND_PUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+		SND_Play (SND_PUMP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 		DoSuck (ps);
 	}
 }								/* SpecialKeySuck */
@@ -302,7 +302,7 @@ SpecialExtraPoison (BMPlayer * ps)
 static void
 SpecialExtraLongStunned (BMPlayer * ps)
 {
-	SND_Play (SND_STUN, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_STUN, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->stunned = STUN_TIME * 4;
 }								/* SpecialExtraLongStunned */
 
@@ -312,7 +312,7 @@ SpecialExtraLongStunned (BMPlayer * ps)
 static void
 SpecialExtraSpeed (BMPlayer * ps)
 {
-	SND_Play (SND_FAST, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_FAST, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->illness = IllRun;
 	ps->health = IllRun;
 	ps->illtime = 0;
@@ -324,7 +324,7 @@ SpecialExtraSpeed (BMPlayer * ps)
 static void
 SpecialExtraSpeed2 (BMPlayer * ps)
 {
-	SND_Play (SND_FAST, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_FAST, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->illness = IllRun;
 	ps->health = IllRun;
 	ps->illtime = 0;
@@ -337,7 +337,7 @@ SpecialExtraSpeed2 (BMPlayer * ps)
 void
 SpecialExtraSlow (BMPlayer * ps)
 {
-	SND_Play (SND_SLOW, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_SLOW, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->illness = IllSlow;
 	ps->health = IllSlow;
 	ps->illtime = 0;
@@ -349,7 +349,7 @@ SpecialExtraSlow (BMPlayer * ps)
 static void
 SpecialExtraMayhem (BMPlayer * ps)
 {
-	SND_Play (SND_SLAY, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_SLAY, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->kick = XBTrue;
 	ps->illness = IllRun;
 	ps->health = IllRun;
@@ -362,7 +362,7 @@ SpecialExtraMayhem (BMPlayer * ps)
 static void
 SpecialExtraHolyGrail (BMPlayer * ps)
 {
-	SND_Play (SND_HOLY, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_HOLY, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->lives += KillOtherPlayers (ps->team);
 	if (ps->lives > 9) {
 		ps->lives = 9;
@@ -387,7 +387,7 @@ SpecialExtraSteal (BMPlayer * ps)
 static void
 SpecialExtraLife (BMPlayer * ps)
 {
-	SND_Play (SND_LIFE, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_LIFE, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	if (ps->lives < 9) {
 		ps->lives++;
 	}
@@ -516,7 +516,7 @@ SpecialExtraCloak (BMPlayer * ps)
 	}
 	ps->cloaking += 2 * EXTRA_INVINCIBLE;
 	ps->cloaking *= w;
-	SND_Play (SND_NEWCLOAK, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWCLOAK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* SpecialExtraCloak */
 
 static void
@@ -524,10 +524,10 @@ SpecialKeyCloak (BMPlayer * ps)
 {
 	ps->cloaking *= -1;
 	if (ps->cloaking > 0) {
-		SND_Play (SND_DECLOAK, ps->x / (PIXW / MAX_SOUND_POSITION));
+		SND_Play (SND_DECLOAK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	}
 	else if (ps->cloaking < 0) {
-		SND_Play (SND_ENCLOAK, ps->x / (PIXW / MAX_SOUND_POSITION));
+		SND_Play (SND_ENCLOAK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	}
 }								/* SpecialKeyCloak */
 
@@ -637,7 +637,7 @@ SpecialKeySnipe (BMPlayer * ps)
 static void
 SpecialExtraJump (BMPlayer * ps)
 {
-	SND_Play (SND_NEWPUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+	SND_Play (SND_NEWPUMP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 	ps->jump_button += 1;
 }
 
@@ -645,7 +645,7 @@ static void
 SpecialKeyJump (BMPlayer * ps)
 {
 	if ((ps->jump_button > 0) && (ps->lives > 0)) {
-		SND_Play (SND_PUMP, ps->x / (PIXW / MAX_SOUND_POSITION));
+		SND_Play (SND_PUMP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 		DoJump (ps);
 	}
 }

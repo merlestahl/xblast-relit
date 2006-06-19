@@ -92,8 +92,8 @@ MenuCreateTag (int x, int y, int w, const char **pText)
 	tag->cText = *pText;
 	/* sprite showing text */
 	tag->sprite =
-		CreateTextSprite (tag->cText, (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_Small | FF_White | FF_Center, SPM_MAPPED);
+		CreateTextSprite (tag->cText, (x + 1) * GetBaseX(), y * GetBaseY(), (w - 2) * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_Small | FF_White | FF_Center, SPM_MAPPED);
 	/* graphics */
 	MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
 	return &tag->item;
@@ -116,8 +116,8 @@ MenuCreateIntTag (int x, int y, int w, int *pNr)
 	/* sprite showing text */
 	sprintf (buf, "%i", *pNr);
 	tag->sprite =
-		CreateTextSprite (buf, (x + 1) * BASE_X, (y + 1) * BASE_Y, (w - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_Large | FF_White | FF_Center | FF_Boxed,
+		CreateTextSprite (buf, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_Large | FF_White | FF_Center | FF_Boxed,
 						  SPM_MAPPED);
 	return &tag->item;
 }								/* MenuCreateIntTag */

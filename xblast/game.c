@@ -171,8 +171,9 @@ InitPlayerInput (XBPlayerHost hostType, const CFGGamePlayers * gamePlayers,
 			}
 		}
 		/* assign turn step values for all players */
-		turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_X;
-		turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * BASE_Y;
+		turnX[i] = cfgPlayer[i].misc.turnStepKeyboard * GetBaseX();
+		turnY[i] = cfgPlayer[i].misc.turnStepKeyboard * GetBaseY();
+  
 	}
 }								/* InitPlayerInput */
 
@@ -457,7 +458,7 @@ GameEvalAction (int numPlayer, PlayerAction * playerAction)
 				switch (ps->d_ist) {
 				case GoUp:
 					if (((GoRight == ps->d_soll || GoLeft == ps->d_soll) &&
-						 ps->y % BLOCK_HEIGHT >= BLOCK_HEIGHT - turnY[player]) ||
+					     ps->y % GetBlockHeight() >= GetBlockHeight() - turnY[player] ) ||
 						GoDown == ps->d_soll) {
 						ps->d_ist = GoDown;
 					}
@@ -465,22 +466,24 @@ GameEvalAction (int numPlayer, PlayerAction * playerAction)
 				case GoDown:
 					if (((GoRight == ps->d_soll ||
 						  GoLeft == ps->d_soll) &&
-						 ps->y % BLOCK_HEIGHT <= turnY[player]) || GoUp == ps->d_soll) {
+					     ps->y % GetBlockHeight() <= turnY[player]) ||
+					    GoUp == ps->d_soll) {
 						ps->d_ist = GoUp;
 					}
 					break;
 				case GoRight:
 					if (((GoUp == ps->d_soll ||
 						  GoDown == ps->d_soll) &&
-						 ps->x % BLOCK_WIDTH <= turnX[player]) || GoLeft == ps->d_soll) {
+						 ps->x % GetBlockWidth() <= turnX[player]) ||
+					    GoLeft == ps->d_soll ) {
 						ps->d_ist = GoLeft;
 					}
 					break;
 				case GoLeft:
 					if (((GoUp == ps->d_soll ||
 						  GoDown == ps->d_soll) &&
-						 ps->x % BLOCK_WIDTH >= BLOCK_WIDTH - turnX[player]) ||
-						GoRight == ps->d_soll) {
+						  ps->x % GetBlockWidth() >= GetBlockWidth() - turnX[player] ) ||
+					    GoRight == ps->d_soll ) {
 						ps->d_ist = GoRight;
 					}
 					break;
@@ -528,8 +531,8 @@ LevelBegin (const char *name)
 	/* draw it */
 	DrawMaze ();
 	/* fade in */
-	DoFade (XBFM_IN, PIXH + 1);
-	GUI_FlushPixmap (XBFalse);
+	DoFade (XBFM_IN, GetPixH()+1);
+ 	GUI_FlushPixmap (XBFalse);
 }								/* LevelBegin */
 
 /*
@@ -718,7 +721,7 @@ LevelEnd (int numPlayers, int lastTeam, const char *msg, XBBool timeOut)
 	/* clear the redraw map */
 	ClearRedrawMap ();
 	/* fade out image */
-	DoFade (XBFM_BLACK_OUT, PIXH + 1);
+	DoFade (XBFM_BLACK_OUT, GetPixH()+1);
 }								/* LevelEnd */
 #endif
 

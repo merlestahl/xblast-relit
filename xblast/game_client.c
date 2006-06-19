@@ -415,7 +415,7 @@ ClientRunLevel (int numActive, const DBRoot * level)
 	DeleteAllExplosions ();
 	FinishLevel ();
 	/* fade out image */
-	DoFade (XBFM_BLACK_OUT, PIXH + 1);
+	DoFade (XBFM_BLACK_OUT, GetPixH()+1);
 	/* that's all */
 	return lastTeam;
 }								/* ClientRunLevel */

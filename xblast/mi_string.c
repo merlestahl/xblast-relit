@@ -187,8 +187,8 @@ MenuCreateString (int x, int y, int w, const char *text, int wEdit, char *buffer
 	/* set label */
 	string->text = text;
 	string->lSprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y, (w - wEdit - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_STRING_TEXT_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - wEdit - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_STRING_TEXT_NO_FOCUS, SPM_MAPPED);
 	/* create work buffer */
 	string->len = len;
 	string->buffer = buffer;
@@ -199,8 +199,8 @@ MenuCreateString (int x, int y, int w, const char *text, int wEdit, char *buffer
 	assert (string->pos < string->len);
 	/* create editor */
 	string->eSprite =
-		CreateTextSprite (string->work, (x + w - wEdit + 1) * BASE_X, (y + 2) * BASE_Y,
-						  (wEdit - 2) * BASE_X, (CELL_H - 4) * BASE_Y, FF_STRING_VALUE_NO_SELECT,
+		CreateTextSprite (string->work, (x + w - wEdit + 1) * GetBaseX(), (y + 2) * GetBaseY(),
+						  (wEdit - 2) * GetBaseX(), (CELL_H - 4) * GetBaseY(), FF_STRING_VALUE_NO_SELECT,
 						  SPM_MAPPED);
 	/* graphics */
 	MenuAddLargeFrame ((x - CELL_W / 2) / CELL_W, (x + w + CELL_W / 2 - 1) / CELL_W, y / CELL_H);

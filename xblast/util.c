@@ -408,7 +408,6 @@ PbmSwapBits (unsigned char *pbm, int width, int height)
 	}
 }								/* PbmSwapBits */
 
-#ifdef MINI_XBLAST
 static void
 PbmShrink (unsigned char *pbm, int *width, int *height)
 {
@@ -461,8 +460,7 @@ PbmShrink (unsigned char *pbm, int *width, int *height)
 	}
 	*height = hHeight;
 	*width = hWidth;
-}								/* PbmShrink */
-#endif
+}
 
 /*
  * public function read pbm file
@@ -497,9 +495,12 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 	}
 	/* swap bit order */
 	PbmSwapBits (pbm, *width, *height);
-#ifdef MINI_XBLAST
-	PbmShrink (pbm, width, height);
-#endif
+
+	if(GetBaseX()==4){
+	  /* convert to half size if needed */
+	  PbmShrink (pbm, width, height);
+	}
+
 	/* close file */
 	fclose (fp);
 	return pbm;
@@ -514,7 +515,7 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 	return NULL;
 }								/* ReadPbmFile */
 
-#ifdef MINI_XBLAST
+
 /*
  * shrink ppm data to half size
  */
@@ -557,7 +558,7 @@ ShrinkPpm (unsigned char *ppm, int *width, int *height)
 	*width = hWidth;
 	*height = hHeight;
 }								/* ShrinkPpm */
-#endif
+
 
 /*
  * public function read pbm file
@@ -591,10 +592,10 @@ ReadPpmFile (const char *path, const char *filename, int *width, int *height)
 	}
 	/* close file */
 	fclose (fp);
-#ifdef MINI_XBLAST
+	if(GetBaseX()==4){
 	/* convert to half size if needed */
 	ShrinkPpm (ppm, width, height);
-#endif
+	}
 	/* that's all */
 	return ppm;
 	/* error handling */
@@ -608,7 +609,7 @@ ReadPpmFile (const char *path, const char *filename, int *width, int *height)
 	return NULL;
 }								/* ReadPpmFile */
 
-#ifdef MINI_XBLAST
+
 /*
  * shrink epm to half size
  */
@@ -645,7 +646,7 @@ ShrinkEpm (unsigned char *epm, int *width, int *height, int depth)
 	*width = hWidth;
 	*height = hHeight;
 }								/* ShrinkEpm */
-#endif
+
 
 /*
  * load  Extended Pixmap (.epm) into memory
@@ -716,9 +717,11 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 		fprintf (stderr, "Wrong magic word \"%s\".\n", zeile);
 		goto Error;
 	}
-#ifdef MINI_XBLAST
-	ShrinkEpm (epm, width, height, *depth);
-#endif
+
+	if(GetBaseX()==4){
+	  ShrinkEpm (epm, width, height, *depth);
+	}
+
 	/* close file */
 	fclose (fp);
 	return epm;

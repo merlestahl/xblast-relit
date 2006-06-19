@@ -146,13 +146,13 @@ MenuCreateKeysym (int x, int y, int w, const char *text, XBAtom * pKey)
 		keysym->keyText = NULL;
 	}
 	/* create sprites */
-	keysym->textSprite = CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y,
-										   (w - 5 * CELL_W / 2 - 2) * BASE_X, (CELL_H - 2) * BASE_Y,
+	keysym->textSprite = CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(),
+										   (w - 5 * CELL_W / 2 - 2) * GetBaseX(), (CELL_H - 2) * GetBaseY(),
 										   FF_TEXT_NO_FOCUS, SPM_MAPPED);
 	assert (keysym->textSprite);
 	keysym->keySprite =
-		CreateTextSprite (keysym->keyText, (x + w - 5 * CELL_W / 2 + 1) * BASE_X, (y + 2) * BASE_Y,
-						  (5 * CELL_W / 2 - 2) * BASE_X, (CELL_H - 4) * BASE_Y, FF_VALUE_NO_SELECT,
+		CreateTextSprite (keysym->keyText, (x + w - 5 * CELL_W / 2 + 1) * GetBaseX(), (y + 2) * GetBaseY(),
+						  (5 * CELL_W / 2 - 2) * GetBaseX(), (CELL_H - 4) * GetBaseY(), FF_VALUE_NO_SELECT,
 						  SPM_MAPPED);
 	assert (keysym->keySprite);
 	/* graphics */

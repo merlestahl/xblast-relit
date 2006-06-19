@@ -95,6 +95,7 @@ main (int argc, char *argv[])
 	int autoCentral;
 	int nsound;
 	int check;
+	int mini;
 
 #ifdef ENABLE_NLS
 	setlocale (LC_ALL, "");
@@ -105,6 +106,7 @@ main (int argc, char *argv[])
 	autoCentral = XBFalse;
 	nsound = XBFalse;
 	check = XBFalse;
+	mini = XBFalse;
 
 #ifndef WMS
 	while(1) {
@@ -113,6 +115,7 @@ main (int argc, char *argv[])
 
 		struct option long_options[] = {
 			{ "nosound", 0, &nsound, XBTrue },
+			{ "mini", 0, &mini, XBTrue },
 			{ "check", 0, &check, XBTrue },
 			{ "central", 0, &autoCentral, XBTrue },
 			{ "help", 0, NULL, 0 },
@@ -145,6 +148,21 @@ main (int argc, char *argv[])
 	}
 #endif
 
+	if(mini){
+	  SetBaseX(4);
+	  SetBaseY(3);
+	}
+	else{
+	  
+	  SetBaseX(4*2);
+	  SetBaseY(3*2);
+	}
+	SetImagesToRightSize();
+	ChangeImagesOfIntro();
+	//	SetVarPlayers();
+	SetMenuVars();
+	ChangeImagesOfStatus();
+	SetFont();
 	/* init new configuration */
 	InitConfig ();
 	/* initialize network */

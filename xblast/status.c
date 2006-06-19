@@ -91,28 +91,28 @@ static const int msgDelay[MAX_MSG + 1] = {
 static const int textLeft = 6;
 static const int textRight = 13;
 static BMRectangle statusBox = {
-	77 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6,
-	87 * STAT_WIDTH / 12, 2 * STAT_HEIGHT / 3,
+  77, 79 ,
+	87 , 2 ,
 };								/* Added by VVL (Chat) 12/11/99 : Begin */
 static BMRectangle get_box = {
-	2 * STAT_WIDTH / 12,
+	2 ,
 #ifdef SMPF
-	93 * STAT_HEIGHT / 6,
+	93 ,
 #else
-	87 * STAT_HEIGHT / 6,
+	87 ,
 
 #endif
-	116 * STAT_WIDTH / 12, 2 * STAT_HEIGHT / 3,
+	116, 2 ,
 };
 static BMRectangle chat_box = {
-	121 * STAT_WIDTH / 12,
+	121 ,
 #ifdef SMPF
-	93 * STAT_HEIGHT / 6,
+	93 ,
 #else
-	87 * STAT_HEIGHT / 6,
+	87 ,
 
 #endif
-	116 * STAT_WIDTH / 12, 2 * STAT_HEIGHT / 3,
+	116, 2 ,
 };
 
 /* Added by VVL (Chat) 12/11/99 : End */
@@ -123,47 +123,47 @@ static BMRectangle statusNumberBox[STAT_W * 2] = {
 #else
 static BMRectangle statusNumberBox[STAT_W] = {
 #endif
-	{1 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{13 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{25 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{37 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{49 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{61 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{73 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{85 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{97 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{109 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{121 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{133 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{145 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{157 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{169 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{181 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{193 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{205 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{217 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{229 * STAT_WIDTH / 12, 79 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
+	{1 , 79 ,  - 1, 4 },
+	{13 , 79 ,-1, 4 },
+	{25 , 79 ,-1, 4 },
+	{37 , 79 ,-1, 4 },
+	{49 , 79 ,-1, 4 },
+	{61 , 79 ,-1, 4 },
+	{73 , 79 ,-1, 4 },
+	{85 , 79 ,-1, 4 },
+	{97 , 79 ,-1, 4 },
+	{109 , 79 ,-1, 4 },
+	{121 , 79 ,-1, 4 },
+	{133 , 79 ,-1, 4 },
+	{145 , 79 ,-1, 4 },
+	{157 , 79 ,-1, 4 },
+	{169 , 79 ,-1, 4 },
+	{181 , 79 ,-1, 4 },
+	{193 , 79 ,-1, 4 },
+	{205 , 79 ,-1, 4 },
+	{217 , 79 ,-1, 4 },
+	{229 , 79 ,-1, 4 },
 #ifdef SMPF
-	{1 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{13 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{25 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{37 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{49 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{61 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{73 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{85 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{97 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{109 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{121 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{133 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{145 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{157 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{169 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{181 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{193 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{205 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{217 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
-	{229 * STAT_WIDTH / 12, 85 * STAT_HEIGHT / 6, 8 * STAT_WIDTH / 12 - 1, 4 * STAT_HEIGHT / 6},
+	{1 , 85 ,-1, 4 },
+	{13 , 85 ,-1, 4 },
+	{25 , 85 ,-1, 4 },
+	{37 , 85 ,-1, 4 },
+	{49 , 85 ,-1, 4 },
+	{61 , 85 ,-1, 4 },
+	{73 , 85 ,-1, 4 },
+	{85 , 85 ,-1, 4 },
+	{97 , 85 ,-1, 4 },
+	{109 , 85 ,-1, 4 },
+	{121 , 85 ,-1, 4 },
+	{133 , 85 ,-1, 4 },
+	{145 , 85 ,-1, 4 },
+	{157 , 85 ,-1, 4 },
+	{169 , 85 ,-1, 4 },
+	{181 , 85 ,-1, 4 },
+	{193 , 85 ,-1, 4 },
+	{205 , 85 ,-1, 4 },
+	{217 , 85 ,-1, 4 },
+	{229 , 85 ,-1, 4 },
 #endif
 };
 
@@ -174,70 +174,114 @@ static BMRectangle statusNumberBox2[STAT_W * 2] = {
 #else
 static BMRectangle statusNumberBox2[STAT_W] = {
 #endif
-	{1 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{13 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{25 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{37 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{49 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{61 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{73 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{85 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{97 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{109 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{121 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{133 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{145 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{157 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{169 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{181 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{193 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{205 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{217 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
-	{229 * STAT_WIDTH / 12 - 2, 79 * STAT_HEIGHT / 6 - 2, 4 * STAT_WIDTH / 16 - 1,
-	 2 * STAT_HEIGHT / 6},
+	{1 , 79 , 1,
+	 2 },
+	{13 , 79 , 1,
+	 2 },
+	{25 , 79 , 1,
+	 2 },
+	{37 , 79 , 1,
+	 2 },
+	{49 , 79 , 1,
+	 2 },
+	{61 , 79 , 1,
+	 2 },
+	{73 , 79 , 1,
+	 2 },
+	{85 , 79 , 1,
+	 2 },
+	{97 , 79 , 1,
+	 2 },
+	{109 , 79 , 1,
+	 2 },
+	{121 , 79 , 1,
+	 2 },
+	{133 , 79 , 1,
+	 2 },
+	{145 , 79 , 1,
+	 2 },
+	{157 , 79 , 1,
+	 2 },
+	{169 , 79 , 1,
+	 2 },
+	{181 , 79 , 1,
+	 2 },
+	{193 , 79 , 1,
+	 2 },
+	{205 , 79 , 1,
+	 2 },
+	{217 , 79 , 1,
+	 2 },
+	{229 , 79 , 1,
+	 2 },
 #ifdef SMPF
-	{1 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{13 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{25 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{37 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{49 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{61 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{73 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{85 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{97 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{109 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{121 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{133 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{145 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{157 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{169 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{181 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{193 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{205 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{217 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
-	{229 * STAT_WIDTH / 12 - 2, 85 * STAT_HEIGHT / 6, 4 * STAT_WIDTH / 16 - 1, 2 * STAT_HEIGHT / 6},
+	{1 , 85 , 1, 2 },
+	{13 , 85 , 1, 2 },
+	{25 , 85 , 1, 2 },
+	{37 , 85 , 1, 2 },
+	{49 , 85 , 1, 2 },
+	{61 , 85 , 1, 2 },
+	{73 , 85 , 1, 2 },
+	{85 , 85 , 1, 2 },
+	{97 , 85 , 1, 2 },
+	{109 , 85 , 1, 2 },
+	{121 , 85 , 1, 2 },
+	{133 , 85 , 1, 2 },
+	{145 , 85 , 1, 2 },
+	{157 , 85 , 1, 2 },
+	{169 , 85 , 1, 2 },
+	{181 , 85 , 1, 2 },
+	{193 , 85 , 1, 2 },
+	{205 , 85 , 1, 2 },
+	{217 , 85 , 1, 2 },
+	{229 , 85 , 1, 2 },
 #endif
 };
 
+/*
+ *
+ */
+void ChangeImagesOfStatus(){
+  int i=0;
+  int smpf=STAT_W;
+#ifdef SMPF
+  int max=STAT_W*2;
+#else
+  int max=STAT_W;
+#endif
+  
+  statusBox.x=statusBox.x*GetStatWidth()/12;
+  statusBox.y=statusBox.y*GetStatHeight()/6;
+  statusBox.w=statusBox.w*GetStatWidth()/12;
+  statusBox.h=statusBox.h*GetStatHeight()/3;
+  get_box.x=get_box.x*GetStatWidth()/12;
+  get_box.y=get_box.y*GetStatHeight()/6;
+  get_box.w=get_box.w*GetStatWidth()/12;
+  get_box.h=get_box.h*GetStatHeight()/3;
+  chat_box.x=chat_box.x*GetStatWidth()/12;
+  chat_box.y=chat_box.y*GetStatHeight()/6;
+  chat_box.w=chat_box.w*GetStatWidth()/12;
+  chat_box.h=chat_box.h*GetStatHeight()/3;
+  for(i=0; i<max; i++)
+    {
+      statusNumberBox[i].x=statusNumberBox[i].x*GetStatWidth()/12;
+      statusNumberBox[i].y=statusNumberBox[i].y*GetStatHeight()/6;
+      statusNumberBox[i].w=statusNumberBox[i].w+8*GetStatWidth()/12;
+      statusNumberBox[i].h=statusNumberBox[i].h*GetStatHeight()/6;
+    } /*for */
+  for(i=0; i<max; i++)
+    {
+      statusNumberBox2[i].x=statusNumberBox2[i].x*GetStatWidth()/12-2;
+      if(max>smpf){
+      statusNumberBox2[i].y=statusNumberBox2[i].y*GetStatHeight()/6;
+
+      }else{
+      statusNumberBox2[i].y=statusNumberBox2[i].y*GetStatHeight()/6-2;
+      }
+      statusNumberBox2[i].w=statusNumberBox2[i].w*4*GetStatWidth()/16-1;
+      statusNumberBox2[i].h=statusNumberBox2[i].h*GetStatHeight()/6;
+    } /*for */
+}
 /*
  *
  */
@@ -254,7 +298,7 @@ ClearStatusBar (int tile1, int tile2)
 		GUI_DrawBlock (x, MAZE_H + 3, tile2);
 #endif
 	}
-	MarkMazeRect (0, PIXH, PIXW, SCOREH);
+	MarkMazeRect (0, GetPixH(), GetPixW(), GetScoreH());
 }								/* ClearStatusBar */
 
 /*

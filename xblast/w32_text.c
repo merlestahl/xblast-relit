@@ -86,9 +86,9 @@ static int fontHeight[NUM_FONTS] = {
 	0, 0, 0
 };
 static XBInitPen initPen[NUM_PEN] = {
-	{PS_SOLID, 3 * BASE_X / 8, COLOR_LIGHT,},
+	{PS_SOLID, 3 * GetBaseX() / 8, COLOR_LIGHT,},
 	{PS_SOLID, 1, COLOR_LIGHT,},
-	{PS_SOLID, 3 * BASE_X / 8, COLOR_DARK,},
+	{PS_SOLID, 3 * GetBaseX() / 8, COLOR_DARK,},
 	{PS_SOLID, 1, COLOR_DARK,},
 };
 static XBColor initBrush[NUM_BRUSH] = {
@@ -268,19 +268,19 @@ DrawAlignedText (const char *text, int len, unsigned flags, int x, int y, int w,
 	do {
 		len--;
 		GetTextExtentPoint32 (hdc_fg, text, len, &textSize);
-	} while (textSize.cx > w - 2 * BASE_X);
+	} while (textSize.cx > w - 2 * GetBaseX());
 	/* set text alignment */
 	switch (flags & FM_Align) {
 	case FF_Right:
 		SetTextAlign (hdc_fg, TA_TOP | TA_RIGHT);
 		SetTextAlign (hdc_bg, TA_TOP | TA_RIGHT);
-		xpos = x + w - BASE_X;
+		xpos = x + w - GetBaseX();
 		right = xpos;
 		break;
 	case FF_Left:
 		SetTextAlign (hdc_fg, TA_TOP | TA_LEFT);
 		SetTextAlign (hdc_bg, TA_TOP | TA_LEFT);
-		xpos = x + BASE_X;
+		xpos = x + GetBaseX();
 		right = xpos + textSize.cx;
 		break;
 	default:
@@ -297,7 +297,7 @@ DrawAlignedText (const char *text, int len, unsigned flags, int x, int y, int w,
 			step = 1;
 		}
 		else {
-			step = BASE_X / 4;
+			step = GetBaseX() / 4;
 		}
 		SelectObject (hdc_fg, *pOld);
 		*pOld = SelectObject (hdc_bg, pix);

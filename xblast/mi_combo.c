@@ -227,8 +227,8 @@ MenuCreateCombo (int x, int y, int w, const char *text, int w_val,
 	/* set label */
 	combo->text = text;
 	combo->t_sprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y, (w - w_val - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_COMBO_TEXT_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - w_val - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_COMBO_TEXT_NO_FOCUS, SPM_MAPPED);
 	/* find index of value in table */
 	combo->value = value;
 	combo->data = data;
@@ -273,8 +273,8 @@ MenuCreateCombo (int x, int y, int w, const char *text, int w_val,
 	/* create sprite */
 	combo->v_sprite
 		=
-		CreateTextSprite (table[combo->index].text, (x + w - w_val + 1) * BASE_X, (y + 2) * BASE_Y,
-						  (w_val - 2) * BASE_X, (CELL_H - 4) * BASE_Y, FF_COMBO_VALUE_NO_SELECT,
+		CreateTextSprite (table[combo->index].text, (x + w - w_val + 1) * GetBaseX(), (y + 2) * GetBaseY(),
+						  (w_val - 2) * GetBaseX(), (CELL_H - 4) * GetBaseY(), FF_COMBO_VALUE_NO_SELECT,
 						  SPM_MAPPED);
 	/* graphics */
 	MenuAddLargeFrame ((x - CELL_W / 2) / CELL_W, (x + w + CELL_W / 2 - 1) / CELL_W, y / CELL_H);

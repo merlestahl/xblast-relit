@@ -135,18 +135,18 @@ GUI_DrawBlock (int x, int y, int block)
 	assert (block < MAX_TILE);
 
 	if (block >= 0) {
-		blockLast[block]->x = x * BLOCK_WIDTH;
-		blockLast[block]->y = y * BLOCK_HEIGHT;
-		blockLast[block]->width = BLOCK_WIDTH;
-		blockLast[block]->height = BLOCK_HEIGHT;
+		blockLast[block]->x = x * GetBlockWidth();
+		blockLast[block]->y = y * GetBlockHeight();
+		blockLast[block]->width = GetBlockWidth();
+		blockLast[block]->height = GetBlockHeight();
 
 		blockLast[block]++;
 	}
 	else {
-		voidLast->x = x * BLOCK_WIDTH;
-		voidLast->y = y * BLOCK_HEIGHT;
-		voidLast->width = BLOCK_WIDTH;
-		voidLast->height = BLOCK_HEIGHT;
+		voidLast->x = x * GetBlockWidth();
+		voidLast->y = y * GetBlockHeight();
+		voidLast->width = GetBlockWidth();
+		voidLast->height = GetBlockHeight();
 
 		voidLast++;
 	}
@@ -161,10 +161,10 @@ GUI_DrawExplosion (int x, int y, int block)
 	assert (block >= 0);
 	assert (block < MAX_EXPLOSION);
 
-	explLast[block]->x = x * BLOCK_WIDTH;
-	explLast[block]->y = y * BLOCK_HEIGHT;
-	explLast[block]->width = BLOCK_WIDTH;
-	explLast[block]->height = BLOCK_HEIGHT;
+	explLast[block]->x = x * GetBlockWidth();
+	explLast[block]->y = y * GetBlockHeight();
+	explLast[block]->width = GetBlockWidth();
+	explLast[block]->height = GetBlockHeight();
 
 	explLast[block]++;
 }								/* GUI_DrawExplosion */
@@ -245,10 +245,10 @@ GUI_InitExplosionBlocks (void)
 	int i;
 
 	for (i = 0; i < MAX_EXPLOSION; i++) {
-		pixExplBlock[i] = XCreatePixmap (dpy, pix, BLOCK_WIDTH, BLOCK_HEIGHT, defDepth);
+		pixExplBlock[i] = XCreatePixmap (dpy, pix, GetBlockWidth(), GetBlockHeight(), defDepth);
 		/* draw floor tile into it */
 		XSetTile (dpy, gcDrawBlock, pixBlock[0]);
-		XFillRectangle (dpy, pixExplBlock[i], gcDrawBlock, 0, 0, BLOCK_WIDTH, BLOCK_HEIGHT);
+		XFillRectangle (dpy, pixExplBlock[i], gcDrawBlock, 0, 0, GetBlockWidth(), GetBlockHeight());
 		/* now copy explosion into it */
 		CopyExplosion (pixExplBlock[i], i);
 	}
@@ -334,10 +334,10 @@ GUI_DrawScoreBlock (int x, int y, int block)	// SMPF
 
 	XSetTile (dpy, gcDrawBlock, pixScore[block]);
 	//#ifdef SMPF
-	XFillRectangle (dpy, pix, gcDrawBlock, x * STAT_WIDTH, MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT,
-					STAT_WIDTH, STAT_HEIGHT);
+	XFillRectangle (dpy, pix, gcDrawBlock, x * GetStatWidth(), MAZE_H * GetBlockHeight() + y * GetStatHeight(),
+					GetStatWidth(), GetStatHeight());
 	/*#else
-	   XFillRectangle (dpy, pix, gcDrawBlock, x*STAT_WIDTH, MAZE_H*BLOCK_HEIGHT, STAT_WIDTH, STAT_HEIGHT);
+	   XFillRectangle (dpy, pix, gcDrawBlock, x*GetStatWidth(), MAZE_H*GetBlockHeight(), GetStatWidth(), GetStatHeight());
 	   #endif */
 }								/* GUI_DrawScoreBlock */
 
@@ -353,11 +353,11 @@ GUI_DrawTimeLed (int x, int block)
 
 	XSetTile (dpy, gcDrawBlock, pixLeds[block]);
 #ifdef SMPF
-	XFillRectangle (dpy, pix, gcDrawBlock, x * LED_WIDTH, MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT * 2,
-					LED_WIDTH, LED_HEIGHT);
+	XFillRectangle (dpy, pix, gcDrawBlock, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight() * 2,
+					GetLedWidth(), GetLedHeight());
 #else
-	XFillRectangle (dpy, pix, gcDrawBlock, x * LED_WIDTH, MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT,
-					LED_WIDTH, LED_HEIGHT);
+	XFillRectangle (dpy, pix, gcDrawBlock, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight(),
+					GetLedWidth(), GetLedHeight());
 #endif
 }								/* GUI_DrawTimeLed  */
 

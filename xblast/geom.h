@@ -24,37 +24,23 @@
 #ifndef _GEOM_H
 #define _GEOM_H
 
-#ifdef MINI_XBLAST
-#define BASE_X 4
-#define BASE_Y 3
-#endif
-/* Base Step in X direction */
-#ifndef BASE_X
-#define BASE_X 8
-#endif
-/* Base Step in Y direction */
-#ifndef BASE_Y
-#define BASE_Y 6
-#endif
+extern int GetBaseX(void);
+extern int GetBaseY(void);
 
 /* size of map tiles */
-#define BLOCK_WIDTH  (8*BASE_X)
-#define BLOCK_HEIGHT (8*BASE_Y)
+extern int GetBlockWidth(void);
+extern int GetBlockHeight(void);
 /* size of elements in status */
-#define STAT_WIDTH   (6*BASE_X)
-#define STAT_HEIGHT  (8*BASE_Y)
+extern int GetStatWidth(void);
+extern int GetStatHeight(void);
 /* size of leds in status displays */
-#define LED_WIDTH    (2*BASE_X)
-#define LED_HEIGHT   (8*BASE_Y/3)
+extern int GetLedWidth(void);
+extern int GetLedHeight(void);
 /* some window dimensions */
-#define PIXW   	     (MAZE_W * BLOCK_WIDTH)
-#define PIXH   	     (MAZE_H * BLOCK_HEIGHT)
+extern int GetPixW(void);
+extern int GetPixH(void);
 
-#ifdef SMPF
-#define SCOREH 	     (STAT_HEIGHT*3+LED_HEIGHT)	// SMPF chat
-#else
-#define SCOREH 	     (STAT_HEIGHT*2+LED_HEIGHT)	// chat
-#endif
+extern int GetScoreH(void);
 
 #endif
 /*

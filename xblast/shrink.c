@@ -223,7 +223,7 @@ DoShrink (int g_time)
 
 		if (playShrink) {
 			if (soundFlipflop) {
-				SND_Play (shrinkSound, (shrink_ptr->x * BLOCK_WIDTH) / (PIXW / MAX_SOUND_POSITION));
+				SND_Play (shrinkSound, (shrink_ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
 				soundFlipflop = XBFalse;
 				playShrink = XBFalse;
 			}

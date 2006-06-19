@@ -43,8 +43,8 @@ MarkMazeSprite (const Sprite * spr)
 {
 	const BMRectangle *r = (*spr->any.rect) (spr);
 	assert (r != NULL);
-	MarkMaze (r->x / BLOCK_WIDTH, r->y / BLOCK_HEIGHT, (r->x + r->w - 1) / BLOCK_WIDTH,
-			  (r->y + r->h - 1) / BLOCK_HEIGHT);
+	MarkMaze (r->x / GetBlockWidth(), r->y / GetBlockHeight(), (r->x + r->w - 1) / GetBlockWidth(),
+			  (r->y + r->h - 1) / GetBlockHeight());
 }								/* MarkMazeSprite */
 
 /*
@@ -130,7 +130,7 @@ CreatePlayerSprite (int player, int x, int y, unsigned anime, int mode)
 	Sprite *ptr;
 
 	ptr =
-		CreateSprite (STPlayer, GUI_DrawPlayerSprite, RectPlayerSprite, x, y, BLOCK_HEIGHT, anime,
+		CreateSprite (STPlayer, GUI_DrawPlayerSprite, RectPlayerSprite, x, y, GetBlockHeight(), anime,
 					  mode);
 	if (NULL == ptr) {
 		return NULL;
@@ -151,8 +151,8 @@ RectBombSprite (const Sprite * ptr)
 	assert (ptr != NULL);
 	result.x = ptr->any.x;
 	result.y = ptr->any.y;
-	result.w = BLOCK_WIDTH;
-	result.h = BLOCK_HEIGHT;
+	result.w = GetBlockWidth();
+	result.h = GetBlockHeight();
 
 	return &result;
 }								/* GUI_RectBombSprite */
@@ -165,7 +165,7 @@ CreateBombSprite (int bomb, int x, int y, unsigned anime, int mode)
 {
 	Sprite *ptr;
 
-	ptr = CreateSprite (STBomb, GUI_DrawBombSprite, RectBombSprite, x, y, BASE_Y / 2, anime, mode);
+	ptr = CreateSprite (STBomb, GUI_DrawBombSprite, RectBombSprite, x, y, GetBaseY() / 2, anime, mode);
 	if (NULL == ptr) {
 		return NULL;
 	}

@@ -415,10 +415,10 @@ DoMenu (XBBool autoCentral)
 	result = MenuEventLoop ();
 	/* fade out */
 	if (result) {
-		DoFade (XBFM_WHITE_OUT, PIXH + SCOREH);
+		DoFade (XBFM_WHITE_OUT, GetPixH() + GetScoreH());
 	}
 	else {
-		DoFade (XBFM_BLACK_OUT, PIXH + SCOREH);
+		DoFade (XBFM_BLACK_OUT, GetPixH() + GetScoreH());
 	}
 	/* that´s all */
 	return result ? GetHostType () : XBPH_None;

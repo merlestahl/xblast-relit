@@ -140,8 +140,8 @@ MenuCreateHButton (int x, int y, int w, const char *text, MIC_button func, void 
 	/* set item specific values */
 	button->text = text;
 	button->sprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y, (w - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_H_BUTTON_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_H_BUTTON_NO_FOCUS, SPM_MAPPED);
 	button->func = func;
 	button->funcData = funcData;
 	button->horizontal = XBTrue;
@@ -164,8 +164,8 @@ MenuCreateVButton (int x, int y, int h, const char *text, MIC_button func, void 
 				 MenuButtonMouse, NULL);
 	button->text = text;
 	button->sprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y, (CELL_W - 2) * BASE_X,
-						  (h - 2) * BASE_Y, FF_V_BUTTON_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (CELL_W - 2) * GetBaseX(),
+						  (h - 2) * GetBaseY(), FF_V_BUTTON_NO_FOCUS, SPM_MAPPED);
 	button->func = func;
 	button->funcData = funcData;
 	button->horizontal = XBFalse;
@@ -203,7 +203,7 @@ MenuSetButtonIcon (XBMenuItem * item, IconSpriteAnimation anime)
 	/* create sprite if needed */
 	assert (button->iconSprite == NULL);
 	button->iconSprite =
-		CreateIconSprite ((button->item.x + 1) * BASE_X, button->item.y * BASE_Y, anime,
+		CreateIconSprite ((button->item.x + 1) * GetBaseX(), button->item.y * GetBaseY(), anime,
 						  SPM_MAPPED);
 	assert (NULL != button->iconSprite);
 }								/* MenuSetButtonIcon */

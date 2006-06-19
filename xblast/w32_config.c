@@ -35,7 +35,7 @@ static DBRoot *dbGui = NULL;
 
 /* default geometry data */
 static const RECT defaultGeometry = {
-	0, 0, PIXW, PIXH + SCOREH,
+	0, 0, GetPixW(), GetPixH() + GetScoreH(),
 };
 
 /*

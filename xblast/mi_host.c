@@ -319,33 +319,33 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSFo
 	/* set initial state info */
 	host->cState = XBHS_None;
 	host->sSprite =
-		CreateTextSprite (stateText[host->cState], (x + 1) * BASE_X, (y + 1) * BASE_Y,
-						  (w / 4) * BASE_X, CELL_H / 2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (stateText[host->cState], (x + 1) * GetBaseX(), (y + 1) * GetBaseY(),
+						  (w / 4) * GetBaseX(), CELL_H / 2 * GetBaseY(), FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
 	/* set initial local request info */
 	host->lState = XBHS_None;
 	host->lSprite =
-		CreateTextSprite ("", (x + w / 5) * BASE_X, (y + 1) * BASE_Y, (w / 4) * BASE_X,
-						  CELL_H / 2 * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite ("", (x + w / 5) * GetBaseX(), (y + 1) * GetBaseY(), (w / 4) * GetBaseX(),
+						  CELL_H / 2 * GetBaseY(), FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
 	/* set initial requests info */
 	memset (host->cStateReq, 0, sizeof (host->cStateReq));
 	host->rSprite =
-		CreateTextSprite (host->tRequests, (x + 1) * BASE_X, (y + CELL_H / 2) * BASE_Y,
-						  (w / 2) * BASE_X, (CELL_H / 2 - 1) * BASE_Y, FF_HOST_NAME_NO_FOCUS,
+		CreateTextSprite (host->tRequests, (x + 1) * GetBaseX(), (y + CELL_H / 2) * GetBaseY(),
+						  (w / 2) * GetBaseX(), (CELL_H / 2 - 1) * GetBaseY(), FF_HOST_NAME_NO_FOCUS,
 						  SPM_MAPPED);
 	/* set initial ping info */
 	host->cPing = -1;
 	host->tPing[0] = (char)0;
 	host->pSprite =
-		CreateTextSprite (host->tPing, (x + w / 2) * BASE_X, (y + CELL_H / 2) * BASE_Y,
-						  (w / 2 - 1) * BASE_X, (CELL_H / 2 - 1) * BASE_Y, FF_HOST_NAME_NO_FOCUS,
+		CreateTextSprite (host->tPing, (x + w / 2) * GetBaseX(), (y + CELL_H / 2) * GetBaseY(),
+						  (w / 2 - 1) * GetBaseX(), (CELL_H / 2 - 1) * GetBaseY(), FF_HOST_NAME_NO_FOCUS,
 						  SPM_MAPPED);
 	/* link host name */
 	assert (pText != NULL);
 	host->pText = pText;
 	host->cText = *(pText + host->id);
 	host->tSprite =
-		CreateTextSprite (host->cText, (x + 2 * w / 5) * BASE_X, (y + 1) * BASE_Y,
-						  (3 * w / 5 - 1) * BASE_X, CELL_H / 2 * BASE_Y, FF_HOST_NAME_NO_FOCUS,
+		CreateTextSprite (host->cText, (x + 2 * w / 5) * GetBaseX(), (y + 1) * GetBaseY(),
+						  (3 * w / 5 - 1) * GetBaseX(), CELL_H / 2 * GetBaseY(), FF_HOST_NAME_NO_FOCUS,
 						  SPM_MAPPED);
 	/* graphics */
 	MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
@@ -411,11 +411,11 @@ MenuCreateServer (int x, int y, int w, const char **pText)
 	host->cState = XBHS_None;
 	/* sprite with host name */
 	host->tSprite =
-		CreateTextSprite (*pText, (x + 11) * BASE_X, y * BASE_Y, (w - 12) * BASE_X, CELL_H * BASE_Y,
+		CreateTextSprite (*pText, (x + 11) * GetBaseX(), y * GetBaseY(), (w - 12) * GetBaseX(), CELL_H * GetBaseY(),
 						  FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
 	/* sprite with host state */
 	host->sSprite =
-		CreateTextSprite (stateText[0], (x + 1) * BASE_X, y * BASE_Y, 9 * BASE_X, CELL_H * BASE_Y,
+		CreateTextSprite (stateText[0], (x + 1) * GetBaseX(), y * GetBaseY(), 9 * GetBaseX(), CELL_H * GetBaseY(),
 						  FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
 	/* sprite with state request */
 	host->lSprite = NULL;
@@ -504,17 +504,17 @@ MenuCreateClient (int x, int y, int w, const char **pText, XBHostState * pState,
 	host->rSprite = NULL;
 	/* sprite with host name */
 	host->tSprite =
-		CreateTextSprite (*pText, (x + 11) * BASE_X, (y + 1) * BASE_Y, (w - 12) * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (*pText, (x + 11) * GetBaseX(), (y + 1) * GetBaseY(), (w - 12) * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
 	/* sprite with ping to host */
 	host->pSprite =
-		CreateTextSprite (host->tPing, (x + 11) * BASE_X, (y + CELL_H / 2) * BASE_Y,
-						  (w - 12) * BASE_X, (CELL_H / 2 - 1) * BASE_Y, FF_HOST_NAME_NO_FOCUS,
+		CreateTextSprite (host->tPing, (x + 11) * GetBaseX(), (y + CELL_H / 2) * GetBaseY(),
+						  (w - 12) * GetBaseX(), (CELL_H / 2 - 1) * GetBaseY(), FF_HOST_NAME_NO_FOCUS,
 						  SPM_MAPPED);
 	/* sprite with host state */
 	host->sSprite =
-		CreateTextSprite (stateText[*pState], (x + 1) * BASE_X, y * BASE_Y, 9 * BASE_X,
-						  CELL_H * BASE_Y, FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (stateText[*pState], (x + 1) * GetBaseX(), y * GetBaseY(), 9 * GetBaseX(),
+						  CELL_H * GetBaseY(), FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
 	/* sprite with state request */
 	host->lSprite = NULL;
 	/* sprite with requests */
@@ -585,17 +585,17 @@ MenuCreatePeer (int x, int y, int w, const char **pText, XBHostState * pState, c
 	host->rSprite = NULL;
 	/* sprite with host name */
 	host->tSprite =
-		CreateTextSprite (*pText, (x + 11) * BASE_X, (y + 1) * BASE_Y, (w - 12) * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (*pText, (x + 11) * GetBaseX(), (y + 1) * GetBaseY(), (w - 12) * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_HOST_NAME_NO_FOCUS, SPM_MAPPED);
 	/* sprite with ping to host */
 	host->pSprite =
-		CreateTextSprite (host->tPing, (x + 11) * BASE_X, (y + CELL_H / 2) * BASE_Y,
-						  (w - 12) * BASE_X, (CELL_H / 2 - 1) * BASE_Y, FF_HOST_NAME_NO_FOCUS,
+		CreateTextSprite (host->tPing, (x + 11) * GetBaseX(), (y + CELL_H / 2) * GetBaseY(),
+						  (w - 12) * GetBaseX(), (CELL_H / 2 - 1) * GetBaseY(), FF_HOST_NAME_NO_FOCUS,
 						  SPM_MAPPED);
 	/* sprite with host state */
 	host->sSprite =
-		CreateTextSprite (stateText[*pState], (x + 1) * BASE_X, y * BASE_Y, 9 * BASE_X,
-						  CELL_H * BASE_Y, FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (stateText[*pState], (x + 1) * GetBaseX(), y * GetBaseY(), 9 * GetBaseX(),
+						  CELL_H * GetBaseY(), FF_HOST_STATE_NO_FOCUS, SPM_MAPPED);
 	/* sprite with state request */
 	host->lSprite = NULL;
 	/* sprite with requests */
@@ -718,19 +718,19 @@ MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc
 	/* team state */
 	team->cTeam = XBTS_Invalid;
 	team->sSprite =
-		CreateTextSprite (teamText[team->cTeam], (x + 1) * BASE_X, y * BASE_Y, w / 4 * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+		CreateTextSprite (teamText[team->cTeam], (x + 1) * GetBaseX(), y * GetBaseY(), w / 4 * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_HOST_NAME_FOCUS, SPM_MAPPED);
 	/* team state request */
 	team->lTeam = XBTS_Invalid;
 	team->lSprite =
-		CreateTextSprite (teamText[team->lTeam], (x + w / 4) * BASE_X, y * BASE_Y, w / 4 * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+		CreateTextSprite (teamText[team->lTeam], (x + w / 4) * GetBaseX(), y * GetBaseY(), w / 4 * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_HOST_NAME_FOCUS, SPM_MAPPED);
 	/* team requests */
 	memset (team->cTeamReq, 0, sizeof (team->cTeamReq));
 	team->tRequests[0] = (char)0;
 	team->rSprite =
-		CreateTextSprite (team->tRequests, (x + w / 2) * BASE_X, y * BASE_Y, (w / 2 - 1) * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+		CreateTextSprite (team->tRequests, (x + w / 2) * GetBaseX(), y * GetBaseY(), (w / 2 - 1) * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_HOST_NAME_FOCUS, SPM_MAPPED);
 	/* graphics */
 	MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
 	/* poll once */
@@ -798,8 +798,8 @@ MenuCreatePeerTeam (int x, int y, int w, XBTeamState * pTeam)
 	team->cTeam = *pTeam;
 	/* sprite with team state */
 	team->sSprite =
-		CreateTextSprite (teamText[*pTeam], (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+		CreateTextSprite (teamText[*pTeam], (x + 1) * GetBaseX(), y * GetBaseY(), (w - 2) * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_HOST_NAME_FOCUS, SPM_MAPPED);
 	/* sprite with team requests */
 	team->lSprite = NULL;
 	/* sprite with team requests */
@@ -878,8 +878,8 @@ MenuCreateServerTeam (int x, int y, int w, XBTeamState * pTeam)
 	team->cTeam = *pTeam;
 	/* sprite with team state */
 	team->sSprite =
-		CreateTextSprite (teamText[*pTeam], (x + 1) * BASE_X, y * BASE_Y, (w - 2) * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_HOST_NAME_FOCUS, SPM_MAPPED);
+		CreateTextSprite (teamText[*pTeam], (x + 1) * GetBaseX(), y * GetBaseY(), (w - 2) * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_HOST_NAME_FOCUS, SPM_MAPPED);
 	/* sprite with current team request */
 	team->lSprite = NULL;
 	/* sprite with team requests */

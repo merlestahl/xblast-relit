@@ -162,18 +162,18 @@ GUI_DrawBlock (int x, int y, int block)
 	assert (block < MAX_TILE);
 
 	if (block >= 0) {
-		blockLast[block]->left = x * BLOCK_WIDTH;
-		blockLast[block]->top = y * BLOCK_HEIGHT;
-		blockLast[block]->right = (x + 1) * BLOCK_WIDTH;
-		blockLast[block]->bottom = (y + 1) * BLOCK_HEIGHT;
+		blockLast[block]->left = x * GetBlockWidth();
+		blockLast[block]->top = y * GetBlockHeight();
+		blockLast[block]->right = (x + 1) * GetBlockWidth();
+		blockLast[block]->bottom = (y + 1) * GetBlockHeight();
 
 		blockLast[block]++;
 	}
 	else {
-		voidLast->left = x * BLOCK_WIDTH;
-		voidLast->top = y * BLOCK_HEIGHT;
-		voidLast->right = (x + 1) * BLOCK_WIDTH;
-		voidLast->bottom = (y + 1) * BLOCK_HEIGHT;
+		voidLast->left = x * GetBlockWidth();
+		voidLast->top = y * GetBlockHeight();
+		voidLast->right = (x + 1) * GetBlockWidth();
+		voidLast->bottom = (y + 1) * GetBlockHeight();
 
 		voidLast++;
 	}
@@ -188,10 +188,10 @@ GUI_DrawExplosion (int x, int y, int block)
 	assert (block >= 0);
 	assert (block < MAX_EXPLOSION);
 
-	explLast[block]->left = x * BLOCK_WIDTH;
-	explLast[block]->top = y * BLOCK_HEIGHT;
-	explLast[block]->right = (x + 1) * BLOCK_WIDTH;
-	explLast[block]->bottom = (y + 1) * BLOCK_HEIGHT;
+	explLast[block]->left = x * GetBlockWidth();
+	explLast[block]->top = y * GetBlockHeight();
+	explLast[block]->right = (x + 1) * GetBlockWidth();
+	explLast[block]->bottom = (y + 1) * GetBlockHeight();
 
 	explLast[block]++;
 }								/* GUI_DrawExplosion */
@@ -313,11 +313,11 @@ GUI_InitExplosionBlocks (void)
 
 	for (i = 0; i < MAX_EXPLOSION; i++) {
 		oldSrc = SelectObject (hdcSrc, pixBlock[0]);
-		pixExplBlock[i] = CreateCompatibleBitmap (hdcSrc, BLOCK_WIDTH, BLOCK_HEIGHT);
+		pixExplBlock[i] = CreateCompatibleBitmap (hdcSrc, GetBlockWidth(), GetBlockHeight());
 		assert (pixExplBlock[i] != NULL);
 		oldDst = SelectObject (hdcDst, pixExplBlock[i]);
 		/* draw floor tile into it */
-		BitBlt (hdcDst, 0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, hdcSrc, 0, 0, SRCCOPY);
+		BitBlt (hdcDst, 0, 0, GetBlockWidth(), GetBlockHeight(), hdcSrc, 0, 0, SRCCOPY);
 		SelectObject (hdcSrc, oldSrc);
 		SelectObject (hdcDst, oldDst);
 		/* now copy explosion into it */
@@ -392,9 +392,9 @@ GUI_DrawScoreBlock (int x, int y, int block)	// SMPF
 	oldSrc = SelectObject (hdcSrc, pixScore[block]);
 	oldDst = SelectObject (hdcDst, pix);
 	//#ifdef SMPF
-	BitBlt (hdcDst, x * STAT_WIDTH, MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT, STAT_WIDTH, STAT_HEIGHT, hdcSrc, 0, 0, SRCCOPY);	// SMPF
+	BitBlt (hdcDst, x * GetStatWidth(), MAZE_H * GetBlockHeight() + y * GetStatHeight(), GetStatWidth(), GetStatHeight(), hdcSrc, 0, 0, SRCCOPY);	// SMPF
 	/*#else
-	   BitBlt (hdcDst, x*STAT_WIDTH, MAZE_H*BLOCK_HEIGHT, STAT_WIDTH, STAT_HEIGHT, hdcSrc, 0, 0, SRCCOPY);
+	   BitBlt (hdcDst, x*GetStatWidth(), MAZE_H*GetBlockHeight(), GetStatWidth(), GetStatHeight(), hdcSrc, 0, 0, SRCCOPY);
 	   #endif */
 	SelectObject (hdcDst, oldDst);
 	SelectObject (hdcSrc, oldSrc);
@@ -415,10 +415,10 @@ GUI_DrawTimeLed (int x, int block)
 	oldSrc = SelectObject (hdcSrc, pixLeds[block]);
 	oldDst = SelectObject (hdcDst, pix);
 #ifdef SMPF
-	BitBlt (hdcDst, x * LED_WIDTH, MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT * 2, LED_WIDTH, LED_HEIGHT,
+	BitBlt (hdcDst, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight() * 2, GetLedWidth(), GetLedHeight(),
 			hdcSrc, 0, 0, SRCCOPY);
 #else
-	BitBlt (hdcDst, x * LED_WIDTH, MAZE_H * BLOCK_HEIGHT + STAT_HEIGHT, LED_WIDTH, LED_HEIGHT,
+	BitBlt (hdcDst, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight(), GetLedWidth(), GetLedHeight(),
 			hdcSrc, 0, 0, SRCCOPY);
 #endif
 	SelectObject (hdcDst, oldDst);

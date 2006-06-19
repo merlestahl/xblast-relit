@@ -157,7 +157,7 @@ MenuCreatePlayer (int x, int y, int w, int id, const CFGPlayerGraphics ** ptrCon
 	player->oldConfig = NULL;
 	player->oldTeam = COLOR_INVALID;
 	player->sprite =
-		CreatePlayerSprite (id, (x + (CELL_W - w) / 2) * BASE_X, (y - 1) * BASE_Y, SpriteStopDown,
+		CreatePlayerSprite (id, (x + (CELL_W - w) / 2) * GetBaseX(), (y - 1) * GetBaseY(), SpriteStopDown,
 							SPM_UNMAPPED);
 	player->cntAnime = -1;
 	player->numAnime = numAnime;
@@ -193,7 +193,7 @@ MenuCreateConfigPlayer (int x, int y, int w, int id, const CFGPlayerGraphics ** 
 	player->oldConfig = *ptrConfig;
 	player->oldTeam = COLOR_INVALID;
 	player->sprite =
-		CreatePlayerSprite (id, (x + (CELL_W - w) / 2) * BASE_X, (y - 1) * BASE_Y, SpriteStopDown,
+		CreatePlayerSprite (id, (x + (CELL_W - w) / 2) * GetBaseX(), (y - 1) * GetBaseY(), SpriteStopDown,
 							SPM_UNMAPPED);
 	player->cntAnime = -1;
 	player->numAnime = numAnime;

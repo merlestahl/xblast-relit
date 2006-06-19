@@ -32,8 +32,8 @@
 /*
  * local constants
  */
-#define CLEAR_WIDTH  (24*BASE_X)
-#define CLEAR_HEIGHT (24*BASE_Y)
+#define CLEAR_WIDTH  (24*GetBaseX())
+#define CLEAR_HEIGHT (24*GetBaseY())
 #define FADE_STEP    16
 /* Changed by VVL (Chat) 12/11/99 */
 /* Added by Fouf on 01/19/00 15:44:43 */
@@ -82,8 +82,8 @@ GUI_ClearPixmap (void)
 	oldPix = SelectObject (hdcPix, pix);
 	(void)SelectObject (hdcSrc, clearPix);
 	/* draw */
-	for (x = 0; x < PIXW; x += CLEAR_WIDTH) {
-		for (y = 0; y < PIXH + SCOREH; y += CLEAR_HEIGHT) {
+	for (x = 0; x < GetPixW(); x += CLEAR_WIDTH) {
+		for (y = 0; y < GetPixH() + GetScoreH(); y += CLEAR_HEIGHT) {
 			BitBlt (hdcPix, x, y, 192, 144, hdcSrc, 0, 0, SRCCOPY);
 		}
 	}
@@ -110,7 +110,7 @@ ClearRectangles (HDC hdcDst, HDC hdcSrc, RECT * rect, int nRect)
 	oldSrc = SelectObject (hdcSrc, clearPix);
 	/* draw */
 	for (i = 0; i < nRect; i++) {
-		BitBlt (hdcDst, rect->left, rect->top, BLOCK_WIDTH, BLOCK_HEIGHT,
+		BitBlt (hdcDst, rect->left, rect->top, GetBlockWidth(), GetBlockHeight(),
 				hdcSrc, rect->left % CLEAR_WIDTH, rect->top % CLEAR_HEIGHT, SRCCOPY);
 		rect++;
 	}
@@ -142,8 +142,8 @@ PaintPixmap (HWND window)
 			rgnData.rdh.nCount = 1;
 			rgnData.rect->left = 0;
 			rgnData.rect->top = 0;
-			rgnData.rect->right = PIXW;
-			rgnData.rect->bottom = PIXH + SCOREH;
+			rgnData.rect->right = GetPixW();
+			rgnData.rect->bottom = GetPixH() + GetScoreH();
 		}
 		/* draw it */
 		oldPix = SelectObject (hdcPix, pix);
@@ -189,7 +189,7 @@ void
 GUI_FlushScoreBoard (void)
 {
 	static const RECT rect = {
-		0, PIXH, PIXW, PIXH + SCOREH
+		0, GetPixH(), GetPixW(), GetPixH() + GetScoreH()
 	};
 
 	InvalidateRect (window, &rect, FALSE);
@@ -208,10 +208,10 @@ GUI_AddMazeRectangle (int x, int y)
 {
 	RECT rect;
 
-	rect.left = BLOCK_WIDTH * x;
-	rect.top = BLOCK_HEIGHT * y;
-	rect.right = BLOCK_WIDTH * (x + 1);
-	rect.bottom = BLOCK_HEIGHT * (y + 1);
+	rect.left = GetBlockWidth() * x;
+	rect.top = GetBlockHeight() * y;
+	rect.right = GetBlockWidth() * (x + 1);
+	rect.bottom = GetBlockHeight() * (y + 1);
 
 	InvalidateRect (window, &rect, FALSE);
 }								/* GUI_AddMazeRectangle */
@@ -228,14 +228,14 @@ GUI_AddStatRectangle (int x, int y)
 {
 	RECT rect;
 
-	rect.left = STAT_WIDTH * x;
-	rect.right = STAT_WIDTH * (x + 1);
-	rect.top = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT;
+	rect.left = GetStatWidth() * x;
+	rect.right = GetStatWidth() * (x + 1);
+	rect.top = MAZE_H * GetBlockHeight() + y * GetStatHeight();
 	if (++y < STAT_H) {
-		rect.bottom = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT;
+		rect.bottom = MAZE_H * GetBlockHeight() + y * GetStatHeight();
 	}
 	else {
-		rect.bottom = MAZE_H * BLOCK_HEIGHT + y * STAT_HEIGHT + LED_HEIGHT;
+		rect.bottom = MAZE_H * GetBlockHeight() + y * GetStatHeight() + GetLedHeight();
 	}
 	//Dbg_Out("add rect %i %i %i %i max %i\n",rect.left ,rect.right ,rect.top ,rect.bottom,MAX_RECT );
 
@@ -249,16 +249,16 @@ GUI_AddChatRectangle (int x, int y)
 {
 	int i = 0, j = 1;
 	RECT rect;
-	rect.left = x * STAT_WIDTH;
-	rect.right = STAT_WIDTH * (x + 1);
+	rect.left = x * GetStatWidth();
+	rect.right = GetStatWidth() * (x + 1);
 #ifdef SMPF
 	i = 0;
 	j = 3;
 #else
 	i = 0;
 #endif
-	rect.top = (MAZE_H + j) * BLOCK_HEIGHT + i * STAT_HEIGHT + LED_HEIGHT + 8;
-	rect.bottom = (MAZE_H + j) * BLOCK_HEIGHT + (i + 1) * STAT_HEIGHT + LED_HEIGHT + 8;
+	rect.top = (MAZE_H + j) * GetBlockHeight() + i * GetStatHeight() + GetLedHeight() + 8;
+	rect.bottom = (MAZE_H + j) * GetBlockHeight() + (i + 1) * GetStatHeight() + GetLedHeight() + 8;
 	//  Dbg_Out("add rect1 %i %i %i %i\n",rect.left ,rect.right ,rect.top ,rect.bottom );
 
 	InvalidateRect (window, &rect, FALSE);
@@ -271,16 +271,16 @@ GUI_AddTilesRectangle (int x, int y)
 {
 	int i = 0, j = 0;
 	RECT rect;
-	rect.left = x * STAT_WIDTH;
-	rect.right = STAT_WIDTH * (x + 1);
+	rect.left = x * GetStatWidth();
+	rect.right = GetStatWidth() * (x + 1);
 #ifdef SMPF
 	i = 0;
 	j = 0;
 #else
 	i = 0;
 #endif
-	rect.top = (MAZE_H + j) * BLOCK_HEIGHT + i * STAT_HEIGHT + LED_HEIGHT + 8;
-	rect.bottom = (MAZE_H + j) * BLOCK_HEIGHT + (i + 1) * STAT_HEIGHT + LED_HEIGHT + 8;
+	rect.top = (MAZE_H + j) * GetBlockHeight() + i * GetStatHeight() + GetLedHeight() + 8;
+	rect.bottom = (MAZE_H + j) * GetBlockHeight() + (i + 1) * GetStatHeight() + GetLedHeight() + 8;
 	//  Dbg_Out("add rect1 %i %i %i %i\n",rect.left ,rect.right ,rect.top ,rect.bottom );
 
 	InvalidateRect (window, &rect, FALSE);
@@ -310,7 +310,7 @@ InitPixmap (void)
 		return XBFalse;
 	}
 	/* now create compatible bitmap */
-	pix = CreateCompatibleBitmap (hdc, PIXW, PIXH + SCOREH);
+	pix = CreateCompatibleBitmap (hdc, GetPixW(), GetPixH() + GetScoreH());
 	if (NULL == pix) {
 		return XBFalse;
 	}
@@ -348,7 +348,7 @@ FinishPixmap (void)
 void
 GUI_InitFade (XBFadeMode mode, int maxLines)
 {
-	assert (maxLines <= PIXH + SCOREH);
+	assert (maxLines <= GetPixH() + GetScoreH());
 	fadeMax = maxLines;
 	fadeStep = FADE_STEP;
 	fadeMode = mode;
@@ -382,7 +382,7 @@ GUI_DoFade (void)
 		HGDIOBJ oldPix;
 		oldPix = SelectObject (hdcPix, pix);
 		for (; y < fadeMax; y += yStep) {
-			BitBlt (hdc, 0, y, PIXW, 1, hdcPix, 0, y, SRCCOPY);
+			BitBlt (hdc, 0, y, GetPixW(), 1, hdcPix, 0, y, SRCCOPY);
 		}
 		SelectObject (hdcPix, oldPix);
 	}
@@ -399,7 +399,7 @@ GUI_DoFade (void)
 		oldPen = SelectObject (hdc, GetStockObject (WHITE_PEN));
 		for (; y < fadeMax; y += yStep) {
 			MoveToEx (hdc, 0, y, NULL);
-			LineTo (hdc, PIXW - 1, y);
+			LineTo (hdc, GetPixW() - 1, y);
 		}
 		SelectObject (hdc, oldPen);
 		DeleteObject (newPen);

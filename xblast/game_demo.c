@@ -88,7 +88,7 @@ DemoRunLevel (int numActive, const DBRoot * level)
 	FinishLevel ();
 	DeleteAllExplosions ();
 	/* fade out image */
-	DoFade (XBFM_BLACK_OUT, PIXH + 1);
+	DoFade (XBFM_BLACK_OUT, GetPixH()+1);
 	/* that´s all */
 	return lastTeam;
 }								/* DemoRunLevel */

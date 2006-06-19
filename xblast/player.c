@@ -27,13 +27,13 @@
  * local constants
  */
 #define BOMB_STEP 2
-#define STEP_HORI BASE_X
-#define STEP_VERT BASE_Y
+#define STEP_HORI GetBaseX()
+#define STEP_VERT GetBaseY()
 
 #define MAX_RANGE 10
 #define ILLTIME 256
-#define ILL_X (4*BASE_X)
-#define ILL_Y (5*BASE_Y)
+#define ILL_X (4*GetBaseX())
+#define ILL_Y (5*GetBaseY())
 
 #define JUNKIE_ILL_TIME (ILLTIME)
 #define JUNKIE_STUN_TIME 12
@@ -468,12 +468,12 @@ ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned g
 		ps = player_stat + i;
 		if (ps->in_active) {
 			ps->x = 0;
-			ps->y = i * BLOCK_HEIGHT;
+			ps->y = i * GetBlockHeight();
 			SetSpriteMode (ps->sprite, SPM_UNMAPPED);
 		}
 		else {
-			ps->x = pos[i].x * BLOCK_WIDTH;
-			ps->y = (pos[i].y - 1) * BLOCK_HEIGHT;
+			ps->x = pos[i].x * GetBlockWidth();
+			ps->y = (pos[i].y - 1) * GetBlockHeight();
 
 			j++;
 		}
@@ -974,7 +974,7 @@ DropBomb (BMPlayer * ps, int type)
 			if (ps->choice_bomb_type != NUM_BMT)
 				type = ps->choice_bomb_type;
 			if (NewPlayerBomb (ps, type)) {
-				SND_Play (SND_DROP, ps->x / (PIXW / MAX_SOUND_POSITION));
+				SND_Play (SND_DROP, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 				ps->bombs--;
 				if (ps->morphed) {
 					ps->morphed = 2;
@@ -1074,8 +1074,8 @@ WalkUp (BMPlayer * ps, int flag, int mazex, int mazey)
 		 && (mazey > 1))) {
 		ps->y -= STEP_VERT;
 		if (ps->y < 0)
-			ps->y = PIXH - BLOCK_HEIGHT * 2;	// 02-05-2002
-		mazey = ps->y / BLOCK_HEIGHT + 1;
+			ps->y = GetPixH() - GetBlockHeight() * 2;	// 02-05-2002
+		mazey = ps->y / GetBlockHeight() + 1;
 		if (ps->illness != IllReverse) {
 			if (ps->illness == IllReverse2) {
 				SetSpriteAnime (ps->sprite, SpriteWalkLeft0 + ((ps->y / STEP_VERT) % 4));
@@ -1105,9 +1105,9 @@ WalkUp (BMPlayer * ps, int flag, int mazex, int mazey)
 
 	/* try a kick */
 	if (CheckBomb (mazex, mazey)
-		&& ((ps->y % BLOCK_HEIGHT) == (STEP_VERT * BOMB_STEP) && (!ps->through)) && (!ps->through)) {
+		&& ((ps->y % GetBlockHeight()) == (STEP_VERT * BOMB_STEP) && (!ps->through)) && (!ps->through)) {
 		if (ps->kick) {
-			SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
+			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
@@ -1121,9 +1121,9 @@ WalkUp (BMPlayer * ps, int flag, int mazex, int mazey)
 			ps->d_soll = GoStop;
 		}
 		ps->y += STEP_VERT;
-		ps->y = (ps->y + PIXH) % PIXH;
+		ps->y = (ps->y + GetPixH()) % GetPixH();
 	}
-	//   if(oldy!=ps->y)SND_Play (SND_STEP4, ps->x / (PIXW / MAX_SOUND_POSITION));
+	//   if(oldy!=ps->y)SND_Play (SND_STEP4, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkUp */
 
 /* 
@@ -1137,8 +1137,8 @@ WalkLeft (BMPlayer * ps, int flag, int mazex, int mazey)
 		 && (mazex > 1))) {
 		ps->x -= STEP_HORI;
 		if (ps->x < 0)
-			ps->x = PIXW;		// 02-05-2002
-		mazex = ps->x / BLOCK_WIDTH;
+			ps->x = GetPixW();		// 02-05-2002
+		mazex = ps->x / GetBlockWidth();
 		if (ps->illness != IllReverse) {
 			if (ps->illness == IllReverse2) {
 				SetSpriteAnime (ps->sprite, SpriteWalkDown0 + ((ps->x / STEP_VERT) % 4));
@@ -1168,9 +1168,9 @@ WalkLeft (BMPlayer * ps, int flag, int mazex, int mazey)
 
 	/* try a kick */
 	if (CheckBomb (mazex, mazey)
-		&& ((ps->x % BLOCK_WIDTH) == (STEP_HORI * BOMB_STEP)) && (!ps->through)) {
+		&& ((ps->x % GetBlockWidth()) == (STEP_HORI * BOMB_STEP)) && (!ps->through)) {
 		if (ps->kick) {
-			SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
+			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
@@ -1191,7 +1191,7 @@ WalkLeft (BMPlayer * ps, int flag, int mazex, int mazey)
 		}
 		ps->x += STEP_HORI;
 	}
-	//  if(oldx!=ps->x)SND_Play (SND_STEP1, ps->x / (PIXW / MAX_SOUND_POSITION));
+	//  if(oldx!=ps->x)SND_Play (SND_STEP1, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkLeft */
 
 /* 
@@ -1204,10 +1204,10 @@ WalkDown (BMPlayer * ps, int flag, int mazex, int mazey)
 		(!((ps->phantom) ? CheckMazePhantomWall (mazex, mazey + 1) : CheckMaze (mazex, mazey + 1))
 		 && (mazey < (MAZE_H - 2)))) {
 		ps->y += STEP_VERT;
-		if (ps->y >= (PIXH - BLOCK_HEIGHT * 2))
+		if (ps->y >= (GetPixH() - GetBlockHeight() * 2))
 			ps->y = 0;			// 02-05-2002
 
-		mazey = ps->y / BLOCK_HEIGHT + 1;
+		mazey = ps->y / GetBlockHeight() + 1;
 		if (ps->illness != IllReverse) {
 			if (ps->illness == IllReverse2) {
 				SetSpriteAnime (ps->sprite, SpriteWalkRight0 + ((ps->y / STEP_VERT) % 4));
@@ -1237,11 +1237,11 @@ WalkDown (BMPlayer * ps, int flag, int mazex, int mazey)
 
 	/* try a kick */
 	if (CheckBomb (mazex, mazey + 1)
-		&& ((ps->y % BLOCK_HEIGHT) == (BLOCK_HEIGHT - STEP_VERT * BOMB_STEP))
+		&& ((ps->y % GetBlockHeight()) == (GetBlockHeight() - STEP_VERT * BOMB_STEP))
 		&& (!ps->through)
 		) {
 		if (ps->kick) {
-			SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
+			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
@@ -1257,7 +1257,7 @@ WalkDown (BMPlayer * ps, int flag, int mazex, int mazey)
 		}
 		ps->y -= STEP_VERT;
 	}
-	//if(oldy!=ps->y) SND_Play (SND_STEP2, ps->x / (PIXW / MAX_SOUND_POSITION));
+	//if(oldy!=ps->y) SND_Play (SND_STEP2, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkDown */
 
 /* 
@@ -1270,9 +1270,9 @@ WalkRight (BMPlayer * ps, int flag, int mazex, int mazey)
 		(!((ps->phantom) ? CheckMazePhantomWall (mazex + 1, mazey) : CheckMaze (mazex + 1, mazey))
 		 && (mazex < (MAZE_W - 2)))) {
 		ps->x += STEP_HORI;
-		if (ps->x >= PIXW - BLOCK_WIDTH)
+		if (ps->x >= GetPixW() - GetBlockWidth())
 			ps->x = 0;			// 02-05-2002
-		mazex = ps->x / BLOCK_WIDTH;
+		mazex = ps->x / GetBlockWidth();
 		if (ps->illness != IllReverse) {
 			if (ps->illness == IllReverse2) {
 				SetSpriteAnime (ps->sprite, SpriteWalkUp0 + ((ps->x / STEP_VERT) % 4));
@@ -1302,10 +1302,10 @@ WalkRight (BMPlayer * ps, int flag, int mazex, int mazey)
 
 	/* try kick */
 	if (CheckBomb (mazex + 1, mazey)
-		&& ((ps->x % BLOCK_WIDTH) == (BLOCK_WIDTH - STEP_HORI * BOMB_STEP))
+		&& ((ps->x % GetBlockWidth()) == (GetBlockWidth() - STEP_HORI * BOMB_STEP))
 		&& (!ps->through)) {
 		if (ps->kick) {
-			SND_Play (SND_KICK, ps->x / (PIXW / MAX_SOUND_POSITION));
+			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
@@ -1321,7 +1321,7 @@ WalkRight (BMPlayer * ps, int flag, int mazex, int mazey)
 		}
 		ps->x -= STEP_HORI;
 	}
-	//  if(oldx!=ps->x)SND_Play (SND_STEP3, ps->x / (PIXW / MAX_SOUND_POSITION));
+	//  if(oldx!=ps->x)SND_Play (SND_STEP3, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkRight */
 
 /*
@@ -1352,12 +1352,12 @@ TeleportPlayer (BMPlayer * ps, int mazeX, int mazeY)
 			  phantom) ? (!CheckMazePhantomWall (newMazeX, newMazeY)) : (!CheckMaze (newMazeX,
 																					 newMazeY)))
 			&& ((mazeX != newMazeX) || (mazeY != newMazeY))) {
-			SND_Play (SND_TELE1, ps->x / (PIXW / MAX_SOUND_POSITION));
-			ps->x = newMazeX * BLOCK_WIDTH;
-			ps->y = (newMazeY - 1) * BLOCK_HEIGHT;
+			SND_Play (SND_TELE1, ps->x / (GetPixW() / MAX_SOUND_POSITION));
+			ps->x = newMazeX * GetBlockWidth();
+			ps->y = (newMazeY - 1) * GetBlockHeight();
 			ps->d_soll = GoStop;
 			ps->d_look = GoDown;
-			SND_Play (SND_TELE2, ps->x / (PIXW / MAX_SOUND_POSITION));
+			SND_Play (SND_TELE2, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 			return XBTrue;
 		}
 	}
@@ -1383,10 +1383,10 @@ DoWalk (BMPlayer * ps, int gameTime)
 	if (ps->illness != IllSlow || 0 == gameTime % 2) {
 		for (i = 0; i <= (ps->illness == IllRun) * ((ps->speed == 0) ? 1 : ps->speed); i++) {
 			flag = XBFalse;
-			mazeX = ps->x / BLOCK_WIDTH;
-			mazeY = ps->y / BLOCK_HEIGHT + 1;
+			mazeX = ps->x / GetBlockWidth();
+			mazeY = ps->y / GetBlockHeight() + 1;
 
-			if (0 == (ps->x % BLOCK_WIDTH) && 0 == (ps->y % BLOCK_HEIGHT)) {
+			if (0 == (ps->x % GetBlockWidth()) && 0 == (ps->y % GetBlockHeight())) {
 				flag = XBTrue;
 				/* check if player has deliberately teleported */
 				if (ps->teleport == TELEPORT_TIME) {
@@ -1431,14 +1431,14 @@ DoWalk (BMPlayer * ps, int gameTime)
 			MoveSprite (ps->sprite, ps->x, ps->y);
 
 			/* insert get _extra here */
-			if ((ps->x % BLOCK_WIDTH == 0) && (ps->y % BLOCK_HEIGHT == 0)) {
-				switch (GetExtra (ps->invincible, ps->x / BLOCK_WIDTH, ps->y / BLOCK_HEIGHT + 1)) {
+			if ((ps->x % GetBlockWidth() == 0) && (ps->y % GetBlockHeight() == 0)) {
+				switch (GetExtra (ps->invincible, ps->x / GetBlockWidth(), ps->y / GetBlockHeight() + 1)) {
 				case BTBomb:
-					SND_Play (SND_NEWBOMB, ps->x / (PIXW / MAX_SOUND_POSITION));
+					SND_Play (SND_NEWBOMB, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 					ps->bombs++;
 					break;
 				case BTRange:
-					SND_Play (SND_MOREFIRE, ps->x / (PIXW / MAX_SOUND_POSITION));
+					SND_Play (SND_MOREFIRE, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 					if (ps->range < MAX_RANGE) {
 						ps->range++;
 					}
@@ -1447,10 +1447,10 @@ DoWalk (BMPlayer * ps, int gameTime)
 					ps->illtime = ILLTIME;
 					ps->illness = GameRandomNumber (MAX_ILL) + 1;
 					if (ps->illness == IllInvisible) {
-						SND_Play (SND_INVIS, ps->x / (PIXW / MAX_SOUND_POSITION));
+						SND_Play (SND_INVIS, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 					}
 					else {
-						SND_Play (SND_BAD, ps->x / (PIXW / MAX_SOUND_POSITION));
+						SND_Play (SND_BAD, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 					}
 					if (ps->illness == IllReverse) {
 						switch (ps->d_ist) {
@@ -1510,7 +1510,7 @@ DoWalk (BMPlayer * ps, int gameTime)
 		ps->ghost--;
 /* Written by VVL */
 		if ((ps->ghost == 0) && (ps->lives > 0)) {
-			if (CheckMaze ((ps->x / BLOCK_WIDTH), (ps->y / BLOCK_HEIGHT) + 1)) {
+			if (CheckMaze ((ps->x / GetBlockWidth()), (ps->y / GetBlockHeight()) + 1)) {
 				ps->lives = 1;
 				ps->dying = DEAD_TIME;
 			}
@@ -1597,7 +1597,7 @@ DoWalk (BMPlayer * ps, int gameTime)
 	}
 
 	/* drop random bombs if needed */
-	if ((ps->x % BLOCK_WIDTH == 0) && (ps->y % BLOCK_HEIGHT == 0)) {
+	if ((ps->x % GetBlockWidth() == 0) && (ps->y % GetBlockHeight() == 0)) {
 		if (ps->illness == IllBomb) {
 			if (GameRandomNumber (4) != 0) {
 				if (ps->choice_bomb_type != NUM_BMT)
@@ -1619,7 +1619,7 @@ DoMorph (BMPlayer * ps)
 	SetSpriteAnime (ps->sprite, SpriteMorphed);
 	SetSpriteMode (ps->sprite, (ps->morphed == 2) ? SPM_MAPPED : SPM_UNMAPPED);
 	if (ps->d_soll != GoStop) {
-		MoveBomb (ps->x / BLOCK_WIDTH, ps->y / BLOCK_HEIGHT + 1, ps->d_soll);
+		MoveBomb (ps->x / GetBlockWidth(), ps->y / GetBlockHeight() + 1, ps->d_soll);
 		ps->d_soll = GoStop;
 	}
 }								/* DoMorph */
@@ -1672,9 +1672,9 @@ ElectrifyOtherPlayers (int nplayer)
 	for (player = 0; player < numPlayer; player++) {
 		if (nplayer != player) {
 			if (player_stat[player].lives) {
-				if ((ABS (player_stat[player].x - player_stat[nplayer].x) < (BLOCK_WIDTH * 3 / 4))
+				if ((ABS (player_stat[player].x - player_stat[nplayer].x) < (GetBlockWidth() * 3 / 4))
 					&& (ABS (player_stat[player].y - player_stat[nplayer].y) <
-						(BLOCK_HEIGHT * 3 / 4))) {
+						(GetBlockHeight() * 3 / 4))) {
 					player_stat[player].dying = DEAD_TIME;
 					player_stat[player].electrify = 0;
 					count++;
@@ -1834,10 +1834,10 @@ KillPlayerAtGhost (int block, int x, int y)
 		ps = player_stat + player;
 		if (!ps->ghost || block == BTVoid) {
 			if (ps->lives > 0) {
-				if ((ps->x < (x + 1) * BLOCK_WIDTH)
-					&& (ps->x > (x - 1) * BLOCK_WIDTH)
-					&& (ps->y < (y) * BLOCK_HEIGHT)
-					&& (ps->y > (y - 2) * BLOCK_HEIGHT)) {
+				if ((ps->x < (x + 1) * GetBlockWidth())
+					&& (ps->x > (x - 1) * GetBlockWidth())
+					&& (ps->y < (y) * GetBlockHeight())
+					&& (ps->y > (y - 2) * GetBlockHeight())) {
 					ps->lives = 1;
 					ps->dying = DEAD_TIME;
 				}
@@ -1860,10 +1860,10 @@ KillPlayerAt (int x, int y)
 /* Added by "Belgium Guys" */
 		if (!ps->ghost) {
 			if (ps->lives > 0) {
-				if ((ps->x < (x + 1) * BLOCK_WIDTH)
-					&& (ps->x > (x - 1) * BLOCK_WIDTH)
-					&& (ps->y < (y) * BLOCK_HEIGHT)
-					&& (ps->y > (y - 2) * BLOCK_HEIGHT)) {
+				if ((ps->x < (x + 1) * GetBlockWidth())
+					&& (ps->x > (x - 1) * GetBlockWidth())
+					&& (ps->y < (y) * GetBlockHeight())
+					&& (ps->y > (y - 2) * GetBlockHeight())) {
 					ps->lives = 1;
 					ps->dying = DEAD_TIME;
 				}
@@ -1904,7 +1904,7 @@ StunOtherPlayers (int team, int time)
 	for (player = 0; player < numPlayer; player++) {
 		if ((player_stat[player].team != team)
 			&& (!player_stat[player].invincible > 0)) {
-			SND_Play (SND_STUN, player_stat[player].x / (PIXW / MAX_SOUND_POSITION));
+			SND_Play (SND_STUN, player_stat[player].x / (GetPixW() / MAX_SOUND_POSITION));
 			player_stat[player].stunned = time;
 			count++;
 		}
@@ -1932,15 +1932,15 @@ FartOnOtherPlayers (BMPlayer * ps)
 	for (ps1 = player_stat; ps1 < player_stat + numPlayer; ps1++) {
 		if ((ps1->lives == 0) || (ps1->invincible) ||
 			((ps->x == ps1->x) && (ps->y == ps1->y)) ||
-			(ABS (ps1->x - ps->x) >= (BLOCK_WIDTH * 2)) ||
-			(ABS (ps1->y - ps->y) >= (BLOCK_HEIGHT * 2))) {
+			(ABS (ps1->x - ps->x) >= (GetBlockWidth() * 2)) ||
+			(ABS (ps1->y - ps->y) >= (GetBlockHeight() * 2))) {
 			continue;
 		}						/* Now ps will fart ps1 */
 
 		ps1->farted = 20;		/* Fart counter */
 
-		ex = (ps1->x - ps->x) * BLOCK_HEIGHT;
-		ey = (ps1->y - ps->y) * BLOCK_WIDTH;
+		ex = (ps1->x - ps->x) * GetBlockHeight();
+		ey = (ps1->y - ps->y) * GetBlockWidth();
 
 		switch (ps1->d_ist) {
 		case GoStop:
@@ -2139,14 +2139,14 @@ SwapPositionOtherPlayers (int team)
 			count++;
 			if (player_stat[player].lives) {
 				if (first > -1) {
-					player_stat[first].x = (player_stat[player].x / BLOCK_WIDTH) * BLOCK_WIDTH;
-					player_stat[first].y = (player_stat[player].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;
+					player_stat[first].x = (player_stat[player].x / GetBlockWidth()) * GetBlockWidth();
+					player_stat[first].y = (player_stat[player].y / GetBlockHeight()) * GetBlockHeight();
 					first = player;
 				}
 				else {
 					first = player;
-					x = (player_stat[player].x / BLOCK_WIDTH) * BLOCK_WIDTH;;
-					y = (player_stat[player].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;;
+					x = (player_stat[player].x / GetBlockWidth()) * GetBlockWidth();;
+					y = (player_stat[player].y / GetBlockHeight()) * GetBlockHeight();;
 				}
 			}
 		}
@@ -2159,10 +2159,10 @@ SwapPositionOtherPlayers (int team)
 	}
 
 	if (numPlayer == 2) {
-		x = (player_stat[0].x / BLOCK_WIDTH) * BLOCK_WIDTH;
-		y = (player_stat[0].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;
-		player_stat[0].x = (player_stat[1].x / BLOCK_WIDTH) * BLOCK_WIDTH;
-		player_stat[0].y = (player_stat[1].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;
+		x = (player_stat[0].x / GetBlockWidth()) * GetBlockWidth();
+		y = (player_stat[0].y / GetBlockHeight()) * GetBlockHeight();
+		player_stat[0].x = (player_stat[1].x / GetBlockWidth()) * GetBlockWidth();
+		player_stat[0].y = (player_stat[1].y / GetBlockHeight()) * GetBlockHeight();
 		player_stat[1].x = x;
 		player_stat[1].y = y;
 	}
@@ -2184,14 +2184,14 @@ SwapPositionOtherPlayers2 (int team)
 			if ((player_stat[player].team) != team) {
 				count++;
 				if (first > -1) {
-					player_stat[first].x = (player_stat[player].x / BLOCK_WIDTH) * BLOCK_WIDTH;
-					player_stat[first].y = (player_stat[player].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;
+					player_stat[first].x = (player_stat[player].x / GetBlockWidth()) * GetBlockWidth();
+					player_stat[first].y = (player_stat[player].y / GetBlockHeight()) * GetBlockHeight();
 					first = player;
 				}
 				else {
 					first = player;
-					x = (player_stat[player].x / BLOCK_WIDTH) * BLOCK_WIDTH;;
-					y = (player_stat[player].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;;
+					x = (player_stat[player].x / GetBlockWidth()) * GetBlockWidth();;
+					y = (player_stat[player].y / GetBlockHeight()) * GetBlockHeight();;
 				}
 			}
 			else {
@@ -2208,18 +2208,18 @@ SwapPositionOtherPlayers2 (int team)
 	/* count==1 */
 	else {
 		if (first > -1) {
-			player_stat[first].x = (player_stat[swapper].x / BLOCK_WIDTH) * BLOCK_WIDTH;
-			player_stat[first].y = (player_stat[swapper].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;
+			player_stat[first].x = (player_stat[swapper].x / GetBlockWidth()) * GetBlockWidth();
+			player_stat[first].y = (player_stat[swapper].y / GetBlockHeight()) * GetBlockHeight();
 			player_stat[swapper].x = x;
 			player_stat[swapper].y = y;
 		}
 	}
 
 	if (numPlayer == 2) {
-		x = (player_stat[0].x / BLOCK_WIDTH) * BLOCK_WIDTH;
-		y = (player_stat[0].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;
-		player_stat[0].x = (player_stat[1].x / BLOCK_WIDTH) * BLOCK_WIDTH;
-		player_stat[0].y = (player_stat[1].y / BLOCK_HEIGHT) * BLOCK_HEIGHT;
+		x = (player_stat[0].x / GetBlockWidth()) * GetBlockWidth();
+		y = (player_stat[0].y / GetBlockHeight()) * GetBlockHeight();
+		player_stat[0].x = (player_stat[1].x / GetBlockWidth()) * GetBlockWidth();
+		player_stat[0].y = (player_stat[1].y / GetBlockHeight()) * GetBlockHeight();
 		player_stat[1].x = x;
 		player_stat[1].y = y;
 	}
@@ -2237,17 +2237,17 @@ DoFrog (BMPlayer * ps)
 
 	if (!ps->d_ist == GoStop) {
 		/* If you are already moving: */
-		ex = ps->x % BLOCK_WIDTH;
-		ey = ps->y % BLOCK_HEIGHT;
+		ex = ps->x % GetBlockWidth();
+		ey = ps->y % GetBlockHeight();
 
 		switch (ps->d_ist) {
 		case GoDown:
 		case GoUp:
-			ps->y -= ey + ((ps->d_ist == GoUp) - 1) * BLOCK_HEIGHT;
+			ps->y -= ey + ((ps->d_ist == GoUp) - 1) * GetBlockHeight();
 			break;
 		case GoRight:
 		case GoLeft:
-			ps->x -= ex + ((ps->d_ist == GoLeft) - 1) * BLOCK_WIDTH;
+			ps->x -= ex + ((ps->d_ist == GoLeft) - 1) * GetBlockWidth();
 			break;
 		default:
 			break;
@@ -2275,13 +2275,13 @@ DoFrog (BMPlayer * ps)
 		break;
 	}
 
-	ps->x += ex * BLOCK_WIDTH * frogs;
-	ps->y += ey * BLOCK_HEIGHT * frogs;
+	ps->x += ex * GetBlockWidth() * frogs;
+	ps->y += ey * GetBlockHeight() * frogs;
 
-	ps->x = MAX (0, MIN (14 * BLOCK_WIDTH, ps->x));
-	ps->y = MAX (-BLOCK_HEIGHT, MIN (11 * BLOCK_HEIGHT, ps->y));
+	ps->x = MAX (0, MIN (14 * GetBlockWidth(), ps->x));
+	ps->y = MAX (-GetBlockHeight(), MIN (11 * GetBlockHeight(), ps->y));
 
-	if (CheckMaze (ps->x / BLOCK_WIDTH, ps->y / BLOCK_HEIGHT + 1)) {
+	if (CheckMaze (ps->x / GetBlockWidth(), ps->y / GetBlockHeight() + 1)) {
 		MoveSprite (ps->sprite, ps->x, ps->y);
 		ps->lives = 1;
 		ps->dying = DEAD_TIME;
@@ -2310,7 +2310,7 @@ RevivePlayer (BMPlayer * ps, int *active_player)
 	/* check if player has lost all lives? */
 	if (ps->lives == 0) {
 		SetSpriteMode (ps->sprite, SPM_UNMAPPED);
-		SND_Play (SND_DEAD, ps->x / (PIXW / MAX_SOUND_POSITION));
+		SND_Play (SND_DEAD, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 		team_alive = XBFalse;
 		for (i = 0, ptr = player_stat; i < numPlayer; i++, ptr++) {
 			if (ptr->team == ps->team) {
@@ -2325,7 +2325,7 @@ RevivePlayer (BMPlayer * ps, int *active_player)
 		SetMessage (st->loselevel, XBFalse);
 	}
 	else {
-		SND_Play (SND_OUCH, ps->x / (PIXW / MAX_SOUND_POSITION));
+		SND_Play (SND_OUCH, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 		DistributeExtras (0, 0, ps->num_extras, ps->special_bombs);
 		SetMessage (st->loselife, XBFalse);
 	}
@@ -2525,8 +2525,8 @@ CheckPlayerNear (int x, int y)
 	int player;
 
 	for (player = 0; player < numPlayer; player++) {
-		if ((ABS (x * BLOCK_WIDTH - player_stat[player].x) < BLOCK_WIDTH) &&
-			(ABS (y * BLOCK_HEIGHT - BLOCK_HEIGHT - player_stat[player].y) < BLOCK_HEIGHT)) {
+		if ((ABS (x * GetBlockWidth() - player_stat[player].x) < GetBlockWidth()) &&
+			(ABS (y * GetBlockHeight() - GetBlockHeight() - player_stat[player].y) < GetBlockHeight())) {
 			return XBTrue;
 		}
 	}
@@ -2645,8 +2645,8 @@ CheckPlayerHit (void)
 	int gridx, gridy;
 
 	for (player = 0; player < numPlayer; player++) {
-		gridx = (player_stat[player].x + (BLOCK_WIDTH >> 1)) / BLOCK_WIDTH;
-		gridy = (player_stat[player].y + (BLOCK_HEIGHT >> 1)) / BLOCK_HEIGHT + 1;
+		gridx = (player_stat[player].x + (GetBlockWidth() >> 1)) / GetBlockWidth();
+		gridy = (player_stat[player].y + (GetBlockHeight() >> 1)) / GetBlockHeight() + 1;
 		if (0 != player_stat[player].lives &&
 			0 == player_stat[player].invincible &&
 			0 == player_stat[player].morphed &&

@@ -147,19 +147,19 @@ MenuCreateColor (int x, int y, int w, const char *text, XBColor * pColor, XBRgbV
 	/* set label */
 	color->text = text;
 	color->tSprite =
-		CreateTextSprite (text, (x + 3) * BASE_X, (y + 1) * BASE_Y, (w - CELL_W - 4) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_COLOR_TEXT_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (text, (x + 3) * GetBaseX(), (y + 1) * GetBaseY(), (w - CELL_W - 4) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_COLOR_TEXT_NO_FOCUS, SPM_MAPPED);
 	/* get color */
 	color->pointer = pColor;
 	color->current = *pColor;
 	color->pRgb = pRgb;
 	color->index = colorCount++;
 	color->cSprite =
-		CreateIconSprite ((x + w - CELL_W) * BASE_X, y * BASE_Y, ISA_Color1 + color->index,
+		CreateIconSprite ((x + w - CELL_W) * GetBaseX(), y * GetBaseY(), ISA_Color1 + color->index,
 						  SPM_MAPPED);
 	SetSpriteColor (color->cSprite, color->current);
 	/* marker for selection */
-	color->sSprite = CreateIconSprite ((x - 4) * BASE_X, y * BASE_Y, ISA_LedOff, SPM_MAPPED);
+	color->sSprite = CreateIconSprite ((x - 4) * GetBaseX(), y * GetBaseY(), ISA_LedOff, SPM_MAPPED);
 	/* store in table */
 	itemTable[color->index] = color;
 	/* graphics */

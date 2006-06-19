@@ -142,8 +142,9 @@ defiler (void)
 int
 test_murs (BMPlayer * ps)
 {
-	int x = ps->x / BLOCK_WIDTH;
-	int y = ps->y / BLOCK_HEIGHT + 1;
+  int x = ps->x / GetBlockWidth();
+  int y = ps->y / GetBlockHeight() + 1;
+   
 	int nb_murs = 0;
 
 	if (CheckMaze (x, y - 1)) {
@@ -451,9 +452,9 @@ score_tue (int x, int y, int portee_bombe)
 
 		/* Le joueur n'est pas le bot et vit encore */
 		if ((j != num_bot) && (ps->lives != 0)) {
-			jx = ps->x / BLOCK_WIDTH;
-			jy = ps->y / BLOCK_HEIGHT + 1;
-
+			jx = ps->x / GetBlockWidth();
+			jy = ps->y / GetBlockHeight() + 1;
+ 
 			points = BONUS_TUE;
 
 			/* Si le joueur est mon partenaire.... je vais éviter de le tuer ! */
@@ -789,10 +790,10 @@ calc_laby_perf ()
 
 				for (player = 0; player < nb_joueurs; player++) {
 					if ((statut_joueurs[player].invincible == 0)
-						&& (ABS (p->x * BLOCK_WIDTH + p->dx - statut_joueurs[player].x)
-							< BOMB_STUN_X)
-						&& (ABS (p->y * BLOCK_HEIGHT + p->dy
-								 - statut_joueurs[player].y - BLOCK_HEIGHT) < BOMB_STUN_Y))
+					    && (ABS(p->x*GetBlockWidth() + p->dx - statut_joueurs[player].x ) 
+						< GetBombStunX() )
+					    && (ABS(p->y*GetBlockHeight() + p->dy 
+						    - statut_joueurs[player].y - GetBlockHeight() ) < GetBombStunY() ) ) 
 						break;
 				}
 
@@ -841,16 +842,19 @@ calc_laby_perf ()
 
 			conversion_direction (p->dir, &dx, &dy);
 
-			p->dy += dy * BOMB_VY;
-			p->dx += dx * BOMB_VX;
 
-			if (p->dx * dx >= BLOCK_WIDTH / 2) {
-				p->dx -= dx * BLOCK_WIDTH;
+			p->dy += dy * GetBombVy();
+			p->dx += dx * GetBombVx();
+       
+
+			if (p->dx * dx >= GetBlockWidth()/2) {
+			  p->dx -= dx * GetBlockWidth();
 				p->x += dx;
 			}
 
-			if (p->dy * dy >= BLOCK_HEIGHT / 2) {
-				p->dy -= dy * BLOCK_HEIGHT;
+			if (p->dy * dy >= GetBlockHeight()/2) {
+			  p->dy -= dy * GetBlockHeight();
+ 
 				p->y += dy;
 			}
 			if (p->x < 0)
@@ -987,8 +991,9 @@ parcours_par_niveau (BMPlayer * ps)
 {
 	coord *c;
 	int dir;
-	int x = ps->x / BLOCK_WIDTH;
-	int y = ps->y / BLOCK_HEIGHT + 1;
+
+	int x = ps->x / GetBlockWidth();
+	int y = ps->y / GetBlockHeight() + 1;
 	int dx, dy;
 	int malus;
 	int portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
@@ -1035,8 +1040,9 @@ souhaite_poser_bombe (BMPlayer * ps)
 	int portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
 	// int j;
 
-	mazex = ps->x / BLOCK_WIDTH;
-	mazey = ps->y / BLOCK_HEIGHT + 1;
+	mazex = ps->x / GetBlockWidth();
+	mazey = ps->y / GetBlockHeight() + 1;
+
 
 	/* Est-il possible de poser ? */
 
@@ -1147,9 +1153,10 @@ test_biscotte (BMPlayer * ps)
 	int securite_init;
 	Explosion *bombe;
 	int x, y;
+	x = ps->x / GetBlockWidth();
+	y = ps->y / GetBlockHeight() + 1;
+   
 
-	x = ps->x / BLOCK_WIDTH;
-	y = ps->y / BLOCK_HEIGHT + 1;
 	securite_init = laby_perf[x][y];
 
 	/* Parcours de toutes les bombes du plateau */
@@ -1220,9 +1227,9 @@ actions (BMPlayer * ps)
 	int x, y;
 	int duree_meche, portee_bombe, type_bombe;
 
-	x = ps->x / BLOCK_WIDTH;
-	y = ps->y / BLOCK_HEIGHT + 1;
-	portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
+	x = ps->x / GetBlockWidth();
+	y = ps->y / GetBlockHeight() + 1;
+  	portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
 	type_bombe = BMTdefault;
 	def_score_extra (ps);
 
@@ -1406,8 +1413,9 @@ repose_en_mourant (BMPlayer * ps)
 	int mazex, mazey;
 	int portee_bombe;
 
-	mazex = (int)(ps->x + 0.5 * BLOCK_WIDTH) / BLOCK_WIDTH;
-	mazey = (int)(ps->y + 0.5 * BLOCK_HEIGHT) / BLOCK_HEIGHT + 1;
+	mazex = (int)(ps->x + 0.5 * GetBlockWidth()) / GetBlockWidth();
+	mazey = (int)(ps->y + 0.5 * GetBlockHeight()) / GetBlockHeight() + 1;
+   
 	portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
 
 	if (score_tue (mazex, mazey, portee_bombe) >= 0 && nb_ennemis_vivants > 0)
@@ -1437,9 +1445,9 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 	num_bot = numero_bot;
 	nb_joueurs = num_player;
 
-	mazex = ps->x / BLOCK_WIDTH;
-	mazey = ps->y / BLOCK_HEIGHT + 1;
-
+	mazex = ps->x / GetBlockWidth();
+	mazey = ps->y / GetBlockHeight() + 1;
+   
 	/* Suis-je rapide ? */
 	if (ps->illness == IllRun)
 		duree_deplacement = FAST_SPEED;
@@ -1460,8 +1468,9 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 		inverse = XBFalse;
 
 	/* Si je me trouve entre deux cases */
-	/* Fouf lenteur -- *//*  if ((ps->x % BLOCK_WIDTH) != 0 || (ps->y % BLOCK_HEIGHT) != 0) */
-/* Fouf lenteur ++ */ if (((ps->x % BLOCK_WIDTH) != 0 || (ps->y % BLOCK_HEIGHT) != 0)
+
+	/* Fouf lenteur -- */ /*  if ((ps->x % GetBlockWidth()) != 0 || (ps->y % GetBlockHeight()) != 0) */
+	/* Fouf lenteur ++ */  if (((ps->x % GetBlockWidth()) != 0 || (ps->y % GetBlockHeight()) != 0) 
 						  || ((ps->d_ist == GoStop) && (temps_jeu % 3))) {
 		switch (ps->d_ist) {
 		case GoUp:

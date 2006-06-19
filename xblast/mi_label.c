@@ -53,8 +53,8 @@ MenuCreateLabel (int x, int y, int w, const char *text)
 	/* set item specific data */
 	label->text = text;
 	label->sprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y, (w - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_LABEL, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_LABEL, SPM_MAPPED);
 	return &label->item;
 }								/* MenuCreateLabel */
 
@@ -71,8 +71,8 @@ MenuCreateLabel1 (int x, int y, int w, const char *text)
 	/* set item specific data */
 	label->text = text;
 	label->sprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y + 6, (w - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_LABEL1, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY() + 6, (w - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_LABEL1, SPM_MAPPED);
 	/* add frame */
 	MenuAddLargeFrame (x / CELL_W, (x + w - 1) / CELL_W, (y + 1) / CELL_H);
 	return &label->item;
@@ -91,8 +91,8 @@ MenuCreateLabel2 (int x, int y, int w, const char *text)
 	/* set item specific data */
 	label->text = text;
 	label->sprite =
-		CreateTextSprite (text, (x + 1) * BASE_X, (y + 1) * BASE_Y + 6, (w - 2) * BASE_X,
-						  (CELL_H - 2) * BASE_Y, FF_LABEL2, SPM_MAPPED);
+		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY() + 6, (w - 2) * GetBaseX(),
+						  (CELL_H - 2) * GetBaseY(), FF_LABEL2, SPM_MAPPED);
 	return &label->item;
 }								/* MenuCreateLabel2 */
 

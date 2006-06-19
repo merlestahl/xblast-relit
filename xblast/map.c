@@ -54,6 +54,10 @@ typedef struct
  */
 static col em1[MAZE_W];
 static col em2[MAZE_W];
+
+int baseX=3;
+int baseY=4;
+
 static col *explMaze = em1;
 static col *oldExplMaze = em2;
 
@@ -101,6 +105,57 @@ CompareTile (const BMBlockTile * a, const BMBlockTile * b)
 	return (0 == strcmp (a->name, b->name) && a->fg == b->fg && a->bg == b->bg && a->add == b->add);
 }								/* CompareTile */
 
+
+void SetBaseX(int i){
+   baseX=i;
+}
+void SetBaseY(int i){
+  baseY=i;
+}
+
+int GetBaseX(void){
+  return baseX;
+}
+int GetBaseY(void){
+  return baseY;
+}
+
+int GetBlockWidth(void){
+  return baseX*8;
+}
+int GetBlockHeight(void){
+  return baseY*8;
+}
+/* size of elements in status */
+extern int GetStatWidth(void){
+  return baseX*6;
+}
+extern int GetStatHeight(void){
+  return baseY*8;
+}
+/* size of leds in status displays */
+extern int GetLedWidth(void){
+  return baseX*2;
+}
+extern int GetLedHeight(void){
+  return (8*baseY/3);
+}
+/* some window dimensions */
+extern int GetPixW(void){
+  return MAZE_W*GetBlockWidth();
+}
+extern int GetPixH(void)
+{
+  return MAZE_H*GetBlockHeight();
+}
+int GetScoreH(void)
+ {
+#ifdef SMPF
+  return (GetStatHeight()*3+GetLedHeight());
+#else
+return (GetStatHeight()*2+GetLedHeight());
+#endif
+}
 void
 SetXBMapMode (XBBool mode)
 {
@@ -660,17 +715,14 @@ MarkMazeTile (int x, int y)
 void
 MarkMazeRect (int x, int y, int w, int h)
 {
-	if (y + h < PIXH) {
-		MarkMaze (x / BLOCK_WIDTH, y / BLOCK_HEIGHT, (x + w - 1) / BLOCK_WIDTH,
-				  (y + h - 1) / BLOCK_HEIGHT);
-	}
-	else if (y > PIXH) {
-		MarkMaze (x / STAT_WIDTH, y / BLOCK_HEIGHT, (x + w - 1) / STAT_WIDTH,
-				  (y + h - 1) / BLOCK_HEIGHT);
+  if (y + h < GetPixH()) {
+    MarkMaze (x/GetBlockWidth(), y/GetBlockHeight(), (x+w-1)/GetBlockWidth(), (y+h-1)/GetBlockHeight());
+  } else if (y >GetPixH()) {
+    MarkMaze (x/GetStatWidth(), y/GetBlockHeight(), (x+w-1)/GetStatWidth(), (y+h-1)/GetBlockHeight());
 	}
 	else {
-		MarkMaze (x / BLOCK_WIDTH, y / BLOCK_HEIGHT, (x + w - 1) / BLOCK_WIDTH, MAZE_H - 1);
-		MarkMaze (x / STAT_WIDTH, MAZE_H, (x + w - 1) / STAT_WIDTH, (y + h - 1) / BLOCK_HEIGHT);
+		MarkMaze (x/GetBlockWidth(), y/GetBlockHeight(), (x+w-1)/GetBlockWidth(), MAZE_H - 1);
+		MarkMaze (x/GetStatWidth(), MAZE_H, (x+w-1)/GetStatWidth(), (y+h-1)/GetBlockHeight());
 	}
 }								/* MarkMazeRect */
 
@@ -688,10 +740,10 @@ SpriteMarked (const Sprite * spr)
 	/* get sprite drawing rectangle */
 	r = SpriteRectangle (spr);
 	/* get borders of rectangle */
-	left = (r->x) / BLOCK_WIDTH;
-	right = (r->x + r->w - 1) / BLOCK_WIDTH;
-	top = (r->y) / BLOCK_HEIGHT;
-	bottom = (r->y + r->h - 1) / BLOCK_HEIGHT;
+	left   = (r->x)            / GetBlockWidth();
+	right  = (r->x + r->w - 1) / GetBlockWidth();
+	top    = (r->y)            / GetBlockHeight();
+	bottom = (r->y + r->h - 1) / GetBlockHeight();
 
 	/* set redraw x test-mask */
 	mask = 0;
@@ -1014,7 +1066,7 @@ SetMazeBlock (int x, int y, BMMapTile block)
 			}
 			if (bombSprite[x][y] == NULL) {
 				bombSprite[x][y] = CreateBombSprite (BB_NORMAL,
-													 x * BLOCK_WIDTH, y * BLOCK_HEIGHT,
+													 x*GetBlockWidth(), y*GetBlockHeight(),
 													 0, SPM_MAPPED);
 				fprintf (stderr, " creating sprite \n");
 				GUI_FlushBlocks ();

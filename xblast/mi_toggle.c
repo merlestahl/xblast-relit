@@ -113,11 +113,11 @@ MenuCreateToggle (int x, int y, int w, const char *text, XBBool * pState)
 	toggle->state = (NULL != pState) ? *pState : XBFalse;
 	/* sprite with text label */
 	toggle->textSprite =
-		CreateTextSprite (text, (x + 3) * BASE_X, y * BASE_Y, (w - 4) * BASE_X,
-						  (CELL_H / 2) * BASE_Y, FF_TOGGLE_NO_FOCUS, SPM_MAPPED);
+		CreateTextSprite (text, (x + 3) * GetBaseX(), y * GetBaseY(), (w - 4) * GetBaseX(),
+						  (CELL_H / 2) * GetBaseY(), FF_TOGGLE_NO_FOCUS, SPM_MAPPED);
 	/* sprite with marker */
 	toggle->ledSprite =
-		CreateIconSprite ((x - 2) * BASE_X, (y - CELL_H / 4) * BASE_Y,
+		CreateIconSprite ((x - 2) * GetBaseX(), (y - CELL_H / 4) * GetBaseY(),
 						  toggle->state ? ISA_LedOn : ISA_LedOff, SPM_MAPPED);
 	/* graphics */
 	MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);

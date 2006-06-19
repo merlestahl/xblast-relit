@@ -158,7 +158,7 @@ InitWindow (char *winTitle, char *iconTitle)
 	xswa.override_redirect = False;
 	xswa.colormap = cmap;
 	/* Open the Window */
-	win = XCreateWindow (dpy, DefaultRootWindow (dpy), 0, 0, PIXW, PIXH + SCOREH, 0,
+	win = XCreateWindow (dpy, DefaultRootWindow (dpy), 0, 0, GetPixW(), GetPixH() + GetScoreH(), 0,
 						 defDepth, InputOutput, defVisual,
 						 CWEventMask | CWBackPixel | CWBorderPixel | CWOverrideRedirect |
 						 CWColormap, &xswa);
@@ -184,10 +184,10 @@ InitWindow (char *winTitle, char *iconTitle)
 		return XBFalse;
 	}
 	xsh->flags = PPosition | PSize | PMinSize | PMaxSize;
-	xsh->min_width = PIXW;
-	xsh->max_width = PIXW;
-	xsh->min_height = PIXH + SCOREH;
-	xsh->max_height = PIXH + SCOREH;
+	xsh->min_width = GetPixW();
+	xsh->max_width = GetPixW();
+	xsh->min_height = GetPixH() + GetScoreH();
+	xsh->max_height = GetPixH() + GetScoreH();
 	XSetWMSizeHints (dpy, win, xsh, XA_WM_NORMAL_HINTS);
 	XFree (xsh);
 	/* create graphics context for window */
@@ -207,7 +207,7 @@ InitWindow (char *winTitle, char *iconTitle)
 		fprintf (stderr, "could not get window size\n");
 		return XBFalse;
 	}
-	if ((xwa.width < PIXW) || (xwa.height < PIXH)) {
+	if ((xwa.width < GetPixW()) || (xwa.height < GetPixH())) {
 		fprintf (stderr, "display is to small for window\n");
 		return XBFalse;
 	}

@@ -48,8 +48,8 @@ extern const char *imgFileBomb[MAX_BOMBS][MAX_BOMB_ANIME];
 extern const char *imgFileSpritePpm[MAX_ANIME_PPM];
 extern const char *imgFileIcon[MAX_ICON_SPRITES];
 /* sprite regions */
-extern const BMRectangle imgRectSprite[MAX_ANIME];
-extern const BMRectangle imgRectIcon[MAX_ICON_SPRITES];
+extern  BMRectangle imgRectSprite[MAX_ANIME];
+extern  BMRectangle imgRectIcon[MAX_ICON_SPRITES];
 /*
  * global prototypes
  */
