@@ -77,11 +77,9 @@ static HFONT hfont[NUM_FONTS];
 static int fontSize[NUM_FONTS] = {
 	14, 12, 10
 };
-#else
 static int fontSize[NUM_FONTS] = {
 	32, 24, 18
 };
-#endif
 static int fontHeight[NUM_FONTS] = {
 	0, 0, 0
 };
@@ -95,6 +93,21 @@ static XBColor initBrush[NUM_BRUSH] = {
 	COLOR_LIGHT,
 	COLOR_DARK,
 };
+
+
+/*
+ *
+ */
+void SetFont(void){
+
+  if(GetBaseX()==4){
+    fontSize[0]=14;
+    fontSize[1]=12;
+    fontSize[2]=10;
+
+
+  }
+}
 
 /*
  * create dc for drwaing textbox

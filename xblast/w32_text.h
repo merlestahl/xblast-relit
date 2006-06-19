@@ -25,6 +25,7 @@
 
 extern XBBool InitText (void);
 extern void FinishText (void);
+extern void SetFont(void);
 
 #endif
 /*
