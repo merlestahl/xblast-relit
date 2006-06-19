@@ -41,13 +41,14 @@
 #define FF_Right       0x80
 #define FF_Vertical    0x100
 #define FF_Cursor      0x200
+
 /* font flag mask */
-#define FM_Size        0x03
-#define FM_Color       0x04
-#define FM_Boxed       0x08
-#define FM_Transparent 0x10
-#define FM_Outlined    0x20
-#define FM_Align       0xC0
+#define FM_Size        ( FF_Large | FF_Medium | FF_Small )
+#define FM_Color       ( FF_Black | FF_White )
+#define FM_Boxed       ( FF_Boxed )
+#define FM_Transparent ( FF_Transparent )
+#define FM_Outlined    ( FF_Outlined )
+#define FM_Align       ( FF_Center | FF_Left | FF_Right )
 
 /*
  * types

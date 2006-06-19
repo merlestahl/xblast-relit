@@ -29,8 +29,6 @@
 #define TEXT_ATTR_NUMBER (FF_Large|FF_White|FF_Boxed)
 #define TEXT_ATTR_SMALLNUMBER (FF_Medium|FF_White|FF_Boxed)	// mab
 #define TEXT_ATTR_SMALLNUMBER1 (FF_Small |FF_White|FF_Boxed)
-/* Added by VVL (Chat) 12/11/99 */
-#define FF_Scroll      0x40
 
 #define MAX_MSG           8
 #define MESSAGE_TIME      TIME_STEP
@@ -294,7 +292,7 @@ SetStatusText (const char *msg)
 static void
 SetChatText (char *msg)
 {
-	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Scroll, &chat_box);
+	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Left, &chat_box);
 	MarkMaze (10, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
 }
 
@@ -644,7 +642,7 @@ SetMessage (const char *msg, XBBool perm)
 SetGet (const char *msg, int perm)
 {
 
-	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
+	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Left, &get_box);
 	MarkMaze (0, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
 }
 

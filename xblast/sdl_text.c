@@ -149,7 +149,9 @@ GUI_DrawSimpleTextbox (const char *text_in, unsigned flags, const BMRectangle * 
 	text = gettext (text_in);
 	font = fontStruct[FM_Size & flags];
 
-	if (flags & FM_Color) {
+	assert((flags & FM_Color) == FF_White || (flags & FM_Color) == FF_Black);
+
+	if ((flags & FM_Color) == FF_White) {
 		fgColor = SDL_COLOR_WHITE;
 		bgColor = SDL_COLOR_BLACK;
 	}
@@ -264,7 +266,9 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 	if (text == NULL)
 		return;
 
-	if (flags & FM_Color) {
+	assert((flags & FM_Color) == FF_White || (flags & FM_Color) == FF_Black);
+
+	if ((flags & FM_Color) == FF_White) {
 		offset = 2;
 		TextImage = bgTextSurface;
 		fgColor = &SDL_COLOR_YELLOW;
@@ -276,7 +280,9 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 		fgColor = &SDL_COLOR_BLACK;
 		bgColor = &SDL_COLOR_YELLOW;
 	}
-	assert (((unsigned)(FM_Size & flags)) < NUM_FONTS);
+
+	assert ((FM_Size & flags) == FF_Large || (FM_Size & flags) == FF_Medium || (FM_Size & flags) == FF_Small);
+
 	font = fontStruct[FM_Size & flags];
 	assert (font != NULL);
 	assert (text != NULL);
@@ -335,21 +341,10 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 		SDL_UpdateRect (screen, rects.x, rects.y, rects.w, rects.h);
 		SDL_FreeSurface (rect_surface);
 	}
-	if (*text != 0) {
-		if (flags & FM_Color)
-			DrawAlignedText (gettext (text), flags, &rects, font, fgColor, NULL);
 
-		else
-			DrawAlignedText (gettext (text), flags, &rects, font, fgColor, bgColor);
-	}
+	assert((flags & FM_Color) == FF_White || (flags & FM_Color) == FF_Black);
 
-	else {
-		if (flags & FM_Color)
-			DrawAlignedText ("", flags, &rects, font, fgColor, NULL);
-
-		else
-			DrawAlignedText ("", flags, &rects, font, fgColor, bgColor);
-	}
+	DrawAlignedText (gettext (text), flags, &rects, font, fgColor, bgColor);
 }								/* GUI_DrawTextbox */
 
 /*

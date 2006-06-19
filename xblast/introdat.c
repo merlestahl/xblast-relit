@@ -108,7 +108,7 @@ const IntroTextBox creditsBox[] = {
 IntroTextBox titleBox[] = {
 	{
 	 "",
-	 FF_White | FF_Boxed,
+	 FF_White | FF_Boxed | FF_Large,
 	 {13 * BLOCK_WIDTH / 4, BLOCK_HEIGHT / 2 - 2, 17 * BLOCK_WIDTH / 2, BLOCK_HEIGHT + 4,},
 	 },
 	{
@@ -146,7 +146,7 @@ IntroTextBox playerInfoBox[] = {
 	/* frame */
 	{
 	 "",
-	 FF_White | FF_Boxed | FF_Transparent,
+	 FF_White | FF_Boxed | FF_Transparent | FF_Large,
 	 {3 * BLOCK_WIDTH / 8, 5 * BLOCK_HEIGHT / 2, 17 * BLOCK_WIDTH / 4, 95 * BLOCK_HEIGHT / 12,},
 	 },
 	/* header */
@@ -204,7 +204,7 @@ IntroTextBox levelInfoBox[] = {
 	/* frame */
 	{
 	 "",
-	 FF_White | FF_Boxed | FF_Transparent,
+	 FF_White | FF_Boxed | FF_Transparent | FF_Large,
 	 {41 * BLOCK_WIDTH / 8, 5 * BLOCK_HEIGHT / 2, 19 * BLOCK_WIDTH / 4, 95 * BLOCK_HEIGHT / 12,},
 	 },
 	/* header */
@@ -262,7 +262,7 @@ IntroTextBox extraInfoBox[] = {
 	/* frame */
 	{
 	 "",
-	 FF_White | FF_Boxed | FF_Transparent,
+	 FF_White | FF_Boxed | FF_Transparent | FF_Large,
 	 {83 * BLOCK_WIDTH / 8, 5 * BLOCK_HEIGHT / 2, 17 * BLOCK_WIDTH / 4, 95 * BLOCK_HEIGHT / 12,},
 	 },
 	/* header */

@@ -24,7 +24,6 @@
 #include "xblast.h"
 
 #define TEXT_ATTR_NORMAL (FF_Medium|FF_White|FF_Boxed)
-#define FF_Scroll      0x40
 
 /*
  * external variables
@@ -1660,7 +1659,7 @@ CreateMapMenu (void *par)
 	}
 	GUI_DrawTimeLed ((4 * MAZE_W) * scrambleDeleteTime / 100, 4);
 	GUI_DrawTimeLed ((4 * MAZE_W) * scrambleDrawTime / 100, 3);
-	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Scroll, &get_box);
+	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Left, &get_box);
 	MarkMaze (0, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
 	//   for (i =0 ; i <= 14; ++i)
 	//  GUI_DrawBlock (MAZE_H+2,14,(BMMapTile) 2);
