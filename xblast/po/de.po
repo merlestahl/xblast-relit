@@ -5,10 +5,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: xblast 2.10.3\n"
+"Project-Id-Version: xblast 2.10.4\n"
 "Report-Msgid-Bugs-To: xblast-devel@lists.sourceforge.net\n"
 "POT-Creation-Date: 2006-06-11 15:51+0200\n"
-"PO-Revision-Date: 2006-06-16 16:59-0500\n"
+"PO-Revision-Date: 2006-06-20 03:24-0500\n"
 "Last-Translator: Gerfried Fuchs <alfie@ist.org>\n"
 "Language-Team: German <de@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -21,9 +21,8 @@ msgid "Napalm bomb"
 msgstr "Napalm-Bombe"
 
 #: bomb.c:296
-#, fuzzy
 msgid "Instant bomb"
-msgstr "Anfängliche Mini-Bomben"
+msgstr ""
 
 #: bomb.c:298
 msgid "Firecracker"
@@ -40,7 +39,7 @@ msgstr "Eine Bombe"
 
 #: bomb.c:302
 msgid "Grenade"
-msgstr ""
+msgstr "Granate"
 
 #: bomb.c:303
 msgid "Triangle bomb"
@@ -59,23 +58,20 @@ msgid "Renovation bomb"
 msgstr ""
 
 #: bomb.c:307
-#, fuzzy
 msgid "Pyro bomb"
-msgstr "Keine Bomben"
+msgstr ""
 
 #: bomb.c:309
 msgid "Random bomb"
 msgstr "Zufällige Bombe"
 
 #: bomb.c:310
-#, fuzzy
 msgid "Fast bomb"
-msgstr "Eine Bombe"
+msgstr ""
 
 #: bomb.c:311
-#, fuzzy
 msgid "Diagonal bomb"
-msgstr "Keine Bomben"
+msgstr ""
 
 #: bomb.c:312
 msgid "Scissor bomb >"
@@ -94,38 +90,32 @@ msgid "Distance bomb"
 msgstr ""
 
 #: bomb.c:316
-#, fuzzy
 msgid "Lucky bomb"
-msgstr "Eine Bombe"
+msgstr ""
 
 #: bomb.c:317
-#, fuzzy
 msgid "Parasol bomb"
-msgstr "Keine Bomben"
+msgstr ""
 
 #: bomb.c:318
-#, fuzzy
 msgid "Combo bomb"
-msgstr "Keine Bomben"
+msgstr ""
 
 #: bomb.c:319
-#, fuzzy
 msgid "Farpyro bomb"
-msgstr "Keine Bomben"
+msgstr ""
 
 #: bomb.c:320
-#, fuzzy
 msgid "Nuclear bomb"
-msgstr "Keine Bomben"
+msgstr ""
 
 #: bomb.c:321
-#, fuzzy
 msgid "Protection bomb"
-msgstr "Permanente Mini-Bomben"
+msgstr ""
 
 #: bomb.c:322
 msgid "Ring of Fire"
-msgstr ""
+msgstr "Feuerring"
 
 #: bomb.c:323
 msgid "Mine"
@@ -141,7 +131,7 @@ msgstr "Spalte"
 
 #: bomb.c:326
 msgid "Psycho"
-msgstr ""
+msgstr "Psycho"
 
 #: bomb.c:546
 #, c-format
@@ -255,7 +245,7 @@ msgstr "Zeit überschritten"
 
 #: func.c:37
 msgid "No Special Extra"
-msgstr ""
+msgstr "Kein Spezial-Extra"
 
 #: func.c:38
 msgid "No Special Key"
@@ -287,7 +277,7 @@ msgstr ""
 
 #: func.c:806
 msgid "Farter as an extra"
-msgstr ""
+msgstr "Furzer als Extra"
 
 #: func.c:809
 msgid "Frogger as an extra"
@@ -299,7 +289,7 @@ msgstr "Geist als Extra"
 
 #: func.c:815
 msgid "The Holy Grail as an extra"
-msgstr ""
+msgstr "Der heilige Gral als Extra"
 
 #: func.c:818
 msgid "Button as an extra"
@@ -323,7 +313,7 @@ msgstr ""
 
 #: func.c:833
 msgid "Free life as an extra"
-msgstr "Frei-Leben als Extra"
+msgstr "Extra-Leben als Extra"
 
 #: func.c:836
 msgid "Spinner as an extra"
@@ -508,22 +498,22 @@ msgstr "Keines"
 
 #: menu.c:61
 msgid "Beep"
-msgstr ""
+msgstr "Piepsen"
 
 #: menu.c:62
 msgid "Waveout"
-msgstr ""
+msgstr "Melodien"
 
+# XXX No - no ?
 #: menu.c:68
 msgid "No"
 msgstr "Nein"
 
-# XXX No - no ?
+# XXX Yes - yes ?
 #: menu.c:69
 msgid "Yes"
 msgstr "Ja"
 
-# XXX Yes - yes ?
 #: menu.c:146
 msgid "XBlast Main Menu"
 msgstr "XBlast Hauptmenü"
@@ -589,7 +579,7 @@ msgstr ""
 
 #: menu.c:285
 msgid "Fullscreen:"
-msgstr ""
+msgstr "Vollbild:"
 
 #: menu.c:310 menu.c:344
 msgid "Central Setup"
@@ -661,7 +651,7 @@ msgstr "Nach unten:"
 
 #: menu_control.c:94
 msgid "Special extra:"
-msgstr ""
+msgstr "Spezial-Extra:"
 
 #: menu_control.c:96
 msgid "Go left:"
@@ -689,7 +679,7 @@ msgstr "Looser:"
 
 #: menu_control.c:107
 msgid "Stop:"
-msgstr ""
+msgstr "Stop:"
 
 #: menu_control.c:108
 msgid "Cancel abort:"
@@ -733,7 +723,7 @@ msgstr "Linke Tastatur"
 
 #: menu_control.c:208
 msgid "Options Menu"
-msgstr ""
+msgstr "Optionen-Menü"
 
 #: menu_edit.c:119
 msgid "Save Level"
@@ -1047,11 +1037,11 @@ msgstr ""
 
 #: menu_extras.c:528
 msgid "Update finished!"
-msgstr ""
+msgstr "Aktualisierung beendet!"
 
 #: menu_extras.c:560
 msgid "Update statistics"
-msgstr ""
+msgstr "Statistiken aktualisieren"
 
 #: menu_extras.c:568
 msgid "Connected..."
@@ -1223,9 +1213,8 @@ msgid "Kick out"
 msgstr ""
 
 #: menu_network.c:1234
-#, fuzzy
 msgid "Chat with lamer Rado and others in http://xblast.sf.net/irc/"
-msgstr "http://xblast.sf.net/irc/ besuchen und mit anderen reden"
+msgstr "Auf http://xblast.sf.net/irc/ mit Lamer Rado und anderen reden"
 
 #: mi_stat.c:288
 msgid "Score"
@@ -1246,7 +1235,7 @@ msgstr ""
 
 #: mi_stat.c:293 mi_stat.c:338
 msgid "# Total"
-msgstr ""
+msgstr "# Gesamt"
 
 #: mi_stat.c:334
 msgid "Rating"
@@ -1270,7 +1259,7 @@ msgstr ""
 
 #: mi_stat.c:409
 msgid "#players"
-msgstr ""
+msgstr "#Spieler"
 
 #: mi_stat.c:442
 msgid "Game"
@@ -1290,11 +1279,11 @@ msgstr "Version"
 
 #: mi_stat.c:447
 msgid "#lives"
-msgstr ""
+msgstr "#Leben"
 
 #: mi_stat.c:448
 msgid "#wins"
-msgstr ""
+msgstr "#Siege"
 
 #: mi_stat.c:449
 msgid "FPS"
@@ -1571,12 +1560,3 @@ msgstr "Bot aktiviert"
 #: player.c:2723
 msgid "Bot Deactivated"
 msgstr "Bot deaktiviert"
-
-#~ msgid "Right Keyboard:"
-#~ msgstr "Rechte Tastatur:"
-
-#~ msgid "Left Keyboard:"
-#~ msgstr "Linke Tastatur:"
-
-#~ msgid "bot:"
-#~ msgstr "Bot:"
