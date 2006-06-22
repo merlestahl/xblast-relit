@@ -40,13 +40,10 @@ static TTF_Font *fontStruct[NUM_FONTS];
 static SDL_Surface *bgTextSurface;
 static SDL_Surface *fgTextSurface;
 
-int fontSize[NUM_FONTS]={24,18,12};
-//static Uint32 darkTextColor1;
-//static Uint32 darkTextColor2;
-//static Uint32 lightTextColor1;
-//static Uint32 lightTextColor2;
-SDL_Surface *RenderSolidText (TTF_Font * font, const char *text, SDL_Color textColor);
-SDL_Surface *RenderOutlineText (TTF_Font * font, const char *text, SDL_Color textColor,
+int fontSize[NUM_FONTS];
+
+static SDL_Surface *RenderSolidText (TTF_Font * font, const char *text, SDL_Color textColor);
+static SDL_Surface *RenderOutlineText (TTF_Font * font, const char *text, SDL_Color textColor,
 								SDL_Color outlineColor, int length);
 
 /*
@@ -72,17 +69,19 @@ LoadFont (const char *fontName, int fontSize)
 	return font;
 }								/* LoadFont */
 
-void SetFont(void){
-
-
-	if(GetBaseX()==4){
-
-    fontSize[0]=14;
-    fontSize[1]=12;
-    fontSize[2]=10;
-
+void SetFont(void)
+{
+	if (GetBaseX() == 4) {
+		fontSize[0] = 14;
+		fontSize[1] = 10;
+		fontSize[2] = 8;
+	} else {
+		fontSize[0] = 24;
+		fontSize[1] = 18;
+		fontSize[2] = 12;
 	}
 }
+
 /*
  *
  */
@@ -363,7 +362,7 @@ GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
  * returns a surface with plain solid rendered text
  *
  */
-SDL_Surface *
+static SDL_Surface *
 RenderSolidText (TTF_Font * font, const char *text, SDL_Color textColor)
 {
 	SDL_Surface *text_surface;
@@ -394,7 +393,7 @@ RenderSolidText (TTF_Font * font, const char *text, SDL_Color textColor)
  * returns a surface with outline rendered text
  *
  */
-SDL_Surface *
+static SDL_Surface *
 RenderOutlineText (TTF_Font * font, const char *text, SDL_Color textColor,
 				   SDL_Color outlineColor, int length)
 {
