@@ -892,7 +892,7 @@ ChangeImagesOfIntro (void)
 	levelInfoBox[1].rect.w = levelInfoBox[1].rect.w * GetBlockWidth () / 2;
 	levelInfoBox[1].rect.h = levelInfoBox[1].rect.h * GetBlockHeight () / 3;
 
-	for (i = 2; i < 8; i++) {
+	for (i = 2; i < 9; i++) {
 
 		levelInfoBox[i].rect.x = levelInfoBox[i].rect.x * GetBlockWidth () / 4;
 		levelInfoBox[i].rect.y = levelInfoBox[i].rect.y * GetBlockHeight () / 4;
