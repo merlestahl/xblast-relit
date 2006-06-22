@@ -29,6 +29,7 @@
 #include <SDL/SDL_ttf.h>
 #include <SDL/SDL_gfxPrimitives.h>
 #include <SDL/SDL_keyboard.h>
+#include <SDL/SDL_rotozoom.h>
 
 #include "sdl_event.h"
 #include "sdl_keysym.h"
