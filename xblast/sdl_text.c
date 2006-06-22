@@ -475,20 +475,21 @@ void
 GUI_DrawPolygon (int x, int y, int w, int h, int lw, const BMPoint * points, int npoints,
 				 XBBool black_white)
 {
+	Sint16 xv[npoints + 1], yv[npoints + 1];
 	int i;
 
 	/* convert and scale to xpoints */
-	Sint16 xv[npoints + 1], yv[npoints + 1];
 	for (i = 0; i < npoints; i++) {
-		xv[i] = (int)(x + w * points[i].x);
-		yv[i] = (int)(y + h * points[i].y);
-	} xv[npoints] = xv[0];
+		xv[i] = x + w * points[i].x;
+		yv[i] = y + h * points[i].y;
+	}
+	xv[npoints] = xv[0];
 	yv[npoints] = yv[0];
 
 	/* now draw it */
 	filledPolygonRGBA (screen, xv, yv, npoints, SDL_COLOR_BLACK.r, SDL_COLOR_BLACK.g,
 					   SDL_COLOR_BLACK.b, 255);
-	if (!black_white) {
+	if (black_white) {
 		int w;
 		for (i = 0; i < npoints; i++) {
 			for (w = 0; w < lw; w++)
@@ -499,44 +500,6 @@ GUI_DrawPolygon (int x, int y, int w, int h, int lw, const BMPoint * points, int
 						  SDL_COLOR_YELLOW.g, SDL_COLOR_YELLOW.b, 255);
 		}
 	}
-
-	/* that's all */
-
-#if 0							// old X11
-	XPoint *xp;
-	int i;
-	XGCValues xgcv;
-
-	/* convert and scale to xpoints */
-	xp = (XPoint *) calloc (sizeof (XPoint), npoints + 1);
-	for (i = 0; i < npoints; i++) {
-		xp[i].x = (int)(x + w * points[i].x);
-		xp[i].y = (int)(y + h * points[i].y);
-	} xp[npoints] = xp[0];
-
-	/* set line width */
-	xgcv.line_width = lw;
-
-	/* now draw it */
-	if (black_white) {
-		XChangeGC (dpy, gcTextWhite, GCLineWidth, &xgcv);
-		XFillPolygon (dpy, pix, gcTextBlack, xp, npoints, Complex, CoordModeOrigin);
-		XDrawLines (dpy, pix, gcTextWhite, xp, npoints + 1, CoordModeOrigin);
-		xgcv.line_width = 2;
-		XChangeGC (dpy, gcTextWhite, GCLineWidth, &xgcv);
-	}
-	else {
-		XChangeGC (dpy, gcTextBlack, GCLineWidth, &xgcv);
-		XFillPolygon (dpy, pix, gcTextWhite, xp, npoints, Complex, CoordModeOrigin);
-		XDrawLines (dpy, pix, gcTextBlack, xp, npoints + 1, CoordModeOrigin);
-		xgcv.line_width = 2;
-		XChangeGC (dpy, gcTextWhite, GCLineWidth, &xgcv);
-	}
-
-	/* that's all */
-	free (xp);
-
-#endif /*  */
 }								/* GUI_DrawPolygon */
 
 /* Follows a couple of SDL functions to get and put pixels */
