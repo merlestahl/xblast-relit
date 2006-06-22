@@ -130,14 +130,6 @@ if test x$xbsndsrv = xtrue ; then
   CFLAGS="$CFLAGS -DXBLAST_SOUND"
 fi
 
-AC_ARG_ENABLE([mini],[  --enable-mini, enable compilation with -DMINI!], [
-case "${enableval}" in
-  yes) CFLAGS="$CFLAGS -DMINI_XBLAST" 
-  mini=true;;
-  no) mini=false  ;;
-  *) AC_MSG_ERROR(bad value ${enableval} for --enable-mini) ;;
-esac],mini=false)
-
 AC_ARG_ENABLE([nat],[  --enable-nat, enable compilation with -DDEBUG_NAT!], [
 case "${enableval}" in
   yes) CFLAGS="$CFLAGS -DDEBUG_NAT" 
@@ -180,7 +172,6 @@ else
 	echo "selected GUI is      X11"
 fi
 echo "enable sound:        $xbsndsrv"
-echo "mini compilation:    $mini"
 echo "nat compilation:     $nat"
 echo "SMPF compilation:    $smpf"
 echo "datadir:             $game_datadir"
