@@ -334,18 +334,18 @@ GUI_Init (int argc, char *argv[])
 	if (!InitEvent ()) {
 		return XBFalse;
 	}
-	/* now create pixmap for double bufferung */
+	/* now create pixmap for double buffering */
 	if (!InitPixmap ()) {
 		return XBFalse;
 	}
-	/* now create pixmap for double bufferung */
+	/* now create pixmap for double buffering */
 	if (!InitSprites ()) {
 		return XBFalse;
 	}
 	if (!InitFonts ()) {
 		return XBFalse;
 	}
-	/* initalisize tile drawing and scoreboard */
+	/* initialize tile drawing and scoreboard */
 	if (!InitTiles ()) {
 		return XBFalse;
 	}
