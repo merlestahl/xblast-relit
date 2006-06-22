@@ -64,7 +64,7 @@ CatPathAndFilename (const char *path, const char *filename)
 	pathLength = strlen (path);
 	filenameLength = strlen (filename);
 
-	/* 1 seperator "/" char + 1 string terminating NULL = 2 */
+	/* 1 separator "/" char + 1 string terminating NULL = 2 */
 	absPath = (char *)calloc (pathLength + filenameLength + 2, sizeof (char));
 	if (!absPath) {
 		fprintf (stderr, "Could not allocate memory in CatPathAndFile(%s, %s)\n", path, filename);
@@ -128,10 +128,7 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
 	// Copy all pixels from data to surface.
 	SDL_LockSurface (temp);
 	pixels = (unsigned char *)temp->pixels;
-
-	for (i = 0; i < (3 * width * height); i++) {
-		*(pixels + i) = *(data + i);
-	};
+	memcpy(temp->pixels, data, 3 * width * height);
 	SDL_UnlockSurface (temp);
 
 	bitmap = SDL_DisplayFormat (temp);
@@ -150,24 +147,33 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
 SDL_Surface *
 ReadPbmBitmap (const char *path, const char *filename)
 {
-	SDL_Surface *temp, *bitmap;
+	SDL_Surface *temp1, *temp2, *bitmap;
 
 	char *tempAbsFilename, *absFilename;
 	tempAbsFilename = CatPathAndFilename (path, filename);
 	absFilename = AddExtension (tempAbsFilename, "pbm");
 
-	temp = IMG_Load (absFilename);
-	if (!temp) {
+	temp1 = IMG_Load (absFilename);
+	if (!temp1) {
 		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
 		return NULL;
 	};
 
-	bitmap = SDL_DisplayFormat (temp);
+	temp2 = SDL_DisplayFormat (temp1);
+	SDL_FreeSurface (temp1);
+
+	if (GetBaseX() == 4) {
+		/* convert to half size */
+		bitmap = zoomSurface(temp2, 0.5, 0.5, 1);
+		SDL_FreeSurface (temp2);
+	} else {
+		bitmap = temp2;
+	}
+
 	free (tempAbsFilename);
 	free (absFilename);
-	SDL_FreeSurface (temp);
-	return bitmap;
 
+	return bitmap;
 }								/* ReadPbmBitmap */
 
 /*
@@ -180,26 +186,30 @@ ReadPbmBitmap (const char *path, const char *filename)
 SDL_Surface *
 ReadRgbPixmap (const char *path, const char *filename)
 {
-
 	SDL_Surface *temp, *bitmap;
+	int width;
+	int height;
+	void *data;
 
-	char *tempAbsFilename, *absFilename;
-	tempAbsFilename = CatPathAndFilename (path, filename);
-	absFilename = AddExtension (tempAbsFilename, "ppm");
-
-	temp = IMG_Load (absFilename);
-	if (!temp) {
-		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
+	data = ReadPpmFile (path, filename, &width, &height);
+	if (data == NULL) {
+		fprintf (stderr, "Could not create pixmap (%s)\n", SDL_GetError ());
 		return NULL;
-	};
+	}
+
+	/* Create new empty surface with correct dimensions */
+	temp = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
+
+	/* Copy all pixels from data to surface. */
+	SDL_LockSurface (temp);
+	memcpy(temp->pixels, data, 3 * width * height);
+	SDL_UnlockSurface (temp);
 
 	bitmap = SDL_DisplayFormat (temp);
 	assert (bitmap);
-	free (tempAbsFilename);
-	free (absFilename);
 	SDL_FreeSurface (temp);
-	return bitmap;
 
+	return bitmap;
 }								/* ReadRgbPixmap */
 
 /*
@@ -258,7 +268,7 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 	int depth;
 	unsigned char *epm;
 	unsigned char *ppm;
-	SDL_Surface *bitmap, *mask;
+	SDL_Surface *bitmap, *mask, *temp;
 	char *tempAbsFilename, *absFilename;
 
 /*   assert (NULL != color); */
@@ -284,20 +294,25 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 	tempAbsFilename = CatPathAndFilename (path, filename);
 	absFilename = AddExtension (tempAbsFilename, "pbm");
 
-	mask = IMG_Load (absFilename);
+	temp = IMG_Load (absFilename);
 	/* Some epm files dont have a companion mask file */
-	if (NULL != mask) {
+	if (temp != NULL) {
+		if (GetBaseX() == 4) {
+			mask = zoomSurface(temp, 0.5, 0.5, 1);
+			SDL_FreeSurface (temp);
+		} else {
+			mask = temp;
+		}
 		SDL_SetColorKey (mask, SDL_SRCCOLORKEY, 1);
 		SDL_BlitSurface (mask, NULL, bitmap, NULL);
+
+		SDL_FreeSurface (mask);
 	}
 	SDL_SetColorKey (bitmap, SDL_SRCCOLORKEY, SDL_MapRGB (bitmap->format, 0xFF, 0xFF, 0xFF));
 	free (tempAbsFilename);
 	free (absFilename);
 	free (epm);
 	free (ppm);
-	if (NULL != mask) {
-		SDL_FreeSurface (mask);
-	}
 
 	if (!bitmap) {
 		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
