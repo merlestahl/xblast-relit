@@ -41,6 +41,7 @@
 #include "sdl_socket.h"
 #include "sdl_tile.h"
 #include "sdl_pixmap.h"
+#include "sdl_joystick.h"
 
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
 #define RMASK 0x0000FF

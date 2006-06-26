@@ -23,20 +23,18 @@
 
 #include "xblast.h"
 
-#include <SDL.h>
-
-#include "sdl_joystick.h"
+#include "sdl_common.h"
 
 #define JOYDIR_NONE  0x00
 #define JOYDIR_UP    0x01
 #define JOYDIR_DOWN  0x02
-#define JOYDIR_Y     0x03
 #define JOYDIR_LEFT  0x04
 #define JOYDIR_RIGHT 0x08
-#define JOYDIR_X     0x0C
 
-#define THRESHOLD    4096
-// old value: 8192
+#define JOYDIR_X     (JOYDIR_LEFT | JOYDIR_RIGHT)
+#define JOYDIR_Y     (JOYDIR_UP | JOYDIR_DOWN)
+
+#define THRESHOLD    8192
 
 /*
  * local types
@@ -51,18 +49,6 @@ typedef struct
 /*
  * local variables
  */
-/*
-#ifndef NO_JOYSTICK
-static const char *joyDevice[NUM_JOYSTICKS] = {
-  "/dev/js0",
-  "/dev/js1",
-  "/dev/input/js0",
-  "/dev/input/js1",
-  "/dev/input/js2",
-  "/dev/input/js3",
-};
-
-*/
 static XBJoystick joystick[NUM_JOYSTICKS] = {
 	{NULL, XBE_NONE, 0},
 	{NULL, XBE_NONE, 0},
@@ -71,8 +57,6 @@ static XBJoystick joystick[NUM_JOYSTICKS] = {
 	{NULL, XBE_NONE, 0},
 	{NULL, XBE_NONE, 0},
 };
-
-//#endif
 
 /*
  * global function: GUI_NumJoysticks
@@ -86,27 +70,22 @@ GUI_NumJoysticks (void)
 }								/* GUI_NumJoysticks */
 
 /*
- * Initialize 
+ * Initialize
  */
 XBBool
 InitJoystick (void)
 {
 	int i;
+	int j;
 
-	if (SDL_InitSubSystem (SDL_INIT_JOYSTICK) == -1) {
-		fprintf (stderr, "Error: Could not initializate joystick!\n"
-				 "Reason: %s\n", SDL_GetError ());
-		return XBFalse;
-	}
-
-	for (i = 0; i < SDL_NumJoysticks () && i < NUM_JOYSTICKS; i++) {
-		joystick[i].joy = SDL_JoystickOpen (i);
-		if (joystick[i].joy) {
-			printf ("Using joysitck %d\n", i);
-			i++;
-		}
-		else
+	for (i = 0, j = 0; i < SDL_NumJoysticks () && i < NUM_JOYSTICKS; i++) {
+		joystick[j].joy = SDL_JoystickOpen (i);
+		if (joystick[j].joy) {
+			joystick[j].event = XBE_JOYST_1 + j;
+			j++;
+		} else {
 			printf ("Couldn't open joystick %d\n", i);
+		}
 	}
 
 	return XBTrue;
@@ -121,13 +100,11 @@ FinishJoystick (void)
 	int i;
 	for (i = 0; i < NUM_JOYSTICKS; i++) {
 		if (joystick[i].joy != NULL) {
-			printf ("Closing joystick %d\n", i);
 			SDL_JoystickClose (joystick[i].joy);
 		}
 	}
 }								/* FinishJoystick */
 
-#ifndef NO_JOYSTICK
 /*
  * calculate new joystick direction from axis-event
  */
@@ -161,7 +138,6 @@ EvalJoystickMove (unsigned dir, unsigned axis, int value)
 #endif
 	return newDir;
 }								/* EvalJoystickMove */
-#endif
 
 /*
  * handle new joystick event during game
@@ -196,32 +172,34 @@ HandleXBlastJoystick (SDL_Event * event)
 			value = XBGK_NONE;
 			break;
 		}
-		if (value != XBGK_NONE && newDir != joystick[event->jaxis.which].dir) {
+		joystick[event->jaxis.which].dir = newDir;
+		if (value != XBGK_NONE) {
 			QueueEventValue (joystick[event->jaxis.which].event, value);
-			joystick[event->jaxis.which].dir = newDir;
 		}
 		break;
 
 	case SDL_JOYHATMOTION:
-		if (event->jhat.value & SDL_HAT_UP) {
-			QueueEventValue (joystick[event->jaxis.which].event, XBGK_GO_UP);
-			joystick[event->jaxis.which].dir |= JOYDIR_UP;
-		}
-		if (event->jhat.value & SDL_HAT_DOWN) {
-			QueueEventValue (joystick[event->jaxis.which].event, XBGK_GO_DOWN);
-			joystick[event->jaxis.which].dir |= JOYDIR_DOWN;
-		}
-		if (event->jhat.value & SDL_HAT_RIGHT) {
-			QueueEventValue (joystick[event->jaxis.which].event, XBGK_GO_RIGHT);
-			joystick[event->jaxis.which].dir |= JOYDIR_RIGHT;
-		}
-		if (event->jhat.value & SDL_HAT_LEFT) {
-			QueueEventValue (joystick[event->jaxis.which].event, XBGK_GO_LEFT);
-			joystick[event->jaxis.which].dir |= JOYDIR_LEFT;
-		}
-		if (event->jhat.value & XBGK_STOP_ALL) {
-			QueueEventValue (joystick[event->jaxis.which].event, XBGK_STOP_ALL);
-			joystick[event->jaxis.which].dir = JOYDIR_NONE;
+		if (event->jhat.value == SDL_HAT_CENTERED) {
+			QueueEventValue (joystick[event->jhat.which].event, XBGK_STOP_ALL);
+			joystick[event->jhat.which].dir = JOYDIR_NONE;
+		} else {
+			if (event->jhat.value & SDL_HAT_UP) {
+				QueueEventValue (joystick[event->jhat.which].event, XBGK_GO_UP);
+				joystick[event->jhat.which].dir |= JOYDIR_UP;
+			}
+			else if (event->jhat.value & SDL_HAT_DOWN) {
+				QueueEventValue (joystick[event->jhat.which].event, XBGK_GO_DOWN);
+				joystick[event->jhat.which].dir |= JOYDIR_DOWN;
+			}
+
+			if (event->jhat.value & SDL_HAT_RIGHT) {
+				QueueEventValue (joystick[event->jhat.which].event, XBGK_GO_RIGHT);
+				joystick[event->jhat.which].dir |= JOYDIR_RIGHT;
+			}
+			else if (event->jhat.value & SDL_HAT_LEFT) {
+				QueueEventValue (joystick[event->jhat.which].event, XBGK_GO_LEFT);
+				joystick[event->jhat.which].dir |= JOYDIR_LEFT;
+			}
 		}
 		break;
 

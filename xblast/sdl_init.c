@@ -168,6 +168,10 @@ FilterEvents (const SDL_Event * event)
 	case SDL_MOUSEBUTTONUP:
 	case SDL_MOUSEMOTION:
 	case SDL_KEYUP:
+	case SDL_JOYAXISMOTION:
+	case SDL_JOYHATMOTION:
+	case SDL_JOYBUTTONDOWN:
+	case SDL_JOYBUTTONUP:
 		return (1);
 
 	case SDL_KEYDOWN:
@@ -234,7 +238,7 @@ InitDisplay (void)
 	CFGVideoSetup video;
 	Uint32 flags;
 
-	flags = SDL_INIT_VIDEO | SDL_INIT_AUDIO;
+	flags = SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK;
 	if (xblast_debug)
 		flags |= SDL_INIT_NOPARACHUTE;
 	if (SDL_Init (flags) != 0) {
@@ -338,6 +342,12 @@ GUI_Init (int argc, char *argv[])
 	if (!InitEvent ()) {
 		return XBFalse;
 	}
+
+	/* init joystick support */
+	if (!InitJoystick ()) {
+		return XBFalse;
+	}
+
 	/* now create pixmap for double buffering */
 	if (!InitPixmap ()) {
 		return XBFalse;
@@ -360,8 +370,9 @@ GUI_Init (int argc, char *argv[])
 void
 GUI_Finish (void)
 {
-
+	FinishJoystick ();
 }								/* GUI_Finish */
+
 void
 GUI_OnQuit (XBQuitFunction _quitFunc)
 {
