@@ -542,6 +542,19 @@ HandleSDLEvent (SDL_Event * event)
 		break;
 
 	case SDL_MOUSEBUTTONUP:
+		switch (event->button.button) {
+		case SDL_BUTTON_LEFT:
+			QueueEventPos (XBE_RMOUSE_1, event->button.x / GetBaseX(), event->button.y / GetBaseY());
+			break;
+		case SDL_BUTTON_MIDDLE:
+			QueueEventPos (XBE_RMOUSE_3, event->button.x / GetBaseX(), event->button.y / GetBaseY());
+			break;
+		case SDL_BUTTON_RIGHT:
+			QueueEventPos (XBE_RMOUSE_2, event->button.x / GetBaseX(), event->button.y / GetBaseY());
+			break;
+		default:
+			break;
+		}
 		break;
 
 	case SDL_MOUSEBUTTONDOWN:
