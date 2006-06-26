@@ -41,7 +41,7 @@
  * local types
  */
 
-char *bomb_name_choice[] = {
+const char *bomb_name_choice[] = {
 /*"Normal"        ->  */ "Normal",
 /*"Napalm"        ->  */ "Napalm",
 /*"Instant"       ->  */ "blastnow",
@@ -78,32 +78,39 @@ char *bomb_name_choice[] = {
 /*"Searching"     ->  */ "Searching",
 /*"Ring Of Fire"  ->  */ NULL,
 /*"Psycho"        ->  */ NULL,
+
 /* */ NULL,
-	 /**/
 };
 int ChoiceDefaultBomb;
 
 /* pointer to function with type specifix behaviour */
 typedef XBBool (*XBSpecialBombFunc) (Explosion *);
 
-int GetBombVx(void);
-int GetBombVy(void);
-int GetBombStunX(void);
-int GetBombStunY(void);
-int GetBombVx(void){
-  return GetBaseX()*2;
+int
+GetBombVx (void)
+{
+	return GetBaseX () * 2;
 }
-int GetBombVy(void){
-  return GetBaseY()*2;
+
+int
+GetBombVy (void)
+{
+	return GetBaseY () * 2;
 
 }
-int GetBombStunX(void){
-  return GetBaseX()*4;
-}
-int GetBombStunY(void){
-  return GetBaseY()*4;
 
-  }
+int
+GetBombStunX (void)
+{
+	return GetBaseX () * 4;
+}
+
+int
+GetBombStunY (void)
+{
+	return GetBaseY () * 4;
+
+}
 
 /*
  * local prototypes
@@ -113,6 +120,7 @@ int GetBombStunY(void){
 static XBBool NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remoteControlled,
 							XBBool malfunction, BMBombType type, int typeExtr,
 							BMDirection initialdir);
+
 /* special bomb functions */
 static XBBool SpecialBombNormal (Explosion * ptr);
 static XBBool SpecialBombNapalm (Explosion * ptr);
@@ -125,25 +133,23 @@ static XBBool SpecialBombDestruction (Explosion * ptr);
 static XBBool SpecialBombFungus (Explosion * ptr);
 static XBBool SpecialBombRenovation (Explosion * ptr);
 static XBBool SpecialBombPyro (Explosion * ptr);
-
-/* EPFL SHIT */
 static XBBool SpecialBombDiagThree (Explosion * ptr);
-static XBBool SpecialBombScissor (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombScissor2 (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombParallel (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombDistance (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombLucky (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombParasol (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombComb (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombFarpyro (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombNuclear (Explosion * ptr);	/* added by stn */
-static XBBool SpecialBombProtectbombs (Explosion * ptr);	/* Written by Amilhastre */
-static XBBool SpecialBombRingofire (Explosion * ptr);	/* Added by x-bresse on 06.04.2000 */
-static XBBool SpecialBombMine (Explosion * ptr);	/* Added by x-bresse on 06.04.2000 */
-static XBBool SpecialBombRow (Explosion * ptr);	/* Added by x-bresse on 06.04.2000 */
-static XBBool SpecialBombColumn (Explosion * ptr);	/* Added by x-bresse on 06.04.2000 */
-static XBBool SpecialBombPsycho (Explosion * ptr);	/* Added by x-bresse on 06.04.2000 */
-static XBBool SpecialBombChangeDirectionAtHalf (Explosion * ptr);	/* Added by Skywalker */
+static XBBool SpecialBombScissor (Explosion * ptr);
+static XBBool SpecialBombScissor2 (Explosion * ptr);
+static XBBool SpecialBombParallel (Explosion * ptr);
+static XBBool SpecialBombDistance (Explosion * ptr);
+static XBBool SpecialBombLucky (Explosion * ptr);
+static XBBool SpecialBombParasol (Explosion * ptr);
+static XBBool SpecialBombComb (Explosion * ptr);
+static XBBool SpecialBombFarpyro (Explosion * ptr);
+static XBBool SpecialBombNuclear (Explosion * ptr);
+static XBBool SpecialBombProtectbombs (Explosion * ptr);
+static XBBool SpecialBombRingofire (Explosion * ptr);
+static XBBool SpecialBombMine (Explosion * ptr);
+static XBBool SpecialBombRow (Explosion * ptr);
+static XBBool SpecialBombColumn (Explosion * ptr);
+static XBBool SpecialBombPsycho (Explosion * ptr);
+static XBBool SpecialBombChangeDirectionAtHalf (Explosion * ptr);
 
 /* bomb click functions */
 void BombClickNone (Explosion * bomb);
@@ -164,27 +170,30 @@ static void SpreXDir (int lx, int ly, int range, int type, int type_extr, BMDire
 
 /* array to locate bomb/explosion on map */
 static Explosion *bombMaze[MAZE_W][MAZE_H];
+
 /* list with all bombs and explosions */
-static int numExpl = 0;
+static int numExpl;
 Explosion *exploList;
 static Explosion *explEnd;
 int initialBombDir;
 static int hauntFactor;
 int curBombTime;
-int defaultBMT;
+static int defaultBMT;
 static int specialBMT, evilBMT;
-static int slowMotionBurst = 0;
+static int slowMotionBurst;
 static int nextNasty;
 static int ceilNasty;
 static int divNextNasty;
 static int gentleNasty;
 static int rangeNasty;
+
 /* bomb click functions */
 XBBombClickFunc doBombClick;
 XBBombClickFunc doWallClick;
 XBBombClickFunc doPlayerClick;
+
 /* lookup table for special bomb function */
-static XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
+static const XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
 	SpecialBombNormal,
 	SpecialBombNapalm,
 	SpecialBombNormal,
@@ -202,7 +211,6 @@ static XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
 	SpecialBombPyro,
 	SpecialBombNormal,
 	SpecialBombNormal,
-	/* EPFL SHIT *//* FUNCTION NAMES */
 	SpecialBombDiagThree,
 	SpecialBombScissor,
 	SpecialBombScissor2,
@@ -220,11 +228,11 @@ static XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
 	SpecialBombColumn,
 	SpecialBombPsycho,
 	SpecialBombNormal,			/* search bomb */
-	SpecialBombChangeDirectionAtHalf,/** Skywalker **/
+	SpecialBombChangeDirectionAtHalf,
 };
 
 /* conversion table for bomb clicks */
-static DBToData bombClickTable[] = {
+static const DBToData bombClickTable[] = {
 	{"anticlockwise", (void *)BombClickAnticlockwise},
 	{"clockwise", (void *)BombClickClockwise},
 	{"contact", (void *)BombClickContact},
@@ -240,7 +248,7 @@ static DBToData bombClickTable[] = {
 };
 
 /* conversion table for direction */
-static DBToInt bombDirTable[] = {
+static const DBToInt bombDirTable[] = {
 	{"down", GoDown},
 	{"left", GoLeft},
 	{"right", GoRight},
@@ -250,7 +258,7 @@ static DBToInt bombDirTable[] = {
 };
 
 /* conversion table for fuse times */
-static DBToInt fuseTimeTable[] = {
+static const DBToInt fuseTimeTable[] = {
 	{"long", LONG_FUSE},
 	{"short", SHORT_FUSE},
 	{"normal", BOMB_TIME},
@@ -258,17 +266,17 @@ static DBToInt fuseTimeTable[] = {
 };
 
 /* conversion table for bomb types */
-
-static DBToInt bombTypeTable[] = {	/* NAME IN LEVEL FILE ALFABETICAL ORDER !!! */
+/* NAME IN LEVEL FILE ALPHABETICAL ORDER !!! */
+static const DBToInt bombTypeTable[] = {
 	{"blastnow", BMTblastnow},
-	{"changedirectionathalf", BMTchangedirectionathalf /* Skywalker */ },
+	{"changedirectionathalf", BMTchangedirectionathalf},
 	{"close", BMTclose},
 	{"column", BMTcolumn},
 	{"comb", BMTcomb},
 	{"construction", BMTconstruction},
 	{"default", BMTdefault},
 	{"destruction", BMTdestruction},
-	{"diagional", BMTdiagthreebombs},	/* EPFL */
+	{"diagional", BMTdiagthreebombs},
 	{"distance", BMTdistance},
 	{"farpyro2", BMTfarpyro},
 	{"firecracker", BMTfirecracker},
@@ -301,7 +309,7 @@ static DBToInt bombTypeTable[] = {	/* NAME IN LEVEL FILE ALFABETICAL ORDER !!! *
 };
 
 /* bomb haunting */
-static DBToInt hauntFactorTable[] = {
+static const  DBToInt hauntFactorTable[] = {
 	{"fast", HAUNT_FAST},
 	{"slow", HAUNT_SLOW},
 	{"none", HAUNT_NONE},
@@ -309,7 +317,7 @@ static DBToInt hauntFactorTable[] = {
 };
 
 /* bomb extra info */
-static char *bombName[] = {
+static const char *bombName[] = {
 	NULL,
 	N_("Napalm bomb"),
 	N_("Instant bomb"),
@@ -359,7 +367,6 @@ static char *bmNormalName = "normal";
 const char *
 GetBombName (BMBombType type)
 {
-
 	int i;
 
 	if (type == BMTnormal)
@@ -368,7 +375,6 @@ GetBombName (BMBombType type)
 		if (bombTypeTable[i].value == type)
 			return bombTypeTable[i].key;
 	return bmNormalName;
-
 }
 
 void
@@ -792,11 +798,10 @@ DelExplosion (Explosion * ptr)
 		if (ptr->isMorphed) {
 			/* remorph player, if he was this bomb */
 			ptr->player->morphed = 0;
-			ptr->player->x       =  ptr->x      * GetBlockWidth();
-			ptr->player->y       = (ptr->y - 1) * GetBlockHeight();
+			ptr->player->x = ptr->x * GetBlockWidth ();
+			ptr->player->y = (ptr->y - 1) * GetBlockHeight ();
 			ptr->player->num_extras--;
 		}
-	/** Skywalker **/
 		if (ptr->isSniping) {
 
 			ptr->player->sniping = 0;
@@ -804,16 +809,19 @@ DelExplosion (Explosion * ptr)
 			//     ptr->player->x = ptr->x * GetBlockWidth();
 			//  ptr->player->y = (ptr->y-1) * GetBlockHeight();
 		}
-	/** **/
 	}
+
 	/* just for convenience */
 	x = ptr->x;
 	y = ptr->y;
 	r = ptr->range;
+
 	/* currect lookup map */
 	bombMaze[x][y] = NULL;
+
 	/* one less explosions to worry about */
 	numExpl--;
+
 	/* look right for blocks to blast */
 	for (i = 0; i <= r; i++) {
 		if (!CheckMazeFree2 (x + i, y)) {
@@ -914,26 +922,26 @@ BombClickInitial (Explosion * bomb)
 		break;
 	case GoRight:
 		if (CheckMazeFree (bomb->x + 1, bomb->y)) {
-		  bomb->dx = GetBombVx();
+			bomb->dx = GetBombVx ();
 		}
 		bomb->dy = 0;
 		break;
 	case GoLeft:
 		if (CheckMazeFree (bomb->x - 1, bomb->y)) {
-		  bomb->dx = -GetBombVx();
+			bomb->dx = -GetBombVx ();
 		}
 		bomb->dy = 0;
 		break;
 	case GoDown:
 		bomb->dx = 0;
 		if (CheckMazeFree (bomb->x, bomb->y + 1)) {
-			bomb->dy = GetBombVy();
+			bomb->dy = GetBombVy ();
 		}
 		break;
 	case GoUp:
 		bomb->dx = 0;
 		if (CheckMazeFree (bomb->x, bomb->y - 1)) {
-			bomb->dy = -GetBombVy();
+			bomb->dy = -GetBombVy ();
 		}
 		break;
 	}
@@ -1031,9 +1039,6 @@ BombClickRandomdir (Explosion * bomb)
 	bomb->dir = (BMDirection) (GameRandomNumber (4) + 1);
 }								/* BombClickRandomdir */
 
-/*Sky*/
-/* Added by Fouf on 09/02/99 22:46:25 */
-/* Added by "Belgium Guys" */
 /* 
  * BombClickRebound 
  */
@@ -1055,9 +1060,6 @@ BombClickSplit (Explosion * bomb)
 
 }
 
-/* BombClickRebound */
-/*Sky*/
-																				 /* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */
 /* 
  * rebound bombs 
  */
@@ -1121,11 +1123,11 @@ MoveBombUp (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-	  ptr->dy -= GetBombVy();
-	  if (ptr->dy <= -GetBlockHeight()/2) {
-	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
+		ptr->dy -= GetBombVy ();
+		if (ptr->dy <= -GetBlockHeight () / 2) {
+			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
 			bombMaze[ptr->x][ptr->y] = NULL;
-			ptr->dy += GetBlockHeight();
+			ptr->dy += GetBlockHeight ();
 			ptr->y -= 1;
 			ptr->y = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1150,11 +1152,11 @@ MoveBombDown (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-	  ptr->dy += GetBombVy();
-	  if (ptr->dy >= GetBlockHeight()/2) {
-	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
-	    bombMaze[ptr->x][ptr->y] = NULL;
-	    ptr->dy -= GetBlockHeight();
+		ptr->dy += GetBombVy ();
+		if (ptr->dy >= GetBlockHeight () / 2) {
+			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
+			bombMaze[ptr->x][ptr->y] = NULL;
+			ptr->dy -= GetBlockHeight ();
 			ptr->y += 1;
 			ptr->y = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1179,12 +1181,12 @@ MoveBombRight (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-	  ptr->dx += GetBombVx();
-	  if (ptr->dx >= GetBlockWidth()/2) {
-	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
+		ptr->dx += GetBombVx ();
+		if (ptr->dx >= GetBlockWidth () / 2) {
+			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
 
 			bombMaze[ptr->x][ptr->y] = NULL;
-			ptr->dx -= GetBlockWidth();
+			ptr->dx -= GetBlockWidth ();
 			ptr->x += 1;
 			ptr->x = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1209,11 +1211,11 @@ MoveBombLeft (Explosion * ptr)
 		(*doBombClick) (ptr);
 	}
 	else {
-	  ptr->dx -= GetBombVx();
-	  if (ptr->dx <= -GetBlockWidth()/2) {
-	    SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
+		ptr->dx -= GetBombVx ();
+		if (ptr->dx <= -GetBlockWidth () / 2) {
+			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
 			bombMaze[ptr->x][ptr->y] = NULL;
-			ptr->dx += GetBlockWidth();
+			ptr->dx += GetBlockWidth ();
 			ptr->x -= 1;
 			ptr->x = tt;
 			bombMaze[ptr->x][ptr->y] = ptr;
@@ -1229,8 +1231,7 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 {
 	Explosion *ptr;
 	int bombToHaunt = -1;
-	/* Added by Fouf on 09/14/99 23:55:18 *//* Written by Amilhastre */ int tt, difX, difY, bwX,
-		bwY;
+	int tt, difX, difY, bwX, bwY;
 
 	/* determine if any bomb is haunted */
 	if (HAUNT_NONE != hauntFactor) {
@@ -1247,8 +1248,8 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				ptr->anime = MAX_BOMB_ANIME - 1;
 				SetSpriteAnime (ptr->sprite, ptr->anime);
 				SetSpriteMode (ptr->sprite, SPM_MAPPED);
-				MoveSprite (ptr->sprite, ptr->x*GetBlockWidth(), ptr->y*GetBlockHeight());
-				
+				MoveSprite (ptr->sprite, ptr->x * GetBlockWidth (), ptr->y * GetBlockHeight ());
+
 			}
 		}
 		else if (ptr->count < 0) {
@@ -1262,110 +1263,82 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 			}
 			if (ptr->stop && (ptr->dx == 0) && (ptr->dy == 0)) {
 				//  fprintf(stderr," stoping!!\n");
-/* EPFL STOP ++ */ ptr->dir = GoStop;
+				ptr->dir = GoStop;
 				/* EPFL STOP ++ */ ptr->stop = XBFalse;
-/* EPFL STOP ++ */ }
+			}
 
-			/* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */
 			if (ptr->jump == 1) {
 				ptr->dir = GoStop;
 			}
-			/* Written by Amilhastre *//* new dir for up-going or down-going search bomb */
-/* Written by Amilhastre */ if (ptr->type == BMTsearch && ptr->dir != GoStop) {
-				/* Written by Amilhastre */ if (ptr->dir == GoUp || ptr->dir == GoDown) {
-					/* Written by Amilhastre */ if (ptr->dy == 0) {
-					
-					  /* Written by Amilhastre */ 	    bwX = ptr->x*GetBlockWidth() ;
-					  /* Written by Amilhastre */ 	    bwY = ((ptr->y)-1)*GetBlockHeight();
-						/* Written by Amilhastre */ for (tt = 0; tt < numPlayer; tt++) {
-							/* Written by Amilhastre */ if ((ps[tt].lives)
-															&& ((ptr->player != NULL)
-																? (ps[tt].team !=
-																   ptr->player->team) : 1)) {
-								/* Written by Amilhastre */ difX = bwX - ps[tt].x;
-							
-								/* Written by Amilhastre */ 		if((ABS(difX) <= (2.5*GetBlockWidth())) && (ABS(bwY-ps[tt].y) < GetBlockHeight() ) ) {
-									/* Written by Amilhastre */ if (difX > 0
-																	&&
-																	(CheckMazeFree
-																	 (ptr->x - 1, ptr->y))) {
+			/* new dir for up-going or down-going search bomb */
+			if (ptr->type == BMTsearch && ptr->dir != GoStop) {
+				if (ptr->dir == GoUp || ptr->dir == GoDown) {
+					if (ptr->dy == 0) {
+
+						bwX = ptr->x * GetBlockWidth ();
+						bwY = ((ptr->y) - 1) * GetBlockHeight ();
+						for (tt = 0; tt < numPlayer; tt++) {
+							if ((ps[tt].lives)
+								&& ((ptr->player != NULL)
+									? (ps[tt].team != ptr->player->team) : 1)) {
+								difX = bwX - ps[tt].x;
+
+								if ((ABS (difX) <= (2.5 * GetBlockWidth ()))
+									&& (ABS (bwY - ps[tt].y) < GetBlockHeight ())) {
+									if (difX > 0 && (CheckMazeFree (ptr->x - 1, ptr->y))) {
 										ptr->dir = GoLeft;
 										break;
 									}
-									/* Written by Amilhastre */ if (difX < 0
-																	&&
-																	(CheckMazeFree
-																	 (ptr->x + 1, ptr->y))) {
+									if (difX < 0 && (CheckMazeFree (ptr->x + 1, ptr->y))) {
 										ptr->dir = GoRight;
 										break;
 									}
-									/* Written by Amilhastre */ }
-								/* Written by Amilhastre */ }
-							/* Written by Amilhastre */ }
-						/* Written by Amilhastre */ }
-					/* Written by Amilhastre */ }
-				/* Written by Amilhastre *//* new dir for left-going or right-going search bomb */
-				/* Written by Amilhastre */
+								}
+							}
+						}
+					}
+				}
+				/* new dir for left-going or right-going search bomb */
+
 				else if (ptr->dir == GoLeft || ptr->dir == GoRight) {
-					/* Written by Amilhastre */ if (ptr->dx == 0) {
-					  /* Written by Amilhastre */ 	    bwX = ptr->x*GetBlockWidth() ;
-					  /* Written by Amilhastre */ 	    bwY = ((ptr->y)-1)*GetBlockHeight();
-						/* Written by Amilhastre */ for (tt = 0; tt < numPlayer; tt++) {
-							/* Written by Amilhastre */ if ((ps[tt].lives)
-															&& ((ptr->player != NULL)
-																? (ps[tt].team !=
-																   ptr->player->team) : 1)) {
-								/* Written by Amilhastre */ difY = bwY - ps[tt].y;
-								/* Written by Amilhastre */ 		if ((ABS(difY) <= (2.5*GetBlockHeight())) && (ABS(bwX-ps[tt].x) <  GetBlockWidth())){
-									/* Written by Amilhastre */ if (difY > 0
-																	&&
-																	(CheckMazeFree
-																	 (ptr->x, ptr->y - 1))) {
+					if (ptr->dx == 0) {
+						bwX = ptr->x * GetBlockWidth ();
+						bwY = ((ptr->y) - 1) * GetBlockHeight ();
+						for (tt = 0; tt < numPlayer; tt++) {
+							if ((ps[tt].lives)
+								&& ((ptr->player != NULL)
+									? (ps[tt].team != ptr->player->team) : 1)) {
+								difY = bwY - ps[tt].y;
+								if ((ABS (difY) <= (2.5 * GetBlockHeight ()))
+									&& (ABS (bwX - ps[tt].x) < GetBlockWidth ())) {
+									if (difY > 0 && (CheckMazeFree (ptr->x, ptr->y - 1))) {
 										ptr->dir = GoUp;
 										break;
 									}
-									/* Written by Amilhastre */ if (difY < 0
-																	&&
-																	(CheckMazeFree
-																	 (ptr->x, ptr->y + 1))) {
+									if (difY < 0 && (CheckMazeFree (ptr->x, ptr->y + 1))) {
 										ptr->dir = GoDown;
 										break;
 									}
-									/* Written by Amilhastre */ }
-								/* Written by Amilhastre */ }
-							/* Written by Amilhastre */ }
-						/* Written by Amilhastre */ }
-					/* Written by Amilhastre */ }
-				/* Written by Amilhastre */ }
-			/* Written by Amilhastre */
+								}
+							}
+						}
+					}
+				}
+			}
 
-			/* old version before skywalker
-			   switch(ptr->dir) {
-			   case GoUp:    MoveBombUp (ptr); break;
-			   case GoDown:  MoveBombDown (ptr); break;
-			   case GoRight: MoveBombRight (ptr); break;
-			   case GoLeft:  MoveBombLeft (ptr); break;
-			   default:      break;
-			   } */
-
-	  /** Skywalker **/
 			if (ptr->isSniping == 0) {
-	/** **/
 				switch (ptr->dir) {
 				case GoUp:
 					MoveBombUp (ptr);
-					/* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */
-					/* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */ if (ptr->
-																							  jump >
-																							  0) {
+					if (ptr->jump > 0) {
 						ptr->type = BMTshort;
-						if (ptr->dy <= -GetBlockHeight()/2) {
+						if (ptr->dy <= -GetBlockHeight () / 2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dy += GetBlockHeight();
+							ptr->dy += GetBlockHeight ();
 							ptr->y -= 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dy -= GetBombVy();
+						ptr->dy -= GetBombVy ();
 						if (ptr->y <= 1) {
 							ptr->dy = 0;
 						}
@@ -1379,13 +1352,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 					MoveBombDown (ptr);
 					if (ptr->jump > 0) {
 						ptr->type = BMTshort;
-						if (ptr->dy >= GetBlockHeight()/2) {
+						if (ptr->dy >= GetBlockHeight () / 2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dy -= GetBlockHeight();
+							ptr->dy -= GetBlockHeight ();
 							ptr->y += 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dy += GetBombVy();
+						ptr->dy += GetBombVy ();
 						if (ptr->y >= MAZE_H - 2) {
 							ptr->dy = 0;
 						}
@@ -1397,13 +1370,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				case GoRight:
 					MoveBombRight (ptr);
 					if (ptr->jump > 0) {
-					  if (ptr->dx >= GetBlockWidth()/2) {
+						if (ptr->dx >= GetBlockWidth () / 2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dx -= GetBlockWidth();
+							ptr->dx -= GetBlockWidth ();
 							ptr->x += 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dx += GetBombVx();
+						ptr->dx += GetBombVx ();
 						if (ptr->x >= MAZE_W - 2) {
 							ptr->dx = 0;
 						}
@@ -1415,13 +1388,13 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				case GoLeft:
 					MoveBombLeft (ptr);
 					if (ptr->jump > 0) {
-						if (ptr->dx <= -GetBlockWidth()/2) {
+						if (ptr->dx <= -GetBlockWidth () / 2) {
 							bombMaze[ptr->x][ptr->y] = NULL;
-							ptr->dx += GetBlockWidth();
+							ptr->dx += GetBlockWidth ();
 							ptr->x -= 1;
 							bombMaze[ptr->x][ptr->y] = ptr;
 						}
-						ptr->dx -= GetBombVx();
+						ptr->dx -= GetBombVx ();
 						if (ptr->x <= 1) {
 							ptr->dx = 0;
 						}
@@ -1433,13 +1406,9 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				default:
 					break;
 				}
-	/** Skywalker **/
 			}
 			else {
 				if (NULL != ptr->player) {
-				  //	ptr->player->x = ptr->dx + ptr->x * GetBlockWidth();
-				  //	ptr->player->y = ptr->dy + (ptr->y-1) * GetBlockHeight(); 
-					//  move_sprite (ptr->player->sprite, ptr->player->x, ptr->player->y + GetBaseY()); 
 					switch (ptr->player->d_soll) {
 					case GoUp:
 						MoveBombUp (ptr);
@@ -1480,13 +1449,14 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 
 			/* move bomb sprite */
 			if (NULL != ptr->sprite) {
-			  MoveSprite (ptr->sprite, ptr->x*GetBlockWidth() + ptr->dx, ptr->y*GetBlockHeight() + ptr->dy);
+				MoveSprite (ptr->sprite, ptr->x * GetBlockWidth () + ptr->dx,
+							ptr->y * GetBlockHeight () + ptr->dy);
 			}
 			/* if player is morphed */
-			if (ptr->isMorphed && NULL != ptr->player) {	
-			  ptr->player->x = ptr->dx + ptr->x * GetBlockWidth();
-			  ptr->player->y = ptr->dy + (ptr->y-1) * GetBlockHeight();
-			  MoveSprite (ptr->player->sprite, ptr->player->x, ptr->player->y + GetBaseY());
+			if (ptr->isMorphed && NULL != ptr->player) {
+				ptr->player->x = ptr->dx + ptr->x * GetBlockWidth ();
+				ptr->player->y = ptr->dy + (ptr->y - 1) * GetBlockHeight ();
+				MoveSprite (ptr->player->sprite, ptr->player->x, ptr->player->y + GetBaseY ());
 			}
 			/* check if bomb is on an explosion */
 			if (CheckExplosion (ptr->x, ptr->y)) {
@@ -1631,10 +1601,12 @@ DoExplosions (void)
 					/* play according sound */
 					if (ptr->range == 1 ||
 						ptr->type == BMTfirecracker || ptr->type == BMTfirecracker2) {
-					  SND_Play (SND_MINIBOMB, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
+						SND_Play (SND_MINIBOMB,
+								  (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
 					}
 					else {
-					  SND_Play (SND_EXPL, (ptr->x * GetBlockWidth()) / (GetPixW() / MAX_SOUND_POSITION));
+						SND_Play (SND_EXPL,
+								  (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
 					}
 				}
 				/* now do the explosion */
@@ -1694,7 +1666,6 @@ SpreadExplosion (int lx, int ly, int range, int type, int typeExtr)
 	}
 }								/* SpreadExplosion */
 
-																				 /* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */
 static void
 SpreXDir (int lx, int ly, int range, int type, int type_extr, BMDirection dir)
 {
@@ -1736,13 +1707,12 @@ SpecialBombNormal (Explosion * ptr)
 
 /* 
  * napalm bomb 
-*/
+ */
 static XBBool
 SpecialBombNapalm (Explosion * ptr)
 {
 	int i;
 
-	//  if (ptr->count == -1) {
 	if (ptr->count == 0) {
 		ptr->type = BMTnormal;
 		for (i = -2; i <= 2; i++) {
@@ -1750,6 +1720,7 @@ SpecialBombNapalm (Explosion * ptr)
 			SpreadExplosion (ptr->x, ptr->y + i, ptr->range / (ABS (i) + 1), BMTblastnow, 0);
 		}
 	}
+
 	return XBTrue;
 }								/* SpecialBombNapalm */
 
@@ -1981,7 +1952,7 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 	newExpl->dy = 0;
 	newExpl->malfunction = malfunction;
 	newExpl->isMorphed = (NULL != player) ? player->morphed : XBFalse;
-  /** Skywalker **/
+
 	if (NULL != player) {
 		newExpl->isSniping = player->sniping;
 		if (player->sniping) {
@@ -2035,23 +2006,23 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 		switch (newExpl->dir) {
 		case GoDown:
 			if (CheckMazeFree (newExpl->x, newExpl->y + 1)) {
-				newExpl->dy = GetBombVy();
+				newExpl->dy = GetBombVy ();
 			}
 			break;
 		case GoUp:
 			if (CheckMazeFree (newExpl->x, newExpl->y - 1)) {
-				newExpl->dy = -GetBombVy();
+				newExpl->dy = -GetBombVy ();
 			}
 			break;
 		case GoLeft:
 			if (CheckMazeFree (newExpl->x - 1, newExpl->y)) {
-				newExpl->dx = -GetBombVx();
+				newExpl->dx = -GetBombVx ();
 			}
 			break;
 
 		case GoRight:
 			if (CheckMazeFree (newExpl->x + 1, newExpl->y)) {
-				newExpl->dx = -GetBombVx();
+				newExpl->dx = -GetBombVx ();
 			}
 			break;
 
@@ -2112,13 +2083,15 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 	}
 	else if ((range == 1) || (type == BMTfirecracker) || (type == BMTfungus) || (type == BMTpyro)) {
 		/* these bombs are shown as mini bombs */
-	  newExpl->sprite = CreateBombSprite (BB_MINI, newExpl->x*GetBlockWidth(), newExpl->y*GetBlockHeight(),
-							  newExpl->anime, SPM_MAPPED);
+		newExpl->sprite =
+			CreateBombSprite (BB_MINI, newExpl->x * GetBlockWidth (),
+							  newExpl->y * GetBlockHeight (), newExpl->anime, SPM_MAPPED);
 	}
 	else {
 		/* just the normalbomb sprite */
-	  newExpl->sprite = CreateBombSprite (BB_NORMAL, newExpl->x*GetBlockWidth(), newExpl->y*GetBlockHeight(),
-							  newExpl->anime, SPM_MAPPED);
+		newExpl->sprite =
+			CreateBombSprite (BB_NORMAL, newExpl->x * GetBlockWidth (),
+							  newExpl->y * GetBlockHeight (), newExpl->anime, SPM_MAPPED);
 	}
 	return XBTrue;
 }								/* NewExplosion */
@@ -2129,11 +2102,11 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 XBBool
 NewPlayerBomb (BMPlayer * ps, BMBombType type)
 {
-  return NewExplosion (ps, (ps->x + GetBlockWidth()/2)/GetBlockWidth(),
-		       (ps->y + GetBlockHeight() + GetBlockHeight()/2)/GetBlockHeight(),
-		       (ps->illness == IllMini) ? 1 : ps->range,
-		       (ps->remote_control > 0),
-		       (ps->illness == IllMalfunction), type, 0, GoDefault);
+	return NewExplosion (ps, (ps->x + GetBlockWidth () / 2) / GetBlockWidth (),
+						 (ps->y + GetBlockHeight () + GetBlockHeight () / 2) / GetBlockHeight (),
+						 (ps->illness == IllMini) ? 1 : ps->range,
+						 (ps->remote_control > 0),
+						 (ps->illness == IllMalfunction), type, 0, GoDefault);
 }								/* NewPlayerBomb */
 
 /*
@@ -2161,10 +2134,10 @@ StunPlayers (BMPlayer * ps, int numPlayer)
 			clickFlags = 0;
 			for (player = 0; player < numPlayer; player++) {
 				/* check if any is vulnerable player is in range */
-				if ((ps[player].invincible == 0) && (ps[player].morphed == 0) && -(ps[player].daleifing == 0) &&	/* (galatius) Sky */
-				    (ABS(ptr->x*GetBlockWidth() + ptr->dx - ps[player].x ) < GetBombStunX() ) && 
-				    (ABS(ptr->y*GetBlockHeight() + ptr->dy - ps[player].y - GetBlockHeight() ) < GetBombStunY() ) ) 
-					 {
+				if ((ps[player].invincible == 0) && (ps[player].morphed == 0) && -(ps[player].daleifing == 0) &&
+					(ABS (ptr->x * GetBlockWidth () + ptr->dx - ps[player].x) < GetBombStunX ()) &&
+					(ABS (ptr->y * GetBlockHeight () + ptr->dy - ps[player].y - GetBlockHeight ()) <
+					 GetBombStunY ())) {
 					/* we need to correct some graphics here */
 					if (ptr->dx == 0) {
 						if (ptr->dy < 0) {
@@ -2194,7 +2167,7 @@ StunPlayers (BMPlayer * ps, int numPlayer)
 						/* ... stun player */
 						if (0 == ps[player].stunned) {
 							ps[player].stunned = STUN_TIME;
-							SND_Play (SND_STUN, ps[player].x / (GetPixW()/MAX_SOUND_POSITION) );
+							SND_Play (SND_STUN, ps[player].x / (GetPixW () / MAX_SOUND_POSITION));
 						}
 					}
 				}
@@ -2319,15 +2292,14 @@ DoAir (BMPlayer * ps)
 	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if (ptr->dir == GoStop) {
 
-		  x  = (ptr->x)   * GetBlockWidth();
-		  y  = (ptr->y-1) * GetBlockHeight();
+			x = (ptr->x) * GetBlockWidth ();
+			y = (ptr->y - 1) * GetBlockHeight ();
 			ex = x - ps->x;
 			ey = y - ps->y;
-			if ( ABS (ex) < 2*GetBlockWidth() && 
-			     ABS (ey) < 2*GetBlockHeight() && 
-			     (ex != 0 || ey != 0)) {
-				if (ABS (ex) * GetBlockHeight() >= ABS(ey) * GetBlockWidth())  {
-				  if (ex < 0) {
+			if (ABS (ex) < 2 * GetBlockWidth () &&
+				ABS (ey) < 2 * GetBlockHeight () && (ex != 0 || ey != 0)) {
+				if (ABS (ex) * GetBlockHeight () >= ABS (ey) * GetBlockWidth ()) {
+					if (ex < 0) {
 						ptr->dir = GoLeft;
 						if (CheckMaze (ptr->x - 1, ptr->y)) {
 							if (ey < 0) {
@@ -2377,14 +2349,14 @@ DoSuck (BMPlayer * ps)
 	assert (NULL != ps);
 	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if ((ptr->dir == GoStop)) {
-		  x = (ptr->x) * GetBlockWidth();
-		  y = (ptr->y-1) * GetBlockHeight();
+			x = (ptr->x) * GetBlockWidth ();
+			y = (ptr->y - 1) * GetBlockHeight ();
 			ex = x - ps->x;
 			ey = y - ps->y;
-			 if ((ABS(ex)<GetBlockWidth()*2)&&(ABS(ey)<GetBlockHeight()*2)
- 				&& ((ex != 0) || (ey != 0))) {
-			   if ((ABS(ex)<GetBlockWidth()*2)&&(ABS(ey)<GetBlockHeight()*2)) {
- 					if (ex < 0) {
+			if ((ABS (ex) < GetBlockWidth () * 2) && (ABS (ey) < GetBlockHeight () * 2)
+				&& ((ex != 0) || (ey != 0))) {
+				if ((ABS (ex) < GetBlockWidth () * 2) && (ABS (ey) < GetBlockHeight () * 2)) {
+					if (ex < 0) {
 						ptr->dir = GoRight;
 					}
 					else {
@@ -2404,7 +2376,6 @@ DoSuck (BMPlayer * ps)
 	}
 }								/* do suck */
 
-																				 /* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */
 void
 DoJump (BMPlayer * ps)
 {
@@ -2414,18 +2385,18 @@ DoJump (BMPlayer * ps)
 	for (ptr = exploList; ptr != NULL; ptr = ptr->next) {
 		if ((ptr->dir == GoStop)) {
 
-		  x = (ptr->x) * GetBlockWidth();
-		  y = (ptr->y-1) * GetBlockHeight();
+			x = (ptr->x) * GetBlockWidth ();
+			y = (ptr->y - 1) * GetBlockHeight ();
 			ex = x - ps->x;
 			ey = y - ps->y;
-			 if ((ABS(ex)<GetBlockWidth()*2)&&(ABS(ey)<GetBlockHeight()*2)
- 				&& ((ex != 0) || (ey != 0))) {
+			if ((ABS (ex) < GetBlockWidth () * 2) && (ABS (ey) < GetBlockHeight () * 2)
+				&& ((ex != 0) || (ey != 0))) {
 #ifdef SCORE
 				ptr->score_flag |= 1 << (ps->id);
 #endif
 				ptr->jump = (int)(7 * ps->jump_button);
-				if (ABS(ex)*GetBlockHeight() >= ABS(ey)*GetBlockWidth())  {
-				  if (ex < 0) {
+				if (ABS (ex) * GetBlockHeight () >= ABS (ey) * GetBlockWidth ()) {
+					if (ex < 0) {
 						ptr->dir = GoLeft;
 					}
 					else {
@@ -2493,8 +2464,6 @@ DoNastyWalls (int gameTime)
 	}
 }								/* DoNastyWalls */
 
-/* EPFL SHIT */
-
 static XBBool
 SpecialBombDiagThree (Explosion * ptr)
 {
@@ -2509,7 +2478,6 @@ SpecialBombDiagThree (Explosion * ptr)
 	return XBTrue;
 }
 
-							/* scissor *//* added by stn */
 static XBBool
 SpecialBombScissor (Explosion * ptr)
 {
@@ -2523,7 +2491,6 @@ SpecialBombScissor (Explosion * ptr)
 	return XBTrue;
 }
 
-							  /* scissor2 *//* added by stn */
 static XBBool
 SpecialBombScissor2 (Explosion * ptr)
 {
@@ -2538,7 +2505,6 @@ SpecialBombScissor2 (Explosion * ptr)
 	return XBTrue;
 }
 
-							  /* parallel *//* added by stn */
 static XBBool
 SpecialBombParallel (Explosion * ptr)
 {
@@ -2553,7 +2519,6 @@ SpecialBombParallel (Explosion * ptr)
 	return XBTrue;
 }
 
-							  /* distance *//* added by stn */
 static XBBool
 SpecialBombDistance (Explosion * ptr)
 {
@@ -2567,7 +2532,6 @@ SpecialBombDistance (Explosion * ptr)
 	return XBTrue;
 }
 
-						/* lucky *//* added by stn */
 static XBBool
 SpecialBombLucky (Explosion * ptr)
 {
@@ -2582,7 +2546,6 @@ SpecialBombLucky (Explosion * ptr)
 	return XBTrue;
 }
 
-							/* parasol *//* added by stn */
 static XBBool
 SpecialBombParasol (Explosion * ptr)
 {
@@ -2597,7 +2560,6 @@ SpecialBombParasol (Explosion * ptr)
 	return XBTrue;
 }
 
-					  /* comb *//* added by stn */
 static XBBool
 SpecialBombComb (Explosion * ptr)
 {
@@ -2614,7 +2576,6 @@ SpecialBombComb (Explosion * ptr)
 	return XBTrue;
 }
 
-							/* farpyro *//* added by stn */
 static XBBool
 SpecialBombFarpyro (Explosion * ptr)
 {
@@ -2626,7 +2587,6 @@ SpecialBombFarpyro (Explosion * ptr)
 	return XBTrue;
 }
 
-							/* nuclear *//* added by stn */
 static XBBool
 SpecialBombNuclear (Explosion * ptr)
 {
@@ -2640,73 +2600,59 @@ SpecialBombNuclear (Explosion * ptr)
 	return XBTrue;
 }
 
-																		   /* Added by x-bresse on 06.04.2000 *//* Ring Of Fire */
-/* Added by x-bresse on 06.04.2000 */ static XBBool
+static XBBool
 SpecialBombRingofire (Explosion * ptr)
-/* Added by x-bresse on 06.04.2000 */
 {
-/* Added by x-bresse on 06.04.2000 */ int x, y, c, r;
-/* Added by x-bresse on 06.04.2000 */ x = ptr->x;
-/* Added by x-bresse on 06.04.2000 */ y = ptr->y;
-/* Added by x-bresse on 06.04.2000 */ c = ptr->count;
-/* Added by x-bresse on 06.04.2000 */ r = ptr->range;
-/* Added by x-bresse on 06.04.2000 */
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 24 / 24
-										  || c == (-curBombTime) * 12 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	int x, y, c, r;
+	x = ptr->x;
+	y = ptr->y;
+	c = ptr->count;
+	r = ptr->range;
+
+	if (c == (-curBombTime) * 24 / 24 || c == (-curBombTime) * 12 / 24)
+
 		SpreadExplosion (x + 1, y - 2, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 23 / 24
-										  || c == (-curBombTime) * 11 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 23 / 24 || c == (-curBombTime) * 11 / 24)
+
 		SpreadExplosion (x + 0, y - 2, 0, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 22 / 24
-										  || c == (-curBombTime) * 10 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 22 / 24 || c == (-curBombTime) * 10 / 24)
+
 		SpreadExplosion (x - 1, y - 2, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 21 / 24
-										  || c == (-curBombTime) * 9 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 21 / 24 || c == (-curBombTime) * 9 / 24)
+
 		SpreadExplosion (x - 2, y - 1, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 20 / 24
-										  || c == (-curBombTime) * 8 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 20 / 24 || c == (-curBombTime) * 8 / 24)
+
 		SpreadExplosion (x - 2, y + 0, 0, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 19 / 24
-										  || c == (-curBombTime) * 7 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 19 / 24 || c == (-curBombTime) * 7 / 24)
+
 		SpreadExplosion (x - 2, y + 1, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 18 / 24
-										  || c == (-curBombTime) * 6 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 18 / 24 || c == (-curBombTime) * 6 / 24)
+
 		SpreadExplosion (x - 1, y + 2, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 17 / 24
-										  || c == (-curBombTime) * 5 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 17 / 24 || c == (-curBombTime) * 5 / 24)
+
 		SpreadExplosion (x + 0, y + 2, 0, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 16 / 24
-										  || c == (-curBombTime) * 4 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 16 / 24 || c == (-curBombTime) * 4 / 24)
+
 		SpreadExplosion (x + 1, y + 2, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 15 / 24
-										  || c == (-curBombTime) * 3 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 15 / 24 || c == (-curBombTime) * 3 / 24)
+
 		SpreadExplosion (x + 2, y + 1, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 14 / 24
-										  || c == (-curBombTime) * 2 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 14 / 24 || c == (-curBombTime) * 2 / 24)
+
 		SpreadExplosion (x + 2, y + 0, 0, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 13 / 24
-										  || c == (-curBombTime) * 1 / 24)
-/* Added by x-bresse on 06.04.2000 */
+	if (c == (-curBombTime) * 13 / 24 || c == (-curBombTime) * 1 / 24)
+
 		SpreadExplosion (x + 2, y - 1, r, BMTblastnow, 0);
-/* Added by x-bresse on 06.04.2000 */
-/* Added by x-bresse on 06.04.2000 */ if (c == (-curBombTime) * 1 / 24) {
-		/* Added by x-bresse on 06.04.2000 *//*    SpreadExplosion (x, y, 0, BMTblastnow,0); */
-/* Added by x-bresse on 06.04.2000 */ DelExplosion (ptr);
+
+	if (c == (-curBombTime) * 1 / 24) {
+		/*    SpreadExplosion (x, y, 0, BMTblastnow,0); */
+		DelExplosion (ptr);
 		return XBFalse;
-/* Added by x-bresse on 06.04.2000 */ }
-/* Added by x-bresse on 06.04.2000 */ return XBTrue;
-/* Added by x-bresse on 06.04.2000 */ }
+	}
+	return XBTrue;
+}
 
 /*  321          */
 /* 4   C   --> x */
@@ -2714,7 +2660,6 @@ SpecialBombRingofire (Explosion * ptr)
 /* 6   A  \/ y   */
 /*  789          */
 
-/* Added by x-bresse on 10.04.2000 START HERE*/
 /* Mine */
 /* this bomb only explodes when a player is near  321 */
 /*         (5 is also bomb position)              654 */
@@ -2733,9 +2678,8 @@ SpecialBombMine (Explosion * ptr)
 	if (c >= (-curBombTime) * 1 / 3) {
 		/* if a player is near : go BOOM ! *//* should be < num_player, but I can't get it ?? */
 		for (player = 0; player < MAX_PLAYER; player++) {
-		  gridx = (player_stat[player].x + (GetBlockWidth()>>1))/GetBlockWidth();
-		  gridy = (player_stat[player].y + (GetBlockHeight()>>1))/GetBlockHeight() +1;
- 
+			gridx = (player_stat[player].x + (GetBlockWidth () >> 1)) / GetBlockWidth ();
+			gridy = (player_stat[player].y + (GetBlockHeight () >> 1)) / GetBlockHeight () + 1;
 
 			if (player_stat[player].lives && ((x + 1 == gridx && y - 1 == gridy)
 											  || (x == gridx && y - 1 == gridy) || (x - 1 == gridx
@@ -2775,46 +2719,35 @@ SpecialBombMine (Explosion * ptr)
 	return XBTrue;
 }
 
-														/* Written by Amilhastre *//* protectbombs */
- /* Written by Amilhastre */ static XBBool
- /* Written by Amilhastre */
+/* protectbombs */
+static XBBool
 SpecialBombProtectbombs (Explosion * ptr)
- /* Written by Amilhastre */
 {
-	/* Written by Amilhastre */ int x, y;
+	int x, y;
 	x = ptr->x;
-	/* Written by Amilhastre */ y = ptr->y;
-	/* Written by Amilhastre */ DelExplosion (ptr);
-	/* Written by Amilhastre */
-	/* Written by Amilhastre */ if (x > 0
-									&& CheckMazeFree (x - 1, y)
-									// && CheckPlayerNear(x-1,y)==1
-		) {
-		/* Written by Amilhastre */ SetMazeBlock (x - 1, y, BTExtra);
-		/* Written by Amilhastre */ SetBlockExtra (x - 1, y, BTFree);
-		/* Written by Amilhastre */ }
-	/* Written by Amilhastre */ if (x < MAZE_W - 1
-									//&& CheckPlayerNear(x+1,y) == 1 
-									&& CheckMazeFree (x + 1, y)) {
-		/* Written by Amilhastre */ SetMazeBlock (x + 1, y, BTExtra);
-		/* Written by Amilhastre */ SetBlockExtra (x + 1, y, BTFree);
-		/* Written by Amilhastre */ }
-	/* Written by Amilhastre */ if (y > 0
-									//&& CheckPlayerNear(x,y-1) == 1 
-									&& CheckMazeFree (x, y - 1)) {
-		/* Written by Amilhastre */ SetMazeBlock (x, y - 1, BTExtra);
-		/* Written by Amilhastre */ SetBlockExtra (x, y - 1, BTFree);
-		/* Written by Amilhastre */ }
-	/* Written by Amilhastre */ if (y < MAZE_H - 1
-									//&& CheckPlayerNear(x,y+1) == 1 
-									&& CheckMazeFree (x, y + 1)) {
-		/* Written by Amilhastre */ SetMazeBlock (x, y + 1, BTExtra);
-		/* Written by Amilhastre */ SetBlockExtra (x, y + 1, BTFree);
-		/* Written by Amilhastre */ }
-	/* Written by Amilhastre */
-	/* Written by Amilhastre */ ptr->type = BMTnormal;
-	/* Written by Amilhastre */ return XBFalse;
-	/* Written by Amilhastre */ }
+	y = ptr->y;
+	DelExplosion (ptr);
+
+	if (x > 0 && CheckMazeFree (x - 1, y)) {
+		SetMazeBlock (x - 1, y, BTExtra);
+		SetBlockExtra (x - 1, y, BTFree);
+	}
+	if (x < MAZE_W - 1 && CheckMazeFree (x + 1, y)) {
+		SetMazeBlock (x + 1, y, BTExtra);
+		SetBlockExtra (x + 1, y, BTFree);
+	}
+	if (y > 0 && CheckMazeFree (x, y - 1)) {
+		SetMazeBlock (x, y - 1, BTExtra);
+		SetBlockExtra (x, y - 1, BTFree);
+	}
+	if (y < MAZE_H - 1 && CheckMazeFree (x, y + 1)) {
+		SetMazeBlock (x, y + 1, BTExtra);
+		SetBlockExtra (x, y + 1, BTFree);
+	}
+
+	ptr->type = BMTnormal;
+	return XBFalse;
+}
 
 /* bomb_row */
 static XBBool
@@ -2913,8 +2846,6 @@ SpecialBombPsycho (Explosion * ptr)
 	return XBTrue;
 }
 
-/* Added by x-bresse on 23.05.2000 ENDS HERE */
-
 /* bomb_ChangeDirectionAtHalf */
 static XBBool
 SpecialBombChangeDirectionAtHalf (Explosion * ptr)
@@ -2940,12 +2871,9 @@ SpecialBombChangeDirectionAtHalf (Explosion * ptr)
 				}
 			}
 		}
-		/*fprintf(stderr," bombdir %i %i\n",initialBombDir,ptr->dir); */
 	}
 	return XBTrue;
 }
-
-/* Added by Skywalker ENDS HERE */
 
 /*
  * end of file bomb.c

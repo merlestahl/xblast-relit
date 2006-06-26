@@ -33,14 +33,9 @@
 #define LONG_FUSE  128
 
 extern int GetBombVx(void);
-extern int GetBombVY(void);
+extern int GetBombVy(void);
 extern int GetBombStunX(void);
 extern int GetBombStunY(void);
-//#define BOMB_VX        (2*BASE_X)
-//#define BOMB_VY        (2*BASE_Y)
-
-//#define BOMB_STUN_X    (4*BASE_X)
-//#define BOMB_STUN_Y    (4*BASE_Y)
 
 /* bomb sprites */
 typedef enum
@@ -48,6 +43,7 @@ typedef enum
 	BB_NORMAL = 0,
 	BB_MINI
 } BMBombSprite;
+
 /* bomb types */
 typedef enum
 {
@@ -92,8 +88,10 @@ typedef enum
 	BMTsnipe,					/* Skywalker */
 	NUM_BMT
 } BMBombType;
-extern char *bomb_name_choice[];
+
+extern const char *bomb_name_choice[];
 extern int ChoiceDefaultBomb;
+
 /* burn out flags */
 typedef enum
 {
@@ -124,14 +122,12 @@ typedef struct explosion
 	int anime;					/* current animation phase */
 	int nextAnime;				/* at which count is next animation due */
 	XBBool isMorphed;			/* player has morphed into this bomb */
-  /** Skywalker **/
 	int isSniping;
 	int stop;
-	/* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */
 	int jump;
-  /** **/
 	struct explosion *next;		/* pointer to next bomb in list */
 } Explosion;
+
 /*
  * prototypes
  */
@@ -142,9 +138,7 @@ typedef void (*XBBombClickFunc) (Explosion *);
 extern XBBool ParseLevelBombs (const DBSection * section, DBSection * warn);
 extern void ConfigLevelBombs (const DBSection * section);
 extern void DeleteAllExplosions (void);
-//extern void DoBombs (void);  old
 extern void DoBombs (BMPlayer * ps, int numPlayer);
-																				 /* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */
 extern void DoJump (BMPlayer * ps);
 extern int IgnitePlayersBombs (BMPlayer * ps);
 extern int IgniteAllBombs (BMPlayer * ps);
@@ -162,7 +156,6 @@ extern void HauntKick (int prob);
 extern void DoAir (BMPlayer * ps);
 extern void DoFrog (BMPlayer * ps);
 extern void DoSuck (BMPlayer * ps);
-
 extern void DoNastyWalls (int gameTime);
 extern XBBombClickFunc doWallClick;
 extern XBBombClickFunc doBombClick;
@@ -183,7 +176,6 @@ extern void SetSlowMotionBurst (int flame);
 
 extern Explosion *exploList;
 extern int curBombTime;
-extern int defaultBMT;
 #endif
 /*
  * end of file bomb.h
