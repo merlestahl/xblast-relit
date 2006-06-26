@@ -27,7 +27,6 @@
 
 #include "xblast.h"
 
-#define _BOT_C
 #define BOMB_STEP     2
 #define NUM_FUSES 3
 
@@ -54,22 +53,27 @@ typedef struct coord
 
 static int fuse_times[NUM_FUSES] = { SHORT_FUSE, BOMB_TIME, LONG_FUSE };
 
-/* Tableau des bombes */
-/*static Explosion *laby_bomb[MAZE_W][MAZE_H];*/
-/* Liste des bombes */
+/* List of bombs */
 static Explosion bombes_tmp[100];
-/* Tableau des cases dangereuses : temps avant explosion */
+
+/* Array of dangerous cases: time before explosion */
 static int laby_perf[MAZE_W][MAZE_H];
+
 /* Nb de points dans chaque direction */
 static int vote[NB_DIR];
+
 /* Vaut VRAI si je pose */
 static int vote_poser;
+
 /* Vaut VRAI si je swappe */
 static int vote_swap;
+
 /* Vaut VRAI si j'effectue une action spéciale (appui sur +) */
 static int vote_action_speciale;
+
 /* Tableau des cases visitées (booléen) */
 static int laby_visit[MAZE_W][MAZE_H];
+
 /* Tableau des cases disparaissant */
 static int laby_shrink[MAZE_W][MAZE_H];
 
@@ -79,25 +83,18 @@ static coord *file;
 static int gameTime;
 
 static BMPlayer *statut_joueurs;
+
 /* Mon numéro à moi */
 static int num_bot;
 static int nb_joueurs;
 static int nb_ennemis_vivants;
 static int temps_jeu;
+
 /* La duree de deplacement entre 2 cases */
 static int duree_deplacement;
 
 /* Score accordé au bonus du niveau */
 static int bonus_extra;
-
-int dirige_vers_bonus (int x, int y, int dir);
-										   /* Fouf lenteur -- *//* static int trace; */
-coord * creer_coord (int x, int y, int temps, int malus);
-void enfiler (int x, int y, int temps, int malus);
-coord *
-defiler (void);
-int
-test_murs (BMPlayer * ps);
 
 void
 SetBotTime (int game_time)
@@ -105,7 +102,7 @@ SetBotTime (int game_time)
 	gameTime = game_time;
 }
 
-coord *
+static coord *
 creer_coord (int x, int y, int temps, int malus)
 {
 	coord *c = (coord *) malloc (sizeof (coord));
@@ -118,7 +115,7 @@ creer_coord (int x, int y, int temps, int malus)
 	return c;
 }
 
-void
+static void
 enfiler (int x, int y, int temps, int malus)
 {
 	coord *tmpc;
@@ -134,7 +131,7 @@ enfiler (int x, int y, int temps, int malus)
 	}
 }
 
-coord *
+static coord *
 defiler (void)
 {
 	coord *c = file;
@@ -145,7 +142,7 @@ defiler (void)
 }
 
 /* Renvoie le nb de murs m'entourant */
-int
+static int
 test_murs (BMPlayer * ps)
 {
   int x = ps->x / GetBlockWidth();
@@ -173,19 +170,7 @@ test_murs (BMPlayer * ps)
 	return nb_murs;
 }
 
-/*Explosion *
-foundBomb (int x, int y)
-{
-  Explosion *p;
-
-  for (p = expl_list; p != NULL; p = p->next)
-    if (p->x == x && p->y == y)
-      return p; 
-  
-  return NULL;
-}*/
-
-Explosion *
+static Explosion *
 bombe_trouvee_tmp (int x, int y)
 {
 	int i;
@@ -196,7 +181,8 @@ bombe_trouvee_tmp (int x, int y)
 	return NULL;
 }
 
-/*void
+#if 0
+static void
 developpe_bombe (int range, int mazex, int mazey, int type)
 {
   Explosion *p;
@@ -268,9 +254,9 @@ developpe_bombe (int range, int mazex, int mazey, int type)
 	}
       }
     }
-}*/
-
-void
+}
+#else
+static void
 developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 {
 	// Explosion *p;
@@ -324,9 +310,10 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 		}
 	}
 }
+#endif
 
 /* Traduit une direction en dx et dy */
-void
+static void
 conversion_direction (int dir, int *dx, int *dy)
 {
 	*dx = 0;
@@ -346,8 +333,25 @@ conversion_direction (int dir, int *dx, int *dy)
 	}
 }
 
+/* Renvoie VRAI si je me dirige vers un bonus */
+static int
+dirige_vers_bonus (int x, int y, int dir)
+{
+	int dx, dy;
+
+	conversion_direction (dir, &dx, &dy);
+	if ((CheckBonuses2 (x + dx, y + dy)) && (specialExtraFunc == SpecialExtraPoison)) {	//fprintf(stderr," field  poisoned\n");
+		return -1;				// POISON!!!
+	}
+	else {
+
+		return CheckBonuses (x + dx, y + dy);
+	}
+
+}
+
 /* Les bonus extras sont-ils positifs ou négatifs ? */
-void
+static void
 def_score_extra (BMPlayer * ps)
 {
 	bonus_extra = BONUS_EXTRA;
@@ -380,7 +384,7 @@ def_score_extra (BMPlayer * ps)
 }
 
 /* Un bonus sur la case ? */
-int
+static int
 score_bonus (int x, int y)
 {
 	int bonus;
@@ -409,7 +413,7 @@ score_bonus (int x, int y)
 }
 
 /* Est-il intéressant de poser sur cette case ? */
-int
+static int
 score_explose (int x, int y, int portee_bombe)
 {
 	int explose = 0;
@@ -432,7 +436,7 @@ score_explose (int x, int y, int portee_bombe)
 }
 
 /* Est-ce que poser ici va menacer un autre joueur ? */
-int
+static int
 score_tue (int x, int y, int portee_bombe)
 {
 	int tue = 0;
@@ -496,7 +500,7 @@ score_tue (int x, int y, int portee_bombe)
 }
 
 /* Est-ce que je risque de me faire shrinker sur cette case ? */
-int
+static int
 score_shrink (int x, int y, int temps)
 {
 	int score = 0;
@@ -513,7 +517,7 @@ score_shrink (int x, int y, int temps)
 }
 
 /* Teste le danger et l'intérêt d'une case... puis poursuit le parcours par niveau */
-void
+static void
 teste_case (coord * c, int dir_init, BMPlayer * ps)
 {
 	int perf = laby_perf[c->x][c->y] - c->temps;
@@ -575,8 +579,8 @@ teste_case (coord * c, int dir_init, BMPlayer * ps)
 }
 
 /* Remplissage du tableau laby_shrink (en début de niveau) */
-void
-init_laby_shrink ()
+static void
+init_laby_shrink (void)
 {
 	ShrinkGeneric *shrink_ptr = GetShrinkPtr ();
 	XBScrambleData *scramble = GetScrDraw ();
@@ -619,7 +623,7 @@ init_laby_shrink ()
 }
 
 /* Aucune case n'a été visitée (début d'un parcours par niveau) */
-void
+static void
 init_laby_visit (int x, int y)
 {
 	int mazex, mazey;
@@ -645,8 +649,8 @@ static BMDirection turn_opposite[MAX_DIR] = {
 	GoStop, GoDown, GoRight, GoUp, GoLeft, GoDefault
 };
 
-void
-calc_laby_perf ()
+static void
+calc_laby_perf (void)
 {
 	int player;
 	int i, j, k;
@@ -921,8 +925,8 @@ calc_laby_perf ()
 	}
 }
 
-void
-init_laby_perf ()
+static void
+init_laby_perf (void)
 {
 	int i;
 	int mazex, mazey;
@@ -941,7 +945,8 @@ init_laby_perf ()
 	calc_laby_perf ();
 }
 
-void
+#ifdef unused
+static void
 init_laby_perf_pose (int x, int y, int range, int count, int type)
 {
 	int i;
@@ -967,9 +972,10 @@ init_laby_perf_pose (int x, int y, int range, int count, int type)
 	calc_laby_perf ();
 
 }
+#endif
 
-void
-init_laby_perf_biscotte ()
+static void
+init_laby_perf_biscotte (void)
 {
 	int i;
 	int mazex, mazey;
@@ -992,7 +998,7 @@ init_laby_perf_biscotte ()
 	calc_laby_perf ();
 }
 
-void
+static void
 parcours_par_niveau (BMPlayer * ps)
 {
 	coord *c;
@@ -1038,7 +1044,7 @@ parcours_par_niveau (BMPlayer * ps)
 }
 
 /* Renvoie VRAI s'il est possible et intéressant de poser une bombe */
-int
+static int
 souhaite_poser_bombe (BMPlayer * ps)
 {
 	int score;
@@ -1077,23 +1083,6 @@ souhaite_poser_bombe (BMPlayer * ps)
 
 	/* S'il reste au moins un autre joueur vivant, j'essaie de poser */
 	return (nb_ennemis_vivants > 0);
-}
-
-/* Renvoie VRAI si je me dirige vers un bonus */
-int
-dirige_vers_bonus (int x, int y, int dir)
-{
-	int dx, dy;
-
-	conversion_direction (dir, &dx, &dy);
-	if ((CheckBonuses2 (x + dx, y + dy)) && (specialExtraFunc == SpecialExtraPoison)) {	//fprintf(stderr," field  poisoned\n");
-		return -1;				// POISON!!! 
-	}
-	else {
-
-		return CheckBonuses (x + dx, y + dy);
-	}
-
 }
 
 /* Choix de la meilleure direction */
@@ -1151,7 +1140,7 @@ choix_direction (int *choix_dir, int *max_perf)
 }
 
 /* Renvoie VRAI si je décide d'utiliser la télécommande MAINTENANT */
-int
+static int
 test_biscotte (BMPlayer * ps)
 {
 	int declenche = XBFalse;
@@ -1181,8 +1170,9 @@ test_biscotte (BMPlayer * ps)
 	return declenche;
 }
 
+#ifdef unused
 /* Renvoie VRAI si j'ai envie de swapper MAINTENANT.*/
-int
+static int
 test_swap (BMPlayer * ps, int perf)
 {
 	int vote_swap = XBFalse;
@@ -1220,8 +1210,9 @@ test_swap (BMPlayer * ps, int perf)
 
 	return vote_swap;
 }
+#endif
 
-void
+static void
 actions (BMPlayer * ps)
 {
 	int i;
@@ -1378,7 +1369,7 @@ actions (BMPlayer * ps)
 }
 
 /* Inversion des directions */
-int
+static int
 inversion (int dir)
 {
 	switch (dir) {
@@ -1396,7 +1387,7 @@ inversion (int dir)
 }
 
 /* Mouvement à faire si je suis coincé entre deux cases */
-int
+static int
 decoince (int dir)
 {
 	static int compteur = 0;
@@ -1413,7 +1404,7 @@ decoince (int dir)
 }
 
 /* Retourne VRAI si je peux tuer des ennemis */
-int
+static int
 repose_en_mourant (BMPlayer * ps)
 {
 	int mazex, mazey;
@@ -1578,10 +1569,3 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 	if (inverse)
 		pa->dir = inversion (pa->dir);
 }
-
-/* BMFuncData :
-special_init : bonus EXTRA au départ
-special_game : jeu spécial (bombes hantées, lancées par les murs, ...)
-special_extra : bonus EXTRA à trouver
-special_key : action du +
-*/
