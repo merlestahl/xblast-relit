@@ -244,6 +244,8 @@ typedef enum
 	MAX_SCORE_TILES = 4 + 5 * MAX_PLAYER
 } BMScoreTile;
 
+extern int xblast_debug;
+
 /*--------------------------------------------------------------------------*/
 
 #ifdef WMS

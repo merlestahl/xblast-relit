@@ -26,6 +26,9 @@
 #define _GNU_SOURCE
 #include <getopt.h>
 
+/* Turn debugging options on/off */
+int xblast_debug;
+
 /*
  * going down gracefully
  */
@@ -64,6 +67,7 @@ static void display_usage(const char *progname)
 	printf("  --central            start a central server\n");
 	printf("  --help               this help\n");
 	printf("  --version            display version\n");
+	printf("  --debug              turn some debugging options on\n");
 }
 
 static void display_version(void)
@@ -121,6 +125,7 @@ main (int argc, char *argv[])
 			{ "help", 0, NULL, 0 },
 			{ "version", 0, NULL, 0 },
 			{ "mini", 0, &mini, XBTrue },
+			{ "debug", 0, &xblast_debug, XBTrue },
 			{ NULL, 0, NULL, 0 },
 		};
 

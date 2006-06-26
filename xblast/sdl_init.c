@@ -232,8 +232,12 @@ InitDisplay (void)
 	int w, h;
 	const SDL_VideoInfo *videoInfo;
 	CFGVideoSetup video;
+	Uint32 flags;
 
-	if (SDL_Init (SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
+	flags = SDL_INIT_VIDEO | SDL_INIT_AUDIO;
+	if (xblast_debug)
+		flags |= SDL_INIT_NOPARACHUTE;
+	if (SDL_Init (flags) != 0) {
 		fprintf (stderr, "Couldn't initialize SDL: %s\n", SDL_GetError ());
 		exit (1);
 	}
@@ -274,7 +278,7 @@ InitDisplay (void)
 	video_flags |= (videoInfo->hw_available ? SDL_DOUBLEBUF : 0);
 	/* RLE encoding increases speed when blitting transparent surfaces. */
 	video_flags |= SDL_RLEACCEL;
-	/* Use current videomode for resolution. This is the idel format. */
+	/* Use current videomode for resolution. This is the ideal format. */
 	video_bpp = videoInfo->vfmt->BitsPerPixel;
 
 	/* Check command line arguments */
