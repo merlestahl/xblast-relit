@@ -1,3 +1,161 @@
+2006-06-29 10:04  alfie
+
+	* Makefile.in, aclocal.m4, config.h.in, configure, configure.in:
+	  Set AM_MAINTAINER_MODE in configure.in to get rid of double
+	  configure.  re-autogen.sh-ed.
+
+2006-06-29 02:56  iskywalker
+
+	* menu_network.c: fixed a bug of SMPF command line
+
+2006-06-29 02:51  iskywalker
+
+	* Makefile.in, aclocal.m4, cfg_game.c, cfg_game.h, configure,
+	  game_server.c, intro.c, map.c, menu_edit.c, menu_network.c,
+	  sdl_pixmap.c, sdl_pixmap.h, sdl_tile.c, status.c, w32_pixmap.c,
+	  w32_tile.c, x11c_pixmap.c, x11c_tile.c, xblast.c, xblast.h: SMPF
+	  command line
+
+2006-06-26 11:25  fzago
+
+	* bot.c: Partial cleanup. Fixes compile warnings.
+
+2006-06-26 11:20  fzago
+
+	* sdl_common.h, sdl_init.c, sdl_joystick.c: Fixed SDL joystick
+	  support.
+
+2006-06-26 11:18  fzago
+
+	* sdl_init.c, xblast.c, xblast.h: Added a --debug option. Right now
+	  it just disallow SDL to catch fatal signals.
+
+2006-06-26 11:16  fzago
+
+	* AUTHORS, bomb.c, bomb.h: Cleaned up bomb.[ch]. Moved the names of
+	  some patches authors into AUTHORS.
+
+2006-06-26 11:15  fzago
+
+	* sdl_event.c: Handle SDL mouse button release events. This fixes
+	  the level editor.
+
+2006-06-22 16:27  iskywalker
+
+	* introdat.c: corrected a cmd-line mini bug
+
+2006-06-22 11:08  fzago
+
+	* sdl_common.h: Also include SDL_rotozoom.h.
+
+2006-06-22 11:07  fzago
+
+	* sdl_init.c: Fixed typos.
+
+2006-06-22 11:04  fzago
+
+	* sdl_text.c: Fixed growing X appearance during intro.
+
+2006-06-22 10:54  fzago
+
+	* introdat.c: Reindented code. Re-inserted lost translation tokens.
+	  Fixed level creator/editor name position.
+
+2006-06-22 10:52  fzago
+
+	* sdl_image.c: Fixes for mini SDL. Resize the icons.
+
+2006-06-22 10:51  fzago
+
+	* sdl_text.c: Reindented SetFont and made a couple function static.
+
+2006-06-22 10:49  fzago
+
+	* configure.in: --enable-mini is no longer an option.
+
+2006-06-20 08:27  alfie
+
+	* po/de.po: Some more string tweaking.
+
+2006-06-19 17:48  fzago
+
+	* xblast.c: Fixed command line entries, and add a help text for
+	  --mini.
+
+2006-06-19 17:05  iskywalker
+
+	* sdl_text.c, sdl_text.h: nicier solution for mini font problem in
+	  sdl
+
+2006-06-19 16:58  iskywalker
+
+	* sdl_text.c, w32_text.c: fix w32 and sdl  cmd line mini
+
+2006-06-19 16:55  iskywalker
+
+	* w32_text.c, w32_text.h: fix w32 cmd line mini
+
+2006-06-19 15:01  iskywalker
+
+	* introdat.c, x11_config.c: fixing some 'bugs' related to mini cmd
+	  line option
+
+2006-06-19 14:09  iskywalker
+
+	* Makefile.in, aclocal.m4, bomb.c, bot.c, config.h.in, configure,
+	  image.c, image.h, intro.c, introdat.h, map.c, map.h, mi_base.c,
+	  mi_base.h, status.c, status.h, x11_config.c, x11_config.h: solved
+	  some warning
+
+2006-06-19 13:43  iskywalker
+
+	* bomb.c, bomb.h, bot.c, func.c, game.c, game_client.c,
+	  game_demo.c, game_local.c, game_server.c, geom.h, image.c,
+	  image.h, intro.c, introdat.c, introdat.h, map.c, menu.c,
+	  menu_edit.c, menu_extras.c, mi_base.c, mi_button.c, mi_color.c,
+	  mi_combo.c, mi_host.c, mi_int.c, mi_keysym.c, mi_label.c,
+	  mi_player.c, mi_stat.c, mi_string.c, mi_tag.c, mi_toggle.c,
+	  mi_tool.c, player.c, sdl_config.c, sdl_event.c, sdl_init.c,
+	  sdl_pixmap.c, sdl_sprite.c, sdl_tile.c, shrink.c, sprite.c,
+	  status.c, util.c, w32_config.c, w32_event.c, w32_init.c,
+	  w32_pixmap.c, w32_sprite.c, w32_text.c, w32_tile.c, x11_config.c,
+	  x11_event.c, x11c_init.c, x11c_pixmap.c, x11c_sprite.c,
+	  x11c_text.c, x11c_tile.c, xblast.c: make mini through command
+	  option , fonts arent ok, sdl and windows not testedmake\!
+
+2006-06-19 11:08  fzago
+
+	* xblast.c: This is a patch to switch to a new command line
+	  interface, based on getopt_long(). I've also added an help and
+	  version option.
+
+2006-06-19 11:05  fzago
+
+	* game.c: Fixed linking between the players and their control.
+	  Added joystick 3 and 4 support which were missing.
+
+2006-06-19 11:03  fzago
+
+	* intro.c, menu.c, xblast.h: This patch fixes the depencies between
+	  the number of players in the audience, the number of default
+	  players and the maximum number of players playing a game. It is
+	  now possible to add more default players without segfaulting.
+
+2006-06-19 10:58  fzago
+
+	* mi_tool.c: When the mouse leaves a button, this one keep the
+	  focus until another button gets it. Fixed.
+
+2006-06-19 10:57  fzago
+
+	* gui.h, introdat.c, menu_edit.c, sdl_text.c, status.c: Replace
+	  some font configuration magic by defines. Changes a few asserts
+	  to be more effective.
+
+2006-06-19 10:54  fzago
+
+	* configure.in: Enable sound by default for target SDL.
+
 2006-06-16 23:27  alfie
 
 	* config.guess, config.sub: Updated config.{guess,sub}
