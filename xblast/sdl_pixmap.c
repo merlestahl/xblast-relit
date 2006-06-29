@@ -37,10 +37,9 @@
  * local variables
  */
 
-/* Changed by VVL (Chat) 12/11/99 */
 static SDL_Rect *xrec;
+static SDL_Rect *xrecMax;
 int counter = 0;
-static SDL_Rect *xrecMax = xrec;
 
 /* fading */
 static XBFadeMode fadeMode;
@@ -58,24 +57,22 @@ static SDL_Surface *clearPix;
 
 static SDL_Surface *screen_copy;
 
-void InitSMPF(void){
-if(  GetMaxPlayers()!=6){
-xrec=(SDL_Rect *)malloc((MAZE_W * (MAZE_H + 3) + STAT_W * 4)*sizeof(SDL_Rect));
-}else{
-xrec=(SDL_Rect *)malloc((MAZE_W * (MAZE_H + 2) + STAT_W * 4)*sizeof(SDL_Rect));
-
-}
-
-}
-
 /*
  *
  */
 XBBool
 InitPixmap (void)
 {
-
 	SDL_Surface *temp;
+
+	if (GetMaxPlayers() != 6) {
+		xrec = malloc((MAZE_W * (MAZE_H + 3) + STAT_W * 4)*sizeof(SDL_Rect));
+	}else{
+		xrec = malloc((MAZE_W * (MAZE_H + 2) + STAT_W * 4)*sizeof(SDL_Rect));		
+	}
+
+	xrecMax = xrec;
+
 	temp =
 		ReadCchPixmap (imgPathMisc, imgFileTitle, COLOR_BLACK, COLOR_GRAY_75, COLOR_MIDNIGHT_BLUE);
 	if (!temp) {
