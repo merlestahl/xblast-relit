@@ -692,7 +692,7 @@ CreateHostItems (XBBool server)
 	int r = MENU_TOP;
 if(GetMaxPlayers()!=6){
 	r -= CELL_H;
-	for (client = 0; client < MAX_PLAYER; client++) {
+	for (client = 0; client <  GetMaxPlayers(); client++) {
 		if (client % 3 == 0) {
 			c = 5 * CELL_W / 2;
 			r += CELL_H;
@@ -704,7 +704,7 @@ if(GetMaxPlayers()!=6){
 		MenuAddTag (c - 2 * CELL_W / 2, r + 3 * CELL_H / 2, 2 * CELL_W, &playerName[client][1]);
 	}
 	CreateTeamItems ();
-}else{	for (y = 0; y < MAX_PLAYER / 2; y++) {
+}else{	for (y = 0; y < GetMaxPlayers()  / 2; y++) {
 		c = 3 * CELL_W / 2;
 		for (x = 0; x < 2; x++) {
 			hostItem[client] =
