@@ -24,7 +24,7 @@
 #define XBLAST_SDL_COLOR_PIXMAP_H
 
 extern XBBool InitPixmap (void);
-
+extern void InitSMPF(void);
 #endif
 /*
  * ende of file sdl_pixmap.h

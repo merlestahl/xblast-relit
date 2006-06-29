@@ -100,7 +100,6 @@ static DBToInt convHostTable[XBPH_NUM + 1] = {
 	{"Client3", XBPH_Client3,},
 	{"Client4", XBPH_Client4,},
 	{"Client5", XBPH_Client5,},
-#ifdef SMPF
 	{"Client6", XBPH_Client6,},
 	{"Client7", XBPH_Client7,},
 	{"Client8", XBPH_Client8,},
@@ -111,7 +110,6 @@ static DBToInt convHostTable[XBPH_NUM + 1] = {
 	{"Client13", XBPH_Client13,},
 	{"Client14", XBPH_Client14,},
 	{"Client15", XBPH_Client15,},
-#endif
 	{"Demo", XBPH_Demo,},
 	{"Local", XBPH_Local,},
 	{"None", XBPH_None,},

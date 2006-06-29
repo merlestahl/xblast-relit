@@ -130,11 +130,13 @@ GUI_DrawBlock (int x, int y, int block)
 	assert (x >= 0);
 	assert (x < MAZE_W);
 	assert (y >= 0);
-#ifdef SMPF
-	assert (y < MAZE_H + 4);
-#else
+
+if(GetMaxPlayers()==6){
 	assert (y < MAZE_H + 3);
-#endif
+}else{
+	assert (y < MAZE_H + 4);
+
+}
 	assert (block >= -1);
 	assert (block < MAX_TILE);
 
@@ -355,11 +357,11 @@ GUI_DrawScoreBlock (int x, int y, int block)	// SMPF
 	assert (pixScore[block] != NULL);
 
 	Rect.x = x * GetStatWidth();
-#ifdef SMPF
+if(GetMaxPlayers()!=6){
 	Rect.y = MAZE_H * GetBlockHeight() + y * GetStatHeight();
-#else
+}else{
 	Rect.y = MAZE_H * GetBlockHeight();
-#endif
+}
 	Rect.w = pixScore[block]->w;
 	Rect.h = pixScore[block]->h;
 
@@ -380,11 +382,11 @@ GUI_DrawTimeLed (int x, int block)
 	assert (pixLeds[block] != NULL);
 
 	Rect.x = x * GetLedWidth();
-#ifdef SMPF
+if(  GetMaxPlayers()!=6){
 	Rect.y = MAZE_H * GetBlockHeight() + GetStatHeight() * 2;
-#else
+}else{
 	Rect.y = MAZE_H * GetBlockHeight() + GetStatHeight();
-#endif
+}
 	Rect.w = pixLeds[block]->w;
 	Rect.h = pixLeds[block]->h;
 

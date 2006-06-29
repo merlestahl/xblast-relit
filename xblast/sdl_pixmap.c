@@ -38,11 +38,7 @@
  */
 
 /* Changed by VVL (Chat) 12/11/99 */
-#ifdef SMPF
-static SDL_Rect xrec[MAZE_W * (MAZE_H + 3) + STAT_W * 4];
-#else
-static SDL_Rect xrec[MAZE_W * (MAZE_H + 2) + STAT_W * 4];
-#endif
+static SDL_Rect *xrec;
 int counter = 0;
 static SDL_Rect *xrecMax = xrec;
 
@@ -61,6 +57,16 @@ static SDL_Surface *clearPix;
 */
 
 static SDL_Surface *screen_copy;
+
+void InitSMPF(void){
+if(  GetMaxPlayers()!=6){
+xrec=(SDL_Rect *)malloc((MAZE_W * (MAZE_H + 3) + STAT_W * 4)*sizeof(SDL_Rect));
+}else{
+xrec=(SDL_Rect *)malloc((MAZE_W * (MAZE_H + 2) + STAT_W * 4)*sizeof(SDL_Rect));
+
+}
+
+}
 
 /*
  *
@@ -172,11 +178,14 @@ GUI_AddStatRectangle (int x, int y)
 void
 GUI_AddChatRectangle (int x, int y)
 {
-#ifdef SMPF
-	int i = 2;
-#else
-	int i = 1;
-#endif
+  int i;
+  if(GetMaxPlayers()==6){
+    i=1;
+  }
+  else{
+    i=2;
+  }
+	
 	int j;
 	j = MAZE_W * (MAZE_H + 1) + STAT_W * 4;
 	xrecMax->h = i * GetStatHeight() + GetBlockHeight() + 8;
@@ -212,11 +221,7 @@ AddTilesRectangle (int x, int y)
 void
 GUI_AddTilesRectangle (int x, int y)
 {
-#ifdef SMPF
 	int i = 0;
-#else
-	int i = 0;
-#endif
 	xrecMax->h = i * GetStatHeight();
 	xrecMax->x = x * GetStatWidth();
 	xrecMax->y = (MAZE_H + i) * GetBlockHeight();

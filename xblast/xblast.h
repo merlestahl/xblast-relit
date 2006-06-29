@@ -104,11 +104,9 @@
 #define ABS(a)   ( (a)>=0 ? (a) : (-(a)) )
 
 /* how may player are maximum */
-#ifdef SMPF
 #define MAX_PLAYER 16
-#else
-#define MAX_PLAYER 6
-#endif
+extern int GetMaxPlayers(void);
+extern void SetMaxPlayers(int x);
 
 /* Number of players in intro */
 #define NUM_AUDIENCE 6

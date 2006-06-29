@@ -719,13 +719,13 @@ echo X"$0" |
   	  /^X\(\/\).*/{ s//\1/; q; }
   	  s/.*/./; q'`
   srcdir=$ac_confdir
-  if test ! -r $srcdir/$ac_unique_file; then
+  if test ! -r "$srcdir/$ac_unique_file"; then
     srcdir=..
   fi
 else
   ac_srcdir_defaulted=no
 fi
-if test ! -r $srcdir/$ac_unique_file; then
+if test ! -r "$srcdir/$ac_unique_file"; then
   if test "$ac_srcdir_defaulted" = yes; then
     { echo "$as_me: error: cannot find sources ($ac_unique_file) in $ac_confdir or .." >&2
    { (exit 1); exit 1; }; }
@@ -734,7 +734,7 @@ if test ! -r $srcdir/$ac_unique_file; then
    { (exit 1); exit 1; }; }
   fi
 fi
-(cd $srcdir && test -r ./$ac_unique_file) 2>/dev/null ||
+(cd $srcdir && test -r "./$ac_unique_file") 2>/dev/null ||
   { echo "$as_me: error: sources are in $srcdir, but \`cd $srcdir' does not work" >&2
    { (exit 1); exit 1; }; }
 srcdir=`echo "$srcdir" | sed 's%\([^\\/]\)[\\/]*$%\1%'`
@@ -862,7 +862,6 @@ Optional Features:
   --disable-sdltest       Do not try to compile and run a test SDL program
   --enable-admin, data will be installed (and can be only started from) $prefix/share/games/XBlast-TNT/
   --enable-sound, enable compilation of xbsndsrv!
-  --enable-mini, enable compilation with -DMINI!
   --enable-nat, enable compilation with -DDEBUG_NAT!
   --enable-SMPF, enable compilation with -DSMPF (for 16 players)!
 
@@ -8763,22 +8762,6 @@ if test x$xbsndsrv = xtrue ; then
   CFLAGS="$CFLAGS -DXBLAST_SOUND"
 fi
 
-# Check whether --enable-mini or --disable-mini was given.
-if test "${enable_mini+set}" = set; then
-  enableval="$enable_mini"
-
-case "${enableval}" in
-  yes) CFLAGS="$CFLAGS -DMINI_XBLAST"
-  mini=true;;
-  no) mini=false  ;;
-  *) { { echo "$as_me:$LINENO: error: bad value ${enableval} for --enable-mini" >&5
-echo "$as_me: error: bad value ${enableval} for --enable-mini" >&2;}
-   { (exit 1); exit 1; }; } ;;
-esac
-else
-  mini=false
-fi;
-
 # Check whether --enable-nat or --disable-nat was given.
 if test "${enable_nat+set}" = set; then
   enableval="$enable_nat"
@@ -11201,7 +11184,6 @@ else
 	echo "selected GUI is      X11"
 fi
 echo "enable sound:        $xbsndsrv"
-echo "mini compilation:    $mini"
 echo "nat compilation:     $nat"
 echo "SMPF compilation:    $smpf"
 echo "datadir:             $game_datadir"

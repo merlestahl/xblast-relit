@@ -49,7 +49,6 @@ typedef enum
 	XBPH_Client3,
 	XBPH_Client4,
 	XBPH_Client5,
-#ifdef SMPF
 	XBPH_Client6,
 	XBPH_Client7,
 	XBPH_Client8,
@@ -60,7 +59,6 @@ typedef enum
 	XBPH_Client13,
 	XBPH_Client14,
 	XBPH_Client15,
-#endif
 	XBPH_Central,
 	/* no new elements after this line */
 	XBPH_NUM

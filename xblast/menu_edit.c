@@ -1556,16 +1556,16 @@ CreateMapMenu (void *par)
 	int j, p;
 	BMRectangle get_box = {
 		2 * GetStatWidth() / 12,
-#ifdef SMPF
-		93 * GetStatHeight() / 6,
-#else
 		87 * GetStatHeight() / 6,
 
-#endif
 		GetStatWidth() * 16, 2 * GetStatHeight() / 3,
 	};
 	char *msg = "Select a block above and put on the maze!";
 
+
+if(GetMaxPlayers()!=6){
+  get_box.y=93 * GetStatHeight() / 6;
+}
 	// unload menu bg tiles, load map tiles
 	SetXBEditMapMode (XBTrue);
 	MenuUnloadTiles ();

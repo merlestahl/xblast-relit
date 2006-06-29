@@ -251,12 +251,10 @@ GUI_AddChatRectangle (int x, int y)
 	RECT rect;
 	rect.left = x * GetStatWidth();
 	rect.right = GetStatWidth() * (x + 1);
-#ifdef SMPF
 	i = 0;
+if(  GetMaxPlayers()!=6){
 	j = 3;
-#else
-	i = 0;
-#endif
+}
 	rect.top = (MAZE_H + j) * GetBlockHeight() + i * GetStatHeight() + GetLedHeight() + 8;
 	rect.bottom = (MAZE_H + j) * GetBlockHeight() + (i + 1) * GetStatHeight() + GetLedHeight() + 8;
 	//  Dbg_Out("add rect1 %i %i %i %i\n",rect.left ,rect.right ,rect.top ,rect.bottom );
@@ -273,12 +271,8 @@ GUI_AddTilesRectangle (int x, int y)
 	RECT rect;
 	rect.left = x * GetStatWidth();
 	rect.right = GetStatWidth() * (x + 1);
-#ifdef SMPF
 	i = 0;
 	j = 0;
-#else
-	i = 0;
-#endif
 	rect.top = (MAZE_H + j) * GetBlockHeight() + i * GetStatHeight() + GetLedHeight() + 8;
 	rect.bottom = (MAZE_H + j) * GetBlockHeight() + (i + 1) * GetStatHeight() + GetLedHeight() + 8;
 	//  Dbg_Out("add rect1 %i %i %i %i\n",rect.left ,rect.right ,rect.top ,rect.bottom );

@@ -150,11 +150,12 @@ int GetPixH(void)
 }
 int GetScoreH(void)
  {
-#ifdef SMPF
+
+if(GetMaxPlayers()!=6){
   return (GetStatHeight()*3+GetLedHeight());
-#else
+}else{
 return (GetStatHeight()*2+GetLedHeight());
-#endif
+}
 }
 void
 SetXBMapMode (XBBool mode)
@@ -648,23 +649,26 @@ void
 MarkMaze (int x1, int y1, int x2, int y2)
 {
 	int x, y;
+	int max;
 
-#ifdef SMPF
-	for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H + 3); y++) {
-#else
-	for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H + 2); y++) {
-#endif
+
+if(GetMaxPlayers()!=6){
+  max=3;
+
+	}else{
+	  max= 2;
+	}
+
+	for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H +max); y++) {
+	
 		if (y < MAZE_H) {
 			for (x = MAX (x1, 0); x <= MIN (x2, MAZE_W - 1); x++) {
 				redrawMaze[y] |= (1 << x);
 			}
 		}
-#ifdef SMPF
+
 		/* Added by VVL (Chat) 12/11/99 : Begin */
-		else if (y == MAZE_H + 3) {
-#else
-		else if (y == MAZE_H + 2) {
-#endif
+		else if (y == MAZE_H + max) {
 			for (x = MAX (x1, 0); x <= MIN (x2, STAT_W - 1); x++) {
 				redrawChat |= (1 << x);
 				//  redrawStat[y-MAZE_H] |= (1<<x);

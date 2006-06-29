@@ -153,11 +153,11 @@ GUI_DrawBlock (int x, int y, int block)
 	assert (x >= 0);
 	assert (x < MAZE_W);
 	assert (y >= 0);
-#ifdef SMPF
+if(  GetMaxPlayers()!=6){
 	assert (y < MAZE_H + 4);
-#else
+}else{
 	assert (y < MAZE_H + 3);
-#endif
+}
 	assert (block >= -1);
 	assert (block < MAX_TILE);
 
@@ -414,13 +414,15 @@ GUI_DrawTimeLed (int x, int block)
 
 	oldSrc = SelectObject (hdcSrc, pixLeds[block]);
 	oldDst = SelectObject (hdcDst, pix);
-#ifdef SMPF
+
+if(  GetMaxPlayers()!=6){
+
 	BitBlt (hdcDst, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight() * 2, GetLedWidth(), GetLedHeight(),
 			hdcSrc, 0, 0, SRCCOPY);
-#else
+}else{
 	BitBlt (hdcDst, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight(), GetLedWidth(), GetLedHeight(),
 			hdcSrc, 0, 0, SRCCOPY);
-#endif
+}
 	SelectObject (hdcDst, oldDst);
 	SelectObject (hdcSrc, oldSrc);
 }								/* GUI_DrawTimeLed  */

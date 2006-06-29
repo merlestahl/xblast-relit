@@ -302,7 +302,6 @@ InsertClientAction (const CFGGamePlayers * cfgPlayers, PlayerAction * serverActi
 		case XBPH_Client5:
 			Server_GetPlayerAction (5, i, serverAction + i);
 			break;
-#ifdef SMPF
 		case XBPH_Client6:
 			Server_GetPlayerAction (6, i, serverAction + i);
 			break;
@@ -333,7 +332,6 @@ InsertClientAction (const CFGGamePlayers * cfgPlayers, PlayerAction * serverActi
 		case XBPH_Client15:
 			Server_GetPlayerAction (15, i, serverAction + i);
 			break;
-#endif
 		default:
 			break;
 		}

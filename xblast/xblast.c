@@ -28,6 +28,14 @@
 
 /* Turn debugging options on/off */
 int xblast_debug;
+int maxnumplayers=6;
+
+int GetMaxPlayers(void){
+  return maxnumplayers;
+}
+void  SetMaxPlayers(int x){
+  maxnumplayers=x;
+}
 
 /*
  * going down gracefully
@@ -63,6 +71,7 @@ static void display_usage(const char *progname)
 	printf("Options are:\n");
 	printf("  --nosound            turn sounds off\n");
 	printf("  --mini               run in a small window\n");
+	printf("  --smpf               run smpf (more than 16 players)\n");
 	printf("  --check              check all level files\n");
 	printf("  --central            start a central server\n");
 	printf("  --help               this help\n");
@@ -101,6 +110,7 @@ main (int argc, char *argv[])
 	int nsound;
 	int check;
 	int mini;
+	int smpf;
 
 #ifdef ENABLE_NLS
 	setlocale (LC_ALL, "");
@@ -112,6 +122,7 @@ main (int argc, char *argv[])
 	nsound = XBFalse;
 	check = XBFalse;
 	mini = XBFalse;
+	smpf = XBFalse;
 
 #ifndef WMS
 	while(1) {
@@ -125,6 +136,7 @@ main (int argc, char *argv[])
 			{ "help", 0, NULL, 0 },
 			{ "version", 0, NULL, 0 },
 			{ "mini", 0, &mini, XBTrue },
+			{ "smpf", 0, &smpf, XBTrue },
 			{ "debug", 0, &xblast_debug, XBTrue },
 			{ NULL, 0, NULL, 0 },
 		};
@@ -162,6 +174,12 @@ main (int argc, char *argv[])
 	  
 	  SetBaseX(4*2);
 	  SetBaseY(3*2);
+	}
+	if(smpf){
+	  SetMaxPlayers(16);
+	}
+	else{
+	  SetMaxPlayers(6);
 	}
 	SetImagesToRightSize();
 	ChangeImagesOfIntro();

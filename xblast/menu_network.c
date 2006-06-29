@@ -609,18 +609,20 @@ TeamFocus (unsigned id, unsigned player)
 	UpdatePlayerDisplay (id, player);
 }								/* TeamFocus */
 
-#ifdef SMPF
 
 /*
  * create SMPF team items in menu
  */
 static void
-CreateTeamItems ()
+CreateTeamItems (void)
 {
+	int x, y;
 	int client = 0;
 	int c = MENU_TOP;
 	int r = MENU_TOP;
 	int p;
+	
+if(GetMaxPlayers()!=6){
 	r -= CELL_H;
 	for (client = 0; client < MAX_PLAYER; client++) {
 		if (client % 3 == 0) {
@@ -639,43 +641,8 @@ CreateTeamItems ()
 			}
 		}
 	}
-}								/* CreateTeamItems */
+}else{
 
-/*
- * create SMPF host items in menu
- */
-static void
-CreateHostItems (XBBool server)
-{
-	int client = 0;
-	int c = MENU_TOP;
-	int r = MENU_TOP;
-	r -= CELL_H;
-	for (client = 0; client < MAX_PLAYER; client++) {
-		if (client % 3 == 0) {
-			c = 5 * CELL_W / 2;
-			r += CELL_H;
-		}
-		else {
-			c += 4 * CELL_W;
-		}
-		MenuAddTag (c - 2 * CELL_W / 2, r + 2 * CELL_H / 2, 2 * CELL_W, &playerName[client][0]);
-		MenuAddTag (c - 2 * CELL_W / 2, r + 3 * CELL_H / 2, 2 * CELL_W, &playerName[client][1]);
-	}
-	CreateTeamItems ();
-}								/* CreateHostItems */
-
-#else
-
-/*
- * create team items in menu, non-SMPF
- */
-static void
-CreateTeamItems (void)
-{
-	int x, y;
-	int client = 0;
-	int p, c, r = MENU_TOP;
 	for (y = 0; y < 3; y++) {
 		c = 3 * CELL_W / 2;
 		for (x = 0; x < 2; x++) {
@@ -693,7 +660,9 @@ CreateTeamItems (void)
 		}
 		r += 2 * CELL_H;
 	}
+}
 }								/* CreateTeamItems */
+
 
 /*
  * focus changed to host item, non-SMPF
@@ -710,16 +679,32 @@ HostFocus (unsigned id)
 	}
 }								/* HostFocus */
 
+
 /*
- * create host items in menu, non-SMPF
+ * create SMPF host items in menu
  */
 static void
 CreateHostItems (XBBool server)
 {
-	int x, y;
-	unsigned client = 0;
-	int c, r = MENU_TOP;
-	for (y = 0; y < MAX_PLAYER / 2; y++) {
+  int x,y;
+	int client = 0;
+	int c = MENU_TOP;
+	int r = MENU_TOP;
+if(GetMaxPlayers()!=6){
+	r -= CELL_H;
+	for (client = 0; client < MAX_PLAYER; client++) {
+		if (client % 3 == 0) {
+			c = 5 * CELL_W / 2;
+			r += CELL_H;
+		}
+		else {
+			c += 4 * CELL_W;
+		}
+		MenuAddTag (c - 2 * CELL_W / 2, r + 2 * CELL_H / 2, 2 * CELL_W, &playerName[client][0]);
+		MenuAddTag (c - 2 * CELL_W / 2, r + 3 * CELL_H / 2, 2 * CELL_W, &playerName[client][1]);
+	}
+	CreateTeamItems ();
+}else{	for (y = 0; y < MAX_PLAYER / 2; y++) {
 		c = 3 * CELL_W / 2;
 		for (x = 0; x < 2; x++) {
 			hostItem[client] =
@@ -736,9 +721,10 @@ CreateHostItems (XBBool server)
 		r += 2 * CELL_H;
 	}
 	CreateTeamItems ();
+}
 }								/* CreateHostItems */
 
-#endif
+
 
 /*
  * handle network event "game config", client or server
@@ -1005,9 +991,10 @@ ButtonServerStart (void *par)
 			if (Network_HostIsIn (id)) {
 				max = Network_HostPlayerMax (id);
 				if (max < cfg.players.num) {
-#ifndef SMPF
+
+if(GetMaxPlayers()==6){
 					Server_ReceiveHostStateReq (0, id, XBHS_Out);
-#endif
+}
 					fprintf (stdout, "host #%u handles at most %u players\n", id, max);
 					fail++;
 				}

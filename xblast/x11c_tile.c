@@ -126,11 +126,11 @@ GUI_DrawBlock (int x, int y, int block)
 	assert (x >= 0);
 	assert (x < MAZE_W);
 	assert (y >= 0);
-#ifdef SMPF
+if(  GetMaxPlayers()!=6){
 	assert (y < MAZE_H + 4);
-#else
+}else{
 	assert (y < MAZE_H + 3);
-#endif
+}
 	assert (block >= -1);
 	assert (block < MAX_TILE);
 
@@ -352,13 +352,15 @@ GUI_DrawTimeLed (int x, int block)
 	assert (pixLeds[block] != None);
 
 	XSetTile (dpy, gcDrawBlock, pixLeds[block]);
-#ifdef SMPF
+
+
+if(  GetMaxPlayers()!=6){
 	XFillRectangle (dpy, pix, gcDrawBlock, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight() * 2,
 					GetLedWidth(), GetLedHeight());
-#else
+}else{
 	XFillRectangle (dpy, pix, gcDrawBlock, x * GetLedWidth(), MAZE_H * GetBlockHeight() + GetStatHeight(),
 					GetLedWidth(), GetLedHeight());
-#endif
+}
 }								/* GUI_DrawTimeLed  */
 
 /*

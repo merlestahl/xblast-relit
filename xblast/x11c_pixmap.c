@@ -34,12 +34,9 @@
  */
 //static XRectangle  xrec[MAZE_W*MAZE_H + STAT_W*STAT_H];
 /* Changed by VVL (Chat) 12/11/99 */
-#ifdef SMPF
-static XRectangle xrec[MAZE_W * (MAZE_H + 2) + STAT_W * 4];
-#else
-/* Added by Fouf on 01/19/00 15:44:43 */ static XRectangle xrec[MAZE_W * (MAZE_H + 1) + STAT_W * 4];
-#endif
-static XRectangle *xrecMax = xrec;
+/* Added by Fouf on 01/19/00 15:44:43 */ 
+static XRectangle *xrec;
+static XRectangle *xrecMax ;
 /* fading */
 static int fadeMax;				/* maximum y coordinate */
 static int fadeStep;			/* step width between lines */
@@ -54,7 +51,14 @@ InitPixmap (void)
 {
 	XGCValues xgcv;
 	const CFGColor *cfgColor;
+if(  GetMaxPlayers()!=6){
+xrec=(XRectangle*)malloc(sizeof(XRectangle)*(MAZE_W * (MAZE_H + 2) + STAT_W * 4));
+}else{
+xrec=(XRectangle*)malloc(sizeof(XRectangle)*(MAZE_W * (MAZE_H + 1) + STAT_W * 4));
 
+
+	  }
+ xrecMax=xrec;
 	cfgColor = GetColorConfig ();
 	assert (cfgColor != NULL);
 	/* where to draw pixmap */
@@ -131,11 +135,12 @@ GUI_AddStatRectangle (int x, int y)
 void
 GUI_AddChatRectangle (int x, int y)
 {
-#ifdef SMPF
-	int i = 2;
-#else
-	int i = 1;
-#endif
+	int i ;
+if(  GetMaxPlayers()!=6){
+  i=2;
+}else{
+  i=1;
+}
 	xrecMax->height = i * GetStatHeight() + GetBlockHeight() + 8;
 	xrecMax->x = x * GetStatWidth();
 	xrecMax->y = (MAZE_H + i) * GetBlockHeight();
@@ -158,11 +163,7 @@ GUI_AddChatRectangle (int x, int y)
 void
 GUI_AddTilesRectangle (int x, int y)
 {
-#ifdef SMPF
 	int i = 0;
-#else
-	int i = 0;
-#endif
 	xrecMax->height = i * GetStatHeight();
 	xrecMax->x = x * GetStatWidth();
 	xrecMax->y = (MAZE_H + i) * GetBlockHeight();

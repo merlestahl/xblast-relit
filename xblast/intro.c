@@ -27,9 +27,7 @@
  * local constants
  */
 #ifdef WMS
-#ifdef SMPF
 #define M_PI 3.14159265358979323846f
-#endif
 #endif
 
 #define TIMEOUT_GAME_INTRO  10
@@ -67,9 +65,7 @@ typedef struct
  * local variables
  */
 static BMPosition scorePos[MAX_PLAYER];
-#ifndef SMPF
 static BMPosition namePos[MAX_PLAYER];
-#endif
 /* audience */
 static int numAudience = 0;
 static BMAudience audience[MAX_AUDIENCE];
@@ -560,15 +556,15 @@ void
 InitScoreBoard (int numPlayers, int numWins)
 {
 	int i, j, x, y;
-#ifndef SMPF
 	int yStart, yStep;
-#endif
 	int yAudience, xStart;
 
 	/* determine start pos */
-#ifdef SMPF
-	yAudience = 3;
-#else
+	if(GetMaxPlayers()!=6){
+
+	  yAudience = 3;
+	}
+	else{
 	switch (numPlayers) {
 	case 2:
 		yStart = 5;
@@ -596,7 +592,7 @@ InitScoreBoard (int numPlayers, int numWins)
 		yAudience = 1;
 		break;
 	}
-#endif
+	}
 	/* fill map */
 	for (y = 0; y < yAudience; y++) {
 		for (x = 0; x < MAZE_W; x++) {
@@ -609,7 +605,10 @@ InitScoreBoard (int numPlayers, int numWins)
 			mapScoreBoard[x][y] = 6;
 		}
 	}
-#ifndef SMPF
+
+
+	if(GetMaxPlayers()==6){
+
 	/* draw podests */
 	for (i = 0; i < numPlayers; i++) {
 		/* higher part */
@@ -634,7 +633,7 @@ InitScoreBoard (int numPlayers, int numWins)
 		namePos[i].x = GetBlockWidth() / 4;
 		namePos[i].y = (yStart + yStep * i + 1) * GetBlockHeight() + 3 * GetBaseY() / 2;
 	}
-#endif
+	}
 	/* load additional sprites for audience */
 	for (i = numPlayers; i < NUM_AUDIENCE; i++) {
 		const CFGPlayerGraphics *gfx = DefaultPlayerGraphics (i % NUM_DEFAULT_PLAYERS);
@@ -885,29 +884,29 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 	int numTrophies = 0;
 	XBBool result = XBTrue;
 	Sprite *trophy[MAX_PLAYER * MAX_VICTORIES];
-#ifndef SMPF
 	Sprite *name[MAX_PLAYER];
-#endif
 	int winningTeam = 0;
 	/* load score board map */
 	ResetInfo ();
 	ConfigScoreGraphics (graphicsScoreBoard);
 	ConfigScoreMap (mapScoreBoard);
-	/* draw maze in pximap */
+	/* draw maze in pixmap */
 	DrawMaze ();
 	ResetStatusBar (playerStat, N_("Scoreboard"), XBFalse);
 	for (i = 0, ps = playerStat; i < numPlayers; i++, ps++) {
-#ifdef SMPF
+
+	if(GetMaxPlayers()!=6){
 		ps->x =
 			(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixW() / 2 -
 						GetBlockWidth() / 2);
 		ps->y =
 			(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixH() / 2 -
 						GetBlockHeight() / 2);
-#else
+	}
+	else{
 		ps->x = scorePos[i].x;
 		ps->y = scorePos[i].y;
-#endif
+	}
 		/* draw player sprites */
 		MoveSprite (ps->sprite, ps->x, ps->y);
 		SetSpriteMode (ps->sprite, SPM_MAPPED);
@@ -925,25 +924,27 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 		}
 		n = (n > ps->victories) ? n : ps->victories;
 		/* draw "score" bombs */
-#ifndef SMPF
-		for (j = 0; j < ps->victories; j++) {
-			trophy[numTrophies++] =
-				CreateBombSprite (BB_NORMAL, (6 + j) * GetBlockWidth(), ps->y + GetBlockHeight(), 0,
-								  SPM_MAPPED);
-		}
-		/* draw player names */
-		name[i] =
-			CreateTextSprite (p_string[i].name, namePos[i].x, namePos[i].y, GetScoreNameWidth(),
-							  GetScoreNameHeight(), FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
-#endif
+		if(GetMaxPlayers()==6){
+		  for (j = 0; j < ps->victories; j++) {
+		    trophy[numTrophies++] =
+		      CreateBombSprite (BB_NORMAL, (6 + j) * GetBlockWidth(), ps->y + GetBlockHeight(), 0,
+					SPM_MAPPED);
+		  }
+		  /* draw player names */
+		  name[i] =
+		    CreateTextSprite (p_string[i].name, namePos[i].x, namePos[i].y, GetScoreNameWidth(),
+				      GetScoreNameHeight(), FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
+		
+}
 	}
-#ifdef SMPF
-	for (j = 0; j < n; j++) {
-		trophy[numTrophies++] =
-			CreateBombSprite (BB_NORMAL, (j - n / 2) * GetBlockWidth() + GetBlockWidth() * MAZE_W / 2,
-							  GetBlockHeight() * (MAZE_H - 2) + GetBlockHeight() / 2, 0, SPM_MAPPED);
+
+		if(GetMaxPlayers()!=6){
+	  for (j = 0; j < n; j++) {
+	    trophy[numTrophies++] =
+	      CreateBombSprite (BB_NORMAL, (j - n / 2) * GetBlockWidth() + GetBlockWidth() * MAZE_W / 2,
+				GetBlockHeight() * (MAZE_H - 2) + GetBlockHeight() / 2, 0, SPM_MAPPED);
+	  }
 	}
-#endif
 	/* now show audience */
 	for (i = 0, ps = playerStat; i < numPlayers; i++, ps++) {
 		if (ps->team == lastTeam) {
@@ -971,12 +972,12 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 		assert (trophy[i] != NULL);
 		DeleteSprite (trophy[i]);
 	}
-#ifndef SMPF
+	if(GetMaxPlayers()==6){
 	for (i = 0; i < numPlayers; i++) {
 		assert (name[i] != NULL);
 		DeleteSprite (name[i]);
 	}
-#endif
+	}
 	HideAudience ();
 	FinishLevelGraphics ();
 	ClearRedrawMap ();
@@ -1062,25 +1063,29 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 		break;
 	}
 	/* winners */
-#ifndef SMPF
+
+	if(GetMaxPlayers()==6){
 	for (x = xStart - 1; x <= xStart + xStep * (n - 1) + 1; x++) {
 		/* winner position */
 		mapScoreBoard[x][6] = 0;
 		mapScoreBoard[x][7] = 0;
 		mapScoreBoard[x][8] = 1;
 	}
-#endif
+	}
 	for (x = xStart, i = 0; i < n; i++) {
 		/* draw big podests */
 		scorePos[i].x = x * GetBlockWidth();
-#ifdef SMPF
+
+	if(GetMaxPlayers()!=6){
+
 		scorePos[i].y = 7 * GetBlockHeight() + 0 * GetBaseY();
-#else
+	}else{
 		scorePos[i].y = 4 * GetBlockHeight() + 6 * GetBaseY();
-#endif
+	}
 		x += xStep;
 	}
-#ifdef SMPF
+
+	if(GetMaxPlayers()!=6){
 	for (i = 0, j = 0, ps = playerStat; i < numPlayers; ps++, i++) {
 		if (ps->team != lastTeam) {
 			scorePos[j + n].x =
@@ -1092,7 +1097,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 			j++;
 		}
 	}
-#else
+	}else{
 	s = s / 2;
 	for (i = 0, j = 0, ps = playerStat; i < numPlayers; ps++, i++) {
 		if (ps->team != lastTeam) {
@@ -1110,7 +1115,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 			j++;
 		}
 	}
-#endif
+	}
 	ResetInfo ();
 	ConfigScoreGraphics (graphicsScoreBoard);
 	ConfigScoreMap (mapScoreBoard);
@@ -1153,12 +1158,12 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 		MoveSprite (ps->sprite, ps->x, ps->y);
 		SetSpriteMode (ps->sprite, SPM_MAPPED);
 	}
-#ifndef SMPF
+if(GetMaxPlayers()==6){
 	name =
 		CreateTextSprite (totalName, (30 - (n * 3)) * GetBlockWidth() / 4, 49 * GetBlockHeight() / 6,
 						  n * 3 * GetBlockWidth() / 2, 2 * GetBlockHeight() / 3,
 						  FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
-#endif
+}
 	/* display message */
 	assert (msg != NULL);
 	ResetStatusBar (playerStat, msg, XBFalse);

@@ -39,29 +39,21 @@
 static int numPlayer;
 
 static int gameNext, timeLed;
-static int faceUsed[MAX_PLAYER];
-static int numUsed[MAX_PLAYER];
+static int *faceUsed;
+static int *numUsed;
 
-#ifdef SMPF
 /* SMPF - create 2D arrays x and y pos, current values are all y = 0
    new facePos y = 1, x = 0 2 4 6 8 10 12 14 16 18 and numPos facePos.x + 1
    for this to work adjust SetScoreBlock (status.c) and 
    GUI_DrawScoreBlock(x11c_tile.c), make sure the XFillRectangle call is correct!! */
-
-static const int facePos[MAX_PLAYER] = {
+static  int *facePos;
+static const int facePostmp[16] = {
 	0, 2, 4, 14, 16, 18, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18
 };
-static const int numPos[MAX_PLAYER] = {
+static  int *numPos;
+static const int numPostmp[16] = {
 	1, 3, 5, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39
 };
-#else
-static const int facePos[MAX_PLAYER] = {
-	0, 2, 4, 14, 16, 18,
-};
-static const int numPos[MAX_PLAYER] = {
-	1, 3, 5, 15, 17, 19,
-};
-#endif
 
 /* variables for message queue */
 static const char *defaultMessage;
@@ -96,33 +88,20 @@ static BMRectangle statusBox = {
 };								/* Added by VVL (Chat) 12/11/99 : Begin */
 static BMRectangle get_box = {
 	2 ,
-#ifdef SMPF
-	93 ,
-#else
 	87 ,
 
-#endif
 	116, 2 ,
 };
 static BMRectangle chat_box = {
 	121 ,
-#ifdef SMPF
-	93 ,
-#else
 	87 ,
-
-#endif
 	116, 2 ,
 };
 
 /* Added by VVL (Chat) 12/11/99 : End */
 
 /* status board number boxes */
-#ifdef SMPF
 static BMRectangle statusNumberBox[STAT_W * 2] = {
-#else
-static BMRectangle statusNumberBox[STAT_W] = {
-#endif
 	{1 , 79 ,  - 1, 4 },
 	{13 , 79 ,-1, 4 },
 	{25 , 79 ,-1, 4 },
@@ -143,7 +122,6 @@ static BMRectangle statusNumberBox[STAT_W] = {
 	{205 , 79 ,-1, 4 },
 	{217 , 79 ,-1, 4 },
 	{229 , 79 ,-1, 4 },
-#ifdef SMPF
 	{1 , 85 ,-1, 4 },
 	{13 , 85 ,-1, 4 },
 	{25 , 85 ,-1, 4 },
@@ -164,16 +142,11 @@ static BMRectangle statusNumberBox[STAT_W] = {
 	{205 , 85 ,-1, 4 },
 	{217 , 85 ,-1, 4 },
 	{229 , 85 ,-1, 4 },
-#endif
 };
 
 /* victory boxes, mab */
 
-#ifdef SMPF
 static BMRectangle statusNumberBox2[STAT_W * 2] = {
-#else
-static BMRectangle statusNumberBox2[STAT_W] = {
-#endif
 	{1 , 79 , 1,
 	 2 },
 	{13 , 79 , 1,
@@ -214,7 +187,6 @@ static BMRectangle statusNumberBox2[STAT_W] = {
 	 2 },
 	{229 , 79 , 1,
 	 2 },
-#ifdef SMPF
 	{1 , 85 , 1, 2 },
 	{13 , 85 , 1, 2 },
 	{25 , 85 , 1, 2 },
@@ -235,21 +207,35 @@ static BMRectangle statusNumberBox2[STAT_W] = {
 	{205 , 85 , 1, 2 },
 	{217 , 85 , 1, 2 },
 	{229 , 85 , 1, 2 },
-#endif
 };
 
 /*
  *
  */
+
 void ChangeImagesOfStatus(void){
   int i=0;
   int smpf=STAT_W;
-#ifdef SMPF
-  int max=STAT_W*2;
-#else
-  int max=STAT_W;
-#endif
+  int max;
   
+ faceUsed=malloc(GetMaxPlayers()*sizeof(int));
+ numUsed=malloc(GetMaxPlayers()*sizeof(int));
+ facePos=malloc(GetMaxPlayers()*sizeof(int));
+ numPos=malloc(GetMaxPlayers()*sizeof(int));
+ for(i=0;i<GetMaxPlayers();i++){
+   facePos[i]=facePostmp[i];
+   numPos[i]=numPostmp[i];
+ }
+
+if(  GetMaxPlayers()!=6){
+max=STAT_W*2;
+ get_box.x=93;
+chat_box.x=93;
+}else{
+max=STAT_W;
+
+}
+
   statusBox.x=statusBox.x*GetStatWidth()/12;
   statusBox.y=statusBox.y*GetStatHeight()/6;
   statusBox.w=statusBox.w*GetStatWidth()/12;
@@ -294,9 +280,9 @@ ClearStatusBar (int tile1, int tile2)
 		GUI_DrawBlock (x, MAZE_H, tile1);
 		GUI_DrawBlock (x, MAZE_H + 1, tile2);
 		GUI_DrawBlock (x, MAZE_H + 2, tile2);
-#ifdef SMPF
+if(GetMaxPlayers()!=6){
 		GUI_DrawBlock (x, MAZE_H + 3, tile2);
-#endif
+}
 	}
 	MarkMazeRect (0, GetPixH(), GetPixW(), GetScoreH());
 }								/* ClearStatusBar */
@@ -346,46 +332,31 @@ SetChatText (char *msg)
  *
  */
 static void
-#ifdef SMPF
 SetStatusNumber (int pos, int y, int value)
-#else
-SetStatusNumber (int pos, int value)
-#endif
 {
 	char numString[2];
 
 	numString[0] = '0' + value;
 	numString[1] = '\0';
 	GUI_DrawSimpleTextbox (numString, TEXT_ATTR_NUMBER, statusNumberBox + pos);
-#ifdef SMPF
 	//  fprintf(stderr," y1 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
+
 	MarkMazeTile (pos % 20, MAZE_H + y);	// SMPF - very carefull here!!!!!
-#else
-	MarkMazeTile (pos, MAZE_H);
-#endif
 }								/* SetStatusNumber */
 
 /*
  *
  */
 static void
-#ifdef SMPF
 SetStatusNumber2 (int pos, int y, int value)
-#else
-SetStatusNumber2 (int pos, int value)
-#endif
 {
 	char numString[2];
 
 	numString[0] = '0' + value;
 	numString[1] = '\0';
 	GUI_DrawSimpleTextbox (numString, TEXT_ATTR_SMALLNUMBER1, statusNumberBox2 + (pos));
-#ifdef SMPF
 	//  fprintf(stderr," y2 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
 	MarkMazeTile (pos % 20, MAZE_H + y);	// SMPF - very carefull here!!!!!
-#else
-	MarkMazeTile (pos, MAZE_H);
-#endif
 }								/* SetStatusNumber2, mab */
 
 /*
@@ -394,12 +365,15 @@ SetStatusNumber2 (int pos, int value)
 static void
 SetTimeLed (int x, int val)
 {
+  int j;
+  
+if(GetMaxPlayers()==6){
+  j=1;
+}else{
+  j=2;
+}
 	GUI_DrawTimeLed (x, val);
-#ifdef SMPF
-	MarkMazeTile (x / 3, MAZE_H + 2);
-#else
-	MarkMazeTile (x / 3, MAZE_H + 1);
-#endif
+	MarkMazeTile (x / 3, MAZE_H + j);
 }								/* SetTimeLed */
 
 /*
@@ -415,16 +389,12 @@ InitStatusBar (int numPlayers)
 
 	/* clear all */
 	for (p = 0; p < STAT_W; p++) {
-#ifdef SMPF
 		SetScoreBlock (p, 0, SBVoid);	// SMPF - 2D shit here see above..
 		SetScoreBlock (p, 1, SBVoid);	// SMPF - 2D shit here see above..
 		SetScoreBlock (p, 2, SBVoid);	// SMPF - 2D shit here see above..
+if(GetMaxPlayers()!=6){
 		SetScoreBlock (p, 3, SBVoid);	// SMPF - 2D shit here see above..
-#else
-		SetScoreBlock (p, 0, SBVoid);
-		SetScoreBlock (p, 1, SBVoid);
-		SetScoreBlock (p, 2, SBVoid);
-#endif
+}
 	}
 
 	/* player boxes */
@@ -434,30 +404,33 @@ InitStatusBar (int numPlayers)
 #if 0
 		SetScoreBlock (facePos[p], p);
 #endif
-#ifdef SMPF
+if(GetMaxPlayers()!=6){
 		SetScoreBlock (facePos[p], (p < 6 ? 0 : 1), faceUsed[p]);	// SMPF - 2D shit here see above..
 		SetScoreBlock (facePos[p] + 1, (p < 6 ? 0 : 1), SBTextRight);
 		SetStatusNumber (numPos[p], (p < 6 ? 0 : 1), numUsed[p]);
-#else
+}else{
+
 		SetScoreBlock (facePos[p], 0, faceUsed[p]);
 		SetScoreBlock (numPos[p], 0, SBTextRight);
-		SetStatusNumber (numPos[p], numUsed[p]);
-#endif
+		SetStatusNumber (numPos[p],0, numUsed[p]);
+}
 	}
 	/* text box */
-#ifdef SMPF
+
+
+if(GetMaxPlayers()!=6){
 	SetScoreBlock (textLeft, 0, SBTextLeft);
 	for (p = textLeft + 1; p < textRight; p++) {
 		SetScoreBlock (p, 0, SBTextMid);
 	}
 	SetScoreBlock (textRight, 0, SBTextRight);
-#else
+}else{
 	SetScoreBlock (textLeft, 0, SBTextLeft);
 	for (p = textLeft + 1; p < textRight; p++) {
 		SetScoreBlock (p, 0, SBTextMid);
 	}
 	SetScoreBlock (textRight, 0, SBTextRight);
-#endif
+}
 	/* set queue to default message */
 	defaultMessage = "";
 	numMsg = 0;
@@ -484,15 +457,17 @@ ResetStatusBar (const BMPlayer * ps, const char *msg, XBBool flag)
 	for (p = 0; p < numPlayer; p++) {
 		faceUsed[p] = SBPlayer + p;
 		numUsed[p] = flag ? ps[p].lives : ps[p].victories;
-#ifdef SMPF
+
+
+if(GetMaxPlayers()!=6){
 		SetScoreBlock (facePos[p], (p < 6 ? 0 : 1), faceUsed[p]);
 		SetStatusNumber (numPos[p], (p < 6 ? 0 : 1), numUsed[p]);
 		SetStatusNumber2 (numPos[p], (p < 6 ? 0 : 1), ps[p].victories);
-#else
+}else{
 		SetScoreBlock (facePos[p], 0, faceUsed[p]);
-		SetStatusNumber (numPos[p], numUsed[p]);
-		SetStatusNumber2 (numPos[p], ps[p].victories);
-#endif
+		SetStatusNumber (numPos[p],0, numUsed[p]);
+		SetStatusNumber2 (numPos[p],0, ps[p].victories);
+}
 	}
 	/* default message */
 	defaultMessage = msg;
@@ -537,11 +512,13 @@ ResetStatusBar (const BMPlayer * ps, const char *msg, XBBool flag)
 	gameNext = TIME_STEP;
 	timeLed = MAZE_W * 4;
 	/* mark all filled to be redrawed */
-#ifdef SMPF
+
+
+if(GetMaxPlayers()!=6){
 	MarkMaze (0, MAZE_H, MAZE_W, MAZE_H + 2);	// SMPF
-#else
+}else{
 	MarkMaze (0, MAZE_H, MAZE_W, MAZE_H + 1);
-#endif
+}
 }								/* ResetStatusBar */
 
 /*
@@ -577,22 +554,26 @@ UpdateStatusBar (const BMPlayer * ps, int game_time)
 		}
 		if (faceUsed[p] != newFace) {
 			faceUsed[p] = newFace;
-#ifdef SMPF
+
+if(GetMaxPlayers()!=6){
+
 			SetScoreBlock (facePos[p], (p < 6 ? 0 : 1), faceUsed[p]);
-#else
+}else{
 			SetScoreBlock (facePos[p], 0, faceUsed[p]);
-#endif
+}
 		}
 		/* check player lives */
 		if (numUsed[p] != ps[p].lives) {
 			numUsed[p] = ps[p].lives;
-#ifdef SMPF
+
+
+if(GetMaxPlayers()!=6){
 			SetStatusNumber (numPos[p], (p < 6 ? 0 : 1), numUsed[p]);
 			SetStatusNumber2 (numPos[p], (p < 6 ? 0 : 1), ps[p].victories);
-#else
-			SetStatusNumber (numPos[p], numUsed[p]);
-			SetStatusNumber2 (numPos[p], ps[p].victories);
-#endif
+}else{
+			SetStatusNumber (numPos[p],0, numUsed[p]);
+			SetStatusNumber2 (numPos[p],0, ps[p].victories);
+}
 		}
 	}
 	/* check leds */
