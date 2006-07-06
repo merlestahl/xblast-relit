@@ -205,6 +205,8 @@ ReadRgbPixmap (const char *path, const char *filename)
 	memcpy(temp->pixels, data, 3 * width * height);
 	SDL_UnlockSurface (temp);
 
+	free (data);
+
 	bitmap = SDL_DisplayFormat (temp);
 	assert (bitmap);
 	SDL_FreeSurface (temp);
