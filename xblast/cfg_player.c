@@ -27,7 +27,7 @@
  * global variables
  */
 static const char *defaultShape[NUM_DEFAULT_PLAYERS] = {
-	"normal", "normal", "normal", "fat", "girl", "tall",
+	"normal", "normal", "normal", "fat", "girl", "tall", "mecha"
 };
 static CFGPlayerGraphics defaultPlayerGraphics[NUM_DEFAULT_PLAYERS] = {
 	{
@@ -59,6 +59,11 @@ static CFGPlayerGraphics defaultPlayerGraphics[NUM_DEFAULT_PLAYERS] = {
 	 ATOM_INVALID,
 	 COLOR_BLACK, COLOR_TAN, COLOR_BLACK, COLOR_ORANGE,
 	 COLOR_BLACK, COLOR_ORANGE, COLOR_WHITE,
+	 },
+	{
+	 ATOM_INVALID,
+	 COLOR_DEEP_PINK, COLOR_LIGHT_SALMON, COLOR_BLACK, COLOR_GRAY_75,
+	 COLOR_ROYAL_BLUE, COLOR_RED, COLOR_WHITE,
 	 },
 };
 
@@ -102,6 +107,7 @@ static const char *defaultName[NUM_DEFAULT_PLAYERS] = {
 	"Harald",
 	"Alex",
 	"Olaf",
+	"StupidBot",
 };
 
 /* XBCC  values for administrator config */

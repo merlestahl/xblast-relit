@@ -273,7 +273,7 @@ OverrideGameConfig (void)
 	if (RetrieveGameSetup (CT_Remote, SERVERGAMECONFIG, &cfgRemote) &&
 		RetrieveGameSetup (CT_Local, atomClient, &cfgLocal)) {
 		cfgRemote.recordDemo = cfgLocal.recordDemo;
-		cfgRemote.bot = cfgLocal.bot;
+		cfgRemote.maxBots = cfgLocal.maxBots;
 		cfgRemote.beep = cfgLocal.beep;
 		cfgRemote.Music = cfgLocal.Music;
 		StoreGameSetup (CT_Remote, SERVERGAMECONFIG, &cfgRemote);

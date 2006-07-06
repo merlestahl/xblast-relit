@@ -35,7 +35,6 @@ XBAtom atomBeep;
 XBAtom atomBody;
 XBAtom atomBombClick;
 XBAtom atomBombs;
-XBAtom atomBot;
 XBAtom atomBottom;
 XBAtom atomBrowseLan;
 XBAtom atomCentral;				// XBCC
@@ -113,6 +112,7 @@ XBAtom atomLives;
 XBAtom atomLocal;
 XBAtom atomMap;
 XBAtom atomMaskBytes;
+XBAtom atomMaxBots;
 XBAtom atomMaxHosts;
 XBAtom atomMaxLocals;
 XBAtom atomMaxMaskBytes;
@@ -239,7 +239,6 @@ InitDefaultAtoms (void)
 	atomBody = GUI_StringToAtom ("body");
 	atomBombClick = GUI_StringToAtom ("bombClick");
 	atomBombs = GUI_StringToAtom ("bombs");
-	atomBot = GUI_StringToAtom ("bot");
 	atomBottom = GUI_StringToAtom ("bottom");
 	atomBrowseLan = GUI_StringToAtom ("browseLan");
 	atomServer = GUI_StringToAtom ("server");
@@ -318,6 +317,7 @@ InitDefaultAtoms (void)
 	atomLocal = GUI_StringToAtom ("local");
 	atomMap = GUI_StringToAtom ("map");
 	atomMaskBytes = GUI_StringToAtom ("maskBytes");
+	atomMaxBots = GUI_StringToAtom ("maxBots");
 	atomMaxHosts = GUI_StringToAtom ("maxHosts");
 	atomMaxLocals = GUI_StringToAtom ("maxLocals");
 	atomMaxMaskBytes = GUI_StringToAtom ("maxMaskBytes");

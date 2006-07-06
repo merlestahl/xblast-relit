@@ -33,6 +33,7 @@ typedef enum
 	XBPC_Joystick2,
 	XBPC_Joystick3,
 	XBPC_Joystick4,
+	XBPC_Bot,
 	/* no new elements after this line */
 	XBPC_NUM
 } XBPlayerControl;
@@ -114,7 +115,7 @@ typedef struct
 	XBBool recordDemo;			/* should game be saved for demo view */
 	XBTeamMode teamMode;		/* initial team mode */
 	XBBool rated;				/* rated game or not */
-	XBBool bot;					/* start in bot mode (all players) */
+	int maxBots;                /* maximum number of bots to add */
 	XBBool beep;				/* beep for new connection, game start */
 	SND_Id Music;				/* background music */
 	int recLives;				/* default recommended lives count */

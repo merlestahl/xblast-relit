@@ -873,7 +873,7 @@ InitPlayers (XBPlayerHost host, const CFGGame * cfgGame, const CFGPlayer * cfgPl
 		if (local) {
 			ps->localDisplay = cnt;
 			cnt++;
-			ps->bot = cfgGame->setup.bot;
+			ps->bot = (cfgGame->players.control[i] == XBPC_Bot);
 		}
 		else {
 			ps->localDisplay = -1;

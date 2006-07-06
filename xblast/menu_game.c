@@ -146,6 +146,29 @@ static XBComboEntryList frameRateList[] = {
 	{"100", 100, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
+/* number of bots */
+static XBComboEntryList numBotsList[] = {
+	{"0", 0, NULL, ATOM_INVALID,},
+	{"1", 1, NULL, ATOM_INVALID,},
+	{"2", 2, NULL, ATOM_INVALID,},
+	{"3", 3, NULL, ATOM_INVALID,},
+	{"4", 4, NULL, ATOM_INVALID,},
+	{"5", 5, NULL, ATOM_INVALID,},
+	{"6", 6, NULL, ATOM_INVALID,},
+#ifdef SMPF
+	{"7", 7, NULL, ATOM_INVALID,},
+	{"8", 8, NULL, ATOM_INVALID,},
+	{"9", 9, NULL, ATOM_INVALID,},
+	{"10", 10, NULL, ATOM_INVALID,},
+	{"11", 11, NULL, ATOM_INVALID,},
+	{"12", 12, NULL, ATOM_INVALID,},
+	{"13", 13, NULL, ATOM_INVALID,},
+	{"14", 14, NULL, ATOM_INVALID,},
+	{"15", 15, NULL, ATOM_INVALID,},
+	{"16", 16, NULL, ATOM_INVALID,},
+#endif
+	{NULL, 0, NULL, ATOM_INVALID,},
+};
 
 #ifdef DEBUG_TEAM
 static XBComboEntryList teamModeList[] = {
@@ -293,6 +316,7 @@ StoreGameConfig (XBAtom atom)
 {
 	int i, j;
 	CFGGamePlayers gamePlayers;
+	int num_bots;
 
 	/* copy players */
 	for (i = 0, j = 0; i < NUM_LOCAL_PLAYER; i++) {
@@ -305,6 +329,21 @@ StoreGameConfig (XBAtom atom)
 		}
 	}
 	gamePlayers.num = j;
+
+	/* Add the bots */
+	num_bots = NUM_LOCAL_PLAYER - j;
+	if (num_bots > gameSetup.maxBots)
+		num_bots = gameSetup.maxBots;
+
+	for (i=j; i < j+num_bots; i++) {
+		gamePlayers.player[i] = GUI_StringToAtom ("StupidBot");
+		gamePlayers.control[i] = XBPC_Bot;
+		gamePlayers.host[i] = XBPH_Local;
+		gamePlayers.team[i] = XBPT_None;
+	}
+
+	gamePlayers.num += num_bots;
+
 #ifdef DEBUG_TEAM
 	gameSetup.teamMode = XBTM_None;
 	AssignRandomTeams (gameSetup.teamMode, gamePlayers.num, gamePlayers.team);
@@ -491,7 +530,7 @@ PollStartGame (void *par)
 			numOK = (numPlayers >= 3);
 			break;
 		default:
-			numOK = (numPlayers >= 2);
+			numOK = ((numPlayers+gameSetup.maxBots) >= 2);
 			break;
 		}
 	}
@@ -551,10 +590,13 @@ CreateSetupItems (int x, CFGGameSetup * gameSetup, XBBool networkGame)
 					 waitInfoList);
 	MenuAddComboBool (x, MENU_ROW (5), 5 * CELL_W, N_("Record Demo:"), 2 * CELL_W,
 					  &gameSetup->recordDemo);
-	MenuAddComboBool (x, MENU_ROW (6), 5 * CELL_W, N_("Bot:"), 2 * CELL_W, &gameSetup->bot);
-	MenuAddComboBool (x - 6 * CELL_W, MENU_ROW (5), 5 * CELL_W, N_("Recom. Lives:"), 2 * CELL_W,
+
+	MenuAddComboInt (x-6 * CELL_W, MENU_ROW (6), 5 * CELL_W, N_("Maximum bots:"), 2 * CELL_W, &gameSetup->maxBots,
+					 numBotsList);
+
+	MenuAddComboBool (x, MENU_ROW (6), 5 * CELL_W, N_("Recom. Lives:"), 2 * CELL_W,
 					  &gameSetup->ifRecLives);
-	MenuAddComboInt (x - 6 * CELL_W, MENU_ROW (6), 5 * CELL_W, N_("Music:"), 2 * CELL_W,
+	MenuAddComboInt (x-6 * CELL_W, MENU_ROW (7), 5 * CELL_W, N_("Music:"), 2 * CELL_W,
 					 (int *)&gameSetup->Music, musicList);
 	if (networkGame) {
 		MenuAddComboBool (x, MENU_ROW (7), 5 * CELL_W, N_("Rated Game:"), 2 * CELL_W, &gameSetup->rated);	// XBCC
@@ -564,8 +606,9 @@ CreateSetupItems (int x, CFGGameSetup * gameSetup, XBBool networkGame)
 static void
 RetrieveGameConfig (XBAtom atom)
 {
-	size_t i;
-	size_t numJoy;
+	int i;
+	int j;
+	int numJoy;
 	CFGGamePlayers gamePlayers;
 
 	numJoy = GUI_NumJoysticks ();
@@ -574,37 +617,17 @@ RetrieveGameConfig (XBAtom atom)
 	(void)RetrieveGamePlayers (CT_Local, atom, &gamePlayers);
 	/* copy to edit data */
 	memset (&_gamePlayers, 0, sizeof (_gamePlayers));
+
 	for (i = 0; i < gamePlayers.num; i++) {
-		switch (gamePlayers.control[i]) {
-		case XBPC_RightKeyboard:
-			_gamePlayers[0] = gamePlayers.player[i];
-			break;
-		case XBPC_LeftKeyboard:
-			_gamePlayers[1] = gamePlayers.player[i];
-			break;
-		case XBPC_Joystick1:
-			if (numJoy >= 1) {
-				_gamePlayers[2] = gamePlayers.player[i];
+
+		/* Where to put the player */
+		for (j=0; j<NUM_LOCAL_PLAYER; j++) {
+			if (_gameControl[j] == gamePlayers.control[i]) {
+				_gamePlayers[j] = gamePlayers.player[i];
 			}
-			break;
-		case XBPC_Joystick2:
-			if (numJoy >= 2) {
-				_gamePlayers[3] = gamePlayers.player[i];
-			}
-			break;
-		case XBPC_Joystick3:
-			if (numJoy >= 3) {
-				_gamePlayers[4] = gamePlayers.player[i];
-			}
-			break;
-		case XBPC_Joystick4:
-			if (numJoy >= 4) {
-				_gamePlayers[5] = gamePlayers.player[i];
-			}
-			break;
-		default:
-			break;
 		}
+
+		/* TODO: check if the joystick #x is present (?). */
 	}
 }								/* RetrieveGameConfig */
 
@@ -718,7 +741,6 @@ CreateJoinNetGameMenu (void *par)
 	MenuAddComboBool (8 * CELL_W, MENU_ROW (0), 5 * CELL_W, N_("Record Demo:"), 2 * CELL_W,
 					  &gameSetup.recordDemo);
 /* bot */
-	MenuAddComboBool (8 * CELL_W, MENU_ROW (1), 5 * CELL_W, N_("bot:"), 2 * CELL_W, &gameSetup.bot);
 	MenuAddComboBool (8 * CELL_W, MENU_ROW (2), 5 * CELL_W, N_("Beep at start:"), 2 * CELL_W,
 					  &gameSetup.beep);
 	MenuAddComboInt (8 * CELL_W, MENU_ROW (3), 5 * CELL_W, N_("Music:"), 2 * CELL_W,

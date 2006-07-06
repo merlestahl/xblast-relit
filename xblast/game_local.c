@@ -128,14 +128,15 @@ LocalRunLevel (int numActive, const DBRoot * level)
 				}
 			}
 
-			if (ps->bot == XBTrue) {
-				gestionBot (player_stat, localAction, counter - 1, localGame.players.num);
-			}
 			/* do the game */
+			for (ps = player_stat; ps < player_stat + localGame.players.num; ps++) {
+				if (ps->bot) {
+					gestionBot (player_stat, localAction, ps->id, localGame.players.num);
+				}
+            }
+
 			GameTurn (gameTime, localGame.players.num, &numActive);
-			if (localGame.setup.bot) {
-				gestionBot (player_stat, localAction, 1, localGame.players.num);
-			}
+
 			/* record actions for demo data */
 			if (localGame.setup.recordDemo) {
 				DemoRecordFrame (gameTime, localAction);

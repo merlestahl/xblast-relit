@@ -43,7 +43,7 @@ static CFGGame defaultGame = {
 	 XBFalse,					/* record demo file */
 	 XBTM_None,					/* no team game */
 	 XBTrue,					/* XBCC not rated */
-	 XBFalse,					/* bot */
+	 0,							/* maximum number of bots */
 	 XBFalse,					/* beep */
 	 XBFalse,					/* Music */
 	 2,							/* number of rec lives (of valid if 1. XBTrue) */
@@ -81,6 +81,7 @@ static CFGGame defaultGame = {
 
 /* conversion table for player control (alphanumeric sort by key) */
 static DBToInt convControlTable[XBPC_NUM + 1] = {
+	{"Bot", XBPC_Bot, },
 	{"Joystick1", XBPC_Joystick1,},
 	{"Joystick2", XBPC_Joystick2,},
 	{"Joystick3", XBPC_Joystick3,},
@@ -181,7 +182,7 @@ StoreAnyGameSetup (DBRoot * db, XBAtom atom, const CFGGameSetup * game)
 	DB_CreateEntryBool (section, atomRandomPlayers, game->randomPlayers);
 	DB_CreateEntryBool (section, atomRecordDemo, game->recordDemo);
 	DB_CreateEntryBool (section, atomRatedGame, game->rated);
-	DB_CreateEntryBool (section, atomBot, game->bot);
+	DB_CreateEntryInt (section, atomMaxBots, game->maxBots);
 	DB_CreateEntryBool (section, atomBeep, game->beep);
 	DB_CreateEntryInt (section, atomMusic, game->Music);
 	DB_CreateEntryInt (section, atomInfoTime, game->infoTime);	// LRF
@@ -412,7 +413,7 @@ RetrieveAnyGameSetup (const DBRoot * db, XBAtom atom, CFGGameSetup * game)
 	(void)DB_GetEntryBool (section, atomRatedGame, &game->rated);
 	(void)DB_GetEntryInt (section, atomInfoTime, &game->infoTime);	// LRF
 	(void)DB_GetEntryInt (section, atomLevelOrder, &game->levelOrder);
-	(void)DB_GetEntryBool (section, atomBot, &game->bot);
+	(void)DB_GetEntryInt (section, atomMaxBots, &game->maxBots);
 	(void)DB_GetEntryBool (section, atomBeep, &game->beep);
 	(void)DB_GetEntryInt (section, atomMusic, (int *)&game->Music);
 	(void)DB_GetEntryInt (section, atomMaskBytes, &game->maskBytes);

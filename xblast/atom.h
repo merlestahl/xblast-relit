@@ -36,7 +36,6 @@ extern XBAtom atomBeep;
 extern XBAtom atomBody;
 extern XBAtom atomBombClick;
 extern XBAtom atomBombs;
-extern XBAtom atomBot;
 extern XBAtom atomBottom;
 extern XBAtom atomBrowseLan;
 extern XBAtom atomCentral;		// XBCC
@@ -107,6 +106,7 @@ extern XBAtom atomLives;
 extern XBAtom atomLocal;
 extern XBAtom atomMap;
 extern XBAtom atomMaskBytes;
+extern XBAtom atomMaxBots;
 extern XBAtom atomMaxHosts;
 extern XBAtom atomMaxLocals;
 extern XBAtom atomMaxMaskBytes;
