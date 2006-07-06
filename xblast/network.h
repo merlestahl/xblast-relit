@@ -36,10 +36,10 @@ typedef enum
 	XBNW_None = 0,
 	XBNW_Accepted,				/* connection to client accepted */
 	XBNW_GameConfig,			/* client has send game config */
-	XBNW_RightPlayerConfig,		/* client has send player config */
-	XBNW_LeftPlayerConfig,		/* client has send player config */
-	XBNW_Joy1PlayerConfig,		/* client has send player config */
-	XBNW_Joy2PlayerConfig,		/* client has send player config */
+	XBNW_PlayerConfig0,			/* client has send player config */
+	XBNW_PlayerConfig1,			/* client has send player config */
+	XBNW_PlayerConfig2,			/* client has send player config */
+	XBNW_PlayerConfig3,			/* client has send player config */
 	XBNW_Disconnected,			/* connection to client accepted */
 	XBNW_StartGame,				/* server wants to start game */
 	XBNW_EndOfInit,				/* client is initialized */
@@ -57,6 +57,22 @@ typedef enum
 	XBNW_PingReceived,			/* received ping from client  */
 	XBNW_NetworkGame,			/* a new network game was added to the list */
 	XBNW_HostChange,			/* host state changed */
+	XBNW_PlayerConfig4,			/* client has send player config */
+	XBNW_PlayerConfig5,			/* client has send player config */
+#if 0
+	todo: SMPF
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+	XBNW_Player0,				/* client has send player config */
+#endif
+
+
 	/* no new message behind this line */
 	XBNW_MAX
 } XBNetworkEvent;

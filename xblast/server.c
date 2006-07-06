@@ -425,7 +425,7 @@ Server_ReceiveGameConfig (unsigned id, const char *line)
 	case XBGC_Local:
 		Dbg_Server ("host #%u sent local game config\n", id);
 		num = Network_CreateLocalPlayers (id);
-		if (num >= NUM_LOCAL_PLAYER) {
+		if (num > NUM_LOCAL_PLAYER) {
 			Dbg_Server ("failed to create local players, disconnect\n");
 			Server_SendDisconnect (id);
 			return XBFalse;

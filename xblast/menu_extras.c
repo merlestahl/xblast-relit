@@ -518,10 +518,12 @@ PollNetwork (void *par)
 	/* check network events */
 	while (XBNW_None != (msg = Network_GetEvent (&id))) {
 		switch (msg) {
-		case XBNW_RightPlayerConfig:
-		case XBNW_LeftPlayerConfig:
-		case XBNW_Joy1PlayerConfig:
-		case XBNW_Joy2PlayerConfig:
+		case XBNW_PlayerConfig0:
+		case XBNW_PlayerConfig1:
+		case XBNW_PlayerConfig2:
+		case XBNW_PlayerConfig3:
+		case XBNW_PlayerConfig4:
+		case XBNW_PlayerConfig5:
 			cnt++;
 			break;
 		case XBNW_Disconnected:

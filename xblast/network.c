@@ -190,14 +190,18 @@ NWEventName (XBNetworkEvent msg)
 		return "Accepted";
 	case XBNW_GameConfig:
 		return "GameConfig";
-	case XBNW_RightPlayerConfig:
-		return "RightPlayerConfig";
-	case XBNW_LeftPlayerConfig:
-		return "LeftPlayerConfig";
-	case XBNW_Joy1PlayerConfig:
-		return "Joy1PlayerConfig";
-	case XBNW_Joy2PlayerConfig:
-		return "Joy2PlayerConfig";
+	case XBNW_PlayerConfig0:
+		return "PlayerConfig0";
+	case XBNW_PlayerConfig1:
+		return "PlayerConfig1";
+	case XBNW_PlayerConfig2:
+		return "PlayerConfig2";
+	case XBNW_PlayerConfig3:
+		return "PlayerConfig3";
+	case XBNW_PlayerConfig4:
+		return "PlayerConfig4";
+	case XBNW_PlayerConfig5:
+		return "PlayerConfig5";
 	case XBNW_Disconnected:
 		return "Disconnected";
 	case XBNW_StartGame:
@@ -834,16 +838,22 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
 	Dbg_Network ("received player config for %u(%u)\n", id, player);
 	switch (player) {
 	case 0:
-		Network_QueueEvent (XBNW_RightPlayerConfig, id);
+		Network_QueueEvent (XBNW_PlayerConfig0, id);
 		break;
 	case 1:
-		Network_QueueEvent (XBNW_LeftPlayerConfig, id);
+		Network_QueueEvent (XBNW_PlayerConfig1, id);
 		break;
 	case 2:
-		Network_QueueEvent (XBNW_Joy1PlayerConfig, id);
+		Network_QueueEvent (XBNW_PlayerConfig2, id);
 		break;
 	case 3:
-		Network_QueueEvent (XBNW_Joy2PlayerConfig, id);
+		Network_QueueEvent (XBNW_PlayerConfig3, id);
+		break;
+	case 4:
+		Network_QueueEvent (XBNW_PlayerConfig4, id);
+		break;
+	case 5:
+		Network_QueueEvent (XBNW_PlayerConfig5, id);
 		break;
 	default:
 		break;

@@ -879,20 +879,28 @@ PollServerWaitMenu (void *par)
 			HandleGameConfig (clientID);
 			break;
 			/* game config received */
-		case XBNW_RightPlayerConfig:
+		case XBNW_PlayerConfig0:
 			HandlePlayerConfig (clientID, 0);
 			break;
 			/* player data received */
-		case XBNW_LeftPlayerConfig:
+		case XBNW_PlayerConfig1:
 			HandlePlayerConfig (clientID, 1);
 			break;
 			/* player data received */
-		case XBNW_Joy1PlayerConfig:
+		case XBNW_PlayerConfig2:
 			HandlePlayerConfig (clientID, 2);
 			break;
 			/* player data received */
-		case XBNW_Joy2PlayerConfig:
+		case XBNW_PlayerConfig3:
 			HandlePlayerConfig (clientID, 3);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig4:
+			HandlePlayerConfig (clientID, 4);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig5:
+			HandlePlayerConfig (clientID, 5);
 			break;
 			/* player data received */
 		case XBNW_PingReceived:
@@ -943,7 +951,7 @@ ServerInit (void)
 	/* determine local player */
 	if (RetrieveGamePlayers (CT_Local, atomServer, &cfgGame)) {
 		Dbg_Out ("found %u local players\n", cfgGame.num);
-		assert (cfgGame.num < NUM_LOCAL_PLAYER);
+		assert (cfgGame.num <= NUM_LOCAL_PLAYER);
 		for (player = 0; player < cfgGame.num; player++) {
 			assert (ATOM_INVALID != cfgGame.player[player]);
 			RetrievePlayerGraphics (CT_Local, cfgGame.player[player], COLOR_INVALID,
@@ -1118,20 +1126,28 @@ PollClientWaitMenu (void *par)
 			HandleGameConfig (clientID);
 			break;
 			/* game config received */
-		case XBNW_RightPlayerConfig:
+		case XBNW_PlayerConfig0:
 			HandlePlayerConfig (clientID, 0);
 			break;
 			/* player data received */
-		case XBNW_LeftPlayerConfig:
+		case XBNW_PlayerConfig1:
 			HandlePlayerConfig (clientID, 1);
 			break;
 			/* player data received */
-		case XBNW_Joy1PlayerConfig:
+		case XBNW_PlayerConfig2:
 			HandlePlayerConfig (clientID, 2);
 			break;
 			/* player data received */
-		case XBNW_Joy2PlayerConfig:
+		case XBNW_PlayerConfig3:
 			HandlePlayerConfig (clientID, 3);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig4:
+			HandlePlayerConfig (clientID, 4);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig5:
+			HandlePlayerConfig (clientID, 5);
 			break;
 			/* player data received */
 		case XBNW_Disconnected:
