@@ -903,6 +903,46 @@ PollServerWaitMenu (void *par)
 			HandlePlayerConfig (clientID, 5);
 			break;
 			/* player data received */
+		case XBNW_PlayerConfig6:
+			HandlePlayerConfig (clientID, 6);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig7:
+			HandlePlayerConfig (clientID, 7);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig8:
+			HandlePlayerConfig (clientID, 8);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig9:
+			HandlePlayerConfig (clientID, 9);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig10:
+			HandlePlayerConfig (clientID, 10);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig11:
+			HandlePlayerConfig (clientID, 11);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig12:
+			HandlePlayerConfig (clientID, 12);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig13:
+			HandlePlayerConfig (clientID, 13);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig14:
+			HandlePlayerConfig (clientID, 14);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig15:
+			HandlePlayerConfig (clientID, 15);
+			break;
+			/* player data received */
 		case XBNW_PingReceived:
 			HandlePing (clientID);
 			break;
@@ -1148,6 +1188,46 @@ PollClientWaitMenu (void *par)
 			/* player data received */
 		case XBNW_PlayerConfig5:
 			HandlePlayerConfig (clientID, 5);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig6:
+			HandlePlayerConfig (clientID, 6);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig7:
+			HandlePlayerConfig (clientID, 7);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig8:
+			HandlePlayerConfig (clientID, 8);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig9:
+			HandlePlayerConfig (clientID, 9);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig10:
+			HandlePlayerConfig (clientID, 10);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig11:
+			HandlePlayerConfig (clientID, 11);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig12:
+			HandlePlayerConfig (clientID, 12);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig13:
+			HandlePlayerConfig (clientID, 13);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig14:
+			HandlePlayerConfig (clientID, 14);
+			break;
+			/* player data received */
+		case XBNW_PlayerConfig15:
+			HandlePlayerConfig (clientID, 15);
 			break;
 			/* player data received */
 		case XBNW_Disconnected:

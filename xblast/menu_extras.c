@@ -524,6 +524,16 @@ PollNetwork (void *par)
 		case XBNW_PlayerConfig3:
 		case XBNW_PlayerConfig4:
 		case XBNW_PlayerConfig5:
+		case XBNW_PlayerConfig6:
+		case XBNW_PlayerConfig7:
+		case XBNW_PlayerConfig8:
+		case XBNW_PlayerConfig9:
+		case XBNW_PlayerConfig10:
+		case XBNW_PlayerConfig11:
+		case XBNW_PlayerConfig12:
+		case XBNW_PlayerConfig13:
+		case XBNW_PlayerConfig14:
+		case XBNW_PlayerConfig15:
 			cnt++;
 			break;
 		case XBNW_Disconnected:

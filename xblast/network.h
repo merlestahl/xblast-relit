@@ -59,19 +59,16 @@ typedef enum
 	XBNW_HostChange,			/* host state changed */
 	XBNW_PlayerConfig4,			/* client has send player config */
 	XBNW_PlayerConfig5,			/* client has send player config */
-#if 0
-	todo: SMPF
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-	XBNW_Player0,				/* client has send player config */
-#endif
-
+	XBNW_PlayerConfig6,			/* client has send player config */
+	XBNW_PlayerConfig7,			/* client has send player config */
+	XBNW_PlayerConfig8,			/* client has send player config */
+	XBNW_PlayerConfig9,			/* client has send player config */
+	XBNW_PlayerConfig10,		/* client has send player config */
+	XBNW_PlayerConfig11,		/* client has send player config */
+	XBNW_PlayerConfig12,		/* client has send player config */
+	XBNW_PlayerConfig13,		/* client has send player config */
+	XBNW_PlayerConfig14,		/* client has send player config */
+	XBNW_PlayerConfig15,		/* client has send player config */
 
 	/* no new message behind this line */
 	XBNW_MAX

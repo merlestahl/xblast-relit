@@ -155,7 +155,6 @@ static XBComboEntryList numBotsList[] = {
 	{"4", 4, NULL, ATOM_INVALID,},
 	{"5", 5, NULL, ATOM_INVALID,},
 	{"6", 6, NULL, ATOM_INVALID,},
-#ifdef SMPF
 	{"7", 7, NULL, ATOM_INVALID,},
 	{"8", 8, NULL, ATOM_INVALID,},
 	{"9", 9, NULL, ATOM_INVALID,},
@@ -166,7 +165,6 @@ static XBComboEntryList numBotsList[] = {
 	{"14", 14, NULL, ATOM_INVALID,},
 	{"15", 15, NULL, ATOM_INVALID,},
 	{"16", 16, NULL, ATOM_INVALID,},
-#endif
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 

@@ -202,6 +202,26 @@ NWEventName (XBNetworkEvent msg)
 		return "PlayerConfig4";
 	case XBNW_PlayerConfig5:
 		return "PlayerConfig5";
+	case XBNW_PlayerConfig6:
+		return "PlayerConfig6";
+	case XBNW_PlayerConfig7:
+		return "PlayerConfig7";
+	case XBNW_PlayerConfig8:
+		return "PlayerConfig8";
+	case XBNW_PlayerConfig9:
+		return "PlayerConfig9";
+	case XBNW_PlayerConfig10:
+		return "PlayerConfig10";
+	case XBNW_PlayerConfig11:
+		return "PlayerConfig11";
+	case XBNW_PlayerConfig12:
+		return "PlayerConfig12";
+	case XBNW_PlayerConfig13:
+		return "PlayerConfig13";
+	case XBNW_PlayerConfig14:
+		return "PlayerConfig14";
+	case XBNW_PlayerConfig15:
+		return "PlayerConfig15";
 	case XBNW_Disconnected:
 		return "Disconnected";
 	case XBNW_StartGame:
@@ -854,6 +874,36 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
 		break;
 	case 5:
 		Network_QueueEvent (XBNW_PlayerConfig5, id);
+		break;
+	case 6:
+		Network_QueueEvent (XBNW_PlayerConfig6, id);
+		break;
+	case 7:
+		Network_QueueEvent (XBNW_PlayerConfig7, id);
+		break;
+	case 8:
+		Network_QueueEvent (XBNW_PlayerConfig8, id);
+		break;
+	case 9:
+		Network_QueueEvent (XBNW_PlayerConfig9, id);
+		break;
+	case 10:
+		Network_QueueEvent (XBNW_PlayerConfig10, id);
+		break;
+	case 11:
+		Network_QueueEvent (XBNW_PlayerConfig11, id);
+		break;
+	case 12:
+		Network_QueueEvent (XBNW_PlayerConfig12, id);
+		break;
+	case 13:
+		Network_QueueEvent (XBNW_PlayerConfig13, id);
+		break;
+	case 14:
+		Network_QueueEvent (XBNW_PlayerConfig14, id);
+		break;
+	case 15:
+		Network_QueueEvent (XBNW_PlayerConfig15, id);
 		break;
 	default:
 		break;
