@@ -28,6 +28,11 @@
 
 /* Turn debugging options on/off */
 int xblast_debug;
+
+#ifdef SDL
+char *xblast_default_font;
+#endif
+
 int maxnumplayers=6;
 
 int GetMaxPlayers(void){
@@ -77,6 +82,9 @@ static void display_usage(const char *progname)
 	printf("  --help               this help\n");
 	printf("  --version            display version\n");
 	printf("  --debug              turn some debugging options on\n");
+#ifdef SDL
+	printf("  --font <font>        TrueType font pathname\n"); 
+#endif
 }
 
 static void display_version(void)
@@ -130,11 +138,14 @@ main (int argc, char *argv[])
 		int option_index;
 
 		struct option long_options[] = {
+			{ "help", 0, NULL, 0 },
+			{ "version", 0, NULL, 0 },
+#ifdef SDL
+			{ "font", 1, NULL, 0 },
+#endif
 			{ "nosound", 0, &nsound, XBTrue },
 			{ "check", 0, &check, XBTrue },
 			{ "central", 0, &autoCentral, XBTrue },
-			{ "help", 0, NULL, 0 },
-			{ "version", 0, NULL, 0 },
 			{ "mini", 0, &mini, XBTrue },
 			{ "smpf", 0, &smpf, XBTrue },
 			{ "debug", 0, &xblast_debug, XBTrue },
@@ -149,14 +160,19 @@ main (int argc, char *argv[])
 			return -1;
 
 		switch(option_index) {
-		case 3:
+		case 0:
 			display_usage(argv[0]);
 			return 0;
 			break;
-		case 4:
+		case 1:
 			display_version();
 			return 0;
 			break;
+#ifdef SDL
+		case 2:
+			xblast_default_font = optarg;
+			break;
+#endif
 		}
 	}
 

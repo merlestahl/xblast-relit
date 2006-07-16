@@ -90,7 +90,7 @@ InitFonts (void)
 {
 	const CFGFont *cfgFont;
 	const CFGColor *cfgColor;
-	char *fontName = "Vera.ttf";
+	char *fontName;
 
 	/*
 	 * Initialize SDL_ttf library
@@ -105,6 +105,12 @@ InitFonts (void)
 	}
 	Dbg_Out ("OK!\n");
 	atexit (TTF_Quit);
+
+	if (xblast_default_font) {
+		fontName = xblast_default_font;
+	} else {
+		fontName = "Vera.ttf";
+	}
 
 	/* get config */
 	cfgFont = GetFontConfig ();

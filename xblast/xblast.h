@@ -244,6 +244,7 @@ typedef enum
 } BMScoreTile;
 
 extern int xblast_debug;
+extern char *xblast_default_font;
 
 /*--------------------------------------------------------------------------*/
 
