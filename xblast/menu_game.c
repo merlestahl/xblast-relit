@@ -329,7 +329,7 @@ StoreGameConfig (XBAtom atom)
 	gamePlayers.num = j;
 
 	/* Add the bots */
-	num_bots = NUM_LOCAL_PLAYER - j;
+	num_bots = GetMaxPlayers() - j;
 	if (num_bots > gameSetup.maxBots)
 		num_bots = gameSetup.maxBots;
 
