@@ -127,10 +127,10 @@ CreateStatMenu (void *par)
 	/* Title */
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Statistics"));
 	/* list buttons */
-	MenuSetActive (MenuAddStatHeader (GSTAT_LEFT, GSTAT_TOP, GetStatWidth(), par), XBFalse);
+	MenuSetActive (MenuAddStatHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH, par), XBFalse);
 	for (i = 0, j = firstStat; j < numStat && i < MAX_GSTAT_ROWS; i++, j++) {
 		MenuSetActive (MenuAddStatEntry
-					   (GSTAT_LEFT, GSTAT_ROW (i), GetStatWidth(), datStat + j, selectFunc,
+					   (GSTAT_LEFT, GSTAT_ROW (i), GSTAT_WIDTH, datStat + j, selectFunc,
 						datStat + j), (selectFunc != NULL));
 	}
 	lastStat = j;
@@ -308,10 +308,10 @@ CreatePlayerInfoMenu (void *par)
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Info"));
 	/* list buttons */
 	infoCentral = CreateCentralInfo (player, *ptr);
-	MenuSetActive (MenuAddInfoHeader (GSTAT_LEFT, GSTAT_TOP, GetStatWidth(), NULL), XBFalse);
+	MenuSetActive (MenuAddInfoHeader (GSTAT_LEFT, GSTAT_TOP,GSTAT_WIDTH , NULL), XBFalse);
 	for (i = 0; i < MAX_MENU_INFO; i++) {
 		MenuSetActive (MenuAddInfoEntry
-					   (GSTAT_LEFT, GSTAT_ROW (i), GetStatWidth(), infoCentral + i, NULL,
+					   (GSTAT_LEFT, GSTAT_ROW (i),GSTAT_WIDTH , infoCentral + i, NULL,
 						infoCentral + i), 0);
 	}
 	/* Buttons */
@@ -340,10 +340,10 @@ CreateCentralMenu2 (void *par)
 	/* Title */
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Statistics"));
 	/* list buttons */
-	MenuSetActive (MenuAddCentralHeader (GSTAT_LEFT, GSTAT_TOP, GetStatWidth(), par), XBFalse);
+	MenuSetActive (MenuAddCentralHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH, par), XBFalse);
 	for (i = 0, j = firstStat; j < numStat && i < MAX_GSTAT_ROWS; i++, j++) {
 		MenuSetActive (MenuAddCentralEntry
-					   (GSTAT_LEFT, GSTAT_ROW (i), GetStatWidth(), datCentral + j, selectFunc,
+					   (GSTAT_LEFT, GSTAT_ROW (i), GSTAT_WIDTH, datCentral + j, selectFunc,
 						datCentral + j), (selectFunc != NULL));
 	}
 	lastStat = j;
@@ -467,9 +467,9 @@ CreateDemoMenu (void *par)
 	/* Title */
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Demo Playback"));
 	/* list buttons */
-	MenuSetActive (MenuAddDemoHeader (GSTAT_LEFT, GSTAT_TOP, GetStatWidth()), XBFalse);
+	MenuSetActive (MenuAddDemoHeader (GSTAT_LEFT, GSTAT_TOP,GSTAT_WIDTH ), XBFalse);
 	for (i = 0, j = firstDemo; j < numDemos && i < MAX_GSTAT_ROWS; i++, j++) {
-		(void)MenuAddDemoEntry (GSTAT_LEFT, GSTAT_ROW (i), GetStatWidth(), demoList + j,
+		(void)MenuAddDemoEntry (GSTAT_LEFT, GSTAT_ROW (i),GSTAT_WIDTH , demoList + j,
 								ButtonDemoStart, &demoList[j].atom);
 	}
 	lastDemo = j;
