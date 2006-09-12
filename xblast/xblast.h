@@ -115,7 +115,7 @@ extern void SetMaxPlayers(int x);
 #define MAX_MASK_BYTES     4
 
 /* how many local players */
-#define NUM_LOCAL_PLAYER 16
+#define NUM_LOCAL_PLAYER 6
 
 /* how many client can connect */
 #define MAX_HOSTS  MAX_PLAYER
