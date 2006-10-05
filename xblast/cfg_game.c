@@ -390,6 +390,7 @@ static XBBool
 RetrieveAnyGameSetup (const DBRoot * db, XBAtom atom, CFGGameSetup * game)
 {
 	const DBSection *section;
+	int val;
 
 	assert (NULL != db);
 	assert (NULL != game);
@@ -415,12 +416,15 @@ RetrieveAnyGameSetup (const DBRoot * db, XBAtom atom, CFGGameSetup * game)
 	(void)DB_GetEntryInt (section, atomLevelOrder, &game->levelOrder);
 	(void)DB_GetEntryInt (section, atomMaxBots, &game->maxBots);
 	(void)DB_GetEntryBool (section, atomBeep, &game->beep);
-	(void)DB_GetEntryInt (section, atomMusic, (int *)&game->Music);
+	(void)DB_GetEntryInt (section, atomMusic, &val);
+	game->Music = val;
 	(void)DB_GetEntryInt (section, atomMaskBytes, &game->maskBytes);
 	/* team mode */
 	if (DCR_Okay !=
-		DB_ConvertEntryInt (section, atomTeamMode, (int *)&game->teamMode, convTeamModeTable)) {
+		DB_ConvertEntryInt (section, atomTeamMode, &val, convTeamModeTable)) {
 		game->teamMode = XBTM_None;
+	} else {
+		game->teamMode = val;
 	}
 	/* that's all */
 	return XBTrue;
