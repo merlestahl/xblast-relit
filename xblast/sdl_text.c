@@ -187,7 +187,6 @@ GUI_DrawSimpleTextbox (const char *text_in, unsigned flags, const BMRectangle * 
 		fprintf (stderr, "GUI_DrawSimpleTextbox error: %s\n", TTF_GetError ());
 	}
 	SDL_FillRect (surface, NULL, SDL_MapRGB (surface->format, 0x0, 0x0, 0x0));
-	TTF_SizeUTF8 (font, text, (int *)&(rects.x), (int *)&(rects.w));
 	rects.x = (surface->w - text_surface->w) / 2;
 	rects.y = (surface->h - text_surface->h) / 2;
 	rects.w = 0;
