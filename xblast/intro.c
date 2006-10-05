@@ -560,11 +560,6 @@ InitScoreBoard (int numPlayers, int numWins)
 	int yAudience, xStart;
 
 	/* determine start pos */
-	if(GetMaxPlayers()!=6){
-
-	  yAudience = 3;
-	}
-	else{
 	switch (numPlayers) {
 	case 2:
 		yStart = 5;
@@ -586,13 +581,18 @@ InitScoreBoard (int numPlayers, int numWins)
 		yStep = 2;
 		yAudience = 3;
 		break;
-	default:
+	case 6:
 		yStart = 1;
 		yStep = 2;
 		yAudience = 1;
 		break;
+	default:
+		yStart = 1;
+		yStep = 2;
+		yAudience = 3;
+		break;
 	}
-	}
+
 	/* fill map */
 	for (y = 0; y < yAudience; y++) {
 		for (x = 0; x < MAZE_W; x++) {
@@ -606,33 +606,31 @@ InitScoreBoard (int numPlayers, int numWins)
 		}
 	}
 
-
-	if(GetMaxPlayers()==6){
-
-	/* draw podests */
-	for (i = 0; i < numPlayers; i++) {
-		/* higher part */
-		for (x = 0; x < 3; x++) {
-			mapScoreBoard[x][yStart + yStep * i] = 0;
-			mapScoreBoard[x][yStart + yStep * i + 1] = 1;
+	if (numPlayers <= 6) {
+		/* draw podests */
+		for (i = 0; i < numPlayers; i++) {
+			/* higher part */
+			for (x = 0; x < 3; x++) {
+				mapScoreBoard[x][yStart + yStep * i] = 0;
+				mapScoreBoard[x][yStart + yStep * i + 1] = 1;
+			}
+			/* steps */
+			mapScoreBoard[x][yStart + yStep * i] = 2;
+			mapScoreBoard[x][yStart + yStep * i + 1] = 3;
+			x++;
+			/* lower part */
+			for (; x < MAZE_W && x < (6 + numWins); x++) {
+				mapScoreBoard[x][yStart + yStep * i] = 4;
+				mapScoreBoard[x][yStart + yStep * i + 1] = 5;
+			}
 		}
-		/* steps */
-		mapScoreBoard[x][yStart + yStep * i] = 2;
-		mapScoreBoard[x][yStart + yStep * i + 1] = 3;
-		x++;
-		/* lower part */
-		for (; x < MAZE_W && x < (6 + numWins); x++) {
-			mapScoreBoard[x][yStart + yStep * i] = 4;
-			mapScoreBoard[x][yStart + yStep * i + 1] = 5;
+		/* set player positions */
+		for (i = 0; i < numPlayers; i++) {
+			scorePos[i].x = GetBlockWidth() * 4;
+			scorePos[i].y = (yStart + yStep * i - 1) * GetBlockHeight() + 4 * GetBaseY();
+			namePos[i].x = GetBlockWidth() / 4;
+			namePos[i].y = (yStart + yStep * i + 1) * GetBlockHeight() + 3 * GetBaseY() / 2;
 		}
-	}
-	/* set player positions */
-	for (i = 0; i < numPlayers; i++) {
-		scorePos[i].x = GetBlockWidth() * 4;
-		scorePos[i].y = (yStart + yStep * i - 1) * GetBlockHeight() + 4 * GetBaseY();
-		namePos[i].x = GetBlockWidth() / 4;
-		namePos[i].y = (yStart + yStep * i + 1) * GetBlockHeight() + 3 * GetBaseY() / 2;
-	}
 	}
 	/* load additional sprites for audience */
 	for (i = numPlayers; i < NUM_AUDIENCE; i++) {
@@ -895,18 +893,19 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 	ResetStatusBar (playerStat, N_("Scoreboard"), XBFalse);
 	for (i = 0, ps = playerStat; i < numPlayers; i++, ps++) {
 
-	if(GetMaxPlayers()!=6){
-		ps->x =
-			(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixW() / 2 -
-						GetBlockWidth() / 2);
-		ps->y =
-			(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixH() / 2 -
-						GetBlockHeight() / 2);
-	}
-	else{
-		ps->x = scorePos[i].x;
-		ps->y = scorePos[i].y;
-	}
+		if (numPlayers > 6) {
+			ps->x =
+				(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixW() / 2 -
+							GetBlockWidth() / 2);
+			ps->y =
+				(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / numPlayers)) / 12 + GetPixH() / 2 -
+							GetBlockHeight() / 2);
+		}
+		else{
+			ps->x = scorePos[i].x;
+			ps->y = scorePos[i].y;
+		}
+
 		/* draw player sprites */
 		MoveSprite (ps->sprite, ps->x, ps->y);
 		SetSpriteMode (ps->sprite, SPM_MAPPED);
@@ -924,27 +923,28 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 		}
 		n = (n > ps->victories) ? n : ps->victories;
 		/* draw "score" bombs */
-		if(GetMaxPlayers()==6){
-		  for (j = 0; j < ps->victories; j++) {
-		    trophy[numTrophies++] =
-		      CreateBombSprite (BB_NORMAL, (6 + j) * GetBlockWidth(), ps->y + GetBlockHeight(), 0,
-					SPM_MAPPED);
-		  }
-		  /* draw player names */
-		  name[i] =
-		    CreateTextSprite (p_string[i].name, namePos[i].x, namePos[i].y, GetScoreNameWidth(),
-				      GetScoreNameHeight(), FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
+		if (numPlayers <= 6){
+			for (j = 0; j < ps->victories; j++) {
+				trophy[numTrophies++] =
+					CreateBombSprite (BB_NORMAL, (6 + j) * GetBlockWidth(), ps->y + GetBlockHeight(), 0,
+									  SPM_MAPPED);
+			}
+			/* draw player names */
+			name[i] =
+				CreateTextSprite (p_string[i].name, namePos[i].x, namePos[i].y, GetScoreNameWidth(),
+								  GetScoreNameHeight(), FF_White | FF_Medium | FF_Boxed, SPM_MAPPED);
 		
-}
+		}
 	}
 
-		if(GetMaxPlayers()!=6){
-	  for (j = 0; j < n; j++) {
-	    trophy[numTrophies++] =
-	      CreateBombSprite (BB_NORMAL, (j - n / 2) * GetBlockWidth() + GetBlockWidth() * MAZE_W / 2,
-				GetBlockHeight() * (MAZE_H - 2) + GetBlockHeight() / 2, 0, SPM_MAPPED);
-	  }
+	if (numPlayers > 6){
+		for (j = 0; j < n; j++) {
+			trophy[numTrophies++] =
+				CreateBombSprite (BB_NORMAL, (j - n / 2) * GetBlockWidth() + GetBlockWidth() * MAZE_W / 2,
+								  GetBlockHeight() * (MAZE_H - 2) + GetBlockHeight() / 2, 0, SPM_MAPPED);
+		}
 	}
+
 	/* now show audience */
 	for (i = 0, ps = playerStat; i < numPlayers; i++, ps++) {
 		if (ps->team == lastTeam) {
@@ -972,11 +972,11 @@ ShowScoreBoard (int lastTeam, int maxNumWins, int numPlayers, BMPlayer * playerS
 		assert (trophy[i] != NULL);
 		DeleteSprite (trophy[i]);
 	}
-	if(GetMaxPlayers()==6){
-	for (i = 0; i < numPlayers; i++) {
-		assert (name[i] != NULL);
-		DeleteSprite (name[i]);
-	}
+	if (numPlayers <= 6) {
+		for (i = 0; i < numPlayers; i++) {
+			assert (name[i] != NULL);
+			DeleteSprite (name[i]);
+		}
 	}
 	HideAudience ();
 	FinishLevelGraphics ();
@@ -1064,7 +1064,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 	}
 	/* winners */
 
-	if(GetMaxPlayers()==6){
+	if (numPlayers <= 6) {
 	for (x = xStart - 1; x <= xStart + xStep * (n - 1) + 1; x++) {
 		/* winner position */
 		mapScoreBoard[x][6] = 0;
@@ -1076,7 +1076,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 		/* draw big podests */
 		scorePos[i].x = x * GetBlockWidth();
 
-	if(GetMaxPlayers()!=6){
+	if (numPlayers > 6) {
 
 		scorePos[i].y = 7 * GetBlockHeight() + 0 * GetBaseY();
 	}else{
@@ -1085,7 +1085,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 		x += xStep;
 	}
 
-	if(GetMaxPlayers()!=6){
+	if (numPlayers > 6) {
 	for (i = 0, j = 0, ps = playerStat; i < numPlayers; ps++, i++) {
 		if (ps->team != lastTeam) {
 			scorePos[j + n].x =
@@ -1158,7 +1158,7 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 		MoveSprite (ps->sprite, ps->x, ps->y);
 		SetSpriteMode (ps->sprite, SPM_MAPPED);
 	}
-if(GetMaxPlayers()==6){
+	if (numPlayers <= 6) {
 	name =
 		CreateTextSprite (totalName, (30 - (n * 3)) * GetBlockWidth() / 4, 49 * GetBlockHeight() / 6,
 						  n * 3 * GetBlockWidth() / 2, 2 * GetBlockHeight() / 3,
