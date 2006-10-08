@@ -36,7 +36,6 @@ static int
 DemoRunLevel (int numActive, const DBRoot * level)
 {
 	int gameTime;
-	int pauseStatus;
 	int lastTeam;
 	int frameTime;
 	const char *msg;
@@ -46,7 +45,6 @@ DemoRunLevel (int numActive, const DBRoot * level)
 	assert (level != NULL);
 	/* necesary inits */
 	gameTime = 0;
-	pauseStatus = -1;
 	lastTeam = -1;
 	frameTime = demoGame.setup.frameRate ? 1000 / demoGame.setup.frameRate : 0;
 	/* load all frame data */
