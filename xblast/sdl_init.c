@@ -232,7 +232,6 @@ static XBBool
 InitDisplay (void)
 {
 	char *title;
-	int parsed;
 	int w, h;
 	const SDL_VideoInfo *videoInfo;
 	CFGVideoSetup video;
@@ -288,7 +287,6 @@ InitDisplay (void)
 	/* Check command line arguments */
 	w = GetPixW();
 	h = GetPixH() + GetScoreH();
-	parsed = 1;
 
 	/* Set the icon -- this must be done before the first mode set */
 	/*  icon = LoadIconSurface("icon.bmp", &icon_mask);
