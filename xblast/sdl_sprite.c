@@ -28,8 +28,6 @@
 /*
  * local variables
  */
-static SDL_Surface *SpriteBits;
-
 static SDL_Surface *pixBombMask[MAX_BOMBS][MAX_BOMB_ANIME];
 static SDL_Surface *pixBombBits[MAX_BOMBS][MAX_BOMB_ANIME];
 static SDL_Surface *pixExplMask[MAX_EXPLOSION];
@@ -153,8 +151,6 @@ InitSprites (void)
 
 	// TODO: Choose a different ColorKey for transparency.
 	// all whites are transparent :(
-
-	SpriteBits = screen;
 
 	/* bomb sprites */
 	for (i = 0; i < MAX_BOMBS; i++) {
