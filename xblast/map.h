@@ -49,7 +49,7 @@ typedef enum
 /* graphics definition for single tile */
 typedef struct
 {
-	const char *name;
+	char *name;
 	XBColor fg;
 	XBColor bg;
 	XBColor add;
