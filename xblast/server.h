@@ -76,7 +76,7 @@ extern void Server_ReceiveChat (XBChat *);
 extern void Server_ReceivePing (unsigned id, int ping);
 extern void Server_ReceiveSync (unsigned id, XBNetworkEvent);
 extern void Server_ReceiveLevelCheck (unsigned id, unsigned stat);
-extern void Server_ReceivePlayerAction (unsigned id, int gameTime,
+extern void Server_ReceivePlayerAction (unsigned id,
 										const PlayerAction * playerAction);
 extern void Server_ReceiveFinish (unsigned id);
 extern void Server_ReceiveWinnerTeam (unsigned id, unsigned team);

@@ -192,7 +192,7 @@ ReceivePlayerAction (XBCommDgram * dgram, int gameTime, const PlayerAction * pla
 	XBCommDgramClient *dComm = (XBCommDgramClient *) dgram;
 	assert (dComm != NULL);
 	Dbg_D2C ("Receiving action from client %u at gt=%u\n", dComm->id, gameTime);
-	Server_ReceivePlayerAction (dComm->id, gameTime, playerAction);
+	Server_ReceivePlayerAction (dComm->id, playerAction);
 }								/* ReceivePlayerAction */
 
 /***************

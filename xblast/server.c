@@ -767,7 +767,7 @@ Server_ReceiveLevelCheck (unsigned id, unsigned stat)
  * received keys from one client
  */
 void
-Server_ReceivePlayerAction (unsigned id, int gameTime, const PlayerAction * keys)
+Server_ReceivePlayerAction (unsigned id, const PlayerAction * keys)
 {
 	int i;
 
