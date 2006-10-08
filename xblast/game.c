@@ -231,14 +231,9 @@ GameEvent (XBEventCode waitCode, XBEventData * data)
 {
 	XBEventCode code;
 	BMPlayer *ps;
-	static unsigned int target = 0, init = 0;
 
 	assert (data != NULL);
 	/* wait for specific event */
-	if (init == 0) {
-		target = numOfPlayers;
-		init = 1;
-	}
 	GUI_SetMouseMode (XBTrue);
 	while (waitCode != (code = GUI_WaitEvent (data))) {
 		/* return if escape */
