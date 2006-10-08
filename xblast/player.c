@@ -997,7 +997,7 @@ DropBomb (BMPlayer * ps, int type)
  *
  */
 static void
-WalkStop (BMPlayer * ps, int flag, int mazex, int mazey)
+WalkStop (BMPlayer * ps)
 {
 	if (ps->illness != IllReverse) {
 		if (ps->illness == IllReverse2) {
@@ -1402,10 +1402,10 @@ DoWalk (BMPlayer * ps, int gameTime)
 				ps->d_soll = GoStop;
 			}
 			/* let the player walk */
-			if (ps->sniping != 1) {	/* skywalker / koen */
+			if (ps->sniping != 1) {
 				switch (ps->d_ist) {
 				case GoStop:
-					WalkStop (ps, flag, mazeX, mazeY);
+					WalkStop (ps);
 					break;
 				case GoLeft:
 					WalkLeft (ps, flag, mazeX, mazeY);
