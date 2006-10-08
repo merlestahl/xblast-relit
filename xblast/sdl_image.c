@@ -120,7 +120,6 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
 	SDL_Surface *temp;
 	SDL_Surface *bitmap;
 	unsigned char *pixels;
-	int i;
 
 	// Create new empty surface with correct dimensions
 	temp = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
@@ -134,7 +133,6 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
 	bitmap = SDL_DisplayFormat (temp);
 	SDL_FreeSurface (temp);
 	return bitmap;
-
 }								/* BitmapFromRGBPixel */
 
 /*
