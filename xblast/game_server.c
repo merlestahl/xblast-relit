@@ -346,7 +346,6 @@ static int
 ServerRunLevel (int numActive, const DBRoot * level)
 {
 	int gameTime;
-	int pauseStatus;
 	int lastTeam, counter, winner;
 	int remainingTeams;
 	int frameTime;
@@ -357,12 +356,13 @@ ServerRunLevel (int numActive, const DBRoot * level)
 
 	/* sanity check */
 	assert (level != NULL);
+
 	/* necessary inits */
 	winner = -1;
 	gameTime = 0;
-	pauseStatus = -1;
 	lastTeam = -1;
 	frameTime = serverGame.setup.frameRate ? 1000 / serverGame.setup.frameRate : 0;
+
 	/* start demo recording if requested */
 	if (serverGame.setup.recordDemo) {
 		DemoInitLevel (DB_Atom (level));
