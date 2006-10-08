@@ -74,7 +74,7 @@ CatPathAndFilename (const char *path, const char *filename)
 	strcat (absPath, "/");
 	strcat (absPath, filename);
 	return absPath;
-};
+}
 
 /*
  * library function: AddExtension
@@ -103,7 +103,7 @@ AddExtension (const char *Filename, const char *Extension)
 	strcat (result, ".");
 	strcat (result, Extension);
 	return result;
-};
+}
 
 /*
  * local function: BitmapFromRGBPixel
@@ -119,14 +119,12 @@ BitmapFromRGBPixel (unsigned char *data, int width, int height)
 
 	SDL_Surface *temp;
 	SDL_Surface *bitmap;
-	unsigned char *pixels;
 
 	// Create new empty surface with correct dimensions
 	temp = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
 
 	// Copy all pixels from data to surface.
 	SDL_LockSurface (temp);
-	pixels = (unsigned char *)temp->pixels;
 	memcpy(temp->pixels, data, 3 * width * height);
 	SDL_UnlockSurface (temp);
 
