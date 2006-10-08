@@ -170,8 +170,6 @@ GUI_AddStatRectangle (int x, int y)
 	xrecMax++;
 }								/* GUI_AddStatRectangle */
 
-/* Added by VVL (Chat) 12/11/99 : Begin */
-/* Added by VVL (Chat) 12/11/99 : Begin */
 void
 GUI_AddChatRectangle (int x, int y)
 {
@@ -206,15 +204,6 @@ GUI_AddChatRectangle (int x, int y)
 
 }
 
-/* Added by VVL (Chat) 12/11/99 : End */
-/* Added by VVL (Chat) 12/11/99 : End */
-/* Added by VVL (Chat) 12/11/99 : Begin */
-/*
-void 
-AddTilesRectangle (int x, int y)
-{  
-} */
-
 void
 GUI_AddTilesRectangle (int x, int y)
 {
@@ -237,11 +226,6 @@ GUI_AddTilesRectangle (int x, int y)
 
 }
 
-/* Added by VVL (Chat) 12/11/99 : End */
-
-/*
- *
- */
 void
 GUI_FlushPixmap (XBBool flag)
 {
@@ -253,17 +237,11 @@ GUI_FlushPixmap (XBBool flag)
 	}
 }								/* GUI_FlushPixmap  */
 
-/*
- *
- */
 void
 GUI_FlushScoreBoard (void)
 {
 }								/* GUI_FlushScoreBoard  */
 
-/*
- *
- */
 // maxLines are not used in this SDL implementation.
 void
 GUI_InitFade (XBFadeMode mode, int maxLines)

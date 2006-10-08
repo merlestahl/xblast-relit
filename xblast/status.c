@@ -58,20 +58,14 @@ static const int numPostmp[16] = {
 /* variables for message queue */
 static const char *defaultMessage;
 static int msgRestore;
-/* Added by VVL (Chat) 12/11/99 */
 static int chat_restore;
-/* Added by VVL (Chat) 12/11/99 */
 static int num_chat = 0;
-/* Added by VVL (Chat) 12/11/99 */
 static int first_chat;
-/* Added by VVL (Chat) 12/11/99 */
 static char chat_queue[MAX_MSG][CHAT_LEN + 128];
-/* Added by VVL (Chat) 12/11/99 : Begin */
 static int chat_delay[MAX_MSG + 1] = {
 	-1, 200, 80, 40, 20, 15, 10, 7, 7
 };
 
-/* Added by VVL (Chat) 12/11/99 : End */
 static int numMsg = 0;
 static int firstMsg;
 static const char *msgQueue[MAX_MSG];
@@ -85,7 +79,7 @@ static const int textRight = 13;
 static BMRectangle statusBox = {
   77, 79 ,
 	87 , 2 ,
-};								/* Added by VVL (Chat) 12/11/99 : Begin */
+};
 static BMRectangle get_box = {
 	2 ,
 	87 ,
@@ -97,8 +91,6 @@ static BMRectangle chat_box = {
 	87 ,
 	116, 2 ,
 };
-
-/* Added by VVL (Chat) 12/11/99 : End */
 
 /* status board number boxes */
 static BMRectangle statusNumberBox[STAT_W * 2] = {
@@ -306,9 +298,7 @@ SetScoreBlock (int x, int block)
   MarkMazeTile (x, MAZE_H);
 				    } *//* SetScoreBlock */
 //#endif
-/*
- *
- */
+
 static void
 SetStatusText (const char *msg)
 {
@@ -316,9 +306,6 @@ SetStatusText (const char *msg)
 	MarkMaze (textLeft, MAZE_H, textRight, MAZE_H);
 }								/* SetStatusText */
 
-/* Added by VVL (Chat) 12/11/99 : Begin */
- /**/
-/* local function set chat text */
 static void
 SetChatText (char *msg)
 {
@@ -326,11 +313,6 @@ SetChatText (char *msg)
 	MarkMaze (10, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
 }
 
-/* Added by VVL (Chat) 12/11/99 : End */
-
-/*
- *
- */
 static void
 SetStatusNumber (int pos, int y, int value)
 {
@@ -344,9 +326,6 @@ SetStatusNumber (int pos, int y, int value)
 	MarkMazeTile (pos % 20, MAZE_H + y);	// SMPF - very carefull here!!!!!
 }								/* SetStatusNumber */
 
-/*
- *
- */
 static void
 SetStatusNumber2 (int pos, int y, int value)
 {
@@ -359,9 +338,6 @@ SetStatusNumber2 (int pos, int y, int value)
 	MarkMazeTile (pos % 20, MAZE_H + y);	// SMPF - very carefull here!!!!!
 }								/* SetStatusNumber2, mab */
 
-/*
- *
- */
 static void
 SetTimeLed (int x, int val)
 {
@@ -376,9 +352,6 @@ if(GetMaxPlayers()==6){
 	MarkMazeTile (x / 3, MAZE_H + j);
 }								/* SetTimeLed */
 
-/*
- *
- */
 void
 InitStatusBar (int numPlayers)
 {
@@ -601,7 +574,7 @@ if(GetMaxPlayers()!=6){
 			}
 		}
 	}
-/* Added by VVL (Chat) 12/11/99 */
+
 	/* check chat */
 	/* if any chat message is in the queue */
 	if (num_chat) {
@@ -621,7 +594,6 @@ if(GetMaxPlayers()!=6){
 			}
 		}
 	}
-/* Added by VVL (Chat) 12/11/99 : End */
 }								/* UpdateStatusBar */
 
 /*
@@ -698,10 +670,6 @@ SetChat (char *msg, int perm)
 	}
 }
 
-/* Added by VVL (Chat) 12/11/99 : End */
-/*
- * 
- */
 void
 ResetMessage (void)
 {

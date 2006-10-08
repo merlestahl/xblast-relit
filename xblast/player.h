@@ -65,11 +65,9 @@ typedef struct _bmplayer
 	int id, team;
 	int local;
 	int localDisplay;
-	/* Added by VVL (Chat) 12/11/99 : Begin */
 	char chatstring[CHAT_LEN];
 	int chatlen;
 	int chatmode;
-	/* Added by VVL (Chat) 12/11/99 : End */
 	Sprite *sprite;
 	int disp;
 	BMDirection d_soll, d_ist, d_look;

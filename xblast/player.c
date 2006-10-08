@@ -475,11 +475,9 @@ ConfigLevelPlayers (const DBSection * section)
 	/* setup other player attributes */
 	for (i = 0; i < numPlayer; i++) {
 		ps = player_stat + i;
-		/* Added by VVL (Chat) 12/11/99 : Begin */
 		ps->chatmode = 0;
 		ps->chatstring[0] = '\0';
 		ps->chatlen = 0;
-		/* Added by VVL (Chat) 12/11/99 : End */
 		ps->iniextra_flags = initFlags;
 		ps->revextra_flags = revFlags;
 		iniplayerflags = (ps->iniextra_flags & ((0xffffff) >> 2));
@@ -526,7 +524,6 @@ ConfigLevelPlayers (const DBSection * section)
 		ps->d_soll = GoStop;
 		ps->d_look = GoDown;
 		ps->morphed = XBFalse;
-		/* Written by VVL */
 		ps->through = (LF_Through == iniplayerflags) ? XBTrue : XBFalse;
 		ps->throughCount = ps->through ? 255 : 0;
 		ps->evilill = 0;
@@ -1491,13 +1488,11 @@ DoWalk (BMPlayer * ps, int gameTime)
 	if (ps->phantom > 0) {
 		ps->phantom--;
 	}
-/* Added by "Belgium Guys" */
 	if (ps->through) {
 		ps->through--;
 	}
 	if (ps->ghost) {
 		ps->ghost--;
-/* Written by VVL */
 		if ((ps->ghost == 0) && (ps->lives > 0)) {
 			if (CheckMaze ((ps->x / GetBlockWidth()), (ps->y / GetBlockHeight()) + 1)) {
 				ps->lives = 1;

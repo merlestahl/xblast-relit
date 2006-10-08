@@ -33,8 +33,6 @@
  * local variables
  */
 //static XRectangle  xrec[MAZE_W*MAZE_H + STAT_W*STAT_H];
-/* Changed by VVL (Chat) 12/11/99 */
-/* Added by Fouf on 01/19/00 15:44:43 */ 
 static XRectangle *xrec;
 static XRectangle *xrecMax ;
 /* fading */
@@ -131,7 +129,6 @@ GUI_AddStatRectangle (int x, int y)
 	xrecMax++;
 }								/* GUI_AddStatRectangle */
 
-/* Added by VVL (Chat) 12/11/99 : Begin */
 void
 GUI_AddChatRectangle (int x, int y)
 {
@@ -158,8 +155,6 @@ if(  GetMaxPlayers()!=6){
 	xrecMax++;
 }
 
-/* Added by VVL (Chat) 12/11/99 : End */
-/* Added by VVL (Chat) 12/11/99 : Begin */
 void
 GUI_AddTilesRectangle (int x, int y)
 {
@@ -181,11 +176,6 @@ GUI_AddTilesRectangle (int x, int y)
 	xrecMax++;
 }
 
-/* Added by VVL (Chat) 12/11/99 : End */
-
-/*
- *
- */
 void
 GUI_FlushPixmap (XBBool flag)
 {

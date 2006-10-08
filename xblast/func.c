@@ -130,7 +130,6 @@ SpecialKeyChoice (BMPlayer * ps)
 	}
 }
 
-/* Written by VVL */
 static void
 SpecialKeyThrough (BMPlayer * ps)
 {
@@ -145,9 +144,8 @@ SpecialKeyThrough (BMPlayer * ps)
 	}
 }
 
- /**/
 /* Walk through bomb Mode */
-	 /**/ static void
+static void
 SpecialExtraThrough (BMPlayer * ps)
 {
 	ps->throughCount += 1;
@@ -426,9 +424,6 @@ SpecialExtraMultiple (BMPlayer * ps)
 	}
 }								/* SpecialExtraMultiple */
 
-/*Skywalker epfl */
-
-/* Written by VVL */
 /* Electrify */
 static void
 SpecialExtraElectrify (BMPlayer * ps)

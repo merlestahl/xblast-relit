@@ -73,7 +73,7 @@ static Sprite *bombSprite[MAZE_W][MAZE_H];
 
 static XBBool tilesInitialized = XBFalse;
 static BMBlockTile tile[MAX_BLOCK];
-/* Added by VVL (Chat) 12/11/99 */
+
 static unsigned redrawChat;
 static unsigned redrawTiles;
 static XBBool mapMode = XBFalse;
@@ -620,7 +620,6 @@ SetRedrawRectangles (void)
 			}
 		}
 	}
-	/* Added by VVL (Chat) 12/11/99 : Begin */
 	if (redrawTiles) {
 		for (x = 0; x < STAT_W; x++) {
 			if (redrawTiles & (1 << x)) {
@@ -628,7 +627,6 @@ SetRedrawRectangles (void)
 			}
 		}
 	}
-	/* Added by VVL (Chat) 12/11/99 : Begin */
 	if (redrawChat) {
 		for (x = 0; x < STAT_W; x++) {
 			if (redrawChat & (1 << x)) {
@@ -636,7 +634,6 @@ SetRedrawRectangles (void)
 			}
 		}
 	}
-	/* Added by VVL (Chat) 12/11/99 : End */
 }								/* SetRedrawRectangles */
 
 /*
@@ -663,8 +660,6 @@ if(GetMaxPlayers()!=6){
 				redrawMaze[y] |= (1 << x);
 			}
 		}
-
-		/* Added by VVL (Chat) 12/11/99 : Begin */
 		else if (y == MAZE_H + max) {
 			for (x = MAX (x1, 0); x <= MIN (x2, STAT_W - 1); x++) {
 				redrawChat |= (1 << x);
@@ -675,8 +670,6 @@ if(GetMaxPlayers()!=6){
 					redrawTiles |= (1 << x);
 				}
 			}
-
-			/* Added by VVL (Chat) 12/11/99 : End */
 		}
 		else {					/*
 								   if(mapMode){
@@ -775,7 +768,7 @@ ClearRedrawMap (void)
 
 	explOldDirty = explDirty;
 	explDirty = 0;
-	/* Added by VVL (Chat) 12/11/99 */
+
 	redrawChat = 0;
 	redrawTiles = 0;
 

@@ -35,8 +35,7 @@
 #define CLEAR_WIDTH  (24*GetBaseX())
 #define CLEAR_HEIGHT (24*GetBaseY())
 #define FADE_STEP    16
-/* Changed by VVL (Chat) 12/11/99 */
-/* Added by Fouf on 01/19/00 15:44:43 */
+
 #define MAX_RECT     (MAZE_W*(MAZE_H) + STAT_W*4)
 //#define MAX_RECT     (MAZE_W*MAZE_H + 4*STAT_W)
 
@@ -242,8 +241,6 @@ GUI_AddStatRectangle (int x, int y)
 	InvalidateRect (window, &rect, FALSE);
 }
 
-/* GUI_AddStatRectangle */
-/* Added by VVL (Chat) 12/11/99 : Begin */
 void
 GUI_AddChatRectangle (int x, int y)
 {
@@ -262,8 +259,6 @@ if(  GetMaxPlayers()!=6){
 	InvalidateRect (window, &rect, FALSE);
 }
 
-/* GUI_AddStatRectangle */
-/* Added by VVL (Chat) 12/11/99 : Begin */
 void
 GUI_AddTilesRectangle (int x, int y)
 {
@@ -279,8 +274,6 @@ GUI_AddTilesRectangle (int x, int y)
 
 	InvalidateRect (window, &rect, FALSE);
 }
-
-/* Added by VVL (Chat) 12/11/99 : End */
 
 /*
  * library function: InitPixmap 
