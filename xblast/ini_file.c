@@ -990,7 +990,7 @@ DB_GetEntryColor (const DBSection * section, XBAtom atom, XBColor * pValue)
 }								/* DB_GetEntryColor */
 
 /*
- * get time value for named entry in given sectiong
+ * get time value for named entry in given section
  */
 XBBool
 DB_GetEntryTime (const DBSection * section, XBAtom atom, time_t * pValue)
