@@ -41,7 +41,6 @@ static XBComm *centralComm = NULL;
 
 /* central statistics */
 static int cPlayers;
-static int cGames;
 static int cGamesPlayed;
 static int cTotalGames;
 static int cLogins;
@@ -72,7 +71,6 @@ Central_StartListen (CFGGameHost * cfg)
 	StorePlayerRating (CT_Central, adminAtom, &adminRating);
 	SavePlayerCentral ();
 	/* init stats for current session */
-	cGames = 0;
 	cGamesPlayed = 0;
 	cTotalGames = adminRating.gamesPlayed;
 	cLogins = 0;
