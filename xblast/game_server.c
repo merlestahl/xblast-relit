@@ -411,6 +411,7 @@ ServerRunLevel (int numActive, const DBRoot * level)
 	Dbg_Game ("starting level!\n");
 	/* update central entry */
 	UpdateCentralGame ();
+
 	/* now start level */
 	do {
 		/* ready input */
@@ -566,6 +567,9 @@ RunServerGame (void)
 		Dbg_Game ("failed to initialize game!\n");
 		goto Disconnect;
 	}
+
+	GUI_ShowCursor(XBFalse);
+
 	/* local data */
 	maxNumWins = 0;
 	winner = -1;
@@ -601,6 +605,7 @@ RunServerGame (void)
 	else {
 		Dbg_Game ("unrated game requested\n");
 	}
+
 	/* play levels */
 	do {
 		/* negotiate next level */
@@ -690,6 +695,7 @@ RunServerGame (void)
   Exit:
 	FinishGame (&serverGame);
   Disconnect:
+	GUI_ShowCursor(XBTrue);
 	Dbg_Game ("disconnecting all clients\n");
 	Server_SendDisconnectAll ();
 	if (User_Connected ()) {
