@@ -141,7 +141,7 @@ extern void DeleteAllExplosions (void);
 extern void DoBombs (BMPlayer * ps, int numPlayer);
 extern void DoJump (BMPlayer * ps);
 extern int IgnitePlayersBombs (BMPlayer * ps);
-extern int IgniteAllBombs (BMPlayer * ps);
+extern int IgniteAllBombs (void);
 extern void IgniteBombs (void);
 extern void DoExplosions (void);
 extern XBBool NewPlayerBomb (BMPlayer * ps, BMBombType type);

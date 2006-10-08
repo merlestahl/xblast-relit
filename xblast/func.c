@@ -210,7 +210,7 @@ static void
 SpecialExtraIgniteAll (BMPlayer * ps)
 {
 	SND_Play (SND_BUTT, ps->x / (GetPixW() / MAX_SOUND_POSITION));
-	IgniteAllBombs (ps);
+	IgniteAllBombs ();
 }								/* SpecialExtraIgniteAll */
 
 static void

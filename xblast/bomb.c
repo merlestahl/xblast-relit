@@ -1522,7 +1522,7 @@ IgnitePlayersBombs (BMPlayer * ps)
  * ignite all bombs 
  */
 int
-IgniteAllBombs (BMPlayer * ps)
+IgniteAllBombs (void)
 {
 	Explosion *ptr;
 	int numberOfBombs = 0;
