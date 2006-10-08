@@ -33,7 +33,7 @@ ReadStream (XBComm * comm)
 	XBTelegram *tele;
 	XBCommResult cResult;
 	XBCommStream *stream = (XBCommStream *) comm;
-	unsigned fd;
+	int fd;
 	assert (NULL != stream);
 	/* get file descriptor for debug output */
 	fd = Socket_Fd (stream->comm.socket);
