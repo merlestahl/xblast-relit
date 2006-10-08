@@ -216,7 +216,6 @@ SND_Init (const CFGSoundSetup * setup)
 	default:
 		return XBFalse;
 	}
-
 	/* Initialize SDL_mixer stuff */
 
 	/* init audio */
@@ -240,7 +239,6 @@ SND_Init (const CFGSoundSetup * setup)
 	soundInitialized = XBTrue;
 
 	return XBTrue;
-
 }								/* SND_Init */
 
 /*
@@ -350,7 +348,11 @@ SND_Load (SND_Id id)
 						return (-1);
 					}
 					else {
-						read (f, sb, sound_size * sizeof (uint8_t));
+						if (read (f, sb, sound_size) != sound_size) {
+							free(sb);
+							close(f);
+							return -1;
+						}
 						close (f);
 #if defined(SERVER_STATISTICS)
 						total_loaded++;
