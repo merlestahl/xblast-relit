@@ -40,7 +40,7 @@ typedef struct
  * server requests data
  */
 static XBCommResult
-HandleRequestData (XBCommStream * stream, const XBTelegram * tele)
+HandleRequestData (const XBTelegram * tele)
 {
 	switch (Net_TeleID (tele)) {
 	case XBT_ID_PlayerConfig:
@@ -62,7 +62,7 @@ HandleRequestData (XBCommStream * stream, const XBTelegram * tele)
  * server sends data
  */
 static XBCommResult
-HandleSendData (XBCommStream * stream, const XBTelegram * tele)
+HandleSendData (const XBTelegram * tele)
 {
 	const char *data;
 	size_t len;
@@ -209,7 +209,7 @@ HandleActivate (XBCommStream * stream, const XBTelegram * tele)
 		return Client_StreamEvent (XBCC_IDInvalid) ? XCR_Error : XCR_OK;
 	}
 	return XCR_OK;
-}								/* HandleSendData */
+}								/* HandleActivate */
 
 /*
  * handle infos from server
@@ -238,10 +238,10 @@ HandleTelegram (XBCommStream * stream, const XBTelegram * tele)
 	switch (Net_TeleCOT (tele)) {
 		/* server requests data from client */
 	case XBT_COT_RequestData:
-		return HandleRequestData (stream, tele);
+		return HandleRequestData (tele);
 		/* server sends data to client */
 	case XBT_COT_SendData:
-		return HandleSendData (stream, tele);
+		return HandleSendData (tele);
 		/* server activate command on client */
 	case XBT_COT_Activate:
 		return HandleActivate (stream, tele);
