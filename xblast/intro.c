@@ -36,16 +36,14 @@
 #define TIMEOUT_LEVEL_END    3
 
 #define MAX_AUDIENCE (3*(MAZE_W+1))+100
-int GetScoreNameWidth(void);
-int GetScoreNameHeight(void);
 
-int GetScoreNameWidth(void){
-  return (2*GetBlockWidth()+4*GetBaseX());
+static int GetScoreNameWidth(void) {
+	return (2*GetBlockWidth()+4*GetBaseX());
 }
 
-int GetScoreNameHeight(void){
-  return (5*GetBaseY());
- }
+static int GetScoreNameHeight(void) {
+	return (5*GetBaseY());
+}
 
 /*
  * local types
