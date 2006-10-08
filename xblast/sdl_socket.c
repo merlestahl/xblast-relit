@@ -839,7 +839,7 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
 	}
 	flags = ifreq.ifr_flags;
 
-	/* try to get broadcast adress */
+	/* try to get broadcast address */
 	if (IFF_BROADCAST & flags) {
 		strcpy (ifreq.ifr_name, ifname);
 		ifreq.ifr_addr.sa_family = AF_INET;
