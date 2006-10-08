@@ -147,7 +147,6 @@ static int playersAllowed;
 /*
  * local variables - defined by game data
  */
-static XBBool randomPlayerPos;
 static XBBool ifRecLives;
 static int maxLives;
 static int numPlayer;
@@ -859,7 +858,6 @@ InitPlayers (XBPlayerHost host, const CFGGame * cfgGame, const CFGPlayer * cfgPl
 	numPlayer = cfgGame->players.num;
 	maxLives = cfgGame->setup.numLives;
 	ifRecLives = cfgGame->setup.ifRecLives;
-	randomPlayerPos = cfgGame->setup.randomPlayers;
 	cnt = 0;
 	/* player settings */
 	for (ps = player_stat, i = 0; i < cfgGame->players.num; ps++, i++) {
@@ -1369,11 +1367,7 @@ DoWalk (BMPlayer * ps, int gameTime)
 	XBBool flag;
 	int mazeX, mazeY;
 	int i;
-	int xalt, yalt;
 	int spm_mode;
-
-	xalt = ps->x;
-	yalt = ps->y;
 
 	if (ps->illness != IllSlow || 0 == gameTime % 2) {
 		for (i = 0; i <= (ps->illness == IllRun) * ((ps->speed == 0) ? 1 : ps->speed); i++) {
@@ -2016,7 +2010,7 @@ SwapColorOtherPlayers (int team)
 	}
 }
 
-#if unused
+#ifdef unused
  /**/
 /* public function Swap_color_other_players2 */
 	 /**/ void
