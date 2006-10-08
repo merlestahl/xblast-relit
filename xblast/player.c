@@ -397,7 +397,7 @@ ParseLevelPlayers (const DBSection * section, unsigned gameMode, DBSection * war
  * configure players for game
  */
 void
-ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos, unsigned gameMode)
+ConfigLevelPlayers (const DBSection * section)
 {
 	BMPlayer *ps;
 	int i, j, k, m;

@@ -157,8 +157,7 @@ extern PlayerStrings p_string[2 * MAX_PLAYER];
  * prototypes
  */
 extern XBBool ParseLevelPlayers (const DBSection * section, unsigned gameMode, DBSection * warn);
-extern void ConfigLevelPlayers (const DBSection * section, XBBool allowRandomPos,
-								unsigned gameMode);
+extern void ConfigLevelPlayers (const DBSection * section);
 extern void WelcomePlayers (void);
 extern int NumSpecialBombs (void);
 extern void InitPlayers (XBPlayerHost, const CFGGame *, const CFGPlayer *);

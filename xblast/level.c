@@ -192,7 +192,7 @@ ConfigLevel (const DBRoot * level)
 	Dbg_StartClock ();
 #endif
 	Dbg_Level ("start configuring\n");
-	ConfigLevelPlayers (DB_GetSection (level, atomPlayer), XBTrue, GetGameModeInfo ());
+	ConfigLevelPlayers (DB_GetSection (level, atomPlayer));
 	ConfigLevelShrink (DB_GetSection (level, atomShrink));
 	ConfigLevelFunc (DB_GetSection (level, atomFunc));
 	ConfigLevelBombs (DB_GetSection (level, atomBombs));
