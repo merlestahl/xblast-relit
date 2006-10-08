@@ -198,21 +198,23 @@ Chat_Receive (XBChat * chat)
 	static char snd0[CHAT_DESCR_SIZE + 1];
 	static char sep[3];
 	static char trg[20];
-	XBBool own;
 	XBBool any;
 	XBAtom from;
 	XBAtom to;
+
 	assert (NULL != chat);
+
 	/* clear strings */
 	memset (snd, 0, sizeof (snd));
 	memset (snd0, 0, sizeof (snd0));
 	memset (trg, 0, sizeof (trg));
-	/* chat originated on local machine? */
-	own = (Network_LocalHostId () == chat->fh);
+
 	/* chat didn't come from a specific player? */
 	any = (chat->fp == NUM_LOCAL_PLAYER);
+
 	/* get name atom from sending player */
 	from = any ? ATOM_INVALID : Network_GetPlayer2 (chat->fh, chat->fp);
+
 	/* determine sender string */
 	if (from == ATOM_INVALID) {
 		/* sender is host */
@@ -378,7 +380,6 @@ Chat_Deactivate (void)
 static void
 Chat_ActivateInput (unsigned int local)
 {
-	assert (local >= 0);
 	assert (local <= NUM_LOCAL_PLAYER);
 	assert (initialized);
 	assert (input[local] != NULL);
