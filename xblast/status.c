@@ -659,25 +659,14 @@ SetMessage (const char *msg, XBBool perm)
 	}
 }								/* SetMessage */
 
-/* Added by VVL (Chat) 12/11/99 : Begin */
- /**/
-/* public function set_get
- */
-	void
-SetGet (const char *msg, int perm)
+void
+SetGet (const char *msg)
 {
-
 	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Left, &get_box);
 	MarkMaze (0, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
 }
 
-/* Added by VVL (Chat) 12/11/99 : End */
-
-/* Added by VVL (Chat) 12/11/99 : Begin */
- /**/
-/* public function set_chat
-*/
-	void
+void
 SetChat (char *msg, int perm)
 {
 	int m;

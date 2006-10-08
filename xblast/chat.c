@@ -407,7 +407,7 @@ Chat_StartInput (unsigned int local)
 		Chat_Set (input[local], id, local, 0, 0, XBCM_Public, "");
 		Dbg_Chat ("initializing chat input for player %u\n", local);
 	}
-	SetGet ("Start Chatting", XBTrue);
+	SetGet ("Start Chatting");
 	Chat_ActivateInput (local);
 }								/* Chat_StartInput */
 
@@ -426,7 +426,7 @@ Chat_SendInput (unsigned int local)
 	switch (input[local]->status) {
 	case XBCS_Inactive:
 		Dbg_Chat ("activating chat input for player %u before send\n", local);
-		SetGet (input[local]->txt, XBTrue);
+		SetGet (input[local]->txt);
 		Chat_ActivateInput (local);
 		break;
 	case XBCS_Input:
@@ -443,7 +443,7 @@ Chat_SendInput (unsigned int local)
 			return;
 		}
 		input[local]->status = XBCS_Sent;
-		SetGet (NULL, XBTrue);
+		SetGet (NULL);
 		input[local] = NULL;
 		active = -1;
 		break;
@@ -469,14 +469,14 @@ Chat_CancelInput (unsigned int local)
 	switch (input[local]->status) {
 	case XBCS_Inactive:
 		Dbg_Chat ("activating chat input for player %u before cancel\n", local);
-		SetGet (input[local]->txt, XBTrue);
+		SetGet (input[local]->txt);
 		Chat_ActivateInput (local);
 		break;
 	case XBCS_Input:
 		Dbg_Chat ("canceling chat input #%u\n", local);
 		memset (input[local]->txt, 0, sizeof (input[local]->txt));
 		input[local]->len = 0;
-		SetGet ("Chat canceled", XBTrue);
+		SetGet ("Chat canceled");
 		input[local]->status = XBCS_Inactive;
 		active = -1;
 		break;
@@ -504,19 +504,19 @@ Chat_NextTarget (unsigned int local)
 	switch (chat->status) {
 	case XBCS_Inactive:
 		Dbg_Chat ("activating chat input #%u\n", local);
-		SetGet (input[local]->txt, XBTrue);
+		SetGet (input[local]->txt);
 		Chat_ActivateInput (local);
 	case XBCS_Input:
 		switch (chat->how) {
 		case XBCM_Public:
 			chat->how = XBCM_Team;
-			SetGet ("Team message", XBTrue);
+			SetGet ("Team message");
 			return;
 		case XBCM_Team:
 			chat->how = XBCM_Private;
 			if (Network_GetFirstOtherPlayer (chat->fh, local, &chat->th, &chat->tp)) {
 				atom = Network_GetPlayer2 (chat->th, chat->tp);
-				SetGet (GUI_AtomToString (atom), XBTrue);
+				SetGet (GUI_AtomToString (atom));
 				Dbg_Chat ("first other player = %s (%u,%u)\n", GUI_AtomToString (atom), chat->th,
 						  chat->tp);
 			}
@@ -528,13 +528,13 @@ Chat_NextTarget (unsigned int local)
 		case XBCM_Private:
 			if (Network_GetNextOtherPlayer (chat->fh, local, &chat->th, &chat->tp)) {
 				atom = Network_GetPlayer2 (chat->th, chat->tp);
-				SetGet (GUI_AtomToString (atom), XBTrue);
+				SetGet (GUI_AtomToString (atom));
 				Dbg_Chat ("next other player = %s (%u,%u)\n", GUI_AtomToString (atom), chat->th,
 						  chat->tp);
 			}
 			else {
 				chat->how = XBCM_Public;
-				SetGet ("Public message", XBTrue);
+				SetGet ("Public message");
 			}
 			break;
 		default:
@@ -567,7 +567,7 @@ Chat_Backspace (void)
 			input[active]->txt[--len] = (char)0;
 			input[active]->len = len;
 			Dbg_Chat ("backspacing chat input #%u\n", active);
-			SetGet (input[active]->txt, XBTrue);
+			SetGet (input[active]->txt);
 		}
 		else {
 			Dbg_Chat ("chat input #%u empty, backspace failed\n", active);
@@ -595,7 +595,7 @@ Chat_AddAscii (char ascii)
 		input[active]->txt[len++] = ascii;
 		input[active]->txt[len] = (char)0;
 		input[active]->len = len;
-		SetGet (input[active]->txt, XBTrue);
+		SetGet (input[active]->txt);
 		Dbg_Chat ("adding character to chat input #%u, length %lu = %s\n", active,
 				  (unsigned long)strlen (input[active]->txt), input[active]->txt);
 		return XBTrue;
