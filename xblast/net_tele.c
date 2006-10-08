@@ -341,7 +341,7 @@ GetTelegram (XBAnyQueue * list)
  * create a snd queue
  */
 XBSndQueue *
-Net_CreateSndQueue (XBBool server)
+Net_CreateSndQueue (void)
 {
 	XBSndQueue *list = calloc (1, sizeof (XBSndQueue));
 	assert (list != NULL);
@@ -428,7 +428,7 @@ Net_SendTelegram (XBSndQueue * list, XBTelegram * tele)
  * create rcv queue
  */
 XBRcvQueue *
-Net_CreateRcvQueue (XBBool server)
+Net_CreateRcvQueue (void)
 {
 	XBRcvQueue *list = calloc (1, sizeof (XBRcvQueue));
 	assert (list != NULL);

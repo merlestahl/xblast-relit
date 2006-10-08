@@ -150,8 +150,8 @@ Stream_CommInit (XBCommStream * stream, XBCommType commType, XBSocket * pSocket,
 	/* flag: shutdown when send queue empty */
 	stream->prepFinish = XBFalse;
 	/* create queues */
-	stream->sndQueue = Net_CreateSndQueue (commType == COMM_ToClient);
-	stream->rcvQueue = Net_CreateRcvQueue (commType == COMM_ToClient);
+	stream->sndQueue = Net_CreateSndQueue ();
+	stream->rcvQueue = Net_CreateRcvQueue ();
 	assert (NULL != stream->sndQueue);
 	assert (NULL != stream->rcvQueue);
 }								/* Stream_CommInit */

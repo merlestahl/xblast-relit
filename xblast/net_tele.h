@@ -94,12 +94,12 @@ extern XBTelegram *Net_CreateTelegram (XBTeleCOT cot, XBTeleID id, XBTeleIOB iob
 									   size_t len);
 extern void Net_DeleteTelegram (XBTelegram * tele);
 
-extern XBSndQueue *Net_CreateSndQueue (XBBool server);
+extern XBSndQueue *Net_CreateSndQueue (void);
 extern void Net_DeleteSndQueue (XBSndQueue * list);
 extern XBTeleResult Net_Send (XBSndQueue * list, const XBSocket * pSocket);
 extern void Net_SendTelegram (XBSndQueue * list, XBTelegram * tele);
 
-extern XBRcvQueue *Net_CreateRcvQueue (XBBool server);
+extern XBRcvQueue *Net_CreateRcvQueue (void);
 extern void Net_DeleteRcvQueue (XBRcvQueue * list);
 extern XBTeleResult Net_Receive (XBRcvQueue * list, const XBSocket * pSocket);
 extern XBTelegram *Net_ReceiveTelegram (XBRcvQueue * list);
