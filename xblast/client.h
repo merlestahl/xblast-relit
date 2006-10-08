@@ -73,7 +73,7 @@ extern XBBool Client_ReceiveGameConfig (unsigned, const char *data);
 extern void Client_ReceivePlayerConfig (unsigned, unsigned, const char *data);
 extern void Client_ReceiveDgramPort (unsigned id, unsigned short);
 extern void Client_ReceivePingTime (unsigned clientID, int ping);
-extern void Client_ReceiveGameConfigReq (unsigned);
+extern void Client_ReceiveGameConfigReq (void);
 extern void Client_ReceivePlayerConfigReq (unsigned);
 extern void Client_ReceiveHostState (unsigned id, unsigned state);
 extern void Client_ReceiveTeamState (unsigned host, unsigned player, unsigned team);

@@ -449,7 +449,7 @@ Client_ReceivePingTime (unsigned id, int ping)
  * receive request for game config
  */
 void
-Client_ReceiveGameConfigReq (unsigned id)
+Client_ReceiveGameConfigReq (void)
 {
 	CFGGamePlayers cfgPlayers;
 	CFGGameConst cfgConst;
