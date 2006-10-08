@@ -189,7 +189,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
  * send sync signal to server and wait for acknowledgement
  */
 static XBBool
-SyncWithServer (XBNetworkEvent syncEvent, XBBool needFlush, XBBool showMsg)
+SyncWithServer (XBNetworkEvent syncEvent, XBBool showMsg)
 {
 	Dbg_Game ("waiting for others \n");
 	if (showMsg) {
@@ -245,17 +245,18 @@ static int
 ClientRunLevel (int numActive, const DBRoot * level)
 {
 	int gameTime;
-	int pauseStatus;
 	int lastTeam, winner;
 	const char *msg;
 	XBEventData data;
+
 	/* sanity check */
 	assert (NULL != level);
+
 	/* necesary inits */
 	winner = -1;
 	gameTime = 0;
-	pauseStatus = -1;
 	lastTeam = -1;
+
 	/* start demo recording if requested */
 	if (clientGame.setup.recordDemo) {
 		DemoInitLevel (DB_Atom (level));
@@ -276,7 +277,7 @@ ClientRunLevel (int numActive, const DBRoot * level)
 	}
 	/* sync with server */
 	Dbg_Game ("syncing level-intro with server\n");
-	if (!SyncWithServer (XBNW_SyncLevelIntro, XBFalse, XBTrue)) {
+	if (!SyncWithServer (XBNW_SyncLevelIntro, XBTrue)) {
 		Dbg_Game ("sync failed, disconnecting\n");
 		goto Exit;
 	}
@@ -461,7 +462,7 @@ RunClientGame (XBPlayerHost hostType)
 	}
 	/* sync with server */
 	Dbg_Game ("waiting for server end-of-init sync\n");
-	if (!SyncWithServer (XBNW_SyncEndOfInit, XBFalse, XBFalse)) {
+	if (!SyncWithServer (XBNW_SyncEndOfInit, XBFalse)) {
 		Dbg_Game ("sync failed\n");
 		goto Exit;
 	}
@@ -498,7 +499,7 @@ RunClientGame (XBPlayerHost hostType)
 		}
 		/* sync before showing score board */
 		Dbg_Game ("waiting for server sync level-end\n");
-		if (!SyncWithServer (XBNW_SyncLevelEnd, XBFalse, XBTrue)) {
+		if (!SyncWithServer (XBNW_SyncLevelEnd, XBTrue)) {
 			Dbg_Game ("sync failed!\n");
 			goto Exit;
 		}
@@ -514,7 +515,7 @@ RunClientGame (XBPlayerHost hostType)
 		Client_LevelFix (XBFalse);
 		Client_LevelRejection (XBTrue);
 		Dbg_Game ("reset level data, now waiting for server sync scoreboard\n");
-		if (!SyncWithServer (XBNW_SyncScoreboard, XBFalse, XBTrue)) {
+		if (!SyncWithServer (XBNW_SyncScoreboard, XBTrue)) {
 			Dbg_Game ("sync failed!\n");
 			goto Exit;
 		}
