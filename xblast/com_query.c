@@ -166,7 +166,7 @@ DeleteQuery (XBComm * comm)
 	/* mark as deleted, do *not* free qComm yet */
 	qComm->deleted = XBTrue;
 	/* inform client */
-	Client_ReceiveQueryClose (qComm->id);
+	Client_ReceiveQueryClose ();
 	return XCR_OK;
 }								/* DeleteQuery  */
 

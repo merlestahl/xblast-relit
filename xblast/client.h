@@ -130,7 +130,7 @@ extern void Client_StartQuery (void);
 extern void Client_StartCentralQuery (void);	// XBCC
 extern void Client_RestartQuery (void);
 extern void Client_StopQuery (void);
-extern void Client_ReceiveQueryClose (unsigned);
+extern void Client_ReceiveQueryClose (void);
 extern void Client_ReceiveReply (unsigned id, const char *host, unsigned short port, int ping,
 								 const char *version, const char *game, int numLives, int numWins,
 								 int frameRate);

@@ -1193,7 +1193,7 @@ Client_StopQuery (void)
  * receive a close event on a query socket
  */
 void
-Client_ReceiveQueryClose (unsigned id)
+Client_ReceiveQueryClose (void)
 {
 	Dbg_Client ("query on interface #%u is closed\n", id);	/* nothing else to do */
 }								/* Client_ReceiveQueryClose */
