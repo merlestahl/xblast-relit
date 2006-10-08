@@ -129,11 +129,6 @@ BMPlayer player_stat[2 * MAX_PLAYER];
 PlayerStrings p_string[2 * MAX_PLAYER];
 
 /*
- * extern variables
- */
-extern void (*special_extra_function) (void);
-
-/*
  * local variables - retrieved from level data
  */
 static int minRange;
