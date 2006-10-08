@@ -734,7 +734,7 @@ NumSpecialBombs (void)
  * set player stat to default values
  */
 static void
-InitPlayerStat (BMPlayer * ps, int player, int ctrl, XBPlayerTeam team, int PID, XBBool local)	// XBCC
+InitPlayerStat (BMPlayer * ps, int player, XBPlayerTeam team, int PID, XBBool local)
 {
 	/* set default values */
 	ps->victories = 0;
@@ -883,7 +883,7 @@ InitPlayers (XBPlayerHost host, const CFGGame * cfgGame, const CFGPlayer * cfgPl
 			}
 		}
 		ps->away = XBTrue;
-		InitPlayerStat (player_stat + i, i, i, cfgGame->players.team[i], (cfgPlayer + i)->id.PID, local);	// XBCC
+		InitPlayerStat (player_stat + i, i, cfgGame->players.team[i], (cfgPlayer + i)->id.PID, local);
 		InitPlayerMessages (p_string + i, cfgPlayer + i);
 	}
 }								/* InitPlayers */
