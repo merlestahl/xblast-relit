@@ -151,17 +151,6 @@ static XBBool SpecialBombColumn (Explosion * ptr);
 static XBBool SpecialBombPsycho (Explosion * ptr);
 static XBBool SpecialBombChangeDirectionAtHalf (Explosion * ptr);
 
-/* bomb click functions */
-void BombClickNone (Explosion * bomb);
-void BombClickInitial (Explosion * bomb);
-void BombClickThru (Explosion * bomb);
-void BombClickSnooker (Explosion * bomb);
-void BombClickContact (Explosion * bomb);
-void BombClickClockwise (Explosion * bomb);
-void BombClickAnticlockwise (Explosion * bomb);
-void BombClickRandomdir (Explosion * bomb);
-void BombClickRebound (Explosion * bomb);
-void BombClickSplit (Explosion * bomb);
 static void SpreXDir (int lx, int ly, int range, int type, int type_extr, BMDirection dir);
 
 /*
