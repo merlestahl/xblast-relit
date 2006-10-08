@@ -61,9 +61,6 @@ int baseY=4;
 static col *explMaze = em1;
 static col *oldExplMaze = em2;
 
-static col em3[MAZE_W];			// KOEN
-static col *kexplMaze = em3;	// KOEN
-
 static unsigned explDirty;
 static unsigned explOldDirty;
 
@@ -958,7 +955,6 @@ SetExplBlock (int x, int y, int value)
 {
 	if ((x >= 0) && (y >= 0) && (x < MAZE_W) && (y < MAZE_H)) {
 		explMaze[x][y] |= value;
-		kexplMaze[x][y] = !(explMaze[x][y] == 20);	// KOEN
 		explDirty |= (1 << y);
 	}
 }								/* SetExplBlock */
