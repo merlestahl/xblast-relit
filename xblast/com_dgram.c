@@ -107,9 +107,12 @@ CurrentStatus (XBCommDgram * dComm)
 {
 	assert (NULL != dComm);
 	Dbg_Dgram ("rcv=(%lu,%lu), buf=(%lu,%lu), snd=(%lu,%lu), exp=%lu, queue=%lu\n",
-			   dComm->rcvfirst, (unsigned long)dComm->rcvfirst ? (unsigned long)dComm->rcvnext - 1 : 0,
-			   dComm->buffirst, (unsigned long)dComm->buffirst ? (unsigned long)dComm->bufnext - 1 : 0,
-			   dComm->sndfirst, (unsigned long)dComm->sndfirst ? (unsigned long)dComm->sndnext - 1 : 0,
+			   (unsigned long)dComm->rcvfirst, 
+			   (unsigned long)dComm->rcvfirst ? (unsigned long)dComm->rcvnext - 1 : 0,
+			   (unsigned long)dComm->buffirst,
+			   (unsigned long)dComm->buffirst ? (unsigned long)dComm->bufnext - 1 : 0,
+			   (unsigned long)dComm->sndfirst,
+			   (unsigned long)dComm->sndfirst ? (unsigned long)dComm->sndnext - 1 : 0,
 			   (unsigned long)dComm->expect, (unsigned long)dComm->queue);
 }								/* CurrentStatus */
 
