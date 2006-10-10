@@ -214,7 +214,7 @@ SetVideoMode (int w, int h)
 	/* screen is a global variable defined in sdl_common.c */
 	screen = SDL_SetVideoMode (w, h, video_bpp, video_flags);
 	if (screen == NULL) {
-		Dbg_Out (stderr, "Couldn't set %dx%dx%d video mode: %s\n",
+		Dbg_Out ("Couldn't set %dx%dx%d video mode: %s\n",
 				 w, h, video_bpp, SDL_GetError ());
 		return (-1);
 	}
