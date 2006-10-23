@@ -166,7 +166,6 @@ random.c
 random.h
 randomlib.c
 randomlib.h
-rating.h
 scramble.c
 scramble.h
 sdl_atom.c
