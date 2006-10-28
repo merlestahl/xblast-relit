@@ -35,7 +35,6 @@
 /*
  * local variables
  */
-static int initPath = 0;
 static char *pathList[NUM_XBLAST_PATH] = {
 	NULL,
 	NULL,
@@ -52,18 +51,32 @@ static char zeile[1024];
 static void
 InitPaths (void)
 {
-	static char userPath[1024];
-	char tmp[1024];
-
+	char *userPath;
+	char *tmp;
 	char *home;
+
+	if (pathList[0] != NULL)
+		return;
+
 	/* set private xblast path */
 	home = getenv ("HOME");
 	if (NULL == home) {
+		userPath = malloc(20);
+		if (!userPath)
+			return;
 		strcpy (userPath, "./user");
 	}
 	else {
+		userPath = malloc(strlen(home) + 20);
+		if (!userPath)
+			return;
 		sprintf (userPath, "%s/.xblast_tnt", home);
 	}
+
+	tmp = malloc(strlen(userPath)+20);
+	if (!tmp)
+		return;
+
 #if defined(__MINGW32__) || defined(WMS)
 	mkdir (userPath);
 	/* config subdirs */
@@ -83,12 +96,14 @@ InitPaths (void)
 	sprintf (tmp, "%s/central", userPath);
 	mkdir (tmp, 0700);
 #endif
+
+	free(tmp);
+
 	/* set user path as first path to load from */
 	pathList[0] = userPath;
+
 	/* check environment for xblast search path */
 	pathList[1] = getenv ("XBLASTDIR");
-	/* --- */
-	initPath = 1;
 }								/* InitPaths */
 
 /*
@@ -104,10 +119,10 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	assert (NULL != name);
 	assert (NULL != ext);
 	assert (NULL != mode);
+
 	/* setup paths for loading */
-	if (!initPath) {
-		InitPaths ();
-	}
+	InitPaths ();
+
 	/* try to open file, in directories given in path list   */
 	for (i = 0; i < NUM_XBLAST_PATH; i++) {
 		if (NULL != pathList[i]) {
@@ -221,10 +236,10 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 	assert (NULL != path);
 	assert (NULL != ext);
 	assert ('.' != ext[0]);
+
 	/* set load paths if needed */
-	if (!initPath) {
-		InitPaths ();
-	}
+	InitPaths ();
+
 	/* search all directories */
 	lenExt = strlen (ext);
 	for (i = 0; i < NUM_XBLAST_PATH; i++) {
