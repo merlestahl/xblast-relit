@@ -114,7 +114,7 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 {
 	FILE *fp;
 	int i;
-	/* sanity check */
+	/* sanity checks */
 	assert (NULL != path);
 	assert (NULL != name);
 	assert (NULL != ext);
@@ -321,7 +321,7 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 			Dbg_File ("opening dir %s\n", dirName);
 			/* read files */
 			while (NULL != (dirp = readdir (dp))) {
-				/* ignroe hidden files */
+				/* ignore hidden files */
 				if (dirp->d_name[0] == '.') {
 					continue;
 				}
