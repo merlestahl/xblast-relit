@@ -52,6 +52,7 @@
 //#define DEBUG_SOCKET
 //#define DEBUG_VERSION
 //#define DEBUG_CHAT
+//#define DEBUG_UDP		/* simulate heavy data loss */
 
 /*
  * global macros
