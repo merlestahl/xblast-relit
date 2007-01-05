@@ -179,7 +179,7 @@ ParseDatagram (size_t len)
 		return NULL;
 	}
 	/* check length stop */
-	if (buffer[1] + 3 != (unsigned char)len) {
+	if (buffer[1] + 3 != len) {
 		return NULL;
 	}
 	/* check stop */
