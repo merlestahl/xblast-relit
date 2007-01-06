@@ -816,10 +816,18 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
 	struct sockaddr_in inetBroadcast;
 	struct ifreq ifreq;
 	short flags;
+	int cur;
 
 	/* TODO: the previous code seemed to think we could get AF_INET6
 	 * addresses. In that case, ifreq might be too small to hold IPv6
 	 * addresses on some platforms. */
+
+	/* Filter out already known interfaces. */
+	for (cur = 0; cur < numInter; cur++) {
+		if (strcmp(ifname, inter[cur].name) == 0) {
+			return XBFalse;
+		}
+	}
 
 	strcpy (ifreq.ifr_name, ifname);
 	ifreq.ifr_addr.sa_family = AF_INET;
