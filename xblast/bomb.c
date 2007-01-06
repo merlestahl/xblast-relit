@@ -2063,7 +2063,7 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 		newExpl->anime = 0;
 		newExpl->nextAnime = 1 + curBombTime / (MAX_BOMB_ANIME - 1) - curBombTime;
 	}
-	/* init blilinking */
+	/* init blinking */
 	newExpl->blink = BOMB_TIME >> 1;
 	/* create bomb sprite */
 	if ((type == BMTblastnow) || (type == BMTfirecracker2) || (type == BMTpyro2)) {
