@@ -1,5 +1,5 @@
 /*
- * file x11_socket.c - true bsd sockets for xblast
+ * file sdl_socket.c - true bsd sockets for xblast
  *
  * $Id$
  *
@@ -26,7 +26,6 @@
 #include "socket.h"
 #include "sdl_socket.h"
 
-//#include "x11_common.h"
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/wait.h>
@@ -50,12 +49,6 @@
 #define CONNECT_TIMEOUT 60
 #define ACCEPT_TIMEOUT  30
 #define LISTENQ          5
-#ifndef SHUT_WR
-#define SHUT_WR          1
-#endif
-#ifndef MSG_DONTWAIT
-#define MSG_DONTWAIT     0
-#endif
 
 /*
  * type definitions
@@ -972,16 +965,16 @@ SelectSockets (struct timeval *timeout)
 	/* poll network sockets */
 	rdfs = socketReadSet;
 	wrfs = socketWriteSet;
-	select (socketMax + 1, &rdfs, &wrfs, NULL, timeout);
-
-	/* check each socket */
-	for (fd = 0; fd <= socketMax; fd++) {
-		/* socket is readable */
-		if (FD_ISSET (fd, &rdfs)) {
-			CommReadable (fd);
-		}
-		if (FD_ISSET (fd, &wrfs)) {
-			CommWriteable (fd);
+	if (select (socketMax + 1, &rdfs, &wrfs, NULL, timeout) > 0) {
+		/* check each socket */
+		for (fd = 0; fd <= socketMax; fd++) {
+			/* socket is readable */
+			if (FD_ISSET (fd, &rdfs)) {
+				CommReadable (fd);
+			}
+			if (FD_ISSET (fd, &wrfs)) {
+				CommWriteable (fd);
+			}
 		}
 	}
 }
