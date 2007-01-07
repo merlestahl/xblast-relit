@@ -492,7 +492,7 @@ void
 Socket_Close (XBSocket * pSocket)
 {
 	assert (NULL != pSocket);
-	if (pSocket->fd < 0 || pSocket->shutDown) {
+	if (pSocket->fd < 0) {
 		return;
 	}
 	if (0 != close (pSocket->fd)) {
@@ -500,7 +500,7 @@ Socket_Close (XBSocket * pSocket)
 		Dbg_Socket ("error while closing socket fd=%u\n", pSocket->fd);
 	}
 	else {
-		pSocket->shutDown = XBTrue;
+		pSocket->fd = -1;
 		Dbg_Socket ("socket fd=%u closed\n", pSocket->fd);
 	}
 }								/* Socket_Close */
