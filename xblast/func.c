@@ -172,7 +172,7 @@ SpecialKeyTeleport (BMPlayer * ps)
 }								/* SpecialKeyTeleport */
 
 /* 
- * Frogger  extra (galatius(skywalker))
+ * Frogger  extra
  */
 static void
 SpecialExtraFrogger (BMPlayer * ps)
@@ -192,7 +192,7 @@ SpecialKeyFrogger (BMPlayer * ps)
 }								/* SpecialKeyFrogger */
 
 /* 
- * Daleif Illness  (galatius(skywalker))
+ * Daleif Illness
  * Note that picking up this extra gets you *rid* of the daleif illness *
  */
 static void
@@ -369,9 +369,8 @@ SpecialExtraHolyGrail (BMPlayer * ps)
 	ps->dying = DEAD_TIME;
 }								/* SpecialExtraHolyGrail */
 
-/* Added by "Belgium Guys" */
 /* steal extra */
- /**/ static void
+static void
 SpecialExtraSteal (BMPlayer * ps)
 {
 
@@ -463,8 +462,7 @@ SpecialKeyFarter (BMPlayer * ps)
 	}
 }
 
-/* Fart on players and bombs (galatius) */
-
+/* Fart on players and bombs */
 static void
 SpecialExtraBfarter (BMPlayer * ps)
 {
@@ -473,7 +471,7 @@ SpecialExtraBfarter (BMPlayer * ps)
 	}
 }
 
-/* Fart on players and bombs (galatius) */
+/* Fart on players and bombs */
 static void
 SpecialKeyBfarter (BMPlayer * ps)
 {
@@ -572,7 +570,6 @@ SpecialKeyStop (BMPlayer * ps)
 	}
 }
 
-/* Written by Amilhastre */
 static void
 SpecialExtraEvilGrail (BMPlayer * ps)
 {
@@ -580,7 +577,6 @@ SpecialExtraEvilGrail (BMPlayer * ps)
 }
 
 /* phantom extra */
-/* Written by Amilhastre */
 static void
 SpecialExtraPhantom (BMPlayer * ps)
 {
@@ -591,14 +587,13 @@ SpecialExtraPhantom (BMPlayer * ps)
 }
 
 /* revive extra */
-/* Written by Amilhastre */
 static void
 SpecialExtraRevive (BMPlayer * ps)
 {
 	ps->revive++;
 }
 
-/* ** Skywalker **
+/* 
  * sniping extra (player moves the bomb)
  */
 static void
@@ -627,8 +622,6 @@ SpecialKeySnipe (BMPlayer * ps)
 
 }								/* SpecialKeySnipe */
 
-/* EPFL */
-
 static void
 SpecialExtraJump (BMPlayer * ps)
 {
@@ -644,8 +637,6 @@ SpecialKeyJump (BMPlayer * ps)
 		DoJump (ps);
 	}
 }
-
-/* END EPFL */
 
 /*
  * conversion tables

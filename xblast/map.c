@@ -878,17 +878,14 @@ CheckMazeWall (int x, int y)
 	return (maze[x][y] == BTBlock || maze[x][y] == BTBlockRise);
 }								/* CheckMazeWall */
 
-/* public function check_maze_phantom_wall */
-
- /* Written by Amilhastre */ int
- /* Written by Amilhastre */
+int
 CheckMazePhantomWall (int x,
-					  /* Written by Amilhastre */ int y)
- /* Written by Amilhastre */
+					  int y)
 {
-	/* Written by Amilhastre */ return ((maze[x][y] == BTBlock) || (maze[x][y] == BTBlockRise)
-										|| (maze[x][y] == BTVoid));
-	/* Written by Amilhastre */ }
+	return ((maze[x][y] == BTBlock) || 
+			(maze[x][y] == BTBlockRise)	||
+			(maze[x][y] == BTVoid));
+}
 
 /* Skywalker go through walls*/
 int

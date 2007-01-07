@@ -513,9 +513,9 @@ ConfigLevelPlayers (const DBSection * section)
 		ps->num_extras =
 			(LF_Snipe == iniplayerflags) ? 1000 : ((LF_Morph == iniplayerflags) ? 1000 : 0);
 		ps->speed = 0;
-		ps->daleif = (LF_Daleif == iniplayerflags) ? XBTrue : XBFalse;	/* Daleif illness (galatius) */
-		ps->farted = (LF_Fart == iniplayerflags) ? XBTrue : XBFalse;	/* Fart counter (galatius) */
-		ps->bfarter = (LF_Bfart == iniplayerflags) ? XBTrue : XBFalse;	/* Fart counter (galatius) */
+		ps->daleif = (LF_Daleif == iniplayerflags) ? XBTrue : XBFalse;	/* Daleif illness */
+		ps->farted = (LF_Fart == iniplayerflags) ? XBTrue : XBFalse;	/* Fart counter */
+		ps->bfarter = (LF_Bfart == iniplayerflags) ? XBTrue : XBFalse;	/* Fart counter */
 		ps->num_snipe = (LF_Snipe == iniplayerflags) ? 1000 : 0;
 		ps->num_morph = (LF_Morph == iniplayerflags) ? 1000 : 0;
 		ps->daleifing = 0;
@@ -1098,7 +1098,6 @@ WalkUp (BMPlayer * ps, int flag, int mazex, int mazey)
 		&& ((ps->y % GetBlockHeight()) == (STEP_VERT * BOMB_STEP) && (!ps->through)) && (!ps->through)) {
 		if (ps->kick) {
 			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
-			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
 				MoveBomb (mazex, mazey, GoUp);
@@ -1107,7 +1106,7 @@ WalkUp (BMPlayer * ps, int flag, int mazex, int mazey)
 				ps->daleifing = DALEIF_TIME;
 				MoveBomb (mazex, mazey, GoDown);
 				break;
-			}					/* end added by Galatius */
+			}
 			ps->d_soll = GoStop;
 		}
 		ps->y += STEP_VERT;
@@ -1161,7 +1160,6 @@ WalkLeft (BMPlayer * ps, int flag, int mazex, int mazey)
 		&& ((ps->x % GetBlockWidth()) == (STEP_HORI * BOMB_STEP)) && (!ps->through)) {
 		if (ps->kick) {
 			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
-			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
 
@@ -1177,7 +1175,6 @@ WalkLeft (BMPlayer * ps, int flag, int mazex, int mazey)
 
 			}
 			ps->d_soll = GoStop;
-			/* end added by Galatius */
 		}
 		ps->x += STEP_HORI;
 	}
@@ -1232,7 +1229,6 @@ WalkDown (BMPlayer * ps, int flag, int mazex, int mazey)
 		) {
 		if (ps->kick) {
 			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
-			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
 				MoveBomb (mazex, mazey + 1, GoDown);
@@ -1242,7 +1238,6 @@ WalkDown (BMPlayer * ps, int flag, int mazex, int mazey)
 				MoveBomb (mazex, mazey + 1, GoUp);
 				break;
 			}
-			/* end added by Galatius */
 			ps->d_soll = GoStop;
 		}
 		ps->y -= STEP_VERT;
@@ -1296,7 +1291,6 @@ WalkRight (BMPlayer * ps, int flag, int mazex, int mazey)
 		&& (!ps->through)) {
 		if (ps->kick) {
 			SND_Play (SND_KICK, ps->x / (GetPixW() / MAX_SOUND_POSITION));
-			/* added by Galatius */
 			switch (ps->daleif & GameRandomNumber (2)) {
 			case 0:
 				MoveBomb (mazex + 1, mazey, GoRight);
@@ -1306,7 +1300,6 @@ WalkRight (BMPlayer * ps, int flag, int mazex, int mazey)
 				MoveBomb (mazex + 1, mazey, GoLeft);
 				break;
 			}
-			/* end added by Galatius */
 			ps->d_soll = GoStop;
 		}
 		ps->x -= STEP_HORI;
@@ -1484,7 +1477,7 @@ DoWalk (BMPlayer * ps, int gameTime)
 			}
 		}
 	}							/*decrement phantom time */
-	/* Written by Amilhastre */
+
 	if (ps->phantom > 0) {
 		ps->phantom--;
 	}
@@ -1500,7 +1493,7 @@ DoWalk (BMPlayer * ps, int gameTime)
 			}
 		}
 	}
-	/* Skywalker */
+
 	if (ps->laola) {
 		static BMSpriteAnimation laola_animation[6] = {
 			SpriteWinner3, SpriteWinner2, SpriteWinner,
@@ -1546,7 +1539,7 @@ DoWalk (BMPlayer * ps, int gameTime)
 				spm_mode = SPM_UNMAPPED;
 			}
 		}
-		/* Added by "Belgium Guys" *//* blinking if gost_time < 64 */
+		/* blinking if gost_time < 64 */
 		if ((ps->ghost < 64) && (ps->ghost)) {
 			if (ps->ghost & 0x01) {
 				spm_mode |= SPM_MASKED;
@@ -1806,9 +1799,7 @@ SetMsgLoser (int player)
 
 }
 
-																				 /* Added by Fouf on 09/02/99 22:46:25 *//* Added by "Belgium Guys" */ /**/
-	/* local function kill_player_at_ghost */
-	 /**/ void
+void
 KillPlayerAtGhost (int block, int x, int y)
 {
 	BMPlayer *ps;
@@ -1841,7 +1832,6 @@ KillPlayerAt (int x, int y)
 
 	for (player = 0; player < numPlayer; player++) {
 		ps = player_stat + player;
-/* Added by "Belgium Guys" */
 		if (!ps->ghost) {
 			if (ps->lives > 0) {
 				if ((ps->x < (x + 1) * GetBlockWidth())
@@ -1896,11 +1886,7 @@ StunOtherPlayers (int team, int time)
 	return count;
 }								/* StunOtherPlayers */
 
-/*Skywalker */
-
- /**/
-/* public function fart_on_other_players (galatius) */
-	 /**/ int
+int
 FartOnOtherPlayers (BMPlayer * ps)
 {
 	BMPlayer *ps1;
@@ -2210,10 +2196,7 @@ SwapPositionOtherPlayers2 (int team)
 }
 #endif
 
-/* added by Skywalker */
- /**/
-/* public function do_frog (galatius) */
-	 /**/ void
+void
 DoFrog (BMPlayer * ps)
 {
 	int ex, ey;
@@ -2275,8 +2258,6 @@ DoFrog (BMPlayer * ps)
 
 }
 
-/* end added by Skywalker */
-
 /*
  * 
  */
@@ -2330,9 +2311,9 @@ RevivePlayer (BMPlayer * ps, int *active_player)
 	ps->phantom = 0;
 	ps->through = 0;
 	ps->throughCount = 0;
-	ps->farted = (RF_Fart == playerflags) ? XBTrue : XBFalse;	/* (galatius) */
-	ps->smelly = 0;				/* (galatius) */
-	ps->bfarter = (RF_Bfart == playerflags) ? XBTrue : XBFalse;	/* (galatius) */
+	ps->farted = (RF_Fart == playerflags) ? XBTrue : XBFalse;
+	ps->smelly = 0;
+	ps->bfarter = (RF_Bfart == playerflags) ? XBTrue : XBFalse;
 	if (!ps->revive)
 		ps->cloaking = 0;
 
@@ -2341,19 +2322,19 @@ RevivePlayer (BMPlayer * ps, int *active_player)
 	if (ps->remote_control > 0) {
 		IgnitePlayersBombs (ps);
 	}
-	ps->daleifing = 0;			/* (galatius) */
-	ps->daleif = (RF_Daleif == playerflags) ? XBTrue : XBFalse;	/* (galatius) */
+	ps->daleifing = 0;
+	ps->daleif = (RF_Daleif == playerflags) ? XBTrue : XBFalse;
 
 	ps->remote_control = XBFalse;
 	ps->kick = XBFalse;
 	ps->air_button = XBFalse;
-	ps->frogger = (RF_Frogger == playerflags) ? XBTrue : XBFalse;	/*Skywalker */
-	ps->jump_button = (RF_Jump == playerflags) ? XBTrue : XBFalse;	/*Skywalker */
+	ps->frogger = (RF_Frogger == playerflags) ? XBTrue : XBFalse;
+	ps->jump_button = (RF_Jump == playerflags) ? XBTrue : XBFalse;
 	ps->evilill = 0;
-	ps->stop = (RF_Stop == playerflags) ? XBTrue : XBFalse;	/*Skywalker */
-	ps->suck_button = (RF_Suck == playerflags) ? XBTrue : XBFalse;	/*Skywalker */
-	ps->phantom = (RF_Phantom == playerflags) ? GAME_TIME : XBFalse;	/*Skywalker */
-	ps->electrify = (RF_Electrify == playerflags) ? EXTRA_ELECTRIFY_COUNT : XBFalse;	/*Skywalker */
+	ps->stop = (RF_Stop == playerflags) ? XBTrue : XBFalse;
+	ps->suck_button = (RF_Suck == playerflags) ? XBTrue : XBFalse;
+	ps->phantom = (RF_Phantom == playerflags) ? GAME_TIME : XBFalse;
+	ps->electrify = (RF_Electrify == playerflags) ? EXTRA_ELECTRIFY_COUNT : XBFalse;
 	/* If special bombs are distributed, then zero the count */
 	if (DistribSpecial ()) {
 		ps->special_bombs = 0;
@@ -2564,7 +2545,6 @@ DoAllPlayers (int game_time, int *active_player)
 				}
 				else if (player_stat[player].stunned) {
 					if (player_stat[player].farted) {
-						/* (galatius) */
 						DoWalk (player_stat + player, game_time);
 						DoStunned (player_stat + player);
 						player_stat[player].farted--;
@@ -2578,7 +2558,6 @@ DoAllPlayers (int game_time, int *active_player)
 					/* ... walks around */
 					DoWalk (player_stat + player, game_time);
 				}
-				/* added by Galatius */
 				if (player_stat[player].smelly) {
 					player_stat[player].smelly--;
 				}
