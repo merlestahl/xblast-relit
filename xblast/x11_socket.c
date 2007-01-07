@@ -30,12 +30,6 @@
 #define CONNECT_TIMEOUT 60
 #define ACCEPT_TIMEOUT  30
 #define LISTENQ          5
-#ifndef SHUT_WR
-#define SHUT_WR          1
-#endif
-#ifndef MSG_DONTWAIT
-#define MSG_DONTWAIT     0
-#endif
 
 /*
  * type definitions
@@ -980,35 +974,36 @@ SelectSockets (XBKeyboardMode kbMode, struct timeval * timeout)
 	/* now poll X11 and other sockets */
 	memcpy (&rdfs, &socketReadSet, sizeof (fd_set));
 	memcpy (&wrfs, &socketWriteSet, sizeof (fd_set));
-	select (socketMax + 1, &rdfs, &wrfs, NULL, timeout);
-	/* check each socket */
-	for (fd = 0; fd <= socketMax; fd++) {
-		/* socket is readable */
-		if (FD_ISSET (fd, &rdfs)) {
-			if (fd == socketX11) {
-				xEvents = XBTrue;
-			}
-			else if (fd == socketSnd) {
-				HandleSound (fd);
-			}
-			else if (FD_ISSET (fd, &fdJoystickSet)) {
-				switch (kbMode) {
-				case KB_XBLAST:
-					HandleXBlastJoystick (fd);
-					break;
-				case KB_MENU:
-					HandleMenuJoystick (fd);
-					break;
-				default:
-					break;
+	if (select (socketMax + 1, &rdfs, &wrfs, NULL, timeout) > 0) {
+		/* check each socket */
+		for (fd = 0; fd <= socketMax; fd++) {
+			/* socket is readable */
+			if (FD_ISSET (fd, &rdfs)) {
+				if (fd == socketX11) {
+					xEvents = XBTrue;
+				}
+				else if (fd == socketSnd) {
+					HandleSound (fd);
+				}
+				else if (FD_ISSET (fd, &fdJoystickSet)) {
+					switch (kbMode) {
+					case KB_XBLAST:
+						HandleXBlastJoystick (fd);
+						break;
+					case KB_MENU:
+						HandleMenuJoystick (fd);
+						break;
+					default:
+						break;
+					}
+				}
+				else {
+					CommReadable (fd);
 				}
 			}
-			else {
-				CommReadable (fd);
+			if (FD_ISSET (fd, &wrfs)) {
+				CommWriteable (fd);
 			}
-		}
-		if (FD_ISSET (fd, &wrfs)) {
-			CommWriteable (fd);
 		}
 	}
 	return xEvents;
