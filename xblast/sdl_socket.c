@@ -237,7 +237,7 @@ Socket_Fd (const XBSocket * pSocket)
 }								/* Socket_Fd */
 
 /*
- * return adress family for socket
+ * return address family for socket
  */
 int
 Socket_Family (const XBSocket * pSocket)
@@ -309,7 +309,7 @@ Socket_Alloc (int family)
 	pSocket->sock.addr = calloc (1, len);
 	assert (NULL != pSocket->sock.addr);
 	pSocket->sock.addr->sa_family = family;
-	/* other addresse */
+	/* other address */
 	pSocket->peer.len = len;
 	pSocket->peer.addr = calloc (1, len);
 	assert (NULL != pSocket->peer.addr);
@@ -337,7 +337,7 @@ Socket_Free (XBSocket * pSocket)
 }								/* Socket_Free */
 
 /*
- * set socket adress
+ * set socket address
  */
 XBBool
 Socket_SetAddressInet (XBSocket * pSocket, XBBool peer, const char *hostName, unsigned short port)
@@ -542,7 +542,7 @@ Socket_Connect (XBSocket * pSocket)
 		return XBFalse;
 	}
 	alarm (0);
-	/* now get adress assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
+	/* now get address assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
 	if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *)&pSocket->sock.len)) {
 		perror ("Socket_Connect(getsockname)");
 		Dbg_Socket ("failed to get local address of socket fd=%u after connecting\n", pSocket->fd);
@@ -565,7 +565,7 @@ Socket_Bind (XBSocket * pSocket)
 		Dbg_Socket ("failed to bind socket fd=%u\n", pSocket->fd);
 		return XBFalse;
 	}
-	/* now get adress assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
+	/* now get address assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
 	if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *)&pSocket->sock.len)) {
 		perror ("Socket_Bind(getsockname)");
 		Dbg_Socket ("failed to get local address of socket fd=%u after binding\n", pSocket->fd);
@@ -594,7 +594,7 @@ Socket_Accept (XBSocket * pSocket, const XBSocket * pListen)
 		return XBFalse;
 	}
 	alarm (0);
-	/* now retrieve local adresse */
+	/* now retrieve local address */
 	if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *)&pSocket->sock.len)) {
 		perror ("Socket_Accept(getsockname)");
 		Dbg_Socket ("failed to get local address from accepted socket fd=%u\n", pListen->fd);
@@ -663,7 +663,7 @@ Socket_SendTo (XBSocket * pSocket, const void *buf, size_t len, const char *host
 	assert (NULL != pSocket);
 	assert (NULL != buf);
 	assert (NULL != host);
-	/* convert destination adress */
+	/* convert destination address */
 	if (!Socket_SetAddressInet (pSocket, XBTrue, host, port)) {
 		Dbg_Socket ("failed to send on fd=%u - failed to resolve %s:%u", pSocket->fd, host, port);
 		return -1;
@@ -817,7 +817,7 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
 
 	/* Filter out already known interfaces. */
 	for (cur = 0; cur < numInter; cur++) {
-		if (strcmp(ifname, inter[cur].name) == 0) {
+		if (strcmp (ifname, inter[cur].name) == 0) {
 			return XBFalse;
 		}
 	}
