@@ -783,7 +783,7 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const struct ifreq *ifRe
 {
 	struct ifreq ifrFlags;
 	struct ifreq ifrBroadcast;
-	struct sockaddr_in *inetDevice;
+	const struct sockaddr_in *inetDevice;
 	struct sockaddr_in *inetBroadcast;
 
 	/* get address length of current entry */
@@ -810,7 +810,7 @@ GetSingleInterface (int fd, XBSocketInterface * pInter, const struct ifreq *ifRe
 		return XBFalse;
 	}
 	/* device address is simple */
-	inetDevice = (struct sockaddr_in *)&ifReq->ifr_addr;
+	inetDevice = (const struct sockaddr_in *)&ifReq->ifr_addr;
 	/* try to get broadcast adress */
 	inetBroadcast = NULL;
 	ifrBroadcast = *ifReq;
