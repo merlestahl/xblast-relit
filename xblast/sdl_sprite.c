@@ -48,6 +48,7 @@ static const XBColor colorIcon[MAX_ICON_SPRITES] = {
 	COLOR_GRAY_75, COLOR_RED, COLOR_GREEN, COLOR_BLUE,
 };
 
+
 static void
 InvertBlackAndWhiteSurface (SDL_Surface * mask)
 {
@@ -61,11 +62,8 @@ InvertBlackAndWhiteSurface (SDL_Surface * mask)
 		}
 	}
 	SDL_SetColorKey (mask, SDL_SRCCOLORKEY | SDL_RLEACCEL, 0);
-
+	
 	SDL_UpdateRect (mask, 0, 0, 0, 0);
-
-	GUI_FlushPixmap (XBFalse);
-
 }
 
 /**
@@ -166,6 +164,7 @@ InitSprites (void)
 			}
 		}
 	}
+
 	/* create explosion sprites */
 	for (i = 0; i < MAX_EXPLOSION; i++) {
 		/* mask */
@@ -209,6 +208,8 @@ InitSprites (void)
 		MaskSprite (pixIconMask[i], pixIconBits[i], SDL_MapRGB (pixIconBits[i]->format, 1, 1, 1));
 	}
 	/* that's all */
+
+
 	return XBTrue;
 }								/* Init Sprites */
 
