@@ -146,6 +146,7 @@ DoSingleScramble (const XBScrambleData * scramble, BMMapTile block)
 					SetMazeBlock (x, y, block);
 					if (block != BTFree) {
 						KillPlayerAt (x, y);
+						DeleteBombAt (x, y);
 					}
 					if (block == BTBlockRise) {
 						SND_Play (SND_SPIRAL, x);
