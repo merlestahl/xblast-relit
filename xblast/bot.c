@@ -1368,7 +1368,8 @@ actions (BMPlayer * ps)
 	olddx = dx;
 }
 
-/* Inversion des directions */
+/* Revert directions because the bot is ill (IllReverse), so it will
+ * actually go in the computed direction. */
 static int
 inversion (int dir)
 {
@@ -1381,6 +1382,25 @@ inversion (int dir)
 		return RIGHT;
 	case RIGHT:
 		return LEFT;
+	default:
+		return dir;
+	}
+}
+
+/* Revert directions because the bot is ill (IllReverse2), so it will
+ * actually go in the computed direction. */
+static int
+inversion2 (int dir)
+{
+	switch (dir) {
+	case UP:
+		return LEFT;
+	case DOWN:
+		return RIGHT;
+	case LEFT:
+		return DOWN;
+	case RIGHT:
+		return UP;
 	default:
 		return dir;
 	}
@@ -1428,7 +1448,6 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 	int max = MALUS_MORT;
 	int choice = -1;
 	int mazex, mazey;
-	int inverse;
 	BMPlayer *ps;
 	PlayerAction *pa;
 
@@ -1453,12 +1472,6 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 	/* Début d'un niveau */
 	if (temps_jeu == 1)
 		init_laby_shrink ();
-
-	/* Suis-je inversé ? */
-	if (ps->illness == IllReverse)
-		inverse = XBTrue;
-	else
-		inverse = XBFalse;
 
 	/* Si je me trouve entre deux cases */
 
@@ -1488,8 +1501,12 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 		/* Si je meurs, je pose */
 		if (ps->dying)
 			pa->bomb = repose_en_mourant (ps);
-		if (inverse)
+
+		if (ps->illness == IllReverse)
 			pa->dir = inversion (pa->dir);
+		else if (ps->illness == IllReverse2)
+			pa->dir = inversion2 (pa->dir);
+			
 		return;
 	}
 
@@ -1550,6 +1567,8 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 	   if (vote_swap)
 	   pa->swap = XBTrue; */
 
-	if (inverse)
+	if (ps->illness == IllReverse)
 		pa->dir = inversion (pa->dir);
+	else if (ps->illness == IllReverse2)
+		pa->dir = inversion2 (pa->dir);
 }
