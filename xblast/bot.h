@@ -27,11 +27,6 @@
 #define _BOT_H
 
 #define NB_DIR 5
-#define STOP  0
-#define UP    1
-#define LEFT  2
-#define DOWN  3
-#define RIGHT 4
 
 #define PRIORITY_CANT_WALK 0
 #define PRIORITY_SURVIVE 1

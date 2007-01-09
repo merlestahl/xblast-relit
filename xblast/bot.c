@@ -151,19 +151,19 @@ test_murs (BMPlayer * ps)
 	int nb_murs = 0;
 
 	if (CheckMaze (x, y - 1)) {
-		vote[UP] = MALUS_MORT;
+		vote[GoUp] = MALUS_MORT;
 		nb_murs++;
 	}
 	if (CheckMaze (x - 1, y)) {
-		vote[LEFT] = MALUS_MORT;
+		vote[GoLeft] = MALUS_MORT;
 		nb_murs++;
 	}
 	if (CheckMaze (x, y + 1)) {
-		vote[DOWN] = MALUS_MORT;
+		vote[GoDown] = MALUS_MORT;
 		nb_murs++;
 	}
 	if (CheckMaze (x + 1, y)) {
-		vote[RIGHT] = MALUS_MORT;
+		vote[GoRight] = MALUS_MORT;
 		nb_murs++;
 	}
 
@@ -314,28 +314,31 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 
 /* Traduit une direction en dx et dy */
 static void
-conversion_direction (int dir, int *dx, int *dy)
+conversion_direction (BMDirection dir, int *dx, int *dy)
 {
 	*dx = 0;
 	*dy = 0;
 	switch (dir) {
-	case UP:
+	case GoUp:
 		*dy = -1;
 		break;
-	case DOWN:
+	case GoDown:
 		*dy = 1;
 		break;
-	case LEFT:
+	case GoLeft:
 		*dx = -1;
 		break;
-	case RIGHT:
+	case GoRight:
 		*dx = 1;
+		break;
+	default:
+		break;
 	}
 }
 
 /* Renvoie VRAI si je me dirige vers un bonus */
 static int
-dirige_vers_bonus (int x, int y, int dir)
+dirige_vers_bonus (int x, int y, BMDirection dir)
 {
 	int dx, dy;
 
@@ -417,7 +420,8 @@ static int
 score_explose (int x, int y, int portee_bombe)
 {
 	int explose = 0;
-	int dir, dx, dy;
+	BMDirection dir;
+	int dx, dy;
 	int i;
 
 	for (dir = 1; dir < NB_DIR; dir++) {
@@ -518,14 +522,15 @@ score_shrink (int x, int y, int temps)
 
 /* Teste le danger et l'intérêt d'une case... puis poursuit le parcours par niveau */
 static void
-teste_case (coord * c, int dir_init, BMPlayer * ps)
+teste_case (coord * c, BMDirection dir_init, BMPlayer * ps)
 {
 	int perf = laby_perf[c->x][c->y] - c->temps;
 	int portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
 	int score, malus;
 	int invincible = ps->invincible - c->temps;
 	int tourne = ps->stunned - c->temps;
-	int dir, dx, dy;
+	BMDirection dir;
+	int dx, dy;
 
 	if (invincible > 0)
 		perf += invincible;
@@ -1002,7 +1007,7 @@ static void
 parcours_par_niveau (BMPlayer * ps)
 {
 	coord *c;
-	int dir;
+	BMDirection dir;
 
 	int x = ps->x / GetBlockWidth();
 	int y = ps->y / GetBlockHeight() + 1;
@@ -1013,17 +1018,17 @@ parcours_par_niveau (BMPlayer * ps)
 	/* for (dir = 0; dir < NB_DIR; dir++)
 	   perf_max[dir] = 0;
 	 */
-	perf_max[STOP] = score_shrink (x, y, ps->stunned);
+	perf_max[GoStop] = score_shrink (x, y, ps->stunned);
 	/* Ajout de la sécurité et de l'invincibilité du joueur si la case ne se fait pas shrinker immédiatement */
-	if (perf_max[STOP] > MALUS_MORT)
-		perf_max[STOP] += laby_perf[x][y] + ps->invincible;
+	if (perf_max[GoStop] > MALUS_MORT)
+		perf_max[GoStop] += laby_perf[x][y] + ps->invincible;
 
 	/* Ajout des bonus explose et tue si la case est sûre */
-	if (perf_max[STOP] == 50 * LONG_FUSE) {
-		perf_max[STOP] += score_explose (x, y, portee_bombe);
-		perf_max[STOP] += score_tue (x, y, portee_bombe);
+	if (perf_max[GoStop] == 50 * LONG_FUSE) {
+		perf_max[GoStop] += score_explose (x, y, portee_bombe);
+		perf_max[GoStop] += score_tue (x, y, portee_bombe);
 	}
-	perf_max[STOP] += 60;
+	perf_max[GoStop] += 60;
 
 	for (dir = 1; dir < NB_DIR; dir++) {
 		conversion_direction (dir, &dx, &dy);
@@ -1087,11 +1092,11 @@ souhaite_poser_bombe (BMPlayer * ps)
 
 /* Choix de la meilleure direction */
 static void
-choix_direction (int *choix_dir, int *max_perf)
+choix_direction (BMDirection *choix_dir, int *max_perf)
 {
-	int dir = 0, dir1 = 0;
-	static int old_dir = 0;
-	*choix_dir = STOP;
+	BMDirection dir = GoStop, dir1 = GoStop;
+	static BMDirection old_dir = 0;
+	*choix_dir = GoStop;
 	*max_perf = 0;
 	for (dir = 0; dir < NB_DIR; dir++) {
 		/* Ajout d'un petit bonus aléatoire si la case est sûre */
@@ -1218,9 +1223,9 @@ actions (BMPlayer * ps)
 	int i;
 	int dx = 0, dy = 0;
 	static int olddx = 0, olddy = 0;
-	int dir;
+	BMDirection dir;
 	int max_perf;
-	int choix_dir, prec_choix_dir;
+	BMDirection choix_dir, prec_choix_dir;
 	int x, y;
 	int duree_meche, portee_bombe, type_bombe;
 
@@ -1322,7 +1327,7 @@ actions (BMPlayer * ps)
 
 	/* Si je vais mourir, j'essaie de toute façon de poser et de changer de case. */
 	if (max_perf <= 30) {
-		vote[STOP] -= 300;
+		vote[GoStop] -= 300;
 		vote_poser = XBTrue;
 	}
 
@@ -1333,7 +1338,7 @@ actions (BMPlayer * ps)
 	if (ps->remote_control > 0 && (max_perf > 10 * LONG_FUSE || ps->invincible > 5))
 		if (test_biscotte (ps)) {
 			vote_action_speciale = XBTrue;
-			choix_dir = STOP;
+			choix_dir = GoStop;
 			vote_poser = XBFalse;
 		}
 	/* Si je peux morpher, je morphe */
@@ -1343,7 +1348,7 @@ actions (BMPlayer * ps)
 	/* Si je peux me téléporter et que je risque de mourir */
 	if (ps->teleport > 0 && max_perf < 50) {
 		vote_action_speciale = XBTrue;
-		choix_dir = STOP;
+		choix_dir = GoStop;
 		vote_poser = XBFalse;
 	}
 
@@ -1370,18 +1375,18 @@ actions (BMPlayer * ps)
 
 /* Revert directions because the bot is ill (IllReverse), so it will
  * actually go in the computed direction. */
-static int
-inversion (int dir)
+static BMDirection
+inversion (BMDirection dir)
 {
 	switch (dir) {
-	case UP:
-		return DOWN;
-	case DOWN:
-		return UP;
-	case LEFT:
-		return RIGHT;
-	case RIGHT:
-		return LEFT;
+	case GoUp:
+		return GoDown;
+	case GoDown:
+		return GoUp;
+	case GoLeft:
+		return GoRight;
+	case GoRight:
+		return GoLeft;
 	default:
 		return dir;
 	}
@@ -1389,18 +1394,18 @@ inversion (int dir)
 
 /* Revert directions because the bot is ill (IllReverse2), so it will
  * actually go in the computed direction. */
-static int
-inversion2 (int dir)
+static BMDirection
+inversion2 (BMDirection dir)
 {
 	switch (dir) {
-	case UP:
-		return LEFT;
-	case DOWN:
-		return RIGHT;
-	case LEFT:
-		return DOWN;
-	case RIGHT:
-		return UP;
+	case GoUp:
+		return GoLeft;
+	case GoDown:
+		return GoRight;
+	case GoLeft:
+		return GoDown;
+	case GoRight:
+		return GoUp;
 	default:
 		return dir;
 	}
@@ -1408,10 +1413,10 @@ inversion2 (int dir)
 
 /* Mouvement à faire si je suis coincé entre deux cases */
 static int
-decoince (int dir)
+decoince (BMDirection dir)
 {
 	static int compteur = 0;
-	int nouv_dir = GoDefault;
+	BMDirection nouv_dir = GoDefault;
 
 	/* Pour éviter de gigoter entre 2 bombes */
 	compteur++;
@@ -1446,7 +1451,7 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 {
 	int i, j;
 	int max = MALUS_MORT;
-	int choice = -1;
+	BMDirection choice = -1;
 	int mazex, mazey;
 	BMPlayer *ps;
 	PlayerAction *pa;
@@ -1533,7 +1538,7 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 		}
 
 	switch (choice) {
-	case STOP:
+	case GoStop:
 		if (ps->d_ist == GoStop) {
 			pa->dir = GoDefault;
 		}
@@ -1541,18 +1546,20 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 			pa->dir = GoStop;
 		}
 		break;
-	case UP:
+	case GoUp:
 		pa->dir = GoUp;
 		break;
-	case LEFT:
+	case GoLeft:
 		pa->dir = GoLeft;
 		break;
-	case DOWN:
+	case GoDown:
 		pa->dir = GoDown;
 		break;
-	case RIGHT:
+	case GoRight:
 		pa->dir = GoRight;
 		break;
+	default:
+		assert(0);
 	}
 
 	/* Ai-je décidé de poser ? */
