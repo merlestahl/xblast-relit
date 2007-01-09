@@ -1431,10 +1431,6 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 	int inverse;
 	BMPlayer *ps;
 	PlayerAction *pa;
-	/* Fouf lenteur -- *//*  trace = 0; */
-
-	/* Fouf lenteur ++ *//* fprintf(stderr, "gestionBot\n"); */
-	/* Fouf lenteur ++ *//* fflush(stderr); */
 
 	ps = player_stat + numero_bot;
 	pa = player_action + numero_bot;
@@ -1466,8 +1462,7 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 
 	/* Si je me trouve entre deux cases */
 
-	/* Fouf lenteur -- */ /*  if ((ps->x % GetBlockWidth()) != 0 || (ps->y % GetBlockHeight()) != 0) */
-	/* Fouf lenteur ++ */  if (((ps->x % GetBlockWidth()) != 0 || (ps->y % GetBlockHeight()) != 0) 
+	if (((ps->x % GetBlockWidth()) != 0 || (ps->y % GetBlockHeight()) != 0) 
 						  || ((ps->d_ist == GoStop) && (temps_jeu % 3))) {
 		switch (ps->d_ist) {
 		case GoUp:
@@ -1516,43 +1511,32 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 
 	for (j = 0; j < NB_DIR; j++)
 		if (vote[j] > max) {
-			/* Fouf lenteur -- *//*    if (trace) printf ("Ok for %d %d\n", j, vote[j]); */
 			max = vote[j];
 			choice = j;
 		}
-	/* Fouf lenteur -- *//*   else */
-	/* Fouf lenteur -- *//*      if (trace) printf ("Not ok for %d %d\n", j, vote[j]); */
 
 	switch (choice) {
 	case STOP:
-		/* Fouf lenteur -- *//* pa->dir = GoStop; */
-/* Fouf lenteur ++ */ if (ps->d_ist == GoStop) {
-/* Fouf lenteur ++ */ pa->dir = GoDefault;
-			/* Fouf lenteur ++ *//* fprintf(stderr, "GoDefault (already stop)\n"); */
-/* Fouf lenteur ++ */ }
+		if (ps->d_ist == GoStop) {
+			pa->dir = GoDefault;
+		}
 		else {
-/* Fouf lenteur ++ */ pa->dir = GoStop;
-			/* Fouf lenteur ++ *//* fprintf(stderr, "GoStop (stop NOW *********)\n"); */
-/* Fouf lenteur ++ */ }
+			pa->dir = GoStop;
+		}
 		break;
 	case UP:
 		pa->dir = GoUp;
-		/* Fouf lenteur ++ *//* fprintf(stderr, "GoUp\n"); */
 		break;
 	case LEFT:
 		pa->dir = GoLeft;
-		/* Fouf lenteur ++ *//* fprintf(stderr, "GoLeft\n"); */
 		break;
 	case DOWN:
 		pa->dir = GoDown;
-		/* Fouf lenteur ++ *//* fprintf(stderr, "GoDown\n"); */
 		break;
 	case RIGHT:
 		pa->dir = GoRight;
-		/* Fouf lenteur ++ *//* fprintf(stderr, "GoRight\n"); */
 		break;
 	}
-	/* Fouf lenteur ++ *//* fflush(stderr); */
 
 	/* Ai-je décidé de poser ? */
 	if (vote_poser)
