@@ -1912,6 +1912,11 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 		return XBFalse;
 	}
 
+	/* check that we can really drop a bomb on that tile. */
+	if (CheckMaze(x, y)) {
+		return XBFalse;
+	}
+
 	/* mark for redraw */
 	MarkMazeTile (x, y);
 	/* alloc data */
