@@ -1248,9 +1248,8 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 				bombToHaunt--;
 			}
 			if (ptr->stop && (ptr->dx == 0) && (ptr->dy == 0)) {
-				//  fprintf(stderr," stoping!!\n");
 				ptr->dir = GoStop;
-				/* EPFL STOP ++ */ ptr->stop = XBFalse;
+				ptr->stop = XBFalse;
 			}
 
 			if (ptr->jump == 1) {
@@ -1413,7 +1412,6 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 					}
 				}
 				else {
-		 /** **/
 					switch (ptr->dir) {
 					case GoUp:
 						MoveBombUp (ptr);
