@@ -45,10 +45,10 @@
 
 typedef struct coord
 {
-	short x, y;
-	short temps;
-	short malus;
 	struct coord *suivant;
+	int x, y;
+	int temps;
+	int malus;
 } coord;
 
 static int fuse_times[NUM_FUSES] = { SHORT_FUSE, BOMB_TIME, LONG_FUSE };
@@ -102,10 +102,19 @@ SetBotTime (int game_time)
 	gameTime = game_time;
 }
 
+static coord *free_coord_list;
+
 static coord *
 creer_coord (int x, int y, int temps, int malus)
 {
-	coord *c = (coord *) malloc (sizeof (coord));
+	coord *c;
+
+	if (free_coord_list) {
+		c = free_coord_list;
+		free_coord_list = free_coord_list->suivant;
+	} else {
+		c = (coord *) malloc (sizeof (coord));
+	}
 	c->x = x;
 	c->y = y;
 	c->temps = temps;
@@ -113,6 +122,12 @@ creer_coord (int x, int y, int temps, int malus)
 	c->suivant = NULL;
 
 	return c;
+}
+
+static void free_coord(coord *c)
+{
+	c->suivant = free_coord_list;
+	free_coord_list = c;
 }
 
 static void
@@ -1042,7 +1057,7 @@ parcours_par_niveau (BMPlayer * ps)
 				while (file) {
 					c = defiler ();
 					teste_case (c, dir, ps);
-					free (c);
+					free_coord (c);
 				}
 			}
 	}
