@@ -1559,7 +1559,7 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 		pa->dir = GoRight;
 		break;
 	default:
-		assert(0);
+		break;
 	}
 
 	/* Ai-je décidé de poser ? */
