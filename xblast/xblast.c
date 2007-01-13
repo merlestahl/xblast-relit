@@ -204,7 +204,7 @@ main (int argc, char *argv[])
 	//	SetVarPlayers();
 	SetMenuVars();
 	ChangeImagesOfStatus();
-	SetFont();
+
 	/* init new configuration */
 	InitConfig ();
 	/* initialize network */

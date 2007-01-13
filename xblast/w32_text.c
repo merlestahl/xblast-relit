@@ -73,9 +73,6 @@ static HPEN hPen[NUM_PEN];
 static HBRUSH hBrush[NUM_BRUSH];
 static HFONT hfont[NUM_FONTS];
 
-static int fontSize[NUM_FONTS] = {
-	32, 24, 18
-};
 static int fontHeight[NUM_FONTS] = {
 	0, 0, 0
 };
@@ -89,21 +86,6 @@ static XBColor initBrush[NUM_BRUSH] = {
 	COLOR_LIGHT,
 	COLOR_DARK,
 };
-
-
-/*
- *
- */
-void SetFont(void){
-
-  if(GetBaseX()==4){
-    fontSize[0]=14;
-    fontSize[1]=12;
-    fontSize[2]=10;
-
-
-  }
-}
 
 /*
  * create dc for drwaing textbox
@@ -140,6 +122,7 @@ InitText (void)
 	HDC hdc;
 	HGDIOBJ old;
 	SIZE size;
+	int fontSize[NUM_FONTS];
 
 	/* initialize fields */
 	hdcLight = hdcDark = NULL;
@@ -155,6 +138,18 @@ InitText (void)
 	for (i = 0; i < NUM_BRUSH; i++) {
 		hBrush[i] = CreateSolidBrush (COLOR_TO_COLORREF (initBrush[i]));
 	}
+
+	/* Set font size depending on screen size */
+	if (GetBaseX() == 4) {
+		fontSize[0]=14;
+		fontSize[1]=12;
+		fontSize[2]=10;
+	} else {
+		fontSize[0] = 32;
+		fontSize[1] = 24;
+		fontSize[2] = 18;
+	}
+
 	/* create logical fonts */
 	hdc = GetDC (window);
 	for (i = 0; i < NUM_FONTS; i++) {

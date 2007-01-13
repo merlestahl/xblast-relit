@@ -39,9 +39,6 @@ static const SDL_Color SDL_COLOR_CYAN = { 0x00, 0xFF, 0xFF };
 static TTF_Font *fontStruct[NUM_FONTS];
 static SDL_Surface *bgTextSurface;
 static SDL_Surface *fgTextSurface;
-
-int fontSize[NUM_FONTS];
-
 static SDL_Surface *RenderSolidText (TTF_Font * font, const char *text, SDL_Color textColor);
 static SDL_Surface *RenderOutlineText (TTF_Font * font, const char *text, SDL_Color textColor,
 								SDL_Color outlineColor, int length);
@@ -69,19 +66,6 @@ LoadFont (const char *fontName, int fontSize)
 	return font;
 }								/* LoadFont */
 
-void SetFont(void)
-{
-	if (GetBaseX() == 4) {
-		fontSize[0] = 14;
-		fontSize[1] = 10;
-		fontSize[2] = 8;
-	} else {
-		fontSize[0] = 24;
-		fontSize[1] = 18;
-		fontSize[2] = 12;
-	}
-}
-
 /*
  *
  */
@@ -91,6 +75,7 @@ InitFonts (void)
 	const CFGFont *cfgFont;
 	const CFGColor *cfgColor;
 	char *fontName;
+	int fontSize[NUM_FONTS];
 
 	/*
 	 * Initialize SDL_ttf library
@@ -110,6 +95,17 @@ InitFonts (void)
 		fontName = xblast_default_font;
 	} else {
 		fontName = "Vera.ttf";
+	}
+
+	/* Set font size depending on screen size */
+	if (GetBaseX() == 4) {
+		fontSize[0] = 14;
+		fontSize[1] = 10;
+		fontSize[2] = 8;
+	} else {
+		fontSize[0] = 24;
+		fontSize[1] = 18;
+		fontSize[2] = 12;
 	}
 
 	/* get config */

@@ -30,11 +30,7 @@
 static DBRoot *dbGui = NULL;
 
 /* default font config */
-static CFGFont defaultFontConfig = {
-	"-*-helvetica-bold-r-*-*-14-*-*-*-*-*-iso8859-*",	/* small */
-	"-*-helvetica-bold-r-*-*-18-*-*-*-*-*-iso8859-*",	/* medium */
-	"-*-helvetica-bold-r-*-*-24-*-*-*-*-*-iso8859-*",	/* large */
-};
+static CFGFont defaultFontConfig;
 
 /* default colors */
 static CFGColor defaultColorConfig = {
@@ -49,14 +45,6 @@ static CFGColor defaultColorConfig = {
 	COLOR_SPRING_GREEN,
 };
 
-void SetFont(void){
-  if(GetBaseX()==4){
-    defaultFontConfig.small="-misc-fixed-medium-r-normal--7-70-75-75-c-50-iso8859-1";
-    defaultFontConfig.medium="-misc-fixed-medium-r-normal--10-100-75-75-c-60-iso8859-1";
-    defaultFontConfig.large="-misc-fixed-medium-r-semicondensed--13-120-75-75-c-60-iso8859-1";
-  }
-
-}
 /*
  * store font config
  */
@@ -89,13 +77,20 @@ GetFontConfig (void)
 	const DBSection *section;
 	static CFGFont cfgFont;
 
+	if (GetBaseX() == 4) {
+		defaultFontConfig.small="-misc-fixed-medium-r-normal--7-70-75-75-c-50-iso8859-1";
+		defaultFontConfig.medium="-misc-fixed-medium-r-normal--10-100-75-75-c-60-iso8859-1";
+		defaultFontConfig.large="-misc-fixed-medium-r-semicondensed--13-120-75-75-c-60-iso8859-1";
+		section = DB_GetSection (dbGui, atomFontMini);
+	} else {
+		defaultFontConfig.small="-*-helvetica-bold-r-*-*-14-*-*-*-*-*-iso8859-*";
+		defaultFontConfig.medium="-*-helvetica-bold-r-*-*-18-*-*-*-*-*-iso8859-*";
+		defaultFontConfig.large="-*-helvetica-bold-r-*-*-24-*-*-*-*-*-iso8859-*";
+		section = DB_GetSection (dbGui, atomFont);
+	}
+
 	memcpy (&cfgFont, &defaultFontConfig, sizeof (CFGFont));
-	/* get database entry */
-  if(GetBaseX()==4){
-	section = DB_GetSection (dbGui, atomFontMini);
-  }else{
-	section = DB_GetSection (dbGui, atomFont);
-  }
+
 	if (NULL != section) {
 		DB_GetEntryString (section, atomSmall, &cfgFont.small);
 		DB_GetEntryString (section, atomMedium, &cfgFont.medium);
@@ -170,6 +165,7 @@ GUI_LoadConfig (void)
 	}
 	Dbg_Config ("failed to load x11 gui data, setting defaults\n");
 	/* set default values */
+	GetFontConfig ();
 	StoreFontConfig (&defaultFontConfig);
 	StoreColorConfig (&defaultColorConfig);
 	/* and save it */
