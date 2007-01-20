@@ -152,10 +152,6 @@ extern void SetMaxPlayers(int x);
 #define DEAD_TIME    8
 #define GAME_TIME   (60*TIME_STEP + DEAD_TIME)
 
-																				 /* Added by Fouf on 09/14/99 23:55:18 *//* Written by Amilhastre */
-#define BOMB_SEARCH_X  (2.5*BLOCK_WIDTH)
-#define BOMB_SEARCH_Y  (2.5*BLOCK_HEIGHT)
-
 /* length of a frame in ms */
 #define FRAME_TIME    50
 
@@ -185,13 +181,6 @@ typedef struct
 {
 	short y, x;
 } BMPosition;
-
-/*
- *  PFV Pointer to void/int functions
- */
-typedef void (*PFV) (void);
-typedef int (*PFI) (void);
-typedef BMRectangle *(*PFR) (void);
 
 /*
  * player sprite animations phase

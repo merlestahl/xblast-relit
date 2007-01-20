@@ -117,7 +117,7 @@ DoFade (XBFadeMode fadeMode, int maxLine)
  * wait for user input, return XBFalse if user wants to quit
  */
 static XBBool
-DoWait (int sec, XBBool countdown, PFV func)
+DoWait (int sec, XBBool countdown, void (*func)(void))
 {
 	XBEventCode code;
 	XBEventData data;
