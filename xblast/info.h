@@ -29,9 +29,21 @@
 extern void ResetInfo (void);
 extern XBBool ParseLevelInfo (const DBSection * section, DBSection * warn);
 extern void ClearInfo (void);
-extern void AddPlayerInfo (const char *fmt, ...);
-extern void AddLevelInfo (const char *fmt, ...);
-extern void AddExtraInfo (const char *fmt, ...);
+extern void AddPlayerInfo (const char *fmt, ...)
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+;
+extern void AddLevelInfo (const char *fmt, ...)
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+;
+extern void AddExtraInfo (const char *fmt, ...)
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+;
 extern const char **GetPlayerInfo (int *pNum);
 extern const char **GetLevelInfo (int *pNum);
 extern const char **GetExtraInfo (int *pNum);

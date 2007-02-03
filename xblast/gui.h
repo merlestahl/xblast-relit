@@ -135,7 +135,11 @@ extern void GUI_DrawTimeLed (int x, int block);
 /* atoms */
 extern XBBool GUI_InitAtoms (void);
 extern XBAtom GUI_StringToAtom (const char *);
-extern XBAtom GUI_FormatToAtom (const char *, ...);
+extern XBAtom GUI_FormatToAtom (const char *, ...)
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+;
 extern XBAtom GUI_IntToAtom (int);
 extern const char *GUI_AtomToString (XBAtom);
 extern int GUI_AtomToInt (XBAtom);
@@ -144,7 +148,11 @@ extern void GUI_LoadConfig (void);
 extern void GUI_SaveConfig (void);
 extern void GUI_FinishConfig (void);
 /* message boxes */
-extern void GUI_ErrorMessage (const char *fmt, ...);
+extern void GUI_ErrorMessage (const char *fmt, ...)
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+;
 /* images */
 extern XBColor GUI_ParseColor (const char *name);
 

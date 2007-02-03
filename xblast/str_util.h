@@ -30,7 +30,11 @@ extern char *DupString (const char *ptr);
 extern char *DupStringNum (const char *ptr, size_t length);
 extern char **SplitString (const char *string, int *largc);
 extern const char *DateString (time_t);
-extern const char *TempString (const char *fmt, ...);
+extern const char *TempString (const char *fmt, ...)
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+;
 
 #endif
 /*
