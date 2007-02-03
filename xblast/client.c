@@ -311,7 +311,7 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
 		Client_Disconnect ();
 		Network_QueueEvent (XBNW_Error, 0);
 		Dbg_Client ("too many players received, host id #%u, disconnected\n", id);
-		GUI_ErrorMessage ("too many players received, disconnected\n", id);
+		GUI_ErrorMessage ("too many players received, disconnected\n");
 		return XBFalse;
 	case XBGC_NoVersion:
 		Dbg_Client ("server sent no version, disconnect\n");
