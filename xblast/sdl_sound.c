@@ -183,8 +183,6 @@ static int mono_mode = XBFalse;
  * local variables
  */
 static XBBool isActive = XBFalse;
-static XBBool boom = XBFalse;
-
 static XBBool soundInitialized = XBFalse;
 
 /*
@@ -283,12 +281,6 @@ SND_Play (SND_Id id, int position)
 				fprintf (stderr, "Mix_SetPanning(%d, %d, %d) failed!\n", sound_channel[id], col1, col2);
 				fprintf (stderr, "Reason: [%s].\n", Mix_GetError ());
 			}
-		}
-	}
-	else {
-		/* beep at next frame */
-		if (SND_MINIBOMB == id || SND_EXPL == id) {
-			boom = XBTrue;
 		}
 	}
 	return XBTrue;
@@ -430,9 +422,7 @@ SND_Unload (SND_Id id)
 void
 SND_Flush (void)
 {
-	if (isActive && boom) {
-		boom = XBFalse;
-	}
+	return;
 }								/* SND_Flush */
 
 /*
