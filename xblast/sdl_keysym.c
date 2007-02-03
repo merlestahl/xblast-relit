@@ -1,5 +1,5 @@
 /*
- * file w32_keysym.c - create X11 like keysmbol names for virtual keys
+ * file sdl_keysym.c - create X11 like keysmbol names for virtual keys
  * 
  * $Id$
  *
@@ -43,10 +43,10 @@ typedef struct
 /*
  * local variables
  */
-static int numKeys = 0;
-static AtomCodeTable *atomTable = NULL;
-static AtomCodeTable *codeTable = NULL;
-static KeyNameTable keyTable[] = {
+static int numKeys;
+static AtomCodeTable *atomTable;
+static AtomCodeTable *codeTable;
+static const KeyNameTable keyTable[] = {
 	{SDLK_BACKSPACE, "BackSpace"},
 	{SDLK_TAB, "Tab"},
 	{SDLK_RETURN, "Return"},
@@ -265,5 +265,5 @@ VirtualKeyToAtom (SDLKey code)
 }								/* StringToVirtualKey */
 
 /*
- * end of file w32_keysym.c
+ * end of file sdl_keysym.c
  */
