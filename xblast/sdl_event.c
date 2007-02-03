@@ -457,7 +457,13 @@ HandleAsciiKey (SDL_KeyboardEvent * KbEvent)
 	keyCode = KbEvent->keysym.sym;
 
 	if (isprint (keyCode)) {
-		/* printable character */
+		SDLMod keyMod = KbEvent->keysym.mod;
+
+		/* Printable character. Convert to upper case if necessary. */
+		if ((keyCode >= 'a' && keyCode <= 'z') &&
+			(((keyMod & KMOD_SHIFT) != 0) ^ ((keyMod & KMOD_CAPS) != 0)))
+			keyCode -= ('a' -'A');
+
 		QueueEventValue (XBE_ASCII, keyCode);
 	}
 	else {
@@ -508,7 +514,7 @@ HandleSDLEvent (SDL_Event * event)
 	case SDL_KEYDOWN:
 		switch (keyboardMode) {
 		case KB_CHAT:
-			(void)HandleChatKey (&event->key);
+			HandleChatKey (&event->key);
 			break;
 		case KB_MENU:
 			HandleMenuKey (&event->key);
