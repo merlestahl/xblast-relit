@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xblast 2.10.3\n"
 "Report-Msgid-Bugs-To: xblast-devel@lists.sourceforge.net\n"
-"POT-Creation-Date: 2007-01-08 21:54+0100\n"
+"POT-Creation-Date: 2007-02-08 17:00+0100\n"
 "PO-Revision-Date: 2007-01-08 22:22+0100\n"
 "Last-Translator: fzago - frank [] zago net\n"
 "Language-Team: French\n"
@@ -30,7 +30,7 @@ msgstr "Pétard"
 
 #: bomb.c:316
 msgid "Construction bomb"
-msgstr ""
+msgstr "Bombe de construction"
 
 #: bomb.c:317
 msgid "Three bomb"
@@ -42,15 +42,15 @@ msgstr "Grenade"
 
 #: bomb.c:319
 msgid "Triangle bomb"
-msgstr ""
+msgstr "Bombes en triangle"
 
 #: bomb.c:320
 msgid "Destruction bomb"
-msgstr ""
+msgstr "Bombe de destruction"
 
 #: bomb.c:321
 msgid "Fungus bomb"
-msgstr ""
+msgstr "Bombe champignon"
 
 #: bomb.c:322
 msgid "Renovation bomb"
@@ -70,7 +70,7 @@ msgstr "Bombe rapide"
 
 #: bomb.c:327
 msgid "Diagonal bomb"
-msgstr ""
+msgstr "Bombe diagonale"
 
 #: bomb.c:328
 msgid "Scissor bomb >"
@@ -82,7 +82,7 @@ msgstr "Bombe ciseaux <"
 
 #: bomb.c:330
 msgid "Parallel bomb"
-msgstr ""
+msgstr "Bombe parallele"
 
 #: bomb.c:331
 msgid "Distance bomb"
@@ -421,7 +421,7 @@ msgstr "Co-auteur Garth Denley"
 msgid "Sound by Norbert Nicolay"
 msgstr "Sons par Norbert Nicolay"
 
-#: introdat.c:162 menu.c:163
+#: introdat.c:162 menu.c:165
 msgid "visit http://xblast.sf.net/"
 msgstr "visitez http://xblast.sf.net/"
 
@@ -507,133 +507,133 @@ msgstr "Bip"
 msgid "Waveout"
 msgstr "Stéreo"
 
-#: menu.c:68
+#: menu.c:69
 msgid "No"
 msgstr "Non"
 
-#: menu.c:69
+#: menu.c:70
 msgid "Yes"
 msgstr "Oui"
 
-#: menu.c:146
+#: menu.c:148
 msgid "XBlast Main Menu"
 msgstr "Menu principal"
 
-#: menu.c:148
+#: menu.c:150
 msgid "Start Local Game"
 msgstr "Créer un jeu local"
 
-#: menu.c:150
+#: menu.c:152
 msgid "Create Network Game"
 msgstr "Créer un jeu réseau"
 
-#: menu.c:152 menu_game.c:735
+#: menu.c:154 menu_game.c:735
 msgid "Join Network Game"
 msgstr "Joindre un jeu réseau"
 
-#: menu.c:154
+#: menu.c:156
 msgid "Options"
 msgstr "Options"
 
-#: menu.c:156 menu_extras.c:481
+#: menu.c:158 menu_extras.c:481
 msgid "Extras"
 msgstr "Extras"
 
 # Démarrer Central
-#: menu.c:158
+#: menu.c:160
 msgid "Start Central"
 msgstr "Démarrer Central"
 
-#: menu.c:162
+#: menu.c:164
 msgid "to talk to others go to http://xblast.sf.net/irc/"
 msgstr "Pour tchater avec d'autres joueurs, visitez http://xblast.sf.net/irc/"
 
-#: menu.c:165
+#: menu.c:167
 msgid "Quit"
 msgstr "Quitter"
 
-#: menu.c:237
+#: menu.c:239
 msgid "Sound Setup"
 msgstr "Configuration audio"
 
-#: menu.c:239
+#: menu.c:241
 msgid "Mode:"
 msgstr "Mode:"
 
-#: menu.c:241
+#: menu.c:243
 msgid "Stereo:"
 msgstr "Stéreo"
 
-#: menu.c:246 menu.c:288 menu.c:322 menu.c:358 menu_control.c:117
+#: menu.c:248 menu.c:290 menu.c:324 menu.c:360 menu_control.c:117
 #: menu_control.c:169 menu_edit.c:1705
 msgid "Cancel"
 msgstr "Annuler"
 
-#: menu.c:248 menu.c:290 menu.c:324 menu.c:362 menu_control.c:122
+#: menu.c:250 menu.c:292 menu.c:326 menu.c:364 menu_control.c:122
 #: menu_control.c:174 menu_edit.c:245 menu_edit.c:355 menu_edit.c:526
 #: menu_edit.c:581 menu_edit.c:809 menu_edit.c:1808
 msgid "Ok"
 msgstr "Ok"
 
-#: menu.c:284
+#: menu.c:286
 msgid "Screen Setup"
 msgstr "Configuration video"
 
-#: menu.c:285
+#: menu.c:287
 msgid "Fullscreen:"
 msgstr "Plein écran:"
 
-#: menu.c:310 menu.c:344
+#: menu.c:312 menu.c:346
 msgid "Central Setup"
 msgstr "Configration Central"
 
-#: menu.c:315
+#: menu.c:317
 msgid "Hostname:"
 msgstr "Machine :"
 
-#: menu.c:316 menu.c:351
+#: menu.c:318 menu.c:353
 msgid "TCP-Port:"
 msgstr "Port TCP :"
 
 # Démarrer Central
-#: menu.c:326
+#: menu.c:328
 msgid "Select Central"
 msgstr ""
 
-#: menu.c:349
+#: menu.c:351
 msgid "Hostname List:"
 msgstr "Liste des machines"
 
-#: menu.c:359
+#: menu.c:361
 msgid "Enter Manually"
 msgstr "Entrer manuellement"
 
-#: menu.c:378
+#: menu.c:380
 msgid "XBlast Options Menu"
 msgstr "Menu des options"
 
-#: menu.c:380 menu_extras.c:392
+#: menu.c:382 menu_extras.c:392
 msgid "Players"
 msgstr "Joueurs"
 
-#: menu.c:381
+#: menu.c:383
 msgid "Controls"
 msgstr "Contrôles"
 
-#: menu.c:382
+#: menu.c:384
 msgid "Sound"
 msgstr "Sons"
 
-#: menu.c:384
+#: menu.c:386
 msgid "Video"
 msgstr "Vidéo"
 
 # Démarrer Central
-#: menu.c:386
+#: menu.c:388
 msgid "Central"
 msgstr "Central"
 
-#: menu.c:389 menu_extras.c:638
+#: menu.c:391 menu_extras.c:638
 msgid "Main Menu"
 msgstr "Menu principal"
 
@@ -1308,278 +1308,266 @@ msgstr "non"
 msgid "yes"
 msgstr "oui"
 
-#: player.c:230
+#: player.c:224
 msgid "Permanent random bombing"
 msgstr "Bombardement aléatoire permanent"
 
-#: player.c:231
+#: player.c:225
 msgid "Permanent slowdown"
 msgstr "Ralentissemnt permanent"
 
-#: player.c:232
+#: player.c:226
 msgid "Permanent running"
 msgstr "Accélération permanente"
 
-#: player.c:233
+#: player.c:227
 msgid "Permanent mini bombs"
 msgstr "Mini bombes permanentes"
 
-#: player.c:234 player.c:247
+#: player.c:228 player.c:241
 msgid "No bomb while healthy"
 msgstr ""
 
-#: player.c:235
+#: player.c:229
 msgid "Permanent invisibility"
 msgstr "Invisibilité permanente"
 
-#: player.c:236
+#: player.c:230
 msgid "Permanent malfunctions"
 msgstr ""
 
-#: player.c:237
+#: player.c:231
 msgid "Permanent reverse controls"
 msgstr "Contrôle inversé permanent"
 
-#: player.c:238
+#: player.c:232
 msgid "Permanent reverse(2) controls"
 msgstr "Contrôle inversé permanent (2)"
 
-#: player.c:239
+#: player.c:233
 msgid "Permanent random teleporting"
 msgstr "Téléportation aléatoire permanente"
 
-#: player.c:243
+#: player.c:237
 msgid "Initial random bombing"
 msgstr ""
 
-#: player.c:244
+#: player.c:238
 msgid "Initial slowdown"
 msgstr ""
 
-#: player.c:245
+#: player.c:239
 msgid "Initial running"
 msgstr ""
 
-#: player.c:246
+#: player.c:240
 msgid "Initial mini bombs"
 msgstr ""
 
-#: player.c:248
+#: player.c:242
 msgid "Initial invisibility"
 msgstr "Invisibilité initiale"
 
-#: player.c:249
+#: player.c:243
 msgid "Initial malfunctions"
 msgstr ""
 
-#: player.c:250
+#: player.c:244
 msgid "Initial reverse controls"
 msgstr ""
 
-#: player.c:251
+#: player.c:245
 msgid "Initial reverse(2) controls"
 msgstr ""
 
-#: player.c:252
+#: player.c:246
 msgid "Initial random teleporting"
 msgstr ""
 
-#: player.c:256
+#: player.c:250
 msgid "Revived with random bombing"
 msgstr "Renaît avec bombardement aléatoire"
 
-#: player.c:257
+#: player.c:251
 msgid "Revived with slowdown"
 msgstr "Renaît avec ralentissement"
 
-#: player.c:258
+#: player.c:252
 msgid "Revived with running"
 msgstr "Renaît avec accélération"
 
-#: player.c:259
+#: player.c:253
 msgid "Revived with mini bombs"
 msgstr "Renaît avec les mini bombes"
 
-#: player.c:260
+#: player.c:254
 msgid "Revived with bombs while healthy"
 msgstr ""
 
-#: player.c:261
+#: player.c:255
 msgid "Revived with invisibility"
 msgstr "Renaît invisible"
 
-#: player.c:262
+#: player.c:256
 msgid "Revived with malfunctions"
 msgstr ""
 
-#: player.c:263
+#: player.c:257
 msgid "Revived with reverse controls"
 msgstr "Renaît avec les controles inversés"
 
-#: player.c:264
+#: player.c:258
 msgid "Revived with reverse(2) controls"
 msgstr "Renaît avec les controles inversés (2)"
 
-#: player.c:265
+#: player.c:259
 msgid "Revived with random teleporting"
 msgstr "Renaît avec la téléportation aléatoire"
 
-#: player.c:554
+#: player.c:548
 msgid "No bomb"
 msgstr "Sans bombe"
 
-#: player.c:557
+#: player.c:551
 msgid "1 bomb"
 msgstr "1 bombe"
 
 #. TRANSLATORS: %d > 1 (multiple bombs only)
-#: player.c:561
+#: player.c:555
 #, c-format
 msgid "%d bombs"
 msgstr "%d bombes"
 
-#: player.c:566
+#: player.c:560
 msgid "No initial range"
 msgstr "Pas de portée initiale"
 
-#: player.c:569
+#: player.c:563
 msgid "Only mini bombs"
 msgstr "Seulement des mini bombes"
 
-#: player.c:572
+#: player.c:566
 #, c-format
 msgid "Initial range %d"
 msgstr "Portée initiale %d"
 
-#: player.c:590
+#: player.c:584
 msgid "Daleif as default"
 msgstr "Avec Daleif"
 
-#: player.c:593
+#: player.c:587
 msgid "Initial Daleif"
 msgstr "Daleif initial"
 
-#: player.c:597
+#: player.c:591
 msgid "Revived with Daleif"
 msgstr "Renaît avec Daleif"
 
-#: player.c:601
+#: player.c:595
 msgid "Remote control as default"
 msgstr "Télécommande par défaut"
 
-#: player.c:604
+#: player.c:598
 msgid "Initial remote control"
 msgstr "Télécommande initale"
 
-#: player.c:608
+#: player.c:602
 msgid "Revived with remote control"
 msgstr "Renaît avec le télécommande"
 
-#: player.c:612
+#: player.c:606
 msgid "Jump as default"
 msgstr "Saut par défaut"
 
-#: player.c:615
+#: player.c:609
 msgid "Initial Jump"
 msgstr "Saut initial"
 
-#: player.c:619
+#: player.c:613
 msgid "Revived with Jump"
 msgstr "Renaît avec le saut"
 
-#: player.c:623
+#: player.c:617
 msgid "Airpump as default"
 msgstr "Avec pompe à air"
 
-#: player.c:626
+#: player.c:620
 msgid "Initial airpump"
 msgstr "Pompe à air initiale"
 
-#: player.c:630
+#: player.c:624
 msgid "Revived with airpump"
 msgstr "Renaît avec la pompe à air"
 
-#: player.c:634
+#: player.c:628
 msgid "Cloak as default"
 msgstr "Camouflage par défaut"
 
-#: player.c:637
+#: player.c:631
 msgid "Initial cloak"
 msgstr "Camouflage initial"
 
-#: player.c:641
+#: player.c:635
 msgid "Revived with cloak"
 msgstr "Renaît avec camouflage"
 
-#: player.c:645 player.c:648
+#: player.c:639 player.c:642
 msgid "Initial kick"
 msgstr "Coup de pied initial"
 
-#: player.c:652
+#: player.c:646
 msgid "Revived with kick"
 msgstr "Renaît avec le coup de pied"
 
-#: player.c:656
+#: player.c:650
 msgid "Morphing as default"
 msgstr "Métamorhose par défaut"
 
-#: player.c:659
+#: player.c:653
 msgid "Initial morphing"
 msgstr "Métamorphose initiale"
 
-#: player.c:663
+#: player.c:657
 msgid "Revived with morphing"
 msgstr "Renaît avec métamorphose"
 
-#: player.c:667
+#: player.c:661
 msgid "Throughing as default"
 msgstr ""
 
-#: player.c:670
+#: player.c:664
 msgid "Initial throughing"
 msgstr ""
 
-#: player.c:674
+#: player.c:668
 msgid "Revived with throughing"
 msgstr ""
 
-#: player.c:679
+#: player.c:673
 msgid "Sucker as default"
 msgstr ""
 
-#: player.c:682
+#: player.c:676
 msgid "Initial sucker"
 msgstr ""
 
-#: player.c:686
+#: player.c:680
 msgid "Revived with sucker"
 msgstr ""
 
-#: player.c:777
+#: player.c:771
 #, c-format
 msgid "%s wins"
 msgstr "%s gagne"
 
-#: player.c:786
+#: player.c:780
 msgid "CONGRATULATIONS!"
 msgstr "FELICITATIONS !"
 
-#: player.c:2683
+#: player.c:2681
 msgid "Bot Activated"
 msgstr "Bot activé"
 
-#: player.c:2686
+#: player.c:2684
 msgid "Bot Deactivated"
 msgstr "Bot désactivé"
-
-#~ msgid "Loading ..."
-#~ msgstr "Chargement ..."
-
-#~ msgid "none"
-#~ msgstr "aucun(e)"
-
-#~ msgid "Bot"
-#~ msgstr "Bot"
-
-#~ msgid "bot:"
-#~ msgstr "bot :"
