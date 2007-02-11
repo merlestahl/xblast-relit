@@ -63,12 +63,14 @@ static XBComboEntryList soundModeList[] = {
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
+#ifdef SDL
 /* combo entries for video mode */
 static XBComboEntryList videoModeList[] = {
 	{N_("No"), XBVM_Windowed, NULL, ATOM_INVALID,},
 	{N_("Yes"), XBVM_Full, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
+#endif
 
 static XBComboEntryList centralList[] = {
 	{"xblast.debian.net (default)", 0, NULL, ATOM_INVALID,},
