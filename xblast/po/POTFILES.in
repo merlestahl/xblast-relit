@@ -189,7 +189,6 @@ sdl_ppm.c
 sdl_socket.c
 sdl_socket.h
 sdl_sound.c
-sdl_sound.h
 sdl_sprite.c
 sdl_sprite.h
 sdl_text.c
