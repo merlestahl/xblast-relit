@@ -254,8 +254,10 @@ Chat_Receive (XBChat * chat)
 		sprintf (trg, "#%u", chat->fh);
 		break;
 	}
+#ifdef DEBUG_CHAT
 	/* full print to stdout */
 	fprintf (stdout, "CHAT %s%s%s: %s\n", snd, sep, trg, chat->txt);
+#endif
 	/* truncated display in GUI */
 	if (chat->how != XBCM_System) {
 		sprintf (buf, "%s:%s", snd0, chat->txt);
