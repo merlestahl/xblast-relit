@@ -55,8 +55,8 @@ typedef struct
 static col em1[MAZE_W];
 static col em2[MAZE_W];
 
-int baseX=3;
-int baseY=4;
+static int baseX=3;
+static int baseY=4;
 
 static col *explMaze = em1;
 static col *oldExplMaze = em2;
@@ -335,7 +335,7 @@ ParseLevelMap (const DBSection * section, DBSection * warn)
 	}
 	/* ExtraDistribution has default */
 	switch (DB_ConvertEntryInt
-			(section, atomExtraDistribution, (int *)&distribExtras, distribExtraTable)) {
+			(section, atomExtraDistribution, &distribExtras, distribExtraTable)) {
 	case DCR_NoSuchEntry:
 		Dbg_Level ("default for %s\n", DB_SectionEntryString (section, atomExtraDistribution));
 		distribExtras = DEnone;
