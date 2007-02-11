@@ -123,7 +123,7 @@ void GUI_ShowCursor(XBBool enable)
 static int
 CompareKeyCode (const void *a, const void *b)
 {
-	return (*(KeyCode *) a) - (*(KeyCode *) b);
+	return (*(const KeyCode *) a) - (*(const KeyCode *) b);
 }								/* CompareKeyCode */
 
 /*
@@ -626,7 +626,7 @@ HandleX11Event (XEvent * xev)
 /*
  * check application and poll timer
  */
-struct timeval *
+static struct timeval *
 HandleTimeout (XBBool peek)
 {
 	struct timeval now;
