@@ -742,7 +742,7 @@ HandleGameConfig (unsigned clientID)
 	}
 	/* set host name from Remote Database */
 	hostName[clientID] = DupString (GetHostName (CT_Remote, LOCALGAMECONFIG (clientID)));
-	fprintf (stderr, "hostname %u= %s\n", clientID, hostName[clientID]);
+	Dbg_Out ("hostname %u= %s\n", clientID, hostName[clientID]);
 	/* retrieve config data */
 	if (RetrieveGamePlayers (CT_Remote, LOCALGAMECONFIG (clientID), &cfgPlayers)) {
 		Dbg_Out ("expecting %u players at host #%u\n", cfgPlayers.num, clientID);
