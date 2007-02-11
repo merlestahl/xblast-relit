@@ -1532,7 +1532,7 @@ DoWalk (BMPlayer * ps, int gameTime)
 		/* first check for cloak */
 		if (ps->cloaking < 0) {
 			ps->cloaking++;
-			if (ps->cloaking & 0x01) {
+			if ((ps->cloaking & 0x01) && !ps->bot) {
 				spm_mode = ps->disp;
 			}
 			else {
@@ -2581,7 +2581,7 @@ DoAllPlayers (int game_time, int *active_player)
 			if (player_stat[player].revive) {
 				if (player_stat[player].cloaking < 0) {
 					player_stat[player].cloaking++;
-					if (player_stat[player].cloaking & 0x01) {
+					if ((player_stat[player].cloaking & 0x01) && !player_stat[player].bot) {
 						spm_mode = player_stat[player].disp;
 					}
 					else {
