@@ -61,11 +61,6 @@ typedef struct _xb_socket_address
 	struct sockaddr *addr;
 } XBSocketAddress;
 
-/* fix for suns */
-#ifdef sun
-typedef uint32_t u_int32_t;
-#endif
-
 /* socket data */
 struct _xb_socket
 {
@@ -118,7 +113,7 @@ DeleteInterfaces (void)
 /*
  * get inet address
  */
-static u_int32_t
+static uint32_t
 GetAddressInet (const char *hostName)
 {
 	int32_t addr;
@@ -328,7 +323,7 @@ XBBool
 Socket_SetAddressInet (XBSocket * pSocket, XBBool peer, const char *hostName, unsigned short port)
 {
 	XBSocketAddress *sa;
-	u_int32_t addr;
+	uint32_t addr;
 	struct sockaddr_in *serverAddr;
 
 	assert (NULL != pSocket);
