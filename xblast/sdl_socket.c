@@ -136,20 +136,6 @@ GetAddressInet (const char *hostName)
 	return 0L;
 }								/* GetAddressInet */
 
-/*
- * handler for SIGCHLD
- */
-static void
-HandleSigChld (int sig_num)
-{
-	int stat;
-	pid_t child;
-
-	while (0 < (child = waitpid (-1, &stat, WNOHANG))) {
-		Dbg_Out ("child %d terminated\n", child);
-	}
-}								/* HandleSigChld */
-
 /**************************
  * local socket debugging *
  **************************/
@@ -202,7 +188,6 @@ Socket_Init (void)
 {
 	static XBBool initDone = XBFalse;
 	if (!initDone) {
-		signal (SIGCHLD, HandleSigChld);
 		signal (SIGPIPE, SIG_IGN);
 		signal (SIGALRM, SIG_IGN);
 		initDone = XBTrue;
