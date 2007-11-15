@@ -222,17 +222,17 @@ static const XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
 
 /* conversion table for bomb clicks */
 static const DBToData bombClickTable[] = {
-	{"anticlockwise", (void *)BombClickAnticlockwise},
-	{"clockwise", (void *)BombClickClockwise},
-	{"contact", (void *)BombClickContact},
-	{"initial", (void *)BombClickInitial},
-	{"none", (void *)BombClickNone},
-	{"null", (void *)BombClickNone},
-	{"randomdir", (void *)BombClickRandomdir},
-	{"rebound", (void *)BombClickRebound},
-	{"snooker", (void *)BombClickSnooker},
-	{"split", (void *)BombClickSplit},
-	{"thru", (void *)BombClickThru},
+	{"anticlockwise", BombClickAnticlockwise},
+	{"clockwise", BombClickClockwise},
+	{"contact", BombClickContact},
+	{"initial", BombClickInitial},
+	{"none", BombClickNone},
+	{"null", BombClickNone},
+	{"randomdir", BombClickRandomdir},
+	{"rebound", BombClickRebound},
+	{"snooker", BombClickSnooker},
+	{"split", BombClickSplit},
+	{"thru", BombClickThru},
 	{NULL, NULL},
 };
 
