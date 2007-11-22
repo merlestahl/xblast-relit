@@ -43,6 +43,8 @@ static SDL_Surface *RenderSolidText (TTF_Font * font, const char *text, SDL_Colo
 static SDL_Surface *RenderOutlineText (TTF_Font * font, const char *text, SDL_Color textColor,
 								SDL_Color outlineColor, int length);
 
+extern int GfontSize[3];
+
 /*
  * load fonts struct by font name
  */
@@ -98,11 +100,18 @@ InitFonts (void)
 	}
 
 	/* Set font size depending on screen size */
-	if (GetBaseX() == 4) {
+	if (GfontSize[0] != 0) {
+		fontSize[0] = GfontSize[0];
+		fontSize[1] = GfontSize[1];
+		fontSize[2] = GfontSize[2];
+	}
+	else if (GetBaseX() == XBLAST_BASE_X/2) {
+		/* half size, aka mini */
 		fontSize[0] = 14;
 		fontSize[1] = 10;
 		fontSize[2] = 8;
 	} else {
+		/* Regular size */
 		fontSize[0] = 24;
 		fontSize[1] = 18;
 		fontSize[2] = 12;

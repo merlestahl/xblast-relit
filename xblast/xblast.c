@@ -33,6 +33,7 @@ int xblast_debug;
 
 #ifdef SDL
 char *xblast_default_font;
+int GfontSize[3] = { 0, };		/* kind of hack-ish */
 #endif
 
 int maxnumplayers=6;
@@ -121,6 +122,8 @@ main (int argc, char *argv[])
 	int check;
 	int mini;
 	int smpf;
+	int basex;
+	int basey;
 
 #ifdef ENABLE_NLS
 	setlocale (LC_ALL, "");
@@ -133,17 +136,19 @@ main (int argc, char *argv[])
 	check = XBFalse;
 	mini = XBFalse;
 	smpf = XBFalse;
-
+	basex = XBLAST_BASE_X;
+	basey = XBLAST_BASE_Y;
+	
 #ifndef WMS
 	while(1) {
 		int c;
 		int option_index;
 
 		struct option long_options[] = {
-			{ "help", 0, NULL, 0 },
-			{ "version", 0, NULL, 0 },
+			{ "help", 0, NULL, 'h' },
+			{ "version", 0, NULL, 'v' },
 #ifdef SDL
-			{ "font", 1, NULL, 0 },
+			{ "font", 1, NULL, 'f' },
 #endif
 			{ "nosound", 0, &nsound, XBTrue },
 			{ "check", 0, &check, XBTrue },
@@ -151,6 +156,9 @@ main (int argc, char *argv[])
 			{ "mini", 0, &mini, XBTrue },
 			{ "smpf", 0, &smpf, XBTrue },
 			{ "debug", 0, &xblast_debug, XBTrue },
+#ifdef SDL
+			{ "size", 1, NULL, 's' },
+#endif
 			{ NULL, 0, NULL, 0 },
 		};
 
@@ -161,18 +169,29 @@ main (int argc, char *argv[])
 		else if (c == '?')
 			return -1;
 
-		switch(option_index) {
-		case 0:
+		switch(c) {
+		case 'h':
 			display_usage(argv[0]);
 			return 0;
 			break;
-		case 1:
+		case 'v':
 			display_version();
 			return 0;
 			break;
 #ifdef SDL
-		case 2:
+		case 'f':
 			xblast_default_font = optarg;
+			break;
+		case 's': {
+			int ret;
+			/* --mini is equivalent to --size=4,3,14,10,8 */
+			ret = sscanf(optarg, "%d,%d,%d,%d,%d", &basex, &basey, 
+						 &GfontSize[0], &GfontSize[1], &GfontSize[2]);
+			if (ret != 5 || basex<2 || basey<2) {
+				display_usage(argv[0]);
+				return 0;
+			}
+		}
 			break;
 #endif
 		}
@@ -185,12 +204,12 @@ main (int argc, char *argv[])
 #endif
 
 	if(mini){
-	  SetBaseX(4);
-	  SetBaseY(3);
+	  SetBaseX(XBLAST_BASE_X/2);
+	  SetBaseY(XBLAST_BASE_Y/2);
 	}
 	else{
-	  SetBaseX(XBLAST_BASE_X);
-	  SetBaseY(XBLAST_BASE_Y);
+	  SetBaseX(basex);
+	  SetBaseY(basey);
 	}
 	if(smpf){
 	  SetMaxPlayers(16);
