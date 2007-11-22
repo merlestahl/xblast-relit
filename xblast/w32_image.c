@@ -151,6 +151,12 @@ ReadPbmBitmap (const char *path, const char *filename)
 		GUI_ErrorMessage ("Failed to load bitmap %s\n", filename);
 		return NULL;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		/* convert to half size if needed */
+		PbmShrink (pbm, &width, &height);
+	}
+
 	pbmLineLength = (width + 7) / 8;
 	w32LineLength = 2 * ((width + 15) / 16);
 	pbmSize = pbmLineLength * height;
@@ -199,6 +205,12 @@ ReadRgbPixmap (const char *path, const char *filename)
 		GUI_ErrorMessage ("Failed to load pixmap %s\n", filename);
 		return NULL;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		/* convert to half size if needed */
+		ShrinkPpm (ppm, &width, &height);
+	}
+
 	/* now create bitmap */
 	bitmap = BitmapFromRGBPixel (ppm, width, height);
 	/* free pixel data */
@@ -231,6 +243,12 @@ ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, X
 		GUI_ErrorMessage ("Failed to load pixmap %s\n", filename);
 		return NULL;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		/* convert to half size if needed */
+		ShrinkPpm (ppm, &width, &height);
+	}
+
 	/* convert color */
 	CchToPpm (ppm, width, height, fg, bg, add);
 	/* now create bitmap */
@@ -269,6 +287,11 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 		GUI_ErrorMessage ("Failed to load pixmap %s\n", filename);
 		return NULL;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		ShrinkEpm (epm, &width, &height, depth);
+	}
+
 	/* check depth */
 	if (depth < n_colors) {
 		n_colors = depth;

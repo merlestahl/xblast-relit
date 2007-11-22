@@ -53,6 +53,11 @@ extern unsigned char *ReadEpmFile (const char *path, const char *file, int *widt
 								   int *depth);
 extern char *ReadRawFile (const char *path, const char *filename, size_t * len);
 
+/* Resize images */
+void PbmShrink (unsigned char *pbm, int *width, int *height);
+void ShrinkPpm (unsigned char *ppm, int *width, int *height);
+void ShrinkEpm (unsigned char *epm, int *width, int *height, int depth);
+
 #endif
 /*
  * end of file util.h

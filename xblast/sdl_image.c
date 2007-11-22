@@ -117,19 +117,27 @@ static SDL_Surface *
 BitmapFromRGBPixel (unsigned char *data, int width, int height)
 {
 
-	SDL_Surface *temp;
+	SDL_Surface *temp1, *temp2;
 	SDL_Surface *bitmap;
 
 	// Create new empty surface with correct dimensions
-	temp = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
+	temp1 = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
 
 	// Copy all pixels from data to surface.
-	SDL_LockSurface (temp);
-	memcpy(temp->pixels, data, 3 * width * height);
-	SDL_UnlockSurface (temp);
+	SDL_LockSurface (temp1);
+	memcpy(temp1->pixels, data, 3 * width * height);
+	SDL_UnlockSurface (temp1);
 
-	bitmap = SDL_DisplayFormat (temp);
-	SDL_FreeSurface (temp);
+	if (GetBaseX() == XBLAST_BASE_X && GetBaseY() == XBLAST_BASE_Y) {
+		temp2 = temp1;
+	} else {
+		/* convert to desired size */
+		temp2 = zoomSurface(temp1, GetBaseX()/(double)XBLAST_BASE_X, GetBaseY()/(double)XBLAST_BASE_Y, 1);
+		SDL_FreeSurface (temp1);
+	}
+
+	bitmap = SDL_DisplayFormat (temp2);
+	SDL_FreeSurface (temp2);
 	return bitmap;
 }								/* BitmapFromRGBPixel */
 
@@ -158,12 +166,12 @@ ReadPbmBitmap (const char *path, const char *filename)
 	temp2 = SDL_DisplayFormat (temp1);
 	SDL_FreeSurface (temp1);
 
-	if (GetBaseX() == 4) {
-		/* convert to half size */
-		bitmap = zoomSurface(temp2, 0.5, 0.5, 1);
-		SDL_FreeSurface (temp2);
-	} else {
+	if (GetBaseX() == XBLAST_BASE_X && GetBaseY() == XBLAST_BASE_Y) {
 		bitmap = temp2;
+	} else {
+		/* convert to desired size */
+		bitmap = zoomSurface(temp2, GetBaseX()/(double)XBLAST_BASE_X, GetBaseY()/(double)XBLAST_BASE_Y, 1);
+		SDL_FreeSurface (temp2);
 	}
 
 	free (tempAbsFilename);
@@ -182,7 +190,7 @@ ReadPbmBitmap (const char *path, const char *filename)
 SDL_Surface *
 ReadRgbPixmap (const char *path, const char *filename)
 {
-	SDL_Surface *temp, *bitmap;
+	SDL_Surface *temp1, *temp2, *bitmap;
 	int width;
 	int height;
 	void *data;
@@ -194,18 +202,25 @@ ReadRgbPixmap (const char *path, const char *filename)
 	}
 
 	/* Create new empty surface with correct dimensions */
-	temp = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
+	temp1 = SDL_CreateRGBSurface (screen->flags, width, height, 24, RMASK, GMASK, BMASK, 0);
 
 	/* Copy all pixels from data to surface. */
-	SDL_LockSurface (temp);
-	memcpy(temp->pixels, data, 3 * width * height);
-	SDL_UnlockSurface (temp);
+	SDL_LockSurface (temp1);
+	memcpy(temp1->pixels, data, 3 * width * height);
+	SDL_UnlockSurface (temp1);
 
 	free (data);
 
-	bitmap = SDL_DisplayFormat (temp);
-	assert (bitmap);
-	SDL_FreeSurface (temp);
+	if (GetBaseX() == XBLAST_BASE_X && GetBaseY() == XBLAST_BASE_Y) {
+		temp2 = temp1;
+	} else {
+		/* convert to desired size */
+		temp2 = zoomSurface(temp1, GetBaseX()/(double)XBLAST_BASE_X, GetBaseY()/(double)XBLAST_BASE_Y, 1);
+		SDL_FreeSurface (temp1);
+	}
+
+	bitmap = SDL_DisplayFormat (temp2);
+	SDL_FreeSurface (temp2);
 
 	return bitmap;
 }								/* ReadRgbPixmap */
@@ -242,7 +257,7 @@ ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, X
 	if (!bitmap) {
 		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
 		return NULL;
-	};
+	}
 
 	free (ppm);
 	return bitmap;
@@ -295,11 +310,11 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 	temp = IMG_Load (absFilename);
 	/* Some epm files dont have a companion mask file */
 	if (temp != NULL) {
-		if (GetBaseX() == 4) {
-			mask = zoomSurface(temp, 0.5, 0.5, 1);
-			SDL_FreeSurface (temp);
-		} else {
+		if (GetBaseX() == XBLAST_BASE_X && GetBaseY() == XBLAST_BASE_Y) {
 			mask = temp;
+		} else {
+			mask = zoomSurface(temp, GetBaseX()/(double)XBLAST_BASE_X, GetBaseY()/(double)XBLAST_BASE_Y, 1);
+			SDL_FreeSurface (temp);
 		}
 		SDL_SetColorKey (mask, SDL_SRCCOLORKEY, 1);
 		SDL_BlitSurface (mask, NULL, bitmap, NULL);

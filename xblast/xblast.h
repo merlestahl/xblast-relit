@@ -152,6 +152,11 @@ extern void SetMaxPlayers(int x);
 #define DEAD_TIME    8
 #define GAME_TIME   (60*TIME_STEP + DEAD_TIME)
 
+/* Normal base size for graphics and placement. */
+#define XBLAST_BASE_X (4*2)
+#define XBLAST_BASE_Y (3*2)
+
+
 /* length of a frame in ms */
 #define FRAME_TIME    50
 

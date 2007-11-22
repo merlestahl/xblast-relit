@@ -423,7 +423,7 @@ PbmSwapBits (unsigned char *pbm, int width, int height)
 	}
 }								/* PbmSwapBits */
 
-static void
+void
 PbmShrink (unsigned char *pbm, int *width, int *height)
 {
 	static XBBool mergeTableInit = XBFalse;
@@ -511,11 +511,6 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 	/* swap bit order */
 	PbmSwapBits (pbm, *width, *height);
 
-	if(GetBaseX()==4){
-	  /* convert to half size if needed */
-	  PbmShrink (pbm, width, height);
-	}
-
 	/* close file */
 	fclose (fp);
 	return pbm;
@@ -534,7 +529,7 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 /*
  * shrink ppm data to half size
  */
-static void
+void
 ShrinkPpm (unsigned char *ppm, int *width, int *height)
 {
 	int x, y;
@@ -607,10 +602,7 @@ ReadPpmFile (const char *path, const char *filename, int *width, int *height)
 	}
 	/* close file */
 	fclose (fp);
-	if(GetBaseX()==4){
-	/* convert to half size if needed */
-	ShrinkPpm (ppm, width, height);
-	}
+
 	/* that's all */
 	return ppm;
 	/* error handling */
@@ -628,7 +620,7 @@ ReadPpmFile (const char *path, const char *filename, int *width, int *height)
 /*
  * shrink epm to half size
  */
-static void
+void
 ShrinkEpm (unsigned char *epm, int *width, int *height, int depth)
 {
 	int x, y;
@@ -731,10 +723,6 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 		/* wrong magic word */
 		fprintf (stderr, "Wrong magic word \"%s\".\n", zeile);
 		goto Error;
-	}
-
-	if(GetBaseX()==4){
-	  ShrinkEpm (epm, width, height, *depth);
 	}
 
 	/* close file */

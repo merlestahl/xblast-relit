@@ -189,9 +189,8 @@ main (int argc, char *argv[])
 	  SetBaseY(3);
 	}
 	else{
-	  
-	  SetBaseX(4*2);
-	  SetBaseY(3*2);
+	  SetBaseX(XBLAST_BASE_X);
+	  SetBaseY(XBLAST_BASE_Y);
 	}
 	if(smpf){
 	  SetMaxPlayers(16);

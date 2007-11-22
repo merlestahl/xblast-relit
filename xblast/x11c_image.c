@@ -293,6 +293,12 @@ ReadCchPixmap (const char *path, const char *filename, XBColor fg, XBColor bg, X
 		fprintf (stderr, "failed to load pixmap %s\n", filename);
 		return None;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		/* convert to half size if needed */
+		ShrinkPpm (ppm, &width, &height);
+	}
+
 	/* alloc ppm and image data */
 	if (NULL == (data = malloc (((bitsPerPixel + 7) / 8) * width * height))) {
 		fprintf (stderr, "failed to alloc image data\n");
@@ -341,6 +347,11 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 		fprintf (stderr, "failed to load pixmap %s\n", filename);
 		return None;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		ShrinkEpm (epm, &width, &height, depth);
+	}
+
 	/* adjust number of colors */
 	if (n_colors > depth) {
 		n_colors = depth;
@@ -394,6 +405,12 @@ ReadRgbPixmap (const char *path, const char *filename)
 		fprintf (stderr, "Failed to load pixmap %s\n", filename);
 		return None;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		/* convert to half size if needed */
+		ShrinkPpm (ppm, &width, &height);
+	}
+
 	/* alloc ppm and image data */
 	if (NULL == (data = malloc (((bitsPerPixel + 7) / 8) * width * height))) {
 		fprintf (stderr, "failed to alloc image data\n");
@@ -437,6 +454,12 @@ ReadPbmBitmap (const char *path, const char *filename)
 		fprintf (stderr, "Failed to load bitmap %s\n", filename);
 		return None;
 	}
+
+	if (GetBaseX() != XBLAST_BASE_X || GetBaseY() != XBLAST_BASE_Y) {
+		/* convert to half size if needed */
+		PbmShrink (pbm, &width, &height);
+	}
+
 	/* create bitmap data */
 	tmp = XCreateBitmapFromData (dpy, win, (char *)pbm, width, height);
 	/* free ppm data */
