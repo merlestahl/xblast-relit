@@ -1,3 +1,459 @@
+2007-11-22 19:56  fzago
+
+	* sdl_text.c, xblast.c: (SDL only) New option --size to resize the
+	  game. --size=8,6,24,18,12 corresponds to the regular size, and
+	  --size=4,3,14,10,8 is equivalent to --mini. First 2 parameters
+	  are the Base X and Base Y for graphics, and next 3 are the sizes
+	  used font.
+
+2007-11-22 18:55  fzago
+
+	* sdl_config.c, sdl_image.c, util.c, util.h, w32_image.c,
+	  x11c_image.c, xblast.c, xblast.h: Do not use hardcoded values for
+	  pictures sizes. Use SDL functions to resize pictures (only for
+	  SDL version).
+
+2007-11-15 03:04  fzago
+
+	* bomb.c: Removed useless casts.
+
+2007-11-06 02:41  fzago
+
+	* x11_socket.c, sdl_socket.c: Get rid of u_int32_t.
+
+2007-11-06 02:18  fzago
+
+	* ini_file.c: Don't call locale functions when NLS in not enabled.
+
+2007-11-06 02:14  fzago
+
+	* sdl_socket.c: No need to catch SIGCHLD. This is a left over from
+	  X11 sound server.
+
+2007-02-11 15:45  fzago
+
+	* menu.c: Fixed warning.
+
+2007-02-11 15:34  fzago
+
+	* player.c: Don't display bots in cloaking mode on the server's
+	  display.
+
+2007-02-11 15:20  fzago
+
+	* po/POTFILES.in: sdl_sound.h is gone.
+
+2007-02-11 15:19  fzago
+
+	* x11_event.c: warning fix.
+
+2007-02-11 15:17  fzago
+
+	* menu_network.c: Changes fprintf into debug trace.
+
+2007-02-11 15:17  fzago
+
+	* map.c: Minor changes.
+
+2007-02-11 15:14  fzago
+
+	* chat.c: Silence debug output.
+
+2007-02-11 14:52  fzago
+
+	* po/fr.po: A few more French translations.
+
+2007-02-03 13:50  fzago
+
+	* sdl_sound.c: We don't "beep" under sdl.
+
+2007-02-03 13:28  fzago
+
+	* sdl_event.c: It is now possible to enter upper case letters in
+	  dialog boxes (chat, player names, ...).
+
+2007-02-03 13:19  fzago
+
+	* sdl_keysym.c: Cosmetic changes.
+
+2007-02-03 11:41  fzago
+
+	* client.c: Minor fix.
+
+2007-02-03 11:37  fzago
+
+	* gui.h, info.h, str_util.h: Added a few attribute format.
+
+2007-01-20 16:31  fzago
+
+	* intro.c, xblast.h: Removed unused stuff.
+
+2007-01-20 10:35  fzago
+
+	* sdl_sound.h[DEAD]: Unused.
+
+2007-01-13 11:50  fzago
+
+	* sdl_text.c, w32_text.c, x11_config.c, xblast.c: Integrate
+	  SetFont() into FontInit().
+
+2007-01-13 11:14  fzago
+
+	* atom.c, atom.h, sdl_config.c: For SDL, creates a different
+	  section in x11.cfg to store the font config. This allows to share
+	  x11.cfg between a x11 and sdl xblast.
+
+2007-01-13 10:27  fzago
+
+	* xblast.c: Fixed a warning.
+
+2007-01-10 22:08  fzago
+
+	* bot.c: Recycle coords. This fixes the biggest (by far) malloc
+	  offender. mallocs about 30 coords instead of millions.
+
+2007-01-10 00:05  fzago
+
+	* bot.c: Removed just introduces assert because it gets hit. Does
+	  it really show a bug.
+
+2007-01-09 23:54  fzago
+
+	* bot.c, bot.h: Replace direction macros with existing enums.
+
+2007-01-09 23:29  fzago
+
+	* bot.c: Handle IllReverse2.
+
+2007-01-09 23:17  fzago
+
+	* bot.c: Small cleanup.
+
+2007-01-09 22:34  fzago
+
+	* bomb.c: Bug fix: do not allow a player to drop a bomb on tiles
+	  that are not free. Happens usually when bots are killed by
+	  shrinkage or scrambling.
+
+2007-01-09 22:13  fzago
+
+	* scramble.c: bug fix: scramble must destroy bombs (same as
+	  players).
+
+2007-01-09 21:48  fzago
+
+	* bomb.c: Removed debug trace and comments.
+
+2007-01-09 20:39  fzago
+
+	* po/fr.po: More translations.
+
+2007-01-07 23:06  fzago
+
+	* ini_file.c: Fixed level async between a client and a server with
+	  a different locale. Floating point variable are different under
+	  various locales (eg 1,000 or 1.000). So we need to save the
+	  current locale and use the generic one for compatibility between
+	  different hosts.
+
+2007-01-07 16:08  fzago
+
+	* sdl_socket.c: Prevent possible socket leak.
+
+2007-01-07 15:57  fzago
+
+	* sdl_socket.c: Typos.
+
+2007-01-07 15:57  fzago
+
+	* x11_socket.c: Port ineterface enumeration fix to x11. Fixes some
+	  typos.
+
+2007-01-07 14:06  fzago
+
+	* sdl_sprite.c: No need to flush the screen after loading a bitmap.
+	  This slows down game startup time.
+
+2007-01-07 13:35  fzago
+
+	* x11_socket.c: Fixed a warning.
+
+2007-01-07 13:34  fzago
+
+	* x11_socket.c: select return code must be tested before reading
+	  descriptor. Do not try to define system constants (SHUT_WR and
+	  MSG_DONTWAIT).
+
+2007-01-07 13:16  fzago
+
+	* sdl_socket.c: Fixed network game lockup (select return code must
+	  be tested before reading descriptor). Do not try to define system
+	  constants (SHUT_WR and MSG_DONTWAIT).
+
+2007-01-07 11:39  fzago
+
+	* func.c, map.c, player.c: Removed superflous comments.
+
+2007-01-07 11:39  fzago
+
+	* AUTHORS: Added Galatius to the list of authors.
+
+2007-01-06 16:23  fzago
+
+	* bomb.c: Removed random debug traces.
+
+2007-01-06 13:28  fzago
+
+	* bomb.c: Typo.
+
+2007-01-06 00:19  fzago
+
+	* sdl_socket.c: Filter out duplicated interfaces so we don't get
+	  duplicated entries in lan games.
+
+2007-01-05 22:13  fzago
+
+	* debug.h: Added DEBUG_UDP.
+
+2007-01-05 22:10  fzago
+
+	* net_dgram.c: Fixed bug causing async levels (introduced in
+	  revision 1.9).
+
+2006-10-28 17:29  fzago
+
+	* util.c: Typos.
+
+2006-10-28 17:23  fzago
+
+	* util.c: Fixes buffer overflow (Bugtraq ID 8296). Possibly pushes
+	  the problem into CreateFileList().
+
+2006-10-23 11:53  fzago
+
+	* po/POTFILES.in: rating.h is gone.
+
+2006-10-10 19:34  fzago
+
+	* com_dgram.c: Added missing casts to debug statement (size_t is 4
+	  or 8 bytes depending on the platform).
+
+2006-10-10 19:32  fzago
+
+	* sdl_init.c: Fixed debug statement.
+
+2006-10-10 19:21  fzago
+
+	* client.c, client.h, com_query.c: Reverted bad commit.
+
+2006-10-08 22:10  fzago
+
+	* rating.h[DEAD]: Empty/unused file.
+
+2006-10-08 22:08  fzago
+
+	* AUTHORS, func.c, map.c, player.c, player.h, sdl_pixmap.c,
+	  status.c, w32_pixmap.c, x11c_pixmap.c: Removed useless comments.
+	  Added VVL to AUTHORS.
+
+2006-10-08 21:46  fzago
+
+	* ini_file.c: Fixed weird memset.
+
+2006-10-08 21:36  fzago
+
+	* bomb.c, bomb.h, func.c: Removed unused parameter from
+	  IgniteAllBombs.
+
+2006-10-08 21:32  fzago
+
+	* bomb.c, bomb.h: Removed duplicated prototypes.
+
+2006-10-08 21:13  fzago
+
+	* sdl_sprite.c: Removed extra variable.
+
+2006-10-08 21:04  fzago
+
+	* sdl_image.c: Removed unused variable.
+
+2006-10-08 20:58  fzago
+
+	* sdl_init.c: Removed unused variable.
+
+2006-10-08 20:55  fzago
+
+	* chat.c: Removed unused variable. Removed bogus assert.
+
+2006-10-08 20:52  fzago
+
+	* central.c: Removed unused variable.
+
+2006-10-08 20:45  fzago
+
+	* com_stream.c, net_tele.c, net_tele.h: Removed unused parameters
+	  from Net_CreateRcvQueue and Net_CreateRcvQueue.
+
+2006-10-08 20:38  fzago
+
+	* com_stream.c: Use proper type for fd.
+
+2006-10-08 20:33  fzago
+
+	* com_to_server.c: Removed unused parameters.
+
+2006-10-08 20:25  fzago
+
+	* com_dg_client.c, server.c, server.h: Removed extra parameter from
+	  Server_ReceivePlayerAction.
+
+2006-10-08 20:18  fzago
+
+	* client.c, client.h, com_query.c: Removed unused parameter from
+	  Client_ReceiveQueryClose.
+
+2006-10-08 20:13  fzago
+
+	* client.c, client.h, com_to_server.c: Removed unused parameter
+	  from Client_ReceiveGameConfigReq.
+
+2006-10-08 20:04  fzago
+
+	* game.c: Removed useless code.
+
+2006-10-08 20:02  fzago
+
+	* game_server.c: Removed unused code.
+
+2006-10-08 19:59  fzago
+
+	* game_client.c: Removed unused parameter and variable.
+
+2006-10-08 19:57  fzago
+
+	* game_demo.c: Removed unused code.
+
+2006-10-08 19:55  fzago
+
+	* ini_file.c: Typo.
+
+2006-10-08 19:50  fzago
+
+	* player.c: Removed unused code.
+
+2006-10-08 19:48  fzago
+
+	* player.c: Removed unused parameter from WalkStop.
+
+2006-10-08 19:44  fzago
+
+	* player.c: Removed extra parameter from InitPlayerStat.
+
+2006-10-08 19:42  fzago
+
+	* level.c, player.c, player.h: Removed unused parameters from
+	  ConfigLevelPlayers.
+
+2006-10-08 19:27  fzago
+
+	* player.c: Removed unused declaration.
+
+2006-10-08 19:25  fzago
+
+	* chat.c, status.c, status.h: Removed extra parameter of SetGet.
+
+2006-10-08 19:12  fzago
+
+	* sprite.c: Fixed assert condition.
+
+2006-10-08 19:10  fzago
+
+	* intro.c: Made global functions static.
+
+2006-10-08 19:02  fzago
+
+	* sdl_socket.c: Typo.
+
+2006-10-08 19:01  fzago
+
+	* sdl_sound.c: Do not ignore read's return code.
+
+2006-10-08 13:44  fzago
+
+	* sdl_image.c: Removed unused variable.
+
+2006-10-08 13:43  fzago
+
+	* map.c: Removed dead code.
+
+2006-10-08 13:39  fzago
+
+	* map.h: BMBlockTile.name is not a constant.
+
+2006-10-08 13:32  fzago
+
+	* game_server.c: Don't show the mous cursor during games on the
+	  serveur side.
+
+2006-10-05 21:28  fzago
+
+	* intro.c: Always use the nice podium if there is 6 players or
+	  less, regardless of smpf or not.
+
+2006-10-05 20:01  fzago
+
+	* cfg_game.c: Fixed 64 bits issue.
+
+2006-10-05 19:51  fzago
+
+	* sdl_text.c: Removed useless call.
+
+2006-09-12 19:07  iskywalker
+
+	* xblast.h: corrected a network bug, hope this dont make others...
+
+2006-08-25 15:32  iskywalker
+
+	* menu_extras.c: Corrected a bug which was insert through the
+	  mini-command line option
+
+2006-07-16 12:07  fzago
+
+	* menu_game.c: Fixed a crash.
+
+2006-07-16 12:06  fzago
+
+	* sdl_text.c, xblast.c, xblast.h: Allows SDL port to use another
+	  font than Vera.
+
+2006-07-06 16:38  fzago
+
+	* sdl_image.c: Fixes a leak in image loading.
+
+2006-07-06 16:37  fzago
+
+	* menu_extras.c, menu_game.c, menu_network.c, network.c, network.h:
+	  Allows to play with up to 16 bots in smpf games.
+
+2006-07-06 16:36  fzago
+
+	* menu_extras.c, menu_network.c, network.c, network.h, server.c:
+	  Allow the use of many bots over the network.
+
+2006-07-06 16:35  fzago
+
+	* atom.c, atom.h, cfg_game.c, cfg_game.h, cfg_player.c,
+	  cfg_player.h, client.c, game_local.c, menu_game.c, player.c,
+	  xblast.h: Allow up to 6 or 16 bots to a game. It removes the "Bot
+	  (Yes/No)" from the game menu because I feel it is not necessary.
+	  A human player should still be able to use the Away function.
+	  Besides the Away function is automatically started in a networked
+	  game.
+
+2006-06-29 10:55  fzago
+
+	* sdl_pixmap.c: SDL / SMPF fixes.
+
 2006-06-29 10:04  alfie
 
 	* Makefile.in, aclocal.m4, config.h.in, configure, configure.in:
