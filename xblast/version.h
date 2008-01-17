@@ -28,11 +28,11 @@
 /*
  * global macros
  */
-#define VERSION_STRING "2.10.4 (Central,epfl,Sky)"
+#define VERSION_STRING "2.10.5 (See IRC! at http://xblast.sf.net/)"
 #define VERSION_MAJOR  2
 #define VERSION_MINOR  10
-#define VERSION_PATCH  4
-#define COPYRIGHT_YEAR "1993-2006"
+#define VERSION_PATCH  5
+#define COPYRIGHT_YEAR "1993-2008"
 
 /* version struct */
 typedef struct
