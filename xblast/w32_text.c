@@ -76,12 +76,14 @@ static HFONT hfont[NUM_FONTS];
 static int fontHeight[NUM_FONTS] = {
 	0, 0, 0
 };
+/*
 static XBInitPen initPen[NUM_PEN] = {
 	{PS_SOLID, 3 * GetBaseX() / 8, COLOR_LIGHT,},
 	{PS_SOLID, 1, COLOR_LIGHT,},
 	{PS_SOLID, 3 * GetBaseX() / 8, COLOR_DARK,},
 	{PS_SOLID, 1, COLOR_DARK,},
 };
+*/
 static XBColor initBrush[NUM_BRUSH] = {
 	COLOR_LIGHT,
 	COLOR_DARK,
@@ -123,6 +125,13 @@ InitText (void)
 	HGDIOBJ old;
 	SIZE size;
 	int fontSize[NUM_FONTS];
+
+	XBInitPen initPen[NUM_PEN] = {
+		{PS_SOLID, 3 * GetBaseX() / 8, COLOR_LIGHT,},
+		{PS_SOLID, 1, COLOR_LIGHT,},
+		{PS_SOLID, 3 * GetBaseX() / 8, COLOR_DARK,},
+		{PS_SOLID, 1, COLOR_DARK,},
+	};
 
 	/* initialize fields */
 	hdcLight = hdcDark = NULL;
