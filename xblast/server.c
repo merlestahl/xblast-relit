@@ -82,6 +82,7 @@ Server_StartListen (CFGGameHost * cfg)
 		Dbg_Server ("failed to get local game config!\n");
 		Network_Clear ();
 		Network_ClearEvents ();
+		Server_StopListen ();
 		return XBFalse;
 	}
 	/* simulate game config receive from network */
@@ -91,6 +92,7 @@ Server_StartListen (CFGGameHost * cfg)
 		Dbg_Server ("listen failed, local game config error\n");
 		Network_Clear ();
 		Network_ClearEvents ();
+		Server_StopListen ();
 		return XBFalse;
 	}
 	/* receive local player configs */
@@ -99,6 +101,7 @@ Server_StartListen (CFGGameHost * cfg)
 			Dbg_Server ("failed to setup local player #%u\n", p);
 			Network_Clear ();
 			Network_ClearEvents ();
+  			Server_StopListen ();
 			return XBFalse;
 		}
 	}
