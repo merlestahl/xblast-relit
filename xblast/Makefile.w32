@@ -19,9 +19,33 @@
 # 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 CC=gcc.exe
-CFLAGS=-g -O2 -Wall -pedantic -idirafter "C:\cygnus\cygwin-b20\w32api-1.3-2\include" -DXBLASTDIR=\".\" -DW32 -DYYTEXT_POINTER=1 -DYYTEXT_POINTER=1 -DPACKAGE=\"xblast\" -DHAVE_LIBICE=1 -DHAVE_LIBX11=0 -DHAVE_LIBM=1 -DHAVE_LIBPNG=1 -DHAVE_DIRENT_H=1 -DSTDC_HEADERS=1 -DHAVE_SYS_WAIT_H=1 -DHAVE_FCNTL_H=1 -DHAVE_LIMITS_H=1 -DHAVE_SYS_IOCTL_H=1 -DHAVE_SYS_TIME_H=1 -DHAVE_UNISTD_H=1 -DTIME_WITH_SYS_TIME=1 -DRETSIGTYPE=void -DHAVE_STRFTIME=1 -DHAVE_VPRINTF=1 -DHAVE_GETTIMEOFDAY=1 -DHAVE_MKDIR=1 -DHAVE_SELECT=1 -DHAVE_SOCKET=1 -DHAVE_STRSTR=1 #-DMINI_XBLAST -DSMPF
-LOADLIBES=-lwinmm -luser32 -lgdi32 -lwsock32 -lws2_32 
-LDFLAGS=-g
+
+# -DDEBUG_NETWORK -DDEBUG_SERVER -DDEBUG_CLIENT -DDEBUG_STREAM
+# -DDEBUG_S2C -DDEBUG_C2S -DDEBUG_DGRAM -DDEBUG_D2C -DDEBUG_D2S
+# -DDEBUG_BROWSE -DDEBUG_NEWGAME -DDEBUG_REPLY -DDEBUG_QUERY 
+# -DDEBUG_SOCKET -DDEBUG_ALLOC -DDEBUG_X2C -DDEBUG_C2X
+
+CDEBUG=
+#CDEBUG=-g -DDEBUG -DDEBUG_SERVER
+#CDEBUG=-g -DDEBUG_NETWORK -DDEBUG_SERVER -DDEBUG_CLIENT -DDEBUG_STREAM -DDEBUG_S2C -DDEBUG_C2S -DDEBUG_DGRAM -DDEBUG_D2C -DDEBUG_D2S -DDEBUG_BROWSE -DDEBUG_NEWGAME -DDEBUG_REPLY -DDEBUG_QUERY -DDEBUG_SOCKET -DDEBUG_ALLOC -DDEBUG_X2C -DDEBUG_C2X
+#CDEBUG=-g -DDEBUG_NETWORK -DDEBUG_SERVER -DDEBUG_CLIENT -DDEBUG_S2C -DDEBUG_C2S
+
+LDEBUG=-mwindows 
+#LDEBUG=-g
+#LDEBUG=
+
+NOCYGWIN=-mno-cygwin -DWINMS32 
+#NOCYGWIN=
+
+NOCYGLIBS=-lmingw32 -lmsvcrt
+#NOCYGLIBS=
+
+CWARN=-Wall
+#CWARN=-Wall -pedantic -std=gnu99
+
+CFLAGS=-O2 $(CWARN) -DW32 $(CDEBUG) $(NOCYGWIN) -DXBLASTDIR=\".\" -DGAME_DATADIR=\".\" -DXBLAST_SOUND #-DMINI_XBLAST 
+LOADLIBES=-lwinmm -luser32 -lgdi32 -lwsock32 -lws2_32 $(NOCYGLIBS) 
+LDFLAGS=$(LDEBUG) $(NOCYGWIN) 
 
 OBJS_W32= xblast.o util.o str_util.o intro.o introdat.o map.o sprite.o \
 	color.o status.o player.o bot.o bomb.o action.o event.o image.o shrink.o \
@@ -41,7 +65,7 @@ OBJS_W32= xblast.o util.o str_util.o intro.o introdat.o map.o sprite.o \
 	w32_init.o w32_event.o w32_common.o w32_pixmap.o w32_image.o \
 	w32_text.o w32_tile.o w32_sprite.o w32_atom.o w32_config.o \
 	w32_keysym.o w32_sound.o w32_sndsrv.o w32_msgbox.o w32_joystick.o w32_socket.o \
-	xblast.coff
+	xblast.coff time.o chat.o menu_edit.o version.o
 
 xblast:	$(OBJS_W32)
 
@@ -53,3 +77,4 @@ clean:
 #
 # end of file makefile
 #
+
