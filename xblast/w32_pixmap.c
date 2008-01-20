@@ -187,7 +187,8 @@ GUI_FlushPixmap (XBBool flag)
 void
 GUI_FlushScoreBoard (void)
 {
-	static const RECT rect = {
+/* static const RECT rect = { */
+	RECT rect = {
 		0, GetPixH(), GetPixW(), GetPixH() + GetScoreH()
 	};
 
@@ -226,34 +227,28 @@ void
 GUI_AddStatRectangle (int x, int y)
 {
 	RECT rect;
-
 	rect.left = GetStatWidth() * x;
 	rect.right = GetStatWidth() * (x + 1);
 	rect.top = MAZE_H * GetBlockHeight() + y * GetStatHeight();
-	if (++y < STAT_H) {
-		rect.bottom = MAZE_H * GetBlockHeight() + y * GetStatHeight();
-	}
-	else {
-		rect.bottom = MAZE_H * GetBlockHeight() + y * GetStatHeight() + GetLedHeight();
-	}
+  int y_led = (GetMaxPlayers() != 6) ? 2 : 1;
+  int h = (y != y_led) ? GetStatHeight() : GetLedHeight();
+	rect.bottom = rect.top + h;
 	//Dbg_Out("add rect %i %i %i %i max %i\n",rect.left ,rect.right ,rect.top ,rect.bottom,MAX_RECT );
-
-	InvalidateRect (window, &rect, FALSE);
+  InvalidateRect (window, &rect, FALSE);
 }
 
 void
 GUI_AddChatRectangle (int x, int y)
 {
-	int i = 0, j = 1;
+	int j = 1;
+  if(GetMaxPlayers()!=6){
+    j++;
+  }
 	RECT rect;
-	rect.left = x * GetStatWidth();
+	rect.left = GetStatWidth() * x;
 	rect.right = GetStatWidth() * (x + 1);
-	i = 0;
-if(  GetMaxPlayers()!=6){
-	j = 3;
-}
-	rect.top = (MAZE_H + j) * GetBlockHeight() + i * GetStatHeight() + GetLedHeight() + 8;
-	rect.bottom = (MAZE_H + j) * GetBlockHeight() + (i + 1) * GetStatHeight() + GetLedHeight() + 8;
+	rect.top = MAZE_H * GetBlockHeight() + j * GetStatHeight() + GetLedHeight() + 8;
+	rect.bottom = rect.top + GetStatHeight();
 	//  Dbg_Out("add rect1 %i %i %i %i\n",rect.left ,rect.right ,rect.top ,rect.bottom );
 
 	InvalidateRect (window, &rect, FALSE);

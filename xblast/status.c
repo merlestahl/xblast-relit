@@ -221,8 +221,8 @@ void ChangeImagesOfStatus(void){
 
 if(  GetMaxPlayers()!=6){
 max=STAT_W*2;
- get_box.x=93;
-chat_box.x=93;
+// get_box.x=93;
+// chat_box.x=93;
 }else{
 max=STAT_W;
 
@@ -240,6 +240,12 @@ max=STAT_W;
   chat_box.y=chat_box.y*GetStatHeight()/6;
   chat_box.w=chat_box.w*GetStatWidth()/12;
   chat_box.h=chat_box.h*GetStatHeight()/3;
+
+	if(GetMaxPlayers()!=6){
+		get_box.y=get_box.y+GetStatHeight();
+		chat_box.y=chat_box.y+GetStatHeight();
+	}
+
   for(i=0; i<max; i++)
     {
       statusNumberBox[i].x=statusNumberBox[i].x*GetStatWidth()/12;
@@ -309,8 +315,12 @@ SetStatusText (const char *msg)
 static void
 SetChatText (char *msg)
 {
+	int y = MAZE_H + 2;
+	if(GetMaxPlayers()!=6){
+		y++; 
+	}
 	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Left, &chat_box);
-	MarkMaze (10, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
+	MarkMaze (10, y, 20, y);
 }
 
 static void
@@ -341,13 +351,10 @@ SetStatusNumber2 (int pos, int y, int value)
 static void
 SetTimeLed (int x, int val)
 {
-  int j;
-  
-if(GetMaxPlayers()==6){
-  j=1;
-}else{
-  j=2;
-}
+	int j = 1;
+	if(GetMaxPlayers()!=6){
+		j++; 
+	}
 	GUI_DrawTimeLed (x, val);
 	MarkMazeTile (x / 3, MAZE_H + j);
 }								/* SetTimeLed */
@@ -634,8 +641,12 @@ SetMessage (const char *msg, XBBool perm)
 void
 SetGet (const char *msg)
 {
+	int y = MAZE_H + 2;
+	if(GetMaxPlayers()!=6){
+		y++; 
+	}
 	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Left, &get_box);
-	MarkMaze (0, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
+	MarkMaze (0, y, 10, y);
 }
 
 void

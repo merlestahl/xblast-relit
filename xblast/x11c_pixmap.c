@@ -32,7 +32,6 @@
 /*
  * local variables
  */
-//static XRectangle  xrec[MAZE_W*MAZE_H + STAT_W*STAT_H];
 static XRectangle *xrec;
 static XRectangle *xrecMax ;
 /* fading */
@@ -112,10 +111,11 @@ GUI_AddMazeRectangle (int x, int y)
 void
 GUI_AddStatRectangle (int x, int y)
 {
+  int y_led = (GetMaxPlayers() != 6) ? 2 : 1;
 	xrecMax->x = x * GetStatWidth();
 	xrecMax->y = MAZE_H * GetBlockHeight() + y * GetStatHeight();
 	xrecMax->width = GetStatWidth();
-	xrecMax->height = (y < STAT_H) ? GetStatHeight() : GetLedHeight();
+	xrecMax->height = (y != y_led) ? GetStatHeight() : GetLedHeight();
 
 	if (xrecMax != xrec) {
 		XRectangle *prev = xrecMax - 1;

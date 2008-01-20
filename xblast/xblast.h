@@ -127,11 +127,15 @@ extern void SetMaxPlayers(int x);
 #define MAZE_W 15
 #define MAZE_H 13
 #define STAT_W 20
+/*
 #ifdef SMPF
 #define STAT_H 3
 #else
+*/
 #define STAT_H 2
+/*
 #endif
+*/
 
 /* number block tiles */
 #define MAX_BLOCK     11

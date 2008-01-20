@@ -152,10 +152,11 @@ GUI_AddMazeRectangle (int x, int y)
 void
 GUI_AddStatRectangle (int x, int y)
 {
+  int y_led = (GetMaxPlayers() != 6) ? 2 : 1;
 	xrecMax->x = x * GetStatWidth();
 	xrecMax->y = MAZE_H * GetBlockHeight() + y * GetStatHeight();
 	xrecMax->w = GetStatWidth();
-	xrecMax->h = (y < STAT_H) ? GetStatHeight() : GetLedHeight();
+	xrecMax->h = (y != y_led) ? GetStatHeight() : GetLedHeight();
 
 	if (xrecMax != xrec) {
 		SDL_Rect *prev = xrecMax - 1;

@@ -604,7 +604,7 @@ SetRedrawRectangles (void)
 		}
 	}
 
-	for (y = 0; y < STAT_H; y++) {
+	for (y = 0; y < STAT_H + (GetMaxPlayers()!=6?1:0); y++) {
 		if (redrawStat[y]) {
 			for (x = 0; x < STAT_W; x++) {
 				if (redrawStat[y] & (1 << x)) {
@@ -613,6 +613,7 @@ SetRedrawRectangles (void)
 			}
 		}
 	}
+	/*
 	if (redrawTiles) {
 		for (x = 0; x < STAT_W; x++) {
 			if (redrawTiles & (1 << x)) {
@@ -620,6 +621,7 @@ SetRedrawRectangles (void)
 			}
 		}
 	}
+	*/
 	if (redrawTiles) {
 		for (x = 0; x < STAT_W; x++) {
 			if (redrawTiles & (1 << x)) {
@@ -643,14 +645,10 @@ void
 MarkMaze (int x1, int y1, int x2, int y2)
 {
 	int x, y;
-	int max;
+	int max = 2;
 
-
-if(GetMaxPlayers()!=6){
-  max=3;
-
-	}else{
-	  max= 2;
+	if(GetMaxPlayers()!=6){
+		max++;
 	}
 
 	for (y = MAX (y1, 0); y <= MIN (y2, MAZE_H +max); y++) {
