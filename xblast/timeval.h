@@ -22,7 +22,7 @@ x *
 #endif
 
 /* needed by cygwin,mingw wms */
-#ifdef WIN32
+#if defined(WIN32) && !defined(__MINGW32__)
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
