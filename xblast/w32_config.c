@@ -33,13 +33,6 @@
  */
 static DBRoot *dbGui = NULL;
 
-/* default geometry data */
-/*
-static const RECT defaultGeometry = {
-	0, 0, GetPixW(), GetPixH() + GetScoreH(),
-};
-*/
-
 /*
  * load config
  */
@@ -96,6 +89,7 @@ RetrieveWindowRect (RECT * rect)
 	assert (NULL != rect);
 	assert (dbGui != NULL);
 
+  /* default geometry data */
 	RECT defaultGeometry = {
 		0, 0, GetPixW(), GetPixH() + GetScoreH(),
 	};
