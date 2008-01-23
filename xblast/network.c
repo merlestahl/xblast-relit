@@ -710,6 +710,8 @@ Network_CreateLocalPlayers (unsigned id)
 	XBAtom atom;
 	unsigned p;
 	char name[256];
+	time_t ltime;
+
 	assert (id < MAX_HOSTS);
 	/* get remote atom with received data */
 	atom = (id == 0) ? SERVERGAMECONFIG : LOCALGAMECONFIG (id);
@@ -747,6 +749,11 @@ Network_CreateLocalPlayers (unsigned id)
 		/* now store player section atom */
 		Network_SetPlayer (id, p, atom);
 		Dbg_Network ("hostPlayer[%u][%d] = %s\n", id, p, GUI_AtomToString (atom));
+
+		/* add time for connections to see when they came when been idle for long */
+		time(&ltime);
+		fprintf (stderr, "\n%s= hostPlayer[%u][%d] = %s\n", ctime(&ltime),id, p, GUI_AtomToString (atom));
+
 		/* set chat controls */
 		if (localId == id) {
 			switch (cfg.players.control[p]) {

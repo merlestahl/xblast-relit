@@ -138,6 +138,9 @@ main (int argc, char *argv[])
 	smpf = XBFalse;
 	basex = XBLAST_BASE_X;
 	basey = XBLAST_BASE_Y;
+
+	setbuf(stdout,NULL);
+	setbuf(stderr,NULL);
 	
 #ifndef WMS
 	while(1) {

@@ -201,6 +201,7 @@ Chat_Receive (XBChat * chat)
 	XBBool any;
 	XBAtom from;
 	XBAtom to;
+	time_t ltime;
 
 	assert (NULL != chat);
 
@@ -256,7 +257,8 @@ Chat_Receive (XBChat * chat)
 	}
 #ifdef DEBUG_CHAT
 	/* full print to stdout */
-	fprintf (stdout, "CHAT %s%s%s: %s\n", snd, sep, trg, chat->txt);
+	time(&ltime);
+	fprintf (stdout, "%s CHAT %s%s%s: %s\n", ctime(&ltime), snd, sep, trg, chat->txt);
 #endif
 	/* truncated display in GUI */
 	if (chat->how != XBCM_System) {
