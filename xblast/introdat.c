@@ -69,7 +69,7 @@ IntroTextBox creditsBox[] = {
 	 }
 	,
 	{
-	 "XBlast TNT " VERSION_STRING,
+	 "XBlast TNT " "VERSION_MAJOR.VERSION_MINOR.VERSION_PATCH",
 	 FF_Large | FF_White,
 	 {36, 39, 48, 8,}
 	 ,
