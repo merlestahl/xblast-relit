@@ -28,10 +28,11 @@
 /*
  * global macros
  */
-#define VERSION_STRING "2.10.5 (Join IRC at http://xblast.sf.net/)"
 #define VERSION_MAJOR  2
 #define VERSION_MINOR  10
 #define VERSION_PATCH  5
+#define VERSION_STRING "2.10.5"
+#define TITLE_STRING " (Join IRC at http://xblast.sf.net/)"
 #define COPYRIGHT_YEAR "1993-2008"
 
 /* version struct */

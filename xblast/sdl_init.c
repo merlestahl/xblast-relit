@@ -297,7 +297,7 @@ InitDisplay (void)
 	   free(icon_mask);
 	 */
 	/* Set the title bar */
-	title = "XBlast TNT " VERSION_STRING;
+	title = "XBlast TNT " VERSION_STRING TITLE_STRING;
 	SDL_WM_SetCaption (title, "XBlast TNT");
 
 	/* See if it's really set */

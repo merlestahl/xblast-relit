@@ -133,7 +133,7 @@ GUI_Init (int argc, char *argv[])
 	/* get program instance */
 	instance = GetModuleHandleA (0);
 	/* create game window */
-	if (!InitWindow ("XBlast TNT " VERSION_STRING)) {
+	if (!InitWindow ("XBlast TNT " VERSION_STRING TITLE_STRING)) {
 		return XBFalse;
 	}
 	/* init image loading */

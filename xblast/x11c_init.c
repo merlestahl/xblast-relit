@@ -251,7 +251,7 @@ GUI_Init (int argc, char *argv[])
 		return XBFalse;
 	}
 	/* now initialize the window */
-	if (!InitWindow ("XBlast TNT " VERSION_STRING, "XBlast TNT")) {
+	if (!InitWindow ("XBlast TNT " VERSION_STRING TITLE_STRING, "XBlast TNT")) {
 		return XBFalse;
 	}
 	/* now setup image loading */
