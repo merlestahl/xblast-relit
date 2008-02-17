@@ -145,6 +145,13 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 	if (!fullpath)
 		return NULL;
 
+	if (strcmp(path, "config") == 0) {
+		/* Special case. Config files may not be created yet, and thus
+		 * their access will always fail. This is hack'ish. */
+		sprintf (fullpath, "%s/%s/%s.%s", pathList[0], path, name, ext);
+		return fullpath;
+	}
+
 	/* Check file access, in directories given in path list   */
 	for (i = 0; pathList[i]; i++) {
 		sprintf (fullpath, "%s/%s/%s.%s", pathList[i], path, name, ext);
