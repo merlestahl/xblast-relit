@@ -454,6 +454,8 @@ DeleteFileList (XBDir * list)
  * loading images *
  ******************/
 
+#ifndef SDL
+
 /*
  * swaps bit order of pbm data to xbm format
  */
@@ -583,7 +585,6 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 	return NULL;
 }								/* ReadPbmFile */
 
-
 /*
  * shrink ppm data to half size
  */
@@ -627,6 +628,7 @@ ShrinkPpm (unsigned char *ppm, int *width, int *height)
 	*height = hHeight;
 }								/* ShrinkPpm */
 
+#endif	/* SDL */
 
 /*
  * public function read pbm file
@@ -800,6 +802,8 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 	return NULL;
 }								/* ReadEpmFile */
 
+#ifndef SDL
+
 /*
  * load raw sound file into memory
  */
@@ -863,6 +867,8 @@ ReadRawFile (const char *path, const char *filename, size_t * len)
 	}
 	return NULL;
 }								/* ReadRawFile */
+
+#endif	/* SDL */
 
 /*
  * end of file util.h
