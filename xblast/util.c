@@ -36,11 +36,14 @@
  * local variables
  */
 static char *pathList[NUM_XBLAST_PATH] = {
-	NULL,
-	NULL,
-	".",
-	"/",
+	NULL,						/* User home */
+	NULL,						/* XBLASTDIR */
+	".",						/* in place data */
+	"/",						/* system wide data */
 };
+
+/* Size of the longest entry in pathList. */
+static int pathList_maxlen;
 
 /* shared buffer for complete filename */
 static char zeile[1024];
@@ -54,6 +57,7 @@ InitPaths (void)
 	char *userPath;
 	char *tmp;
 	char *home;
+	int i;
 
 	if (pathList[0] != NULL)
 		return;
@@ -104,7 +108,53 @@ InitPaths (void)
 
 	/* check environment for xblast search path */
 	pathList[1] = getenv ("XBLASTDIR");
+
+	pathList[3] = malloc(strlen(GAME_DATADIR) + 10);
+	if (pathList[3])
+		sprintf(pathList[3], "%s", GAME_DATADIR);
+
+	for(i=0; i<NUM_XBLAST_PATH; i++) {
+		if (pathList[i] && pathList_maxlen < strlen(pathList[i]))
+			pathList_maxlen = strlen(pathList[i]);
+	}
 }								/* InitPaths */
+
+/* Return full path to a file. Path must be free'd by caller. mode is
+ * either "r" or "w".  */
+char *GetFilePath(const char *path, const char *name, const char *ext, const char *mode)
+{
+	int i;
+	int access_mode;
+	char *fullpath;
+
+	/* sanity checks */
+	assert (path);
+	assert (name);
+	assert (ext);
+
+	/* setup paths for loading */
+	InitPaths ();
+
+	access_mode = R_OK;
+	if (mode[0] == 'w')
+		access_mode |= W_OK;
+
+	fullpath = malloc(pathList_maxlen + 1 + strlen(path) + 1 + strlen(name) + 1 + strlen(ext) + 1);
+	if (!fullpath)
+		return NULL;
+
+	/* Check file access, in directories given in path list   */
+	for (i = 0; i < NUM_XBLAST_PATH; i++) {
+		if (NULL != pathList[i]) {
+			sprintf (fullpath, "%s/%s/%s.%s", pathList[i], path, name, ext);
+			if (!access(fullpath, access_mode)) {
+				return fullpath;
+			}
+		}
+	}
+
+	return NULL;
+}
 
 /*
  *   find and open an xblast data file.
@@ -114,6 +164,7 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 {
 	FILE *fp;
 	int i;
+
 	/* sanity checks */
 	assert (NULL != path);
 	assert (NULL != name);
@@ -126,15 +177,21 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	/* try to open file, in directories given in path list   */
 	for (i = 0; i < NUM_XBLAST_PATH; i++) {
 		if (NULL != pathList[i]) {
-			/* create full path to file */
-			sprintf (zeile, "%s/%s/%s.%s", pathList[i], path, name, ext);
-			/* try to open it */
-			if (NULL != (fp = fopen (zeile, mode))) {
-				/* file opened succesfully, use fclose to close it */
-				return fp;
+			char *fullpath;
+
+			fullpath = GetFilePath(path, name, ext, mode);
+			if (fullpath) {
+				fp = fopen (fullpath, mode);
+				free(fullpath);
+
+				if (fp) {
+					/* file opened succesfully, use fclose to close it */
+					return fp;
+				}
 			}
 		}
 	}
+
 	/* sorry file opening failed */
 	fprintf (stderr, "failed to open file \"%s/%s.%s\".\n", path, name, ext);
 	for (i = 0; i < NUM_XBLAST_PATH; i++) {
@@ -180,7 +237,8 @@ AddToFileList (XBDir ** pList, const char *name, size_t len, time_t mtime)
 	/* create new element */
 	ptr = calloc (1, sizeof (XBDir));
 	assert (ptr != NULL);
-	ptr->name = DupStringNum (name, len);
+	ptr->name = strdup (name);
+	ptr->name[len] = 0;
 	ptr->mtime = mtime;
 	/* insert element after prev */
 	if (prev == NULL) {

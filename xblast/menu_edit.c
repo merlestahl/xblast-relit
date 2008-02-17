@@ -1535,7 +1535,7 @@ BuildColorsMenu (void *par)
 					 3 * CELL_W / 2, &rgbs[blockSelected][2].blue, colorValueList);
 	MenuSetDefault (MenuAddHButton (2 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W,
 									N_("Return"), CreateGraphicsMenu, par));
-	ppmList = CreateFileList (GAME_DATADIR "/image/block/", "ppm", XBFalse);
+	ppmList = CreateFileList ("/image/block/", "ppm", XBFalse);
 	MenuAddHButton (3 * CELL_W, MENU_ROW (6), CELL_W * 6, N_("Change Block"),
 					BlockGraphicToolClicked, (void *)block);
 	MenuAddComboBool (3 * CELL_W, MENU_ROW (7), 5 * CELL_W, N_("Change Colors"),

@@ -650,7 +650,7 @@ LoadLevelConfig (void)
 	/* scan search paths */
 	Dbg_Config ("loading list of levels\n");
 	if (DB_LoadDir
-		(dbLevel, GAME_DATADIR "/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel,
+		(dbLevel, "/level", "xal", DT_Level, atomTime, atomInfo, InsertLevel,
 		 XBTrue)) {
 		SaveLevelConfig ();
 	}

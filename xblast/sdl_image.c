@@ -48,64 +48,6 @@ FinishImages (void)
 }								/* FinishImages */
 
 /*
- * library function: CatPathAndFilename
- * description:      Concatenate path and filename in single string.
- * parameters:       path     - relative path for image
- *                   filename - name of image file
- * return value:     Absolute filename.
- */
-static char *
-CatPathAndFilename (const char *path, const char *filename)
-{
-	char *absPath;
-	size_t pathLength, filenameLength;
-
-	/* Check if last character is a path separator "/" */
-	pathLength = strlen (path);
-	filenameLength = strlen (filename);
-
-	/* 1 separator "/" char + 1 string terminating NULL = 2 */
-	absPath = (char *)calloc (pathLength + filenameLength + 2, sizeof (char));
-	if (!absPath) {
-		fprintf (stderr, "Could not allocate memory in CatPathAndFile(%s, %s)\n", path, filename);
-		return NULL;
-	};
-	strcat (absPath, path);
-	strcat (absPath, "/");
-	strcat (absPath, filename);
-	return absPath;
-}
-
-/*
- * library function: AddExtension
- * description:      Add specified extension to filename.
- * parameters:       - Filename (without extension)
- *                   - Extension (duh!)
- * return value:     Filename + Extension.
- */
-static char *
-AddExtension (const char *Filename, const char *Extension)
-{
-	char *result;
-	size_t FilenameLength, ExtensionLength;
-
-	/* Check if last character is a path separator "/" */
-	FilenameLength = strlen (Filename);
-	ExtensionLength = strlen (Extension);
-
-	/* 1 "." char + 1 string terminating NULL = 2 */
-	result = calloc (FilenameLength + ExtensionLength + 2, sizeof (char));
-	if (!result) {
-		fprintf (stderr, "Could not allocate memory in AddExtension(%s, %s)\n", Filename, Extension);
-		return NULL;
-	};
-	strcat (result, Filename);
-	strcat (result, ".");
-	strcat (result, Extension);
-	return result;
-}
-
-/*
  * local function: BitmapFromRGBPixel
  * description:    creates bitmap from  pixel data in  24 bit RGB format
  * parameters:     data   - 24 bit pixel data (b,g,r!)
@@ -152,12 +94,16 @@ SDL_Surface *
 ReadPbmBitmap (const char *path, const char *filename)
 {
 	SDL_Surface *temp1, *temp2, *bitmap;
+	char *absFilename;
 
-	char *tempAbsFilename, *absFilename;
-	tempAbsFilename = CatPathAndFilename (path, filename);
-	absFilename = AddExtension (tempAbsFilename, "pbm");
+	absFilename = GetFilePath(path, filename, "pbm", "r");
+	if (!absFilename) {
+		fprintf (stderr, "Could not read bitmap file %s/%s.%s\n", path, filename, "pbm");
+		return NULL;
+	}
 
 	temp1 = IMG_Load (absFilename);
+	free(absFilename);
 	if (!temp1) {
 		fprintf (stderr, "Could not create bitmap (%s)\n", SDL_GetError ());
 		return NULL;
@@ -173,9 +119,6 @@ ReadPbmBitmap (const char *path, const char *filename)
 		bitmap = zoomSurface(temp2, GetBaseX()/(double)XBLAST_BASE_X, GetBaseY()/(double)XBLAST_BASE_Y, 1);
 		SDL_FreeSurface (temp2);
 	}
-
-	free (tempAbsFilename);
-	free (absFilename);
 
 	return bitmap;
 }								/* ReadPbmBitmap */
@@ -282,7 +225,7 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 	unsigned char *epm;
 	unsigned char *ppm;
 	SDL_Surface *bitmap, *mask, *temp;
-	char *tempAbsFilename, *absFilename;
+	char *absFilename;
 
 /*   assert (NULL != color); */
 	assert (NULL != path);
@@ -304,10 +247,14 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 	EpmToPpm (epm, ppm, width, height, n_colors, color);
 	bitmap = BitmapFromRGBPixel (ppm, width, height);
 
-	tempAbsFilename = CatPathAndFilename (path, filename);
-	absFilename = AddExtension (tempAbsFilename, "pbm");
+	absFilename = GetFilePath(path, filename, "pbm", "r");
+	if (absFilename) {
+		temp = IMG_Load (absFilename);
+	} else {
+		temp = NULL;
+	}
+	free(absFilename);
 
-	temp = IMG_Load (absFilename);
 	/* Some epm files dont have a companion mask file */
 	if (temp != NULL) {
 		if (GetBaseX() == XBLAST_BASE_X && GetBaseY() == XBLAST_BASE_Y) {
@@ -322,8 +269,6 @@ ReadEpmPixmap (const char *path, const char *filename, int n_colors, const XBCol
 		SDL_FreeSurface (mask);
 	}
 	SDL_SetColorKey (bitmap, SDL_SRCCOLORKEY, SDL_MapRGB (bitmap->format, 0xFF, 0xFF, 0xFF));
-	free (tempAbsFilename);
-	free (absFilename);
 	free (epm);
 	free (ppm);
 

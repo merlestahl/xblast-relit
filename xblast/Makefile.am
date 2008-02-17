@@ -79,7 +79,7 @@ EXTRA_DIST = config.rpath   xblast.man autogen.sh Makefile.w32 Makefile.windows 
 	image/sprite/*.pbm image/sprite/*.ppm image/block/*.ppm \
 	image/sprite/*.epm level/*.xal sounds/*.raw
 
-xbsndsrv_SOURCES = xbsndsrv.c snd.h 
+xbsndsrv_SOURCES = xbsndsrv.c util.c snd.h 
 
 game_datadir=@game_datadir@
 localedir = $(game_datadir)/locale

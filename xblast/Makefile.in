@@ -159,7 +159,7 @@ am_xblast_OBJECTS = xblast.$(OBJEXT) util.$(OBJEXT) str_util.$(OBJEXT) \
 	$(am__objects_1) $(am__objects_2)
 xblast_OBJECTS = $(am_xblast_OBJECTS)
 xblast_LDADD = $(LDADD)
-am_xbsndsrv_OBJECTS = xbsndsrv.$(OBJEXT)
+am_xbsndsrv_OBJECTS = xbsndsrv.$(OBJEXT) util.$(OBJEXT)
 xbsndsrv_OBJECTS = $(am_xbsndsrv_OBJECTS)
 xbsndsrv_LDADD = $(LDADD)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I.
@@ -379,7 +379,7 @@ EXTRA_DIST = config.rpath   xblast.man autogen.sh Makefile.w32 Makefile.windows 
 	image/sprite/*.pbm image/sprite/*.ppm image/block/*.ppm \
 	image/sprite/*.epm level/*.xal sounds/*.raw
 
-xbsndsrv_SOURCES = xbsndsrv.c snd.h 
+xbsndsrv_SOURCES = xbsndsrv.c util.c snd.h 
 SUBDIRS = po
 ACLOCAL_AMFLAGS = -I m4
 all: config.h

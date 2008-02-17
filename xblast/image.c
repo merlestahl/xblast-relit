@@ -38,15 +38,11 @@ struct _shape_list {
  */
 
 /* search paths */
-#ifdef WMS
-#define GAME_DATADIR "."
-#endif
-
-const char *imgPathBlock  = GAME_DATADIR"/image/block";
-const char *imgPathExpl   = GAME_DATADIR"/image/explosion";
-const char *imgPathMisc   = GAME_DATADIR"/image/misc";
-const char *imgPathScore  = GAME_DATADIR"/image/score";
-const char *imgPathSprite = GAME_DATADIR"/image/sprite";
+const char *imgPathBlock  = "/image/block";
+const char *imgPathExpl   = "/image/explosion";
+const char *imgPathMisc   = "/image/misc";
+const char *imgPathScore  = "/image/score";
+const char *imgPathSprite = "/image/sprite";
 
 /* background pixmaps */
 const char *imgFileTitle  = "title";
@@ -370,8 +366,8 @@ InitShapes (int *pNum)
   Dbg_StartClock ();
 #endif
 
-  epmList = CreateFileList (GAME_DATADIR"/image/sprite", "epm", XBFalse);
-  pbmList = CreateFileList (GAME_DATADIR"/image/sprite", "pbm", XBFalse);
+  epmList = CreateFileList ("/image/sprite", "epm", XBFalse);
+  pbmList = CreateFileList ("/image/sprite", "pbm", XBFalse);
   /* find possible shapes */
   list = CreateShapeList (epmList);
   /* check them */

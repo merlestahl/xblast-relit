@@ -52,15 +52,14 @@ static TTF_Font *
 LoadFont (const char *fontName, int fontSize)
 {
 	TTF_Font *font;
+	char *fullpath;
 
 	/* Workaround SDL_ttf bug. TTF_OpenFont segfaults if the font doesn't exist. */
-	if (access(fontName, R_OK) == -1) {
-		fprintf (stderr, "xblast: font \"%s\" doesn't exist or isn't readable\n",
-				 fontName);
+	fullpath = GetFilePath("", fontName, "ttf", "r");
+	if (!fullpath)
 		return NULL;
-	}
 
-	font = TTF_OpenFont (fontName, fontSize);
+	font = TTF_OpenFont (fullpath, fontSize);
 	if (NULL == font) {
 		fprintf (stderr, "xblast: %s:%d:%s: TTF_OpenFont(fontName, fontSize) failed: %s\n",
 				 __FILE__, __LINE__, __FUNCTION__, TTF_GetError ());
@@ -96,7 +95,7 @@ InitFonts (void)
 	if (xblast_default_font) {
 		fontName = xblast_default_font;
 	} else {
-		fontName = "Vera.ttf";
+		fontName = "Vera";
 	}
 
 	/* Set font size depending on screen size */

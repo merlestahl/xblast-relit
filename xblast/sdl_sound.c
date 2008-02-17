@@ -45,117 +45,117 @@ static struct _sound_name
 	int mono;					/* mono flag indicating mono sounds */
 } sound_name[] = {
 	{
-	SND_BAD, "xb_bad.raw", NULL, 0, XBFalse, XBFalse},	/* got a skull */
+	SND_BAD, "xb_bad", NULL, 0, XBFalse, XBFalse},	/* got a skull */
 	{
-	SND_DROP, "xb_drop.raw", NULL, 0, XBFalse, XBTrue},	/* dropped a bomb */
+	SND_DROP, "xb_drop", NULL, 0, XBFalse, XBTrue},	/* dropped a bomb */
 	{
-	SND_NEWBOMB, "xbnbmb.raw", NULL, 0, XBFalse, XBTrue},	/* got an extra bomb */
+	SND_NEWBOMB, "xbnbmb", NULL, 0, XBFalse, XBTrue},	/* got an extra bomb */
 	{
-	SND_NEWKICK, "xbnkick.raw", NULL, 0, XBFalse, XBTrue},	/* got kick extra */
+	SND_NEWKICK, "xbnkick", NULL, 0, XBFalse, XBTrue},	/* got kick extra */
 	{
-	SND_NEWPUMP, "xbnpmp.raw", NULL, 0, XBFalse, XBTrue},	/* got pump extra */
+	SND_NEWPUMP, "xbnpmp", NULL, 0, XBFalse, XBTrue},	/* got pump extra */
 	{
-	SND_NEWRC, "xbnrc.raw", NULL, 0, XBFalse, XBTrue},	/* got rem. control */
+	SND_NEWRC, "xbnrc", NULL, 0, XBFalse, XBTrue},	/* got rem. control */
 	{
-	SND_MOREFIRE, "xbfire.raw", NULL, 0, XBFalse, XBTrue},	/* got more range */
+	SND_MOREFIRE, "xbfire", NULL, 0, XBFalse, XBTrue},	/* got more range */
 	{
-	SND_DEAD, "xb_dead.raw", NULL, 0, XBFalse, XBFalse},	/* player died */
+	SND_DEAD, "xb_dead", NULL, 0, XBFalse, XBFalse},	/* player died */
 	{
-	SND_EXPL, "xb_expl.raw", NULL, 0, XBFalse, XBTrue},	/* normal explosion */
+	SND_EXPL, "xb_expl", NULL, 0, XBFalse, XBTrue},	/* normal explosion */
 	{
-	SND_KICK, "xb_kick.raw", NULL, 0, XBFalse, XBTrue},	/* kick a bomb */
+	SND_KICK, "xb_kick", NULL, 0, XBFalse, XBTrue},	/* kick a bomb */
 	{
-	SND_PUMP, "xb_pump.raw", NULL, 0, XBFalse, XBTrue},	/* pump a bomb */
+	SND_PUMP, "xb_pump", NULL, 0, XBFalse, XBTrue},	/* pump a bomb */
 	{
-	SND_OUCH, "xb_ouch.raw", NULL, 0, XBFalse, XBFalse},	/* player lost life */
+	SND_OUCH, "xb_ouch", NULL, 0, XBFalse, XBFalse},	/* player lost life */
 	{
-	SND_INTRO, "xb_intro.raw", NULL, 0, XBFalse, XBFalse},	/* intro fanfare */
+	SND_INTRO, "xb_intro", NULL, 0, XBFalse, XBFalse},	/* intro fanfare */
 	{
-	SND_APPL, "xb_appl.raw", NULL, 0, XBFalse, XBFalse},	/* applause */
+	SND_APPL, "xb_appl", NULL, 0, XBFalse, XBFalse},	/* applause */
 	{
-	SND_APPL2, "xb_app2.raw", NULL, 0, XBFalse, XBFalse},	/* applause */
+	SND_APPL2, "xb_app2", NULL, 0, XBFalse, XBFalse},	/* applause */
 	{
-	SND_BUTT, "xb_butt.raw", NULL, 0, XBFalse, XBTrue},	/* triggered button */
+	SND_BUTT, "xb_butt", NULL, 0, XBFalse, XBTrue},	/* triggered button */
 	{
-	SND_SHOOT, "xb_shoot.raw", NULL, 0, XBFalse, XBFalse},	/* using rem. ctrl. */
+	SND_SHOOT, "xb_shoot", NULL, 0, XBFalse, XBFalse},	/* using rem. ctrl. */
 	{
-	SND_INVIS, "xb_nvis.raw", NULL, 0, XBFalse, XBFalse},	/* player invisible */
+	SND_INVIS, "xb_nvis", NULL, 0, XBFalse, XBFalse},	/* player invisible */
 	{
-	SND_INVINC, "xb_nvnc.raw", NULL, 0, XBFalse, XBFalse},	/* player invincible */
+	SND_INVINC, "xb_nvnc", NULL, 0, XBFalse, XBFalse},	/* player invincible */
 	{
-	SND_NEWTELE, "xbntel.raw", NULL, 0, XBFalse, XBTrue},	/* player got telep. */
+	SND_NEWTELE, "xbntel", NULL, 0, XBFalse, XBTrue},	/* player got telep. */
 	{
-	SND_TELE, "xbtele.raw", NULL, 0, XBFalse, XBTrue},	/* player uses tele. */
+	SND_TELE, "xbtele", NULL, 0, XBFalse, XBTrue},	/* player uses tele. */
 	{
-	SND_INJ, "xbinj.raw", NULL, 0, XBFalse, XBFalse},	/* player got junkie */
+	SND_INJ, "xbinj", NULL, 0, XBFalse, XBFalse},	/* player got junkie */
 	{
-	SND_MINIBOMB, "xbmbmb.raw", NULL, 0, XBFalse, XBTrue},	/* small bomb expl. */
+	SND_MINIBOMB, "xbmbmb", NULL, 0, XBFalse, XBTrue},	/* small bomb expl. */
 	{
-	SND_WON, "xb_won.raw", NULL, 0, XBFalse, XBFalse},	/* player won */
+	SND_WON, "xb_won", NULL, 0, XBFalse, XBFalse},	/* player won */
 	{
-	SND_HAUNT, "xb_haunt.raw", NULL, 0, XBFalse, XBFalse},	/* haunting bomb */
+	SND_HAUNT, "xb_haunt", NULL, 0, XBFalse, XBFalse},	/* haunting bomb */
 	{
-	SND_SPIRAL, "xb_spir.raw", NULL, 0, XBFalse, XBTrue},	/* spiral shrinking */
+	SND_SPIRAL, "xb_spir", NULL, 0, XBFalse, XBTrue},	/* spiral shrinking */
 	{
-	SND_SPBOMB, "xb_spbmb.raw", NULL, 0, XBFalse, XBTrue},	/* got special bomb */
+	SND_SPBOMB, "xb_spbmb", NULL, 0, XBFalse, XBTrue},	/* got special bomb */
 	{
-	SND_SLIDE, "xbslide.raw", NULL, 0, XBFalse, XBTrue},	/* bomb slide sound */
+	SND_SLIDE, "xbslide", NULL, 0, XBFalse, XBTrue},	/* bomb slide sound */
 	{
-	SND_FINALE, "xbfin.raw", NULL, 0, XBFalse, XBFalse},	/* final fanfare */
+	SND_FINALE, "xbfin", NULL, 0, XBFalse, XBFalse},	/* final fanfare */
 	{
-	SND_WARN, "xb_warn.raw", NULL, 0, XBFalse, XBFalse},	/* shrink warn sound */
+	SND_WARN, "xb_warn", NULL, 0, XBFalse, XBFalse},	/* shrink warn sound */
 	{
-	SND_STUN, "xb_stun.raw", NULL, 0, XBFalse, XBFalse},	/* player stun sound */
+	SND_STUN, "xb_stun", NULL, 0, XBFalse, XBFalse},	/* player stun sound */
 	{
-	SND_WHIRL, "xb_whrl.raw", NULL, 0, XBTrue, XBFalse},	/* intro whirl */
+	SND_WHIRL, "xb_whrl", NULL, 0, XBTrue, XBFalse},	/* intro whirl */
 	{
-	SND_COMPOUND, "xb_cmpnd.raw", NULL, 0, XBFalse, XBFalse},	/* compound shrink */
+	SND_COMPOUND, "xb_cmpnd", NULL, 0, XBFalse, XBFalse},	/* compound shrink */
 	{
-	SND_TELE1, "xbtele1.raw", NULL, 0, XBFalse, XBTrue},	/* teleport start */
+	SND_TELE1, "xbtele1", NULL, 0, XBFalse, XBTrue},	/* teleport start */
 	{
-	SND_TELE2, "xbtele2.raw", NULL, 0, XBFalse, XBTrue},	/* teleport end */
+	SND_TELE2, "xbtele2", NULL, 0, XBFalse, XBTrue},	/* teleport end */
 	{
-	SND_HOLY, "xbholy.raw", NULL, 0, XBFalse, XBFalse},	/* holy grail extra */
+	SND_HOLY, "xbholy", NULL, 0, XBFalse, XBFalse},	/* holy grail extra */
 	{
-	SND_ENCLOAK, "xbcloak.raw", NULL, 0, XBFalse, XBTrue},	/* encloak sound */
+	SND_ENCLOAK, "xbcloak", NULL, 0, XBFalse, XBTrue},	/* encloak sound */
 	{
-	SND_DECLOAK, "xbdcloak.raw", NULL, 0, XBFalse, XBTrue},	/* decloak sound */
+	SND_DECLOAK, "xbdcloak", NULL, 0, XBFalse, XBTrue},	/* decloak sound */
 	{
-	SND_FAST, "xbfast.raw", NULL, 0, XBFalse, XBTrue},	/* speed up extra */
+	SND_FAST, "xbfast", NULL, 0, XBFalse, XBTrue},	/* speed up extra */
 	{
-	SND_SLOW, "xbslow.raw", NULL, 0, XBFalse, XBTrue},	/* slow down extra */
+	SND_SLOW, "xbslow", NULL, 0, XBFalse, XBTrue},	/* slow down extra */
 	{
-	SND_SLAY, "xbslay.raw", NULL, 0, XBFalse, XBTrue},	/* slay extra */
+	SND_SLAY, "xbslay", NULL, 0, XBFalse, XBTrue},	/* slay extra */
 	{
-	SND_LIFE, "xblife.raw", NULL, 0, XBFalse, XBTrue},	/* extra life */
+	SND_LIFE, "xblife", NULL, 0, XBFalse, XBTrue},	/* extra life */
 	{
-	SND_NEWCLOAK, "xbcloakx.raw", NULL, 0, XBFalse, XBTrue},	/* new cloak extra */
+	SND_NEWCLOAK, "xbcloakx", NULL, 0, XBFalse, XBTrue},	/* new cloak extra */
 	{
-	SND_BOMBMORPH, "xb_bombmorph.raw", NULL, 0, XBFalse, XBTrue},	/* bomb morph */
+	SND_BOMBMORPH, "xb_bombmorph", NULL, 0, XBFalse, XBTrue},	/* bomb morph */
 	{
-	SND_STEP1, "xbstep1.raw", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #1 */
+	SND_STEP1, "xbstep1", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #1 */
 	{
-	SND_STEP2, "xbstep2.raw", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #2 */
+	SND_STEP2, "xbstep2", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #2 */
 	{
-	SND_STEP3, "xbstep3.raw", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #3 */
+	SND_STEP3, "xbstep3", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #3 */
 	{
-	SND_STEP4, "xbstep4.raw", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #4 */
+	SND_STEP4, "xbstep4", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #4 */
 	{
-	SND_STEP5, "xbstep5.raw", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #5 */
+	SND_STEP5, "xbstep5", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #5 */
 	{
-	SND_STEP6, "xbstep6.raw", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #6 */
+	SND_STEP6, "xbstep6", NULL, 0, XBFalse, XBTrue},	/* Backgr. song #6 */
 	{
-	SND_SNG1, "xbsng1.raw", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #1 */
+	SND_SNG1, "xbsng1", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #1 */
 	{
-	SND_SNG2, "xbsng2.raw", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #2 */
+	SND_SNG2, "xbsng2", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #2 */
 	{
-	SND_SNG3, "xbsng3.raw", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #3 */
+	SND_SNG3, "xbsng3", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #3 */
 	{
-	SND_SNG4, "xbsng4.raw", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #4 */
+	SND_SNG4, "xbsng4", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #4 */
 	{
-	SND_SNG5, "xbsng5.raw", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #5 */
+	SND_SNG5, "xbsng5", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #5 */
 	{
-	SND_SNG6, "xbsng6.raw", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #6 */
+	SND_SNG6, "xbsng6", NULL, 0, XBTrue, XBFalse},	/* Backgr. song #6 */
 	{
 	SND_MAX, NULL, NULL, 0}
 };
@@ -305,101 +305,89 @@ SND_Load (SND_Id id)
 {
 	if (soundInitialized) {
 		/* First load RAW into memory */
-		char fname[1000];
-		int i, f;
-		static char *path_list[3] = {
-			NULL,
-			GAME_DATADIR "/",
-			".",
-		};
+		char *fname;
+		int f;
+		
+		fname = GetFilePath("sounds", sound_name[id].name, "raw", "r");
 
-		/* check environment for xblast search path */
-		path_list[0] = getenv ("XBLASTDIR");
-
-		for (i = 0; i < 3; i++) {
-			if (path_list[i] != NULL) {
-				sprintf (fname, "%s/%s/%s", path_list[i], "sounds", sound_name[id].name);
-				if ((f = open (fname, O_RDONLY)) >= 0) {
-					int sound_size;
-					uint8_t *sb, *sb1;
-					struct stat snd_stat;
+		if (fname && (f = open (fname, O_RDONLY)) >= 0) {
+			int sound_size;
+			uint8_t *sb, *sb1;
+			struct stat snd_stat;
 
 #ifdef DEBUG
-					fprintf (stderr, "Opened file \"%s\".\n", fname);
+			fprintf (stderr, "Opened file \"%s\".\n", fname);
 #endif
-					(void)fstat (f, &snd_stat);
-					sound_size = snd_stat.st_size / sizeof (uint8_t);
-					if (sound_name[id].samples != NULL) {
-						free (sound_name[id].samples);
-						sound_name[id].samples = NULL;
-						sound_name[id].length = 0;
-					}
+			(void)fstat (f, &snd_stat);
+			sound_size = snd_stat.st_size / sizeof (uint8_t);
+			if (sound_name[id].samples != NULL) {
+				free (sound_name[id].samples);
+				sound_name[id].samples = NULL;
+				sound_name[id].length = 0;
+			}
 
-					if ((sb = malloc (sound_size * sizeof (uint8_t))) == NULL) {
-						close (f);
+			if ((sb = malloc (sound_size * sizeof (uint8_t))) == NULL) {
+				close (f);
+				return (-1);
+			}
+			else {
+				if (read (f, sb, sound_size) != sound_size) {
+					free(sb);
+					close(f);
+					return -1;
+				}
+				close (f);
+#if defined(SERVER_STATISTICS)
+				total_loaded++;
+#endif
+				/* make sound Stereo although mono... blame SDL_mixer
+				   same problem as the 2 channels issue
+				*/
+				if (mono_mode != XBTrue && sound_name[id].mono == XBTrue) {
+					int i;
+
+					if ((sb1 = malloc (2 * sound_size * sizeof (uint8_t))) == NULL) {
+						free (sb);
 						return (-1);
 					}
-					else {
-						if (read (f, sb, sound_size) != sound_size) {
-							free(sb);
-							close(f);
-							return -1;
-						}
-						close (f);
-#if defined(SERVER_STATISTICS)
-						total_loaded++;
-#endif
-						/* make sound Stereo although mono... blame SDL_mixer
-						   same problem as the 2 channels issue
-						 */
-						if (mono_mode != XBTrue && sound_name[id].mono == XBTrue) {
-							if ((sb1 = malloc (2 * sound_size * sizeof (uint8_t))) == NULL) {
-								free (sb);
-								return (-1);
-							}
-							for (i = 0; i < sound_size; i++) {
-								sb1[2*i] = sb1[2*i + 1] = sb[i];
+					for (i = 0; i < sound_size; i++) {
+						sb1[2*i] = sb1[2*i + 1] = sb[i];
 
-							}
-							/* we free sb afterwards so we need
-							   to pass sb1 to sb */
-							free (sb);
-							sb = sb1;
-							sound_size *= 2;
-						}
-						sound_name[id].samples = sb;
-						sound_name[id].length = sound_size;
-						/*
-						 * convert stereo samples to mono if running in mono mode 
-						 */
+					}
+					/* we free sb afterwards so we need
+					   to pass sb1 to sb */
+					free (sb);
+					sb = sb1;
+					sound_size *= 2;
+				}
+				sound_name[id].samples = sb;
+				sound_name[id].length = sound_size;
+				/*
+				 * convert stereo samples to mono if running in mono mode 
+				 */
 
-						if (mono_mode == XBTrue && sound_name[id].mono == XBFalse) {
-							int i;
-							uint8_t *m, *s;
-							s16 sum;
+				if (mono_mode == XBTrue && sound_name[id].mono == XBFalse) {
+					int i;
+					uint8_t *m, *s;
+					s16 sum;
 
-							m = s = sound_name[id].samples;
+					m = s = sound_name[id].samples;
 
-							sound_name[id].length >>= 1;
-							for (i = 0; i < sound_name[id].length; i++) {
-								sum = *s + *(s + 1);
-								*m++ = sum >> 1;
-								s += 2;
-							}
-						}
-						if (!(sound_chunk[id] = Mix_QuickLoad_RAW (sb, sound_name[id].length)))
-							fprintf (stderr, "Warning: Could not open RAW from memory: %s\n",
-									 Mix_GetError ());
-
-						break;
+					sound_name[id].length >>= 1;
+					for (i = 0; i < sound_name[id].length; i++) {
+						sum = *s + *(s + 1);
+						*m++ = sum >> 1;
+						s += 2;
 					}
 				}
-				else {
-					fprintf (stderr, "Couldnt open file \"%s\".\n", fname);
-				}
+				if (!(sound_chunk[id] = Mix_QuickLoad_RAW (sb, sound_name[id].length)))
+					fprintf (stderr, "Warning: Could not open RAW from memory: %s\n",
+							 Mix_GetError ());
 			}
 		}
-
+		else {
+			fprintf (stderr, "Couldn't open file \"%s\".\n", fname);
+		}
 	}
 	return XBTrue;
 }								/* SND_Load */
