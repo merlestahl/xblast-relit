@@ -24,14 +24,6 @@
 #include "xblast.h"
 
 /*
- * local macros
- */
-
-#ifndef XBLASTDIR
-#define XBLASTDIR NULL
-#endif
-
-/*
  * local variables
  */
 static char *userPath;
