@@ -34,10 +34,11 @@
 /*
  * local variables
  */
-static char *pathList[5];
+static char *userPath;
+static char *dataPaths[5];
 
-/* Size of the longest entry in pathList. */
-static int pathList_maxlen;
+/* Size of the longest entry in dataPaths. */
+static int dataPaths_maxlen;
 
 /* shared buffer for complete filename */
 static char zeile[1024];
@@ -48,21 +49,19 @@ static char zeile[1024];
 static void
 InitPaths (void)
 {
-	char *userPath;
 	char *tmp;
 	char *home;
 	int i;
 
-	if (pathList[0] != NULL)
+	if (userPath)
 		return;
 
 	/* set private xblast path */
 	home = getenv ("HOME");
 	if (NULL == home) {
-		userPath = malloc(20);
+		userPath = strdup("./user");
 		if (!userPath)
 			return;
-		strcpy (userPath, "./user");
 	}
 	else {
 		userPath = malloc(strlen(home) + 20);
@@ -99,26 +98,25 @@ InitPaths (void)
 
 	i = 0;
 
-	/* set user path as first path to load from */
-	pathList[i++] = userPath;
-
 	/* check environment for xblast search path. */
-	pathList[i] = getenv ("XBLASTDIR");
-	if (pathList[i]) i++;
+	dataPaths[i] = getenv ("XBLASTDIR");
+	if (dataPaths[i]) i++;
 
 	/* In place data */
-	pathList[i] = strdup(".");
-	if (pathList[i]) i++;
+	dataPaths[i] = strdup(".");
+	if (dataPaths[i]) i++;
 
 	/* system wide data */
-	pathList[i] = strdup(GAME_DATADIR);
-	if (pathList[i]) i++;
+	dataPaths[i] = strdup(GAME_DATADIR);
+	if (dataPaths[i]) i++;
 
 	/* Compute largest path. */
-	for(i=0; pathList[i]; i++) {
-		if (pathList_maxlen < strlen(pathList[i]))
-			pathList_maxlen = strlen(pathList[i]);
+	dataPaths_maxlen = strlen(userPath);
+	for(i=0; dataPaths[i]; i++) {
+		if (dataPaths_maxlen < strlen(dataPaths[i]))
+			dataPaths_maxlen = strlen(dataPaths[i]);
 	}
+
 }								/* InitPaths */
 
 /* Return full path to a file. Path must be free'd by caller. mode is
@@ -141,20 +139,20 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 	if (mode[0] == 'w')
 		access_mode |= W_OK;
 
-	fullpath = malloc(pathList_maxlen + 1 + strlen(path) + 1 + strlen(name) + 1 + strlen(ext) + 1);
+	fullpath = malloc(dataPaths_maxlen + 1 + strlen(path) + 1 + strlen(name) + 1 + strlen(ext) + 1);
 	if (!fullpath)
 		return NULL;
 
 	if (strcmp(path, "config") == 0) {
 		/* Special case. Config files may not be created yet, and thus
 		 * their access will always fail. This is hack'ish. */
-		sprintf (fullpath, "%s/%s/%s.%s", pathList[0], path, name, ext);
+		sprintf (fullpath, "%s/%s/%s.%s", userPath, path, name, ext);
 		return fullpath;
 	}
 
 	/* Check file access, in directories given in path list   */
-	for (i = 0; pathList[i]; i++) {
-		sprintf (fullpath, "%s/%s/%s.%s", pathList[i], path, name, ext);
+	for (i = 0; dataPaths[i]; i++) {
+		sprintf (fullpath, "%s/%s/%s.%s", dataPaths[i], path, name, ext);
 		if (!access(fullpath, access_mode)) {
 			return fullpath;
 		}
@@ -171,6 +169,7 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 {
 	FILE *fp;
 	int i;
+	char *fullpath;
 
 	/* sanity checks */
 	assert (NULL != path);
@@ -181,26 +180,21 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	/* setup paths for loading */
 	InitPaths ();
 
-	/* try to open file, in directories given in path list   */
-	for (i = 0; pathList[i]; i++) {
-		char *fullpath;
-
-		fullpath = GetFilePath(path, name, ext, mode);
-		if (fullpath) {
-			fp = fopen (fullpath, mode);
-			free(fullpath);
-
-			if (fp) {
-				/* file opened succesfully, use fclose to close it */
-				return fp;
-			}
+	fullpath = GetFilePath(path, name, ext, mode);
+	if (fullpath) {
+		fp = fopen (fullpath, mode);
+		free(fullpath);
+		
+		if (fp) {
+			/* file opened succesfully, use fclose to close it */
+			return fp;
 		}
 	}
 
 	/* sorry file opening failed */
 	fprintf (stderr, "failed to open file \"%s/%s.%s\".\n", path, name, ext);
-	for (i = 0; pathList[i]; i++) {
-		fprintf(stderr,"%i : %s\n",i,pathList[i]);
+	for (i = 0; dataPaths[i]; i++) {
+		fprintf(stderr,"%i : %s\n",i,dataPaths[i]);
 	}
 	return NULL;
 }								/* FileOpen */
@@ -303,10 +297,10 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 
 	/* search all directories */
 	lenExt = strlen (ext);
-	for (i = 0; pathList[i]; i++) {
-		Dbg_File ("trying path %s...\n", pathList[i]);
+	for (i = 0; dataPaths[i]; i++) {
+		Dbg_File ("trying path %s...\n", dataPaths[i]);
 		/* create path to search */
-		strcpy (dirName, pathList[i]);
+		strcpy (dirName, dataPaths[i]);
 		strcat (dirName, "/");
 		strcat (dirName, path);
 		/* prepare full path for file */
