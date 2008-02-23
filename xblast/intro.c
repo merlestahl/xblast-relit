@@ -198,18 +198,11 @@ void
 DoIntro (void)
 {
 	XBEventData data;
-	BMRectangle rect;
 	XBEventCode event;
 	double pfactor;
 	int count;
 	int x, y, w, h, lw;
 
-
-	rect.x = GetBlockWidth()*6;
-	rect.y = GetBlockHeight()*5;
-	rect.w = GetBlockWidth()*3;
-	rect.h = GetBlockHeight();
- 
 	/* clear pixmap with default bitmap */
 	GUI_ClearPixmap ();
 	/* standard init text */
