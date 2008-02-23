@@ -91,6 +91,7 @@ static void display_usage(const char *progname)
 	printf("  --datadir            override default data directory\n");
 #ifdef SDL
 	printf("  --font <font>        TrueType font pathname\n"); 
+	printf("  --size <a,b,x,y,z>   window (a,b) and font sizes (x,y,z) (eg. 4,3,14,10,8)\n");
 #endif
 }
 
@@ -154,9 +155,6 @@ main (int argc, char *argv[])
 		struct option long_options[] = {
 			{ "help", 0, NULL, 'h' },
 			{ "version", 0, NULL, 'v' },
-#ifdef SDL
-			{ "font", 1, NULL, 'f' },
-#endif
 			{ "nosound", 0, &nsound, XBTrue },
 			{ "check", 0, &check, XBTrue },
 			{ "central", 0, &autoCentral, XBTrue },
@@ -165,6 +163,7 @@ main (int argc, char *argv[])
 			{ "debug", 0, &xblast_debug, XBTrue },
 			{ "datadir", 1, NULL, 'd' }, 
 #ifdef SDL
+			{ "font", 1, NULL, 'f' },
 			{ "size", 1, NULL, 's' },
 #endif
 			{ NULL, 0, NULL, 0 },
