@@ -678,7 +678,7 @@ Client_ReceiveFinish (void)
  * receive async status from server
  */
 void
-Client_ReceiveAsync (unsigned ev)
+Client_ReceiveAsync (unsigned int ev)
 {
 	/* ev always equal to XBNW_SyncLevelResult */
 	Dbg_Client ("receiving level result async\n");
