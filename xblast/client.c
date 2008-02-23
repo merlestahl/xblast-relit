@@ -700,15 +700,6 @@ Client_GetHostState (unsigned id)
 }								/* Client_GetHostState */
 
 /*
- * retrieve host state requests for a host
- */
-unsigned *
-Client_GetHostStateReq (unsigned id)
-{
-	return Network_GetHostStateReq (id);
-}								/* Client_GetHostStateReq */
-
-/*
  * retrieve team state for a host/player
  */
 unsigned
@@ -716,15 +707,6 @@ Client_GetTeamState (unsigned id, unsigned pl)
 {
 	return Network_GetTeamState (id, pl);
 }								/* Client_GetHostState */
-
-/*
- * retrieve team state requests for a host/player
- */
-unsigned *
-Client_GetTeamStateReq (unsigned id, unsigned pl)
-{
-	return Network_GetTeamStateReq (id, pl);
-}								/* Client_GetTeamStateReq */
 
 /*
  * query rejection status for level config
