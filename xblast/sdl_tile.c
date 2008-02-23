@@ -305,7 +305,10 @@ GUI_FreeExplosionBlocks (void)
 	int i;
 
 	for (i = 0; i < MAX_EXPLOSION; i++) {
-		SDL_FreeSurface (pixExplBlock[i]);
+		if (pixExplBlock[i]) {
+			SDL_FreeSurface (pixExplBlock[i]);
+			pixExplBlock[i] = NULL;
+		}
 	}
 }								/* GUI_FreeExplosionBlocks */
 

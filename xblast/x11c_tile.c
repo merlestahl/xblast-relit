@@ -278,7 +278,10 @@ GUI_FreeExplosionBlocks (void)
 	int i;
 
 	for (i = 0; i < MAX_EXPLOSION; i++) {
-		XFreePixmap (dpy, pixExplBlock[i]);
+		if (pixExplBlock[i] != None) {
+			XFreePixmap (dpy, pixExplBlock[i]);
+			pixExplBlock[i] = None;
+		}
 	}
 }								/* GUI_FreeExplosionBlocks */
 
