@@ -123,10 +123,9 @@ ReceiveQuery (XBCommBrowse * bComm, const XBBrowseTele * tele, const char *host,
 static XBBool
 EventQuery (XBCommBrowse * bComm, XBBrowseEvent ev)
 {
-#if defined(DEBUG_QUERY) || defined(WMS)
 	XBCommQuery *qComm = (XBCommQuery *) bComm;
 	unsigned id = qComm->id;
-#endif
+
 	switch (ev) {
 	case XBBE_Wait:
 		Dbg_Query ("all data sent on #%u\n", id);
@@ -146,6 +145,7 @@ EventQuery (XBCommBrowse * bComm, XBBrowseEvent ev)
 	default:
 		Dbg_Query ("unknown browse event on #%u, ignoring!\n", ev);
 	}
+
 	return XBFalse;
 }								/* EventQuery */
 
