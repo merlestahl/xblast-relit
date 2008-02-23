@@ -35,6 +35,8 @@ typedef struct _xb_dir
 	struct _xb_dir *next;
 } XBDir;
 
+extern char *xblast_datadir;
+
 /*
  * function prototypes
  */

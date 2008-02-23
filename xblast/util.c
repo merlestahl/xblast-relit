@@ -90,6 +90,10 @@ InitPaths (void)
 
 	i = 0;
 
+	/* Default path fropm command line */
+	dataPaths[i] = xblast_datadir;
+	if (dataPaths[i]) i++;
+
 	/* check environment for xblast search path. */
 	dataPaths[i] = getenv ("XBLASTDIR");
 	if (dataPaths[i]) i++;

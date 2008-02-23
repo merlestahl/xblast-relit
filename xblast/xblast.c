@@ -31,6 +31,9 @@
 /* Turn debugging options on/off */
 int xblast_debug;
 
+/* User provided datadir */
+char *xblast_datadir;
+
 #ifdef SDL
 char *xblast_default_font;
 int GfontSize[3] = { 0, };		/* kind of hack-ish */
@@ -85,6 +88,7 @@ static void display_usage(const char *progname)
 	printf("  --help               this help\n");
 	printf("  --version            display version\n");
 	printf("  --debug              turn some debugging options on\n");
+	printf("  --datadir            override default data directory\n");
 #ifdef SDL
 	printf("  --font <font>        TrueType font pathname\n"); 
 #endif
@@ -159,6 +163,7 @@ main (int argc, char *argv[])
 			{ "mini", 0, &mini, XBTrue },
 			{ "smpf", 0, &smpf, XBTrue },
 			{ "debug", 0, &xblast_debug, XBTrue },
+			{ "datadir", 1, NULL, 'd' }, 
 #ifdef SDL
 			{ "size", 1, NULL, 's' },
 #endif
@@ -180,6 +185,9 @@ main (int argc, char *argv[])
 		case 'v':
 			display_version();
 			return 0;
+			break;
+		case 'd':
+			xblast_datadir = optarg;
 			break;
 #ifdef SDL
 		case 'f':
