@@ -57,19 +57,20 @@
 /*
  * global macros
  */
+#if defined(__GNUC__) && defined(DEBUG)
+#define DBGATTR __attribute__ ((format (printf, 1, 2)));
+#else
+#define DBGATTR
+#endif
+
 #if defined(__GNUC__) && !defined(DEBUG)
 #define Dbg_Out(fmt, ...) (void)0
-#define DBGATTR
 #else
-#ifdef __GNUC__
-#define DBGATTR __attribute__ ((format (printf, 1, 2)));
+extern void Dbg_Out (const char *fmt, ...) DBGATTR;
 #endif
+
 extern void Dbg_StartClock (void);
 extern time_t Dbg_FinishClock (void);
-extern void
-Dbg_Out (const char *fmt, ...)
-	DBGATTR;
-#endif
 
 #ifdef DEBUG_ALLOC
 #define malloc(a)   Dbg_Malloc (__FILE__,__LINE__,a)
