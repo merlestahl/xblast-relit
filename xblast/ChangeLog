@@ -1,3 +1,145 @@
+2008-02-24 00:04  fzago
+
+	* debug.h: Code reorg for Solaris.
+
+2008-02-23 23:47  fzago
+
+	* sdl_tile.c, x11c_tile.c: Fixed a crash.
+
+2008-02-23 22:29  fzago
+
+	* client.c, client.h: Removed unused function (and they look bogus
+	  anyway).
+
+2008-02-23 22:22  fzago
+
+	* game_server.c: ShowPlayerFlags will be optimized out if not used.
+
+2008-02-23 22:13  fzago
+
+	* com_query.c: No need for ifdef's for this code portion.
+
+2008-02-23 22:09  fzago
+
+	* client.c, client.h: Fixed prototype.
+
+2008-02-23 21:06  fzago
+
+	* ABOUT-NLS, Makefile.in, config.guess, config.rpath, config.sub,
+	  configure, configure.in, m4/gettext.m4, m4/lib-link.m4,
+	  m4/lib-prefix.m4, m4/nls.m4, m4/po.m4, po/Makefile.in.in: Update
+	  autoconf/gettext stuff. Fixed autoconf warning.
+
+2008-02-23 20:05  fzago
+
+	* intro.c: Removed unused code.
+
+2008-02-23 16:54  fzago
+
+	* xblast.c: Documented --size option, and regrouped SDL options.
+
+2008-02-23 16:49  fzago
+
+	* util.c, util.h, xblast.c: Added --datadir option to set new data
+	  directory at runtime.
+
+2008-02-17 02:29  fzago
+
+	* configure.in: Don't add -Wall to any c compiler.
+
+2008-02-17 01:43  fzago
+
+	* util.c: Removed unused macro.
+
+2008-02-17 01:38  fzago
+
+	* util.c: Split pathList into userPath and dataPaths.
+
+2008-02-17 01:24  fzago
+
+	* util.c: Config files may not be created yet, and thus their
+	  access will always fail.
+
+2008-02-17 00:55  fzago
+
+	* util.c: Removed hardcoded access to pathList, and make it a NULL
+	  ended list instead.
+
+2008-02-17 00:42  fzago
+
+	* util.c: Commented out some functions not used by SDL, only on SDL
+	  builds.
+
+2008-02-17 00:36  fzago
+
+	* Makefile.am, Makefile.in, cfg_level.c, image.c, ini_file.c,
+	  menu_edit.c, sdl_image.c, sdl_sound.c, sdl_text.c, util.c,
+	  util.h, xbsndsrv.c: Make file requests relative. This removed
+	  most occurences of GAME_DATADIR.
+
+2008-01-25 21:43  rado
+
+	* introdat.c, sdl_init.c, version.h, w32_init.c, x11c_init.c: Damn
+	  cpp macros don't work well with "" strings, so reverted back to
+	  old variant, added TITLE_STRING for the titles.
+
+2008-01-23 19:10  rado
+
+	* introdat.c, version.h: adjusted version string usage to work with
+	  VERSION_MAJOR,MINOR,PATCH rather than with _STRING, so _STRING
+	  can be used at full length with window title line.
+
+2008-01-23 19:03  rado
+
+	* chat.c, network.c, xblast.c: Set autoflush for stdout + stderr,
+	  add timecode for chat stdout, record time+host/player info of
+	  joiners to stderr.
+
+2008-01-21 22:45  aluleich
+
+	* w32_config.c, w32_text.c: getting rid of commented code
+
+2008-01-20 23:43  aluleich
+
+	* xblast.coff: this file should be removed and recompiled locally
+
+2008-01-20 23:34  aluleich
+
+	* w32_config.c: defaultGeometry made local because of non-constant
+	  initialization
+
+2008-01-20 23:31  aluleich
+
+	* map.c, sdl_pixmap.c, status.c, w32_pixmap.c, x11c_pixmap.c,
+	  xblast.h: making STAT_H independent of SMPF-definition and adjust
+	  sources to work with --smpf option
+
+2008-01-20 23:24  aluleich
+
+	* w32_text.c: initPen made local because of non-constant
+	  initialization
+
+2008-01-20 23:21  aluleich
+
+	* timeval.h: Updated to work with cygwin/mingw32
+
+2008-01-20 23:19  aluleich
+
+	* server.c: Stop listening on server's "Disconnect"
+
+2008-01-20 23:15  aluleich
+
+	* Makefile.w32: Updated to compile W32/cygwin/mingw
+
+2008-01-17 16:10  rado
+
+	* menu_network.c, version.h: Change informational text in title bar
+	  and menus, pointing to HomePage and IRC-page.
+
+2008-01-09 23:41  fzago
+
+	* sdl_sound.c: Fixed path for SDL_mixer.h
+
 2007-11-22 19:56  fzago
 
 	* sdl_text.c, xblast.c: (SDL only) New option --size to resize the
