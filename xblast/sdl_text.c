@@ -64,6 +64,9 @@ LoadFont (const char *fontName, int fontSize)
 		fprintf (stderr, "xblast: %s:%d:%s: TTF_OpenFont(fontName, fontSize) failed: %s\n",
 				 __FILE__, __LINE__, __FUNCTION__, TTF_GetError ());
 	};
+
+	free(fullpath);
+
 	return font;
 }								/* LoadFont */
 

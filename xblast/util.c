@@ -150,6 +150,8 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 		}
 	}
 
+	free(fullpath);
+
 	return NULL;
 }
 

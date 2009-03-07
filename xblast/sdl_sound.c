@@ -318,6 +318,9 @@ SND_Load (SND_Id id)
 #ifdef DEBUG
 			fprintf (stderr, "Opened file \"%s\".\n", fname);
 #endif
+
+			free(fname);
+
 			(void)fstat (f, &snd_stat);
 			sound_size = snd_stat.st_size / sizeof (uint8_t);
 			if (sound_name[id].samples != NULL) {
@@ -387,6 +390,7 @@ SND_Load (SND_Id id)
 		}
 		else {
 			fprintf (stderr, "Couldn't open file \"%s\".\n", fname);
+			free(fname);
 		}
 	}
 	return XBTrue;
