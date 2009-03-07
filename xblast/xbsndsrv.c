@@ -586,6 +586,10 @@ main (argc, argv)
 		fprintf (stderr, "xbsndsrv already running\n");
 		return 1;
 	}
+
+	/* Init paths so XBlast will find its data files. */
+	InitPaths(NULL);
+
 	/*
 	 * open and prepare sound device
 	 */

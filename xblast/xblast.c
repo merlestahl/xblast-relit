@@ -31,9 +31,6 @@
 /* Turn debugging options on/off */
 int xblast_debug;
 
-/* User provided datadir */
-char *xblast_datadir;
-
 #ifdef SDL
 char *xblast_default_font;
 int GfontSize[3] = { 0, };		/* kind of hack-ish */
@@ -129,6 +126,7 @@ main (int argc, char *argv[])
 	int smpf;
 	int basex;
 	int basey;
+	char *datadir = NULL;
 
 #ifdef ENABLE_NLS
 	setlocale (LC_ALL, "");
@@ -186,7 +184,7 @@ main (int argc, char *argv[])
 			return 0;
 			break;
 		case 'd':
-			xblast_datadir = optarg;
+			datadir = optarg;
 			break;
 #ifdef SDL
 		case 'f':
@@ -212,6 +210,9 @@ main (int argc, char *argv[])
 		return 1;
 	}
 #endif
+
+	/* Init paths so XBlast will find its data files. */
+	InitPaths(datadir);
 
 	if(mini){
 	  SetBaseX(XBLAST_BASE_X/2);

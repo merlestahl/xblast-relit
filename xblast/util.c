@@ -38,15 +38,12 @@ static char zeile[1024];
 /*
  * set paths for loading and saving
  */
-static void
-InitPaths (void)
+void
+InitPaths (const char *datadir)
 {
 	char *tmp;
 	char *home;
 	int i;
-
-	if (userPath)
-		return;
 
 	/* set private xblast path */
 	home = getenv ("HOME");
@@ -90,9 +87,11 @@ InitPaths (void)
 
 	i = 0;
 
-	/* Default path fropm command line */
-	dataPaths[i] = xblast_datadir;
-	if (dataPaths[i]) i++;
+	/* Default path from command line */
+	if (datadir) {
+	  dataPaths[i] = strdup(datadir);
+	  i++;
+	}
 
 	/* check environment for xblast search path. */
 	dataPaths[i] = getenv ("XBLASTDIR");
@@ -127,9 +126,6 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 	assert (path);
 	assert (name);
 	assert (ext);
-
-	/* setup paths for loading */
-	InitPaths ();
 
 	access_mode = R_OK;
 	if (mode[0] == 'w')
@@ -172,9 +168,6 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	assert (NULL != name);
 	assert (NULL != ext);
 	assert (NULL != mode);
-
-	/* setup paths for loading */
-	InitPaths ();
 
 	fullpath = GetFilePath(path, name, ext, mode);
 	if (fullpath) {
@@ -287,9 +280,6 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 	assert (NULL != path);
 	assert (NULL != ext);
 	assert ('.' != ext[0]);
-
-	/* set load paths if needed */
-	InitPaths ();
 
 	/* search all directories */
 	lenExt = strlen (ext);

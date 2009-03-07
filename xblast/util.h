@@ -41,6 +41,8 @@ extern char *xblast_datadir;
  * function prototypes
  */
 
+extern void InitPaths (const char *datadir);
+
 /* loading config file */
 extern char *GetFilePath(const char *path, const char *name, const char *ext, const char *mode);
 extern FILE *FileOpen (const char *path, const char *name, const char *ext, const char *mode);
