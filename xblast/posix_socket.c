@@ -28,9 +28,9 @@
 #include <signal.h>
 #include <netdb.h>
 #include <arpa/inet.h>
+#include <ifaddrs.h>
 #include <net/if.h>
 #include <netinet/in.h>
-#include <sys/ioctl.h>
 #include <sys/wait.h>
 
 /*
@@ -156,23 +156,6 @@ DebugFdSet (const char *header, fd_set * set)
 	}
 	fprintf (stderr, "\n");
 }								/* DebugFdSet */
-
-/*
- * print out interface config
- */
-static void
-DebugInterfaceData (const struct ifconf *ifConf)
-{
-	size_t i;
-	Dbg_Socket ("Interface Config (%u bytes)", ifConf->ifc_len);
-	for (i = 0; i < ifConf->ifc_len; i++) {
-		if (i % 8 == 0) {
-			fprintf (stderr, "\n");
-		}
-		fprintf (stderr, "%02x ", (unsigned)(unsigned char)ifConf->ifc_buf[i]);
-	}
-	fprintf (stderr, "\n");
-}								/* DebugInterfaceData */
 #endif
 
 /*********************
@@ -738,198 +721,54 @@ Socket_ReceiveFrom (XBSocket * pSocket, void *buf, size_t len, const char **host
  **************/
 
 /*
- * Get list of all network interfaces
+ * convert an interface address to a string, caller has to free the result
  */
-static struct ifconf *
-GetInterfaceConfig (int fd)
+static char *
+InterfaceAddress (const struct sockaddr *addr)
 {
-	size_t len, lastLen;
-	char *buf = NULL;
-	struct ifconf *ifconf;
-
-	ifconf = malloc (sizeof (struct ifconf));
-	assert (ifconf);
-
-	lastLen = 0;
-
-	for (len = 10 * sizeof (struct ifreq);; len += 10 * sizeof (struct ifreq)) {
-		/* alloc buffer to receive data */
-		buf = calloc (1, len);
-		assert (NULL != buf);
-
-		ifconf->ifc_len = len;
-		ifconf->ifc_buf = buf;
-		/* query list of interfaces */
-		if (-1 == ioctl (fd, SIOCGIFCONF, ifconf)) {
-			if (errno != EINVAL || lastLen != 0) {
-				free (buf);
-				free (ifconf);
-				return NULL;
-			}
-		}
-		else if (ifconf->ifc_len == lastLen) {
-			/* success */
-			return ifconf;
-		}
-		else {
-			/* net new length */
-			lastLen = ifconf->ifc_len;
-		}
-		/* next guess */
-		free (buf);
-	}
-
-	free (ifconf);
-	return NULL;
-}								/* GetInterfaceConfig */
+	return DupString (inet_ntoa (((const struct sockaddr_in *)addr)->sin_addr));
+}								/* InterfaceAddress */
 
 /*
- * check if single interface is acceptable
- */
-static XBBool
-GetSingleInterface (int fd, XBSocketInterface * pInter, const char *ifname)
-{
-	struct sockaddr_in inetDevice;
-	struct sockaddr_in inetBroadcast;
-	struct ifreq ifreq;
-	short flags;
-	int cur;
-
-	/* TODO: the previous code seemed to think we could get AF_INET6
-	 * addresses. In that case, ifreq might be too small to hold IPv6
-	 * addresses on some platforms. */
-
-	/* Filter out already known interfaces. */
-	for (cur = 0; cur < numInter; cur++) {
-		if (strcmp (ifname, inter[cur].name) == 0) {
-			return XBFalse;
-		}
-	}
-
-	strcpy (ifreq.ifr_name, ifname);
-	ifreq.ifr_addr.sa_family = AF_INET;
-	if (ioctl (fd, SIOCGIFADDR, &ifreq) == -1) {
-		Dbg_Out ("SIOCGIFADDR failed for interface %s, rejecting\n", ifname);
-		return XBFalse;
-	}
-
-	inetDevice = *(struct sockaddr_in *)&ifreq.ifr_addr;
-
-	/* get flags */
-	strcpy (ifreq.ifr_name, ifname);
-	ifreq.ifr_addr.sa_family = AF_INET;
-	if (ioctl (fd, SIOCGIFFLAGS, &ifreq) == -1) {
-		Dbg_Out ("failed to get flags for interface %s, rejecting\n", ifname);
-		return XBFalse;
-	}
-	flags = ifreq.ifr_flags;
-
-	/* try to get broadcast address */
-	if (IFF_BROADCAST & flags) {
-		strcpy (ifreq.ifr_name, ifname);
-		ifreq.ifr_addr.sa_family = AF_INET;
-		if (-1 != (ioctl (fd, SIOCGIFBRDADDR, &ifreq))) {
-			inetBroadcast = *(struct sockaddr_in *)&ifreq.ifr_broadaddr;
-		}
-		else {
-			flags &= ~IFF_BROADCAST;
-		}
-	}
-
-	/* show data so far */
-	Dbg_Out ("IP = %s\n", inet_ntoa (inetDevice.sin_addr));
-	Dbg_Out ("BC = %s\n", flags & IFF_BROADCAST ? inet_ntoa (inetBroadcast.sin_addr) : "n/a");
-
-	/* check if interface is down */
-	if (!(IFF_UP & flags)) {
-		Dbg_Out ("interface is down, rejecting\n");
-		return XBFalse;
-	}
-
-	Dbg_Out ("interface is up\n");
-
-	/* store data */
-	pInter->name = DupString (ifname);
-	pInter->addrDevice = DupString (inet_ntoa (inetDevice.sin_addr));
-	pInter->addrBroadcast =
-		flags & IFF_BROADCAST ? DupString (inet_ntoa (inetBroadcast.sin_addr)) : NULL;
-
-	return XBTrue;
-}								/* GetSingleInterface */
-
-/*
- * list available interfaces
+ * list available interfaces: all addresses of active IPv4 interfaces
  */
 const XBSocketInterface *
 Socket_GetInterfaces (size_t * pNum)
 {
-	int fd;
-	int maxInter;
-	int cur;
-	struct ifconf *ifconf = NULL;
+	struct ifaddrs *list, *ptr;
+	size_t maxInter = 0;
 
 	assert (pNum != NULL);
-
+	*pNum = 0;
 	/* clean up */
 	DeleteInterfaces ();
-
-	/* open UDP socket for testing */
-	fd = socket (AF_INET, SOCK_DGRAM, 0);
-	if (fd == -1) {
-		Dbg_Socket ("failed to get socket for interface detection\n");
-		goto Error;
+	/* get list from system */
+	if (0 != getifaddrs (&list)) {
+		perror ("Socket_GetInterfaces");
+		return NULL;
 	}
-
-	/* get config */
-	ifconf = GetInterfaceConfig (fd);
-	if (ifconf == NULL) {
-		Dbg_Socket ("failed to get interface data\n");
-		goto Error;
+	for (ptr = list; NULL != ptr; ptr = ptr->ifa_next) {
+		maxInter++;
 	}
-
-	/* alloc result buffer */
-	numInter = 0;
-	maxInter = ifconf->ifc_len / sizeof (struct ifreq);
-	inter = calloc (maxInter, sizeof (XBSocketInterface));
-	if (inter == NULL) {
-		Dbg_Socket ("failed to allocate inter buffer\n");
-		goto Error;
-	}
-
-	/* now walk through buffer */
-	for (cur = 0; cur < maxInter; cur++) {
-		struct ifreq *ifreq = &ifconf->ifc_req[cur];
-
-		Dbg_Out ("### interface %s ###\n", ifreq->ifr_name);
-		if (GetSingleInterface (fd, &inter[numInter], ifreq->ifr_name)) {
-			numInter++;
+	inter = calloc (maxInter + 1, sizeof (XBSocketInterface));
+	assert (NULL != inter);
+	/* store all usable interfaces */
+	for (ptr = list; NULL != ptr; ptr = ptr->ifa_next) {
+		if (NULL == ptr->ifa_addr || AF_INET != ptr->ifa_addr->sa_family ||
+			!(ptr->ifa_flags & IFF_UP)) {
+			continue;
 		}
+		inter[numInter].name = DupString (ptr->ifa_name);
+		inter[numInter].addrDevice = InterfaceAddress (ptr->ifa_addr);
+		if ((ptr->ifa_flags & IFF_BROADCAST) && NULL != ptr->ifa_broadaddr) {
+			inter[numInter].addrBroadcast = InterfaceAddress (ptr->ifa_broadaddr);
+		}
+		numInter++;
 	}
-
-	/* clean up */
-	free (ifconf->ifc_buf);
-	free (ifconf);
-	close (fd);
-
+	freeifaddrs (list);
 	/* that's all */
 	*pNum = numInter;
 	return inter;
-
-  Error:
-	if (ifconf) {
-		if (ifconf->ifc_buf)
-			free (ifconf->ifc_buf);
-		free (ifconf);
-	}
-
-	if (-1 != fd) {
-		close (fd);
-	}
-
-	DeleteInterfaces ();
-	*pNum = 0;
-
-	return NULL;
 }								/* Socket_GetInterfaces */
 
 /*****************
