@@ -70,6 +70,11 @@ ReadStream (XBComm * comm)
 			assert (stream->eventFunc != NULL);
 			(void)(*stream->eventFunc) (stream, XBST_IOREAD);
 			return XCR_Error;
+		case XBT_R_TeleError:
+			Dbg_Stream ("invalid telegram on fd=%u\n", fd);
+			assert (stream->eventFunc != NULL);
+			(void)(*stream->eventFunc) (stream, XBST_IOREAD);
+			return XCR_Error;
 		default:
 			Dbg_Stream ("successful read on fd=%u\n", fd);
 		}

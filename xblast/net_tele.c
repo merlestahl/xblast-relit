@@ -89,7 +89,7 @@ struct _xb_rcv_queue
 	ParseState rState;			/* current state of reading */
 	size_t dCount;				/* length of read data block */
 	char rBuf[MAX_TOTAL_SIZE];	/* buffer read from socket */
-	char tBuf[MAX_TOTAL_SIZE];	/* extracted telegram */
+	unsigned char tBuf[MAX_TOTAL_SIZE];	/* extracted telegram */
 };
 
 /*------------------------------------------------------------------------*
@@ -224,7 +224,8 @@ Net_CreateTelegram (XBTeleCOT cot, XBTeleID id, XBTeleIOB iob, const void *buf, 
 	/* copy buffer if needed */
 	if (buf != NULL && len != 0) {
 		tele->len = len;
-		tele->data = malloc (len);
+		/* always end with a zero byte, as most data is text */
+		tele->data = calloc (len + 1, 1);
 		assert (tele->data != NULL);
 		memcpy (tele->data, buf, len);
 	}
@@ -532,6 +533,12 @@ Net_Receive (XBRcvQueue * list, const XBSocket * pSocket)
 #ifdef DEBUG_TELE
 			fputc ('L', stderr);
 #endif
+			/* longer data is never sent, so this is no valid telegram */
+			if (list->tBuf[1] >= MAX_DATA_SIZE) {
+				list->rFlag = XBTrue;
+				list->rState = PS_Start;
+				return XBT_R_TeleError;
+			}
 			/* restart loop needing COT */
 			list->rState = PS_COT;
 			break;
