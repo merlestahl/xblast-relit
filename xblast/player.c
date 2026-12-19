@@ -585,15 +585,15 @@ ConfigLevelPlayers (const DBSection * section)
 	}
 	if (initHealth == reviveHealth) {
 		if (NULL != (s = permHealthInfo[initHealth])) {
-			AddPlayerInfo (s);
+			AddPlayerInfo ("%s", s);
 		}
 	}
 	else {
 		if (NULL != (s = initHealthInfo[initHealth])) {
-			AddPlayerInfo (s);
+			AddPlayerInfo ("%s", s);
 		}
 		if (NULL != (s = reviveHealthInfo[reviveHealth])) {
-			AddPlayerInfo (s);
+			AddPlayerInfo ("%s", s);
 		}
 	}
 	if (iniplayerflags == LF_Daleif) {

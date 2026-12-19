@@ -614,7 +614,7 @@ ConfigLevelShrink (const DBSection * section)
 	}
 	/* make info entry */
 	if (NULL != (s = shrinkName[shrinkType])) {
-		AddLevelInfo (s);
+		AddLevelInfo ("%s", s);
 	}
 	shrink_ptr1 = shrink_ptr;
 	return XBTrue;
