@@ -23,14 +23,6 @@
 
 #include "xblast.h"
 
-/* make sure that port range defines are in place */
-#ifndef USER_MINPORT
-#define USER_MINPORT 0
-#endif
-#ifndef USER_MAXPORT
-#define USER_MAXPORT 0
-#endif
-
 /*
  * close and delete socket structure
  */
@@ -57,10 +49,6 @@ Net_ConnectInet (const char *hostName, unsigned short port)
 		goto Error;
 	}
 	if (!Socket_SetAddressInet (pSocket, XBTrue, hostName, port)) {
-		goto Error;
-	}
-	/* bind to user port range locally, if requested */
-	if (USER_MINPORT < USER_MAXPORT && !Net_BindUserPort (pSocket, NULL)) {
 		goto Error;
 	}
 	/* now try to connect */
@@ -158,20 +146,12 @@ Net_BindUdp (const char *localname, unsigned port)
 		goto Error;
 	}
 	/* bind socket */
-	if (USER_MINPORT < USER_MAXPORT && port == 0) {
-		/* any port, use user port range */
-		if (!Net_BindUserPort (pSocket, localname)) {
-			goto Error;
-		}
+	/* bind with given port, let system choose, if necessary */
+	if (!Socket_SetAddressInet (pSocket, XBFalse, localname, port)) {
+		goto Error;
 	}
-	else {
-		/* bind with given port, let system choose, if necessary */
-		if (!Socket_SetAddressInet (pSocket, XBFalse, localname, port)) {
-			goto Error;
-		}
-		if (!Socket_Bind (pSocket)) {
-			goto Error;
-		}
+	if (!Socket_Bind (pSocket)) {
+		goto Error;
 	}
 	/* that's all */
 	return pSocket;
