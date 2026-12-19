@@ -89,6 +89,9 @@
 /*
  * macros
  */
+/* private settings directory below $HOME */
+#define XBLAST_USER_DIR ".xblast-relit"
+
 #ifdef MAX
 #undef MAX
 #endif
