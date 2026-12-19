@@ -1790,6 +1790,10 @@ CreateClientMenu (void *par)
 		strncpy (serverName, cfgServer.name, sizeof (serverName));
 		serverName[sizeof (serverName) - 1] = 0;
 		serverPort = cfgServer.port;
+		/* the initial value is of no use here, do not make the user delete it */
+		if (0 == strcmp (serverName, "localhost")) {
+			serverName[0] = 0;
+		}
 	}
 	/* build menu */
 	MenuClear ();
