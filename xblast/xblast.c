@@ -102,11 +102,6 @@ main (int argc, char *argv[])
 	int smpf;
 	char *datadir = NULL;
 
-#ifdef ENABLE_NLS
-	setlocale (LC_ALL, "");
-	bindtextdomain (PACKAGE, LOCALEDIR);
-	textdomain (PACKAGE);
-#endif
 
 	nsound = XBFalse;
 	check = XBFalse;

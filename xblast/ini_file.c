@@ -734,19 +734,11 @@ XBBool
 DB_CreateEntryFloat (DBSection * section, XBAtom atom, double value)
 {
 	char tmp[32];
-	char *old;
 
 	/* Floating point variable are different under various locales (eg
 	 * 1,000 or 1.000). So we need to save the current locale and use
 	 * the generic one for compatibility between different hosts. */
-#ifdef ENABLE_NLS
-	old = setlocale(LC_NUMERIC, NULL);
-	setlocale(LC_NUMERIC, "C");
-#endif
 	sprintf (tmp, "%f", value);
-#ifdef ENABLE_NLS
-	setlocale(LC_NUMERIC, old);
-#endif
 	return DB_CreateEntryString (section, atom, tmp);
 }								/* DB_CreateEntryFloat */
 
@@ -951,7 +943,6 @@ DB_GetEntryFloat (const DBSection * section, XBAtom atom, double *pValue)
 {
 	const DBEntry *entry;
 	XBBool ret;
-	char *old;
 
 	assert (pValue != NULL);
 
@@ -961,21 +952,11 @@ DB_GetEntryFloat (const DBSection * section, XBAtom atom, double *pValue)
 	}
 	assert (NULL != entry->value);
 
-#ifdef ENABLE_NLS
-	/* Floating point variable are different under various locales (eg
-	 * 1,000 or 1.000). So we need to save the current locale and use
-	 * the generic one for compatibility between different hosts. */
-	old = setlocale(LC_NUMERIC, NULL);
-	setlocale(LC_NUMERIC, "C");
-#endif
 	if (sscanf (entry->value, "%lf", pValue) == 1)
 		ret = XBTrue;
 	else
 		ret = XBFalse;
 
-#ifdef ENABLE_NLS
-	setlocale(LC_NUMERIC, old);
-#endif
 	return ret;
 }								/* DB_GetEntryFloat */
 
