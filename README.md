@@ -43,6 +43,11 @@ Players stop when you release the key. For the classic feel, where players keep
 walking until you press Stop, turn on **Use stop key** for a player under
 **Options → Players**. Keys can be changed under **Options → Controls**.
 
+## Ideas for later
+
+- Some of the original levels have crude names or hints. They are kept as they
+  were; an option to hide them would be nice.
+
 ## Credits and license
 
 XBlast was created by Oliver Vogel, with Garth Denley, Norbert Nicolay and many
