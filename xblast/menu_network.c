@@ -95,6 +95,15 @@ ClearHostNames (void)
 }								/* ClearHostNames */
 
 /*
+ * tell the user that the host in cfgServer cannot be reached
+ */
+static void
+ReportConnectError (void)
+{
+	GUI_ErrorMessage ("Connection to %s:%hu failed", cfgServer.name, cfgServer.port);
+}								/* ReportConnectError */
+
+/*
  * send a host state request, client or server
  */
 static void
@@ -829,6 +838,7 @@ HandleShutdown (unsigned clientID)
 	}
 	/* exit menu if server has disconnected */
 	if (0 == clientID) {
+		GUI_ErrorMessage ("Disconnected by the host");
 		MenuExecFunc (CreateMainMenu, NULL);
 	}
 }								/* HandleShutdown */
@@ -1645,7 +1655,7 @@ ButtonStartLanGamehis (void *par)
 	connect = Client_Connect (&cfgServer);
 	if (!connect) {
 		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
+		ReportConnectError ();
 		return CreateHistoryNetGameMenu (&networkAtom);
 	}
 	/* clean up */
@@ -1740,7 +1750,7 @@ ButtonClientConnect (void *par)
 	/* now try connection */
 	if (!Client_Connect (&cfgServer)) {
 		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
+		ReportConnectError ();
 		return CreateClientMenu (par);
 	}
 	return CreateClientWaitMenu (par);
@@ -1861,12 +1871,14 @@ ButtonStartLanGame (void *par)
 	StoreGameHost (CT_Local, networkAtom, &cfgServer);
 	/* now try connection */
 	connect = Client_Connect (&cfgServer);
+	if (!connect) {
+		/* connection failed, host name is still needed here */
+		ReportConnectError ();
+	}
 	/* clean up */
 	Client_StopQuery ();
 	memset (networkGame, 0, sizeof (networkGame));
 	if (!connect) {
-		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
 		return CreateSearchLanMenu (&networkAtom);
 	}
 
@@ -1972,12 +1984,14 @@ ButtonStartCentralGame (void *par)
 	StoreGameHost (CT_Local, networkAtom, &cfgServer);
 	/* now try connection */
 	connect = Client_Connect (&cfgServer);
+	if (!connect) {
+		/* connection failed, host name is still needed here */
+		ReportConnectError ();
+	}
 	/* clean up */
 	Client_StopQuery ();
 	memset (networkGame, 0, sizeof (networkGame));
 	if (!connect) {
-		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
 		return CreateSearchCentralMenu (&networkAtom);
 	}
 

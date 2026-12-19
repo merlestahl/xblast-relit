@@ -145,7 +145,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 					case XBNW_Disconnected:
 						if (id == 0 && waitEvent != XBNW_None) {
 							/* server disconnected, but client still waiting, return failure */
-							sprintf (exitMsg, "server disconnected");
+							sprintf (exitMsg, "The host has closed the game");
 							Dbg_Game ("exit - %s\n", exitMsg);
 							return XBFalse;
 						}
@@ -163,7 +163,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 						break;
 					case XBNW_Error:
 						/* network error, return failure */
-						sprintf (exitMsg, "network error to server");
+						sprintf (exitMsg, "Lost the connection to the host");
 						Dbg_Game ("exit - %s\n", exitMsg);
 						return XBFalse;
 					default:
@@ -320,7 +320,7 @@ ClientRunLevel (int numActive, const DBRoot * level)
 			Dbg_Action ("server sent level finish\n");
 			goto Finish;
 		case XBSE_ERROR:
-			sprintf (exitMsg, "server error received during level");
+			sprintf (exitMsg, "Lost the connection to the host");
 			Dbg_Game ("exit - %s\n", exitMsg);
 			goto Exit;
 		default:
