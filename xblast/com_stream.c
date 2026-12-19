@@ -23,6 +23,9 @@
 
 #include "xblast.h"
 
+/* stream whose telegrams are handled right now, NULL if it has been removed */
+static XBCommStream *streamHandled = NULL;
+
 /*
  * try to read telegrams from server
  */
@@ -81,11 +84,20 @@ ReadStream (XBComm * comm)
 	}
 	/* data in rcv queue, handle as much as possible */
 	assert (stream->handleFunc != NULL);
+	streamHandled = stream;
 	while (NULL != (tele = Net_ReceiveTelegram (stream->rcvQueue))) {
 		/* handle a single message */
 		cResult = (*stream->handleFunc) (stream, tele);
 		/* message not needed anymore */
 		Net_DeleteTelegram (tele);
+		/* the message may have closed the connection and removed the stream */
+		if (streamHandled != stream) {
+			return XCR_OK;
+		}
+		/* nothing more is expected from a host that is being disconnected */
+		if (stream->prepFinish) {
+			return XCR_OK;
+		}
 		/* return if handling fails, otherwise continue */
 		if (cResult != XCR_OK) {
 			Dbg_Stream ("parse error on fd=%u, shutting down\n", fd);
@@ -168,6 +180,9 @@ Stream_CommInit (XBCommStream * stream, XBCommType commType, XBSocket * pSocket,
 void
 Stream_CommFinish (XBCommStream * stream)
 {
+	if (streamHandled == stream) {
+		streamHandled = NULL;
+	}
 	/* debug output before socket is freed */
 	Dbg_Stream ("removing stream on fd=%u\n", Socket_Fd (stream->comm.socket));
 	/* remove XBComm from internal list, socket is freed */
