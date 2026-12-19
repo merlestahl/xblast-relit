@@ -8,7 +8,8 @@ on current Linux systems, and keeps the original look.
 ## Status
 
 Work in progress. Local matches work on Ubuntu 24.04, with sound and gamepads,
-for up to six players and bots.
+for up to six players and bots. Network matches work between several copies on
+one computer; a test with two computers is still to come.
 
 - [x] Build with a current compiler
 - [x] Automatic tests that the game rules stay the same
@@ -47,6 +48,34 @@ walking until you press Stop, turn on **Use stop key** for a player under
 Up to four gamepads can be plugged in at any time. Move with the cross or the left
 stick, A drops a bomb, B, X or Y use the special, and Start pauses. Choose who
 plays with which gamepad in the menu before a match.
+
+## Play over the network
+
+All computers need to be in the same Wi-Fi or LAN and run the same version.
+
+1. One player hosts: **Create Network Game** → **Continue** → **Continue**. The
+   game now waits for guests.
+2. The others join: **Join Network Game** → **Search LAN**, then choose the game
+   from the list.
+3. When everybody is there, the host chooses **Start**.
+
+Up to six computers can take part, with at most six players in total. If a
+player disappears, the others can play on after about ten seconds. If the host
+disappears, the match is over.
+
+If the list stays empty, choose **Connect ...** instead and enter the IP address
+of the host, which `hostname -I` shows there. Some guest Wi-Fi networks do not let
+computers talk to each other at all; use another network then.
+
+Ubuntu and Debian do not block anything by default. If a firewall is active on the
+host, set **Use fixed UDP-ports** to "yes" when hosting and open these ports:
+
+```bash
+sudo ufw allow 16168/tcp
+sudo ufw allow 16168:16173/udp
+```
+
+A firewall on a guest can keep the list empty, but **Connect ...** still works.
 
 ## Tests
 
