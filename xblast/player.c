@@ -1353,6 +1353,8 @@ TeleportPlayer (BMPlayer * ps, int mazeX, int mazeY)
 /* 
  * local function do_walk 
  */
+#define MAX_STEPS 32			/* far more than any player ever gets */
+
 static void
 DoWalk (BMPlayer * ps, int gameTime)
 {
@@ -1362,7 +1364,8 @@ DoWalk (BMPlayer * ps, int gameTime)
 	int spm_mode;
 
 	if (ps->illness != IllSlow || 0 == gameTime % 2) {
-		for (i = 0; i <= (ps->illness == IllRun) * ((ps->speed == 0) ? 1 : ps->speed); i++) {
+		for (i = 0; i <= (ps->illness == IllRun) * ((ps->speed == 0) ? 1 : ps->speed)
+			 && i < MAX_STEPS; i++) {
 			flag = XBFalse;
 			mazeX = ps->x / GetBlockWidth();
 			mazeY = ps->y / GetBlockHeight() + 1;
