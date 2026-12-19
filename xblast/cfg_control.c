@@ -48,7 +48,8 @@ static CFGKeyTable menuKeyTable[] = {
 	{"Left", XBE_MENU, XBMK_LEFT},
 	{"Right", XBE_MENU, XBMK_RIGHT},
 	{"space", XBE_MENU, XBMK_SELECT},
-	{"Return", XBE_MENU, XBMK_DEFAULT},
+	{"Return", XBE_MENU, XBMK_SELECT},
+	{"KP_Enter", XBE_MENU, XBMK_SELECT},
 	{"Escape", XBE_MENU, XBMK_ABORT},
 	/* end of data */
 	{NULL, XBE_NONE, XBMK_NONE},
