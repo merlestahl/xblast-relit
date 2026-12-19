@@ -27,7 +27,7 @@
  * local variables
  */
 static char *userPath;
-static char *dataPaths[5];
+static char *dataPaths[6];
 
 /* Size of the longest entry in dataPaths. */
 static int dataPaths_maxlen;
@@ -81,11 +81,16 @@ InitPaths (const char *datadir)
 	mkdir (tmp, 0700);
 	sprintf (tmp, "%s/central", userPath);
 	mkdir (tmp, 0700);
+	sprintf (tmp, "%s/level", userPath);
+	mkdir (tmp, 0700);
 #endif
 
 	free(tmp);
 
 	i = 0;
+
+	/* the user's own files come first */
+	dataPaths[i++] = userPath;
 
 	/* Default path from command line */
 	if (datadir) {
@@ -119,7 +124,6 @@ InitPaths (const char *datadir)
 char *GetFilePath(const char *path, const char *name, const char *ext, const char *mode)
 {
 	int i;
-	int access_mode;
 	char *fullpath;
 
 	/* sanity checks */
@@ -127,16 +131,13 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 	assert (name);
 	assert (ext);
 
-	access_mode = R_OK;
-	if (mode[0] == 'w')
-		access_mode |= W_OK;
-
 	fullpath = malloc(dataPaths_maxlen + 1 + strlen(path) + 1 + strlen(name) + 1 + strlen(ext) + 1);
 	if (!fullpath)
 		return NULL;
 
-	if (strcmp(path, "config") == 0) {
-		/* Special case. Config files may not be created yet, and thus
+	if (strcmp(path, "config") == 0 || mode[0] == 'w') {
+		/* Everything is saved in the user's own folder, the game data
+		 * stays as it is. Config files may not be created yet, and thus
 		 * their access will always fail. This is hack'ish. */
 		sprintf (fullpath, "%s/%s/%s.%s", userPath, path, name, ext);
 		return fullpath;
@@ -145,7 +146,7 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 	/* Check file access, in directories given in path list   */
 	for (i = 0; dataPaths[i]; i++) {
 		sprintf (fullpath, "%s/%s/%s.%s", dataPaths[i], path, name, ext);
-		if (!access(fullpath, access_mode)) {
+		if (!access(fullpath, R_OK)) {
 			return fullpath;
 		}
 	}
