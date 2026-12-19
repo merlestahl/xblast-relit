@@ -499,6 +499,8 @@ ParseLevelBombs (const DBSection * section, DBSection * warn)
 	default:
 		break;
 	}
+	/* the players need this before ConfigLevelBombs is called */
+	ChoiceDefaultBomb = defaultBMT;
 	/* Special has default */
 	switch (DB_ConvertEntryInt (section, atomSpecial, &specialBMT, bombTypeTable)) {
 	case DCR_NoSuchEntry:
@@ -656,7 +658,6 @@ ConfigLevelBombs (const DBSection * section)
 	if (gentleNasty != 0) {
 		AddLevelInfo (N_("The Walls launch bombs"));
 	}
-	ChoiceDefaultBomb = defaultBMT;
 	/* that's all */
 }								/* ConfigBombs */
 
