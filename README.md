@@ -93,6 +93,11 @@ with the option "Record Demo".
 
 - Some of the original levels have crude names or hints. They are kept as they
   were; an option to hide them would be nice.
+- Rename levels and characters.
+- Improve the icon. The first one is put together from pictures of the game.
+- Put the game in the App Center of Ubuntu.
+- Menus in German and French. Unfinished translations are in the history, in
+  `xblast/po` at the tag `original-2009`.
 
 ## Credits and license
 
