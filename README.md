@@ -26,7 +26,7 @@ sudo apt install build-essential pkg-config libx11-dev libxt-dev xfonts-75dpi xf
 make run
 ```
 
-In the menus, move with the arrow keys and choose with Space. Settings are
+In the menus, move with the arrow keys and choose with Return or Space. Settings are
 stored in `~/.xblast-relit`.
 
 | Default keys | Left Keyboard | Right Keyboard |
