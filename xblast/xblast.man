@@ -70,51 +70,51 @@ please go to the web site.
 The following will explain the default bindings.
 These keys control the first (right) player at your display:
 .TP
-.IR KP_8 , \ KP_Up
+.IR Up
 Player starts walking up.
 .TP
-.IR KP_2 , \ KP_Down
+.IR Down
 Player starts walking down.
 .TP
-.IR KP_4 , \ KP_Left
+.IR Left
 Player starts walking to the left.
 .TP
-.IR KP_6 , \ KP_Right
+.IR Right
 Player starts walking to the right.
 .TP
-.IR KP_5
+.IR Control_R
 Player stops (in the center of the next block).
 .TP
-.IR KP_0 , \ KP_Insert
+.IR Return
 Player drops a bomb (in the center of the current block).
 .TP
-.IR Return , \ KP_Add
+.IR Shift_R
 Player uses special function (e.g. remote control, special bombs).
 .TP
-.IR KP_Subtract
+.IR F12
 Pause of level in Local Game.
 .TP
-.IR KP_Multiply
+.IR F11
 Request to abort the level.
 .TP
-.IR KP_Divide
+.IR BackSpace
 Cancel abort request.
 .PP
 The following keys control the second (left) player at your display:
 .TP
-.IR T
+.IR W
 Player starts walking up.
 .TP
-.IR V , \ B
+.IR S
 Player starts walking down.
 .TP
-.IR F
+.IR A
 Player starts walking to the left.
 .TP
-.IR H
+.IR D
 Player starts walking to the right.
 .TP
-.IR G
+.IR E
 Player stops (in the center of the next block).
 .TP
 .IR Space
@@ -126,7 +126,7 @@ Player uses special function (e.g. remote control, special bombs).
 .IR P
 Pause of level in Local Game.
 .TP
-.IR A
+.IR F10
 Request to abort of level.
 .TP
 .IR Z

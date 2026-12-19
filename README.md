@@ -29,12 +29,19 @@ make run
 In the menus, move with the arrow keys and choose with Space. Settings are
 stored in `~/.xblast-relit`.
 
-| Default keys | Right Keyboard | Left Keyboard |
-| ------------ | -------------- | ------------- |
-| Move         | numpad 8 4 2 6 | T F B H       |
-| Stop         | numpad 5       | G             |
-| Bomb         | numpad 0       | Space         |
-| Special      | Return         | Tab           |
+| Default keys | Left Keyboard | Right Keyboard |
+| ------------ | ------------- | -------------- |
+| Move         | W A S D       | arrow keys     |
+| Bomb         | Space         | Return         |
+| Special      | Tab           | right Shift    |
+| Stop         | E             | right Ctrl     |
+| Abort level  | F10           | F11            |
+| Cancel abort | Z             | Backspace      |
+| Pause        | P             | F12            |
+
+Players stop when you release the key. For the classic feel, where players keep
+walking until you press Stop, turn on **Use stop key** for a player under
+**Options → Players**. Keys can be changed under **Options → Controls**.
 
 ## Credits and license
 
