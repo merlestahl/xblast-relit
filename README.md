@@ -127,14 +127,18 @@ read its messages, including the chat.
   such as WireGuard.
 - If you opened ports in a firewall, close them again after playing.
 
-Data from other computers is checked, but this is old C code and may still contain
-mistakes. The game runs without special rights and only writes to
-`~/.xblast-relit`.
+Data from other computers is checked before the game uses it. The game was tested
+with damaged network messages, levels and pictures, and every change is checked for
+memory errors. Still, no test finds every mistake. The game runs without special
+rights and only writes to `~/.xblast-relit`.
 
 ## Tests
 
 `make test` replays recorded rounds without a window and checks every step
 against `tests/expected.txt`. It takes less than a second.
+
+`make memtest` plays the same rounds with the memory checks of the compiler. GitHub
+runs both tests on every change.
 
 The recordings in `tests/demo` were played by bots. Together they use every
 setting that occurs in at least three levels. If a rule is changed on purpose,
