@@ -37,13 +37,14 @@ $(BUILD)/obj/%.o: xblast/%.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(XB_CFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
 
-# The game expects one folder with image/, level/ and sounds/.
+# The game expects one folder with image/, level/, sounds/ and x11/.
 data: $(DATA)/.stamp
 $(DATA)/.stamp: Makefile
 	@rm -rf $(DATA) && mkdir -p $(DATA)/image $(DATA)/sounds
 	@for d in block explosion misc score; do ln -s $(CURDIR)/images/$$d $(DATA)/image/$$d; done
 	@ln -s $(CURDIR)/models $(DATA)/image/sprite
 	@ln -s $(CURDIR)/levels $(DATA)/level
+	@ln -s $(CURDIR)/x11 $(DATA)/x11
 	@ln -s $(CURDIR)/sounds/*.raw $(CURDIR)/musics/*.raw $(DATA)/sounds/
 	@touch $@
 
