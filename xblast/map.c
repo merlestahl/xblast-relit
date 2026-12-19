@@ -736,6 +736,11 @@ SpriteMarked (const Sprite * spr)
 	right  = (r->x + r->w - 1) / GetBlockWidth();
 	top    = (r->y)            / GetBlockHeight();
 	bottom = (r->y + r->h - 1) / GetBlockHeight();
+	/* sprites may stick out of the maze */
+	left   = MAX (left, 0);
+	right  = MIN (right, MAZE_W - 1);
+	top    = MAX (top, 0);
+	bottom = MIN (bottom, MAZE_H - 1);
 
 	/* set redraw x test-mask */
 	mask = 0;
