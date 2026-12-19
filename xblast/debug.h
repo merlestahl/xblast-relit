@@ -32,14 +32,10 @@
 //#define DEBUG_NETWORK
 //#define DEBUG_SERVER
 //#define DEBUG_CLIENT
-//#define DEBUG_USER
 //#define DEBUG_LISTEN
 //#define DEBUG_STREAM
 //#define DEBUG_S2C
 //#define DEBUG_C2S
-//#define DEBUG_X2C
-//#define DEBUG_C2X
-//#define DEBUG_C2B
 //#define DEBUG_DGRAM
 //#define DEBUG_D2C
 //#define DEBUG_D2S
@@ -47,7 +43,6 @@
 //#define DEBUG_NEWGAME
 //#define DEBUG_REPLY
 //#define DEBUG_QUERY
-//#define DEBUG_CENTRAL
 //#define DEBUG_COMM
 //#define DEBUG_SOCKET
 //#define DEBUG_VERSION
@@ -130,12 +125,6 @@ extern time_t Dbg_FinishClock (void);
 	 extern void Dbg_Client (const char *fmt, ...) DBGATTR;
 #endif
 
-#if defined(__GNUC__) && !defined(DEBUG_USER)
-#define Dbg_User(fmt,...)  (void)0
-#else
-	 extern void Dbg_User (const char *fmt, ...) DBGATTR;
-#endif
-
 #if defined(__GNUC__) && !defined(DEBUG_LISTEN)
 #define Dbg_Listen(fmt,...)  (void)0
 #else
@@ -158,24 +147,6 @@ extern time_t Dbg_FinishClock (void);
 #define Dbg_C2S(fmt,...)  (void)0
 #else
 	 extern void Dbg_C2S (const char *fmt, ...) DBGATTR;
-#endif
-
-#if defined(__GNUC__) && !defined(DEBUG_X2C)
-#define Dbg_X2C(fmt,...)  (void)0
-#else
-	 extern void Dbg_X2C (const char *fmt, ...) DBGATTR;
-#endif
-
-#if defined(__GNUC__) && !defined(DEBUG_C2X)
-#define Dbg_C2X(fmt,...)  (void)0
-#else
-	 extern void Dbg_C2X (const char *fmt, ...) DBGATTR;
-#endif
-
-#if defined(__GNUC__) && !defined(DEBUG_C2B)
-#define Dbg_C2B(fmt,...)  (void)0
-#else
-	 extern void Dbg_C2B (const char *fmt, ...) DBGATTR;
 #endif
 
 #if defined(__GNUC__) && !defined(DEBUG_DGRAM)
@@ -218,12 +189,6 @@ extern time_t Dbg_FinishClock (void);
 #define Dbg_Query(fmt,...)  (void)0
 #else
 	 extern void Dbg_Query (const char *fmt, ...) DBGATTR;
-#endif
-
-#if defined(__GNUC__) && !defined(DEBUG_CENTRAL)
-#define Dbg_Central(fmt,...)  (void)0
-#else
-	 extern void Dbg_Central (const char *fmt, ...) DBGATTR;
 #endif
 
 #if defined(__GNUC__) && !defined(DEBUG_COMM)

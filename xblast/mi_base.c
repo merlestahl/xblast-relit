@@ -54,7 +54,6 @@ MenuResetBase (void)
 {
 	currentID = 0;
 	int i,j;
-	//memset (mouseMap, 0, sizeof (mouseMap));
 	
 	for(i=0; i<menu_cols; i++){
 	  for(j=0; j<menu_rows; j++){

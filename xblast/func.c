@@ -177,7 +177,6 @@ SpecialKeyTeleport (BMPlayer * ps)
 static void
 SpecialExtraFrogger (BMPlayer * ps)
 {
-	// SND_Play (SND_NEWTELE, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 
 	ps->frogger++;
 }								/* SpecialExtraFrogger */
@@ -186,7 +185,6 @@ static void
 SpecialKeyFrogger (BMPlayer * ps)
 {
 	if ((ps->lives > 0) && (ps->frogger) && (!ps->dying)) {
-		/* do_bell(); */
 		DoFrog (ps);
 	}
 }								/* SpecialKeyFrogger */
@@ -456,7 +454,6 @@ SpecialKeyFarter (BMPlayer * ps)
 {
 	if (ps != NULL) {
 		if ((ps->lives > 0) && (ps->farter)) {
-			/*     do_bell(); */
 			FartOnOtherPlayers (ps);
 		}
 	}
@@ -476,7 +473,6 @@ static void
 SpecialKeyBfarter (BMPlayer * ps)
 {
 	if ((ps->lives > 0) && (ps->bfarter) && ps != NULL) {
-		/*     do_bell(); */
 		FartOnOtherPlayers (ps);
 		DoAir (ps);
 	}

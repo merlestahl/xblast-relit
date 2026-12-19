@@ -112,7 +112,6 @@ LocalRunLevel (int numActive, const DBRoot * level)
 			 * INGAME mode
 			 */
 			/* check input */
-			// fprintf(stderr,"action1 %i \n",localAction[0]);
 			ClearPlayerAction (localAction);
 			if (!GameEventLoop (XBE_TIMER, &eData)) {
 				goto Exit;

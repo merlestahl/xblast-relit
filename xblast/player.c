@@ -556,7 +556,6 @@ ConfigLevelPlayers (const DBSection * section)
 		}
 		else {
 			ps->choice_bomb_type = NUM_BMT;
-			/* fprintf(stderr," bomb typ1 %i\n", ps->choice_bomb_type); */
 		}
 	}
 	/* set text for info screen */
@@ -1124,7 +1123,6 @@ WalkUp (BMPlayer * ps, int flag, int mazex, int mazey)
 		ps->y += STEP_VERT;
 		ps->y = (ps->y + GetPixH()) % GetPixH();
 	}
-	//   if(oldy!=ps->y)SND_Play (SND_STEP4, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkUp */
 
 /* 
@@ -1190,7 +1188,6 @@ WalkLeft (BMPlayer * ps, int flag, int mazex, int mazey)
 		}
 		ps->x += STEP_HORI;
 	}
-	//  if(oldx!=ps->x)SND_Play (SND_STEP1, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkLeft */
 
 /* 
@@ -1254,7 +1251,6 @@ WalkDown (BMPlayer * ps, int flag, int mazex, int mazey)
 		}
 		ps->y -= STEP_VERT;
 	}
-	//if(oldy!=ps->y) SND_Play (SND_STEP2, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkDown */
 
 /* 
@@ -1316,7 +1312,6 @@ WalkRight (BMPlayer * ps, int flag, int mazex, int mazey)
 		}
 		ps->x -= STEP_HORI;
 	}
-	//  if(oldx!=ps->x)SND_Play (SND_STEP3, ps->x / (GetPixW() / MAX_SOUND_POSITION));
 }								/* WalkRight */
 
 /*
@@ -1908,7 +1903,6 @@ FartOnOtherPlayers (BMPlayer * ps)
 	int ex, ey;
 	int count = 0;
 
-	/*  do_bell(); */
 	if (ps->stunned || ps->smelly) {
 		return (count > 0);
 	}

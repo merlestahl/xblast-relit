@@ -326,7 +326,6 @@ CreateExtrasMenu (void *par)
 {
 	MenuClear ();
 
-	// LoadDemoConfig();
 	/* Title */
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Extras Menu"));
 	/* Buttons */

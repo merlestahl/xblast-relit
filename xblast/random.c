@@ -219,8 +219,6 @@ OtherRandom (void)
 int
 GameRandomNumber1 (int maxVal)
 {
-	/* return (int)(GameRandom () % maxVal); */
-	/* fprintf(stderr,"new gamerandom\n"); */
 	return RandomInt (0, maxVal - 1);
 }								/* RandomNumber */
 
@@ -230,8 +228,6 @@ GameRandomNumber1 (int maxVal)
 int
 OtherRandomNumber (int maxVal)
 {
-	/*  return (int) (OtherRandom () % maxVal); */
-	/*  printf("new otherrandom\n"); */
 	return RandomInt (0, maxVal - 1);
 }								/* RandomNumber */
 

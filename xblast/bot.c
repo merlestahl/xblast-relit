@@ -198,7 +198,6 @@ bombe_trouvee_tmp (int x, int y)
 static void
 developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 {
-	// Explosion *p;
 	int i, j;
 
 	if (!InsideMaze (mazex, mazey))
@@ -581,7 +580,6 @@ init_laby_visit (int x, int y)
 		for (mazey = 0; mazey < MAZE_H; mazey++)
 			laby_visit[mazex][mazey] = 0;
 
-/*  memset (&laby_visit, 0, MAZE_W * MAZE_H * sizeof (int));*/
 
 	laby_visit[x][y] = 1;
 }
@@ -983,7 +981,6 @@ souhaite_poser_bombe (BMPlayer * ps)
 	int score;
 	int mazex, mazey;
 	int portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
-	// int j;
 
 	mazex = ps->x / GetBlockWidth();
 	mazey = ps->y / GetBlockHeight() + 1;
@@ -1006,7 +1003,6 @@ souhaite_poser_bombe (BMPlayer * ps)
 	/* Est-il intéressant de poser ? */
 	score = score_explose (mazex, mazey, portee_bombe) + score_tue (mazex, mazey, portee_bombe);
 
-	//  fprintf(stderr," socre expl %i \n",score);
 	if (score < 0)
 		return XBFalse;
 
@@ -1030,10 +1026,8 @@ choix_direction (BMDirection *choix_dir, int *max_perf)
 		/* Ajout d'un petit bonus aléatoire si la case est sûre */
 		if (perf_max[dir] > 10 * LONG_FUSE)
 			perf_max[dir] += (int)(((float)rand () / (RAND_MAX + 1.0)) * (10));	//
-		//  GameRandomNumber1 (10);
 
 		/* Je choisis la destination ayant la meilleure performance */
-		// if(dir==old_dir && dir!=0) perf_max[dir]+=50;
 		if (dir == old_dir && dir == 0)
 			perf_max[dir] -= 100;
 		if (perf_max[dir] > *max_perf) {
@@ -1059,7 +1053,6 @@ choix_direction (BMDirection *choix_dir, int *max_perf)
 		}
 	}
 	for (dir = 0; dir < NB_DIR; dir++) {
-		//    fprintf(stderr,"dir %i prfmax %i olddir %i\n",dir, perf_max[dir],old_dir);
 		if (perf_max[dir] > *max_perf) {
 			*max_perf = perf_max[dir];
 			*choix_dir = dir;
@@ -1141,7 +1134,6 @@ actions (BMPlayer * ps)
 		/*    if (laby_perf[x][y] > duree_meche)
 		   laby_perf[x][y] = duree_meche;
 		   developpe_bombe (portee_bombe, x, y, type_bombe); */
-		//  init_laby_perf_pose (x, y, portee_bombe, duree_meche, type_bombe);
 
 		/* Je cherche les cases les plus sûres, en partant dans toutes les directions */
 		parcours_par_niveau (ps);
@@ -1151,20 +1143,16 @@ actions (BMPlayer * ps)
 				vote_poser = XBTrue;
 				break;
 			}
-			//      fprintf(stderr," perf_max %i ",perf_max[dir]);
 
 		}
-		//    fprintf(stderr," dest %i \n",10 * LONG_FUSE);
 		/* Si oui, je pose... et choisis la direction de départ */
 		if (vote_poser) {
 			choix_direction (&choix_dir, &max_perf);
 			/* Je ne pose pas si j'ai décidé d'aller vers un bonus (risque de mourir) */
 			/* Remarque : méthode provisoire à améliorer... */
 			if (dirige_vers_bonus (x, y, choix_dir)) {
-				//  fprintf(stderr, " go for bonus!\n");
 
 				vote_poser = XBFalse;
-				//  choix_dir = prec_choix_dir;
 			}
 			/*je ne pose pas si il ny a place pour ca (Skywalker) */
 			if (!(ps->remote_control > 0)) {
@@ -1208,7 +1196,6 @@ actions (BMPlayer * ps)
 					vote_poser = XBTrue;
 				}
 			}
-			//  if(
 		}
 	}
 
@@ -1422,7 +1409,6 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 
 	/*  getBonuses (ps);
 	   putBombs (ps);  break the walls ... */
-	/*  randChoice (); */
 
 	for (j = 0; j < NB_DIR; j++)
 		if (vote[j] > max) {

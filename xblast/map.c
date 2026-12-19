@@ -666,7 +666,6 @@ MarkMaze (int x1, int y1, int x2, int y2)
 		else if (y == MAZE_H + max) {
 			for (x = MAX (x1, 0); x <= MIN (x2, STAT_W - 1); x++) {
 				redrawChat |= (1 << x);
-				//  redrawStat[y-MAZE_H] |= (1<<x);
 			}
 			if (MAZE_H == y) {
 				for (x = MAX (x1, 0); x <= MIN (x2, STAT_W - 1); x++) {
@@ -687,7 +686,6 @@ MarkMaze (int x1, int y1, int x2, int y2)
 			for (x = MAX (x1, 0); x <= MIN (x2, STAT_W - 1); x++) {
 				redrawStat[y - MAZE_H] |= (1 << x);
 			}
-			//}
 		}
 	}
 }								/* MarkMaze */
@@ -1001,7 +999,6 @@ CheckBonuses (int x, int y)
 	return ((MazeTile (x, y) == BTBomb)
 			|| (MazeTile (x, y) == BTRange)
 			|| (MazeTile (x, y) == BTSpecial)
-			//  || (maze[x][y]==BTExtra)
 		);
 }
 
@@ -1009,7 +1006,6 @@ BMMapTile
 CheckBonuses2 (int x, int y)
 {
 	return ((MazeTile (x, y) == BTSpecial)
-			//  || (maze[x][y]==BTExtra)
 		);
 }
 
@@ -1146,7 +1142,6 @@ GetExtra (int invincible, int x, int y)
 		extraBlock = 0;
 	}
 
-	//  if((x==1) && (y==4)) { Dbg_Out(" +++++++++++ %i %i \n", maze[x][y], extraBlock);}
 	if (extraBlock != 0) {
 		if (MazeTile (x, y) != BTVoid) {
 			SetMazeBlock (x, y, BTFree);

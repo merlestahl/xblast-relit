@@ -326,7 +326,6 @@ Server_StreamEvent (unsigned clientID, XBServerConstants code)
 		Dbg_Server ("all queued data sent to host #%u\n", clientID);
 		return XBFalse;
 	case XBSC_StreamBusy:
-		/* Dbg_Server("data waits to be sent to host #%u\n", clientID); */
 		return XBFalse;
 	case XBSC_StreamClosed:
 		Dbg_Server ("stream to host #%u fully disconnected\n", clientID);
@@ -771,7 +770,6 @@ Server_ReceivePlayerAction (unsigned id, const PlayerAction * keys)
 	assert (id < MAX_HOSTS);
 	assert (playerAction != NULL);
 
-	/* Dbg_Server("received action from host #%u\n", id); */
 	for (i = 0; i < MAX_PLAYER; i++) {
 		if (keys[i].dir != GoDefault) {
 			playerAction[id][i].dir = keys[i].dir;
@@ -976,7 +974,6 @@ Server_ClearPlayerAction (void)
 			playerAction[id][player].abort = ABORT_NONE;
 		}
 	}
-	/* Dbg_Server("cleared action for all hosts\n"); */
 }								/* Server_ClearPlayerAction */
 
 /*
@@ -1331,7 +1328,6 @@ Server_SendPlayerAction (int gameTime, const PlayerAction * playerAction)
 			D2C_SendPlayerAction (client, gameTime, playerAction);
 		}
 	}
-	/* Dbg_Server("queued actions for gt=%u to hosts\n", gameTime); */
 }								/* Server_SendPlayerAction */
 
 /*

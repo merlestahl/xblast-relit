@@ -818,8 +818,6 @@ DelExplosion (Explosion * ptr)
 
 			ptr->player->sniping = 0;
 			ptr->player->num_extras--;
-			//     ptr->player->x = ptr->x * GetBlockWidth();
-			//  ptr->player->y = (ptr->y-1) * GetBlockHeight();
 		}
 	}
 
@@ -1508,7 +1506,6 @@ StopPlayersBombs (BMPlayer * ps)
 		if (ptr->count < 0) {
 			/* draw a bomb */
 			if (ptr->player == ps) {
-				//  fprintf(stderr," stoping!!!\n");
 
 				ptr->stop = XBTrue;
 				numberOfBombs++;
@@ -2494,7 +2491,6 @@ static XBBool
 SpecialBombScissor (Explosion * ptr)
 {
 	if (ptr->count == -curBombTime) {
-		//fprintf(stderr,"PLACE SCISSOR\n");
 		SpreadExplosion (ptr->x + 1, ptr->y + 1, ptr->range, BMTnormal, 0);
 		SpreadExplosion (ptr->x + 1, ptr->y - 1, ptr->range, BMTnormal, 0);
 		SpreadExplosion (ptr->x + 2, ptr->y + 2, ptr->range, BMTnormal, 0);
@@ -2507,7 +2503,6 @@ static XBBool
 SpecialBombScissor2 (Explosion * ptr)
 {
 	if (ptr->count == -curBombTime) {
-		// fprintf(stderr,"PLACE SCISSOR 2\n");
 		SpreadExplosion (ptr->x - 1, ptr->y + 1, ptr->range, BMTnormal, 0);
 		SpreadExplosion (ptr->x - 1, ptr->y - 1, ptr->range, BMTnormal, 0);
 		SpreadExplosion (ptr->x - 2, ptr->y + 2, ptr->range, BMTnormal, 0);
@@ -2659,7 +2654,6 @@ SpecialBombRingofire (Explosion * ptr)
 		SpreadExplosion (x + 2, y - 1, r, BMTblastnow, 0);
 
 	if (c == (-curBombTime) * 1 / 24) {
-		/*    SpreadExplosion (x, y, 0, BMTblastnow,0); */
 		DelExplosion (ptr);
 		return XBFalse;
 	}
@@ -2726,7 +2720,6 @@ SpecialBombMine (Explosion * ptr)
 		return XBFalse;
 	}
 
-	//ptr->type = BMTnormal;
 
 	return XBTrue;
 }

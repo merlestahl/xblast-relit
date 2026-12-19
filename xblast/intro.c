@@ -73,7 +73,6 @@ static const int audienceSpriteAnime[] = {
 
 /* animation for winner at level end*/
 static int winnerCount;
-//static int     winnerTeam;
 static int winnerNum;
 static Sprite *winnerSprite[MAX_PLAYER];
 

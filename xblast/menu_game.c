@@ -495,8 +495,6 @@ CreateSetupItems (int x, CFGGameSetup * gameSetup, XBBool networkGame)
 					 numWinsList);
 	MenuAddComboInt (x, MENU_ROW (2), 5 * CELL_W, N_("Frame Rate:"), 2 * CELL_W, &gameSetup->frameRate,
 					 frameRateList);
-	//MenuAddComboBool (x, MENU_ROW (3), 5*CELL_W, N_("Random Levels:"),   2*CELL_W, &gameSetup->randomLevels);
-	//MenuAddComboBool (x, MENU_ROW (4), 5*CELL_W, N_("Random Position:"), 2*CELL_W, &gameSetup->randomPlayers);
 	MenuAddComboInt (x, MENU_ROW (3), 5 * CELL_W, N_("Level Order:"), 2 * CELL_W,
 					 &gameSetup->levelOrder, levelOrderList);
 	MenuAddComboInt (x, MENU_ROW (4), 5 * CELL_W, N_("Info screen:"), 2 * CELL_W, &gameSetup->infoTime,

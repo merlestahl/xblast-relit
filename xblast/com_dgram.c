@@ -311,7 +311,6 @@ WriteDgram (XBComm * comm)
 	/* unregister for next socket loop */
 	Socket_UnregisterWrite (CommSocket (comm));
 	/* buffer should be non-NULL, but assert fails occasionally */
-	/* assert(NULL != dComm->snd); */
 	if (NULL != dComm->snd) {
 		/* try to send */
 		if (!Net_SendDatagram (dComm->snd, comm->socket)) {
