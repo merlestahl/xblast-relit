@@ -218,6 +218,7 @@ static const XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
 	SpecialBombPsycho,
 	SpecialBombNormal,			/* search bomb */
 	SpecialBombChangeDirectionAtHalf,
+	SpecialBombNormal,			/* snipe */
 };
 
 /* conversion table for bomb clicks */
