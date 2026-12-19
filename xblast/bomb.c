@@ -218,6 +218,7 @@ static const XBSpecialBombFunc doSpecialBombFunction[NUM_BMT] = {
 	SpecialBombPsycho,
 	SpecialBombNormal,			/* search bomb */
 	SpecialBombChangeDirectionAtHalf,
+	SpecialBombNormal,			/* snipe */
 };
 
 /* conversion table for bomb clicks */
@@ -498,6 +499,8 @@ ParseLevelBombs (const DBSection * section, DBSection * warn)
 	default:
 		break;
 	}
+	/* the players need this before ConfigLevelBombs is called */
+	ChoiceDefaultBomb = defaultBMT;
 	/* Special has default */
 	switch (DB_ConvertEntryInt (section, atomSpecial, &specialBMT, bombTypeTable)) {
 	case DCR_NoSuchEntry:
@@ -655,7 +658,6 @@ ConfigLevelBombs (const DBSection * section)
 	if (gentleNasty != 0) {
 		AddLevelInfo (N_("The Walls launch bombs"));
 	}
-	ChoiceDefaultBomb = defaultBMT;
 	/* that's all */
 }								/* ConfigBombs */
 
@@ -2688,8 +2690,8 @@ SpecialBombMine (Explosion * ptr)
 
 	/* mine is inactive during first 2/3 of normal bomb time */
 	if (c >= (-curBombTime) * 1 / 3) {
-		/* if a player is near : go BOOM ! *//* should be < num_player, but I can't get it ?? */
-		for (player = 0; player < MAX_PLAYER; player++) {
+		/* if a player is near : go BOOM ! */
+		for (player = 0; player < GetNumOfPlayers (); player++) {
 			gridx = (player_stat[player].x + (GetBlockWidth () >> 1)) / GetBlockWidth ();
 			gridy = (player_stat[player].y + (GetBlockHeight () >> 1)) / GetBlockHeight () + 1;
 
