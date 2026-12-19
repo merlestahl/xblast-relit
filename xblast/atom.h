@@ -198,7 +198,7 @@ extern XBAtom atomWallClick;
 extern XBAtom atomWin32;
 extern XBAtom atomWinner;
 extern XBAtom atomWins;
-extern XBAtom atomX11;
+extern XBAtom atomGui;
 extern XBAtom atomXBCCRating;	// XBCC
 extern XBAtom atomXBCCGamesPlayed;
 extern XBAtom atomXBCCRealWins;

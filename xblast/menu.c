@@ -63,14 +63,12 @@ static XBComboEntryList soundModeList[] = {
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
-#ifdef SDL
 /* combo entries for video mode */
 static XBComboEntryList videoModeList[] = {
 	{N_("No"), XBVM_Windowed, NULL, ATOM_INVALID,},
 	{N_("Yes"), XBVM_Full, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
-#endif
 
 static XBComboEntryList centralList[] = {
 	{"xblast.debian.net (default)", 0, NULL, ATOM_INVALID,},
@@ -254,8 +252,6 @@ CreateSoundMenu (void *par)
 	return XBFalse;
 }								/* CreateSoundMenu */
 
-#ifdef SDL
-
 /*
  * save changed video setup
  */
@@ -296,8 +292,6 @@ CreateVideoMenu (void *par)
 
 	return XBFalse;
 }
-
-#endif
 
 /*
  * menu for central setup XBCC 
@@ -382,9 +376,7 @@ CreateOptionsMenu (void *par)
 	MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, N_("Players"), CreatePlayerOptionsMenu, NULL);
 	MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, N_("Controls"), CreateConfigControlMenu, NULL);
 	MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, N_("Sound"), CreateSoundMenu, NULL);
-#ifdef SDL
 	MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, N_("Video"), CreateVideoMenu, NULL);
-#endif
 	MenuAddHButton (MENU_LEFT, MENU_ROW (4), MENU_WIDTH, N_("Central"), CreateDefaultCentralMenu, NULL);	// XBCC
 	/* leave menu */
 	MenuSetAbort (MenuAddHButton

@@ -17,12 +17,12 @@ CFLAGS   ?= -O2 -g
 # The code predates strict aliasing and overflow optimisations. All computers in
 # a network game must calculate identical results, so keep the maths predictable.
 XB_CFLAGS := -std=gnu11 -Wall -fno-strict-aliasing -fwrapv -ffp-contract=off \
-             -DGAME_DATADIR='"$(DATA)"' -Ixblast $(shell pkg-config --cflags x11)
-XB_LIBS   := $(shell pkg-config --libs x11) -lm
+             -DGAME_DATADIR='"$(DATA)"' -Ixblast $(shell pkg-config --cflags sdl2)
+XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
 
-# Shared game code plus the X11 front end. Left out: the Windows and SDL 1 front
-# ends, the old sound server, and files that no build ever used.
-EXCLUDE  := $(wildcard xblast/w32*.c xblast/sdl*.c) xblast/xbsndsrv.c \
+# Shared game code plus the SDL2 front end. Left out: the old front ends, the old
+# sound server, and files that no build ever used.
+EXCLUDE  := $(wildcard xblast/w32*.c xblast/x11*.c xblast/sdl_*.c) xblast/xbsndsrv.c \
             xblast/time.c xblast/randomlib.c xblast/try.c xblast/bad_words.c
 SRC      := $(filter-out $(EXCLUDE),$(wildcard xblast/*.c))
 OBJ      := $(SRC:xblast/%.c=$(BUILD)/obj/%.o)
@@ -52,8 +52,7 @@ run: all
 	$(BIN)
 
 # The tests run the real game without a window and replay recorded rounds.
-TEST_OBJ := $(filter-out $(BUILD)/obj/x11% $(BUILD)/obj/xblast.o,$(OBJ)) \
-            $(BUILD)/obj/posix_socket.o \
+TEST_OBJ := $(filter-out $(BUILD)/obj/sdl2_% $(BUILD)/obj/xblast.o,$(OBJ)) \
             $(addprefix $(BUILD)/obj/test_,main.o null_gui.o replay.o)
 TEST_WRAP := $(addprefix -Wl$(,)--wrap=,GameTurn LevelResult GetNextLevel time)
 

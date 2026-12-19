@@ -203,7 +203,7 @@ XBAtom atomWallClick;
 XBAtom atomWin32;
 XBAtom atomWinner;
 XBAtom atomWins;
-XBAtom atomX11;
+XBAtom atomGui;
 XBAtom atomXBCCRating;			// XBCC
 XBAtom atomXBCCGamesPlayed;		// XBCC
 XBAtom atomXBCCRealWins;		// XBCC
@@ -410,7 +410,7 @@ InitDefaultAtoms (void)
 	atomWin32 = GUI_StringToAtom ("win32");
 	atomWinner = GUI_StringToAtom ("winner");
 	atomWins = GUI_StringToAtom ("wins");
-	atomX11 = GUI_StringToAtom ("x11");
+	atomGui = GUI_StringToAtom ("gui");
 	atomXblast = GUI_StringToAtom ("xblast");
 	atomXBCCRating = GUI_StringToAtom ("XBCCRating");	// XBCC
 	atomXBCCGamesPlayed = GUI_StringToAtom ("XBCCGamesPlayed");

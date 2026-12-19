@@ -13,9 +13,6 @@ static XBKeyboardMode keyboardMode = KB_NONE;
 XBBool GUI_Init (int argc, char *argv[]) { return XBTrue; }
 void GUI_Finish (void) {}
 void GUI_OnQuit (XBQuitFunction quitFunc) {}
-void GUI_LoadConfig (void) {}
-void GUI_SaveConfig (void) {}
-void GUI_FinishConfig (void) {}
 
 /* events */
 void GUI_SetTimer (long msec, XBBool periodic) { timerOn = (msec != 0); }
@@ -52,8 +49,7 @@ void GUI_ShowCursor (XBBool enable) {}
 void GUI_Sync (void) {}
 void GUI_Bell (void) {}
 int GUI_NumJoysticks (void) { return 0; }
-void HandleMenuJoystick (int fd) {}
-void HandleXBlastJoystick (int fd) {}
+void SetupVideo (CFGVideoSetup * video) {}
 
 /* picture */
 void GUI_AddMazeRectangle (int x, int y) {}
@@ -116,4 +112,4 @@ XBBool SND_Unload (SND_Id id) { return XBTrue; }
 void SND_Flush (void) {}
 void SND_Finish (void) {}
 void SND_Beep (void) {}
-void HandleSound (int fd) {}
+

@@ -22,7 +22,16 @@
  */
 
 #include "xblast.h"
-#include "x11_common.h"
+#include "posix_socket.h"
+
+#include <unistd.h>
+#include <signal.h>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <sys/ioctl.h>
+#include <sys/wait.h>
 
 /*
  * local constants
@@ -55,11 +64,8 @@ struct _xb_socket
  * local variables
  */
 static int socketMax = 0;		/* current max */
-static int socketX11 = -1;		/* x11 socket */
-static int socketSnd = -1;		/* sound socket */
 static fd_set socketReadSet;	/* current read set */
 static fd_set socketWriteSet;	/* current write set */
-static fd_set fdJoystickSet;	/* current joystick set */
 
 /* interface list */
 static XBSocketInterface *inter = NULL;
@@ -189,7 +195,6 @@ Socket_Init (void)
 	/* clear fd_Set for sockets */
 	FD_ZERO (&socketReadSet);
 	FD_ZERO (&socketWriteSet);
-	FD_ZERO (&fdJoystickSet);
 	Dbg_Socket ("initializing socket management\n");
 	return XBTrue;
 }								/* Socket_Init */
@@ -927,120 +932,49 @@ Socket_GetInterfaces (size_t * pNum)
 	return NULL;
 }								/* Socket_GetInterfaces */
 
-/*******************
- * special sockets *
- *******************/
-
-/*
- * register a socket as x11
- */
-void
-RegisterDisplay (int fd)
-{
-	if (fd > socketMax) {
-		socketMax = fd;
-	}
-	FD_SET (fd, &socketReadSet);
-	socketX11 = fd;
-	Dbg_Socket ("x11 socket registered as fd=%u\n", fd);
-}								/* RegisterDisplay */
-
-/*
- * register a socket as joystick
- */
-void
-RegisterJoystick (int fd)
-{
-	if (fd > socketMax) {
-		socketMax = fd;
-	}
-	FD_SET (fd, &socketReadSet);
-	FD_SET (fd, &fdJoystickSet);
-	Dbg_Socket ("joystick socket registered as fd=%u\n", fd);
-}								/* RegisterJoystick */
-
-/*
- * register a socket as sound
- */
-void
-RegisterSound (int fd)
-{
-	if (fd > socketMax) {
-		socketMax = fd;
-	}
-	assert (-1 == socketSnd);
-	FD_SET (fd, &socketReadSet);
-	socketSnd = fd;
-	Dbg_Socket ("sound socket registered as fd=%u\n", fd);
-}								/* RegisterSound */
-
-/*
- * unregister sound socket
- */
-void
-UnregisterSound (int fd)
-{
-	if (fd == socketSnd) {
-		FD_CLR (fd, &socketReadSet);
-		socketSnd = -1;
-	}
-	else {
-		return;
-	}
-}								/* UnregisterSound */
-
 /*****************
  * socket events *
  *****************/
 
 /*
- * handle select
+ * check if there is any connection at all
  */
 XBBool
-SelectSockets (XBKeyboardMode kbMode, struct timeval * timeout)
+Socket_IsAnyRegistered (void)
 {
-	XBBool xEvents = XBFalse;
 	int fd;
-	fd_set rdfs;
-	fd_set wrfs;
 
-	/* now poll X11 and other sockets */
-	memcpy (&rdfs, &socketReadSet, sizeof (fd_set));
-	memcpy (&wrfs, &socketWriteSet, sizeof (fd_set));
-	if (select (socketMax + 1, &rdfs, &wrfs, NULL, timeout) > 0) {
-		/* check each socket */
-		for (fd = 0; fd <= socketMax; fd++) {
-			/* socket is readable */
-			if (FD_ISSET (fd, &rdfs)) {
-				if (fd == socketX11) {
-					xEvents = XBTrue;
-				}
-				else if (fd == socketSnd) {
-					HandleSound (fd);
-				}
-				else if (FD_ISSET (fd, &fdJoystickSet)) {
-					switch (kbMode) {
-					case KB_XBLAST:
-						HandleXBlastJoystick (fd);
-						break;
-					case KB_MENU:
-						HandleMenuJoystick (fd);
-						break;
-					default:
-						break;
-					}
-				}
-				else {
-					CommReadable (fd);
-				}
-			}
-			if (FD_ISSET (fd, &wrfs)) {
-				CommWriteable (fd);
-			}
+	for (fd = 0; fd <= socketMax; fd++) {
+		if (FD_ISSET (fd, &socketReadSet) || FD_ISSET (fd, &socketWriteSet)) {
+			return XBTrue;
 		}
 	}
-	return xEvents;
-}
+	return XBFalse;
+}								/* Socket_IsAnyRegistered */
+
+/*
+ * handle everything that has arrived or can be sent now, do not wait
+ */
+void
+Socket_HandleAll (void)
+{
+	int fd;
+	fd_set rdfs = socketReadSet;
+	fd_set wrfs = socketWriteSet;
+	struct timeval timeout = { 0, 0 };
+
+	if (select (socketMax + 1, &rdfs, &wrfs, NULL, &timeout) <= 0) {
+		return;
+	}
+	for (fd = 0; fd <= socketMax; fd++) {
+		if (FD_ISSET (fd, &rdfs)) {
+			CommReadable (fd);
+		}
+		if (FD_ISSET (fd, &wrfs)) {
+			CommWriteable (fd);
+		}
+	}
+}								/* Socket_HandleAll */
 
 /*
  * end of file posix_socket.c
