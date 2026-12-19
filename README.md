@@ -7,22 +7,46 @@ on current Linux systems, and keeps the original look.
 
 ## Status
 
-Work in progress. Local matches work on Ubuntu 24.04, with sound and gamepads,
-for up to six players and bots. Network matches work between several copies on
+Work in progress. Local matches work, with sound and gamepads, for up to six
+players and bots. The game is built, installed and tested automatically on Ubuntu
+22.04 and 24.04, Debian 12 and 13, and Fedora 43 and 44. Network matches work between several copies on
 one computer; a test with two computers is still to come.
 
 - [x] Build with a current compiler
 - [x] Automatic tests that the game rules stay the same
 - [x] New SDL2 front end: resizable window, fullscreen, sound, Wayland
 - [ ] Easy play on the same Wi-Fi/LAN
-- [ ] `.deb` package
+- [x] Packages for Ubuntu, Debian and Fedora
 
-## Build and run
+## Install
+
+On Ubuntu and Debian:
 
 ```bash
-sudo apt install build-essential pkg-config libsdl2-dev
-make run
+sudo apt install build-essential git pkg-config libsdl2-dev
+git clone https://github.com/merlestahl/xblast-relit
+cd xblast-relit
+make deb
+sudo apt install ./build/xblast-relit_*.deb
 ```
+
+On Fedora:
+
+```bash
+sudo dnf install gcc git make rpm-build SDL2-devel
+git clone https://github.com/merlestahl/xblast-relit
+cd xblast-relit
+make rpm
+sudo dnf install ./build/x86_64/xblast-relit-*.rpm
+```
+
+**XBlast Relit** is then in the menu with the other applications. The package in
+`build/` can be copied to other computers with the same or a newer system; they
+do not need the tools in the first line.
+
+To try the game without installing it, use `make run`.
+
+## Play
 
 In the menus, move with the arrow keys and choose with Return or Space. Alex and
 Olaf are already set up to share one keyboard, so **Start Local Game** and
@@ -49,6 +73,15 @@ Up to four gamepads can be plugged in at any time. Move with the cross or the le
 stick, A drops a bomb, B, X or Y use the special, and Start pauses. Choose who
 plays with which gamepad in the menu before a match.
 
+### Bots
+
+Set **Maximum bots** before you start a match. Bots fill the free places, up to
+six players in total. In a network game every computer can bring its own bots, but
+they take places that other players could need.
+
+During a match, F5 (right keyboard) or 3 (left keyboard) lets a bot play for you,
+until you press a key again.
+
 ## Play over the network
 
 All computers need to be in the same Wi-Fi or LAN and run the same version.
@@ -67,13 +100,17 @@ If the list stays empty, choose **Connect ...** instead and enter the IP address
 of the host, which `hostname -I` shows there. Some guest Wi-Fi networks do not let
 computers talk to each other at all; use another network then.
 
-Ubuntu and Debian do not block anything by default. If a firewall is active on the
+Ubuntu and Debian do not block anything by default, and neither does Fedora
+Workstation for these ports. If a firewall is active on the
 host, set **Use fixed UDP-ports** to "yes" when hosting and open these ports:
 
 ```bash
 sudo ufw allow 16168/tcp
 sudo ufw allow 16168:16173/udp
 ```
+
+On Fedora, use `sudo firewall-cmd --add-port=16168/tcp --add-port=16168-16173/udp`
+instead; this lasts until the next restart.
 
 A firewall on a guest can keep the list empty, but **Connect ...** still works.
 
