@@ -297,9 +297,7 @@ GameEvent (XBEventCode waitCode, XBEventData * data)
 					break;
 				case XBGK_STOP_ALL:
 					Player_ActivateBot (ps, XBFalse);
-					if (useStopKey[code]) {
-						actionTable[code]->dir = GoStop;
-					}
+					actionTable[code]->dir = GoStop;
 					break;
 				case XBGK_STOP_UP:
 				case XBGK_STOP_DOWN:
