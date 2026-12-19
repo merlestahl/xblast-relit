@@ -516,10 +516,8 @@ RetrieveGameConfig (XBAtom atom)
 {
 	int i;
 	int j;
-	int numJoy;
 	CFGGamePlayers gamePlayers;
 
-	numJoy = GUI_NumJoysticks ();
 	/* load game configs */
 	(void)RetrieveGameSetup (CT_Local, atom, &gameSetup);
 	(void)RetrieveGamePlayers (CT_Local, atom, &gamePlayers);

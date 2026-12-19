@@ -505,7 +505,7 @@ void
 RunServerGame (void)
 {
 	const DBRoot *level;
-	int lastTeam, winner, maxNumWins;
+	int lastTeam, maxNumWins;
 	int i;
 
 	/* get setup */
@@ -528,7 +528,6 @@ RunServerGame (void)
 
 	/* local data */
 	maxNumWins = 0;
-	winner = -1;
 	numActive = 0;
 	teamActive = 0;
 	away = Player_CheckLocalBot ();
@@ -573,7 +572,6 @@ RunServerGame (void)
 		for (i = 0; i < serverGame.players.num; i++) {
 			if (player_stat[i].victories > maxNumWins) {
 				maxNumWins = player_stat[i].victories;
-				winner = i;
 			}
 		}
 		/* wait for clients to reach level end */
@@ -603,13 +601,13 @@ RunServerGame (void)
 	} while (numActive > 1 && teamActive > 1 && maxNumWins < serverGame.setup.numWins);
 	/* and the winner is ... */
 	if (maxNumWins >= serverGame.setup.numWins) {
-		Dbg_Game ("team #%i won the game!\n", winner);
+		Dbg_Game ("team #%i won the game!\n", lastTeam);
 		/* determine and show winner */
 		InitWinner (serverGame.players.num);
 		ShowWinner (lastTeam, serverGame.players.num, player_stat);
 	}
 	else {
-		Dbg_Game ("game finished, too few players - current winner %i\n", winner);
+		Dbg_Game ("game finished, too few players\n");
 		GUI_ErrorMessage ("Not enough players/teams left in the game");
 	}
   Exit:

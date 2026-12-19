@@ -126,6 +126,7 @@ CreateDemoList (size_t * num)
 		return NULL;
 	}
 	list = calloc (*num, sizeof (CFGDemoEntry));
+	assert (NULL != list);
 	/* build list */
 	for (i = 0, j = 0; i < *num; i++) {
 		atom = DB_IndexSection (dbList, i);

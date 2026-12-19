@@ -44,7 +44,7 @@ static CFGGame defaultGame = {
 	 XBTM_None,					/* no team game */
 	 0,							/* maximum number of bots */
 	 XBFalse,					/* beep */
-	 XBFalse,					/* Music */
+	 SND_BAD,					/* Music: none */
 	 2,							/* number of rec lives (of valid if 1. XBTrue) */
 	 1,							/* mask bytes for dgram */
 	 },

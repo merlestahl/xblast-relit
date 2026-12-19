@@ -36,23 +36,20 @@ ReadStream (XBComm * comm)
 	XBTelegram *tele;
 	XBCommResult cResult;
 	XBCommStream *stream = (XBCommStream *) comm;
-	int fd;
 	assert (NULL != stream);
-	/* get file descriptor for debug output */
-	fd = Socket_Fd (stream->comm.socket);
 	/* read data into queue */
 	result = Net_Receive (stream->rcvQueue, stream->comm.socket);
 	if (stream->prepFinish) {
 		/* reading while waiting for eof */
 		switch (result) {
 		case XBT_R_EndOfFile:
-			Dbg_Stream ("expected end of file on fd=%u\n", fd);
+			Dbg_Stream ("expected end of file on fd=%u\n", Socket_Fd (stream->comm.socket));
 			break;
 		case XBT_R_IOError:
-			Dbg_Stream ("read error on fd=%u while waiting for eof\n", fd);
+			Dbg_Stream ("read error on fd=%u while waiting for eof\n", Socket_Fd (stream->comm.socket));
 			break;
 		default:
-			Dbg_Stream ("successful read on fd=%u while waiting for eof\n", fd);
+			Dbg_Stream ("successful read on fd=%u while waiting for eof\n", Socket_Fd (stream->comm.socket));
 			break;
 		}
 		/* only stream remains to be removed, sends close to parent layer */
@@ -63,23 +60,23 @@ ReadStream (XBComm * comm)
 		/* active mode */
 		switch (result) {
 		case XBT_R_EndOfFile:
-			Dbg_Stream ("unexpected end of file on fd=%u\n", fd);
+			Dbg_Stream ("unexpected end of file on fd=%u\n", Socket_Fd (stream->comm.socket));
 			/* eof event to parent layer */
 			(void)(*stream->eventFunc) (stream, XBST_EOF);
 			return XCR_Finished;
 		case XBT_R_IOError:
-			Dbg_Stream ("read error on fd=%u\n", fd);
+			Dbg_Stream ("read error on fd=%u\n", Socket_Fd (stream->comm.socket));
 			/* state change to parent layer */
 			assert (stream->eventFunc != NULL);
 			(void)(*stream->eventFunc) (stream, XBST_IOREAD);
 			return XCR_Error;
 		case XBT_R_TeleError:
-			Dbg_Stream ("invalid telegram on fd=%u\n", fd);
+			Dbg_Stream ("invalid telegram on fd=%u\n", Socket_Fd (stream->comm.socket));
 			assert (stream->eventFunc != NULL);
 			(void)(*stream->eventFunc) (stream, XBST_IOREAD);
 			return XCR_Error;
 		default:
-			Dbg_Stream ("successful read on fd=%u\n", fd);
+			Dbg_Stream ("successful read on fd=%u\n", Socket_Fd (stream->comm.socket));
 		}
 	}
 	/* data in rcv queue, handle as much as possible */
@@ -100,7 +97,7 @@ ReadStream (XBComm * comm)
 		}
 		/* return if handling fails, otherwise continue */
 		if (cResult != XCR_OK) {
-			Dbg_Stream ("parse error on fd=%u, shutting down\n", fd);
+			Dbg_Stream ("parse error on fd=%u, shutting down\n", Socket_Fd (stream->comm.socket));
 			return cResult;
 		}
 	}
@@ -115,15 +112,12 @@ WriteStream (XBComm * comm)
 {
 	XBTeleResult result;
 	XBCommStream *stream = (XBCommStream *) comm;
-	unsigned fd;
 	assert (NULL != stream);
-	/* get file descriptor for debug output */
-	fd = Socket_Fd (stream->comm.socket);
 	/* send top element of send queue */
 	result = Net_Send (stream->sndQueue, stream->comm.socket);
 	switch (result) {
 	case XBT_R_Complete:		/* queue has been emptied */
-		Dbg_Stream ("sent all telegrams on fd=%u\n", fd);
+		Dbg_Stream ("sent all telegrams on fd=%u\n", Socket_Fd (stream->comm.socket));
 		/* no more writing needed */
 		Socket_UnregisterWrite (CommSocket (&stream->comm));
 		/* state change to parent layer */
@@ -136,7 +130,7 @@ WriteStream (XBComm * comm)
 		}
 		return XCR_OK;
 	case XBT_R_IOError:		/* error while sending telegram */
-		Dbg_Stream ("i/o-error write to fd=%u, shutting down\n", fd);
+		Dbg_Stream ("i/o-error write to fd=%u, shutting down\n", Socket_Fd (stream->comm.socket));
 		if (stream->prepFinish) {
 			/* already disconnected, the place may belong to somebody else by now */
 			Stream_CommFinish (stream);
@@ -148,7 +142,7 @@ WriteStream (XBComm * comm)
 		/* return error, deletes XBComm */
 		return XCR_Error;
 	default:					/* anything else */
-		Dbg_Stream ("partial send on fd=%u\n", fd);
+		Dbg_Stream ("partial send on fd=%u\n", Socket_Fd (stream->comm.socket));
 		/* state to parent layer */
 		assert (stream->eventFunc != NULL);
 		(void)(*stream->eventFunc) (stream, XBST_BUSY);

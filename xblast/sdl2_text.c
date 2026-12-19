@@ -360,7 +360,7 @@ GUI_DrawPolygon (int x, int y, int w, int h, int lw, const BMPoint * points, int
 	double length, scale, side;
 	int i, j;
 
-	assert (npoints <= MAX_POINTS);
+	assert (npoints > 0 && npoints <= MAX_POINTS);
 	for (i = 0; i < npoints; i++) {
 		p[i].x = (int)(x + w * points[i].x);
 		p[i].y = (int)(y + h * points[i].y);

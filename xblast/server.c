@@ -690,7 +690,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 			}
 		}
 		Dbg_Server ("changed to chaos mode!\n");
-		cfgGame.setup.teamMode = XBFalse;
+		cfgGame.setup.teamMode = XBTM_None;
 		return;
 	}
 	/* check for change to team mode */
@@ -704,7 +704,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 			}
 		}
 		Dbg_Server ("changed to team mode!\n");
-		cfgGame.setup.teamMode = XBTrue;
+		cfgGame.setup.teamMode = XBTM_Team;
 		return;
 	}
 	/* no team mode change */

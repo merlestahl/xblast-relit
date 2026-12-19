@@ -584,10 +584,6 @@ init_laby_visit (int x, int y)
 	laby_visit[x][y] = 1;
 }
 
-static BMDirection turn_clockwise[MAX_DIR] = {
-	GoStop, GoRight, GoUp, GoLeft, GoDown, GoDefault
-};
-
 static BMDirection turn_anticlockwise[MAX_DIR] = {
 	GoStop, GoLeft, GoDown, GoRight, GoUp, GoDefault
 };
@@ -693,11 +689,6 @@ calc_laby_perf (void)
 					developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
 					bombes_tmp[i].range = -1;
 				}
-				else if (doBombClick == BombClickContact) {
-					p->dir = turn_clockwise[p->dir];
-					p->dx = 0;
-					p->dy = 0;
-				}
 				else if (doBombClick == BombClickAnticlockwise) {
 					p->dir = turn_anticlockwise[p->dir];
 					p->dx = 0;
@@ -733,11 +724,6 @@ calc_laby_perf (void)
 						laby_perf[p->x][p->y] = -p->count;
 					developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
 					bombes_tmp[i].range = -1;
-				}
-				else if (doWallClick == BombClickContact) {
-					p->dir = turn_clockwise[p->dir];
-					p->dx = 0;
-					p->dy = 0;
 				}
 				else if (doWallClick == BombClickAnticlockwise) {
 					p->dir = turn_anticlockwise[p->dir];
@@ -785,11 +771,6 @@ calc_laby_perf (void)
 							laby_perf[p->x][p->y] = -p->count;
 						developpe_bombe_tmp (p->range, p->x, p->y, p->type, -p->count);
 						bombes_tmp[i].range = -1;
-					}
-					else if (doPlayerClick == BombClickContact) {
-						p->dir = turn_clockwise[p->dir];
-						p->dx = 0;
-						p->dy = 0;
 					}
 					else if (doPlayerClick == BombClickAnticlockwise) {
 						p->dir = turn_anticlockwise[p->dir];
@@ -1105,14 +1086,12 @@ actions (BMPlayer * ps)
 	static int olddx = 0, olddy = 0;
 	BMDirection dir;
 	int max_perf;
-	BMDirection choix_dir, prec_choix_dir;
+	BMDirection choix_dir;
 	int x, y;
-	int duree_meche, portee_bombe, type_bombe;
+	int duree_meche;
 
 	x = ps->x / GetBlockWidth();
 	y = ps->y / GetBlockHeight() + 1;
-  	portee_bombe = (ps->illness == IllMini) ? 1 : ps->range;
-	type_bombe = BMTdefault;
 	def_score_extra (ps);
 
 	/* Remplissage du tableau my_maze */
@@ -1123,18 +1102,12 @@ actions (BMPlayer * ps)
 
 	/* Choix de la meilleure direction */
 	choix_direction (&choix_dir, &max_perf);
-	prec_choix_dir = choix_dir;
 
 	/* Et si j'essayais de poser une tit' bombe ? */
 	vote_poser = XBFalse;
 	if (souhaite_poser_bombe (ps)) {
 		/* Calcul de la durée de mèche */
 		duree_meche = curBombTime;
-		/* Calcul des effets de l'explosion de cette bombe */
-		/*    if (laby_perf[x][y] > duree_meche)
-		   laby_perf[x][y] = duree_meche;
-		   developpe_bombe (portee_bombe, x, y, type_bombe); */
-
 		/* Je cherche les cases les plus sûres, en partant dans toutes les directions */
 		parcours_par_niveau (ps);
 		/* Est-ce que poser me laisse la vie sauve ? */

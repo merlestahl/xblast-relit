@@ -759,16 +759,17 @@ EditEvent (XBEventCode event, XBEventData data)
 	switch (event) {
 	case XBE_RMOUSE_2:
 		SetOldBlock ();
+		/* FALLTHRU */
 	case XBE_RMOUSE_1:
 	case XBE_RMOUSE_3:
 		setPressed = 0;
 		break;
 	case XBE_MOUSE_2:
 		SetToBlockFree ();
+		/* FALLTHRU */
 	case XBE_MOUSE_1:
 	case XBE_MOUSE_3:
 		setPressed = 1;
-		fprintf (stderr, "mouse 1/3 pressed on  %i %i \n", data.pos.x, data.pos.y);
 		SetEditMapBlock (data.pos.x, data.pos.y);
 		return XBFalse;			/* pass mouse buttons on to default */
 		/* mouse motion event */

@@ -1944,6 +1944,7 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 	MarkMazeTile (x, y);
 	/* alloc data */
 	newExpl = (Explosion *) calloc (1, sizeof (Explosion));
+	assert (newExpl != NULL);
 	/* put in lookup map */
 	SetBombAt (x, y, newExpl);
 	/* put in explosion list */
