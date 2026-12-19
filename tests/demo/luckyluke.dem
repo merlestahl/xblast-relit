@@ -1,0 +1,89 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10025500006 ; Sun Sep 11 23:06:46 2287
+randomSeed=1435565413
+level=luckyluke
+numFrames=171
+numPlayers=3
+
+[frames]
+158=00 00 01 
+149=00 00 04 
+144=08 00 00 
+143=08 00 00 
+142=08 00 00 
+141=08 00 0D 
+140=08 00 00 
+139=08 08 00 
+138=08 08 00 
+137=08 08 00 
+136=05 08 00 
+135=00 08 00 
+134=00 08 00 
+133=00 08 0D 
+132=00 08 00 
+130=0B 00 00 
+125=00 00 0C 
+117=00 00 0D 
+109=00 00 04 
+108=00 00 0C 
+100=00 00 0B 
+92=00 00 0B 
+83=00 00 0C 
+74=00 00 0B 
+66=00 00 0C 
+58=00 00 0C 
+50=00 00 0B 
+42=00 00 0B 
+35=01 00 00 
+34=00 00 0A 
+26=0A 00 0A 
+18=04 0C 02 
+10=0B 05 0A 
+1=0B 05 0A 
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -1,0 +1,83 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10040500020 ; Sat Mar  3 12:47:00 2288
+randomSeed=1450565427
+level=epfltest
+numFrames=75
+numPlayers=3
+
+[frames]
+74=08 00 04 
+73=08 00 04 
+72=08 08 04 
+71=08 08 04 
+70=08 08 04 
+69=08 08 04 
+68=08 08 04 
+67=08 08 00 
+66=00 08 00 
+65=00 08 00 
+63=04 00 00 
+61=04 04 00 
+60=00 00 04 
+59=00 04 00 
+58=00 00 04 
+53=02 00 00 
+51=00 0A 00 
+49=00 00 02 
+47=00 00 01 
+45=03 00 00 
+43=00 03 00 
+39=00 00 03 
+37=04 00 03 
+34=00 0A 00 
+29=0D 01 0D 
+21=04 01 02 
+13=04 0B 05 
+4=0C 0B 0A 
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

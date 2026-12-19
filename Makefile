@@ -2,10 +2,12 @@
 #
 #   make          build the game
 #   make run      build and start it
+#   make test     check that the game rules are unchanged
 #   make clean    remove everything that was built
 #
 # Everything generated goes to build/, the source folders stay clean.
 
+, := ,
 BUILD    := build
 DATA     := $(abspath $(BUILD))/data
 BIN      := $(BUILD)/xblast
@@ -25,7 +27,7 @@ EXCLUDE  := $(wildcard xblast/w32*.c xblast/sdl*.c) xblast/xbsndsrv.c \
 SRC      := $(filter-out $(EXCLUDE),$(wildcard xblast/*.c))
 OBJ      := $(SRC:xblast/%.c=$(BUILD)/obj/%.o)
 
-.PHONY: all run data clean
+.PHONY: all run test data clean
 all: $(BIN) data
 
 $(BIN): $(OBJ)
@@ -48,7 +50,31 @@ $(DATA)/.stamp: Makefile
 run: all
 	$(BIN)
 
+# The tests run the real game without a window and replay recorded rounds.
+TEST_OBJ := $(filter-out $(BUILD)/obj/x11% $(BUILD)/obj/xblast.o,$(OBJ)) \
+            $(BUILD)/obj/x11_atom.o $(BUILD)/obj/x11_socket.o \
+            $(addprefix $(BUILD)/obj/test_,main.o null_gui.o replay.o)
+TEST_WRAP := $(addprefix -Wl$(,)--wrap=,GameTurn LevelResult GetNextLevel time)
+
+$(BUILD)/xblast-replay: $(TEST_OBJ)
+	$(CC) $(CFLAGS) $(LDFLAGS) $(TEST_WRAP) -o $@ $^ $(XB_LIBS)
+
+$(BUILD)/obj/test_main.o: xblast/xblast.c Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(XB_CFLAGS) $(CFLAGS) -Dmain=XBlastMain -MMD -MP -c -o $@ $<
+
+$(BUILD)/obj/test_%.o: tests/%.c Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(XB_CFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+
+test: $(BUILD)/xblast-replay data
+	@mkdir -p $(BUILD)/test-home
+	@cd tests && HOME=$(abspath $(BUILD))/test-home $(abspath $<) play demo/*.dem \
+		> $(abspath $(BUILD))/replay.txt
+	@diff tests/expected.txt $(BUILD)/replay.txt && \
+		echo "All $$(wc -l < tests/expected.txt) recorded rounds play exactly as expected."
+
 clean:
 	rm -rf $(BUILD)
 
--include $(OBJ:.o=.d)
+-include $(OBJ:.o=.d) $(TEST_OBJ:.o=.d)

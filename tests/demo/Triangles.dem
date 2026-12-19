@@ -1,0 +1,122 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10058500024 ; Thu Sep 27 21:47:04 2288
+randomSeed=1468565431
+level=Triangles
+numFrames=86
+numPlayers=5
+
+[frames]
+84=08 00 00 08 00 
+83=08 00 00 08 00 
+82=08 08 00 08 00 
+81=08 08 00 08 00 
+80=08 08 08 08 08 
+79=08 08 08 08 08 
+78=00 08 08 08 08 
+77=00 08 08 08 08 
+76=00 08 08 00 08 
+75=00 08 08 00 08 
+74=00 00 08 00 08 
+73=05 00 08 00 08 
+72=00 00 00 0C 00 
+70=13 00 00 00 00 
+64=00 04 00 03 00 
+63=00 00 00 0B 05 
+59=00 00 00 00 02 
+57=00 00 00 00 05 
+56=00 0D 00 00 00 
+54=01 00 00 00 00 
+53=00 00 00 02 00 
+49=00 00 00 00 0C 
+48=00 0A 00 00 04 
+46=0A 00 00 00 00 
+45=00 00 00 05 00 
+43=00 00 00 0D 00 
+40=00 0A 00 00 0A 
+39=00 00 00 00 03 
+38=05 00 00 00 00 
+35=00 00 00 03 00 
+32=00 05 00 00 00 
+29=0D 00 00 00 03 
+27=00 00 00 03 00 
+25=00 00 00 03 00 
+23=00 04 00 05 00 
+21=0A 00 00 0B 0A 
+18=00 00 04 00 00 
+13=0A 04 0D 0D 0A 
+4=0D 0D 0A 04 0B 
+
+[player5]
+name=Rodi
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#88b888
+handsFeet=#208820
+armsLegs=#c85858
+body=#f80000
+face=#f8a078
+helmet=#f80000
+shape=normal
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

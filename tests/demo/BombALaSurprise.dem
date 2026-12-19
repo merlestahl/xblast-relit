@@ -1,0 +1,96 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10114000004 ; Wed Jul  2 06:26:44 2290
+randomSeed=1524065411
+level=BombALaSurprise
+numFrames=175
+numPlayers=2
+
+[frames]
+174=00 08 
+173=00 08 
+172=00 08 
+171=00 08 
+170=00 08 
+169=00 08 
+168=00 08 
+167=00 08 
+166=00 04 
+162=04 00 
+160=00 03 
+156=03 00 
+155=00 04 
+151=02 00 
+146=00 05 
+142=05 00 
+138=00 04 
+134=04 00 
+132=00 03 
+128=03 00 
+127=00 04 
+123=04 00 
+119=00 05 
+117=00 05 
+115=05 00 
+109=00 03 
+107=05 00 
+105=05 00 
+100=00 0B 
+98=00 01 
+96=03 00 
+90=00 01 
+88=01 00 
+82=00 03 
+79=05 00 
+78=01 00 
+74=00 03 
+70=01 00 
+65=00 03 
+62=03 00 
+57=00 02 
+54=04 00 
+49=00 03 
+48=00 03 
+46=05 00 
+40=00 02 
+39=00 03 
+37=02 00 
+31=00 04 
+30=00 04 
+29=04 00 
+22=00 03 
+21=04 03 
+13=04 04 
+4=0C 0C 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

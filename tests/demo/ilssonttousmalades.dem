@@ -1,0 +1,70 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10031500008 ; Sun Nov 20 08:46:48 2287
+randomSeed=1441565415
+level=ilssonttousmalades
+numFrames=78
+numPlayers=2
+
+[frames]
+72=08 08 
+71=08 08 
+70=08 0C 
+69=08 00 
+68=08 00 
+67=08 00 
+66=08 00 
+65=08 00 
+61=03 03 
+58=10 10 
+55=10 10 
+54=00 11 
+52=10 00 
+49=10 00 
+46=10 11 
+43=10 00 
+42=11 00 
+37=00 12 
+34=11 10 
+31=00 10 
+28=00 10 
+25=13 10 
+22=10 10 
+19=10 10 
+18=00 11 
+16=10 00 
+13=10 00 
+10=11 11 
+1=0A 0C 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

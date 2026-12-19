@@ -1,0 +1,54 @@
+[info]
+winner=1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10106500024 ; Sun Apr  6 11:07:04 2290
+randomSeed=1516565431
+level=DeepForest
+numFrames=1458
+numPlayers=2
+
+[frames]
+1457=00 08 
+1456=00 08 
+1455=00 08 
+1454=00 08 
+1453=00 08 
+1452=00 08 
+1451=00 08 
+1450=00 08 
+1447=00 08 
+1444=00 08 
+1441=00 08 
+1438=00 08 
+1435=00 08 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

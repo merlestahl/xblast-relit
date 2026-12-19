@@ -1,0 +1,138 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10103500024 ; Sun Mar  2 16:47:04 2290
+randomSeed=1513565431
+level=DoomedToBomb
+numFrames=98
+numPlayers=5
+
+[frames]
+97=05 04 03 00 04 
+96=05 01 08 08 08 
+95=05 01 08 08 08 
+94=05 01 0B 08 02 
+93=05 01 08 08 08 
+92=05 01 08 08 08 
+91=03 01 03 08 00 
+90=05 00 08 08 01 
+89=05 00 00 08 00 
+88=05 00 00 00 00 
+87=05 00 00 00 00 
+86=05 00 00 00 00 
+85=05 00 00 00 00 
+84=05 00 00 00 00 
+83=03 0C 00 0B 00 
+82=03 00 00 00 03 
+81=03 00 00 00 00 
+80=03 00 00 00 00 
+79=03 00 00 00 00 
+78=02 00 01 00 00 
+77=0A 00 00 00 00 
+76=02 00 00 00 00 
+75=02 04 00 00 00 
+74=03 00 05 04 00 
+73=03 04 00 00 0C 
+72=00 00 03 00 01 
+66=00 00 00 01 00 
+65=01 02 00 00 00 
+64=00 00 03 00 03 
+62=00 00 00 00 02 
+58=00 00 00 02 00 
+57=05 02 00 00 00 
+56=00 00 02 00 00 
+53=00 00 00 00 04 
+50=00 00 00 02 00 
+49=05 02 00 00 00 
+48=00 00 05 00 00 
+47=05 00 00 00 00 
+46=00 00 05 00 00 
+45=00 00 03 00 03 
+42=00 00 00 02 00 
+41=00 02 00 00 00 
+40=00 00 00 02 00 
+38=03 00 00 00 00 
+37=00 00 02 00 02 
+35=00 00 00 00 02 
+33=00 00 00 00 04 
+32=00 02 00 04 00 
+31=00 00 00 00 02 
+30=04 00 00 04 00 
+29=00 00 03 00 04 
+22=03 04 00 02 00 
+21=00 00 03 00 02 
+13=03 0B 03 02 02 
+4=0A 04 0B 0B 0A 
+
+[player5]
+name=Rodi
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#88b888
+handsFeet=#208820
+armsLegs=#c85858
+body=#f80000
+face=#f8a078
+helmet=#f80000
+shape=normal
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

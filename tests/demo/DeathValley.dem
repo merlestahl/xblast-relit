@@ -1,0 +1,72 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10106500026 ; Sun Apr  6 11:07:06 2290
+randomSeed=1516565433
+level=DeathValley
+numFrames=1506
+numPlayers=2
+
+[frames]
+1505=08 08 
+1504=08 08 
+1503=08 08 
+1502=08 08 
+1501=08 08 
+1500=08 08 
+1499=08 08 
+1498=08 08 
+1497=08 08 
+1496=08 08 
+1495=08 08 
+100=04 00 
+95=00 01 
+91=05 00 
+86=00 05 
+85=01 00 
+78=00 02 
+77=01 00 
+70=00 0A 
+69=0B 00 
+62=00 02 
+61=03 00 
+60=0B 0B 
+52=11 0D 
+43=0D 0C 
+35=11 11 
+27=0B 0D 
+19=02 10 
+18=02 0A 
+10=11 11 
+1=0C 0C 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

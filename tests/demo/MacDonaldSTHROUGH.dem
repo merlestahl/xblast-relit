@@ -1,0 +1,95 @@
+[info]
+winner=2
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10084000030 ; Sat Jul 20 01:07:10 2289
+randomSeed=1494065437
+level=MacDonaldSTHROUGH
+numFrames=163
+numPlayers=2
+
+[frames]
+160=00 01 
+156=00 05 
+151=00 04 
+150=00 01 
+146=00 02 
+142=08 02 
+141=08 00 
+140=08 00 
+139=08 00 
+138=08 03 
+137=08 00 
+136=08 00 
+135=08 00 
+134=00 02 
+133=04 00 
+130=00 02 
+129=00 0A 
+126=05 00 
+125=00 0B 
+121=0A 0B 
+117=05 0A 
+113=0D 03 
+109=04 02 
+105=0C 02 
+100=0B 05 
+72=01 00 
+69=00 01 
+68=01 00 
+65=00 01 
+64=03 00 
+61=00 05 
+60=0C 00 
+57=00 05 
+56=03 00 
+53=00 04 
+52=03 00 
+49=00 04 
+48=03 00 
+45=00 04 
+44=0B 00 
+41=00 04 
+40=03 00 
+37=00 05 
+36=03 00 
+32=0A 04 
+28=0A 0B 
+24=02 0B 
+20=02 0C 
+18=0D 00 
+16=00 03 
+14=03 0B 
+10=03 05 
+6=03 05 
+1=0B 05 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -1,0 +1,71 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10084000026 ; Sat Jul 20 01:07:06 2289
+randomSeed=1494065433
+level=Masquerade
+numFrames=92
+numPlayers=2
+
+[frames]
+91=0C 02 
+88=0C 00 
+85=0C 00 
+83=00 01 
+82=0C 00 
+81=08 00 
+80=08 00 
+79=0C 00 
+78=08 00 
+77=08 00 
+75=08 05 
+74=08 00 
+73=00 05 
+71=01 00 
+64=00 03 
+63=03 00 
+61=03 00 
+55=00 04 
+52=05 00 
+49=01 00 
+46=00 02 
+40=02 00 
+38=00 05 
+31=04 00 
+30=01 00 
+29=00 0D 
+22=03 00 
+21=00 0C 
+13=0B 0C 
+4=0A 03 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -11,7 +11,7 @@ Work in progress. The original X11 version builds and runs again on
 Ubuntu 24.04, including local matches against bots.
 
 - [x] Build with a current compiler
-- [ ] Automatic tests that the game rules stay the same
+- [x] Automatic tests that the game rules stay the same
 - [ ] New SDL2 front end: resizable window, fullscreen, sound, Wayland
 - [ ] Easy play on the same Wi-Fi/LAN
 - [ ] `.deb` package
@@ -42,6 +42,18 @@ stored in `~/.xblast-relit`.
 Players stop when you release the key. For the classic feel, where players keep
 walking until you press Stop, turn on **Use stop key** for a player under
 **Options → Players**. Keys can be changed under **Options → Controls**.
+
+## Tests
+
+`make test` replays recorded rounds without a window and checks every step
+against `tests/expected.txt`. It takes less than a second.
+
+The recordings in `tests/demo` were played by bots. Together they use every
+setting that occurs in at least three levels. If a rule is changed on purpose,
+check the differences and copy `build/replay.txt` to `tests/expected.txt`.
+
+More rounds can be recorded with `build/xblast-replay record`, or in the game
+with the option "Record Demo".
 
 ## Ideas for later
 

@@ -1,0 +1,82 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10114000030 ; Wed Jul  2 06:27:10 2290
+randomSeed=1524065437
+level=BiggerThanOthers
+numFrames=179
+numPlayers=2
+
+[frames]
+175=00 08 
+174=00 08 
+173=00 08 
+172=00 08 
+170=08 00 
+169=08 0B 
+168=08 00 
+166=05 00 
+157=02 00 
+146=05 00 
+138=03 00 
+136=03 00 
+127=05 00 
+118=05 00 
+110=00 01 
+109=0A 00 
+106=00 05 
+105=00 05 
+101=00 0A 
+100=0B 00 
+97=01 02 
+93=00 02 
+88=05 0A 
+85=01 00 
+76=03 00 
+75=01 00 
+73=00 03 
+71=00 0A 
+69=00 04 
+67=01 00 
+61=00 02 
+60=00 02 
+59=02 00 
+52=00 04 
+51=02 04 
+43=0A 05 
+35=02 05 
+27=0A 0A 
+19=02 02 
+10=0A 0A 
+1=05 0B 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

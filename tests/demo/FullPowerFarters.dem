@@ -1,0 +1,59 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10099000030 ; Thu Jan  9 14:47:10 2290
+randomSeed=1509065437
+level=FullPowerFarters
+numFrames=88
+numPlayers=2
+
+[frames]
+84=08 08 
+83=08 08 
+82=08 08 
+81=08 08 
+80=00 08 
+79=00 08 
+78=00 08 
+77=00 08 
+67=0C 00 
+62=01 00 
+61=00 0C 
+52=0B 00 
+43=0A 01 
+35=03 0B 
+26=0C 0C 
+18=03 0B 
+10=0C 0C 
+1=0C 0C 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

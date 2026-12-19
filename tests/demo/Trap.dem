@@ -1,0 +1,146 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10060000006 ; Mon Oct 15 06:26:46 2288
+randomSeed=1470065413
+level=Trap
+numFrames=144
+numPlayers=6
+
+[frames]
+143=00 08 08 00 0B 00 
+142=08 08 08 00 0C 00 
+141=08 08 08 08 05 00 
+140=08 08 08 08 01 08 
+139=08 08 08 08 01 08 
+138=08 08 08 08 01 08 
+137=08 08 08 08 01 08 
+136=08 02 02 08 01 08 
+135=08 02 00 08 01 08 
+134=00 00 00 08 0B 08 
+133=00 00 04 05 01 08 
+132=00 04 00 00 00 00 
+131=00 00 00 00 0B 01 
+130=00 0A 0A 00 00 00 
+128=01 00 00 00 00 00 
+127=00 00 00 03 00 00 
+123=00 00 00 00 05 05 
+122=03 00 00 05 00 00 
+121=00 00 00 00 05 05 
+117=01 00 00 00 00 00 
+116=00 00 00 05 00 00 
+112=00 00 00 00 03 03 
+111=05 00 00 01 00 00 
+106=01 00 00 00 00 00 
+105=00 00 00 03 00 00 
+100=03 00 00 01 00 00 
+95=01 00 00 00 00 00 
+94=00 00 00 05 00 00 
+89=05 00 00 01 00 00 
+84=01 00 00 00 00 00 
+83=00 00 00 03 00 00 
+78=03 00 00 01 00 00 
+73=01 00 00 00 00 00 
+72=00 00 00 05 00 00 
+67=05 00 00 01 00 00 
+62=01 00 00 00 00 00 
+61=00 00 00 03 00 00 
+56=03 00 00 01 00 00 
+51=01 00 00 00 00 00 
+50=00 00 00 05 00 00 
+46=05 00 00 00 00 00 
+44=00 01 01 00 00 00 
+43=01 00 00 01 00 00 
+35=03 0C 0C 0B 00 00 
+27=03 01 01 0B 01 01 
+19=03 05 05 03 04 04 
+18=0B 05 0D 03 0B 0B 
+10=01 01 01 01 01 01 
+1=0D 0D 0D 0D 03 0B 
+
+[player6]
+name=Norbert
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8d000
+handsFeet=#f80000
+armsLegs=#4068e0
+body=#000080
+face=#f8a078
+helmet=#181870
+shape=normal
+
+[player5]
+name=Rodi
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#88b888
+handsFeet=#208820
+armsLegs=#c85858
+body=#f80000
+face=#f8a078
+helmet=#f80000
+shape=normal
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -1,0 +1,96 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10040500016 ; Sat Mar  3 12:46:56 2288
+randomSeed=1450565423
+level=erikaetlesrobots
+numFrames=962
+numPlayers=3
+
+[frames]
+943=08 00 00 
+489=00 08 08 
+488=00 08 08 
+487=00 08 08 
+486=00 08 08 
+485=00 08 08 
+484=00 08 08 
+483=00 08 08 
+482=09 08 08 
+481=00 00 03 
+479=00 03 00 
+476=00 00 05 
+473=0A 00 00 
+460=0D 00 00 
+79=09 00 00 
+71=0A 00 00 
+64=00 0D 0A 
+63=0B 00 00 
+55=10 0D 0B 
+54=0B 00 00 
+52=00 10 00 
+49=00 11 00 
+47=00 00 11 
+46=11 00 00 
+40=00 0C 00 
+38=00 00 0D 
+37=0D 10 00 
+34=00 11 00 
+30=00 00 11 
+29=11 00 00 
+28=00 00 0B 
+27=0B 00 00 
+25=00 0A 00 
+22=00 10 00 
+19=10 10 0D 
+18=0D 00 00 
+16=00 08 10 
+13=00 10 10 
+12=00 00 11 
+10=11 11 00 
+1=0B 0B 0B 
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

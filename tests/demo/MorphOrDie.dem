@@ -1,0 +1,145 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10082500026 ; Tue Jul  2 16:27:06 2289
+randomSeed=1492565433
+level=MorphOrDie
+numFrames=92
+numPlayers=6
+
+[frames]
+91=0C 00 0B 00 00 00 
+90=0C 00 00 00 00 00 
+89=05 00 00 00 00 00 
+88=0C 00 0B 00 00 00 
+87=0D 00 00 00 00 00 
+86=04 00 00 00 08 08 
+85=0C 00 02 00 08 08 
+84=0D 00 00 00 08 00 
+83=0C 00 00 08 08 00 
+82=0C 00 0B 08 08 00 
+81=0C 00 00 08 08 00 
+80=0C 00 00 08 08 00 
+79=0D 00 03 08 08 00 
+78=0C 00 00 08 00 00 
+77=0C 00 00 08 00 00 
+76=0C 00 03 08 00 00 
+75=0D 08 00 00 00 00 
+74=03 08 08 00 00 00 
+73=04 08 03 00 00 00 
+72=04 08 08 00 00 00 
+71=03 08 08 04 00 00 
+70=04 08 03 00 00 00 
+69=01 08 08 0C 00 00 
+68=0B 08 08 00 00 00 
+67=01 00 0B 00 00 00 
+66=00 00 03 00 00 0A 
+65=0D 00 00 00 00 00 
+63=00 00 04 00 00 00 
+61=00 0D 0A 0A 02 00 
+58=00 00 00 00 00 03 
+57=03 00 00 00 01 00 
+52=00 0C 04 0B 00 00 
+49=02 00 01 00 00 02 
+47=00 00 00 00 02 00 
+41=02 00 00 00 00 00 
+40=00 00 02 01 00 0A 
+39=00 00 00 00 02 02 
+38=00 01 00 00 00 00 
+33=02 00 00 00 00 00 
+32=00 00 01 00 00 00 
+31=02 00 00 02 02 01 
+30=00 0B 00 00 0A 00 
+23=00 00 05 00 00 00 
+22=04 03 00 0C 04 0B 
+21=00 0B 00 00 04 00 
+15=00 00 04 00 00 00 
+13=0D 0C 0C 02 0D 0A 
+4=0A 0D 0A 04 0C 02 
+
+[player6]
+name=Norbert
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8d000
+handsFeet=#f80000
+armsLegs=#4068e0
+body=#000080
+face=#f8a078
+helmet=#181870
+shape=normal
+
+[player5]
+name=Rodi
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#88b888
+handsFeet=#208820
+armsLegs=#c85858
+body=#f80000
+face=#f8a078
+helmet=#f80000
+shape=normal
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+
