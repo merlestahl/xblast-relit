@@ -722,6 +722,41 @@ MenuUpdateWindow (void)
 }								/* MenuUpdateWindow */
 
 /*
+ * Find the next item in the given direction that can be used. Items without use
+ * can be linked in a circle, so stop after having seen each item once.
+ */
+static XBMenuItem *
+FindActiveItem (const XBMenuItem * from, XBMenuKey dir)
+{
+	const XBMenuItem *count;
+	XBMenuItem *item = NULL;
+
+	for (count = itemFirst; NULL != count; count = count->next) {
+		switch (dir) {
+		case XBMK_LEFT:
+			item = from->left;
+			break;
+		case XBMK_RIGHT:
+			item = from->right;
+			break;
+		case XBMK_UP:
+			item = from->up;
+			break;
+		case XBMK_DOWN:
+			item = from->down;
+			break;
+		default:
+			return NULL;
+		}
+		if (NULL == item || !(item->flags & MIF_DEACTIVATED)) {
+			return item;
+		}
+		from = item;
+	}
+	return NULL;
+}								/* FindActiveItem */
+
+/*
  * move focus to next item in list
  */
 static void
@@ -732,28 +767,10 @@ MoveFocus (XBMenuKey dir)
 		switch (dir) {
 			/* arrow keys */
 		case XBMK_LEFT:
-			newFocus = itemFocus->left;
-			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-				newFocus = newFocus->left;
-			}
-			break;
 		case XBMK_RIGHT:
-			newFocus = itemFocus->right;
-			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-				newFocus = newFocus->right;
-			}
-			break;
 		case XBMK_UP:
-			newFocus = itemFocus->up;
-			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-				newFocus = newFocus->up;
-			}
-			break;
 		case XBMK_DOWN:
-			newFocus = itemFocus->down;
-			while (newFocus && newFocus->flags & MIF_DEACTIVATED) {
-				newFocus = newFocus->down;
-			}
+			newFocus = FindActiveItem (itemFocus, dir);
 			break;
 			/* next in list */
 		case XBMK_NEXT:
