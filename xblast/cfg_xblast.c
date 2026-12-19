@@ -32,7 +32,7 @@ static DBRoot *db = NULL;
 
 /* default sound */
 static const CFGSoundSetup defaultSoundSetup = {
-	XBSM_None, XBTrue,
+	XBSM_Waveout, XBTrue,
 };
 
 /* conversion tables for sound mode (alphanumeric sort by key) */

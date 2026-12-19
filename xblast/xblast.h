@@ -27,17 +27,6 @@
 #endif
 #define XBLAST_XBLAST_H
 
-/* include config header first */
-#ifdef HAVE_CONFIG_H
-/* autoconf generated */
-#include "config.h"
-#else
-/* non-autoconf generated, include target specific header */
-#ifdef __MINGW32__
-#include "config-mingw.h"
-#endif
-#endif
-
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,36 +42,10 @@
 #include <time.h>
 
 /* for gettimeofday */
-#if !defined(WIN32) && !defined(WMS)
 #include <sys/time.h>
-#endif
 
-#ifdef WIN32
-#include <windows.h>
-#endif
-
-#ifdef W32
-#ifndef WMS
-#include <windows.h>
-#include <winsock2.h>
-#endif
-#endif
-
-#if defined(__MINGW32__) || defined(WMS)
-#include <windows.h>
-#include <direct.h>
-#endif
-
-#ifndef __USE_W32_SOCKETS
-#ifndef W32
 #include <sys/socket.h>
-#endif
-#endif
-
-#ifdef WIN32
-#else
 #include <dirent.h>
-#endif
 
 /*--------------------------------------------------------------------------*/
 
@@ -246,13 +209,6 @@ typedef enum
 } BMScoreTile;
 
 extern int xblast_debug;
-extern char *xblast_default_font;
-
-/*--------------------------------------------------------------------------*/
-
-#ifdef WMS
-#define GAME_DATADIR "."
-#endif
 
 /*--------------------------------------------------------------------------*/
 
@@ -369,8 +325,6 @@ extern char *xblast_default_font;
 #include "introdat.h"
 
 #include "info.h"
-
-#include "timeval.h"
 
 /* i18n */
 #ifdef ENABLE_NLS

@@ -26,9 +26,6 @@
 /*
  * local constants
  */
-#ifdef WMS
-#define M_PI 3.14159265358979323846f
-#endif
 
 #define TIMEOUT_GAME_INTRO  10
 #define TIMEOUT_LEVEL_INTRO 15

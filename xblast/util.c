@@ -63,16 +63,6 @@ InitPaths (const char *datadir)
 	if (!tmp)
 		return;
 
-#if defined(__MINGW32__) || defined(WMS)
-	mkdir (userPath);
-	/* config subdirs */
-	sprintf (tmp, "%s/config", userPath);
-	mkdir (tmp);
-	sprintf (tmp, "%s/demo", userPath);
-	mkdir (tmp);
-	sprintf (tmp, "%s/central", userPath);
-	mkdir (tmp);
-#else
 	mkdir (userPath, 0755);
 	/* config subdirs */
 	sprintf (tmp, "%s/config", userPath);
@@ -83,7 +73,6 @@ InitPaths (const char *datadir)
 	mkdir (tmp, 0700);
 	sprintf (tmp, "%s/level", userPath);
 	mkdir (tmp, 0700);
-#endif
 
 	free(tmp);
 
@@ -165,6 +154,7 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	FILE *fp;
 	int i;
 	char *fullpath;
+	XBBool missing = XBFalse;
 
 	/* sanity checks */
 	assert (NULL != path);
@@ -175,12 +165,18 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	fullpath = GetFilePath(path, name, ext, mode);
 	if (fullpath) {
 		fp = fopen (fullpath, mode);
+		missing = (NULL == fp && ENOENT == errno);
 		free(fullpath);
 		
 		if (fp) {
 			/* file opened succesfully, use fclose to close it */
 			return fp;
 		}
+	}
+
+	/* there are no settings yet when the game is started for the first time */
+	if (missing && 'r' == mode[0] && 0 == strcmp (path, "config")) {
+		return NULL;
 	}
 
 	/* sorry file opening failed */
@@ -251,22 +247,6 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 	XBDir *list = NULL;
 	XBDir *list1 = NULL;
 	XBDir *ptr;
-#if defined(__MINGW32__) || defined(WMS)
-	WIN32_FIND_DATA find_data;
-	WIN32_FIND_DATA find_data1;
-	HANDLE dp = NULL;
-	HANDLE dp1 = NULL;
-	size_t lenExt;
-	size_t lenName;
-	struct _stat buf;
-	char *pFile;
-	static char dirName[1024];
-	static char dirName1[1024];
-	static char fileName[1024];
-	static char fileName1[1024];
-	char dirToOpen[256];
-	XBBool testFile = XBTrue;
-#else
 	DIR *dp;
 	DIR *dp1;
 	struct dirent *dirp;
@@ -278,7 +258,6 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 	char dirName1[1024];
 	char fileName[1024];
 	char fileName1[1024];
-#endif
 	/* sanity check */
 	assert (NULL != path);
 	assert (NULL != ext);
@@ -297,66 +276,6 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 		strcat (fileName, "/");
 		pFile = fileName + strlen (fileName);
 		/* open directory to read */
-#if defined(__MINGW32__) || defined(WMS)
-		/* windows specific */
-		strcpy (dirToOpen, dirName);
-		strcat (dirToOpen, "/*");
-		/* try to open dir */
-		if (INVALID_HANDLE_VALUE == (dp = FindFirstFile (dirToOpen, &find_data))) {
-			continue;
-		}
-		Dbg_File ("opening dir %s\n", dirName);
-		while (testFile) {
-			/* ignore hidden files */
-			if (find_data.cFileName[0] == '.') {
-				testFile = FindNextFile (dp, &find_data);
-				continue;
-			}
-			/* ignore files with wrong extension */
-			lenName = strlen (find_data.cFileName);
-			if (lenName <= lenExt) {
-				testFile = FindNextFile (dp, &find_data);
-				continue;
-			}
-			/* check for directory */
-			if (0 != strcmp (find_data.cFileName + lenName - lenExt, ext)) {
-				/* if recursive check if directory */
-				if (0 != rec && find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-					sprintf (dirName1, "%s/%s/*", dirName, find_data.cFileName);
-					/* try to open */
-					if (INVALID_HANDLE_VALUE != (dp1 = FindFirstFile (dirName1, &find_data1))) {
-						/* cut the \/* */
-						dirName1[strlen (dirName1) - 2] = '\0';
-						/* create list */
-						list1 = CreateFileList (dirName1, ext, rec);
-						if (list1 != NULL) {
-							for (ptr = list1; NULL != ptr; ptr = ptr->next) {
-								sprintf (fileName1, "%s/%s", find_data.cFileName, ptr->name);
-								AddToFileList (&list, fileName1, strlen (fileName1),
-											   ptr->mtime);
-							}
-							DeleteFileList (list1);
-							list1 = NULL;
-						}
-						testFile = FindNextFile (dp, &find_data);
-						continue;
-					}
-				}
-				testFile = FindNextFile (dp, &find_data);
-				continue;
-			}
-			/* ignore files without modification time */
-			strcpy (pFile, find_data.cFileName);
-			if (0 != _stat (fileName, &buf)) {
-				testFile = FindNextFile (dp, &find_data);
-				continue;
-			}
-			AddToFileList (&list, find_data.cFileName, lenName - lenExt - 1, buf.st_mtime);
-			testFile = FindNextFile (dp, &find_data);
-		}
-		/* close directory */
-		FindClose (dp);
-#else
 		/* try to open */
 		if (NULL == (dp = opendir (dirName))) {
 			continue;
@@ -410,7 +329,6 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 		}
 		/* close directory */
 		closedir (dp);
-#endif
 	}
 	return list;
 }								/* CreateFileList */
@@ -438,7 +356,6 @@ DeleteFileList (XBDir * list)
  * loading images *
  ******************/
 
-#ifndef SDL
 
 /*
  * swaps bit order of pbm data to xbm format
@@ -612,7 +529,6 @@ ShrinkPpm (unsigned char *ppm, int *width, int *height)
 	*height = hHeight;
 }								/* ShrinkPpm */
 
-#endif	/* SDL */
 
 /*
  * public function read pbm file
@@ -786,73 +702,6 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 	return NULL;
 }								/* ReadEpmFile */
 
-#ifndef SDL
-
-/*
- * load raw sound file into memory
- */
-char *
-ReadRawFile (const char *path, const char *filename, size_t * len)
-{
-	FILE *fp = NULL;
-	char *buf = NULL;
-	struct stat statBuf;
-	size_t toRead;
-	size_t lastRead;
-	char *ptr;
-	size_t i;
-	/* sanity check */
-	assert (NULL != path);
-	assert (NULL != filename);
-	assert (NULL != len);
-	/* open file for reading */
-	if (NULL == (fp = FileOpen (path, filename, "raw", "rb"))) {
-		fprintf (stderr, "failed to open file \"%s/%s.%s\".\n", path, filename, "raw");
-		return NULL;
-	}
-	/* determine length */
-	if (-1 == fstat (fileno (fp), &statBuf)) {
-		fprintf (stderr, "failed to get length of file \"%s/%s.%s\".\n", path, filename, "raw");
-		goto Error;
-	}
-	*len = statBuf.st_size;
-#ifdef DEBUG
-	fprintf (stderr, "length of file \"%s/%s.%s\" is %lu\n", path, filename, "raw", (unsigned long)*len);
-#endif
-	/* allocate buffer */
-	if (NULL == (buf = malloc (*len))) {
-		fprintf (stderr, "failed to alloc buffer for file \"%s/%s.%s\".\n", path, filename, "raw");
-		goto Error;
-	}
-	/* read data */
-	toRead = *len;
-	ptr = buf;
-	while (toRead > 0) {
-		if (0 >= (lastRead = fread (ptr, 1, toRead, fp))) {
-			fprintf (stderr, "error while reading file \"%s/%s.%s\".\n", path, filename, "raw");
-			goto Error;
-		}
-		toRead -= lastRead;
-		ptr += lastRead;
-	}
-	fclose (fp);
-	/* convert data from 0..255 to -128..127 */
-	for (i = 0; i < *len; i++) {
-		buf[i] += 0x80;
-	}
-	/* that's all */
-	return buf;
-  Error:
-	if (NULL != buf) {
-		free (buf);
-	}
-	if (NULL != fp) {
-		fclose (fp);
-	}
-	return NULL;
-}								/* ReadRawFile */
-
-#endif	/* SDL */
 
 /*
  * end of file util.h

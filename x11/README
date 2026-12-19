@@ -1,0 +1,7 @@
+Files from the X Window System that XBlast has always used. They used to come
+with the X server, but current systems often do not have them any more.
+
+helvB14.bdf     Letters (Adobe Helvetica Bold) in three sizes, from
+helvB18.bdf     font-adobe-75dpi 1.0.3. The license is inside each file.
+helvB24.bdf
+rgb.txt         Names of colors, from rgb 1.0.6. The license is in COPYING.rgb.

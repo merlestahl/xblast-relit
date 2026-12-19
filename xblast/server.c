@@ -1536,17 +1536,8 @@ Server_StartCentralNewGame (const CFGGameHost * cfg, const CFGGameSetup * setup)
 	Dbg_Server ("connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
 	/* start query on at most one device */
 	/* FIXXX used to be i=1 worked on linux */
-#ifdef W32
-	Dbg_Server ("W32\n");
-#ifdef CYG
-	for (i = 0, j = 0; (j == 0) && (i < numInter); i++) {
-#else
-	for (i = 1, j = 0; (j == 0) && (i < numInter); i++) {
-#endif
-#else
 	Dbg_Server ("Linux\n");
 	for (i = 1, j = 0; (j == 0) && (i < numInter); i++) {
-#endif
 		if (NULL !=
 			(query[j] =
 			 NewGame_CreateComm (inter[i].addrDevice, centralSetup.port, centralSetup.name, cfg,

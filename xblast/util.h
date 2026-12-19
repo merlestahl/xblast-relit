@@ -56,7 +56,6 @@ extern unsigned char *ReadPbmFile (const char *path, const char *file, int *widt
 extern unsigned char *ReadPpmFile (const char *path, const char *file, int *width, int *height);
 extern unsigned char *ReadEpmFile (const char *path, const char *file, int *width, int *height,
 								   int *depth);
-extern char *ReadRawFile (const char *path, const char *filename, size_t * len);
 
 /* Resize images */
 void PbmShrink (unsigned char *pbm, int *width, int *height);

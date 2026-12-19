@@ -35,7 +35,6 @@ XBAtom atomBeep;
 XBAtom atomBody;
 XBAtom atomBombClick;
 XBAtom atomBombs;
-XBAtom atomBottom;
 XBAtom atomBrowseLan;
 XBAtom atomCentral;				// XBCC
 XBAtom atomCentralJoinName;		// XBCC
@@ -55,10 +54,6 @@ XBAtom atomExtra;
 XBAtom atomExtraDistribution;
 XBAtom atomFace;
 XBAtom atomFixedUdpPort;
-XBAtom atomFont;
-XBAtom atomFontSDL;
-XBAtom atomFontMini;
-XBAtom atomFontMiniSDL;
 XBAtom atomFrameRate;
 XBAtom atomFrames;
 XBAtom atomFunc;
@@ -66,7 +61,6 @@ XBAtom atomFuseTime;
 XBAtom atomGame;
 XBAtom atomGameMode;
 XBAtom atomGeneral;
-XBAtom atomGeometry;
 XBAtom atomGraphics;
 XBAtom atomHandsFeet;
 XBAtom atomHaunt;
@@ -99,9 +93,7 @@ XBAtom atomKeyRight;
 XBAtom atomKeySpecial;
 XBAtom atomKeyStop;
 XBAtom atomKeyUp;
-XBAtom atomLarge;
 XBAtom atomLastPlayed;			// LRF
-XBAtom atomLeft;
 XBAtom atomLeftKeyboard;
 XBAtom atomLevel;
 XBAtom atomLevelOrder;			// LRF
@@ -119,7 +111,6 @@ XBAtom atomMaxHosts;
 XBAtom atomMaxLocals;
 XBAtom atomMaxMaskBytes;
 XBAtom atomMaxPlayers;
-XBAtom atomMedium;
 XBAtom atomMissing;
 XBAtom atomMode;
 XBAtom atomMsgGloat;
@@ -166,7 +157,6 @@ XBAtom atomRemotePlayer;
 XBAtom atomResults;
 XBAtom atomReviveExtra;
 XBAtom atomReviveVirus;
-XBAtom atomRight;
 XBAtom atomRightKeyboard;
 XBAtom atomScrambleDel;
 XBAtom atomScrambleDraw;
@@ -176,7 +166,6 @@ XBAtom atomShape;
 XBAtom atomShrink;
 XBAtom atomShuffle;
 XBAtom atomSlowFlame;
-XBAtom atomSmall;
 XBAtom atomSound;
 XBAtom atomSpecial;
 XBAtom atomSpecialBombs;
@@ -189,7 +178,6 @@ XBAtom atomTime;
 XBAtom atomTimeRatings;
 XBAtom atomTitleBg;
 XBAtom atomTitleFg;
-XBAtom atomTop;
 XBAtom atomTotal;
 XBAtom atomTurnStepKeyboard;
 XBAtom atomTurnStepJoystick;
@@ -200,10 +188,9 @@ XBAtom atomVersionMinor;
 XBAtom atomVersionPatch;
 XBAtom atomVideo;
 XBAtom atomWallClick;
-XBAtom atomWin32;
 XBAtom atomWinner;
 XBAtom atomWins;
-XBAtom atomX11;
+XBAtom atomGui;
 XBAtom atomXBCCRating;			// XBCC
 XBAtom atomXBCCGamesPlayed;		// XBCC
 XBAtom atomXBCCRealWins;		// XBCC
@@ -241,7 +228,6 @@ InitDefaultAtoms (void)
 	atomBody = GUI_StringToAtom ("body");
 	atomBombClick = GUI_StringToAtom ("bombClick");
 	atomBombs = GUI_StringToAtom ("bombs");
-	atomBottom = GUI_StringToAtom ("bottom");
 	atomBrowseLan = GUI_StringToAtom ("browseLan");
 	atomServer = GUI_StringToAtom ("server");
 	atomClient = GUI_StringToAtom ("client");
@@ -262,10 +248,6 @@ InitDefaultAtoms (void)
 	atomExtraDistribution = GUI_StringToAtom ("extraDistribution");
 	atomFace = GUI_StringToAtom ("face");
 	atomFixedUdpPort = GUI_StringToAtom ("fixedUdpPort");
-	atomFont = GUI_StringToAtom ("font");
-	atomFontSDL = GUI_StringToAtom ("fontSDL");
-	atomFontMini = GUI_StringToAtom ("fontMini");
-	atomFontMiniSDL = GUI_StringToAtom ("fontMiniSDL");
 	atomFrameRate = GUI_StringToAtom ("frameRate");
 	atomFrames = GUI_StringToAtom ("frames");
 	atomFunc = GUI_StringToAtom ("func");
@@ -273,7 +255,6 @@ InitDefaultAtoms (void)
 	atomGame = GUI_StringToAtom ("game");
 	atomGameMode = GUI_StringToAtom ("gameMode");
 	atomGeneral = GUI_StringToAtom ("general");
-	atomGeometry = GUI_StringToAtom ("geometry");
 	atomGraphics = GUI_StringToAtom ("graphics");
 	atomHandsFeet = GUI_StringToAtom ("handsFeet");
 	atomHaunt = GUI_StringToAtom ("haunt");
@@ -306,9 +287,7 @@ InitDefaultAtoms (void)
 	atomKeySpecial = GUI_StringToAtom ("keySpecial");
 	atomKeyStop = GUI_StringToAtom ("keyStop");
 	atomKeyUp = GUI_StringToAtom ("keyUp");
-	atomLarge = GUI_StringToAtom ("large");
 	atomLastPlayed = GUI_StringToAtom ("lastPlayed");	// LRF
-	atomLeft = GUI_StringToAtom ("left");
 	atomLeftKeyboard = GUI_StringToAtom ("leftKeyboard");
 	atomLevel = GUI_StringToAtom ("level");
 	atomLevelOrder = GUI_StringToAtom ("levelOrder");	// LRF
@@ -326,7 +305,6 @@ InitDefaultAtoms (void)
 	atomMaxLocals = GUI_StringToAtom ("maxLocals");
 	atomMaxMaskBytes = GUI_StringToAtom ("maxMaskBytes");
 	atomMaxPlayers = GUI_StringToAtom ("maxPlayers");
-	atomMedium = GUI_StringToAtom ("medium");
 	atomMissing = GUI_StringToAtom ("missing");
 	atomMode = GUI_StringToAtom ("mode");
 	atomMsgGloat = GUI_StringToAtom ("msgGloat");
@@ -373,7 +351,6 @@ InitDefaultAtoms (void)
 	atomResults = GUI_StringToAtom ("results");
 	atomReviveExtra = GUI_StringToAtom ("reviveExtra");
 	atomReviveVirus = GUI_StringToAtom ("reviveVirus");
-	atomRight = GUI_StringToAtom ("right");
 	atomRightKeyboard = GUI_StringToAtom ("rightKeyboard");
 	atomScrambleDel = GUI_StringToAtom ("scrambleDel");
 	atomScrambleDraw = GUI_StringToAtom ("scrambleDraw");
@@ -383,7 +360,6 @@ InitDefaultAtoms (void)
 	atomShrink = GUI_StringToAtom ("shrink");
 	atomShuffle = GUI_StringToAtom ("shuffle");
 	atomSlowFlame = GUI_StringToAtom ("slowMotionBurst");
-	atomSmall = GUI_StringToAtom ("small");
 	atomSound = GUI_StringToAtom ("sound");
 	atomSpecial = GUI_StringToAtom ("special");
 	atomSpecialBombs = GUI_StringToAtom ("specialBombs");
@@ -398,7 +374,6 @@ InitDefaultAtoms (void)
 	atomTitleFg = GUI_StringToAtom ("titleFg");
 	atomTurnStepKeyboard = GUI_StringToAtom ("turnStepKeyboard");
 	atomTurnStepJoystick = GUI_StringToAtom ("turnStepJoystick");
-	atomTop = GUI_StringToAtom ("top");
 	atomTotal = GUI_StringToAtom ("total");
 	atomType = GUI_StringToAtom ("type");
 	atomUseStopKey = GUI_StringToAtom ("useStopKey");
@@ -407,10 +382,9 @@ InitDefaultAtoms (void)
 	atomVersionPatch = GUI_StringToAtom ("patch");
 	atomVideo = GUI_StringToAtom ("video");
 	atomWallClick = GUI_StringToAtom ("wallClick");
-	atomWin32 = GUI_StringToAtom ("win32");
 	atomWinner = GUI_StringToAtom ("winner");
 	atomWins = GUI_StringToAtom ("wins");
-	atomX11 = GUI_StringToAtom ("x11");
+	atomGui = GUI_StringToAtom ("gui");
 	atomXblast = GUI_StringToAtom ("xblast");
 	atomXBCCRating = GUI_StringToAtom ("XBCCRating");	// XBCC
 	atomXBCCGamesPlayed = GUI_StringToAtom ("XBCCGamesPlayed");

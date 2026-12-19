@@ -7,27 +7,28 @@ on current Linux systems, and keeps the original look.
 
 ## Status
 
-Work in progress. The original X11 version builds and runs again on
-Ubuntu 24.04, including local matches against bots.
+Work in progress. Local matches work on Ubuntu 24.04, with sound and gamepads,
+for up to six players and bots.
 
 - [x] Build with a current compiler
 - [x] Automatic tests that the game rules stay the same
-- [ ] New SDL2 front end: resizable window, fullscreen, sound, Wayland
+- [x] New SDL2 front end: resizable window, fullscreen, sound, Wayland
 - [ ] Easy play on the same Wi-Fi/LAN
 - [ ] `.deb` package
-
-There is **no sound yet**: the original used `/dev/dsp`, which current systems
-no longer have.
 
 ## Build and run
 
 ```bash
-sudo apt install build-essential pkg-config libx11-dev libxt-dev xfonts-75dpi xfonts-100dpi
+sudo apt install build-essential pkg-config libsdl2-dev
 make run
 ```
 
-In the menus, move with the arrow keys and choose with Return or Space. Settings are
-stored in `~/.xblast-relit`.
+In the menus, move with the arrow keys and choose with Return or Space. Alex and
+Olaf are already set up to share one keyboard, so **Start Local Game** and
+**Start** are enough for a first match.
+
+The window can have any size. Alt+Return switches to fullscreen and back.
+Settings are stored in `~/.xblast-relit`.
 
 | Default keys | Left Keyboard | Right Keyboard |
 | ------------ | ------------- | -------------- |
@@ -42,6 +43,10 @@ stored in `~/.xblast-relit`.
 Players stop when you release the key. For the classic feel, where players keep
 walking until you press Stop, turn on **Use stop key** for a player under
 **Options → Players**. Keys can be changed under **Options → Controls**.
+
+Up to four gamepads can be plugged in at any time. Move with the cross or the left
+stick, A drops a bomb, B, X or Y use the special, and Start pauses. Choose who
+plays with which gamepad in the menu before a match.
 
 ## Tests
 

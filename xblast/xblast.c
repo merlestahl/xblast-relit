@@ -31,11 +31,6 @@
 /* Turn debugging options on/off */
 int xblast_debug;
 
-#ifdef SDL
-char *xblast_default_font;
-int GfontSize[3] = { 0, };		/* kind of hack-ish */
-#endif
-
 int maxnumplayers=6;
 
 int GetMaxPlayers(void){
@@ -53,9 +48,7 @@ Finish (void)
 {
 	Dbg_Out ("Finish\n");
 	/* shutdown sound */
-#if defined(XBLAST_SOUND)
 	SND_Finish ();
-#endif
 	/* shutdown network */
 	Socket_Finish ();
 	/* clean up some modules */
@@ -78,7 +71,7 @@ static void display_usage(const char *progname)
 	printf("Usage: %s [OPTIONS]\n", progname);
 	printf("Options are:\n");
 	printf("  --nosound            turn sounds off\n");
-	printf("  --mini               run in a small window\n");
+	printf("  --mini               start with a small window\n");
 	printf("  --smpf               run smpf (more than 16 players)\n");
 	printf("  --check              check all level files\n");
 	printf("  --central            start a central server\n");
@@ -86,10 +79,6 @@ static void display_usage(const char *progname)
 	printf("  --version            display version\n");
 	printf("  --debug              turn some debugging options on\n");
 	printf("  --datadir            override default data directory\n");
-#ifdef SDL
-	printf("  --font <font>        TrueType font pathname\n"); 
-	printf("  --size <a,b,x,y,z>   window (a,b) and font sizes (x,y,z) (eg. 4,3,14,10,8)\n");
-#endif
 }
 
 static void display_version(void)
@@ -103,29 +92,16 @@ static void display_version(void)
 /*
  * main routine
  */
-#ifdef WMS
-int WINAPI
-WinMain (HINSTANCE hInstance,	// handle to current instance
-		 HINSTANCE hPrevInstance,	// handle to previous instance
-		 LPSTR lpCmdLine,		// pointer to command line
-		 int nCmdShow			// show state of window
-	)
-#else
 int
 main (int argc, char *argv[])
-#endif
 {
-#if defined(XBLAST_SOUND)
 	CFGSoundSetup soundSetup;
-#endif
 	XBPlayerHost hostType;
 	int autoCentral;
 	int nsound;
 	int check;
 	int mini;
 	int smpf;
-	int basex;
-	int basey;
 	char *datadir = NULL;
 
 #ifdef ENABLE_NLS
@@ -139,13 +115,10 @@ main (int argc, char *argv[])
 	check = XBFalse;
 	mini = XBFalse;
 	smpf = XBFalse;
-	basex = XBLAST_BASE_X;
-	basey = XBLAST_BASE_Y;
 
 	setbuf(stdout,NULL);
 	setbuf(stderr,NULL);
 	
-#ifndef WMS
 	while(1) {
 		int c;
 		int option_index;
@@ -160,10 +133,6 @@ main (int argc, char *argv[])
 			{ "smpf", 0, &smpf, XBTrue },
 			{ "debug", 0, &xblast_debug, XBTrue },
 			{ "datadir", 1, NULL, 'd' }, 
-#ifdef SDL
-			{ "font", 1, NULL, 'f' },
-			{ "size", 1, NULL, 's' },
-#endif
 			{ NULL, 0, NULL, 0 },
 		};
 
@@ -186,22 +155,6 @@ main (int argc, char *argv[])
 		case 'd':
 			datadir = optarg;
 			break;
-#ifdef SDL
-		case 'f':
-			xblast_default_font = optarg;
-			break;
-		case 's': {
-			int ret;
-			/* --mini is equivalent to --size=4,3,14,10,8 */
-			ret = sscanf(optarg, "%d,%d,%d,%d,%d", &basex, &basey, 
-						 &GfontSize[0], &GfontSize[1], &GfontSize[2]);
-			if (ret != 5 || basex<2 || basey<2) {
-				display_usage(argv[0]);
-				return 0;
-			}
-		}
-			break;
-#endif
 		}
 	}
 
@@ -209,19 +162,12 @@ main (int argc, char *argv[])
 		printf ("Extra arguments: %s\n", argv[optind++]);
 		return 1;
 	}
-#endif
 
 	/* Init paths so XBlast will find its data files. */
 	InitPaths(datadir);
 
-	if(mini){
-	  SetBaseX(XBLAST_BASE_X/2);
-	  SetBaseY(XBLAST_BASE_Y/2);
-	}
-	else{
-	  SetBaseX(basex);
-	  SetBaseY(basey);
-	}
+	SetBaseX (XBLAST_BASE_X);
+	SetBaseY (XBLAST_BASE_Y);
 	if(smpf){
 	  SetMaxPlayers(16);
 	}
@@ -241,19 +187,13 @@ main (int argc, char *argv[])
 		return -1;
 	}
 	/* Init Sound support */
-#if defined(XBLAST_SOUND)
 	RetrieveSoundSetup (&soundSetup);
 	if (!nsound) {
 		SND_Init (&soundSetup);
 	}
-#endif
 
 	/* Initialize graphics engine */
-#ifdef WMS
-	if (!GUI_Init (0, NULL)) {
-#else
 	if (!GUI_Init (argc, argv)) {
-#endif
 		Finish ();
 		return -1;
 	}
