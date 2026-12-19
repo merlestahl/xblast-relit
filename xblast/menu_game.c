@@ -50,7 +50,6 @@ static CFGGameSetup gameSetup = {
 	XBFalse,					/* bot */
 	2,							/* number of rec lives (valid if 1. XBTrue) */
 };
-static MENU_ID idButtonCentral;
 static MENU_ID idButtonStart;
 static MENU_ID idButtonLevels;
 /* player controls */
@@ -596,7 +595,7 @@ CreateSetupItems (int x, CFGGameSetup * gameSetup, XBBool networkGame)
 					  &gameSetup->ifRecLives);
 	MenuAddComboInt (x-6 * CELL_W, MENU_ROW (7), 5 * CELL_W, N_("Music:"), 2 * CELL_W,
 					 (int *)&gameSetup->Music, musicList);
-	if (networkGame) {
+	if (networkGame && USE_CENTRAL) {
 		MenuAddComboBool (x, MENU_ROW (7), 5 * CELL_W, N_("Rated Game:"), 2 * CELL_W, &gameSetup->rated);	// XBCC
 	}
 }								/* CreateSetupItems */
@@ -746,9 +745,10 @@ CreateJoinNetGameMenu (void *par)
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (4 * CELL_W / 2, MENU_BOTTOM, 5 * CELL_W, N_("Back"), ButtonMainMenu, NULL));
-	idButtonCentral =
+	if (USE_CENTRAL) {
 		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (6), 5 * CELL_W, N_("Search Central"),
 						ButtonSearchCentral, par);
+	}
 	idButtonStart =
 		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (7), 5 * CELL_W, N_("Connect ..."), ButtonStartClient,
 						par);

@@ -1135,8 +1135,6 @@ CreateServerWaitMenu (void *par)
 	CreatePlayerItems ();
 	/* Title */
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Waiting for Clients");
-	MenuAddLabel1 (10, 79, TITLE_WIDTH + 60,
-				   "HELP + MORE PLAYERS you can find at http://xblast.sf.net/irc/");
 	/* build host slots */
 	CreateHostItems (XBTrue);
 	/* Buttons */
@@ -1323,8 +1321,6 @@ CreateClientWaitMenu (void *par)
 	/* hosts */
 	teamMode = 0;
 	CreateHostItems (XBFalse);
-	MenuAddLabel1 (10, 79, TITLE_WIDTH + 60,
-				   _("HELP + MORE PLAYERS you can find at http://xblast.sf.net/irc/"));
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, _("Disconnect"), ButtonClientDisconnect,
@@ -1405,11 +1401,14 @@ CreateServerMenu (void *par)
 					  &cfgServer.allowNat);
 	MenuAddComboBool (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, "Visible in LAN:", 2 * CELL_W,
 					  &cfgServer.browseLan);
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Visible in central:", 2 * CELL_W, &cfgServer.central);	// XBCC
-	MenuAddString (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Name:", 4 * CELL_W, serverGame,
+	MenuAddString (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Name:", 4 * CELL_W, serverGame,
 				   sizeof (serverGame));
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (6), DLG_WIDTH, "Beep for new clients:", 2 * CELL_W,
+	MenuAddComboBool (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Beep for new clients:", 2 * CELL_W,
 					  &cfgServer.beep);
+	if (USE_CENTRAL) {
+		MenuAddComboBool (DLG_LEFT, MENU_ROW (6), DLG_WIDTH, "Visible in central:", 2 * CELL_W,
+						  &cfgServer.central);	// XBCC
+	}
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", ButtonServerBack, par));
@@ -2046,8 +2045,6 @@ CreateSearchCentralMenu (void *par)
 	/* build menu */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel2 (TITLE_LEFT - 25, TITLE_TOP - 15, TITLE_WIDTH + 50,
-				   "HELP + MORE PLAYERS you can find at http://xblast.sf.net/irc/");
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Central Games");
 	/* list of games */
 	MenuSetActive (MenuAddGameHeader (SEARCH_LEFT, SEARCH_TOP, SEARCH_WIDTH), XBFalse);

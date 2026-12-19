@@ -74,7 +74,6 @@ static void display_usage(const char *progname)
 	printf("  --mini               start with a small window\n");
 	printf("  --smpf               run smpf (more than 16 players)\n");
 	printf("  --check              check all level files\n");
-	printf("  --central            start a central server\n");
 	printf("  --help               this help\n");
 	printf("  --version            display version\n");
 	printf("  --debug              turn some debugging options on\n");
