@@ -21,7 +21,8 @@ CC       ?= gcc
 CFLAGS   ?= -O2 -g
 # The code predates strict aliasing and overflow optimisations. All computers in
 # a network game must calculate identical results, so keep the maths predictable.
-XB_CFLAGS := -std=gnu11 -Wall -fno-strict-aliasing -fwrapv -ffp-contract=off \
+XB_CFLAGS := -std=gnu11 -Wall -Werror=implicit-function-declaration -Werror=format-security \
+             -fno-strict-aliasing -fwrapv -ffp-contract=off \
              -DGAME_DATADIR='"$(GAMEDATA)"' -Ixblast $(shell pkg-config --cflags sdl2)
 XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
 
