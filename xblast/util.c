@@ -33,7 +33,10 @@ static char *dataPaths[6];
 static int dataPaths_maxlen;
 
 /* shared buffer for complete filename */
-static char zeile[1024];
+static char zeile[16];
+
+/* no picture is larger than this, neither in width nor in height */
+#define MAX_PICTURE 4096
 
 /*
  * set paths for loading and saving
@@ -43,6 +46,7 @@ InitPaths (const char *datadir)
 {
 	char *tmp;
 	char *home;
+	size_t size;
 	int i;
 
 	/* set private xblast path */
@@ -53,23 +57,25 @@ InitPaths (const char *datadir)
 			return;
 	}
 	else {
-		userPath = malloc(strlen(home) + 1 + sizeof(XBLAST_USER_DIR));
+		size = strlen(home) + 1 + sizeof(XBLAST_USER_DIR);
+		userPath = malloc(size);
 		if (!userPath)
 			return;
-		sprintf (userPath, "%s/%s", home, XBLAST_USER_DIR);
+		snprintf (userPath, size, "%s/%s", home, XBLAST_USER_DIR);
 	}
 
-	tmp = malloc(strlen(userPath)+20);
+	size = strlen(userPath) + 20;
+	tmp = malloc(size);
 	if (!tmp)
 		return;
 
 	mkdir (userPath, 0755);
 	/* config subdirs */
-	sprintf (tmp, "%s/config", userPath);
+	snprintf (tmp, size, "%s/config", userPath);
 	mkdir (tmp, 0700);
-	sprintf (tmp, "%s/demo", userPath);
+	snprintf (tmp, size, "%s/demo", userPath);
 	mkdir (tmp, 0700);
-	sprintf (tmp, "%s/level", userPath);
+	snprintf (tmp, size, "%s/level", userPath);
 	mkdir (tmp, 0700);
 
 	free(tmp);
@@ -112,13 +118,15 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 {
 	int i;
 	char *fullpath;
+	size_t size;
 
 	/* sanity checks */
 	assert (path);
 	assert (name);
 	assert (ext);
 
-	fullpath = malloc(dataPaths_maxlen + 1 + strlen(path) + 1 + strlen(name) + 1 + strlen(ext) + 1);
+	size = dataPaths_maxlen + 1 + strlen(path) + 1 + strlen(name) + 1 + strlen(ext) + 1;
+	fullpath = malloc(size);
 	if (!fullpath)
 		return NULL;
 
@@ -126,13 +134,13 @@ char *GetFilePath(const char *path, const char *name, const char *ext, const cha
 		/* Everything is saved in the user's own folder, the game data
 		 * stays as it is. Config files may not be created yet, and thus
 		 * their access will always fail. This is hack'ish. */
-		sprintf (fullpath, "%s/%s/%s.%s", userPath, path, name, ext);
+		snprintf (fullpath, size, "%s/%s/%s.%s", userPath, path, name, ext);
 		return fullpath;
 	}
 
 	/* Check file access, in directories given in path list   */
 	for (i = 0; dataPaths[i]; i++) {
-		sprintf (fullpath, "%s/%s/%s.%s", dataPaths[i], path, name, ext);
+		snprintf (fullpath, size, "%s/%s/%s.%s", dataPaths[i], path, name, ext);
 		if (!access(fullpath, R_OK)) {
 			return fullpath;
 		}
@@ -202,10 +210,12 @@ AddToFileList (XBDir ** pList, const char *name, size_t len, time_t mtime)
 	char tmp[256];
 	assert (pList != NULL);
 	assert (name != NULL);
-	assert (len < 256 - 1);
+	/* names are used as text of limited length everywhere */
+	if (len >= sizeof (tmp)) {
+		return;
+	}
 	prev = NULL;
-	strncpy (tmp, name, len);
-	tmp[len] = 0;
+	CopyString (tmp, len + 1, name);
 	for (ptr = *pList; ptr != NULL; ptr = ptr->next) {
 		cmp = strcmp (ptr->name, tmp);
 		if (cmp == 0) {
@@ -220,8 +230,7 @@ AddToFileList (XBDir ** pList, const char *name, size_t len, time_t mtime)
 	/* create new element */
 	ptr = calloc (1, sizeof (XBDir));
 	assert (ptr != NULL);
-	ptr->name = strdup (name);
-	ptr->name[len] = 0;
+	ptr->name = DupString (tmp);
 	ptr->mtime = mtime;
 	/* insert element after prev */
 	if (prev == NULL) {
@@ -251,11 +260,10 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 	size_t lenExt;
 	size_t lenName;
 	struct stat buf;
-	char *pFile;
 	char dirName[1024];
-	char dirName1[1024];
-	char fileName[1024];
-	char fileName1[1024];
+	char dirName1[sizeof (dirName) + 256];
+	char fileName[sizeof (dirName) + 256];
+	char fileName1[512];
 	/* sanity check */
 	assert (NULL != path);
 	assert (NULL != ext);
@@ -266,13 +274,9 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 	for (i = 0; dataPaths[i]; i++) {
 		Dbg_File ("trying path %s...\n", dataPaths[i]);
 		/* create path to search */
-		strcpy (dirName, dataPaths[i]);
-		strcat (dirName, "/");
-		strcat (dirName, path);
-		/* prepare full path for file */
-		strcpy (fileName, dirName);
-		strcat (fileName, "/");
-		pFile = fileName + strlen (fileName);
+		if (snprintf (dirName, sizeof (dirName), "%s/%s", dataPaths[i], path) >= sizeof (dirName)) {
+			continue;
+		}
 		/* open directory to read */
 		/* try to open */
 		if (NULL == (dp = opendir (dirName))) {
@@ -295,8 +299,9 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 				/* if recursive check if directory */
 				if (0 != rec) {
 					/* it might be a directory */
-					sprintf (dirName1, "%s/%s", dirName, dirp->d_name);
+					snprintf (dirName1, sizeof (dirName1), "%s/%s", dirName, dirp->d_name);
 					if (NULL != (dp1 = opendir (dirName1))) {
+						closedir (dp1);
 						/* create a list of the dir / subdirs */
 						list1 = CreateFileList (dirName1, ext, rec);
 						/* list not empty */
@@ -304,7 +309,8 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 							/* save list in sub list */
 							for (ptr = list1; NULL != ptr; ptr = ptr->next) {
 								/* list name is filename from the path GAME_DATADIR/level */
-								sprintf (fileName1, "%s/%s", dirp->d_name, ptr->name);
+								snprintf (fileName1, sizeof (fileName1), "%s/%s", dirp->d_name,
+										  ptr->name);
 								/* add to main list */
 								AddToFileList (&list, fileName1, strlen (fileName1),
 											   ptr->mtime);
@@ -318,7 +324,7 @@ CreateFileList (const char *path, const char *ext, XBBool rec)
 				continue;
 			}
 			/* ignore files without modification time */
-			strcpy (pFile, dirp->d_name);
+			snprintf (fileName, sizeof (fileName), "%s/%s", dirName, dirp->d_name);
 			if (0 != stat (fileName, &buf)) {
 				continue;
 			}
@@ -399,7 +405,8 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 		return NULL;
 	}
 	/* read header */
-	if (3 != fscanf (fp, "%s%d%d%*d%*c", zeile, width, height)) {
+	if (3 != fscanf (fp, "%15s%d%d%*d%*c", zeile, width, height)
+		|| *width <= 0 || *width > MAX_PICTURE || *height <= 0 || *height > MAX_PICTURE) {
 		fprintf (stderr, "Failed to read ppm header\n");
 		goto Error;
 	}
@@ -447,7 +454,8 @@ ReadPpmFile (const char *path, const char *filename, int *width, int *height)
 		goto Error;
 	}
 	/* read header */
-	if (3 != fscanf (fp, "%s%d%d%*d%*c", zeile, width, height)) {
+	if (3 != fscanf (fp, "%15s%d%d%*d%*c", zeile, width, height)
+		|| *width <= 0 || *width > MAX_PICTURE || *height <= 0 || *height > MAX_PICTURE) {
 		fprintf (stderr, "Failed to read ppm header\n");
 		goto Error;
 	}
@@ -496,7 +504,9 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 		return NULL;
 	}
 	/* read header */
-	if (4 != fscanf (fp, "%s%d%d%*d%d%*c", zeile, width, height, depth)) {
+	if (4 != fscanf (fp, "%15s%d%d%*d%d%*c", zeile, width, height, depth)
+		|| *width <= 0 || *width > MAX_PICTURE || *height <= 0 || *height > MAX_PICTURE
+		|| *depth <= 0 || *depth > 16) {
 		fprintf (stderr, "Failed to read epm header\n");
 		goto Error;
 	}
@@ -516,7 +526,7 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 	}
 	else if (0 == strcmp (zeile, "PZ")) {
 		/* compressed data */
-		int i, j, n_bytes, zero_count;
+		size_t i, j, n_bytes, zero_count;
 		/* alloc input buffer */
 		if (NULL == (buf = malloc (2 * nPixel * sizeof (char)))) {
 			goto Error;
@@ -526,6 +536,9 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 		}
 		for (i = 0, j = 0; i < n_bytes; i++) {
 			if (buf[i]) {
+				if (j >= nPixel) {
+					goto Error;
+				}
 				epm[j] = buf[i];
 				j++;
 			}
@@ -533,11 +546,21 @@ ReadEpmFile (const char *path, const char *filename, int *width, int *height, in
 				zero_count = 0;
 				do {
 					i++;
+					if (i >= n_bytes) {
+						goto Error;
+					}
 					zero_count += buf[i];
 				} while (buf[i] == 255);
+				if (zero_count > nPixel - j) {
+					goto Error;
+				}
 				memset (epm + j, 0, zero_count);
 				j += zero_count;
 			}
+		}
+		/* the rest of the picture is missing */
+		if (j < nPixel) {
+			goto Error;
 		}
 		free (buf);
 	}
