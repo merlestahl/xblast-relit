@@ -55,10 +55,6 @@ static DBToInt convVideoModeTable[NUM_XBSM + 1] = {
 	{NULL, NUM_XBSM},
 };
 
-/* default central address */
-static const CFGCentralSetup defaultCentralSetup = {
-	"xblast.debian.net", 16160,
-};
 
 /*
  * load xblast config database

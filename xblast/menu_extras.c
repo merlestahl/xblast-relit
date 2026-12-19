@@ -27,7 +27,6 @@
  * local vriables
  */
 static XBStatData *datStat = NULL;
-static XBCentralData *datCentral = NULL;
 static size_t numStat = 0;
 static ssize_t firstStat = 0;
 static ssize_t lastStat = 0;
@@ -40,18 +39,6 @@ static MIC_button selectFunc = NULL;
 static CFGDemoEntry *demoList = NULL;
 static size_t numDemos = 0;
 
-static CFGPlayerGraphics gfxPlayer[4];	// XBCC
-static const CFGPlayerGraphics *pGfxPlayer[4] = {
-	NULL, NULL, NULL, NULL,
-};
-
-static BMSpriteAnimation allAnime[4] = {	// XBCC
-	SpriteStopLeft, SpriteStopUp, SpriteStopDown, SpriteStopRight
-};
-static BMSpriteAnimation bigAnime[1] = { SpriteWinner };	// XBCC
-static XBBool centralDat;
-
-static int received;
 
 /***************************
  * generic statistics menu *
@@ -230,12 +217,6 @@ CreateLevelStatMenu (void *par)
 	return CreateStatMenu (N_("Level"));
 }								/* CreateLevelStatMenu */
 
-/**********************
- * central statistics *
- **********************/
-
-/* needed prototypes */
-
 /*****************
  * demo playback *
  *****************/
@@ -332,10 +313,6 @@ CreateDemoMenu (void *par)
 	/* that's all */
 	return XBFalse;
 }								/* CreateDemoMenu */
-
-/*****************************
- * update central statistics *
- *****************************/
 
 /***************
  * extras menu *

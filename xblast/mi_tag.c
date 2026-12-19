@@ -36,8 +36,6 @@ typedef struct
 	Sprite *sprite;
 } XBMenuTagItem;
 
-/* temporary buffer */
-static char buf[10];
 
 /*
  * polling a tag item

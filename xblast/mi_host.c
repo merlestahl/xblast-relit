@@ -90,7 +90,6 @@ typedef struct
 /*
  * local variables
  */
-static XBHostState serverState = XBHS_Server;
 static const char *stateText[NUM_XBHS] = {
 	"?",						/* XBHS_None */
 	"...",						/* XBHS_Wait */
@@ -290,18 +289,6 @@ MenuCreateHost (int x, int y, int w, unsigned client, const char **pText, XBHSFo
 	return &host->item;
 }								/* MenuCreateServer */
 
-/********************
- * server host item *
- ********************/
-
-/********************
- * client host item *
- ********************/
-
-/******************
- * peer host item *
- ******************/
-
 /*********************
  * generic team item *
  *********************/
@@ -416,14 +403,6 @@ MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc
 	MenuTeamPoll (&team->item);
 	return &team->item;
 }								/* MenuCreateTeam */
-
-/************************
- * team item for a peer *
- ************************/
-
-/************************
- * team item for server *
- ************************/
 
 /***************
  * destructors *

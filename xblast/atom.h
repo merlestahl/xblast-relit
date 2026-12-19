@@ -37,11 +37,6 @@ extern XBAtom atomBody;
 extern XBAtom atomBombClick;
 extern XBAtom atomBombs;
 extern XBAtom atomBrowseLan;
-extern XBAtom atomCentral;		// XBCC
-extern XBAtom atomCentralJoinName;	// XBCC
-extern XBAtom atomCentralJoinPort;	// XBCC
-extern XBAtom atomCentralLocal;	// XBCC
-extern XBAtom atomCentralRemote;	// XBCC
 extern XBAtom atomClient;
 extern XBAtom atomColor;
 extern XBAtom atomControl;
@@ -63,7 +58,6 @@ extern XBAtom atomGame;
 extern XBAtom atomGamehis[10];
 extern XBAtom atomGameMode;
 extern XBAtom atomGameMode;
-extern XBAtom atomGeneral;
 extern XBAtom atomGraphics;
 extern XBAtom atomHandsFeet;
 extern XBAtom atomHaunt;
@@ -129,7 +123,6 @@ extern XBAtom atomPass;			// XBCC
 extern XBAtom atomPID;			// XBCC
 extern XBAtom atomPlayer;
 extern XBAtom atomPlayerClick;
-extern XBAtom atomPlayerRating;	// XBCC
 extern XBAtom atomPlayerStat;
 extern XBAtom atomPort;
 extern XBAtom atomPorthis[10];
@@ -142,14 +135,12 @@ extern XBAtom atomRandomLevels;
 extern XBAtom atomRandomPlayers;
 extern XBAtom atomRandomSeed;
 extern XBAtom atomRange;
-extern XBAtom atomRatedGame;	// XBCC
 extern XBAtom atomRecLives;
 extern XBAtom atomRecordDemo;
 extern XBAtom atomRecorded;
 extern XBAtom atomRemote;
 extern XBAtom atomRemoteGame;
 extern XBAtom atomRemotePlayer;
-extern XBAtom atomResults;
 extern XBAtom atomReviveExtra;
 extern XBAtom atomReviveVirus;
 extern XBAtom atomRightKeyboard;
@@ -170,7 +161,6 @@ extern XBAtom atomStatusLed;
 extern XBAtom atomStereo;
 extern XBAtom atomTeamMode;
 extern XBAtom atomTime;
-extern XBAtom atomTimeRatings;
 extern XBAtom atomTitleBg;
 extern XBAtom atomTitleFg;
 extern XBAtom atomTotal;
@@ -186,12 +176,6 @@ extern XBAtom atomWallClick;
 extern XBAtom atomWinner;
 extern XBAtom atomWins;
 extern XBAtom atomGui;
-extern XBAtom atomXBCCRating;	// XBCC
-extern XBAtom atomXBCCGamesPlayed;
-extern XBAtom atomXBCCRealWins;
-extern XBAtom atomXBCCRelativeWins;
-extern XBAtom atomXBCCTimeUpdate;
-extern XBAtom atomXBCCTimeRegister;
 extern XBAtom atomXblast;
 
 	/* Skywalker */

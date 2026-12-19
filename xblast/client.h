@@ -116,7 +116,7 @@ extern void Client_FinishPlayerAction (int gameTime);
 extern XBBool Client_FlushPlayerAction (void);
 extern void Client_SendWinner (unsigned team);
 
-/* central queries */
+/* search for games in the LAN */
 extern void Client_StartQuery (void);
 extern void Client_RestartQuery (void);
 extern void Client_StopQuery (void);

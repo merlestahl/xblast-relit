@@ -46,15 +46,6 @@ typedef enum
 } XBVideodMode;
 
 /*
- * default central XBCC
- */
-typedef struct
-{
-	const char *name;
-	int port;
-} CFGCentralSetup;
-
-/*
  * mode definitions
  */
 typedef struct

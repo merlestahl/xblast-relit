@@ -59,7 +59,7 @@ struct _db_root
 
 /* database lists */
 static DBRoot *db_list[NUM_DT] = {
-	NULL, NULL, NULL, NULL,
+	NULL, NULL, NULL,
 };
 
 /* paths for database file */
@@ -67,7 +67,6 @@ static const char *db_path[NUM_DT] = {
 	"config",
 	"level",
 	"demo",
-	"central",
 };
 
 /* file extensions */
@@ -75,7 +74,6 @@ static const char *db_ext[NUM_DT] = {
 	"cfg",
 	"xal",
 	"dem",
-	"dat",
 };
 
 /*******************

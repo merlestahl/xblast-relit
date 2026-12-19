@@ -228,7 +228,6 @@ extern int xblast_debug;
 #include "cfg_xblast.h"
 #include "snd.h"
 
-#include "dat_rating.h"
 #include "net_tele.h"
 #include "action.h"
 #include "ini_file.h"

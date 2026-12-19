@@ -32,7 +32,7 @@
  * local types
  */
 
-/* type for list of network games received, LAN or Central */
+/* type for list of network games received from the LAN */
 typedef struct _xb_network_game_list XBNetworkGameList;
 struct _xb_network_game_list
 {
@@ -47,9 +47,9 @@ struct _xb_network_game_list
 /* Client connections */
 static XBComm *comm = NULL;		/* XBCommToServer - TCP connection to server */
 static XBComm *dgram = NULL;	/* XBCommDgramServer - UDP connection to server */
-static XBComm **query = NULL;	/* List of XBCommQuery's - UDP connections to LAN/Central */
+static XBComm **query = NULL;	/* List of XBCommQuery's - UDP connections to LAN */
 
-/* list of received network games, for Search LAN/Central */
+/* list of received network games, for Search LAN */
 static XBNetworkGameList *firstGame = NULL;
 static XBNetworkGameList *lastGame = NULL;
 static XBNetworkGameList *nextGame = NULL;
@@ -1028,7 +1028,7 @@ Client_RestartQuery (void)
 			}
 		}
 		if (cnt > 0) {
-			Dbg_Client ("requeued %u central/lan queries\n", cnt);
+			Dbg_Client ("requeued %u LAN queries\n", cnt);
 		}
 		else {
 			Dbg_Client ("no valid queries remaining, freeing memory\n");
@@ -1038,7 +1038,7 @@ Client_RestartQuery (void)
 }								/* Client_RestartQuery */
 
 /*
- * stop query to central/lan
+ * stop query to LAN
  */
 void
 Client_StopQuery (void)
@@ -1072,7 +1072,7 @@ Client_ReceiveQueryClose (unsigned id)
 }								/* Client_ReceiveQueryClose */
 
 /*
- * receive reply from a game server on lan or central
+ * receive reply from a game server on the LAN
  */
 void
 Client_ReceiveReply (unsigned id, const char *host, unsigned short port, int ping,

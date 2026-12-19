@@ -47,7 +47,6 @@ typedef enum
 	DT_Config,
 	DT_Level,
 	DT_Demo,
-	DT_Central,
 	NUM_DT
 } DBType;
 

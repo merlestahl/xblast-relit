@@ -69,8 +69,6 @@ InitPaths (const char *datadir)
 	mkdir (tmp, 0700);
 	sprintf (tmp, "%s/demo", userPath);
 	mkdir (tmp, 0700);
-	sprintf (tmp, "%s/central", userPath);
-	mkdir (tmp, 0700);
 	sprintf (tmp, "%s/level", userPath);
 	mkdir (tmp, 0700);
 

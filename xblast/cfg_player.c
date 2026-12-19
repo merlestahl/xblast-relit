@@ -67,12 +67,6 @@ static CFGPlayerGraphics defaultPlayerGraphics[NUM_DEFAULT_PLAYERS] = {
 	 },
 };
 
-static const char *administratorShape = "normal";
-static CFGPlayerGraphics administratorPlayerGraphics = {
-	ATOM_INVALID,
-	COLOR_TURQUOISE, COLOR_LIGHT_SALMON, COLOR_WHITE, COLOR_GRAY_75,
-	COLOR_GRAY_25, COLOR_ROYAL_BLUE, COLOR_WHITE,
-};
 
 /*
  * local variables
@@ -80,8 +74,6 @@ static CFGPlayerGraphics administratorPlayerGraphics = {
 static DBRoot *dbLocal = NULL;
 static DBRoot *dbRemote = NULL;
 
-static DBRoot *dbCentral = NULL;	// XBCC central database
-XBBool isCentral;
 
 /* default values for new or empty configs */
 static CFGPlayerGraphics newGfx = {
@@ -110,20 +102,6 @@ static const char *defaultName[NUM_DEFAULT_PLAYERS] = {
 	"StupidBot",
 };
 
-/* XBCC  values for administrator config */
-static CFGPlayerMessages administratorMsg = {
-	NULL, NULL, NULL, NULL, NULL, "Welcome",
-};
-static CFGPlayerMisc administratorMisc = {
-	XBTrue, 0, 4,
-};
-static CFGPlayerID administratorID = {
-	0, "adminpass",
-};
-static CFGPlayerRating newRating = {
-	0.0, 0, 0, 0, 0, 0,
-};
-static const char *administratorName = "Administrator";
 
 /*
  * convert type to database
@@ -138,8 +116,6 @@ GetDB (CFGType cfgType)
 		return dbRemote;
 	case CT_Demo:
 		return dbDemo;
-	case CT_Central:
-		return dbCentral;
 	default:
 		return NULL;
 	}

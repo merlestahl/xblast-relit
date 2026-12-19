@@ -94,10 +94,7 @@ static XBComboEntryList *shapeList = NULL;
  * name for renaming
  */
 static char newName[16];
-static char newPass[16];
-static CFGPlayerID playerID;
 
-XBBool gotPID = XBFalse;		// XBCC
 
 /*****************
  * graphics menu *
@@ -604,14 +601,6 @@ CreateRenamePlayerMenu (void *par)
 	/* that's all */
 	return XBFalse;
 }								/* CreateRenamePlayerMenu */
-
-/**************************
- * unregister player menu *
- **************************/
-
-/**************************
- * unregister player menu *
- **************************/
 
 /********************
  * edit player menu *

@@ -30,15 +30,12 @@
 #define ANIME_HOLD   12
 #define ANIME_LENGTH (ANIME_WAVE+ANIME_HOLD)
 
-static CFGCentralSetup centralSetup;
 
 #define MSG_LENGTH        80
-static char centralname[MSG_LENGTH];
 
 /*
  * local variables
  */
-static int defaultCentral;
 static XBAtom gameType;
 static const CFGPlayerGraphics *audience_ptr[NUM_AUDIENCE];
 static BMSpriteAnimation player_anime[ANIME_WAVE + 2 * ANIME_HOLD] = {
@@ -70,16 +67,6 @@ static XBComboEntryList videoModeList[] = {
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
-static XBComboEntryList centralList[] = {
-	{"xblast.debian.net (default)", 0, NULL, ATOM_INVALID,},
-	{"Koen's Central", 1, NULL, ATOM_INVALID,},
-	{NULL, 0, NULL, ATOM_INVALID,},
-};
-static XBComboEntryList centralList1[] = {
-	{"xblast.debian.net", 0, NULL, ATOM_INVALID,},
-	{"129.125.51.134", 1, NULL, ATOM_INVALID,},
-	{NULL, 0, NULL, ATOM_INVALID,},
-};
 /*
  * start local game
  */

@@ -122,8 +122,6 @@ extern XBBool Server_FlushPlayerAction (void);
 extern void Server_SendLevelSync (void);
 extern void Server_SendLevelAsync (void);
 
-/* connection to central */
-
 #endif
 /*
  * end of file server.h
