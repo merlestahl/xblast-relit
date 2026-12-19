@@ -120,8 +120,8 @@ Network games are meant for a home network with people you trust. There is no
 password and no encryption: anyone in the same network can join an open game or
 read its messages, including the chat.
 
-- The game can only be reached while you host, on port 16168. With **Use fixed
-  UDP-ports** it also uses the UDP ports 16169 to 16173.
+- Others can only connect while you host, on port 16168. Each guest also gets a UDP
+  port of its own: a random one, or 16169 to 16173 with **Use fixed UDP-ports**.
 - Do not play in public Wi-Fi networks.
 - Do not forward these ports on your router. To play over the internet, use a VPN
   such as WireGuard.
