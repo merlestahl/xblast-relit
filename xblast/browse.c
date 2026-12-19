@@ -59,12 +59,14 @@ ParseReply (XBBrowseTeleReply * tele, const unsigned char *buf, size_t len)
 	tele->version[1] = buf[i++];
 	tele->version[2] = buf[i++];
 	/* game */
-	if (i + sizeof (tele->game) - 1 >= len) {
+	if (i + sizeof (tele->game) + sizeof (tele->host) - 1 >= len) {
 		return XBBT_None;
 	}
 	memcpy (tele->game, buf + i, sizeof (tele->game));
+	tele->game[sizeof (tele->game) - 1] = 0;
 	i += sizeof (tele->game);
 	memcpy (tele->host, buf + i, sizeof (tele->host));
+	tele->host[sizeof (tele->host) - 1] = 0;
 	i += sizeof (tele->host);
 	/* num lives */
 	if (i >= len) {
@@ -109,6 +111,7 @@ ParseNewGame (XBBrowseTeleNewGame * tele, const unsigned char *buf, size_t len)
 		return XBBT_None;
 	}
 	memcpy (tele->game, buf + i, sizeof (tele->game));
+	tele->game[sizeof (tele->game) - 1] = 0;
 	i += sizeof (tele->game);
 	/* num lives */
 	if (i + 4 >= len) {
