@@ -762,10 +762,11 @@ InitPlayerMessages (PlayerStrings * str, const CFGPlayer * cfgPlayer)
 {
 	char tmp[128];
 
-	/* player name */
-	str->name = DupString (cfgPlayer->name);
+	/* player name, not longer than the menu allows even if it comes from another computer */
+	snprintf (tmp, 16, "%s", cfgPlayer->name);
+	str->name = DupString (tmp);
 	assert (NULL != str->name);
-	str->tag = DupString (cfgPlayer->name);
+	str->tag = DupString (tmp);
 	assert (NULL != str->tag);
 	/* pause string */
 	sprintf (tmp, "Game paused by %s", str->name);

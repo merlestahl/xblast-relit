@@ -441,7 +441,7 @@ LevelIntro (int numPlayers, const DBRoot * level, int timeOut)
 	DrawAllSprites ();
 	/* draw level title und hint */
 	titleBox[1].text = GetLevelName (level);
-	sprintf (tmp, "created by %s", GetLevelAuthor (level));
+	snprintf (tmp, sizeof (tmp), "created by %s", GetLevelAuthor (level));
 	titleBox[2].text = tmp;
 	titleBox[3].text = GetLevelHint (level);
 	DrawIntroTextBoxes (titleBox);
