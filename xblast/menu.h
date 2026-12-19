@@ -28,7 +28,7 @@
  * global prototypes
  */
 //extern XBPlayerHost DoMenu (void);
-extern XBPlayerHost DoMenu (XBBool autoCentral);
+extern XBPlayerHost DoMenu (void);
 extern XBBool CreateMainMenu (void *par);
 extern XBBool CreateOptionsMenu (void *par);
 

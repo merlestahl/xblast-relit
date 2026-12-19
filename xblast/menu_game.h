@@ -30,9 +30,6 @@ extern XBBool CreateLocalGameMenu (void *par);
 extern XBBool CreateStartNetGameMenu (void *par);
 extern XBBool CreateJoinNetGameMenu (void *par);
 
-extern void setAutoCentral (XBBool set);	// XBCC
-extern XBBool CreateCentralGameMenu (void *par);	// XBCC
-extern XBBool CreateCentralJoinMenu (void *par);	// XBCC
 
 extern XBPlayerHost GetHostType (void);
 extern void SetHostType (XBPlayerHost);

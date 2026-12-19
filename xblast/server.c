@@ -30,7 +30,6 @@
 /* Server connections */
 static XBComm *listenComm = NULL;	/* XBCommListen - TCP listen for clients */
 static XBComm *replyComm = NULL;	/* XBCommReply - UDP LAN reply */
-static XBComm **query = NULL;	/* XBCommNewGame - UDP connection to central */
 
 /* default server options */
 static CFGGame cfgGame;
@@ -69,7 +68,7 @@ Server_StartListen (CFGGameHost * cfg)
 	Chat_Clear ();
 	/* listen on tcp-port for clients */
 	assert (listenComm == NULL);
-	listenComm = CommCreateListen (cfg, XBFalse);
+	listenComm = CommCreateListen (cfg);
 	if (NULL == listenComm) {
 		Dbg_Server ("failed to listen for clients on TCP port %u\n", cfg->port);
 		return XBFalse;
@@ -116,16 +115,6 @@ Server_StartListen (CFGGameHost * cfg)
 		}
 	}
 	Dbg_Server ("listening for LAN queries on UDP port %u\n", 16168);
-	/* force stop on old query sockets - unlikely that they are still active, but not impossible */
-	if (query != NULL) {
-		Dbg_Server ("removing old query sockets\n");
-		Server_StopNewGame ();
-	}
-	/* registering game at central */
-	if (cfg->central) {
-		Dbg_Server ("attempting to register game\n");
-		Server_StartCentralNewGame (cfg, &cfgGame.setup);
-	}
 	Dbg_Server ("marking as server\n");
 	isServer = XBTrue;			/* needed for old code, remove some time */
 	assert (XBNT_None == Network_GetType ());
@@ -274,10 +263,6 @@ Server_SendDisconnectAll (void)
 	for (clientID = 1; clientID < MAX_HOSTS; clientID++) {
 		Server_StreamDisconnect (clientID);
 		Server_DgramDisconnect (clientID);
-	}
-	if (NULL != query) {
-		Dbg_Server ("queuing close to central, mark for shutdown after send\n");
-		Server_CloseNewGame ();
 	}
 	if (listenComm == NULL) {
 		Network_SetType (XBNT_None);
@@ -1488,107 +1473,6 @@ Server_SendLevelAsync (void)
 	Server_SysChat (TempString ("level async ! (%s)", levelWinnerStr));
 	Dbg_Server ("queued LevelAsync to clients\n");
 }								/* Server_SendLevelAsync */
-
-/***********************
- * central connections *
- ***********************/
-
-/*
- * create connection to central for game info
- */
-void
-Server_StartCentralNewGame (const CFGGameHost * cfg, const CFGGameSetup * setup)
-{
-	CFGCentralSetup centralSetup;
-
-	assert (NULL == query);
-	Dbg_Server ("attempting to register game\n");
-	RetrieveCentralSetup (&centralSetup);
-	if (NULL == centralSetup.name) {
-		Dbg_Server ("no central defined!\n");
-		return;
-	}
-	/* alloc a single communication to central */
-	query = calloc (2, sizeof (XBComm *));
-	assert (NULL != query);
-	/* let system choose the interface to central */
-	Dbg_Server ("connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
-	query[0] = NewGame_CreateComm (NULL, centralSetup.port, centralSetup.name, cfg, setup);
-	if (NULL == query[0]) {
-		Dbg_Server ("failed to establish socket to central, game not visible in central\n");
-		free (query);
-		query = NULL;
-		return;
-	}
-	Dbg_Server ("socket to central established\n");
-	/* queue initial data to central */
-	Server_RestartNewGame (1, "");
-}								/* Server_StartCentralNewGame */
-
-/*
- * queue game info to central
- */
-/* GAMEONFIX */
-void
-Server_RestartNewGame (int num, const char *score)
-{
-	if (NULL != query) {
-		struct timeval tv;
-		int i;
-		gettimeofday (&tv, NULL);
-		for (i = 0; query[i] != NULL; i++) {
-			NewGame_Send (query[i], &tv, num, score);
-			Dbg_Server ("queued game data to central\n");
-		}
-	}
-}								/* Server_RestartQuery */
-
-/* GAMEONFIX */
-
-/*
- * queue request to central for removing game info
- */
-void
-Server_CloseNewGame (void)
-{
-	if (NULL != query) {
-		struct timeval tv;
-		int i;
-		gettimeofday (&tv, NULL);
-		for (i = 0; query[i] != NULL; i++) {
-			NewGame_Close (query[i], &tv);
-			Dbg_Server ("queued game close to central\n");
-		}
-	}
-}								/* Server_CloseNewGame */
-
-/*
- * delete open connection to central
- */
-void
-Server_StopNewGame (void)
-{
-	size_t i;
-	/* delete communications */
-	assert (NULL != query);
-	for (i = 0; query[i] != NULL; i++) {
-		assert (i == 0);
-		Dbg_Server ("forcing stop of previous newgame\n");
-		CommDelete (query[i]);
-	}
-}								/* Server_StopQuery */
-
-/*
- * receive close event from query
- */
-void
-Server_ReceiveNewGameClose (void)
-{
-	assert (NULL != query);
-	free (query);
-	query = NULL;
-	Dbg_Server ("removed newgame sockets to central\n");
-} /**/
 
 /*
  * end of file server.c

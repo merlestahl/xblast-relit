@@ -24,16 +24,12 @@
 #define XBLAST_MENU_NETWORK_H
 
 
-
 /*
  * global prototypes
  */
 extern XBBool CreateServerMenu (void *par);
-extern XBBool CreateCentralMenu (void *par);	// XBCC
 extern XBBool CreateClientMenu (void *par);
 extern XBBool CreateSearchLanMenu (void *par);
-extern XBBool CreateSearchCentralMenu (void *par);	// XBCC
-extern void setAutoCentral2 (XBBool set);
 
 #endif
 /*

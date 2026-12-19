@@ -30,7 +30,6 @@ typedef struct
 {
 	XBComm comm;
 	XBBool shutdown;
-	XBBool central;
 } XBCommListen;
 
 /*
@@ -39,16 +38,8 @@ typedef struct
 static XBCommResult
 ReadListen (XBComm * comm)
 {
-	XBCommListen *lComm = (XBCommListen *) comm;
-	if (lComm->central) {
-		if (NULL != (C2X_CreateComm (comm->socket))) {
-			Dbg_Listen ("central user has connected\n");
-		}
-	}
-	else {
-		if (NULL != (S2C_CreateComm (comm->socket))) {
-			Dbg_Listen ("client has connected\n");
-		}
+	if (NULL != (S2C_CreateComm (comm->socket))) {
+		Dbg_Listen ("client has connected\n");
 	}
 	return XCR_OK;
 }								/* ReadListen */
@@ -71,14 +62,7 @@ DeleteListen (XBComm * comm)
 	XBCommListen *lComm = (XBCommListen *) comm;
 	Dbg_Listen ("removing listen socket on port %u, %s\n", Net_LocalPort (comm->socket),
 				(lComm->shutdown) ? "expected" : "unexpected");
-	if (lComm->central) {
-		/* implement this to catch errors on listen socket!
-		   User_ReceiveListenClose(lComm->shutdown);
-		 */
-	}
-	else {
-		Server_ReceiveListenClose (lComm->shutdown);
-	}
+	Server_ReceiveListenClose (lComm->shutdown);
 	CommFinish (comm);
 	free (comm);
 	return XCR_OK;
@@ -88,7 +72,7 @@ DeleteListen (XBComm * comm)
  * create listening tcp socket
  */
 XBComm *
-CommCreateListen (const CFGGameHost * cfg, XBBool central)
+CommCreateListen (const CFGGameHost * cfg)
 {
 	XBSocket *pSocket;
 	XBCommListen *lComm;
@@ -104,12 +88,10 @@ CommCreateListen (const CFGGameHost * cfg, XBBool central)
 	assert (NULL != lComm);
 	/* set values */
 	CommInit (&lComm->comm, COMM_Listen, pSocket, ReadListen, WriteListen, DeleteListen);
-	/* store type of listen socket, shutdown flag */
-	lComm->central = central;
+	/* store shutdown flag */
 	lComm->shutdown = XBFalse;
 	/* that's all */
-	Dbg_Listen ("listening on port %u now (%s)\n", Net_LocalPort (pSocket),
-				central ? "central" : "server");
+	Dbg_Listen ("listening on port %u now\n", Net_LocalPort (pSocket));
 	return &lComm->comm;
 }								/* CommCreateListen */
 

@@ -96,7 +96,6 @@ main (int argc, char *argv[])
 {
 	CFGSoundSetup soundSetup;
 	XBPlayerHost hostType;
-	int autoCentral;
 	int nsound;
 	int check;
 	int mini;
@@ -109,7 +108,6 @@ main (int argc, char *argv[])
 	textdomain (PACKAGE);
 #endif
 
-	autoCentral = XBFalse;
 	nsound = XBFalse;
 	check = XBFalse;
 	mini = XBFalse;
@@ -127,7 +125,6 @@ main (int argc, char *argv[])
 			{ "version", 0, NULL, 'v' },
 			{ "nosound", 0, &nsound, XBTrue },
 			{ "check", 0, &check, XBTrue },
-			{ "central", 0, &autoCentral, XBTrue },
 			{ "mini", 0, &mini, XBTrue },
 			{ "smpf", 0, &smpf, XBTrue },
 			{ "debug", 0, &xblast_debug, XBTrue },
@@ -208,7 +205,7 @@ main (int argc, char *argv[])
 	DoIntro ();
 
 	/* main loop until quit */
-	while (XBPH_None != (hostType = DoMenu (autoCentral))) {
+	while (XBPH_None != (hostType = DoMenu ())) {
 		/* save current configurations */
 		SaveConfig ();
 		SetHostType (hostType);

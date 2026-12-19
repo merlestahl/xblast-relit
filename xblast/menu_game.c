@@ -46,7 +46,6 @@ static CFGGameSetup gameSetup = {
 	15,							/* info wait time */
 	XBFalse,					/* demo on DEMOFIX */
 	XBTM_None,					/* team mode */
-	XBTrue,						/* XBCC not rated */
 	XBFalse,					/* bot */
 	2,							/* number of rec lives (valid if 1. XBTrue) */
 };
@@ -170,8 +169,6 @@ static XBComboEntryList numBotsList[] = {
 static BMSpriteAnimation playerAnime[ANIME_LENGTH] = {
 	SpriteStopDown, SpriteWinner3, SpriteWinner2, SpriteWinner,
 };
-
-XBBool autoCentral = XBFalse;
 
 /*
  * delete player confiug array for combo box
@@ -363,29 +360,6 @@ ButtonStartClient (void *par)
 }								/* ButtonSelectLevels */
 
 /*
- * join screen for central XBCC
- */
-static XBBool
-ButtonSearchCentral (void *par)
-{
-	XBAtom *atom = par;
-
-	/* level selection */
-	gameSetup.allLevels = XBTrue;
-	/* set and store game config */
-	assert (atom != NULL);
-	StoreGameConfig (*atom);
-	/* clear player list */
-	if (NULL != playerList) {
-		DeletePlayerConfigList (playerList);
-		playerList = NULL;
-	}
-	/* next menu screen */
-	//  return CreateCentralJoinMenu (par);
-	return CreateSearchCentralMenu (par);
-}								/* ButtonSelectLevels */
-
-/*
  *
  */
 static XBBool
@@ -537,9 +511,6 @@ CreateSetupItems (int x, CFGGameSetup * gameSetup, XBBool networkGame)
 					  &gameSetup->ifRecLives);
 	MenuAddComboInt (x-6 * CELL_W, MENU_ROW (7), 5 * CELL_W, N_("Music:"), 2 * CELL_W,
 					 (int *)&gameSetup->Music, musicList);
-	if (networkGame && USE_CENTRAL) {
-		MenuAddComboBool (x, MENU_ROW (7), 5 * CELL_W, N_("Rated Game:"), 2 * CELL_W, &gameSetup->rated);	// XBCC
-	}
 }								/* CreateSetupItems */
 
 static void
@@ -687,10 +658,6 @@ CreateJoinNetGameMenu (void *par)
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (4 * CELL_W / 2, MENU_BOTTOM, 5 * CELL_W, N_("Back"), ButtonMainMenu, NULL));
-	if (USE_CENTRAL) {
-		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (6), 5 * CELL_W, N_("Search Central"),
-						ButtonSearchCentral, par);
-	}
 	idButtonStart =
 		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (7), 5 * CELL_W, N_("Connect ..."), ButtonStartClient,
 						par);
@@ -705,22 +672,6 @@ CreateJoinNetGameMenu (void *par)
 	/* that's all */
 	return XBFalse;
 }								/* CreateJoinNetGameMenu */
-
-/*
- * create the central menu ( empty just redirect ) XBCC
- */
-void
-setAutoCentral (XBBool set)
-{
-	autoCentral = set;
-	setAutoCentral2 (autoCentral);
-}
-
-XBBool
-CreateCentralGameMenu (void *par)
-{
-	return CreateCentralMenu (par);
-}								/* ButtonSelectLevels */
 
 /*
  *

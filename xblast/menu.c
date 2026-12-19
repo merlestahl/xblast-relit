@@ -92,16 +92,6 @@ ButtonStartLocal (void *par)
 }								/* ButtonStartLocal */
 
 /*
- * start central server XBCC
- */
-static XBBool
-ButtonStartCentral (void *par)
-{
-	gameType = atomCentral;
-	return CreateCentralGameMenu (&gameType);
-}								/* ButtonStartLocal */
-
-/*
  * create a network game
  */
 static XBBool
@@ -155,10 +145,6 @@ CreateMainMenu (void *par)
 						  CreateOptionsMenu, NULL);
 	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 4 * CELL_H, MENU_WIDTH, N_("Extras"), CreateExtrasMenu,
 						  NULL);
-	if (USE_CENTRAL) {
-		(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 6 * CELL_H, MENU_WIDTH, N_("Start Central"),
-							  ButtonStartCentral, NULL);
-	}
 	/* exit game */
 
 	MenuAddLabel1 (10, 63, TITLE_WIDTH + 60, N_("visit http://xblast.sf.net/"));
@@ -378,9 +364,6 @@ CreateOptionsMenu (void *par)
 	MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, N_("Controls"), CreateConfigControlMenu, NULL);
 	MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, N_("Sound"), CreateSoundMenu, NULL);
 	MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, N_("Video"), CreateVideoMenu, NULL);
-	if (USE_CENTRAL) {
-		MenuAddHButton (MENU_LEFT, MENU_ROW (4), MENU_WIDTH, N_("Central"), CreateDefaultCentralMenu, NULL);	// XBCC
-	}
 	/* leave menu */
 	MenuSetAbort (MenuAddHButton
 				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), CreateMainMenu, NULL));
@@ -394,20 +377,13 @@ CreateOptionsMenu (void *par)
  *
  */
 XBPlayerHost
-//DoMenu (void)
-DoMenu (XBBool autoCentral)
+DoMenu (void)
 {
 	int result;
 
 	GUI_ClearPixmap ();
 	/* create main menu */
-	setAutoCentral (autoCentral);
-	if (autoCentral) {
-		(void)ButtonStartCentral (NULL);
-	}
-	else {
-		(void)CreateMainMenu (NULL);
-	}
+	(void)CreateMainMenu (NULL);
 	/* run menu */
 	result = MenuEventLoop ();
 	/* fade out */
