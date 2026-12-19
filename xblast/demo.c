@@ -128,7 +128,8 @@ void
 DemoFinishLevel (int gameTime, int winner, const char *type)
 {
 	struct tm *tm;
-	char tmp[256];
+	char tmp[200];				/* file names can not have more than 255 bytes */
+	char *s;
 	/* store buffered keys */
 	StorePlayerActions (gameTime);
 	/* complete level info */
@@ -139,9 +140,13 @@ DemoFinishLevel (int gameTime, int winner, const char *type)
 	/* create file name */
 	tm = localtime (&cfgDemo.time);
 	assert (NULL != tm);
-	sprintf (tmp, "%s_%04d_%02d_%02d_%02d%02d_%02d_%s", type,
+	snprintf (tmp, sizeof (tmp), "%s_%04d_%02d_%02d_%02d%02d_%02d_%s", type,
 			 tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday,
 			 tm->tm_hour, tm->tm_min, tm->tm_sec, GUI_AtomToString (cfgDemo.level));
+	/* levels in subfolders, the recordings are all in one folder */
+	for (s = tmp; NULL != (s = strchr (s, '/'));) {
+		*s = '_';
+	}
 	/* save it to disk */
 	SaveCurrentDemo (tmp);
 }								/* DemoFinishLevel */

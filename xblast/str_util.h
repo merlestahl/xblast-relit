@@ -27,6 +27,7 @@
  * prototypes
  */
 extern char *DupString (const char *ptr);
+extern void CopyString (char *dst, size_t size, const char *src);
 extern char **SplitString (const char *string, int *largc);
 extern const char *DateString (time_t);
 extern const char *TempString (const char *fmt, ...)

@@ -861,12 +861,13 @@ SendLevelConfig (XBSndQueue * queue, XBTeleCOT cot, const DBRoot * level)
 	const DBSection *section;
 	XBTelegram *tele;
 	size_t len;
-	char buffer[256];
+	char buffer[TELEGRAM_TEXT_SIZE];
 	/* sanity check */
 	assert (queue != NULL);
 	assert (level != NULL);
 	/* first send level atom (aka filename) */
-	len = sprintf (buffer, "%s", GUI_AtomToString (DB_Atom (level)));
+	CopyString (buffer, sizeof (buffer), GUI_AtomToString (DB_Atom (level)));
+	len = strlen (buffer);
 	tele = Net_CreateTelegram (cot, XBT_ID_LevelConfig, IOB_NAME, buffer, len + 1);
 	assert (tele != NULL);
 	Net_SendTelegram (queue, tele);
@@ -876,7 +877,7 @@ SendLevelConfig (XBSndQueue * queue, XBTeleCOT cot, const DBRoot * level)
 		if (NULL != section) {
 			/* iterate entries */
 			j = 0;
-			while (0 < (len = DB_PrintEntry (buffer, section, j))) {
+			while (0 < (len = DB_PrintEntry (buffer, sizeof (buffer), section, j))) {
 				tele = Net_CreateTelegram (cot, XBT_ID_LevelConfig, iob, buffer, len + 1);
 				assert (tele != NULL);
 				Net_SendTelegram (queue, tele);

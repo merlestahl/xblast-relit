@@ -132,7 +132,7 @@ IntegerEventLoop (XBMenuItem * ptr)
 					break;
 					/* reject value */
 				case XBCK_ESCAPE:
-					sprintf (integer->work, "%d", *integer->pValue);
+					snprintf (integer->work, sizeof (integer->work), "%d", *integer->pValue);
 					integer->pos = strlen (integer->work);
 					goto Finish;
 				default:
@@ -181,7 +181,7 @@ MenuCreateInteger (int x, int y, int w, const char *text, int wEdit, int *pValue
 		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - wEdit - 2) * GetBaseX(),
 						  (CELL_H - 2) * GetBaseY(), FF_TEXT_NO_FOCUS, SPM_MAPPED);
 	/* create work buffer */
-	sprintf (integer->work, "%d", *pValue);
+	snprintf (integer->work, sizeof (integer->work), "%d", *pValue);
 	integer->pValue = pValue;
 	integer->min = min;
 	integer->max = max;

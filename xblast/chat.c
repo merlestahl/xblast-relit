@@ -201,7 +201,6 @@ Chat_Receive (XBChat * chat)
 	XBBool any;
 	XBAtom from;
 	XBAtom to;
-	time_t ltime;
 
 	assert (NULL != chat);
 
@@ -219,50 +218,49 @@ Chat_Receive (XBChat * chat)
 	/* determine sender string */
 	if (from == ATOM_INVALID) {
 		/* sender is host */
-		sprintf (snd, "#%u", chat->fh);	/* length<=5 */
+		snprintf (snd, sizeof (snd), "#%u", chat->fh);	/* length<=5 */
 	}
 	else {
 		/* sender is player, truncate full name if necessary */
-		strncpy (snd, GUI_AtomToString (from), sizeof (snd) - 1);
+		CopyString (snd, sizeof (snd), GUI_AtomToString (from));
 	}
 	/* truncate sender for display */
-	strncpy (snd0, snd, MAX_CHAT_NAME_DISP);
+	CopyString (snd0, MAX_CHAT_NAME_DISP + 1, snd);
 	/* set separator */
-	sprintf (sep, "->");
+	snprintf (sep, sizeof (sep), "->");
 	/* now check mode for target string */
 	switch (chat->how) {
 	case XBCM_Public:
-		sprintf (trg, "%s", "all");	/* length<=5 */
+		snprintf (trg, sizeof (trg), "%s", "all");	/* length<=5 */
 		break;
 	case XBCM_Team:
-		sprintf (trg, "%s", "team");	/* length<=5 */
+		snprintf (trg, sizeof (trg), "%s", "team");	/* length<=5 */
 		break;
 	case XBCM_Private:
 		to = Network_GetPlayer2 (chat->th, chat->tp);
 		if (to == ATOM_INVALID) {
 			/* target is host */
-			sprintf (trg, "#%u", chat->th);	/* length<=5 */
+			snprintf (trg, sizeof (trg), "#%u", chat->th);	/* length<=5 */
 		}
 		else {
 			/* target is player */
-			strncpy (trg, GUI_AtomToString (to), sizeof (trg) - 1);
+			CopyString (trg, sizeof (trg), GUI_AtomToString (to));
 		}
 		break;
 	case XBCM_System:
-		sprintf (snd, "SYS");
-		sprintf (snd0, "SYS");
-		sprintf (sep, "-");
-		sprintf (trg, "#%u", chat->fh);
+		snprintf (snd, sizeof (snd), "SYS");
+		snprintf (snd0, sizeof (snd0), "SYS");
+		snprintf (sep, sizeof (sep), "-");
+		snprintf (trg, sizeof (trg), "#%u", chat->fh);
 		break;
 	}
 #ifdef DEBUG_CHAT
 	/* full print to stdout */
-	time(&ltime);
-	fprintf (stdout, "%s CHAT %s%s%s: %s\n", ctime(&ltime), snd, sep, trg, chat->txt);
+	fprintf (stdout, "CHAT %s%s%s: %s\n", snd, sep, trg, chat->txt);
 #endif
 	/* truncated display in GUI */
 	if (chat->how != XBCM_System) {
-		sprintf (buf, "%s:%s", snd0, chat->txt);
+		snprintf (buf, sizeof (buf), "%s:%s", snd0, chat->txt);
 		SetChat (buf, XBTrue);
 	}
 	/* mark as received */

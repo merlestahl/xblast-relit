@@ -549,8 +549,8 @@ ConfigLevelPlayers (const DBSection * section)
 
 			ps->choice_bomb_type = h;
 			if (ps->local) {
-				sprintf (tutu, "%s : ", p_string[ps->id].name);
-				strcat (tutu, bomb_name_choice[(ps->choice_bomb_type)]);
+				snprintf (tutu, sizeof (tutu), "%s : %s", p_string[ps->id].name,
+						  bomb_name_choice[ps->choice_bomb_type]);
 				SetMessage (tutu, XBTrue);
 			}
 		}
@@ -777,7 +777,7 @@ InitPlayerMessages (PlayerStrings * str, const CFGPlayer * cfgPlayer)
 	str->tag = DupString (tmp);
 	assert (NULL != str->tag);
 	/* pause string */
-	sprintf (tmp, "Game paused by %s", str->name);
+	snprintf (tmp, sizeof (tmp), "Game paused by %s", str->name);
 	str->pause = DupString (tmp);
 	assert (NULL != str->pause);
 	/* win a level */
@@ -785,7 +785,7 @@ InitPlayerMessages (PlayerStrings * str, const CFGPlayer * cfgPlayer)
 		str->winlevel = DupString (cfgPlayer->messages.msgWinLevel);
 	}
 	else {
-		sprintf (tmp, _("%s wins"), str->name);
+		snprintf (tmp, sizeof (tmp), _("%s wins"), str->name);
 		str->winlevel = DupString (tmp);
 	}
 	assert (NULL != str->winlevel);
@@ -798,11 +798,11 @@ InitPlayerMessages (PlayerStrings * str, const CFGPlayer * cfgPlayer)
 	}
 	assert (NULL != str->wingame);
 	/* request abort */
-	sprintf (tmp, "Abort requested by %s", str->tag);
+	snprintf (tmp, sizeof (tmp), "Abort requested by %s", str->tag);
 	str->abort = DupString (tmp);
 	assert (NULL != str->abort);
 	/* cancel abort */
-	sprintf (tmp, "%s cancels abort", str->tag);
+	snprintf (tmp, sizeof (tmp), "%s cancels abort", str->tag);
 	str->abortcancel = DupString (tmp);
 	assert (str->abortcancel != NULL);
 	/* loosing a life */
@@ -2265,8 +2265,8 @@ RevivePlayer (BMPlayer * ps, int *active_player)
 		ps->choice_bomb_type = h;
 		if (ps->local && ps->lives) {
 			char tutu[40];
-			sprintf (tutu, "%s : ", p_string[ps->id].name);
-			strcat (tutu, bomb_name_choice[(ps->choice_bomb_type)]);
+			snprintf (tutu, sizeof (tutu), "%s : %s", p_string[ps->id].name,
+					  bomb_name_choice[ps->choice_bomb_type]);
 			SetMessage (tutu, XBTrue);
 		}
 	}

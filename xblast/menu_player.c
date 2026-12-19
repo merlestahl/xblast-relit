@@ -113,7 +113,7 @@ CreateColorValueList (void)
 	list = calloc (XBCOLOR_DEPTH + 2, sizeof (XBComboEntryList));
 	assert (list != NULL);
 	for (i = 0; i <= XBCOLOR_DEPTH; i++) {
-		sprintf (tmp, "%3d", 255 * i / XBCOLOR_DEPTH);
+		snprintf (tmp, sizeof (tmp), "%3d", 255 * i / XBCOLOR_DEPTH);
 		list[i].text = DupString (tmp);
 		list[i].value = i;
 	}
@@ -241,7 +241,7 @@ CreatePlayerColorsMenu (void *par)
 	/* build menu */
 	MenuClear ();
 	/* Title */
-	sprintf (title, "Colors for %s", GetPlayerName (CT_Local, *atom));
+	snprintf (title, sizeof (title), "Colors for %s", GetPlayerName (CT_Local, *atom));
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
 /* string for rgb value */
 	if (COLOR_INVALID != GUI_ParseColor ("Black")) {
@@ -328,49 +328,49 @@ CreatePlayerMessageMenu (void *par)
 	memset (&playerMsg, 0, sizeof (playerMsg));
 	RetrievePlayerMessages (CT_Local, *atom, &playerMsg);
 	if (NULL != playerMsg.msgWinLevel) {
-		strncpy (msgWinLevel, playerMsg.msgWinLevel, MSG_LENGTH);
+		CopyString (msgWinLevel, MSG_LENGTH, playerMsg.msgWinLevel);
 	}
 	else {
 		msgWinLevel[0] = 0;
 	}
 	if (NULL != playerMsg.msgWinGame) {
-		strncpy (msgWinGame, playerMsg.msgWinGame, MSG_LENGTH);
+		CopyString (msgWinGame, MSG_LENGTH, playerMsg.msgWinGame);
 	}
 	else {
 		msgWinGame[0] = 0;
 	}
 	if (NULL != playerMsg.msgLoseLife) {
-		strncpy (msgLoseLife, playerMsg.msgLoseLife, MSG_LENGTH);
+		CopyString (msgLoseLife, MSG_LENGTH, playerMsg.msgLoseLife);
 	}
 	else {
 		msgLoseLife[0] = 0;
 	}
 	if (NULL != playerMsg.msgLoseLevel) {
-		strncpy (msgLoseLevel, playerMsg.msgLoseLevel, MSG_LENGTH);
+		CopyString (msgLoseLevel, MSG_LENGTH, playerMsg.msgLoseLevel);
 	}
 	else {
 		msgLoseLevel[0] = 0;
 	}
 	if (NULL != playerMsg.msgGloat) {
-		strncpy (msgGloat, playerMsg.msgGloat, MSG_LENGTH);
+		CopyString (msgGloat, MSG_LENGTH, playerMsg.msgGloat);
 	}
 	else {
 		msgGloat[0] = 0;
 	}
 	if (NULL != playerMsg.msgLaola) {
-		strncpy (msgLaola, playerMsg.msgLaola, MSG_LENGTH);
+		CopyString (msgLaola, MSG_LENGTH, playerMsg.msgLaola);
 	}
 	else {
 		msgLaola[0] = 0;
 	}
 	if (NULL != playerMsg.msgLoser) {
-		strncpy (msgLoser, playerMsg.msgLoser, MSG_LENGTH);
+		CopyString (msgLoser, MSG_LENGTH, playerMsg.msgLoser);
 	}
 	else {
 		msgLoser[0] = 0;
 	}
 	if (NULL != playerMsg.msgWelcome) {
-		strncpy (msgWelcome, playerMsg.msgWelcome, MSG_LENGTH);
+		CopyString (msgWelcome, MSG_LENGTH, playerMsg.msgWelcome);
 	}
 	else {
 		msgWelcome[0] = 0;
@@ -378,7 +378,7 @@ CreatePlayerMessageMenu (void *par)
 	/* build menu */
 	MenuClear ();
 	/* Title */
-	sprintf (title, "Messages for %s", GetPlayerName (CT_Local, *atom));
+	snprintf (title, sizeof (title), "Messages for %s", GetPlayerName (CT_Local, *atom));
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
 	/* message windows */
 	MenuAddString (MSG_LEFT, MSG_TOP, MSG_WIDTH, "Welcome:", MSG_EDIT, msgWelcome, MSG_LENGTH);
@@ -447,7 +447,7 @@ CreatePlayerMiscMenu (void *par)
 	/* build menu */
 	MenuClear ();
 	/* Title */
-	sprintf (title, "Other Options for %s", GetPlayerName (CT_Local, *atom));
+	snprintf (title, sizeof (title), "Other Options for %s", GetPlayerName (CT_Local, *atom));
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
 	/* options */
 	/* sprite */
@@ -501,7 +501,7 @@ CreateDeletePlayerMenu (void *par)
 	assert (atom != NULL);
 	MenuClear ();
 	/* Title */
-	sprintf (title, "Delete Player %s?", GetPlayerName (CT_Local, *atom));
+	snprintf (title, sizeof (title), "Delete Player %s?", GetPlayerName (CT_Local, *atom));
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
 	/* edit options */
 	MenuSetDefault (MenuAddHButton
@@ -562,8 +562,8 @@ CreateRenamePlayerMenu (void *par)
 	MenuClear ();
 	/* Title */
 	assert (NULL != atom);
-	sprintf (newName, "%s", GetPlayerName (CT_Local, *atom));
-	sprintf (title, "Rename Player %s", GetPlayerName (CT_Local, *atom));
+	snprintf (newName, sizeof (newName), "%s", GetPlayerName (CT_Local, *atom));
+	snprintf (title, sizeof (title), "Rename Player %s", GetPlayerName (CT_Local, *atom));
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
 	/* message windows */
 	MenuAddString (DLG_LEFT, DLG_TOP, DLG_WIDTH, "New Name:", 3 * CELL_W, newName,
@@ -603,7 +603,7 @@ CreateEditPlayerMenu (void *par)
 	assert (atom != NULL);
 	MenuClear ();
 	/* Title */
-	sprintf (title, "Edit Player %s", GetPlayerName (CT_Local, *atom));
+	snprintf (title, sizeof (title), "Edit Player %s", GetPlayerName (CT_Local, *atom));
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, title);
 	/* edit options */
 	MenuAddHButton (MENU_LEFT, MENU_ROW (0), MENU_WIDTH, "Edit Graphics", CreatePlayerColorsMenu,

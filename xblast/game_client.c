@@ -145,7 +145,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 					case XBNW_Disconnected:
 						if (id == 0 && waitEvent != XBNW_None) {
 							/* server disconnected, but client still waiting, return failure */
-							sprintf (exitMsg, "The host has closed the game");
+							CopyString (exitMsg, sizeof (exitMsg), "The host has closed the game");
 							Dbg_Game ("exit - %s\n", exitMsg);
 							return XBFalse;
 						}
@@ -163,7 +163,7 @@ WaitForServerEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 						break;
 					case XBNW_Error:
 						/* network error, return failure */
-						sprintf (exitMsg, "Lost the connection to the host");
+						CopyString (exitMsg, sizeof (exitMsg), "Lost the connection to the host");
 						Dbg_Game ("exit - %s\n", exitMsg);
 						return XBFalse;
 					default:
@@ -230,7 +230,7 @@ LevelFromServer (void)
 	} while (!Client_FixedLevel ());
 	Dbg_Game ("received level activation by server\n");
 	if (Client_RejectsLevel ()) {
-		sprintf (exitMsg, "rejected activated level, protocol error!");
+		CopyString (exitMsg, sizeof (exitMsg), "rejected activated level, protocol error!");
 		Dbg_Game ("exit - %s\n", exitMsg);
 		return NULL;
 	}
@@ -320,7 +320,7 @@ ClientRunLevel (int numActive, const DBRoot * level)
 			Dbg_Action ("server sent level finish\n");
 			goto Finish;
 		case XBSE_ERROR:
-			sprintf (exitMsg, "Lost the connection to the host");
+			CopyString (exitMsg, sizeof (exitMsg), "Lost the connection to the host");
 			Dbg_Game ("exit - %s\n", exitMsg);
 			goto Exit;
 		default:
@@ -435,13 +435,13 @@ RunClientGame (XBPlayerHost hostType)
 	/* get game configs */
 	if (!RetrieveGame (CT_Remote, SERVERGAMECONFIG, &clientGame)) {
 		Dbg_Game ("failed to get game config!\n");
-		sprintf (exitMsg, "game config error");
+		CopyString (exitMsg, sizeof (exitMsg), "game config error");
 		Dbg_Game ("exit - %s\n", exitMsg);
 		goto Disconnect;
 	}
 	/* common inits */
 	if (!InitGame (hostType, CT_Remote, &clientGame, clientAction)) {
-		sprintf (exitMsg, "game init error");
+		CopyString (exitMsg, sizeof (exitMsg), "game init error");
 		Dbg_Game ("exit - %s\n", exitMsg);
 		goto Disconnect;
 	}

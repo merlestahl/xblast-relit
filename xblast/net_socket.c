@@ -193,8 +193,7 @@ Net_LocalName (const XBSocket * pSocket)
 	if (NULL == (name = Socket_HostName (pSocket, XBFalse))) {
 		return NULL;
 	}
-	assert (sizeof (hostName) > strlen (name));
-	strcpy (hostName, name);
+	CopyString (hostName, sizeof (hostName), name);
 	return hostName;
 }								/* Net_Hostname */
 
@@ -211,8 +210,7 @@ Net_RemoteName (const XBSocket * pSocket)
 	if (NULL == (name = Socket_HostName (pSocket, XBTrue))) {
 		return NULL;
 	}
-	assert (sizeof (hostName) > strlen (name));
-	strcpy (hostName, name);
+	CopyString (hostName, sizeof (hostName), name);
 	return hostName;
 }								/* Net_RemoteName */
 

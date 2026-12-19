@@ -958,7 +958,8 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 	Sprite *name = NULL;
 	char *msg = NULL;
 	int xStart, xStep;
-	char totalName[256];
+	char totalName[MAX_PLAYER * (16 + 3)] = "";
+	size_t len = 0;
 	int nTeamPlayers[MAX_HOSTS];
 	int teamStart[MAX_HOSTS];
 	int nTeamPlayersSet[MAX_HOSTS];
@@ -1085,9 +1086,6 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 	/* draw maze in pixmap */
 	DrawMaze ();
 	/* init */
-	for (i = 0; i < 256; i++) {
-		totalName[i] = 0;
-	}
 	for (i = 0, j = 0, k = 0, ps = playerStat; i < numPlayers; i++, ps++) {
 		if (ps->team == lastTeam) {
 			/* show winner sprite */
@@ -1095,10 +1093,9 @@ ShowWinner (int lastTeam, int numPlayers, BMPlayer * playerStat)
 			ps->y = scorePos[k].y;
 			SetSpriteAnime (ps->sprite, SpriteBigWinner);
 			/* show winner name */
-			if (k > 0) {
-				strcat (totalName, " & ");
-			}
-			strcat (totalName, p_string[i].name);
+			snprintf (totalName + len, sizeof (totalName) - len, "%s%s", (k > 0) ? " & " : "",
+					  p_string[i].name);
+			len = strlen (totalName);
 			/* set winning message */
 			msg = p_string[i].wingame;
 			k++;

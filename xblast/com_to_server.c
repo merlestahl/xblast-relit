@@ -374,7 +374,7 @@ C2S_SendDgramPort (XBComm * comm, unsigned short port)
 	assert (stream != NULL);
 	assert (stream->sndQueue != NULL);
 	/* send seed as ascii */
-	sprintf (tmp, "%hu", port);
+	snprintf (tmp, sizeof (tmp), "%hu", port);
 	/* send data */
 	Socket_RegisterWrite (CommSocket (&stream->comm));
 	Net_SendTelegram (stream->sndQueue,

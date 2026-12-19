@@ -1146,8 +1146,7 @@ CreateServerMenu (void *par)
 	}
 	else {
 		serverPort = cfgServer.port;
-		strncpy (serverGame, cfgServer.game, sizeof (serverGame));
-		serverGame[sizeof (serverGame) - 1] = 0;
+		CopyString (serverGame, sizeof (serverGame), cfgServer.game);
 	}
 	/* build menu */
 	MenuClear ();
@@ -1362,8 +1361,7 @@ CreateClientMenu (void *par)
 		serverPort = 16168;
 	}
 	else {
-		strncpy (serverName, cfgServer.name, sizeof (serverName));
-		serverName[sizeof (serverName) - 1] = 0;
+		CopyString (serverName, sizeof (serverName), cfgServer.name);
 		serverPort = cfgServer.port;
 		/* the initial value is of no use here, do not make the user delete it */
 		if (0 == strcmp (serverName, "localhost")) {

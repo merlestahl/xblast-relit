@@ -183,7 +183,7 @@ UpdateTableCell (XBMenuTableItem * table, size_t cell, const char *fmt, ...)
 	assert (NULL != fmt);
 	/* format string */
 	va_start (argList, fmt);
-	vsprintf (tmp, fmt, argList);
+	vsnprintf (tmp, sizeof (tmp), fmt, argList);
 	va_end (argList);
 	/* set values */
 	free (table->cell[cell].text);
@@ -210,7 +210,7 @@ SetTableCell (XBMenuTableItem * table, size_t cell, unsigned align, int x, int w
 	assert (0 == (align & ~(FM_Align | FM_Boxed)));
 	/* format string */
 	va_start (argList, fmt);
-	vsprintf (tmp, fmt, argList);
+	vsnprintf (tmp, sizeof (tmp), fmt, argList);
 	va_end (argList);
 	/* set values */
 	table->cell[cell].text = DupString (tmp);

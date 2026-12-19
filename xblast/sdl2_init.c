@@ -374,7 +374,7 @@ GUI_NextErrorMessage (void)
 	if ('\0' == errorMessage[0]) {
 		return NULL;
 	}
-	strcpy (result, errorMessage);
+	CopyString (result, sizeof (result), errorMessage);
 	errorMessage[0] = '\0';
 	return (SDL_GetTicks () - errorTime < ERROR_MSEC) ? result : NULL;
 }								/* GUI_NextErrorMessage */

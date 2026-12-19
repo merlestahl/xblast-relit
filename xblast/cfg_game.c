@@ -817,7 +817,7 @@ SendGameConfig (CFGType cfgType, XBSndQueue * queue, XBTeleCOT cot, XBTeleIOB io
 	int i;
 	size_t len;
 	XBTelegram *tele;
-	char tmp[256];
+	char tmp[TELEGRAM_TEXT_SIZE];
 
 	assert (queue != NULL);
 	/* get section with game data */
@@ -827,7 +827,7 @@ SendGameConfig (CFGType cfgType, XBSndQueue * queue, XBTeleCOT cot, XBTeleIOB io
 	}
 	/* now print and send data */
 	i = 0;
-	while (0 < (len = DB_PrintEntry (tmp, section, i))) {
+	while (0 < (len = DB_PrintEntry (tmp, sizeof (tmp), section, i))) {
 		tele = Net_CreateTelegram (cot, XBT_ID_GameConfig, iob, tmp, len + 1);
 		assert (tele != NULL);
 		Net_SendTelegram (queue, tele);
@@ -879,10 +879,10 @@ GetHostName (CFGType cfgType, XBAtom atom)
 	assert (ATOM_INVALID != atom);
 	/* get host config */
 	if (!RetrieveGameHost (cfgType, atom, &cfg)) {
-		strcpy (txt, "unknown");
+		CopyString (txt, sizeof (txt), "unknown");
 	}
 	else {
-		sprintf (txt, "%s:%d", cfg.name, cfg.port);
+		snprintf (txt, sizeof (txt), "%s:%d", cfg.name, cfg.port);
 	}
 	return txt;
 }								/* GetRemoteHostName */
