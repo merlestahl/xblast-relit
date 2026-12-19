@@ -862,9 +862,6 @@ ConfigLevelFunc (const DBSection * section)
 	else if (specialExtraFunc == SpecialExtraSpeed2) {
 		AddExtraInfo (N_("SpeedII as an extra"));
 	}
-	else if (specialExtraFunc == SpecialExtraStop) {
-		AddExtraInfo (N_("Stop as an extra"));
-	}
 	else if (specialExtraFunc == SpecialExtraStunOthers) {
 		AddExtraInfo (N_("Stunner as an extra"));
 	}

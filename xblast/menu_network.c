@@ -160,12 +160,9 @@ static XBBool
 TeamStateUpdate (unsigned id, unsigned player, XBTeamState * cur, XBTeamState * req)
 {
 	XBTeamState newteam;
-	XBTeamState *newreq;
 	assert (id < MAX_HOSTS);
 	assert (player < NUM_LOCAL_PLAYER);
-	/* get team and requests */
 	newteam = Network_GetTeamState (id, player);
-	newreq = Network_GetTeamStateReq (id, player);
 	/* set correct colors for player if team changed */
 	if (*cur != newteam) {
 		*cur = newteam;

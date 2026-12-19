@@ -123,24 +123,21 @@ ReceiveQuery (XBCommBrowse * bComm, const XBBrowseTele * tele, const char *host,
 static XBBool
 EventQuery (XBCommBrowse * bComm, XBBrowseEvent ev)
 {
-	XBCommQuery *qComm = (XBCommQuery *) bComm;
-	unsigned id = qComm->id;
-
 	switch (ev) {
 	case XBBE_Wait:
-		Dbg_Query ("all data sent on #%u\n", id);
+		Dbg_Query ("all data sent on #%u\n", ((XBCommQuery *) bComm)->id);
 		break;
 	case XBBE_Dgram:
-		Dbg_Query ("received invalid datagram on #%u, ignoring\n", id);
+		Dbg_Query ("received invalid datagram on #%u, ignoring\n", ((XBCommQuery *) bComm)->id);
 		break;
 	case XBBE_Browse:
-		Dbg_Query ("received invalid browse on #%u, ignoring\n", id);
+		Dbg_Query ("received invalid browse on #%u, ignoring\n", ((XBCommQuery *) bComm)->id);
 		break;
 	case XBBE_Write:
-		Dbg_Query ("new data waits to be sent on #%u\n", id);
+		Dbg_Query ("new data waits to be sent on #%u\n", ((XBCommQuery *) bComm)->id);
 		break;
 	case XBBE_Close:
-		Dbg_Query ("browse shutdown complete for #%u\n", id);
+		Dbg_Query ("browse shutdown complete for #%u\n", ((XBCommQuery *) bComm)->id);
 		break;
 	default:
 		Dbg_Query ("unknown browse event on #%u, ignoring!\n", ev);

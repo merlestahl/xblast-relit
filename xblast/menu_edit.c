@@ -534,10 +534,6 @@ SetNasty (void *par)
 static XBBool
 CreateNastyWallsMenu (void *par)
 {
-	const DBSection *bombSection;
-
-	bombSection = DB_GetSection (level, atomBombs);
-
 	MenuClear ();
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Nasty Walls"));
 
@@ -563,9 +559,6 @@ CreateNastyWallsMenu (void *par)
 static XBBool
 CreateBombsMenu (void *par)
 {
-	const DBSection *bombSection;
-	bombSection = DB_GetSection (level, atomBombs);
-
 	MenuClear ();
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Bombs"));
 	MenuAddHButton (9 * CELL_W / 2, MENU_TOP, 4 * CELL_W, N_("General Settings"), CreateBombsGSMenu,
