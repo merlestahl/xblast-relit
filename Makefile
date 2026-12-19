@@ -20,10 +20,9 @@ XB_CFLAGS := -std=gnu11 -Wall -fno-strict-aliasing -fwrapv -ffp-contract=off \
              -DGAME_DATADIR='"$(DATA)"' -Ixblast $(shell pkg-config --cflags sdl2)
 XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
 
-# Shared game code plus the SDL2 front end. Left out: the old front ends, the old
+# All files except some that no build ever used.
 # sound server, and files that no build ever used.
-EXCLUDE  := $(wildcard xblast/w32*.c xblast/x11*.c xblast/sdl_*.c) xblast/xbsndsrv.c \
-            xblast/time.c xblast/randomlib.c xblast/try.c xblast/bad_words.c
+EXCLUDE  := xblast/time.c xblast/randomlib.c xblast/try.c
 SRC      := $(filter-out $(EXCLUDE),$(wildcard xblast/*.c))
 OBJ      := $(SRC:xblast/%.c=$(BUILD)/obj/%.o)
 

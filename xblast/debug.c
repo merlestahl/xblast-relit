@@ -107,21 +107,8 @@ Dbg_Out (const char *fmt, ...)
 {
 #ifdef DEBUG
 	va_list argList;
-#ifdef W32
-	static int init = 1;
-	static FILE *fp;
-	fp = stderr;
-	if (init) {
-		fp = fopen ("error.log", "w+");
-		init = 0;
-	}
-#endif
 	va_start (argList, fmt);
-#ifdef W32
-	vfprintf (fp, fmt, argList);
-#else
 	vfprintf (stderr, fmt, argList);
-#endif
 	va_end (argList);
 #endif
 }								/* Dbg_Out */

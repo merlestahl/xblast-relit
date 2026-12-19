@@ -92,17 +92,8 @@ static void display_version(void)
 /*
  * main routine
  */
-#ifdef WMS
-int WINAPI
-WinMain (HINSTANCE hInstance,	// handle to current instance
-		 HINSTANCE hPrevInstance,	// handle to previous instance
-		 LPSTR lpCmdLine,		// pointer to command line
-		 int nCmdShow			// show state of window
-	)
-#else
 int
 main (int argc, char *argv[])
-#endif
 {
 	CFGSoundSetup soundSetup;
 	XBPlayerHost hostType;
@@ -128,7 +119,6 @@ main (int argc, char *argv[])
 	setbuf(stdout,NULL);
 	setbuf(stderr,NULL);
 	
-#ifndef WMS
 	while(1) {
 		int c;
 		int option_index;
@@ -172,7 +162,6 @@ main (int argc, char *argv[])
 		printf ("Extra arguments: %s\n", argv[optind++]);
 		return 1;
 	}
-#endif
 
 	/* Init paths so XBlast will find its data files. */
 	InitPaths(datadir);
@@ -204,11 +193,7 @@ main (int argc, char *argv[])
 	}
 
 	/* Initialize graphics engine */
-#ifdef WMS
-	if (!GUI_Init (0, NULL)) {
-#else
 	if (!GUI_Init (argc, argv)) {
-#endif
 		Finish ();
 		return -1;
 	}

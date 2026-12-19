@@ -1817,8 +1817,6 @@ PollNetworkGame (void *par)
 	unsigned gameID;
 	XBNetworkEvent msg;
 
-#ifdef W32
-#else
 	static struct timeval old;
 	struct timeval tv;
 	gettimeofday (&tv, NULL);
@@ -1826,7 +1824,6 @@ PollNetworkGame (void *par)
 		ButtonRefreshSearchCentral (NULL);
 		old = tv;
 	}
-#endif
 	while (XBNW_None != (msg = Network_GetEvent (&gameID))) {
 		if (msg == XBNW_NetworkGame) {
 			const XBNetworkGame *game = Client_NextNetworkGame ();
