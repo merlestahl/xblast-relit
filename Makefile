@@ -20,9 +20,11 @@ VERSION  := 0.9.0
 
 CC       ?= gcc
 CFLAGS   ?= -O2 -g
+# C23 is called gnu2x here, because older compilers do not know its final name.
 # The code predates strict aliasing and overflow optimisations. All computers in
 # a network game must calculate identical results, so keep the maths predictable.
-XB_CFLAGS := -std=gnu11 -Wall -Werror=implicit-function-declaration -Werror=format-security \
+XB_CFLAGS := -std=gnu2x -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare \
+             -Wno-missing-field-initializers -Werror=implicit-function-declaration -Werror=format-security \
              -fno-strict-aliasing -fwrapv -ffp-contract=off \
              -DGAME_DATADIR='"$(GAMEDATA)"' -Ixblast $(shell pkg-config --cflags sdl2)
 XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
