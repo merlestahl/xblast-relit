@@ -173,27 +173,16 @@ static XBBool
 SetInfo (void *par)
 {
 	DBSection *infoSection;
-	char temp[STRING_LENGTH];
 	int i, j;
 
-	/* copy values to database */
-	strcpy (fileName, title);
-	i = 0;
-	j = 0;
-	while (fileName[i] != 0 && i < STRING_LENGTH) {
-		fprintf (stderr, " %s : %s : %i \n", fileName, temp, i);
-		if (isspace ((unsigned char)fileName[i])) {
+	/* the file is named like the level, but without spaces */
+	for (i = 0, j = 0; title[i] != 0; i++) {
+		if (!isspace ((unsigned char)title[i])) {
+			fileName[j++] = title[i];
 		}
-		else {
-			temp[j] = fileName[i];
-			j++;
-		}
-		i++;
 	}
-	temp[j] = 0;
+	fileName[j] = 0;
 	DB_Delete (level);
-	strcpy (fileName, temp);
-	fprintf (stderr, "T %s : %s : %i \n", fileName, temp, i);
 	level = DB_Create (DT_Level, GUI_StringToAtom (fileName));
 	recreate = XBTrue;
 	CreateLevel (par);
@@ -211,22 +200,32 @@ SetInfo (void *par)
 }								/* ButtonSetInfo */
 
 /*
+ * get one text of the level info, empty if the level has none
+ */
+static void
+GetInfoText (const DBSection * section, XBAtom atom, char *text)
+{
+	const char *tmp;
+
+	if (!DB_GetEntryString (section, atom, &tmp)) {
+		tmp = "";
+	}
+	CopyString (text, STRING_LENGTH, tmp);
+}								/* GetInfoText */
+
+/*
  * Edit the level info (title, author, hint).
  */
 static XBBool
 CreateInfoMenu (void *par)
 {
 	const DBSection *infoSection;
-	const char *tmp;
 
 	/* Get info from the db. */
 	infoSection = DB_GetSection (level, atomInfo);
-	DB_GetEntryString (infoSection, atomName, &tmp);
-	strcpy (title, tmp);
-	DB_GetEntryString (infoSection, atomAuthor, &tmp);
-	strcpy (author, tmp);
-	DB_GetEntryString (infoSection, atomHint, &tmp);
-	strcpy (hint, tmp);
+	GetInfoText (infoSection, atomName, title);
+	GetInfoText (infoSection, atomAuthor, author);
+	GetInfoText (infoSection, atomHint, hint);
 
 	MenuClear ();
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Edit Level Info"));
@@ -259,10 +258,9 @@ SetBombs (void *par)
 
 	if (section == NULL)
 		section = DB_CreateSection (level, atomBombs);
-	fprintf (stderr, " %p %i %i %i \n", section, bombsNumSpecials, bombsRange, bombsNumBombs);
 	DB_CreateEntryInt (section, atomSpecialBombs, bombsNumSpecials);
 	/* copy values to database */
-	strcpy (bombType, GetBombName ((bombDefaultComboValue)));
+	CopyString (bombType, sizeof (bombType), GetBombName ((bombDefaultComboValue)));
 	DB_CreateEntryString (section, atomDefault, bombType);
 
 	section = DB_GetSection (level, atomPlayer);
@@ -371,39 +369,25 @@ SetExtras (void *par)
 		section = DB_CreateSection (level, atomFunc);
 
 	/* copy values to database */
-	strcpy (type, GetKeyNameInt ((specialKeyDefaultComboValue)));
+	CopyString (type, sizeof (type), GetKeyNameInt ((specialKeyDefaultComboValue)));
 	if (strcmp (type, "No Special Key") == 0) {
 	}
 	else {
 		DB_CreateEntryString (section, atomKey, type);
 	}
-	fprintf (stderr, " %s key name %i specialKeyDefaultComboValue \n", type,
-			 specialKeyDefaultComboValue);
-	strcpy (type, GetExtraNameInt ((specialExtraDefaultComboValue)));
-	fprintf (stderr, " %s extra name %i specialExtraDefaultComboValue \n", type,
-			 specialExtraDefaultComboValue);
+	CopyString (type, sizeof (type), GetExtraNameInt ((specialExtraDefaultComboValue)));
 	DB_CreateEntryString (section, atomExtra, type);
 
 	section = DB_GetSection (level, atomPlayer);
 
 	if (section == NULL)
 		section = DB_CreateSection (level, atomPlayer);
-	strcpy (type, GetExtraNameInt ((specialRevExtraDefaultComboValue)));
-	fprintf (stderr, " %s extra name %i specialRevExtraDefaultComboValue \n", type,
-			 specialRevExtraDefaultComboValue);
-	if (useRevKick) {
-		strcat (type, " kick");
-
-	}
-	DB_CreateEntryString (section, atomReviveExtra, type);
-	strcpy (type, GetExtraNameInt ((specialInitExtraDefaultComboValue)));
-	fprintf (stderr, " %s extra name %i specialInitExtraDefaultComboValue \n", type,
-			 specialInitExtraDefaultComboValue);
-	if (useInitKick) {
-		strcat (type, " kick");
-
-	}
-	DB_CreateEntryString (section, atomInitExtra, type);
+	CopyString (type, sizeof (type), GetExtraNameInt ((specialRevExtraDefaultComboValue)));
+	DB_CreateEntryString (section, atomReviveExtra,
+						  useRevKick ? TempString ("%s kick", type) : type);
+	CopyString (type, sizeof (type), GetExtraNameInt ((specialInitExtraDefaultComboValue)));
+	DB_CreateEntryString (section, atomInitExtra,
+						  useInitKick ? TempString ("%s kick", type) : type);
 	/* back to edit level menu */
 	if (recreate) {
 		return XBTrue;
@@ -426,32 +410,24 @@ LoadExtras (void)
 	specialSection = DB_GetSection (level, atomPlayer);
 	if (!DB_GetEntryString (specialSection, atomInitExtra, &currentDefaultSpecialInitExtra))
 		currentDefaultSpecialInitExtra = GetExtraNameFunc (specialExtraFunc);
-	fprintf (stderr, " cur nin extra %s \n", currentDefaultSpecialInitExtra);
 	if (currentDefaultSpecialInitExtra == NULL)
 		currentDefaultSpecialInitExtra = GetExtraNameFunc (SpecialExtraVoid);
-	fprintf (stderr, " cur ini extra %s \n", currentDefaultSpecialInitExtra);
 
 	if (!DB_GetEntryString (specialSection, atomReviveExtra, &currentDefaultSpecialRevExtra))
 		currentDefaultSpecialRevExtra = GetExtraNameFunc (specialExtraFunc);
-	fprintf (stderr, " cur rev extra %s \n", currentDefaultSpecialRevExtra);
 	if (currentDefaultSpecialRevExtra == NULL)
 		currentDefaultSpecialRevExtra = GetExtraNameFunc (SpecialExtraVoid);
-	fprintf (stderr, " cur rev extra %s \n", currentDefaultSpecialRevExtra);
 
 	specialSection = DB_GetSection (level, atomFunc);
 	if (!DB_GetEntryString (specialSection, atomKey, &currentDefaultSpecialKey))
 		currentDefaultSpecialKey = GetKeyNameFunc (specialKeyFunc);
-	fprintf (stderr, " cur key %s \n", currentDefaultSpecialKey);
 	if (currentDefaultSpecialKey == NULL)
 		currentDefaultSpecialKey = GetKeyNameFunc (SpecialKeyVoid);
-	fprintf (stderr, " cur key %s \n", currentDefaultSpecialKey);
 
 	if (!DB_GetEntryString (specialSection, atomExtra, &currentDefaultSpecialExtra))
 		currentDefaultSpecialExtra = GetExtraNameFunc (specialExtraFunc);
-	fprintf (stderr, " cur extra %s \n", currentDefaultSpecialExtra);
 	if (currentDefaultSpecialExtra == NULL)
 		currentDefaultSpecialExtra = GetExtraNameFunc (SpecialExtraVoid);
-	fprintf (stderr, " cur extra %s \n", currentDefaultSpecialExtra);
 
 	num = GetNumberOfKeys ();
 	xbcel = (XBComboEntryList *) calloc (num + 1, sizeof (XBComboEntryList));
@@ -619,7 +595,7 @@ SetShrink (void *par)
 
 	/* copy values to database */
 	section = DB_GetSection (level, atomShrink);
-	strcpy (shrinkType, GetShrinkName ((XBShrinkType) (shrinkComboValue)));
+	CopyString (shrinkType, sizeof (shrinkType), GetShrinkName ((XBShrinkType) (shrinkComboValue)));
 
 	if (section == NULL)
 		section = DB_CreateSection (level, atomShrink);
@@ -628,7 +604,6 @@ SetShrink (void *par)
 	else {
 		DB_CreateEntryString (section, atomType, shrinkType);
 	}
-	fprintf (stderr, " use draw %i\n", numShDrBlocks);
 	if (shrinkUseDraw) {
 		if (numShDrBlocks > -1) {
 			section = DB_GetSection (level, atomScrambleDraw);
@@ -684,7 +659,6 @@ SetShrink (void *par)
 		}
 	}
 	if (shrinkUseDelete) {
-		fprintf (stderr, "1 num %i %i \n", numShDeBlocks, numTemp);
 		if (numShDeBlocks > -1) {
 			section = DB_GetSection (level, atomScrambleDel);
 
@@ -708,7 +682,6 @@ SetShrink (void *par)
 				}
 			}
 
-			fprintf (stderr, "2 num %i %i \n", numShDeBlocks, numTemp);
 			DB_CreateEntryInt (section, atomNumBlocks, numTemp);
 			numShDeBlocks = numTemp;
 			DB_CreateEntryFloat (section, atomTime,
@@ -788,11 +761,11 @@ CreateShrinkMenu (void *par)
 					  2 * CELL_W, &shrinkUseDraw);
 
 	MenuAddInteger (DLG_LEFT, MENU_ROW (2), DLG_WIDTH, N_("Scramble Draw Time (%)"),
-					2 * CELL_W, &scrambleDrawTime, 0, GAME_TIME);
+					2 * CELL_W, &scrambleDrawTime, 0, 100);
 	MenuAddComboBool (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, N_("Use Scramble Delete"),
 					  2 * CELL_W, &shrinkUseDelete);
 	MenuAddInteger (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, N_("Scramble DeleteTime (%)"),
-					2 * CELL_W, &scrambleDeleteTime, 0, GAME_TIME);
+					2 * CELL_W, &scrambleDeleteTime, 0, 100);
 
 	MenuSetAbort (MenuAddHButton (5 * CELL_W / 2, MENU_BOTTOM,
 								  4 * CELL_W, N_("Abort"), CreateLevelMainMenu, par));
@@ -876,9 +849,7 @@ ReturnFromMap (void *par)
 					}
 
 				}
-				fprintf (stderr, "%c", mazeSaveChar[y][x]);
 			}
-			fprintf (stderr, "\nfrom get\n");
 			DB_CreateEntryString (section, atomArrayRow00[y], mazeSaveChar[y]);
 		}
 		DB_CreateEntryString (section, atomArrayRow00[MAZE_H - 1], "BBBBBBBBBBBBBBB");
@@ -984,15 +955,8 @@ BlockGraphicToolClicked (void *par)
 	if (dirBlockName == NULL)
 		dirBlockName = ppmList;
 	ChangeBlock (dirBlockName->name);
-	if (blockName[blockSelected] == NULL) {
-		blockName[blockSelected] = malloc (strlen (dirBlockName->name) + 1);
-		strcpy (blockName[blockSelected], dirBlockName->name);
-	}
-	else {
-		free (blockName[blockSelected]);
-		blockName[blockSelected] = malloc (strlen (dirBlockName->name) + 1);
-		strcpy (blockName[blockSelected], dirBlockName->name);
-	}
+	free (blockName[blockSelected]);
+	blockName[blockSelected] = DupString (dirBlockName->name);
 
 	return XBTrue;
 }								/* ButtonMapTool */
@@ -1003,15 +967,8 @@ ApplyGraphics (void *par)
 
 	if (dirBlockName != NULL) {
 		ChangeBlock (dirBlockName->name);
-		if (blockName[blockSelected] == NULL) {
-			blockName[blockSelected] = malloc (strlen (dirBlockName->name) + 1);
-			strcpy (blockName[blockSelected], dirBlockName->name);
-		}
-		else {
-			free (blockName[blockSelected]);
-			blockName[blockSelected] = malloc (strlen (dirBlockName->name) + 1);
-			strcpy (blockName[blockSelected], dirBlockName->name);
-		}
+		free (blockName[blockSelected]);
+		blockName[blockSelected] = DupString (dirBlockName->name);
 	}
 	return XBTrue;
 
@@ -1059,19 +1016,15 @@ RedMapEditMaze1 (void)
 	static int oldTime = 0;
 	if (oldTime == 0)
 		oldTime = gameTime;
-	fprintf (stderr, "updating maz time %i %i\n", gameTime, oldTime);
 	for (y = 1; y < MAZE_H - 1; y++) {
 		for (x = 1; x < MAZE_W - 1; x++) {
-			fprintf (stderr, "deletetime %i %i \n", scrambleDeleteTime, gameTime);
 			if (gameTime <= scrambleDeleteTime) {
 
-				fprintf (stderr, "block1 %i  \n", mazeScrambleDelete[y][x]);
 				if (mazeScrambleDelete[y][x]) {
 					SetMazeBlock (x, y, 0);
 					SetMazeBlock (x, y, 1);
 					GUI_DrawBlock (x, y, 0);
 					GUI_DrawBlock (x, y, 1);
-					fprintf (stderr, "block %i \n", GetMazeBlock (x, y));
 				}
 			}
 			if (gameTime <= scrambleDrawTime) {
@@ -1091,7 +1044,7 @@ RedMapEditMaze1 (void)
 void
 SetEditMapBlock (int x, int y)
 {
-	char timeString[3];
+	char timeString[12];
 	int p, i;
 	BMRectangle get_box = {
 		69 * CELL_W, 79 * CELL_H,
@@ -1099,8 +1052,7 @@ SetEditMapBlock (int x, int y)
 	};
 	if ((y / CELL_H) < 12 && (x / CELL_W) != 0 && (x / CELL_W) != 14 && (y / CELL_H) != 0) {
 		if (blockSelected == 1) {
-			sprintf (timeString, "%2i", scrambleDeleteTime);
-			timeString[2] = 0;
+			snprintf (timeString, sizeof (timeString), "%2i", scrambleDeleteTime);
 			GUI_DrawBlock ((BTNUM + 2), 13, 2);
 			GUI_DrawBlock (x / CELL_W, y / CELL_H, blockSelected);
 			mazeSave[y / CELL_H][x / CELL_W] = BTFree;
@@ -1128,8 +1080,7 @@ SetEditMapBlock (int x, int y)
 			GUI_FlushPixmap (XBFalse);
 		}
 		else if (blockSelected == 5) {
-			sprintf (timeString, "%2i", scrambleDrawTime);
-			timeString[2] = 0;
+			snprintf (timeString, sizeof (timeString), "%2i", scrambleDrawTime);
 			GUI_DrawBlock ((BTNUM + 2), 13, 2);
 			GUI_DrawBlock (x / CELL_W, y / CELL_H, blockSelected);
 			mazeSave[y / CELL_H][x / CELL_W] = BTFree;
@@ -1182,7 +1133,6 @@ SetEditMapBlock (int x, int y)
 				GUI_DrawTimeLed (p, 0);
 			}
 			gameTime = (x * 50) / (4 * MAZE_W);
-			fprintf (stderr, "seeting led %i %i %i \n", y, x, gameTime);
 			GUI_DrawTimeLed ((4 * MAZE_W) * scrambleDeleteTime / 100, 4);
 			GUI_DrawTimeLed ((4 * MAZE_W) * scrambleDrawTime / 100, 3);
 			RedMapEditMaze0 ();
@@ -1226,7 +1176,7 @@ CreateColorValueList (void)
 	list = calloc (XBCOLOR_DEPTH + 2, sizeof (XBComboEntryList));
 	assert (list != NULL);
 	for (i = 0; i <= XBCOLOR_DEPTH; i++) {
-		sprintf (tmp, "%3d", 255 * i / XBCOLOR_DEPTH);
+		snprintf (tmp, sizeof (tmp), "%3d", 255 * i / XBCOLOR_DEPTH);
 		list[i].text = (char *)DupString ((char *)tmp);
 		list[i].value = i;
 	}
@@ -1247,7 +1197,7 @@ SaveGraphics (void *par)
 	for (blockSelected = 0; blockSelected < BTNUM; blockSelected++) {
 		if (blockName[blockSelected]) {
 			if (useFg[blockSelected]) {
-				sprintf (tempString, "%s\t #%02x%02x%02x #%02x%02x%02x #%02x%02x%02x",
+				snprintf (tempString, sizeof (tempString), "%s\t #%02x%02x%02x #%02x%02x%02x #%02x%02x%02x",
 						 blockName[blockSelected],
 						 rgbs[blockSelected][0].red, rgbs[blockSelected][0].green,
 						 rgbs[blockSelected][0].blue,
@@ -1257,7 +1207,7 @@ SaveGraphics (void *par)
 						 rgbs[blockSelected][2].blue);
 			}
 			else {
-				sprintf (tempString, "%s", blockName[blockSelected]);
+				snprintf (tempString, sizeof (tempString), "%s", blockName[blockSelected]);
 			}
 			DB_DeleteEntry (section, atomArrayBlock00[blockSelected]);
 			DB_CreateEntryString (section, atomArrayBlock00[blockSelected],
@@ -1575,7 +1525,6 @@ if(GetMaxPlayers()!=6){
 		for (i = 0; i < MAZE_H - 1; i++) {
 			for (j = 0; j < MAZE_W; j++) {
 				if (mazeSaveEvil[i][j]) {
-					fprintf (stderr, " evil %li %i \n", i, j);
 					SetMazeBlock (j, i, (BMMapTile) - 2);
 				}
 			}
@@ -1663,6 +1612,7 @@ LoadLevel (void *par)
 
 	if (!DB_Load (level)) {
 		DB_Delete (level);
+		level = NULL;
 		return XBFalse;
 	}
 	return CreateLevelMainMenu (par);
@@ -1678,18 +1628,18 @@ CreateLevel (void *par)
 	int i;
 
 	if (strlen (fileName) == 0)
-		strcpy (fileName, "tempLevel");
+		CopyString (fileName, sizeof (fileName), "tempLevel");
 	level = DB_Create (DT_Level, GUI_StringToAtom (fileName));
 
 	/* map */
 	section = DB_CreateSection (level, atomMap);
-	strcpy (mazeSaveChar[0], "BBBBBBBBBBBBBBB");
+	CopyString (mazeSaveChar[0], sizeof (mazeSaveChar[0]), "BBBBBBBBBBBBBBB");
 	DB_CreateEntryString (section, atomArrayRow00[0], mazeSaveChar[0]);
 	for (i = 1; i < MAZE_H - 1; ++i) {
-		strcpy (mazeSaveChar[i], "B_____________B");
+		CopyString (mazeSaveChar[i], sizeof (mazeSaveChar[i]), "B_____________B");
 		DB_CreateEntryString (section, atomArrayRow00[i], mazeSaveChar[i]);
 	}
-	strcpy (mazeSaveChar[MAZE_H - 1], "BBBBBBBBBBBBBBB");
+	CopyString (mazeSaveChar[MAZE_H - 1], sizeof (mazeSaveChar[MAZE_H - 1]), "BBBBBBBBBBBBBBB");
 	DB_CreateEntryString (section, atomArrayRow00[MAZE_H - 1],
 						  mazeSaveChar[MAZE_H - 1]);
 

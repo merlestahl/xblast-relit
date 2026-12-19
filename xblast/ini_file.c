@@ -189,13 +189,15 @@ ParseEntryName (const char *line)
 }								/* ParseEntryName */
 
 /*
- * return pointer to a named entry in given section
+ * return pointer to a named entry in given section, or NULL if it or the section does not exist
  */
 static const DBEntry *
 GetEntry (const DBSection * section, XBAtom atom)
 {
 	const DBEntry *ptr;
-	assert (section != NULL);
+	if (NULL == section) {
+		return NULL;
+	}
 	/* find entry */
 	for (ptr = section->entry; ptr != NULL; ptr = ptr->next) {
 		if (ptr->atom == atom) {
