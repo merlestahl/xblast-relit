@@ -7,6 +7,18 @@ permissions:
   contents: read
 
 jobs:
+  memtest:
+    runs-on: ubuntu-latest
+    container: "ubuntu:24.04"
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates git libsdl2-dev pkg-config
+      - uses: actions/checkout@v5
+      - run: make memtest
+
   deb:
     strategy:
       fail-fast: false

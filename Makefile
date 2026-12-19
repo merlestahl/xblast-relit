@@ -6,6 +6,7 @@
 #   make rpm      build a package for Fedora
 #   make install  install without a package, to PREFIX (/usr/local)
 #   make test     check that the game rules are unchanged
+#   make memtest  the same, but also look for memory errors
 #   make clean    remove everything that was built
 #
 # Everything generated goes to build/, the source folders stay clean.
@@ -32,7 +33,7 @@ XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
 SRC      := $(wildcard xblast/*.c)
 OBJ      := $(SRC:xblast/%.c=$(BUILD)/obj/%.o)
 
-.PHONY: all run install deb rpm test data clean
+.PHONY: all run install deb rpm test memtest data clean
 all: $(BIN) data
 
 $(BIN): $(OBJ)
@@ -108,6 +109,10 @@ test: $(BUILD)/xblast-replay data
 		> $(abspath $(BUILD))/replay.txt
 	@diff tests/expected.txt $(BUILD)/replay.txt && \
 		echo "All $$(wc -l < tests/expected.txt) recorded rounds play exactly as expected."
+
+memtest:
+	$(MAKE) BUILD=$(BUILD)/memtest CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover" \
+		ASAN_OPTIONS=detect_leaks=0 test
 
 clean:
 	rm -rf $(BUILD)
