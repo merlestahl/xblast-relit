@@ -3,6 +3,7 @@
 #   make          build the game
 #   make run      build and start it
 #   make deb      build a package for Ubuntu and Debian
+#   make rpm      build a package for Fedora
 #   make install  install without a package, to PREFIX (/usr/local)
 #   make test     check that the game rules are unchanged
 #   make clean    remove everything that was built
@@ -28,7 +29,7 @@ XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
 SRC      := $(wildcard xblast/*.c)
 OBJ      := $(SRC:xblast/%.c=$(BUILD)/obj/%.o)
 
-.PHONY: all run install deb test data clean
+.PHONY: all run install deb rpm test data clean
 all: $(BIN) data
 
 $(BIN): $(OBJ)
@@ -54,13 +55,14 @@ run: all
 
 # The installed game has its data in a different place, so it is built separately.
 PREFIX   ?= /usr/local
+BINDIR    = $(PREFIX)/games
 SHARE     = $(PREFIX)/share
 GAMES     = $(DESTDIR)$(SHARE)/games/xblast-relit
 INSTALL  := $(BUILD)/install
 
 install:
 	$(MAKE) BUILD=$(INSTALL) GAMEDATA=$(SHARE)/games/xblast-relit $(INSTALL)/xblast
-	install -D -m 755 $(INSTALL)/xblast $(DESTDIR)$(PREFIX)/games/xblast-relit
+	install -D -m 755 $(INSTALL)/xblast $(DESTDIR)$(BINDIR)/xblast-relit
 	install -d $(GAMES)/image/sprite $(GAMES)/level $(GAMES)/sounds $(GAMES)/x11
 	cp -r levels/. $(GAMES)/level/
 	cp -r images/. $(GAMES)/image/
@@ -75,6 +77,11 @@ install:
 
 deb:
 	VERSION=$(VERSION) BUILD=$(abspath $(BUILD)) sh packaging/build-deb.sh
+
+rpm:
+	rpmbuild -bb packaging/xblast-relit.spec --define "game_version $(VERSION)" \
+		--define "source_dir $(CURDIR)" --define "_topdir $(abspath $(BUILD))/rpm" \
+		--define "_rpmdir $(abspath $(BUILD))"
 
 # The tests run the real game without a window and replay recorded rounds.
 TEST_OBJ := $(filter-out $(BUILD)/obj/sdl2_% $(BUILD)/obj/xblast.o,$(OBJ)) \
