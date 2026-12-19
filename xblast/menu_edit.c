@@ -137,7 +137,6 @@ SaveLevel (void *par)
 	int i;
 	section = DB_GetSection (level, atomInfo);
 	recreate = XBTrue;
-	// if(recreate){
 	ReturnFromMap (NULL);
 	section = DB_CreateSection (level, atomGraphics);
 	SaveGraphics (NULL);
@@ -150,8 +149,6 @@ SaveLevel (void *par)
 	section = DB_CreateSection (level, atomPlayer);
 	for (i = 0; i < MAX_PLAYER; ++i)
 		DB_CreateEntryString (section, atomArrayPos0[i + 1], "7 6");
-	//section = DB_CreateSection(level,atomFunc);
-	//DB_CreateEntryString(section,atomExtra, "invincibility");
 	section = DB_CreateSection (level, atomInfo);
 	DB_CreateEntryString (section, atomName, title);
 	DB_CreateEntryString (section, atomAuthor, author);
@@ -166,7 +163,6 @@ SaveLevel (void *par)
 		if (!DB_Store (level))
 			return XBFalse;
 		return CreateEditMenu (par);
-		// }
 	}
 }								/* ButtonSave */
 
@@ -546,7 +542,6 @@ SetNasty (void *par)
 		DB_CreateEntryInt (section, atomNastyGentle, bombsNumSpecials);
 		DB_CreateEntryInt (section, atomNastyRange, bombsRange);
 	}
-	//  DB_CreateEntryString(level,atomBombs,bombsNumBombs );
 
 	/* back to edit level menu */ if (recreate) {
 		return XBTrue;
@@ -604,10 +599,7 @@ CreateBombsMenu (void *par)
 
 	MenuSetDefault (MenuAddHButton
 					(5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Back"), CreateLevelMainMenu, par));
-	//  MenuSetDefault (MenuAddHButton (17 * CELL_W/2, MENU_BOTTOM, 4*CELL_W, N_("Save"), SaveLevel,     par) );
 
-	// ci->push(new ButtonItem("Hidden Bombs"));
-	//  ci->push(new ButtonItem("Bomb Behaviour"));
 
 	MenuSetLinks ();
 	/* that's all */
@@ -632,7 +624,6 @@ SetShrink (void *par)
 	if (section == NULL)
 		section = DB_CreateSection (level, atomShrink);
 	if (strcmp (shrinkType, "No Shrink") == 0) {
-		// DB_CreateEntryString(section,atomType, " " );
 	}
 	else {
 		DB_CreateEntryString (section, atomType, shrinkType);
@@ -824,14 +815,12 @@ ReturnFromMap (void *par)
 	DBSection *section;
 	blockSelected = 0;
 
-	//  section = DB_GetSection(level,atomMap);
 
 	section = DB_CreateSection (level, atomMap);
 	if (!recreate) {
 		for (y = 0; y < MAZE_H - 1; y++) {
 			for (x = 0; x < MAZE_W; x++) {
 
-				//mazeSave[y][x]=GetMazeBlock(x,y); 
 				if (mazeSaveEvil[y][x]) {
 
 					mazeSaveChar[y][x] = 'e';
@@ -893,7 +882,6 @@ ReturnFromMap (void *par)
 			DB_CreateEntryString (section, atomArrayRow00[y], mazeSaveChar[y]);
 		}
 		DB_CreateEntryString (section, atomArrayRow00[MAZE_H - 1], "BBBBBBBBBBBBBBB");
-		// }
 	}
 	if (recreate) {
 		SetShrink (NULL);
@@ -1053,7 +1041,6 @@ RedMapEditMaze0 (void)
 	static int oldTime = 0;
 	if (oldTime == 0)
 		oldTime = gameTime;
-	// fprintf(stderr,"updating maz time %i %i\n",gameTime,oldTime);
 	if (oldTime != gameTime) {
 		for (y = 1; y < MAZE_H - 1; y++) {
 			for (x = 1; x < MAZE_W - 1; x++) {
@@ -1073,10 +1060,8 @@ RedMapEditMaze1 (void)
 	if (oldTime == 0)
 		oldTime = gameTime;
 	fprintf (stderr, "updating maz time %i %i\n", gameTime, oldTime);
-	// if(oldTime==gameTime){
 	for (y = 1; y < MAZE_H - 1; y++) {
 		for (x = 1; x < MAZE_W - 1; x++) {
-			//  mazeSave[y][x]=GetMazeBlock(x,y); 
 			fprintf (stderr, "deletetime %i %i \n", scrambleDeleteTime, gameTime);
 			if (gameTime <= scrambleDeleteTime) {
 
@@ -1097,7 +1082,6 @@ RedMapEditMaze1 (void)
 		}
 	}
 	oldTime = gameTime;
-	// }
 
 }
 
@@ -1136,7 +1120,6 @@ SetEditMapBlock (int x, int y)
 				mazeScrambleDelete[y / CELL_H][x / CELL_W] = XBTrue;
 				numShDeBlocks++;
 			}
-			//    RedrawMapMaze();
 			RedMapEditMaze0 ();
 			DoShrinkMapEdit ((GAME_TIME) - (GAME_TIME * scrambleDeleteTime) / 100);
 			RedMapEditMaze1 ();
@@ -1171,7 +1154,6 @@ SetEditMapBlock (int x, int y)
 			UpdateMaze ();
 			RedMapEditMaze1 ();
 			MarkMazeRect (13, MAZE_H, CELL_W, CELL_H);
-			//GUI_FlushBlocks ();
 			GUI_FlushPixmap (XBFalse);
 		}
 		else {
@@ -1203,7 +1185,6 @@ SetEditMapBlock (int x, int y)
 			fprintf (stderr, "seeting led %i %i %i \n", y, x, gameTime);
 			GUI_DrawTimeLed ((4 * MAZE_W) * scrambleDeleteTime / 100, 4);
 			GUI_DrawTimeLed ((4 * MAZE_W) * scrambleDrawTime / 100, 3);
-			// RedrawMapMaze0();
 			RedMapEditMaze0 ();
 			DoShrinkMapEdit ((GAME_TIME) - ((GAME_TIME * gameTime) / (100)));
 
@@ -1299,7 +1280,6 @@ SaveGraphics (void *par)
 static XBBool
 FreeBlockMenu (void *par)
 {
-	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (0);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Free Block"));
@@ -1313,7 +1293,6 @@ FreeBlockMenu (void *par)
 static XBBool
 ShawdowedBlockMenu (void *par)
 {
-	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (1);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Burned Block"));
@@ -1327,7 +1306,6 @@ ShawdowedBlockMenu (void *par)
 static XBBool
 SolidBlockMenu (void *par)
 {
-	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (2);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Solid Block"));
@@ -1341,7 +1319,6 @@ SolidBlockMenu (void *par)
 static XBBool
 RisingBlockMenu (void *par)
 {
-	//MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (3);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Rising Block"));
@@ -1355,7 +1332,6 @@ RisingBlockMenu (void *par)
 static XBBool
 BlastableBlockMenu (void *par)
 {
-	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (4);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Blastable Block"));
@@ -1369,7 +1345,6 @@ BlastableBlockMenu (void *par)
 static XBBool
 BlastedBlockMenu (void *par)
 {
-	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (5);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Void Block"));
@@ -1383,7 +1358,6 @@ BlastedBlockMenu (void *par)
 static XBBool
 ExtraBlockBombMenu (void *par)
 {
-	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (6);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Bomb Block"));
@@ -1397,7 +1371,6 @@ ExtraBlockBombMenu (void *par)
 static XBBool
 ExtraBlockRangeMenu (void *par)
 {
-	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (7);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Range Block"));
@@ -1411,7 +1384,6 @@ ExtraBlockRangeMenu (void *par)
 static XBBool
 BlockTrapMenu (void *par)
 {
-	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (8);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Trap Block"));
@@ -1425,7 +1397,6 @@ BlockTrapMenu (void *par)
 static XBBool
 ExtraBlockSpecialMenu (void *par)
 {
-	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (9);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Special Block"));
@@ -1439,7 +1410,6 @@ ExtraBlockSpecialMenu (void *par)
 static XBBool
 VoidBlockMenu (void *par)
 {
-	// MenuUnloadTiles ();
 	MenuClear ();
 	SetBlockGraphics (10);
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Void Block"));
@@ -1454,8 +1424,6 @@ static XBBool
 CreateGraphicsMenu (void *par)
 {
 	static XBComboEntryList *colorValueList = NULL;
-	//  MenuUnloadTiles ();
-	// MenuLoadTiles ();
 	MenuClear ();
 	SetOldBlock ();
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Select Block"));
@@ -1553,7 +1521,6 @@ if(GetMaxPlayers()!=6){
 	SetPressed (XBFalse);
 	SetXBMapMode (XBTrue);
 	ConfigLevel (level);
-	//  InitButtonsMap()
 	// tool buttons
 
 	ClearStatusBar (0, 0);
@@ -1641,8 +1608,6 @@ if(GetMaxPlayers()!=6){
 	GUI_DrawTimeLed ((4 * MAZE_W) * scrambleDrawTime / 100, 3);
 	GUI_DrawTextbox (msg, TEXT_ATTR_NORMAL | FF_Left, &get_box);
 	MarkMaze (0, MAZE_H + STAT_H - 1, 20, MAZE_H + STAT_H);
-	//   for (i =0 ; i <= 14; ++i)
-	//  GUI_DrawBlock (MAZE_H+2,14,(BMMapTile) 2);
 
 	/*  for (i =0 ; i <= 14; ++i)
 	   SetMazeBlock(i, 13,(BMMapTile) BTVoid); */

@@ -89,7 +89,6 @@ ReceiveReply (XBCommBrowse * bComm, const XBBrowseTele * tele, const char *host,
 static XBBool
 EventReply (XBCommBrowse * bComm, XBBrowseEvent ev)
 {
-	/* XBCommReply *rComm = (XBCommReply *) bComm; */
 	switch (ev) {
 	case XBBE_Wait:
 		Dbg_Reply ("all data sent\n");

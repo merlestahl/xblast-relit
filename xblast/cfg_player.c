@@ -226,7 +226,6 @@ RetrieveAnyPlayerGraphics (const DBRoot * db, XBAtom atom, XBColor teamColor,
 	/* set team colors */
 	if (teamColor != COLOR_INVALID) {
 		/* KOEN */
-		/* gfx->helmet    = teamColor; */
 		gfx->body = teamColor;
 		gfx->handsFeet = teamColor;
 	}

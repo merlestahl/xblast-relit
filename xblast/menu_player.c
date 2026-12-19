@@ -192,20 +192,6 @@ ButtonEditPlayerMenu (void *par)
 	return CreateEditPlayerMenu (par);
 }								/* ButtonEditPlayerMenu */
 
-/* /\* */
-/*  * apply colors */
-/*  *\/ */
-/* static XBBool */
-/* ButtonApplyColors (void *par) */
-/* { */
-/*   XBAtom *atom = par; */
-
-/*   assert (atom != NULL); */
-/*   /\* store it *\/ */
-/*   StorePlayerGraphics (CT_Local, *atom, gfxPlayer + 0); */
-/*   return CreatePlayerColorsMenu (par); */
-/* } /\* ButtonApplyColors *\/ */
-
 /*
  * parse color name
  */
@@ -768,7 +754,6 @@ CreatePlayerOptionsMenu (void *par)
 		else {
 			pGfxPlayer[button] = NULL;
 		}
-		//    MenuAddPlayer (PLAYER_LEFT(button,MAX_PLAYER), PLAYER_TOP, PLAYER_WIDTH, button, &pGfxPlayer[button], 1, playerAnime);
 		MenuAddPlayer (PLAYER_LEFT (button, NUM_EDIT_PLAYERS), PLAYER_TOP, PLAYER_WIDTH, button,
 					   &pGfxPlayer[button], 1, playerAnime);
 	}

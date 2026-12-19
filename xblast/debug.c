@@ -232,20 +232,6 @@ Dbg_Client (const char *fmt, ...)
 }
 #endif
 
-#if defined(DEBUG_USER) || !defined(__GNUC__)
-void
-Dbg_User (const char *fmt, ...)
-{
-#ifdef DEBUG_USER
-	va_list argList;
-	va_start (argList, fmt);
-	fprintf (stderr, "USER: ");
-	vfprintf (stderr, fmt, argList);
-	va_end (argList);
-#endif
-}
-#endif
-
 #if defined(DEBUG_LISTEN) || !defined(__GNUC__)
 void
 Dbg_Listen (const char *fmt, ...)
@@ -296,48 +282,6 @@ Dbg_C2S (const char *fmt, ...)
 	va_list argList;
 	va_start (argList, fmt);
 	fprintf (stderr, "C2S: ");
-	vfprintf (stderr, fmt, argList);
-	va_end (argList);
-#endif
-}
-#endif
-
-#if defined(DEBUG_X2C) || !defined(__GNUC__)
-void
-Dbg_X2C (const char *fmt, ...)
-{
-#ifdef DEBUG_X2C
-	va_list argList;
-	va_start (argList, fmt);
-	fprintf (stderr, "X2C: ");
-	vfprintf (stderr, fmt, argList);
-	va_end (argList);
-#endif
-}
-#endif
-
-#if defined(DEBUG_C2X) || !defined(__GNUC__)
-void
-Dbg_C2X (const char *fmt, ...)
-{
-#ifdef DEBUG_C2X
-	va_list argList;
-	va_start (argList, fmt);
-	fprintf (stderr, "C2X: ");
-	vfprintf (stderr, fmt, argList);
-	va_end (argList);
-#endif
-}
-#endif
-
-#if defined(DEBUG_C2B) || !defined(__GNUC__)
-void
-Dbg_C2B (const char *fmt, ...)
-{
-#ifdef DEBUG_C2B
-	va_list argList;
-	va_start (argList, fmt);
-	fprintf (stderr, "C2B: ");
 	vfprintf (stderr, fmt, argList);
 	va_end (argList);
 #endif
@@ -436,20 +380,6 @@ Dbg_Query (const char *fmt, ...)
 	va_list argList;
 	va_start (argList, fmt);
 	fprintf (stderr, "QUERY: ");
-	vfprintf (stderr, fmt, argList);
-	va_end (argList);
-#endif
-}
-#endif
-
-#if defined(DEBUG_CENTRAL) || !defined(__GNUC__)
-void
-Dbg_Central (const char *fmt, ...)
-{
-#ifdef DEBUG_CENTRAL
-	va_list argList;
-	va_start (argList, fmt);
-	fprintf (stderr, "CENTRAL: ");
 	vfprintf (stderr, fmt, argList);
 	va_end (argList);
 #endif

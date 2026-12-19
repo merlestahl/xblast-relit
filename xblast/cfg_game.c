@@ -147,7 +147,6 @@ GetDB (CFGType cfgType)
 		return dbLocal;
 	case CT_Remote:
 		return dbRemote;
-		/* case CT_Demo:   return dbDemo; */
 	default:
 		return NULL;
 	}

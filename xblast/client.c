@@ -195,10 +195,8 @@ Client_StreamEvent (XBClientConstants code)
 		Dbg_Client ("unexpected server disconnect\n");
 		break;
 	case XBCC_StreamWaiting:
-		/* Dbg_Client("all queued data sent to server\n"); */
 		return XBFalse;
 	case XBCC_StreamBusy:
-		/* Dbg_Client("data remains to be sent to server\n"); */
 		return XBFalse;
 	case XBCC_StreamClosed:
 		Dbg_Client ("connection to server removed\n");
@@ -819,7 +817,6 @@ Client_ClearPlayerAction (void)
 			playerAction[gt][player].abort = ABORT_NONE;
 		}
 	}
-	/* Dbg_Client("cleared action for all hosts\n"); */
 }								/* Client_ClearPlayerAction */
 
 /*

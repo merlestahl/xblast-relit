@@ -215,9 +215,7 @@ DoShrink (int g_time)
 	if (g_time == shrink_ptr->time - SHRINK_WARN_OFFSET) {
 		SND_Play (SND_WARN, SOUND_MIDDLE_POSITION);
 	}
-	//  fprintf(stderr," time %i %s \n",g_time,GetShrinkName(shrinkType));
 	while ((g_time) == shrink_ptr->time) {
-		// fprintf(stderr," %i %i \n",shrink_ptr->x, shrink_ptr->y);
 		/* set block */
 		SetMazeBlock (shrink_ptr->x, shrink_ptr->y, shrink_ptr->block);
 

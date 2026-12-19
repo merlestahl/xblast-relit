@@ -167,7 +167,6 @@ main (int argc, char *argv[])
 	}
 	SetImagesToRightSize();
 	ChangeImagesOfIntro();
-	//	SetVarPlayers();
 	SetMenuVars();
 	ChangeImagesOfStatus();
 

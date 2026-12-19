@@ -221,8 +221,6 @@ void ChangeImagesOfStatus(void){
 
 if(  GetMaxPlayers()!=6){
 max=STAT_W*2;
-// get_box.x=93;
-// chat_box.x=93;
 }else{
 max=STAT_W;
 
@@ -288,7 +286,6 @@ if(GetMaxPlayers()!=6){
 /*
  *
  */
-//#ifdef SMPF
 static void
 SetScoreBlock (int x, int y, int block)
 {
@@ -296,14 +293,6 @@ SetScoreBlock (int x, int y, int block)
 	MarkMazeTile (x, MAZE_H + y);
 }								/* SetScoreBlock */
 
-/*#else
-static void
-SetScoreBlock (int x, int block)
-{
-  GUI_DrawScoreBlock (x, block);
-  MarkMazeTile (x, MAZE_H);
-				    } *//* SetScoreBlock */
-//#endif
 
 static void
 SetStatusText (const char *msg)
@@ -331,7 +320,6 @@ SetStatusNumber (int pos, int y, int value)
 	numString[0] = '0' + value;
 	numString[1] = '\0';
 	GUI_DrawSimpleTextbox (numString, TEXT_ATTR_NUMBER, statusNumberBox + pos);
-	//  fprintf(stderr," y1 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
 
 	MarkMazeTile (pos % 20, MAZE_H + y);	// SMPF - very carefull here!!!!!
 }								/* SetStatusNumber */
@@ -344,7 +332,6 @@ SetStatusNumber2 (int pos, int y, int value)
 	numString[0] = '0' + value;
 	numString[1] = '\0';
 	GUI_DrawSimpleTextbox (numString, TEXT_ATTR_SMALLNUMBER1, statusNumberBox2 + (pos));
-	//  fprintf(stderr," y2 %i pos %i pos  20 %i value %i\n",y,pos,pos%20,value);
 	MarkMazeTile (pos % 20, MAZE_H + y);	// SMPF - very carefull here!!!!!
 }								/* SetStatusNumber2, mab */
 
