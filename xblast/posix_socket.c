@@ -25,6 +25,8 @@
 #include "posix_socket.h"
 
 #include <unistd.h>
+#include <fcntl.h>
+#include <poll.h>
 #include <signal.h>
 #include <netdb.h>
 #include <arpa/inet.h>
@@ -36,9 +38,8 @@
 /*
  * local constants
  */
-#define CONNECT_TIMEOUT 60
-#define ACCEPT_TIMEOUT  30
-#define LISTENQ          5
+#define CONNECT_TIMEOUT 5000	/* msec */
+#define LISTENQ         5
 
 /*
  * type definitions
@@ -106,19 +107,20 @@ DeleteInterfaces (void)
 static uint32_t
 GetAddressInet (const char *hostName)
 {
-	int32_t addr;
-	struct hostent *serverEnt;
+	struct addrinfo hints;
+	struct addrinfo *info;
+	uint32_t addr;
+
 	assert (hostName != NULL);
-	/* check if ip string */
-	if (-1L != (addr = inet_addr (hostName))) {
-		return ntohl (addr);
+	memset (&hints, 0, sizeof (hints));
+	hints.ai_family = AF_INET;
+	/* handles both names and ip strings */
+	if (0 != getaddrinfo (hostName, NULL, &hints, &info)) {
+		return 0;
 	}
-	/* lookup hostname if not an ip string */
-	if (NULL != (serverEnt = gethostbyname (hostName))) {
-		return ntohl (*(int32_t *) serverEnt->h_addr_list[0]);
-	}
-	/* lookup failed */
-	return 0L;
+	addr = ntohl (((struct sockaddr_in *)info->ai_addr)->sin_addr.s_addr);
+	freeaddrinfo (info);
+	return addr;
 }								/* GetAddressInet */
 
 /*
@@ -172,7 +174,6 @@ Socket_Init (void)
 	if (!initDone) {
 		signal (SIGCHLD, HandleSigChld);
 		signal (SIGPIPE, SIG_IGN);
-		signal (SIGALRM, SIG_IGN);
 		initDone = XBTrue;
 	}
 	/* clear fd_Set for sockets */
@@ -493,22 +494,58 @@ Socket_ShutdownWrite (XBSocket * pSocket)
 }								/* Socket_ShutdownWrite */
 
 /*
+ * connect, but give up when there is no answer in time
+ */
+static int
+ConnectWithTimeout (const XBSocket * pSocket)
+{
+	struct pollfd pfd;
+	int flags, result, err;
+	socklen_t len = sizeof (err);
+
+	flags = fcntl (pSocket->fd, F_GETFL);
+	if (-1 == flags || -1 == fcntl (pSocket->fd, F_SETFL, flags | O_NONBLOCK)) {
+		return -1;
+	}
+	result = connect (pSocket->fd, pSocket->peer.addr, pSocket->peer.len);
+	if (-1 == result && EINPROGRESS == errno) {
+		pfd.fd = pSocket->fd;
+		pfd.events = POLLOUT;
+		do {
+			result = poll (&pfd, 1, CONNECT_TIMEOUT);
+		} while (-1 == result && EINTR == errno);
+		if (0 == result) {
+			errno = ETIMEDOUT;
+			return -1;
+		}
+		if (-1 == result || -1 == getsockopt (pSocket->fd, SOL_SOCKET, SO_ERROR, &err, &len)) {
+			return -1;
+		}
+		if (0 != err) {
+			errno = err;
+			return -1;
+		}
+		result = 0;
+	}
+	if (0 == result) {
+		result = fcntl (pSocket->fd, F_SETFL, flags);
+	}
+	return result;
+}								/* ConnectWithTimeout */
+
+/*
  * connect a socket
  */
 XBBool
 Socket_Connect (XBSocket * pSocket)
 {
 	assert (pSocket != NULL);
-	/* try to connect, set timeout */
-	alarm (CONNECT_TIMEOUT);
-	if (-1 == connect (pSocket->fd, pSocket->peer.addr, pSocket->peer.len)) {
+	if (-1 == ConnectWithTimeout (pSocket)) {
 		perror ("Socket_Connect");
-		alarm (0);
 		Dbg_Socket ("failed to connect socket fd=%u to %s:%u\n", pSocket->fd,
 					Socket_HostName (pSocket, XBTrue), Socket_HostPort (pSocket, XBTrue));
 		return XBFalse;
 	}
-	alarm (0);
 	/* now get address assigned by kernel. the cast to void* is needed since not all systems know socklen_t */
 	if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *)&pSocket->sock.len)) {
 		perror ("Socket_Connect(getsockname)");
@@ -552,15 +589,11 @@ Socket_Accept (XBSocket * pSocket, const XBSocket * pListen)
 {
 	assert (pSocket != NULL);
 	assert (pListen != NULL);
-	/* try to accept, set timeout */
-	alarm (ACCEPT_TIMEOUT);
 	if (-1 == (pSocket->fd = accept (pListen->fd, pSocket->peer.addr, (void *)&pSocket->peer.len))) {
 		perror ("Socket_Accept");
-		alarm (0);
 		Dbg_Socket ("failed to accept from socket fd=%u\n", pListen->fd);
 		return XBFalse;
 	}
-	alarm (0);
 	/* now retrieve local address */
 	if (-1 == getsockname (pSocket->fd, pSocket->sock.addr, (void *)&pSocket->sock.len)) {
 		perror ("Socket_Accept(getsockname)");
