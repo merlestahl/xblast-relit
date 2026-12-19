@@ -202,16 +202,6 @@ GetRandomSeed (void)
 /*
  * creates a 32 Bit pseudo random number
  */
-static unsigned
-GameRandom (void)
-{
-	gRand = 1664525L * gRand + 1013904223L;
-	return gRand;
-}								/* GameRandom */
-
-/*
- * creates a 32 Bit pseudo random number
- */
 /*
 static unsigned
 OtherRandom (void)
@@ -232,18 +222,6 @@ GameRandomNumber1 (int maxVal)
 	/* return (int)(GameRandom () % maxVal); */
 	/* fprintf(stderr,"new gamerandom\n"); */
 	return RandomInt (0, maxVal - 1);
-}								/* RandomNumber */
-
-/*
- * creates an integer random number between 0 and maxVal-1;
- */
-int
-GameRandomNumber2 (int maxVal, const char *file, int line)
-{
-	int result = (int)(GameRandom () % maxVal);
-	fprintf (stderr, "%s:%d: GameRandomNumber() =  %d/%d (%u)\n", file, line, result, maxVal,
-			 gRand);
-	return result;
 }								/* RandomNumber */
 
 /*

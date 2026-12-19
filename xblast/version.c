@@ -41,17 +41,6 @@ static XBVersion hostVersion[MAX_HOSTS];
  *************************************/
 
 /*
- * return temporary string for a version
- */
-char *
-Version_ToString (const XBVersion * ver)
-{
-	static char tmp[20];
-	sprintf (tmp, "V%i.%i.%i", ver->major, ver->minor, ver->patch);
-	return tmp;
-}								/* Version_ToString */
-
-/*
  * clear a version struct
  */
 void

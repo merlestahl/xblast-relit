@@ -24,14 +24,12 @@
 #define _MENU_EXTRAS_H
 
 
-
 /*
  * global prototypes
  */
 extern XBBool CreateExtrasMenu (void *par);
 extern XBBool CreatePlayerStatMenu (void *par);
 extern XBBool CreateLevelStatMenu (void *par);
-extern XBBool CreateCentralStatMenu (void *par);
 
 #endif
 /*

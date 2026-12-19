@@ -2583,15 +2583,5 @@ Player_ActivateBot (BMPlayer * ps, XBBool activate)
 }								/* Player_ActivateBot */
 
 /*
- * return if player is local bot
- */
-XBBool
-Player_isLocalBot (BMPlayer * ps)
-{
-	assert (ps != NULL);
-	return (ps->bot && ps->localDisplay >= 0);
-}								/* Player_isLocalBot */
-
-/*
  * end of file player.c
  */

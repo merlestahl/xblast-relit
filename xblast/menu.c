@@ -80,7 +80,6 @@ static XBComboEntryList centralList1[] = {
 	{"129.125.51.134", 1, NULL, ATOM_INVALID,},
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
-static XBBool CreateDefaultCentralMenu (void *par);
 /*
  * start local game
  */
@@ -180,36 +179,6 @@ ButtonSaveSound (void *par)
 }								/* ButtonSaveSoundSetup */
 
 /*
- * save changed central setup
- */
-static XBBool
-ButtonSaveCentral (void *par)
-{
-	assert (NULL != par);
-	/* store setup */
-	centralSetup.name = (0 != centralname[0]) ? centralname : NULL;
-	StoreCentralSetup (par);
-	/* back to options */
-	return CreateOptionsMenu (NULL);
-}								/* ButtonSaveSoundSetup */
-
-/*
- * save changed central setup
- */
-static XBBool
-ButtonSaveDefaultCentral (void *par)
-{
-	assert (NULL != par);
-	/* store setup */
-	// centralSetup.name  = (0 != centralname[0])  ? centralname  : NULL;
-	centralSetup.name = centralList1[defaultCentral].text;
-	centralSetup.port = 16160;
-	StoreCentralSetup (&centralSetup);
-	/* back to options */
-	return CreateOptionsMenu (NULL);
-}								/* ButtonSaveSoundSetup */
-
-/*
  * menu for sound setup 
  */
 static XBBool
@@ -279,76 +248,6 @@ CreateVideoMenu (void *par)
 
 	return XBFalse;
 }
-
-/*
- * menu for central setup XBCC 
- */
-static XBBool
-CreateCentralSetupMenu (void *par)
-{
-	RetrieveCentralSetup (&centralSetup);
-	/* --- */
-	MenuClear ();
-	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Central Setup"));
-	/* Buttons */
-	if (NULL != centralSetup.name) {
-		strncpy (centralname, centralSetup.name, MSG_LENGTH);
-	}
-	MenuAddString (DLG_LEFT, MSG_TOP, DLG_WIDTH, N_("Hostname:"), 4 * CELL_W, centralname, MSG_LENGTH);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("TCP-Port:"), 4 * CELL_W, &centralSetup.port,
-					4096, 65535);
-
-	/* leave menu */
-	/* ok and cancel */
-	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
-	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveCentral,
-					 &centralSetup));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Select Central"),
-					CreateDefaultCentralMenu, NULL);
-	/* escape */
-	MenuSetLinks ();
-	/* that's all */
-	return XBFalse;
-}								/* CreateSoundMenu */
-
-/*
- * menu for central setup XBCC 
- */
-static XBBool
-CreateDefaultCentralMenu (void *par)
-{
-	RetrieveCentralSetup (&centralSetup);
-	/* --- */
-	MenuClear ();
-	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Central Setup"));
-	/* Buttons */
-	if (NULL != centralSetup.name) {
-		strncpy (centralname, centralSetup.name, MSG_LENGTH);
-	}
-	MenuAddCombo (DLG_LEFT, MSG_TOP, DLG_WIDTH + CELL_W, N_("Hostname List:"), 5 * CELL_W,
-				  &defaultCentral, NULL, NULL, (void *)centralList);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("TCP-Port:"), 4 * CELL_W, &centralSetup.port,
-					4096, 65535);
-	// MenuAddString (DLG_LEFT, MSG_TOP,  DLG_WIDTH, N_("Hostname:"),    4*CELL_W, centralname,   MSG_LENGTH);
-
-	/* leave menu */
-	/* ok and cancel */
-	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Enter Manually"),
-					CreateCentralSetupMenu, NULL);
-	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveDefaultCentral,
-					 &centralSetup));
-	/* escape */
-	MenuSetLinks ();
-	/* that's all */
-	return XBFalse;
-}								/* CreateSoundMenu */
 
 /*
  * create the options menu

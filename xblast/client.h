@@ -62,7 +62,6 @@ typedef enum
 /* connecting/disconnecting */
 extern XBBool Client_Connect (CFGGameHost *);
 extern void Client_Disconnect (void);
-extern void Client_SetDisconnected (XBBool);
 
 /* error handling */
 extern XBBool Client_StreamEvent (XBClientConstants);
@@ -92,9 +91,7 @@ extern XBBool Client_ReceiveDisconnect (unsigned);
 
 /* retrieving local data */
 extern unsigned Client_GetHostState (unsigned id);
-extern int Client_GetPingTime (unsigned clientID);
 extern unsigned Client_GetHostState (unsigned id);
-extern unsigned Client_GetTeamState (unsigned id, unsigned pl);
 extern XBBool Client_RejectsLevel (void);
 extern XBBool Client_FixedLevel (void);
 extern void Client_GetPlayerAction (int, PlayerAction *);
@@ -110,11 +107,7 @@ extern void Client_SetLevelAsync (XBBool);
 
 /* queueing data */
 extern void Client_SendDgramPort (XBBool nat);
-extern void Client_SendGameConfig (void);
-extern void Client_SendPlayerConfigs (void);
-extern void Client_SendHostState (unsigned state);
 extern void Client_SendHostStateReq (unsigned id, unsigned state);
-extern void Client_SendTeamStateReq (unsigned id, unsigned player, unsigned team);
 extern void Client_SendChat (XBChat * chat);
 extern void Client_SendSync (XBNetworkEvent);
 extern void Client_SendLevelCheck (void);
@@ -125,7 +118,6 @@ extern void Client_SendWinner (unsigned team);
 
 /* central queries */
 extern void Client_StartQuery (void);
-extern void Client_StartCentralQuery (void);	// XBCC
 extern void Client_RestartQuery (void);
 extern void Client_StopQuery (void);
 extern void Client_ReceiveQueryClose (unsigned);

@@ -79,24 +79,6 @@ MenuCreateLabel1 (int x, int y, int w, const char *text)
 }								/* MenuCreateLabel1 */
 
 /*
- * variant label, boxed, small
- */
-XBMenuItem *
-MenuCreateLabel2 (int x, int y, int w, const char *text)
-{
-	/* create item */
-	XBMenuLabelItem *label = calloc (1, sizeof (XBMenuLabelItem));
-	assert (label != NULL);
-	MenuSetItem (&label->item, MIT_Label, x, y, w, CELL_H, NULL, NULL, NULL, NULL);
-	/* set item specific data */
-	label->text = text;
-	label->sprite =
-		CreateTextSprite (text, (x + 1) * GetBaseX(), (y + 1) * GetBaseY() + 6, (w - 2) * GetBaseX(),
-						  (CELL_H - 2) * GetBaseY(), FF_LABEL2, SPM_MAPPED);
-	return &label->item;
-}								/* MenuCreateLabel2 */
-
-/*
  * delete a label
  */
 void

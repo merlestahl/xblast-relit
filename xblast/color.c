@@ -164,20 +164,6 @@ EpmToPpm (unsigned char *epm, unsigned char *ppm, int width, int height, int nco
 }								/* EpmToPpm */
 
 /*
- * convert color to string
- */
-const char *
-ColorToString (XBColor color)
-{
-	static char string[32];
-
-	assert (color != COLOR_INVALID);
-	sprintf (string, "#%02x%02x%02x", GET_RED (color) << 3, GET_GREEN (color) << 3,
-			 GET_BLUE (color) << 3);
-	return string;
-}								/* ColorToString */
-
-/*
  * parse color from string
  */
 XBColor
@@ -195,46 +181,6 @@ StringToColor (const char *string)
 	}
 	return SET_COLOR (red >> 3, green >> 3, blue >> 3);
 }								/* StringToColor */
-
-/*
- * create lighter version of color
- */
-XBColor
-LighterColor (XBColor color)
-{
-	unsigned r, g, b;
-
-	/* read colors */
-	r = GET_RED (color);
-	g = GET_GREEN (color);
-	b = GET_BLUE (color);
-	/* convert */
-	r += r / 4 + XBCOLOR_DEPTH / 4;
-	g += g / 4 + XBCOLOR_DEPTH / 4;
-	b += b / 4 + XBCOLOR_DEPTH / 4;
-	/* that'S all */
-	return SET_COLOR (r, g, b);
-}								/* LighterColor */
-
-/*
- * create lighter version of color
- */
-XBColor
-DarkerColor (XBColor color)
-{
-	unsigned r, g, b;
-
-	/* read colors */
-	r = GET_RED (color);
-	g = GET_GREEN (color);
-	b = GET_BLUE (color);
-	/* convert */
-	r -= r / 2;
-	g -= g / 2;
-	b -= b / 2;
-	/* that'S all */
-	return SET_COLOR (r, g, b);
-}								/* LighterColor */
 
 /*
  * create a random color

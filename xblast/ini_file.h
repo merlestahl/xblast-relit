@@ -73,7 +73,6 @@ typedef void (*DBLoadDirFunc) (DBSection *);
 
 /* databases */
 extern DBRoot *DB_Create (DBType type, XBAtom atom);
-extern const DBRoot *DB_Get (DBType type, XBAtom atom);
 extern XBBool DB_Changed (const DBRoot * db);
 extern XBAtom DB_Atom (const DBRoot *);
 extern void DB_SetAtom (DBRoot *, XBAtom);
@@ -82,7 +81,6 @@ extern void DB_Delete (DBRoot * db);
 /* sections */
 extern DBSection *DB_CreateSection (DBRoot * db, XBAtom atom);
 extern DBSection *DB_GetSection (const DBRoot * db, XBAtom atom);
-extern XBAtom DB_SectionAtom (const DBSection * section);
 extern int DB_NumSections (const DBRoot * db);
 extern XBAtom DB_IndexSection (const DBRoot * db, int index);
 extern void DB_DeleteAll (DBRoot * db);
@@ -96,11 +94,8 @@ extern XBBool DB_CreateEntryColor (DBSection * section, XBAtom atom, XBColor val
 extern XBBool DB_CreateEntryBool (DBSection * section, XBAtom atom, XBBool value);
 extern XBBool DB_CreateEntryTime (DBSection * section, XBAtom atom, time_t value);
 extern XBBool DB_CreateEntryFloat (DBSection * section, XBAtom atom, double value);
-extern XBBool DB_CreateEntryGameResult (DBSection * section, XBAtom atom, int score);
-extern XBBool DB_CreateEntryPlayerRating (DBSection * section, XBAtom atom, int PID, float rating);
 extern XBBool DB_CreateEntryPos (DBSection * section, XBAtom atom, BMPosition * pValue);
 extern XBBool DB_ParseEntry (DBSection * db, const char *line);
-extern XBBool DB_CopyEntry (DBRoot * db, const DBSection * section, XBAtom atom);
 
 extern XBBool DB_GetEntryString (const DBSection * section, XBAtom atom, const char **pString);
 extern XBBool DB_GetEntryAtom (const DBSection * section, XBAtom atom, XBAtom * pAtom);
@@ -131,12 +126,10 @@ extern const char *DB_DataToString (const DBToData * table, void *pValue);
 
 /* file operations */
 extern XBBool DB_Store (DBRoot * db);
-extern XBBool DB_Append (DBRoot * db);
 extern XBBool DB_Load (DBRoot * db);
 extern XBBool DB_Dump (const DBRoot * db);
 extern XBBool DB_LoadDir (DBRoot * db, const char *path, const char *ext, DBType type, XBAtom mtime,
 						  XBAtom section, DBLoadDirFunc func, XBBool rec);
-extern int ReadMessageOfTheDay (int m, char *s, int *l);
 
 /* clear all data */
 extern void DB_Finish (void);

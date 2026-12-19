@@ -84,10 +84,7 @@ extern void CchToPpm (unsigned char *ppm, int width, int height,
 					  XBColor fg, XBColor bg, XBColor add);
 extern void EpmToPpm (unsigned char *epm, unsigned char *ppm, int width, int height,
 					  int ncolors, const XBColor * color);
-extern const char *ColorToString (XBColor color);
 extern XBColor StringToColor (const char *string);
-extern XBColor LighterColor (XBColor color);
-extern XBColor DarkerColor (XBColor color);
 extern XBColor RandomColor (void);
 
 #endif

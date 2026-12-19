@@ -321,18 +321,6 @@ D2C_Connected (unsigned id)
 	return (commList[id] != NULL);
 }								/* D2C_Connected */
 
-/*
- * last ping time
- */
-long
-D2C_LastPing (unsigned id)
-{
-	assert (id > 0);
-	assert (id < MAX_HOSTS);
-	assert (NULL != commList[id]);
-	return commList[id]->ping;
-}								/* D2C_Connected */
-
 /******************
  * set local data *
  ******************/

@@ -38,7 +38,6 @@ extern void D2C_Disconnect (unsigned id);
 /* get local data */
 extern unsigned short D2C_Port (unsigned id);
 extern XBBool D2C_Connected (unsigned id);
-extern long D2C_LastPing (unsigned id);
 
 /* set local data */
 extern void D2C_Reset (unsigned id);

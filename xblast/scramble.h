@@ -40,7 +40,6 @@ typedef struct
 } XBScrambleData;
 extern XBScrambleData scrambleDraw;
 extern XBScrambleData scrambleDel;
-extern XBScrambleData *GetScrDel (void);
 extern XBScrambleData *GetScrDraw (void);
 
 #endif

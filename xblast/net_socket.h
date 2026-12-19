@@ -26,7 +26,6 @@
 /*
  * global prototypes
  */
-extern void Net_Init (void);
 extern XBSocket *Net_ConnectInet (const char *hostname, unsigned short port);
 extern XBSocket *Net_ListenInet (unsigned short port);
 extern XBSocket *Net_Accept (const XBSocket * pSocket);

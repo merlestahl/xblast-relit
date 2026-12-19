@@ -89,7 +89,6 @@ extern void GUI_SetMouseMode (XBBool _enable);
 extern XBEventCode GUI_WaitEvent (XBEventData * data);
 extern XBEventCode GUI_PeekEvent (XBEventData * data);
 extern void GUI_SendEventValue (XBEventCode code, int value);
-extern void GUI_SendEventPointer (XBEventCode code, void *pointer);
 extern void GUI_Sync (void);
 extern void GUI_Bell (void);
 extern int GUI_NumJoysticks (void);

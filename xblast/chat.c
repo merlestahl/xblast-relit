@@ -269,44 +269,6 @@ Chat_Receive (XBChat * chat)
 	chat->status = XBCS_Received;
 }								/* Chat_Receive */
 
-/*
- * flush out all messages with status 0
- */
-static void
-Chat_Flush (void)
-{
-	XBChat *next;
-	while (listFirst != NULL) {
-		if (listFirst->status != 0) {
-			return;
-		}
-		next = listFirst->next;
-		free (listFirst);
-		listFirst = next;
-	}
-	if (listFirst == NULL) {
-		listLast = NULL;
-	}
-}								/* Chat_Flush */
-
-/*
- * remove and return first line
- */
-XBChat *
-Chat_Pop (void)
-{
-	XBChat *ret = NULL;
-	Chat_Flush ();
-	if (listFirst != NULL) {
-		ret = listFirst;
-		listFirst = listFirst->next;
-		if (listFirst == NULL) {
-			listLast = NULL;
-		}
-	}
-	return (ret);
-}								/* Chat_Pop */
-
 /*********************
  * packing/unpacking *
  *********************/

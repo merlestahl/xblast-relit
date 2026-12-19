@@ -47,8 +47,6 @@ typedef struct
 	const char *value;
 } XBCentralInfo;
 
-extern XBCentralData *CreateCentralStat (size_t * num);
-extern XBCentralInfo *CreateCentralInfo (XBAtom atom, XBCentralData data);
 
 #endif
 /*

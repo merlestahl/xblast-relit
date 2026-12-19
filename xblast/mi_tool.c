@@ -117,15 +117,6 @@ SetPressed (XBBool mode)
 	setPressed = mode;
 }								/* SetPressed */
 
-/*
- * get press status of mouse
- */
-XBBool
-GetPressed (void)
-{
-	return setPressed;
-}								/* GetPressed */
-
 /***************
  * editor mode *
  ***************/
@@ -138,15 +129,6 @@ SetXBEditMapMode (XBBool mode)
 {
 	mapMode = mode;
 }								/* SetXBEditMapMode */
-
-/*
- * get editor mode
- */
-XBBool
-GetXBEditMapMode (void)
-{
-	return mapMode;
-}								/* GetXBEditMapMode */
 
 /***************
  * local tools *
@@ -292,15 +274,6 @@ MenuSetActive (MENU_ID id, XBBool active)
 	}
 }								/* MenuSetActive */
 
-/*
- * get item id with focus
- */
-MENU_ID
-MenuGetFocus (void)
-{
-	return (NULL != itemFocus) ? itemFocus->id : 0;
-}								/* MenuGetFocus */
-
 /*------------------------------------------------------------------------*
  *
  * add items to menu
@@ -376,15 +349,6 @@ MenuAddLabel1 (int x, int y, int w, const char *text)
 }								/* MenuAddLabel1 */
 
 /*
- * add label variant 2 to menu
- */
-MENU_ID
-MenuAddLabel2 (int x, int y, int w, const char *text)
-{
-	return MenuAdd (MenuCreateLabel2 (x, y, w, text));
-}								/* MenuAddLabel2 */
-
-/*
  * add a combobox to menu, check only integer keys
  */
 MENU_ID
@@ -402,16 +366,6 @@ MenuAddComboBool (int x, int y, int w_text, const char *text, int w, XBBool * va
 {
 	return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, (int *)value, NULL, NULL, yesNoTable));
 }								/* MenuAddComboInt */
-
-/*
- * add a combobox to menu, check only data entry
- */
-MENU_ID
-MenuAddComboData (int x, int y, int w_text, const char *text, int w, void **data,
-				  XBComboEntryList * table)
-{
-	return MenuAdd (MenuCreateCombo (x, y, w_text, text, w, NULL, data, NULL, table));
-}								/* MenuAddComboData */
 
 /*
  * add a combobox to menu, check only atom entry
@@ -507,15 +461,6 @@ MenuAddTag (int x, int y, int w, const char **pText)
 	return MenuAdd (MenuCreateTag (x, y, w, pText));
 }								/* MenuAddTag */
 
-/*
- * add integer tag (counter)
- */
-MENU_ID
-MenuAddIntTag (int x, int y, int w, int *pNr)
-{
-	return MenuAdd (MenuCreateIntTag (x, y, w, pNr));
-}								/* MenuAddIntTag */
-
 /*******************************************
  * host items for server/client wait menus *
  *******************************************/
@@ -530,33 +475,6 @@ MenuAddHost (int x, int y, int w, unsigned client, const char **pText, XBHSFocus
 	return MenuAdd (MenuCreateHost (x, y, w, client, pText, focusFunc, chgFunc, upFunc));
 }								/* MenuAddHost */
 
-/*
- * host button (server)
- */
-MENU_ID
-MenuAddServer (int x, int y, int w, const char **pText)
-{
-	return MenuAdd (MenuCreateServer (x, y, w, pText));
-}								/* MenuAddServer */
-
-/*
- * host button (client)
- */
-MENU_ID
-MenuAddClient (int x, int y, int w, const char **pText, XBHostState * pState, const int *pPing)
-{
-	return MenuAdd (MenuCreateClient (x, y, w, pText, pState, pPing));
-}								/* MenuAddClient */
-
-/*
- * host button (peer)
- */
-MENU_ID
-MenuAddPeer (int x, int y, int w, const char **pText, XBHostState * pState, const int *pPing)
-{
-	return MenuAdd (MenuCreatePeer (x, y, w, pText, pState, pPing));
-}								/* MenuAddPeer */
-
 /*******************************************
  * team items for server/client wait menus *
  *******************************************/
@@ -570,24 +488,6 @@ MenuAddTeam (int x, int y, int w, unsigned id, unsigned player, XBTSFocusFunc fo
 {
 	return MenuAdd (MenuCreateTeam (x, y, w, id, player, focusFunc, chgFunc, upFunc));
 }								/* MenuAddTeam */
-
-/*
- * team button (server)
- */
-MENU_ID
-MenuAddServerTeam (int x, int y, int w, XBTeamState * pTeam)
-{
-	return MenuAdd (MenuCreateServerTeam (x, y, w, pTeam));
-}								/* MenuAddServerTeam */
-
-/*
- * team button (peeer)
- */
-MENU_ID
-MenuAddPeerTeam (int x, int y, int w, XBTeamState * pTeam)
-{
-	return MenuAdd (MenuCreatePeerTeam (x, y, w, pTeam));
-}								/* MenuAddPeerTeam */
 
 /*
  * add statitics header to menu
@@ -641,43 +541,6 @@ MENU_ID
 MenuAddGameHeader (int x, int y, int w)
 {
 	return MenuAdd (MenuCreateGameHeader (x, y, w));
-}								/* MenuAddHButton */
-
-/*
- * XBCC add statitics header to menu
- */
-MENU_ID
-MenuAddCentralHeader (int x, int y, int w, const char *title)
-{
-	return MenuAdd (MenuCreateCentralHeader (x, y, w, title));
-}								/* MenuAddHButton */
-
-/*
- * XBCC add table entry to menu
- */
-MENU_ID
-MenuAddCentralEntry (int x, int y, int w, const XBCentralData * stat, MIC_button func,
-					 void *funcData)
-{
-	return MenuAdd (MenuCreateCentralEntry (x, y, w, stat, func, funcData));
-}								/* MenuAddHButton */
-
-/*
- * XBCC add info header to menu
- */
-MENU_ID
-MenuAddInfoHeader (int x, int y, int w, const char *title)
-{
-	return MenuAdd (MenuCreateInfoHeader (x, y, w, title));
-}								/* MenuAddHButton */
-
-/*
- * XBCC add table entry to menu
- */
-MENU_ID
-MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo * stat, MIC_button func, void *funcData)
-{
-	return MenuAdd (MenuCreateInfoEntry (x, y, w, stat, func, funcData));
 }								/* MenuAddHButton */
 
 /*------------------------------------------------------------------------
@@ -1022,23 +885,6 @@ MenuEventLoop (void)
 	MenuUnloadTiles ();
 	return XBTrue;
 }								/* MenuEventLoop */
-
-/*
- * set default item
- */
-void
-MenuDeleteItemById (MENU_ID id)
-{
-	XBMenuItem *itemTemp;
-	XBMenuItem *item_next;
-	itemTemp = FindItem (id);
-	if (itemTemp == NULL) {
-		return;
-	}
-	item_next = itemTemp->next;
-	DeleteMenuItem (itemTemp);
-	itemTemp = item_next;
-}								/* MenuDeleteItemById */
 
 /*
  * end of file mi_tool.c

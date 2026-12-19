@@ -111,34 +111,25 @@ typedef struct
 /*
  * function prototypes
  */
-extern void LoadPlayerCentral (XBBool amCentral);	/* XBCC  */
-extern void SavePlayerCentral (void);
-extern void FinishPlayerCentral (void);
 
 extern void LoadPlayerConfig (void);
 extern void SavePlayerConfig (void);
 extern void FinishPlayerConfig (void);
 
-extern void RemoveAllPlayers (CFGType);
 
 extern XBBool ComparePlayerGraphics (const CFGPlayerGraphics *, const CFGPlayerGraphics *);
 
 extern int GetNumPlayerConfigs (CFGType);
 extern XBAtom GetPlayerAtom (CFGType, int index);
 extern const char *GetPlayerName (CFGType, XBAtom atom);
-extern int FindDoubleName (CFGType cfgType, XBAtom newplayer);
 
 extern void StorePlayer (CFGType, XBAtom, const CFGPlayer *);
-extern void StorePlayerEx (CFGType, XBAtom, const CFGPlayerEx *);	// XBCC extended player format
-extern void StorePlayerRating (CFGType, XBAtom, const CFGPlayerRating *);	// XBCC extended player format
 extern void StorePlayerID (CFGType, XBAtom, const CFGPlayerID *);	// XBCC
 extern void StorePlayerGraphics (CFGType, XBAtom, const CFGPlayerGraphics *);
 extern void StorePlayerMessages (CFGType, XBAtom, const CFGPlayerMessages *);
 extern void StorePlayerMisc (CFGType, XBAtom, const CFGPlayerMisc *);
 
 extern XBBool RetrievePlayer (CFGType, XBAtom, XBColor, CFGPlayer *);
-extern XBBool RetrievePlayerEx (CFGType, XBAtom, CFGPlayerEx *);	// XBCC extended player format
-extern XBBool RetrievePlayerRating (CFGType, XBAtom, CFGPlayerRating *);	// XBCC extended player format
 extern XBBool RetrievePlayerID (CFGType, XBAtom, CFGPlayerID *);	// XBCC
 extern XBBool RetrievePlayerMessages (CFGType, XBAtom, CFGPlayerMessages *);
 extern XBBool RetrievePlayerGraphics (CFGType, XBAtom, XBColor, CFGPlayerGraphics *);
@@ -154,13 +145,6 @@ extern void AddToPlayerConfig (CFGType, XBAtom atom, const char *text);
 extern XBBool RetrievePlayerID (CFGType cfgType, XBAtom atom, CFGPlayerID *);
 extern void StorePlayerID (CFGType cfgType, XBAtom atom, const CFGPlayerID *);
 
-extern void StoreGameResult (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, int *Score);	// XBST
-extern void AppendGameResult (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl,
-							  int *PID, int *Score);
-
-extern void StoreTimePlayerRating (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, float *rating);	// XBST
-extern void AppendTimePlayerRating (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl,
-									int *PID, float *rating);
 
 /*
  * global variables

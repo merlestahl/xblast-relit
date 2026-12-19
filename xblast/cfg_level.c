@@ -937,16 +937,6 @@ AddToRemoteLevelConfig (unsigned iob, const char *data)
 }								/* AddToRemoteLevelConfig */
 
 /*
- * check local level for version (server)
- */
-XBBool
-CheckLocalLevelConfig (void)
-{
-	assert (levelLocal != NULL);
-	return CheckAnyLevelConfig (levelLocal);
-}								/* CheckLocalLevelConfig */
-
-/*
  * check remote level for version (client)
  */
 XBBool

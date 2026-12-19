@@ -368,20 +368,6 @@ CountHostPlayers (unsigned id)
 }								/* CountPlayers */
 
 /*
- * count valid players
- */
-static unsigned
-CountPlayers (void)
-{
-	unsigned i, cnt = 0;
-	for (i = 0; i < MAX_HOSTS; i++) {
-		cnt += CountHostPlayers (i);
-	}
-	return cnt;
-}								/* CountPlayers */
-
-
-/*
  * create player graphics in menu for client and server
  */
 static void

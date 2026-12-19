@@ -711,24 +711,6 @@ Client_ReceiveAsync (unsigned int ev)
  ************************/
 
 /*
- * retrieve host state for a host
- */
-unsigned
-Client_GetHostState (unsigned id)
-{
-	return Network_GetHostState (id);
-}								/* Client_GetHostState */
-
-/*
- * retrieve team state for a host/player
- */
-unsigned
-Client_GetTeamState (unsigned id, unsigned pl)
-{
-	return Network_GetTeamState (id, pl);
-}								/* Client_GetHostState */
-
-/*
  * query rejection status for level config
  */
 XBBool
@@ -756,15 +738,6 @@ Client_GetPlayerAction (int gameTime, PlayerAction * keys)
 	/* copy keys (simple version) */
 	memcpy (keys, &playerAction[gameTime][0], MAX_PLAYER * sizeof (PlayerAction));
 }								/* Client_PlayerAction */
-
-/*
- * get ping time of server to given host
- */
-int
-Client_GetPingTime (unsigned clientID)
-{
-	return Network_GetPingTime (clientID);
-}								/* Client_GetPingTime */
 
 /*
  * query async status for level
@@ -884,24 +857,6 @@ Client_SendDgramPort (XBBool nat)
 }								/* Client_SendDgramPort */
 
 /*
- * queue game config to server
- */
-void
-Client_SendGameConfig (void)
-{
-	/* TODO: currently only for completeness, move from com_to_server.c */
-}								/* Client_SendGameConfig */
-
-/*
- * queue player configs to server
- */
-void
-Client_SendPlayerConfigs (void)
-{
-	/* TODO: currently only for completeness, move from com_to_server.c */
-}								/* Client_SendPlayerConfigs */
-
-/*
  * queue a chat to server
  */
 void
@@ -926,19 +881,6 @@ Client_SendSync (XBNetworkEvent event)
 }								/* Client_SendSync */
 
 /*
- * queue local host state
- * TODO: remove, only temporarily needed for client toggle button
- */
-void
-Client_SendHostState (unsigned state)
-{
-	if (NULL != comm) {
-		Dbg_Client ("queueing local host state #%u on stream\n", state);
-		C2S_SendHostState (comm, state);
-	}
-}								/* Client_SendHostState */
-
-/*
  * queue local host state request
  */
 void
@@ -949,18 +891,6 @@ Client_SendHostStateReq (unsigned id, unsigned state)
 		C2S_SendHostStateReq (comm, id, state);
 	}
 }								/* Client_SendHostStateReq */
-
-/*
- * queue local team state request
- */
-void
-Client_SendTeamStateReq (unsigned id, unsigned player, unsigned team)
-{
-	if (NULL != comm) {
-		Dbg_Client ("queueing team state request #%u(%u)->%u on stream\n", id, player, team);
-		C2S_SendTeamStateReq (comm, id, player, team);
-	}
-}								/* Client_SendTeamStateReq */
 
 /*
  * queue level negotiation status to server
@@ -1078,43 +1008,6 @@ Client_StartQuery (void)
 	}
 	Client_RestartQuery ();
 }								/* Client_StartQuery */
-
-/*
- * XBCC Search central query
- * try to establish COMM_Query sockets for each interface
- * send query on all created sockets
- */
-void
-Client_StartCentralQuery (void)
-{
-	size_t numInter;
-	const XBSocketInterface *inter;
-	CFGCentralSetup centralSetup;
-
-	assert (NULL == query);
-	inter = Socket_GetInterfaces (&numInter);
-	if (NULL == inter) {
-		Dbg_Client ("failed to find network interfaces, cancelling central query\n");
-		return;
-	}
-	RetrieveCentralSetup (&centralSetup);
-	if (NULL == centralSetup.name) {
-		Dbg_Client ("failed to find central data, cancelling central query\n");
-		return;
-	}
-	/* alloc comm for default interface plus a NULL pointer (to central) */
-	query = calloc (1 + 1, sizeof (XBComm *));
-	assert (NULL != query);
-	/* start query on default device */
-	if (NULL !=
-		(query[0] = Query_CreateComm (0, NULL, centralSetup.name, centralSetup.port, XBFalse))) {
-		Dbg_Client ("starting central query to %s\n", centralSetup.name);
-	}
-	else {
-		Dbg_Client ("failed to start central query to %s\n", centralSetup.name);
-	}
-	Client_RestartQuery ();
-}								/* Client_StartCentralQuery */
 
 /*
  * send a query on all valid COMM_Query sockets

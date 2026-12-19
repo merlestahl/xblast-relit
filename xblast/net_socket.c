@@ -43,25 +43,6 @@ Net_Close (XBSocket * pSocket)
 }								/* Net_Close */
 
 /*
- * bind a socket to a user port on given interface
- */
-static XBBool
-Net_BindUserPort (XBSocket * pSocket, const char *localname)
-{
-	unsigned short port;
-	/* make sure user requests a port range */
-	assert (USER_MINPORT < USER_MAXPORT);
-	/* find a free port */
-	for (port = USER_MINPORT; port <= USER_MAXPORT; port++) {
-		if (Socket_SetAddressInet (pSocket, XBFalse, localname, port) && Socket_Bind (pSocket)) {
-			return XBTrue;
-		}
-	}
-	Dbg_Out ("NET: failed to bind to user port range\n");
-	return XBFalse;
-}								/* Net_BindUserPort */
-
-/*
  * try to connect to server (via TCP/IP)
  */
 XBSocket *

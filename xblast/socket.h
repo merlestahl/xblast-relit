@@ -87,7 +87,6 @@ extern int Socket_ReceiveFrom (XBSocket * pSocket, void *buf, size_t len, const 
 
 /* interfaces */
 extern const XBSocketInterface *Socket_GetInterfaces (size_t *);
-extern const char *Socket_GetAutoInterface (XBSocket *, const char *);
 
 #endif
 /*

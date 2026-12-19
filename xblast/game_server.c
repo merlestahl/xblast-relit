@@ -136,21 +136,6 @@ CheckConnections (void)
 }								/* CheckConnections */
 
 /*
- * output flag array (obsolete)
- */
-static char *
-ShowPlayerFlags (XBBool * arr)
-{
-	static char tmp[MAX_PLAYER + 1];
-	int i;
-	memset (tmp, 0, sizeof (tmp));
-	for (i = 0; i < serverGame.players.num; i++) {
-		tmp[i] = arr[i] ? 'x' : '-';
-	}
-	return tmp;
-}								/* ShowPlayerFlags */
-
-/*
  * server waits until all clients sent given event
  */
 static XBBool

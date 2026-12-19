@@ -32,7 +32,6 @@ extern XBComm *S2C_CreateComm (const XBSocket * socket);
 
 /* get local data */
 extern XBBool S2C_Connected (unsigned id);
-extern void S2C_ShowConnected (void);
 extern const char *S2C_HostName (unsigned id);
 extern const char *S2C_LocalName (unsigned id);
 

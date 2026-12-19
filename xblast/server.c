@@ -855,24 +855,6 @@ Server_ReceiveWinnerTeam (unsigned id, unsigned team)
  ************************/
 
 /*
- * get server flag
- */
-XBBool
-GetIsServer (void)
-{
-	return isServer;
-}								/* GetIsServer */
-
-/*
- * set server flag
- */
-void
-SetIsServer (XBBool value)
-{
-	isServer = value;
-}								/* SetIsServer */
-
-/*
  * retrieve host state from client
  */
 XBHostState
@@ -880,42 +862,6 @@ Server_GetHostState (unsigned id)
 {
 	return Network_GetHostState (id);
 }								/* Server_GetHostState */
-
-/*
- * retrieve host state requests for client
- */
-XBHostState *
-Server_GetHostStateReq (unsigned id)
-{
-	return Network_GetHostStateReq (id);
-}								/* Server_GetHostStateReq */
-
-/*
- * retrieve team state form client, player
- */
-XBTeamState
-Server_GetTeamState (unsigned id, unsigned player)
-{
-	return Network_GetTeamState (id, player);
-}								/* Server_GetTeamState */
-
-/*
- * retrieve host state requests from client
- */
-XBTeamState *
-Server_GetTeamStateReq (unsigned id, unsigned player)
-{
-	return Network_GetTeamStateReq (id, player);
-}								/* Server_GetTeamStateReq */
-
-/*
- * last ping time of client
- */
-int
-Server_GetPingTime (unsigned clientID)
-{
-	return Network_GetPingTime (clientID);
-}								/* Server_GetPingTime */
 
 /*
  * check level status list for rejections

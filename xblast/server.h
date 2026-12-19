@@ -67,7 +67,6 @@ extern XBBool Server_DgramEvent (unsigned id, XBServerConstants code);
 /* receiving data */
 extern XBBool Server_ReceiveGameConfig (unsigned id, const char *line);
 extern XBBool Server_ReceivePlayerConfig (unsigned id, int player, const char *line);
-extern void Server_ReceiveDisconnect (unsigned id);
 extern void Server_ReceiveDgramPort (unsigned id, unsigned short port);
 extern void Server_ReceiveHostStateReq (unsigned id, unsigned host, XBHostState state);
 extern void Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player,
@@ -82,13 +81,7 @@ extern void Server_ReceiveFinish (unsigned id);
 extern void Server_ReceiveWinnerTeam (unsigned id, unsigned team);
 
 /* retrieving local data */
-extern XBBool GetIsServer (void);
-extern void SetIsServer (XBBool value);
-extern int Server_GetPingTime (unsigned id);
 extern XBHostState Server_GetHostState (unsigned id);
-extern XBTeamState Server_GetTeamState (unsigned id, unsigned player);
-extern XBHostState *Server_GetHostStateReq (unsigned id);
-extern XBTeamState *Server_GetTeamStateReq (unsigned id, unsigned player);
 extern XBBool Server_LevelApproved (void);
 extern void Server_GetPlayerAction (unsigned id, int player, PlayerAction * action);
 extern XBBool Server_LevelAsync (void);
@@ -99,7 +92,6 @@ extern void Server_SetLevelStatus (unsigned id, XBBool val);
 extern void Server_ResetPlayerAction (void);
 extern void Server_ClearPlayerAction (void);
 extern void Server_ClearLevelWinners (void);
-extern void Server_SetLevelWinners (unsigned id, unsigned team);
 
 /* queueing out data */
 extern void Server_SendAllConfigs (unsigned id);
@@ -131,11 +123,6 @@ extern void Server_SendLevelSync (void);
 extern void Server_SendLevelAsync (void);
 
 /* connection to central */
-extern void Server_StartCentralNewGame (const CFGGameHost * cfg, const CFGGameSetup * setup);
-extern void Server_RestartNewGame (int num, const char *score);
-extern void Server_CloseNewGame (void);
-extern void Server_StopNewGame (void);
-extern void Server_ReceiveNewGameClose (void);
 
 #endif
 /*

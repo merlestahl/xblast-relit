@@ -419,22 +419,6 @@ DB_Create (DBType type, XBAtom atom)
 }								/* DB_Create */
 
 /*
- * return pointer of an existing database
- */
-const DBRoot *
-DB_Get (DBType type, XBAtom atom)
-{
-	const DBRoot *db;
-	assert (ATOM_INVALID != atom);
-	for (db = db_list[type]; db != NULL; db = db->next) {
-		if (db->atom == atom) {
-			return db;
-		}
-	}
-	return NULL;
-}								/* DB_Get */
-
-/*
  * get name atom of database (filename)
  */
 XBAtom
@@ -561,16 +545,6 @@ DB_GetSection (const DBRoot * db, XBAtom atom)
 	}
 	return NULL;
 }								/* DB_GetSection */
-
-/*
- * get section atom
- */
-XBAtom
-DB_SectionAtom (const DBSection * section)
-{
-	assert (section != NULL);
-	return section->atom;
-}								/* DB_SectionAtom */
 
 /*
  * get the name of the nth section in given database
@@ -721,28 +695,6 @@ DB_CreateEntryInt (DBSection * section, XBAtom atom, int value)
 }								/* DB_CreateEntryInt */
 
 /*
- * create a game result entry in a given section
- */
-XBBool
-DB_CreateEntryGameResult (DBSection * section, XBAtom atom, int score)
-{
-	char tmp[32];
-	sprintf (tmp, "%d", score);
-	return DB_CreateEntryString (section, atom, tmp);
-}								/* DB_CreateEntry */
-
-/*
- * create a player rating entry in a given section
- */
-XBBool
-DB_CreateEntryPlayerRating (DBSection * section, XBAtom atom, int PID, float rating)
-{
-	char tmp[32];
-	sprintf (tmp, "%d %f", PID, rating);
-	return DB_CreateEntryString (section, atom, tmp);
-}								/* DB_CreateEntryPlayerRating */
-
-/*
  * create a bool entry in given section
  */
 XBBool
@@ -826,31 +778,6 @@ DB_ParseEntry (DBSection * section, const char *line)
 	}
 	return DB_CreateEntryString (section, GUI_StringToAtom (entryName), ParseEntryValue (line));
 }								/* DB_ParseEntry */
-
-/*
- * copy name section/entry from given section to given database
- */
-XBBool
-DB_CopyEntry (DBRoot * db, const DBSection * section, const XBAtom atom)
-{
-	DBSection *sec;
-	const DBEntry *ptr;
-	assert (NULL != db);
-	assert (NULL != section);
-	assert (NULL != db);
-	/* try to create section in database */
-	sec = DB_CreateSection (db, section->atom);
-	if (NULL == sec) {
-		return XBFalse;
-	}
-	/* try to get entry */
-	ptr = GetEntry (section, atom);
-	if (NULL == ptr) {
-		return XBFalse;
-	}
-	/* now duplicate entry */
-	return DB_CreateEntryString (sec, atom, ptr->value);
-}								/* DB_CopyEntry */
 
 /*
  * get the name of the nth entry in given section
@@ -1190,84 +1117,6 @@ DB_PrintEntry (char *buffer, const DBSection * section, int index)
 }								/* DB_PrintEntry */
 
 /*
- * add string to sized buffer, fill with x if added string does not fit
- */
-static XBBool
-AddStringToBuffer (char *buf, size_t len, const char *add)
-{
-	int i, nul, write;
-	/* sanity checks */
-	assert (NULL != buf);
-	assert (NULL != add);
-	/* find first null byte */
-	nul = -1;
-	for (i = 0; (i < len) && (nul < 0); i++) {
-		if (0 == *(buf + i)) {
-			nul = i;
-		}
-	}
-	/* check if buffer is full */
-	if (nul == len - 1) {
-		return XBFalse;
-	}
-	/* check if there is a null byte */
-	if (nul < 0) {
-		Dbg_Out ("Buffer has no null byte!\n");
-		memset (buf + len - 1, 0, 1);
-		return XBFalse;
-	}
-	/* check if add string fits */
-	write = strlen (add);
-	if (nul + write < len) {
-		memcpy (buf + nul, add, write + 1);
-		return XBTrue;
-	}
-	/* no, does not fit */
-	memset (buf + nul, 'x', len - nul - 1);
-	buf[len - 1] = 0;
-	return XBFalse;
-}								/* AddStringToBuffer */
-
-/*
- * return a string for entry in given section
- */
-char *
-DB_SectionEntryString (const DBSection * section, XBAtom atom)
-{
-	static char buffer[100];
-	const char *tmp;
-	const DBEntry *ptr;
-	/* init buffer */
-	memset (buffer, 0, 1);
-	/* get section name */
-	AddStringToBuffer (buffer, sizeof (buffer), "[");
-	assert (NULL != section);
-	tmp = GUI_AtomToString (section->atom);
-	if (NULL == tmp) {
-		tmp = "???";
-	}
-	AddStringToBuffer (buffer, sizeof (buffer), tmp);
-	AddStringToBuffer (buffer, sizeof (buffer), "] ");
-	/* get entry name */
-	tmp = GUI_AtomToString (atom);
-	if (NULL == tmp) {
-		tmp = "???";
-	}
-	AddStringToBuffer (buffer, sizeof (buffer), tmp);
-	AddStringToBuffer (buffer, sizeof (buffer), "=");
-	/* find entry value */
-	ptr = GetEntry (section, atom);
-	if (NULL == ptr) {
-		tmp = "<none>";
-	}
-	else {
-		tmp = ptr->value;
-	}
-	AddStringToBuffer (buffer, sizeof (buffer), tmp);
-	return buffer;
-}								/* DB_PrintEntry */
-
-/*
  * delete an entry from section
  */
 void
@@ -1403,34 +1252,6 @@ DB_Store (DBRoot * db)
 }								/* DB_Store */
 
 /*
- * append database to file
- */
-XBBool
-DB_Append (DBRoot * db)
-{
-	FILE *fp;
-	const DBSection *section;
-	const DBEntry *entry;
-	/* try to open for appending */
-	if (NULL == (fp = OpenDBFile (db, "a"))) {
-		return XBFalse;
-	}
-	/* now write it */
-	for (section = db->section; section != NULL; section = section->next) {
-		fprintf (fp, "[%s]\n", GUI_AtomToString (section->atom));
-		for (entry = section->entry; entry != NULL; entry = entry->next) {
-			fprintf (fp, "%s=%s\n", GUI_AtomToString (entry->atom), entry->value);
-		}
-		fprintf (fp, "\n");
-	}
-	/* mark all as unchanged */
-	MarkUnchanged (db);
-	/* that's all */
-	fclose (fp);
-	return XBTrue;
-}								/* DB_Append */
-
-/*
  * dump database to stderr
  */
 XBBool
@@ -1501,37 +1322,6 @@ DB_LoadDir (DBRoot * db, const char *path, const char *ext, DBType type, XBAtom 
 	}
 	return changed;
 }								/* DB_LoadDir */
-
-/*
- * read message of the day, return line count
- */
-int
-ReadMessageOfTheDay (int m, char *s, int *l)
-{
-	FILE *fp;
-	int i;
-	char *c, *d;
-	i = 0;
-	/* try to open the file */
-	fp = FileOpen (db_path[3], "message", "txt", "r");
-	if (NULL != fp) {
-		c = s;
-		i = 0;
-		l[i] = 0;
-		while (1) {
-			/* get character */
-			d = fgets (c, m - l[i], fp);
-			if (d == NULL) {
-				break;
-			}
-			i++;
-			l[i] = strlen (s) - 1;
-			c = s + strlen (s) - 1;
-		}
-		l[i + 1] = strlen (s);
-	}
-	return i;
-}								/* ReadmessageOfTheDay */
 
 /*
  * clean up databases

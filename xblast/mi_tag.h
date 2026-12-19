@@ -27,7 +27,6 @@
  * global prototypes
  */
 extern XBMenuItem *MenuCreateTag (int x, int y, int w, const char **pText);
-extern XBMenuItem *MenuCreateIntTag (int x, int y, int w, int *pNr);
 extern void MenuDeleteTag (XBMenuItem *);
 
 #endif
