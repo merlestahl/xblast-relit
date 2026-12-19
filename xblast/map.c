@@ -459,6 +459,17 @@ ConfigLevelMap (const DBSection * section)
 	if (NULL != (s = ExtraProbString (extraProb.evil - extraProb.invinc))) {
 		AddExtraInfo (N_("Hidden bombs are %s"), gettext(s));
 	}
+	/*
+	 * Hidden bombs are placed while the maze is being filled, and start moving
+	 * depending on the blocks next to them, old or new. Always start from the
+	 * score board, which is shown before every level but the first, so that all
+	 * computers calculate the same.
+	 */
+	for (x = 0; x < MAZE_W; x++) {
+		for (y = 0; y < MAZE_H; y++) {
+			maze[x][y] = mapScoreBoard[x][y];
+		}
+	}
 	/* the layout */
 	for (y = 0; y < MAZE_H; y++) {
 		okay = DB_GetEntryString (section, atomArrayRow00[y], &s);
