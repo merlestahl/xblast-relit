@@ -1698,7 +1698,7 @@ CreateHistoryNetGameMenu (void *par)
 	assert (networkGamehis != NULL);
 	for (i = 0; i < NUM_SEARCH_ROWS && i < 10 && cfgServerhis[i].name != NULL; i++) {
 		/* allocate network game struct for each valid row */
-		networkGamehis[i] = malloc (sizeof (networkGame));
+		networkGamehis[i] = calloc (1, sizeof (XBNetworkGame));
 		assert (networkGamehis[i] != NULL);
 		networkGamehis[i]->port = cfgServerhis[i].port;
 		networkGamehis[i]->host = (char *)cfgServerhis[i].name;
@@ -1723,7 +1723,7 @@ CreateHistoryNetGameMenu (void *par)
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", ButtonBackLanGamehis, par));
-	MenuSetLinks ();			// should work infinite loop ??
+	MenuSetLinks ();
 	/* that's all */
 	return XBFalse;
 }								/* CreateHistoryNetGameMenu */
@@ -1789,7 +1789,7 @@ CreateClientMenu (void *par)
 	}
 	else {
 		strncpy (serverName, cfgServer.name, sizeof (serverName));
-		serverName[sizeof (hostName) - 1] = 0;
+		serverName[sizeof (serverName) - 1] = 0;
 		serverPort = cfgServer.port;
 	}
 	/* build menu */
@@ -1953,8 +1953,7 @@ CreateSearchLanMenu (void *par)
 	MenuAddCyclic (PollNetworkGame, NULL);
 	/* query for local games */
 	Client_StartQuery ();
-
-	// MenuSetLinks (); should work infinite loop ??
+	MenuSetLinks ();
 	/* that's all */
 	return XBFalse;
 }								/* CreateSearchLanMenu */
@@ -2068,8 +2067,7 @@ CreateSearchCentralMenu (void *par)
 	MenuAddCyclic (PollNetworkGame, NULL);
 	/* query for local games */
 	Client_StartCentralQuery ();
-
-	// MenuSetLinks (); should work infinite loop ??
+	MenuSetLinks ();
 	/* that's all */
 	return XBFalse;
 }								/* CreateSearchCentralMenu */
