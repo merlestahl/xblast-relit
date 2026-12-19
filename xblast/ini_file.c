@@ -242,13 +242,13 @@ ParseEntryValue (const char *line)
 	while (isspace ((unsigned char)*src)) {
 		src++;
 	}
-	while ((!XB_iniEOL (*src)) && (*src != '\0')) {
+	while ((!XB_iniEOL (*src)) && (*src != '\0') && (dst < result + sizeof (result) - 1)) {
 		*dst = *src;
 		dst++;
 		src++;
 	}
 
-	while (isspace ((unsigned char)*(dst - 1))) {
+	while (dst > result && isspace ((unsigned char)*(dst - 1))) {
 		--dst;
 	}
 	*dst = 0;
