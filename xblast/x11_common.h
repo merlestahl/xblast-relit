@@ -53,7 +53,7 @@
 #include "x11_joystick.h"
 #include "x11c_image.h"
 #include "x11c_pixmap.h"
-#include "x11_socket.h"
+#include "posix_socket.h"
 #include "x11c_tile.h"
 #include "x11c_text.h"
 #include "x11_sound.h"

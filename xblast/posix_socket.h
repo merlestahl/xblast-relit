@@ -1,5 +1,5 @@
 /*
- * file x11_socket.h - true bsd sockets for xblast
+ * file posix_socket.h - true bsd sockets for xblast
  *
  * $Id$
  *
@@ -20,8 +20,8 @@
  * with this program; if not, write to the Free Software Foundation, Inc.
  * 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#ifndef XBLAST_X11_SOCKET_H
-#define XBLAST_X11_SOCKET_H
+#ifndef XBLAST_POSIX_SOCKET_H
+#define XBLAST_POSIX_SOCKET_H
 
 /*
  * global prototypes
@@ -34,5 +34,5 @@ extern void UnregisterSound (int fd);
 
 #endif
 /*
- * end of file x11_socket.h
+ * end of file posix_socket.h
  */

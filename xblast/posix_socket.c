@@ -1,5 +1,5 @@
 /*
- * file x11_socket.c - true bsd sockets for xblast
+ * file posix_socket.c - true bsd sockets for xblast
  *
  * $Id$
  *
@@ -1043,5 +1043,5 @@ SelectSockets (XBKeyboardMode kbMode, struct timeval * timeout)
 }
 
 /*
- * end of file x11_socket.c
+ * end of file posix_socket.c
  */

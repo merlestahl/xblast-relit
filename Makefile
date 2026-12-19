@@ -52,7 +52,7 @@ run: all
 
 # The tests run the real game without a window and replay recorded rounds.
 TEST_OBJ := $(filter-out $(BUILD)/obj/x11% $(BUILD)/obj/xblast.o,$(OBJ)) \
-            $(BUILD)/obj/x11_socket.o \
+            $(BUILD)/obj/posix_socket.o \
             $(addprefix $(BUILD)/obj/test_,main.o null_gui.o replay.o)
 TEST_WRAP := $(addprefix -Wl$(,)--wrap=,GameTurn LevelResult GetNextLevel time)
 
