@@ -133,6 +133,7 @@ CreateShapeList (void)
 	shape = GetShapeList (&num);
 	assert (shape != NULL);
 	list = calloc (num + 1, sizeof (*list));
+	assert (list != NULL);
 	for (i = 0; i < num; i++) {
 		list[i].text = DupString (GUI_AtomToString (shape[i]));
 		list[i].atom = shape[i];

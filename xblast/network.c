@@ -596,7 +596,7 @@ Network_CreateGlobalGameConfig (CFGGame * cfg)
 			}
 			cfg->players.playerID[p] = localcfg.playerID[pl];
 			cfg->players.host[p] = host;
-			cfg->players.team[p] = team;
+			cfg->players.team[p] = (XBPlayerTeam) team;
 			Dbg_Network ("adding player #%u(%u)=%s, team %u\n", id, pl,
 						 GUI_AtomToString (cfg->players.player[p]), team);
 			p += 1;

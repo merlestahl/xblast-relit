@@ -476,6 +476,7 @@ Chat_NextTarget (unsigned int local)
 		Dbg_Chat ("activating chat input #%u\n", local);
 		SetGet (input[local]->txt);
 		Chat_ActivateInput (local);
+		/* FALLTHRU */
 	case XBCS_Input:
 		switch (chat->how) {
 		case XBCM_Public:

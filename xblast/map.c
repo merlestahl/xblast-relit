@@ -1287,6 +1287,7 @@ BlastExtraBlock (int x, int y)
 			DistributeExtras (0, 0, -1, 0);
 		}
 		/* blast away extra and correct shadow */
+		/* FALLTHRU */
 	case BTSick:
 	case BTBomb:
 	case BTRange:
