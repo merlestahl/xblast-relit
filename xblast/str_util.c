@@ -96,7 +96,7 @@ SplitString (const char *string, int *largc)
 		}
 	}
 	/* alloc array */
-	ptr = malloc (((*largc) + 1) * sizeof (char *) + (size + (*largc)) * sizeof (char));
+	ptr = malloc (((*largc) + 1) * sizeof (char *) + (size + (*largc) + 1) * sizeof (char));
 	assert (ptr != NULL);
 	/* now store strings */
 	buf = (char *)((char **)ptr + ((*largc) + 1));

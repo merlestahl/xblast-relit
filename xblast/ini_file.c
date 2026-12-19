@@ -670,6 +670,7 @@ XBBool
 DB_CreateEntryString (DBSection * section, XBAtom atom, const char *value)
 {
 	DBEntry *entry;
+	char *old;
 
 	assert (ATOM_INVALID != atom);
 	assert (NULL != section);
@@ -678,11 +679,11 @@ DB_CreateEntryString (DBSection * section, XBAtom atom, const char *value)
 	/* try to find entry first */
 	for (entry = section->entry; entry != NULL; entry = entry->next) {
 		if (entry->atom == atom) {
-			if (NULL != entry->value) {
-				free (entry->value);
-			}
+			/* the new value may be the old one, so copy before freeing it */
+			old = entry->value;
 			entry->value = DupString (value);
 			assert (NULL != entry->value);
+			free (old);
 			return XBTrue;
 		}
 	}

@@ -384,6 +384,17 @@ StoreGameConstLocal (CFGType cfgType, XBAtom atom)
 }								/* StoreGameConstLocal */
 
 /*
+ * replace a number that is out of range with its default
+ */
+static void
+CheckRange (int *value, int min, int max, int defValue)
+{
+	if (*value < min || *value > max) {
+		*value = defValue;
+	}
+}								/* CheckRange */
+
+/*
  * retrieve game setup from any database
  */
 static XBBool
@@ -416,9 +427,16 @@ RetrieveAnyGameSetup (const DBRoot * db, XBAtom atom, CFGGameSetup * game)
 	(void)DB_GetEntryInt (section, atomLevelOrder, &game->levelOrder);
 	(void)DB_GetEntryInt (section, atomMaxBots, &game->maxBots);
 	(void)DB_GetEntryBool (section, atomBeep, &game->beep);
-	(void)DB_GetEntryInt (section, atomMusic, &val);
-	game->Music = val;
+	if (DB_GetEntryInt (section, atomMusic, &val) && val >= 0 && val < SND_MAX) {
+		game->Music = val;
+	}
 	(void)DB_GetEntryInt (section, atomMaskBytes, &game->maskBytes);
+	/* the data may come from another computer */
+	CheckRange (&game->numLives, 1, 9, defaultGame.setup.numLives);
+	CheckRange (&game->recLives, 0, 9, defaultGame.setup.recLives);
+	CheckRange (&game->numWins, 1, MAX_VICTORIES, defaultGame.setup.numWins);
+	CheckRange (&game->frameRate, 1, 100, defaultGame.setup.frameRate);
+	CheckRange (&game->infoTime, 0, 60, defaultGame.setup.infoTime);
 	/* team mode */
 	if (DCR_Okay !=
 		DB_ConvertEntryInt (section, atomTeamMode, &val, convTeamModeTable)) {
@@ -484,7 +502,7 @@ RetrieveAnyGamePlayers (const DBRoot * db, XBAtom atom, CFGGamePlayers * game)
 		game->num = 0;
 	}
 	/* check player max */
-	if (game->num > MAX_PLAYER) {
+	if (game->num < 0 || game->num > MAX_PLAYER) {
 		return XBFalse;
 	}
 	/* get players */

@@ -536,9 +536,10 @@ ParseLevelBombs (const DBSection * section, DBSection * warn)
 	}
 	/* NastyGentle/NastyRange have default */
 	if (DB_GetEntryInt (section, atomNastyGentle, &gentleNasty) &&
-		DB_GetEntryInt (section, atomNastyRange, &rangeNasty)) {
+		DB_GetEntryInt (section, atomNastyRange, &rangeNasty) &&
+		gentleNasty >= 0 && gentleNasty <= 255 && rangeNasty >= 0 && rangeNasty <= 255) {
 		/* check for NextNasty */
-		if (!DB_GetEntryInt (section, atomNextNasty, &divNextNasty) || (divNextNasty == 0)) {
+		if (!DB_GetEntryInt (section, atomNextNasty, &divNextNasty) || (divNextNasty <= 0)) {
 			divNextNasty = 1;
 		}
 		nextNasty = NASTY_INC / divNextNasty;;

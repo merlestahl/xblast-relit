@@ -303,6 +303,25 @@ Network_QueueEvent (XBNetworkEvent msg, unsigned id)
 }								/* QueueEvent */
 
 /*
+ * check if an event is one of the points where all hosts wait for each other
+ * other events must not be triggered by a remote host
+ */
+XBBool
+Network_IsSyncEvent (XBNetworkEvent msg)
+{
+	switch (msg) {
+	case XBNW_SyncEndOfInit:
+	case XBNW_SyncLevelIntro:
+	case XBNW_SyncLevelResult:
+	case XBNW_SyncLevelEnd:
+	case XBNW_SyncScoreboard:
+		return XBTrue;
+	default:
+		return XBFalse;
+	}
+}								/* Network_IsSyncEvent */
+
+/*
  * check for event in queue
  */
 XBNetworkEvent
@@ -662,7 +681,7 @@ Network_ReceiveGameConfig (unsigned id, const char *data)
 	}
 	Dbg_Network ("game config contains %u players\n", cfg.num);
 	/* check for too many players */
-	if (cfg.num > MAX_PLAYER) {
+	if (cfg.num > MAX_PLAYER || (id != 0 && cfg.num > NUM_LOCAL_PLAYER)) {
 		Dbg_Network ("too many players found\n");
 		return XBGC_TooManyPlayers;
 	}
@@ -718,12 +737,12 @@ Network_CreateLocalPlayers (unsigned id)
 	/* extract data in struct, shouldn't fail */
 	if (!RetrieveGame (CT_Remote, atom, &cfg)) {
 		Dbg_Network ("error in game config!?\n");
-		return NUM_LOCAL_PLAYER;
+		return NUM_LOCAL_PLAYER + 1;
 	}
 	/* check local player max */
 	if (cfg.players.num > NUM_LOCAL_PLAYER) {
 		Dbg_Network ("create failed, too many local players\n");
-		return NUM_LOCAL_PLAYER;
+		return NUM_LOCAL_PLAYER + 1;
 	}
 	/* clear local data */
 	ClearHostLocalData (id);
@@ -743,7 +762,8 @@ Network_CreateLocalPlayers (unsigned id)
 		atom = cfg.players.player[p];
 		/* add @host:port for non-server, to make it unique */
 		if (id != 0) {
-			sprintf (name, "%s@%s:%d", GUI_AtomToString (atom), cfg.host.name, cfg.host.port);
+			snprintf (name, sizeof (name), "%s@%s:%d", GUI_AtomToString (atom), cfg.host.name,
+					  cfg.host.port);
 			atom = GUI_StringToAtom (name);
 		}
 		/* now store player section atom */
@@ -786,17 +806,17 @@ Network_CreateGlobalPlayers (unsigned id)
 	/* extract data in struct, shouldn't fail */
 	if (!RetrieveGame (CT_Remote, SERVERGAMECONFIG, &globalcfg)) {
 		Dbg_Network ("error in game config!?\n");
-		return MAX_PLAYER;
+		return MAX_PLAYER + 1;
 	}
 	/* check max player */
 	if (globalcfg.players.num > MAX_PLAYER) {
 		Dbg_Network ("create failed, too many global players\n");
-		return MAX_PLAYER;
+		return MAX_PLAYER + 1;
 	}
 	/* check mask bytes */
-	if (globalcfg.setup.maskBytes > MAX_MASK_BYTES) {
-		Dbg_Network ("create failed, too many mask bytes\n");
-		return MAX_PLAYER;
+	if (globalcfg.setup.maskBytes < 1 || globalcfg.setup.maskBytes >= MAX_MASK_BYTES) {
+		Dbg_Network ("create failed, wrong number of mask bytes\n");
+		return MAX_PLAYER + 1;
 	}
 	/* now link with local */
 	memset (s2l, 0xFF, sizeof (s2l));
@@ -815,7 +835,7 @@ Network_CreateGlobalPlayers (unsigned id)
 		}
 		if (s2l[pl].host >= MAX_HOSTS) {
 			Dbg_Network ("failed to match global player with local\n");
-			return MAX_PLAYER;
+			return MAX_PLAYER + 1;
 		}
 	}
 	/* success */
@@ -928,7 +948,7 @@ Network_ReceivePlayerConfig (CFGType cfgType, unsigned id, int player, const cha
 XBBool
 Network_ReceiveHostState (unsigned id, XBHostState state)
 {
-	if (id < MAX_HOSTS) {
+	if (id < MAX_HOSTS && (unsigned)state < NUM_XBHS) {
 		hostState[id] = state;
 		Network_QueueEvent (XBNW_HostChange, id);
 		return XBTrue;
@@ -942,7 +962,7 @@ Network_ReceiveHostState (unsigned id, XBHostState state)
 XBBool
 Network_ReceiveHostStateReq (unsigned who, unsigned id, XBHostState state)
 {
-	if (who < MAX_HOSTS && id < MAX_HOSTS) {
+	if (who < MAX_HOSTS && id < MAX_HOSTS && (unsigned)state < NUM_XBHS) {
 		hostStateReq[id][who] = state;
 		return XBTrue;
 	}
@@ -955,7 +975,7 @@ Network_ReceiveHostStateReq (unsigned who, unsigned id, XBHostState state)
 XBBool
 Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team)
 {
-	if (host < MAX_HOSTS && player < MAX_PLAYER) {
+	if (host < MAX_HOSTS && player < NUM_LOCAL_PLAYER && (unsigned)team < NUM_XBTS) {
 		teamState[host][player] = team;
 		return XBTrue;
 	}
@@ -968,7 +988,8 @@ Network_ReceiveTeamState (unsigned host, unsigned player, XBTeamState team)
 XBBool
 Network_ReceiveTeamStateReq (unsigned who, unsigned host, unsigned player, XBTeamState team)
 {
-	if (who < MAX_HOSTS && host < MAX_HOSTS && player < MAX_PLAYER) {
+	if (who < MAX_HOSTS && host < MAX_HOSTS && player < NUM_LOCAL_PLAYER
+		&& (unsigned)team < NUM_XBTS) {
 		teamStateReq[host][player][who] = team;
 		return XBTrue;
 	}

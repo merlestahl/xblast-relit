@@ -344,12 +344,17 @@ Chat_UnpackData (const char *data, size_t len, unsigned iob)
 	XBChat *chat = NULL;
 	unsigned char from;
 	if (len > 2) {
-		chat = Chat_Create ();
 		from = data[0] & 0x0F;
 		if (from == 0x0F) {
 			from = NUM_LOCAL_PLAYER;
 		}
-		Chat_Set (chat, data[0] >> 4, from, data[1] >> 4, data[1] & 0x0F, iob, data + 2);
+		/* the player numbers are used as index, the host numbers can not be too large */
+		if (from > NUM_LOCAL_PLAYER || (data[1] & 0x0F) >= NUM_LOCAL_PLAYER) {
+			return NULL;
+		}
+		chat = Chat_Create ();
+		Chat_Set (chat, (data[0] >> 4) & 0x0F, from, (data[1] >> 4) & 0x0F, data[1] & 0x0F, iob,
+				  data + 2);
 		Dbg_Chat ("unpacking (%u,%u)->(%u,%u)-%u-%s(%lu)\n", chat->fh, chat->fp, chat->th, chat->tp,
 				  chat->how, chat->txt, (unsigned long)chat->len);
 	}

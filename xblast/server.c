@@ -324,8 +324,7 @@ Server_StreamEvent (unsigned clientID, XBServerConstants code)
 		return XBFalse;
 	case XBSC_COTInvalid:
 		Dbg_Server ("invalid cot received from host #%u, sending disconnect\n", clientID);
-		Server_StreamDisconnect (clientID);
-		Server_SendDisconnectInfo (clientID);
+		Server_SendDisconnect (clientID);
 		return XBFalse;
 	case XBSC_MissingData:
 		Dbg_Server ("host #%u has not requested data\n", clientID);
@@ -500,6 +499,10 @@ Server_ReceivePlayerConfig (unsigned id, int player, const char *line)
 		StorePlayer (CT_Remote, full, &cfgPlayer);
 		line = NULL;
 	}
+	if (player < 0 || player >= NUM_LOCAL_PLAYER) {
+		Dbg_Server ("host #%u sent config for invalid player #%u\n", id, player);
+		return XBFalse;
+	}
 	/* store player for config */
 	atom = Network_ReceivePlayerConfig (CT_Remote, id, player, line);
 	/* if atom is valid, data is complete */
@@ -672,6 +675,7 @@ Server_ReceiveTeamStateReq (unsigned id, unsigned host, unsigned player, XBTeamS
 	/* first check for valid request */
 	if (!Network_ReceiveTeamStateReq (id, host, player, state)) {
 		Dbg_Server ("received invalid team state request\n");
+		return;
 	}
 	/* send valid request data to all hosts */
 	Server_SendTeamStateReq (id, host, player, state);
@@ -750,6 +754,10 @@ Server_ReceivePing (unsigned id, int ping)
 void
 Server_ReceiveSync (unsigned id, XBNetworkEvent event)
 {
+	if (!Network_IsSyncEvent (event)) {
+		Dbg_Server ("host #%u sent invalid sync point %u\n", id, event);
+		return;
+	}
 	/* inform application */
 	Dbg_Server ("host #%u reached sync point %u\n", id, event);
 	Network_QueueEvent (event, id);

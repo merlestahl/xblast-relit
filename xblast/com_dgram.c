@@ -70,9 +70,10 @@ PackPlayerAction (PackedPlayerAction * dst, const PlayerAction * src, size_t mby
 
 /*
  * unpack player action, assume given number of mask bytes
+ * returns 0 if the data ends too early
  */
 static size_t
-UnpackPlayerAction (PlayerAction * dst, const unsigned char *buf, size_t mbytes)
+UnpackPlayerAction (PlayerAction * dst, const unsigned char *buf, size_t len, size_t mbytes)
 {
 	size_t i, j;
 	unsigned int test, intmask;
@@ -88,6 +89,9 @@ UnpackPlayerAction (PlayerAction * dst, const unsigned char *buf, size_t mbytes)
 	/* extract player actions using integer mask */
 	for (i = 0, j = mbytes, test = 1; i < MAX_PLAYER; i++, test <<= 1u) {
 		if (intmask & test) {
+			if (j >= len) {
+				return 0;
+			}
 			PlayerActionFromByte (dst + i, buf[j]);
 			j++;
 		}
@@ -128,7 +132,7 @@ HandlePing (XBCommDgram * dComm, const unsigned char *data, size_t len)
 	/* call pingFunc once for each received time */
 	if (len > 0) {
 		assert (NULL != data);
-		for (i = 1, j = 0; i < MAX_HOSTS && j < len; i++, j += 2) {
+		for (i = 1, j = 0; i < MAX_HOSTS && j + 1 < len; i++, j += 2) {
 			(*dComm->pingFunc) (dComm, i, (data[j + 1] << 8) + data[j]);
 		}
 	}
@@ -143,7 +147,7 @@ HandlePing (XBCommDgram * dComm, const unsigned char *data, size_t len)
 static void
 HandleFrames (XBCommDgram * dComm, unsigned gameTime, const unsigned char *data, size_t len)
 {
-	size_t i;
+	size_t i, n;
 	XBBool ignored;
 	static PlayerAction playerAction[MAX_PLAYER];
 
@@ -163,7 +167,8 @@ HandleFrames (XBCommDgram * dComm, unsigned gameTime, const unsigned char *data,
 	 */
 	dComm->rcvfirst = gameTime;
 	i = 0;
-	while (i + dComm->maskbytes - 1 < len) {
+	/* no level is longer than GAME_TIME, only its finish may come one frame later */
+	while (i + dComm->maskbytes - 1 < len && gameTime <= GAME_TIME + 1) {
 		ignored = XBFalse;
 		/* extract finish or player action */
 		if (memcmp (PLAYER_MASK_FINISH, data + i, dComm->maskbytes) == 0) {
@@ -172,7 +177,11 @@ HandleFrames (XBCommDgram * dComm, unsigned gameTime, const unsigned char *data,
 			i += dComm->maskbytes;
 		}
 		else {
-			i += UnpackPlayerAction (playerAction, data + i, dComm->maskbytes);
+			n = UnpackPlayerAction (playerAction, data + i, len - i, dComm->maskbytes);
+			if (n == 0 || gameTime > GAME_TIME) {
+				break;
+			}
+			i += n;
 			if (gameTime != dComm->expect) {
 				Dbg_Dgram ("ignoring action for gt=%u, expected gt=%lu\n", gameTime, (unsigned long)dComm->expect);
 				dComm->ignore = gameTime;

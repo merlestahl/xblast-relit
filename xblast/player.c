@@ -31,6 +31,7 @@
 #define STEP_VERT GetBaseY()
 
 #define MAX_RANGE 10
+#define MAX_START_VALUE 255		/* most bombs or range a level may start with */
 #define ILLTIME 256
 #define ILL_X (4*GetBaseX())
 #define ILL_Y (5*GetBaseY())
@@ -284,10 +285,20 @@ ParseLevelPlayers (const DBSection * section, unsigned gameMode, DBSection * war
 		DB_CreateEntryString (warn, atomBombs, "missing!");
 		return XBFalse;
 	}
+	if (minBombs < 0 || minBombs > MAX_START_VALUE) {
+		Dbg_Out ("LEVEL: critical failure, %s\n", DB_SectionEntryString (section, atomBombs));
+		DB_CreateEntryString (warn, atomBombs, "invalid");
+		return XBFalse;
+	}
 	/* Range entry is required */
 	if (!DB_GetEntryInt (section, atomRange, &minRange)) {
 		Dbg_Out ("LEVEL:  critical failure, %s\n", DB_SectionEntryString (section, atomRange));
 		DB_CreateEntryString (warn, atomRange, "missing!");
+		return XBFalse;
+	}
+	if (minRange < 0 || minRange > MAX_START_VALUE) {
+		Dbg_Out ("LEVEL:  critical failure, %s\n", DB_SectionEntryString (section, atomRange));
+		DB_CreateEntryString (warn, atomRange, "invalid");
 		return XBFalse;
 	}
 	/* RecLives has default */
@@ -296,7 +307,8 @@ ParseLevelPlayers (const DBSection * section, unsigned gameMode, DBSection * war
 		recLives = 0;
 	}
 	/* SpecialBombs has default */
-	if (!DB_GetEntryInt (section, atomSpecialBombs, &specialBombs)) {
+	if (!DB_GetEntryInt (section, atomSpecialBombs, &specialBombs) ||
+		specialBombs < 0 || specialBombs > MAX_START_VALUE) {
 		Dbg_Level ("default for %s\n", DB_SectionEntryString (section, atomSpecialBombs));
 		specialBombs = 0;
 	}
@@ -762,10 +774,11 @@ InitPlayerMessages (PlayerStrings * str, const CFGPlayer * cfgPlayer)
 {
 	char tmp[128];
 
-	/* player name */
-	str->name = DupString (cfgPlayer->name);
+	/* player name, not longer than the menu allows even if it comes from another computer */
+	snprintf (tmp, 16, "%s", cfgPlayer->name);
+	str->name = DupString (tmp);
 	assert (NULL != str->name);
-	str->tag = DupString (cfgPlayer->name);
+	str->tag = DupString (tmp);
 	assert (NULL != str->tag);
 	/* pause string */
 	sprintf (tmp, "Game paused by %s", str->name);

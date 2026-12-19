@@ -23,6 +23,9 @@
 
 #include "xblast.h"
 
+/* stream whose telegrams are handled right now, NULL if it has been removed */
+static XBCommStream *streamHandled = NULL;
+
 /*
  * try to read telegrams from server
  */
@@ -70,17 +73,31 @@ ReadStream (XBComm * comm)
 			assert (stream->eventFunc != NULL);
 			(void)(*stream->eventFunc) (stream, XBST_IOREAD);
 			return XCR_Error;
+		case XBT_R_TeleError:
+			Dbg_Stream ("invalid telegram on fd=%u\n", fd);
+			assert (stream->eventFunc != NULL);
+			(void)(*stream->eventFunc) (stream, XBST_IOREAD);
+			return XCR_Error;
 		default:
 			Dbg_Stream ("successful read on fd=%u\n", fd);
 		}
 	}
 	/* data in rcv queue, handle as much as possible */
 	assert (stream->handleFunc != NULL);
+	streamHandled = stream;
 	while (NULL != (tele = Net_ReceiveTelegram (stream->rcvQueue))) {
 		/* handle a single message */
 		cResult = (*stream->handleFunc) (stream, tele);
 		/* message not needed anymore */
 		Net_DeleteTelegram (tele);
+		/* the message may have closed the connection and removed the stream */
+		if (streamHandled != stream) {
+			return XCR_OK;
+		}
+		/* nothing more is expected from a host that is being disconnected */
+		if (stream->prepFinish) {
+			return XCR_OK;
+		}
 		/* return if handling fails, otherwise continue */
 		if (cResult != XCR_OK) {
 			Dbg_Stream ("parse error on fd=%u, shutting down\n", fd);
@@ -120,6 +137,11 @@ WriteStream (XBComm * comm)
 		return XCR_OK;
 	case XBT_R_IOError:		/* error while sending telegram */
 		Dbg_Stream ("i/o-error write to fd=%u, shutting down\n", fd);
+		if (stream->prepFinish) {
+			/* already disconnected, the place may belong to somebody else by now */
+			Stream_CommFinish (stream);
+			return XCR_OK;
+		}
 		/* state change to parent layer */
 		assert (stream->eventFunc != NULL);
 		(void)(*stream->eventFunc) (stream, XBST_IOWRITE);
@@ -163,6 +185,9 @@ Stream_CommInit (XBCommStream * stream, XBCommType commType, XBSocket * pSocket,
 void
 Stream_CommFinish (XBCommStream * stream)
 {
+	if (streamHandled == stream) {
+		streamHandled = NULL;
+	}
 	/* debug output before socket is freed */
 	Dbg_Stream ("removing stream on fd=%u\n", Socket_Fd (stream->comm.socket));
 	/* remove XBComm from internal list, socket is freed */

@@ -357,6 +357,12 @@ Client_ReceiveGameConfig (unsigned id, const char *line)
 			Network_QueueEvent (XBNW_Error, 0);
 			return XBFalse;
 		}
+		if (NULL == dgram) {
+			Dbg_Client ("game config sent before dgram port, disconnect\n");
+			Client_Disconnect ();
+			Network_QueueEvent (XBNW_Error, 0);
+			return XBFalse;
+		}
 		D2S_SetMaskBytes (dgram, num);
 		Network_QueueEvent (XBNW_GameConfig, id);
 		return XBTrue;
@@ -384,6 +390,7 @@ Client_ReceivePlayerConfig (unsigned id, unsigned player, const char *data)
 		Client_Disconnect ();
 		Network_QueueEvent (XBNW_Error, 0);
 		GUI_ErrorMessage ("cannot handle player id %u(%u)\n", id, player);
+		return;
 	}
 	if (ATOM_INVALID != Network_ReceivePlayerConfig (CT_Remote, id, player, data)) {
 		Dbg_Client ("received player config for #%u(%u)\n", id, player);
@@ -400,7 +407,10 @@ Client_ReceiveDgramPort (unsigned id, unsigned short port)
 	XBBool usingNat = XBFalse;
 
 	assert (comm != NULL);
-	assert (dgram == NULL);
+	if (dgram != NULL || id == 0 || id >= MAX_HOSTS) {
+		Dbg_Client ("invalid dgram port received for host #%u, ignoring\n", id);
+		return;
+	}
 
 	/* this is the first time we learn our id from server */
 	Network_ReceiveLocalHostId (id);
@@ -626,6 +636,10 @@ void
 Client_ReceiveStart (unsigned id)
 {
 	Dbg_Out ("received start of game!\n");
+	if (id == 0 || id >= MAX_HOSTS || NULL == dgram) {
+		Dbg_Client ("server sent invalid start for host #%u, ignoring\n", id);
+		return;
+	}
 	Network_QueueEvent (XBNW_StartGame, id);
 }								/* Client_ReceiveStart */
 
@@ -646,7 +660,10 @@ void
 Client_ReceiveSync (XBNetworkEvent event)
 {
 	Dbg_Out ("receive sync, raising event %u\n", event);
-	/* TODO filter events */
+	if (!Network_IsSyncEvent (event)) {
+		Dbg_Client ("server sent invalid sync point %u, ignoring\n", event);
+		return;
+	}
 	Network_QueueEvent (event, 0);
 }								/* Client_ReceiveSync */
 
@@ -680,7 +697,10 @@ Client_ReceiveFinish (void)
 void
 Client_ReceiveAsync (unsigned int ev)
 {
-	/* ev always equal to XBNW_SyncLevelResult */
+	if (ev != XBNW_SyncLevelResult) {
+		Dbg_Client ("server sent invalid async %u, ignoring\n", ev);
+		return;
+	}
 	Dbg_Client ("receiving level result async\n");
 	async = XBTrue;
 	Network_QueueEvent (ev, XBTrue);

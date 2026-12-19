@@ -542,7 +542,7 @@ RunClientGame (XBPlayerHost hostType)
   Disconnect:
 	Client_Disconnect ();
 	if (strlen (exitMsg) > 0) {
-		GUI_ErrorMessage (exitMsg);
+		GUI_ErrorMessage ("%s", exitMsg);
 	}
 	return;
 }								/* RunClientGame */

@@ -77,11 +77,21 @@ SetScrambleData (XBScrambleData * scramble, const DBSection * section, DBSection
 	if (!DB_GetEntryFloat (section, atomTime, &fTime)) {
 		return XBTrue;
 	}
+	if (!(fTime >= 0.0 && fTime <= 2.0)) {
+		Dbg_Out ("LEVEL:  critical failure, %s\n", DB_SectionEntryString (section, atomTime));
+		DB_CreateEntryString (warn, atomTime, "invalid");
+		return XBFalse;
+	}
 	scramble->time = fTime * GAME_TIME;
 	/* number of blocks */
 	if (!DB_GetEntryInt (section, atomNumBlocks, &numBlocks)) {
 		Dbg_Out ("LEVEL:  critical failure, %s\n", DB_SectionEntryString (section, atomNumBlocks));
 		DB_CreateEntryString (warn, atomNumBlocks, "missing!");
+		return XBFalse;
+	}
+	if (numBlocks < 0 || numBlocks > MAZE_W * MAZE_H) {
+		Dbg_Out ("LEVEL:  critical failure, %s\n", DB_SectionEntryString (section, atomNumBlocks));
+		DB_CreateEntryString (warn, atomNumBlocks, "invalid");
 		return XBFalse;
 	}
 	for (i = 0; i < numBlocks; i++) {

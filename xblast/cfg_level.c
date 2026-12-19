@@ -952,7 +952,9 @@ AddToRemoteLevelConfig (unsigned iob, const char *data)
 {
 	XBAtom atom;
 	DBSection *section;
-	assert (levelRemote != NULL);
+	if (NULL == levelRemote || NULL == data) {
+		return;
+	}
 	if (IOB_NAME == iob) {
 		/* level names received */
 		DB_SetAtom (levelRemote, GUI_StringToAtom (data));
@@ -987,8 +989,7 @@ CheckLocalLevelConfig (void)
 XBBool
 CheckRemoteLevelConfig (void)
 {
-	assert (levelRemote != NULL);
-	return CheckAnyLevelConfig (levelRemote);
+	return (NULL != levelRemote) ? CheckAnyLevelConfig (levelRemote) : XBFalse;
 }								/* CheckRemoteLevelConfig */
 
 /*
