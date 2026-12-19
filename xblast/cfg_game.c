@@ -371,7 +371,7 @@ StoreGameConstLocal (CFGType cfgType, XBAtom atom)
 {
 	CFGGameConst con;
 	con.maxhosts = MAX_HOSTS;
-	con.maxplayers = MAX_PLAYER;
+	con.maxplayers = GetMaxPlayers ();
 	con.maxlocals = NUM_LOCAL_PLAYER;
 	con.maxbytes = MAX_MASK_BYTES;
 	memcpy (&con.version, &Ver_Local, sizeof (XBVersion));

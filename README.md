@@ -77,7 +77,7 @@ plays with which gamepad in the menu before a match.
 
 Set **Maximum bots** before you start a match. Bots fill the free places, up to
 six players in total. In a network game every computer can bring its own bots, but
-they take places that other players could need.
+real players come first: bots that find no free place stay out of the match.
 
 During a match, F5 (right keyboard) or 3 (left keyboard) lets a bot play for you,
 until you press a key again.

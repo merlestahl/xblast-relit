@@ -543,6 +543,29 @@ Network_HostPlayerMax (unsigned id)
  ***************/
 
 /*
+ * count players of all hosts that are in, except bots
+ */
+static int
+CountHumanPlayers (void)
+{
+	CFGGamePlayers localcfg;
+	unsigned id;
+	int pl, num = 0;
+	for (id = 0; id < MAX_HOSTS; id++) {
+		if (!Network_HostIsIn (id)
+			|| !RetrieveGamePlayers (CT_Remote, LOCALGAMECONFIG (id), &localcfg)) {
+			continue;
+		}
+		for (pl = 0; pl < localcfg.num; pl++) {
+			if (XBPC_Bot != localcfg.control[pl] && XBTS_Out != Network_GetTeamState (id, pl)) {
+				num++;
+			}
+		}
+	}
+	return num;
+}								/* CountHumanPlayers */
+
+/*
  * create global game config from current setup
  */
 XBGameConfigResult
@@ -553,8 +576,13 @@ Network_CreateGlobalGameConfig (CFGGame * cfg)
 	unsigned char p, save;
 	XBTeamState team = XBTS_Invalid;
 	unsigned char id, pl, host;
+	int freePlaces = GetMaxPlayers () - CountHumanPlayers ();
 	assert (cfg != NULL);
 	Dbg_Network ("creating global game config\n");
+	if (freePlaces < 0) {
+		Dbg_Network ("more players than I can handle (=%d)!\n", GetMaxPlayers ());
+		return XBGC_TooManyPlayers;
+	}
 	memset (t, 0, sizeof (t));
 	p = 0;
 	for (id = 0, host = XBPH_Server; id < MAX_HOSTS; id++, host++) {
@@ -581,9 +609,10 @@ Network_CreateGlobalGameConfig (CFGGame * cfg)
 				Dbg_Network ("player %u(%u) is out, ignoring\n", id, pl);
 				continue;
 			}
-			if (p >= MAX_PLAYER) {
-				Dbg_Network ("more players than I can handle (=%u)!\n", MAX_PLAYER);
-				return XBGC_TooManyPlayers;
+			/* bots only fill the places left by the other players */
+			if (XBPC_Bot == localcfg.control[pl] && freePlaces-- <= 0) {
+				Dbg_Network ("no place left for bot %u(%u), ignoring\n", id, pl);
+				continue;
 			}
 			cfg->players.player[p] = Network_GetPlayer (id, pl);
 			if (ATOM_INVALID == cfg->players.player[p]) {

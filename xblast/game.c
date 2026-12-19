@@ -769,6 +769,11 @@ InitGame (XBPlayerHost hostType, CFGType cfgType, const CFGGame * cfgGame,
 	assert (XBPH_None != hostType);
 	assert (NULL != cfgGame);
 	assert (NULL != playerAction);
+	/* the status bar has no place for more players */
+	if (cfgGame->players.num > GetMaxPlayers ()) {
+		GUI_ErrorMessage ("This game has too many players");
+		return XBFalse;
+	}
 	numOfPlayers = cfgGame->players.num;
 	/* get player graphics */
 	for (i = 0; i < cfgGame->players.num; i++) {
