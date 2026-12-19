@@ -51,7 +51,6 @@ typedef struct coord
 	int malus;
 } coord;
 
-static int fuse_times[NUM_FUSES] = { SHORT_FUSE, BOMB_TIME, LONG_FUSE };
 
 /* List of bombs */
 static Explosion bombes_tmp[100];
@@ -908,7 +907,7 @@ calc_laby_perf (void)
 				continue;
 
 			if (p->type == BMTfungus) {	/* On developpe les bombes fungus ... */
-				if (p->count == (fuse_times[curBombTime] * 3 / 5)) {
+				if (p->count == (curBombTime * 3 / 5)) {
 
 					for (j = -1; j <= 1; j++) {
 						if ((p->x + j < MAZE_W) && (p->x + j > -1)
@@ -917,12 +916,14 @@ calc_laby_perf (void)
 							for (k = 0; k < 100; k++)
 								if (bombes_tmp[k].range == -1)
 									break;
+							if (k == 100)
+								continue;	/* list is full */
 							bombes_tmp[k].x = p->x + j;
 							bombes_tmp[k].y = p->y;
 							bombes_tmp[k].range = p->range;
 							bombes_tmp[k].type = BMTfungus;
 							bombes_tmp[k].dir = GoStop;
-							bombes_tmp[k].count = fuse_times[curBombTime];
+							bombes_tmp[k].count = curBombTime;
 						}
 
 						if ((p->y + j < MAZE_H) && (p->y + j > -1)
@@ -931,12 +932,14 @@ calc_laby_perf (void)
 							for (k = 0; k < 100; k++)
 								if (bombes_tmp[k].range == -1)
 									break;
+							if (k == 100)
+								continue;	/* list is full */
 							bombes_tmp[k].x = p->x;
 							bombes_tmp[k].y = p->y + j;
 							bombes_tmp[k].range = p->range;
 							bombes_tmp[k].type = BMTfungus;
 							bombes_tmp[k].dir = GoStop;
-							bombes_tmp[k].count = fuse_times[curBombTime];
+							bombes_tmp[k].count = curBombTime;
 						}
 					}
 				}
@@ -1264,7 +1267,7 @@ actions (BMPlayer * ps)
 	vote_poser = XBFalse;
 	if (souhaite_poser_bombe (ps)) {
 		/* Calcul de la durée de mèche */
-		duree_meche = fuse_times[curBombTime];
+		duree_meche = curBombTime;
 		/* Calcul des effets de l'explosion de cette bombe */
 		/*    if (laby_perf[x][y] > duree_meche)
 		   laby_perf[x][y] = duree_meche;
