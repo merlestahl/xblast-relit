@@ -95,6 +95,15 @@ ClearHostNames (void)
 }								/* ClearHostNames */
 
 /*
+ * tell the user that the host in cfgServer cannot be reached
+ */
+static void
+ReportConnectError (void)
+{
+	GUI_ErrorMessage ("Connection to %s:%hu failed", cfgServer.name, cfgServer.port);
+}								/* ReportConnectError */
+
+/*
  * send a host state request, client or server
  */
 static void
@@ -829,6 +838,7 @@ HandleShutdown (unsigned clientID)
 	}
 	/* exit menu if server has disconnected */
 	if (0 == clientID) {
+		GUI_ErrorMessage ("Disconnected by the host");
 		MenuExecFunc (CreateMainMenu, NULL);
 	}
 }								/* HandleShutdown */
@@ -1125,8 +1135,6 @@ CreateServerWaitMenu (void *par)
 	CreatePlayerItems ();
 	/* Title */
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Waiting for Clients");
-	MenuAddLabel1 (10, 79, TITLE_WIDTH + 60,
-				   "HELP + MORE PLAYERS you can find at http://xblast.sf.net/irc/");
 	/* build host slots */
 	CreateHostItems (XBTrue);
 	/* Buttons */
@@ -1313,8 +1321,6 @@ CreateClientWaitMenu (void *par)
 	/* hosts */
 	teamMode = 0;
 	CreateHostItems (XBFalse);
-	MenuAddLabel1 (10, 79, TITLE_WIDTH + 60,
-				   _("HELP + MORE PLAYERS you can find at http://xblast.sf.net/irc/"));
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, _("Disconnect"), ButtonClientDisconnect,
@@ -1395,11 +1401,14 @@ CreateServerMenu (void *par)
 					  &cfgServer.allowNat);
 	MenuAddComboBool (DLG_LEFT, MENU_ROW (3), DLG_WIDTH, "Visible in LAN:", 2 * CELL_W,
 					  &cfgServer.browseLan);
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Visible in central:", 2 * CELL_W, &cfgServer.central);	// XBCC
-	MenuAddString (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Name:", 4 * CELL_W, serverGame,
+	MenuAddString (DLG_LEFT, MENU_ROW (4), DLG_WIDTH, "Name:", 4 * CELL_W, serverGame,
 				   sizeof (serverGame));
-	MenuAddComboBool (DLG_LEFT, MENU_ROW (6), DLG_WIDTH, "Beep for new clients:", 2 * CELL_W,
+	MenuAddComboBool (DLG_LEFT, MENU_ROW (5), DLG_WIDTH, "Beep for new clients:", 2 * CELL_W,
 					  &cfgServer.beep);
+	if (USE_CENTRAL) {
+		MenuAddComboBool (DLG_LEFT, MENU_ROW (6), DLG_WIDTH, "Visible in central:", 2 * CELL_W,
+						  &cfgServer.central);	// XBCC
+	}
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", ButtonServerBack, par));
@@ -1645,7 +1654,7 @@ ButtonStartLanGamehis (void *par)
 	connect = Client_Connect (&cfgServer);
 	if (!connect) {
 		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
+		ReportConnectError ();
 		return CreateHistoryNetGameMenu (&networkAtom);
 	}
 	/* clean up */
@@ -1688,7 +1697,7 @@ CreateHistoryNetGameMenu (void *par)
 	assert (networkGamehis != NULL);
 	for (i = 0; i < NUM_SEARCH_ROWS && i < 10 && cfgServerhis[i].name != NULL; i++) {
 		/* allocate network game struct for each valid row */
-		networkGamehis[i] = malloc (sizeof (networkGame));
+		networkGamehis[i] = calloc (1, sizeof (XBNetworkGame));
 		assert (networkGamehis[i] != NULL);
 		networkGamehis[i]->port = cfgServerhis[i].port;
 		networkGamehis[i]->host = (char *)cfgServerhis[i].name;
@@ -1713,7 +1722,7 @@ CreateHistoryNetGameMenu (void *par)
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (5 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, "Back", ButtonBackLanGamehis, par));
-	MenuSetLinks ();			// should work infinite loop ??
+	MenuSetLinks ();
 	/* that's all */
 	return XBFalse;
 }								/* CreateHistoryNetGameMenu */
@@ -1740,7 +1749,7 @@ ButtonClientConnect (void *par)
 	/* now try connection */
 	if (!Client_Connect (&cfgServer)) {
 		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
+		ReportConnectError ();
 		return CreateClientMenu (par);
 	}
 	return CreateClientWaitMenu (par);
@@ -1779,8 +1788,12 @@ CreateClientMenu (void *par)
 	}
 	else {
 		strncpy (serverName, cfgServer.name, sizeof (serverName));
-		serverName[sizeof (hostName) - 1] = 0;
+		serverName[sizeof (serverName) - 1] = 0;
 		serverPort = cfgServer.port;
+		/* the initial value is of no use here, do not make the user delete it */
+		if (0 == strcmp (serverName, "localhost")) {
+			serverName[0] = 0;
+		}
 	}
 	/* build menu */
 	MenuClear ();
@@ -1861,12 +1874,14 @@ ButtonStartLanGame (void *par)
 	StoreGameHost (CT_Local, networkAtom, &cfgServer);
 	/* now try connection */
 	connect = Client_Connect (&cfgServer);
+	if (!connect) {
+		/* connection failed, host name is still needed here */
+		ReportConnectError ();
+	}
 	/* clean up */
 	Client_StopQuery ();
 	memset (networkGame, 0, sizeof (networkGame));
 	if (!connect) {
-		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
 		return CreateSearchLanMenu (&networkAtom);
 	}
 
@@ -1941,8 +1956,7 @@ CreateSearchLanMenu (void *par)
 	MenuAddCyclic (PollNetworkGame, NULL);
 	/* query for local games */
 	Client_StartQuery ();
-
-	// MenuSetLinks (); should work infinite loop ??
+	MenuSetLinks ();
 	/* that's all */
 	return XBFalse;
 }								/* CreateSearchLanMenu */
@@ -1972,12 +1986,14 @@ ButtonStartCentralGame (void *par)
 	StoreGameHost (CT_Local, networkAtom, &cfgServer);
 	/* now try connection */
 	connect = Client_Connect (&cfgServer);
+	if (!connect) {
+		/* connection failed, host name is still needed here */
+		ReportConnectError ();
+	}
 	/* clean up */
 	Client_StopQuery ();
 	memset (networkGame, 0, sizeof (networkGame));
 	if (!connect) {
-		/* connection failed */
-		GUI_ErrorMessage ("Connection to %s:%hu failed", serverName, serverPort);
 		return CreateSearchCentralMenu (&networkAtom);
 	}
 
@@ -2033,8 +2049,6 @@ CreateSearchCentralMenu (void *par)
 	/* build menu */
 	MenuClear ();
 	/* Title */
-	MenuAddLabel2 (TITLE_LEFT - 25, TITLE_TOP - 15, TITLE_WIDTH + 50,
-				   "HELP + MORE PLAYERS you can find at http://xblast.sf.net/irc/");
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, "Central Games");
 	/* list of games */
 	MenuSetActive (MenuAddGameHeader (SEARCH_LEFT, SEARCH_TOP, SEARCH_WIDTH), XBFalse);
@@ -2054,8 +2068,7 @@ CreateSearchCentralMenu (void *par)
 	MenuAddCyclic (PollNetworkGame, NULL);
 	/* query for local games */
 	Client_StartCentralQuery ();
-
-	// MenuSetLinks (); should work infinite loop ??
+	MenuSetLinks ();
 	/* that's all */
 	return XBFalse;
 }								/* CreateSearchCentralMenu */

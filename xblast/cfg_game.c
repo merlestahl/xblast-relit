@@ -42,7 +42,7 @@ static CFGGame defaultGame = {
 	 8,							/* info wait time */
 	 XBFalse,					/* record demo file */
 	 XBTM_None,					/* no team game */
-	 XBTrue,					/* XBCC not rated */
+	 USE_CENTRAL,				/* XBCC not rated */
 	 0,							/* maximum number of bots */
 	 XBFalse,					/* beep */
 	 XBFalse,					/* Music */
@@ -65,7 +65,7 @@ static CFGGame defaultGame = {
 	 XBFalse,					/* fixed udp-port */
 	 XBTrue,					/* browse LAN */
 	 XBTrue,					/* allow NAT for clients */
-	 XBTrue,					/* connect to central */
+	 USE_CENTRAL,				/* connect to central */
 	 XBFalse,					/* beep if new client */
 	 0,							/* Music */
 	 "unnamed",					/* name of the game */
@@ -422,7 +422,9 @@ RetrieveAnyGameSetup (const DBRoot * db, XBAtom atom, CFGGameSetup * game)
 	(void)DB_GetEntryBool (section, atomRandomLevels, &game->randomLevels);
 	(void)DB_GetEntryBool (section, atomRandomPlayers, &game->randomPlayers);
 	(void)DB_GetEntryBool (section, atomRecordDemo, &game->recordDemo);
-	(void)DB_GetEntryBool (section, atomRatedGame, &game->rated);
+	if (USE_CENTRAL) {
+		(void)DB_GetEntryBool (section, atomRatedGame, &game->rated);
+	}
 	(void)DB_GetEntryInt (section, atomInfoTime, &game->infoTime);	// LRF
 	(void)DB_GetEntryInt (section, atomLevelOrder, &game->levelOrder);
 	(void)DB_GetEntryInt (section, atomMaxBots, &game->maxBots);
@@ -578,7 +580,9 @@ RetrieveAnyGameHost (const DBRoot * db, XBAtom atom, CFGGameHost * game)
 	(void)DB_GetEntryBool (section, atomFixedUdpPort, &game->fixedUdpPort);
 	(void)DB_GetEntryBool (section, atomBrowseLan, &game->browseLan);
 	(void)DB_GetEntryBool (section, atomAllowNat, &game->allowNat);
-	(void)DB_GetEntryBool (section, atomCentral, &game->central);
+	if (USE_CENTRAL) {
+		(void)DB_GetEntryBool (section, atomCentral, &game->central);
+	}
 	(void)DB_GetEntryString (section, atomGame, &game->game);
 	(void)DB_GetEntryBool (section, atomBeep, &game->beep);
 	return XBTrue;
@@ -736,6 +740,22 @@ StoreDefaultLocalGame (void)
 }								/* StoreDefaultLocalGame */
 
 /*
+ * the same for one player in a network game
+ */
+static void
+StoreDefaultNetworkGame (XBAtom atom, const char *player)
+{
+	CFGGame game = defaultGame;
+
+	game.players.num = 1;
+	game.players.player[0] = GUI_StringToAtom (player);
+	game.players.control[0] = XBPC_RightKeyboard;
+	game.players.host[0] = XBPH_Local;
+	game.players.team[0] = XBPT_None;
+	StoreGame (CT_Local, atom, &game);
+}								/* StoreDefaultNetworkGame */
+
+/*
  * load game config from file
  */
 void
@@ -755,8 +775,8 @@ LoadGameConfig (void)
 	/* set default values */
 	DefaultPlayerData ();
 	StoreDefaultLocalGame ();
-	StoreGame (CT_Local, atomServer, &defaultGame);
-	StoreGame (CT_Local, atomClient, &defaultGame);
+	StoreDefaultNetworkGame (atomServer, "Alex");
+	StoreDefaultNetworkGame (atomClient, "Olaf");
 	/* and save it */
 	DB_Store (dbLocal);
 }								/* LoadGameConfig */
@@ -886,16 +906,23 @@ StoreIpHistory (CFGGameHost * host, XBAtom atom)
 {
 	DBSection *section;
 	CFGGameHost hist[10];
-	int i = 0;
+	int i, last;
 	/* sanity check */
 	assert (ATOM_INVALID != atom);
 	assert (NULL != host);
-	section = (DBSection *) DB_GetSection (GetDB (CT_Local), atom);
+	section = DB_CreateSection (GetDB (CT_Local), atom);
 	/* get old history data */
 	assert (NULL != section);
 	RetrieveIpHistory (hist, atom);
+	/* a host that is already known moves to the front */
+	for (last = 0; last < 9; last++) {
+		if (NULL == hist[last].name ||
+			(hist[last].port == host->port && 0 == strcmp (hist[last].name, host->name))) {
+			break;
+		}
+	}
 	/* push back server data */
-	for (i = 9; i > 0; i--) {
+	for (i = last; i > 0; i--) {
 		hist[i].name = hist[i - 1].name;
 		hist[i].port = hist[i - 1].port;
 	}

@@ -880,10 +880,12 @@ CreateEditPlayerMenu (void *par)
 					atom);
 	MenuAddHButton (MENU_LEFT, MENU_ROW (4), MENU_WIDTH, "Delete Player", CreateDeletePlayerMenu,
 					atom);
-	MenuAddHButton (MENU_LEFT, MENU_ROW (5), MENU_WIDTH, "Register Player",
-					CreateRegisterPlayerMenu, atom);
-	MenuAddHButton (MENU_LEFT, MENU_ROW (6), MENU_WIDTH, "Unregister Player",
-					CreateUnregisterPlayerMenu, atom);
+	if (USE_CENTRAL) {
+		MenuAddHButton (MENU_LEFT, MENU_ROW (5), MENU_WIDTH, "Register Player",
+						CreateRegisterPlayerMenu, atom);
+		MenuAddHButton (MENU_LEFT, MENU_ROW (6), MENU_WIDTH, "Unregister Player",
+						CreateUnregisterPlayerMenu, atom);
+	}
 	/* back to previous menu */
 	MenuSetAbort (MenuAddHButton
 				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, "Player Options Menu",

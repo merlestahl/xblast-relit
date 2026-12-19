@@ -298,22 +298,24 @@ S2C_CreateComm (const XBSocket * socket)
 	assert (socket != NULL);
 	Dbg_S2C ("client connected to listen socket!\n");
 	/* get free serial */
-	for (serial = 1; serial < MAX_HOSTS; serial++) {
+	for (serial = 1; serial < MIN (MAX_HOSTS, GetMaxPlayers ()); serial++) {
 		if (NULL == commList[serial]) {
 			break;
 		}
 	}
-	if (serial >= MAX_HOSTS) {
-		Dbg_S2C ("failed to assign valid id, disconnecting\n");
-		return NULL;
-	}
-	Dbg_S2C ("Assigned id #%u\n", serial);
 	/* create listen socket */
 	pSocket = Net_Accept (socket);
 	if (NULL == pSocket) {
 		Dbg_S2C ("failed to create reply socket\n");
 		return NULL;
 	}
+	/* the waiting room has no more places, so turn the client away */
+	if (serial >= MIN (MAX_HOSTS, GetMaxPlayers ())) {
+		Dbg_S2C ("failed to assign valid id, disconnecting\n");
+		Net_Close (pSocket);
+		return NULL;
+	}
+	Dbg_S2C ("Assigned id #%u\n", serial);
 	/* create communication data structure */
 	toClient = calloc (1, sizeof (XBCommToClient));
 	assert (NULL != toClient);

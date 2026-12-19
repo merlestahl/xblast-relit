@@ -261,7 +261,7 @@ D2C_Connect (unsigned id, const char *host, unsigned short port)
 	else {
 		/* client uses NAT we wait for his first datagram */
 		Dbg_D2C ("(NAT) setting expected host for client %u to %s\n", id, host);
-		commList[id]->dgram.host = host;
+		snprintf (commList[id]->dgram.host, sizeof (commList[id]->dgram.host), "%s", host);
 		return XBTrue;
 	}
 }								/* D2C_Connect */

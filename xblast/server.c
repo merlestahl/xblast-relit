@@ -1523,6 +1523,7 @@ Server_StartCentralNewGame (const CFGGameHost * cfg, const CFGGameSetup * setup)
 	if (NULL == query[0]) {
 		Dbg_Server ("failed to establish socket to central, game not visible in central\n");
 		free (query);
+		query = NULL;
 		return;
 	}
 	Dbg_Server ("socket to central established\n");

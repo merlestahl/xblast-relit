@@ -132,6 +132,12 @@ extern void SetMaxPlayers(int x);
 #define FRAME_TIME    50
 
 /*
+ * The central servers for internet games and player ratings are gone. This hides
+ * the menu items that need them.
+ */
+#define USE_CENTRAL   XBFalse
+
+/*
  * fundamental types
  */
 typedef enum

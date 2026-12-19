@@ -24,8 +24,15 @@
 #include "xblast.h"
 
 /*
+ * local constants
+ */
+#define MESSAGE_TIME (6000 / FRAME_TIME)
+
+/*
  * local variables
  */
+static Sprite *messageSprite = NULL;	/* error message above the menu */
+static int messageTime = 0;				/* frames until it disappears */
 static XBMenuItem *itemFirst = NULL;
 static XBMenuItem *itemLast = NULL;
 static XBMenuItem *itemFocus = NULL;
@@ -680,6 +687,39 @@ MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo * stat, MIC_button fu
  *------------------------------------------------------------------------*/
 
 /*
+ * remove error message from screen
+ */
+static void
+ClearMessage (void)
+{
+	if (NULL != messageSprite) {
+		DeleteSprite (messageSprite);
+		messageSprite = NULL;
+	}
+}								/* ClearMessage */
+
+/*
+ * show new error messages for some seconds
+ */
+static void
+UpdateMessage (void)
+{
+	const char *text = GUI_NextErrorMessage ();
+
+	if (NULL != text) {
+		ClearMessage ();
+		messageSprite =
+			CreateTextSprite (text, MESSAGE_LEFT * GetBaseX (), MESSAGE_TOP * GetBaseY (),
+							  MESSAGE_WIDTH * GetBaseX (), (CELL_H - 3) * GetBaseY (),
+							  FF_Medium | FF_White | FF_Center | FF_Boxed, SPM_MAPPED);
+		messageTime = MESSAGE_TIME;
+	}
+	else if (messageTime > 0 && 0 == --messageTime) {
+		ClearMessage ();
+	}
+}								/* UpdateMessage */
+
+/*
  * redraw routine for menu (used after timer event)
  */
 void
@@ -694,6 +734,7 @@ MenuUpdateWindow (void)
 			(*item->poll) (item);
 		}
 	}
+	UpdateMessage ();
 	/* shuffle sprites and mark them */
 	ShuffleAllSprites ();
 	/* set rectangles to be redrawn */
@@ -955,6 +996,7 @@ MenuEventLoop (void)
 			/* no menu left start (or quit) game */
 			if (NULL == itemFirst) {
 				/* unload background graphics */
+				ClearMessage ();
 				MenuUnloadTiles ();
 				return result;
 			}
@@ -969,12 +1011,14 @@ MenuEventLoop (void)
 			/* no menu left start (or quit) game */
 			if (NULL == itemFirst) {
 				/* unload background graphics */
+				ClearMessage ();
 				MenuUnloadTiles ();
 				return result;
 			}
 		}
 	}
 	/* unload background graphics */
+	ClearMessage ();
 	MenuUnloadTiles ();
 	return XBTrue;
 }								/* MenuEventLoop */

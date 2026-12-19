@@ -1210,6 +1210,12 @@ Client_ReceiveReply (unsigned id, const char *host, unsigned short port, int pin
 {
 	XBNetworkGameList *ptr;
 
+	/* with several network connections the same game may answer more than once */
+	for (ptr = firstGame; NULL != ptr; ptr = ptr->next) {
+		if (ptr->game.port == port && 0 == strcmp (ptr->game.host, host)) {
+			return;
+		}
+	}
 	/* alloc data */
 	ptr = calloc (1, sizeof (*ptr));
 	assert (NULL != ptr);
