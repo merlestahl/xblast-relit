@@ -698,6 +698,23 @@ LevelResult (int gameTime, int *lastTeam, int numPlayers, const DBRoot * level, 
 	return msg;
 }								/* LevelResult */
 
+/*
+ * clean up after one level and fade out
+ */
+void
+LeaveLevel (void)
+{
+	int i;
+
+	FinishLevel ();
+	/* keep the screen black while waiting for the others */
+	for (i = 0; i < numOfPlayers; i++) {
+		SetSpriteMode (player_stat[i].sprite, SPM_UNMAPPED);
+	}
+	ClearRedrawMap ();
+	DoFade (XBFM_BLACK_OUT, GetPixH() + 1);
+}								/* LeaveLevel */
+
 
 /*
  * play a turn

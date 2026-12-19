@@ -226,7 +226,8 @@ GUI_DoFade (void)
 	if (fadeStep <= 0) {
 		return XBFalse;
 	}
-	for (y = fadeStep; y < fadeMax; y += (FADE_STEP == fadeStep) ? fadeStep : 2 * fadeStep) {
+	for (y = (FADE_STEP == fadeStep) ? 0 : fadeStep; y < fadeMax;
+		 y += (FADE_STEP == fadeStep) ? fadeStep : 2 * fadeStep) {
 		if (XBFM_IN == fadeMode) {
 			CopyToScreen (0, y, screen->w, 1);
 		}

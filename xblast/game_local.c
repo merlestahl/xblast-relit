@@ -187,10 +187,7 @@ LocalRunLevel (int numActive, const DBRoot * level)
 	if (localGame.setup.Music) {
 		SND_Stop (localGame.setup.Music);
 	}
-	FinishLevel ();
-	DeleteAllExplosions ();
-	/* fade out image */
-	DoFade (XBFM_BLACK_OUT, GetPixH()+1);
+	LeaveLevel ();
 	/* that´s all */
 	return lastTeam;
 }								/* LocalRunLevel */
