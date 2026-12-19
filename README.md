@@ -114,6 +114,23 @@ instead; this lasts until the next restart.
 
 A firewall on a guest can keep the list empty, but **Connect ...** still works.
 
+## Security
+
+Network games are meant for a home network with people you trust. There is no
+password and no encryption: anyone in the same network can join an open game or
+read its messages, including the chat.
+
+- The game can only be reached while you host, on port 16168. With **Use fixed
+  UDP-ports** it also uses the UDP ports 16169 to 16173.
+- Do not play in public Wi-Fi networks.
+- Do not forward these ports on your router. To play over the internet, use a VPN
+  such as WireGuard.
+- If you opened ports in a firewall, close them again after playing.
+
+Data from other computers is checked, but this is old C code and may still contain
+mistakes. The game runs without special rights and only writes to
+`~/.xblast-relit`.
+
 ## Tests
 
 `make test` replays recorded rounds without a window and checks every step
