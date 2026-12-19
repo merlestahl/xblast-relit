@@ -563,43 +563,6 @@ GetNextLevelFromTable2 (LevelTable * table, int *pIndex, XBAtom entry, void (*pF
 	return atom;
 }								/* GetNextLevelFromTable2 */
 
-#if 0
-/*
- * convert level section to iob
- */
-static XBTeleIOB
-SectionToIOB (XBAtom atom)
-{
-	if (GUI_CompareAtoms (atom, atomInfo)) {
-		return IOB_INFO;
-	}
-	else if (GUI_CompareAtoms (atom, atomPlayer)) {
-		return IOB_PLAYER;
-	}
-	else if (GUI_CompareAtoms (atom, atomShrink)) {
-		return IOB_SHRINK;
-	}
-	else if (GUI_CompareAtoms (atom, atomScrambleDraw)) {
-		return IOB_SCRAMBLE_DRAW;
-	}
-	else if (GUI_CompareAtoms (atom, atomScrambleDel)) {
-		return IOB_SCRAMBLE_DEL;
-	}
-	else if (GUI_CompareAtoms (atom, atomFunc)) {
-		return IOB_FUNC;
-	}
-	else if (GUI_CompareAtoms (atom, atomBombs)) {
-		return IOB_BOMBS;
-	}
-	else if (GUI_CompareAtoms (atom, atomGraphics)) {
-		return IOB_GRAPHICS;
-	}
-	else if (GUI_CompareAtoms (atom, atomMap)) {
-		return IOB_MAP;
-	}
-	return IOB_INVALID;
-}								/* SectionToIOB */
-#endif
 
 /*
  * convert iob to level section

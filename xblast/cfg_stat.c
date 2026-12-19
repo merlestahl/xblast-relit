@@ -274,29 +274,6 @@ CompareStatDataByPercent (const void *a, const void *b)
 	}
 }								/* CompareStatDataByPercent */
 
-#ifdef UNNEEDED
-/*
- * compare stat-data by percent
- */
-static int
-CompareStatDataByAverage (const void *a, const void *b)
-{
-	const XBStatData *pA = a;
-	const XBStatData *pB = b;
-
-	assert (pA != NULL);
-	assert (pB != NULL);
-	if (pA->average == pB->average) {
-		return pB->numTotal - pA->numTotal;
-	}
-	else if (pA->average > pB->average) {
-		return -1;
-	}
-	else {
-		return +1;
-	}
-}								/* CompareStatDataByPercent */
-#endif
 
 /*
  * compare stat-data by names

@@ -195,81 +195,6 @@ bombe_trouvee_tmp (int x, int y)
 	return NULL;
 }
 
-#if 0
-static void
-developpe_bombe (int range, int mazex, int mazey, int type)
-{
-  Explosion *p;
-  int i,j;
-    
-  // right 
-  for (i = 1; (i <= range) && CheckMazeOpen(mazex+i-1,mazey) ; i ++) 
-    if (mazex+i < MAZE_W)
-      if (laby_perf[mazex][mazey] + i < laby_perf[mazex+i][mazey])
-	{
-	  laby_perf[mazex+i][mazey] = laby_perf[mazex][mazey] + i;
-	  p = CheckBomb (mazex+i, mazey);
-	  if (p != NULL && p->dir == GoStop)
-	    developpe_bombe (p->range, mazex+i, mazey, BMTnormal);
-	}
-  
-	// Left 
-  for (i = 1; (i <= range) && CheckMazeOpen(mazex-i+1,mazey) ; i ++) 
-    if (mazex-i >= 0)
-      if (laby_perf[mazex][mazey] + i < laby_perf[mazex-i][mazey])
-	{
-	  laby_perf[mazex-i][mazey] = laby_perf[mazex][mazey] + i;
-	  p = CheckBomb (mazex-i, mazey);
-	  if (p != NULL && p->dir == GoStop)
-	    developpe_bombe (p->range, mazex-i, mazey, BMTnormal);
-	}
-
-	// Down 
-  for (i = 1; (i <= range) && CheckMazeOpen(mazex,mazey+i-1) ; i ++) 
-    if (mazey+i < MAZE_H)
-      if (laby_perf[mazex][mazey] + i < laby_perf[mazex][mazey+i])
-	{
-	  laby_perf[mazex][mazey+i] = laby_perf[mazex][mazey] + i;
-	  p = CheckBomb (mazex, mazey+i);
-	  if (p != NULL && p->dir == GoStop)
-	    developpe_bombe (p->range, mazex, mazey+i, BMTnormal);
-	}
-  
-	// Up 
-  for (i = 1; (i <= range) && CheckMazeOpen(mazex,mazey-i+1) ; i ++) 
-    if (mazey-i >= 0)
-      if (laby_perf[mazex][mazey] + i < laby_perf[mazex][mazey-i])
-	{
-	  laby_perf[mazex][mazey-i] = laby_perf[mazex][mazey] + i;
-	  p = CheckBomb (mazex, mazey-i);
-	  if (p != NULL && p->dir == GoStop)
-	    developpe_bombe (p->range, mazex, mazey-i, BMTnormal);
-	}
-  
-  
-  if (type == BMTnapalm)
-    for (i= -2; i<=2; i++) {
-      if (mazex+i < MAZE_W && mazex+i >= 0)
-	developpe_bombe (range/(ABS(i)+1), mazex+i, mazey, BMTnormal);
-      if (mazey+i < MAZE_H && mazey+i >= 0)
-	developpe_bombe (range/(ABS(i)+1), mazex, mazey+i, BMTnormal);
-    }
-  
-  if (type == BMTgrenade)
-    if (range == 1) {
-      developpe_bombe(0, mazex-1, mazey-1, BMTblastnow);
-      developpe_bombe(0, mazex+1, mazey-1, BMTblastnow);
-      developpe_bombe(0, mazex-1, mazey+1, BMTblastnow);
-      developpe_bombe(0, mazex+1, mazey+1, BMTblastnow);
-    } else {
-      for (i = -((range)-1); i<=((range)-1); i++) {
-	for (j = -((range)-1); j<=((range)-1); j++) {
-	  developpe_bombe (1, mazex+i, mazey+j, BMTblastnow);
-	}
-      }
-    }
-}
-#else
 static void
 developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 {
@@ -327,7 +252,6 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 		}
 	}
 }
-#endif
 
 /* Traduit une direction en dx et dy */
 static void
@@ -982,34 +906,6 @@ init_laby_perf (void)
 	calc_laby_perf ();
 }
 
-#ifdef unused
-static void
-init_laby_perf_pose (int x, int y, int range, int count, int type)
-{
-	int i;
-	int mazex, mazey;
-	Explosion *p;
-
-	for (mazex = 0; mazex < MAZE_W; mazex++)
-		for (mazey = 0; mazey < MAZE_H; mazey++)
-			laby_perf[mazex][mazey] = 50 * LONG_FUSE;
-
-	for (i = 0; i < 100; i++)
-		bombes_tmp[i].range = -1;
-
-	for (p = exploList, i = 1; p != NULL && i < 100; p = p->next, i++)
-		bombes_tmp[i] = *p;
-
-	bombes_tmp[i].x = x;
-	bombes_tmp[i].y = y;
-	bombes_tmp[i].range = range;
-	bombes_tmp[i].count = -count;
-	bombes_tmp[i].type = type;
-
-	calc_laby_perf ();
-
-}
-#endif
 
 static void
 init_laby_perf_biscotte (void)
@@ -1207,47 +1103,6 @@ test_biscotte (BMPlayer * ps)
 	return declenche;
 }
 
-#ifdef unused
-/* Renvoie VRAI si j'ai envie de swapper MAINTENANT.*/
-static int
-test_swap (BMPlayer * ps, int perf)
-{
-	int vote_swap = XBFalse;
-	int partenaire;
-	int equipe_complete = XBFalse;
-	int joueur;
-
-	/* Swap aléatoire si j'ai au moins 2 swaps */
-	/*  if (ps->swapposition > 1)
-	   vote_swap = (GameRandomNumber1 (PROB_SWAP) == 0); */
-
-	/* Si nous jouons par équipe */
-	if (statut_joueurs->team == (statut_joueurs + 1)->team) {
-		partenaire = ((num_bot) / 2) * 2 + 1 - (num_bot % 2);
-		/* Si mon partenaire est mort */
-		if ((statut_joueurs + partenaire)->lives == 0) {
-			for (joueur = 0; joueur < nb_joueurs; joueur += 2)
-				/* Si les deux joueurs d'une autre équipe sont encore vivants. */
-				if (((statut_joueurs + joueur)->team != ps->team)
-					&& ((statut_joueurs + joueur)->lives > 0)
-					&& ((statut_joueurs + joueur + 1)->lives > 0))
-					equipe_complete = XBTrue;
-			/* S'il n'y a pas d'équipe complète... je swappe ! */
-			if (!equipe_complete)
-				vote_swap = XBTrue;
-		}
-	}
-	/* Je swappe si je suis coincé entre 4 murs (et que l'on ne joue pas par équipe) */
-	else if (ps->teleport == 0 && test_murs (ps) == 4)
-		vote_swap = XBTrue;
-
-	/* Je swappe si je vais mourir */
-	if (ps->dying || perf <= duree_deplacement)
-		vote_swap = XBTrue;
-
-	return vote_swap;
-}
-#endif
 
 static void
 actions (BMPlayer * ps)

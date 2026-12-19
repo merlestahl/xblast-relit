@@ -178,16 +178,6 @@ User_ReceivePlayerPID (const char *data)
 	}
 }								/* User_ReceivePlayerPID */
 
-#ifdef unused
-/*
- * central has disconnected
- */
-static void
-User_ReceiveDisconnect (unsigned id)
-{
-	Network_QueueEvent (XBNW_Disconnected, CENTRAL_DISCONNECT);
-}								/* User_ReceiveDisconnect */
-#endif
 
 /******************
  * get local data *

@@ -1089,9 +1089,6 @@ Client_StartCentralQuery (void)
 {
 	size_t numInter;
 	const XBSocketInterface *inter;
-#ifdef FULL_CENTRAL_QUERY
-	size_t i, j;
-#endif
 	CFGCentralSetup centralSetup;
 
 	assert (NULL == query);
@@ -1105,24 +1102,6 @@ Client_StartCentralQuery (void)
 		Dbg_Client ("failed to find central data, cancelling central query\n");
 		return;
 	}
-#ifdef FULL_CENTRAL_QUERY
-	/* alloc comm for each interface plus a NULL pointer (to central) */
-	query = calloc (1 + numInter, sizeof (XBComm *));
-	assert (NULL != query);
-	/* start query on default device */
-	for (i = 0, j = 0; i < numInter; i++) {
-		if (NULL !=
-			(query[j] =
-			 Query_CreateComm (i, inter[i].addrDevice, centralSetup.name, centralSetup.port,
-							   XBFalse))) {
-			Dbg_Client ("starting central query on #%u to %s\n", i, centralSetup.name);
-			j++;
-		}
-		else {
-			Dbg_Client ("failed to start central query on #%u to %s\n", i, centralSetup.name);
-		}
-	}
-#else
 	/* alloc comm for default interface plus a NULL pointer (to central) */
 	query = calloc (1 + 1, sizeof (XBComm *));
 	assert (NULL != query);
@@ -1134,7 +1113,6 @@ Client_StartCentralQuery (void)
 	else {
 		Dbg_Client ("failed to start central query to %s\n", centralSetup.name);
 	}
-#endif
 	Client_RestartQuery ();
 }								/* Client_StartCentralQuery */
 
@@ -1242,32 +1220,6 @@ Client_ReceiveReply (unsigned id, const char *host, unsigned short port, int pin
 	Network_QueueEvent (XBNW_NetworkGame, numGames++);
 }								/* Client_ReceiveReply */
 
-#ifdef unused
-/*
- * game info for application
- */
-static const XBNetworkGame *
-Client_FirstNetworkGame (unsigned index)
-{
-	unsigned i;
-	const XBNetworkGame *ptr;
-
-	/* find index-th game */
-	nextGame = firstGame;
-	for (i = 0; i < index; i++) {
-		if (nextGame == NULL) {
-			return NULL;
-		}
-		nextGame = nextGame->next;
-	}
-	if (nextGame == NULL) {
-		return NULL;
-	}
-	ptr = &nextGame->game;
-	nextGame = nextGame->next;
-	return ptr;
-}								/* Client_FirstNetworkGame */
-#endif
 
 /*
  * game info for application

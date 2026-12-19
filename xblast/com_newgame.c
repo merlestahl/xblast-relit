@@ -149,14 +149,12 @@ NewGame_CreateComm (const char *addrDevice, unsigned short port, const char *add
 					 (addrDevice == NULL) ? "(auto)" : addrDevice);
 		return NULL;
 	}
-#ifndef sun
 	/* some sun's don't like connected udp sockets and sendto */
 	if (!Net_ConnectUdp (pSocket, addrBroadcast, port)) {
 		Socket_Close (pSocket);
 		Dbg_Newgame ("failed to connect UDP socket to central %s:%u\n", addrBroadcast, port);
 		return NULL;
 	}
-#endif
 	Dbg_Newgame ("created udp socket on %s:%u to central %s:%u\n",
 				 Socket_HostName (pSocket, XBFalse), Socket_HostPort (pSocket, XBFalse),
 				 Socket_HostName (pSocket, XBTrue), Socket_HostPort (pSocket, XBTrue));

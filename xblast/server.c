@@ -1499,16 +1499,10 @@ Server_SendLevelAsync (void)
 void
 Server_StartCentralNewGame (const CFGGameHost * cfg, const CFGGameSetup * setup)
 {
-#ifdef OLDIFCODE
-	size_t numInter;
-	const XBSocketInterface *inter;
-	size_t i, j;
-#endif
 	CFGCentralSetup centralSetup;
 
 	assert (NULL == query);
 	Dbg_Server ("attempting to register game\n");
-#ifndef OLDIFCODE
 	RetrieveCentralSetup (&centralSetup);
 	if (NULL == centralSetup.name) {
 		Dbg_Server ("no central defined!\n");
@@ -1527,37 +1521,6 @@ Server_StartCentralNewGame (const CFGGameHost * cfg, const CFGGameSetup * setup)
 		return;
 	}
 	Dbg_Server ("socket to central established\n");
-#else
-	inter = Socket_GetInterfaces (&numInter);
-	if (NULL == inter) {
-		Dbg_Server ("no interfaces found!\n");
-		return;
-	}
-	Dbg_Server ("interfaces found = %u\n", numInter);
-	RetrieveCentralSetup (&centralSetup);
-	if (NULL == centralSetup.name) {
-		Dbg_Server ("no central defined!\n");
-		return;
-	}
-	/* alloc 1 pointer (to central) */
-	query = calloc (1 + numInter, sizeof (XBComm *));
-	assert (NULL != query);
-	Dbg_Server ("connecting to central %s:%u\n", centralSetup.name, centralSetup.port);
-	/* start query on at most one device */
-	/* FIXXX used to be i=1 worked on linux */
-	Dbg_Server ("Linux\n");
-	for (i = 1, j = 0; (j == 0) && (i < numInter); i++) {
-		if (NULL !=
-			(query[j] =
-			 NewGame_CreateComm (inter[i].addrDevice, centralSetup.port, centralSetup.name, cfg,
-								 setup))) {
-			Dbg_Server ("established query to %s on interface %u\n", centralSetup.name, i);
-			j++;
-		}
-	}
-	/* make sure not more than one device is used, would clash with close routines */
-	assert (j == 1);
-#endif
 	/* queue initial data to central */
 	Server_RestartNewGame (1, "");
 }								/* Server_StartCentralNewGame */

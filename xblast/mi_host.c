@@ -251,9 +251,6 @@ static void
 MenuHostPoll (XBMenuItem * ptr)
 {
 	XBMenuHostItem *host = (XBMenuHostItem *) ptr;
-#ifdef REQUESTS
-	unsigned i;
-#endif
 	assert (NULL != host);
 	assert (NULL != host->tSprite);
 	assert (NULL != host->sSprite);
@@ -265,13 +262,6 @@ MenuHostPoll (XBMenuItem * ptr)
 			host->tPing[0] = (char)0;
 		}
 		else {
-#ifdef REQUESTS
-			/* update requests text */
-			for (i = 0; i < MAX_HOSTS; i++) {
-				host->tRequests[i] = *stateText[host->cStateReq[i]];
-			}
-			host->tRequests[MAX_HOSTS] = (char)0;
-#endif
 			/* update ping text */
 			if (host->cPing < 0) {
 				host->tPing[0] = (char)0;	/* ping undefined, display nothing */
@@ -281,9 +271,6 @@ MenuHostPoll (XBMenuItem * ptr)
 			}
 		}
 		/* display requests, ping, current */
-#ifdef REQUESTS
-		SetSpriteText (host->rSprite, host->tRequests);
-#endif
 		SetSpriteText (host->sSprite, stateText[host->cState]);
 		SetSpriteText (host->pSprite, host->tPing);
 	}
@@ -638,14 +625,6 @@ MenuTeamSelect (XBMenuItem * ptr)
 	if ((*team->chgFunc) (team->id, team->player, &team->lTeam)) {
 		assert (team->lTeam < NUM_XBTS);
 		/* no display if equal to current or invalid */
-#ifdef REQUESTS
-		if (team->cTeam == team->lTeam || team->lTeam == XBTS_Invalid) {
-			SetSpriteText (team->lSprite, "");
-		}
-		else {
-			SetSpriteText (team->lSprite, teamText[team->lTeam]);
-		}
-#endif
 	}
 }								/* MenuTeamSelect */
 
@@ -667,9 +646,6 @@ static void
 MenuTeamPoll (XBMenuItem * ptr)
 {
 	XBMenuTeamItem *team = (XBMenuTeamItem *) ptr;
-#ifdef REQUESTS
-	unsigned i;
-#endif
 	assert (NULL != team);
 	assert (NULL != team->upFunc);
 	/* update team data */
@@ -686,13 +662,6 @@ MenuTeamPoll (XBMenuItem * ptr)
 			SetSpriteText (team->lSprite, "");
 		}
 		/* update requests */
-#ifdef REQUESTS
-		for (i = 0; i < MAX_HOSTS; i++) {
-			team->tRequests[i] = *teamText[team->cTeamReq[i]];
-		}
-		team->tRequests[MAX_HOSTS] = (char)0;
-		SetSpriteText (team->rSprite, team->tRequests);
-#endif
 	}
 }								/* MenuTeamPoll */
 

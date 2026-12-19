@@ -167,13 +167,6 @@ static XBComboEntryList numBotsList[] = {
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
-#ifdef DEBUG_TEAM
-static XBComboEntryList teamModeList[] = {
-	{N_("None"), XBTM_None, NULL},
-	{N_("Team"), XBTM_Team, NULL},
-	{NULL, 0, NULL},
-};
-#endif
 static BMSpriteAnimation playerAnime[ANIME_LENGTH] = {
 	SpriteStopDown, SpriteWinner3, SpriteWinner2, SpriteWinner,
 };
@@ -258,52 +251,6 @@ ButtonStartLocalGame (void *par)
 	return XBTrue;
 }								/* set game config */
 
-#ifdef DEBUG_TEAM
-
-/*
- *
- */
-static void
-AssignRandomTeams (XBTeamMode mode, int num, XBPlayerTeam * team)
-{
-	int i, j;
-	XBPlayerTeam swap;
-	assert (NULL != team);
-	GUI_ErrorMessage ("in assign 0");
-	switch (mode) {
-	case XBTM_RandomTwo:
-		GUI_ErrorMessage ("in assign 1");
-		for (i = 0; i < num; i++) {
-			team[i] = XBPT_None + 1 + (i % 2);
-		}
-		break;
-	case XBTM_RandomThree:
-		for (i = 0; i < num; i++) {
-			team[i] = XBPT_None + 1 + (i % 3);
-		}
-		break;
-	default:
-		return;
-	}
-	/* shuffle teams */
-	GUI_ErrorMessage ("in assign 3");
-	for (i = 0; i < num; i++) {
-		GUI_ErrorMessage ("in assign 3.5");
-		j = OtherRandomNumber (i + 1);
-		GUI_ErrorMessage ("in assign 4");
-		if (j >= i) {
-			j++;
-		}
-		GUI_ErrorMessage ("in assign 5");
-		swap = team[i];
-		team[i] = team[j];
-		team[j] = swap;
-	}
-	for (i = 0; i < num; i++) {
-		GUI_ErrorMessage ("Player %i is of team %i", i, team[i]);
-	}
-}								/* AssignRandomTeams */
-#endif
 
 /*
  * store game config
@@ -341,12 +288,7 @@ StoreGameConfig (XBAtom atom)
 
 	gamePlayers.num += num_bots;
 
-#ifdef DEBUG_TEAM
 	gameSetup.teamMode = XBTM_None;
-	AssignRandomTeams (gameSetup.teamMode, gamePlayers.num, gamePlayers.team);
-#else
-	gameSetup.teamMode = XBTM_None;
-#endif
 	/* set and store game config */
 	StoreGameSetup (CT_Local, atom, &gameSetup);
 	StoreGamePlayers (CT_Local, atom, &gamePlayers);

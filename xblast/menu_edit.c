@@ -1029,17 +1029,6 @@ ApplyGraphics (void *par)
 
 }
 
-#ifdef unused
-/*
- * This is called when the user presses a map square
- */
-static XBBool
-MapSquareClicked (void *par)
-{
-	printf ("Square %ld clicked\n", (long)par);
-	return XBTrue;
-}								/* ButtonMapSquare */
-#endif
 
 /*
 static
@@ -1263,15 +1252,6 @@ CreateColorValueList (void)
 	return list;
 }								/* CreateColorValueList */
 
-#ifdef notused
-static XBBool
-SetFg (void *par)
-{
-	useFg[blockSelected] = !useFg[blockSelected];
-	printf ("Isefg %i\n", useFg[blockSelected]);
-	return XBTrue;
-}
-#endif
 
 static XBBool
 SaveGraphics (void *par)

@@ -121,25 +121,6 @@ SendHostStateReq (unsigned id, unsigned state)
 	}
 }								/* SendHostStateReq */
 
-#ifdef UNNEEDED
-/*
- * send a team state request, client or server
- */
-static void
-SendTeamStateReq (unsigned id, unsigned player, unsigned team)
-{
-	switch (Network_GetType ()) {
-	case XBNT_Server:
-		Server_ReceiveTeamStateReq (0, id, player, team);
-		break;
-	case XBNT_Client:
-		Client_SendTeamStateReq (id, player, team);
-		break;
-	default:
-		Dbg_Out ("failed to queue team state request, unsupported network type\n");
-	}
-}								/* SendTeamStateReq */
-#endif
 
 /*
  * update display pointer for player sprite
@@ -158,170 +139,6 @@ UpdatePlayerDisplay (unsigned id, unsigned player)
 	}
 }								/* UpdatePlayerDisplay */
 
-#ifdef REQUESTS
-/* detailed requests info in menu, experimental request handling */
-
-/*
- * team change handler - handle local changes of team states
- */
-static XBBool
-TeamChangeLocal (unsigned id, unsigned player, XBTeamState * cur)
-{
-	assert (id < MAX_HOSTS);
-	assert (player < NUM_LOCAL_PLAYER);
-	/* TODO: filtering, some host states might not be sensible */
-	switch (Network_GetType ()) {
-	case XBNT_Server:
-		*cur = (*cur == NUM_XBTS - 1) ? XBTS_None : *cur + 1;
-		Server_ReceiveTeamStateReq (0, id, player, *cur);
-		return XBTrue;
-	case XBNT_Client:
-		*cur = (*cur == NUM_XBTS - 1) ? XBTS_None : *cur + 1;
-		Client_SendTeamStateReq (id, player, *cur);
-		return XBTrue;
-	default:
-		Dbg_Out ("local team change failed, unsupported network type\n");
-		return XBFalse;
-	}
-}								/* TeamChangeLocal */
-
-/*
- * team update handler - handle external changes of team states
- */
-static XBBool
-TeamStateUpdate (unsigned id, unsigned player, XBTeamState * cur, XBTeamState * req)
-{
-	XBHostState newteam;
-	XBHostState *newreq;
-	unsigned i;
-	XBBool chg = XBFalse;
-	assert (id < MAX_HOSTS);
-	assert (player < NUM_LOCAL_PLAYER);
-	newteam = Network_GetTeamState (id, player);
-	newreq = Network_GetTeamStateReq (id, player);
-	/* set team colors for player if teamchange */
-	if (*cur != newteam) {
-		*cur = newteam;
-		switch (newteam) {
-		case XBTS_None:
-			playerGfx[id][player].body = playerGfx[id][player].bodySave;
-			playerGfx[id][player].handsFeet = playerGfx[id][player].handsFeetSave;
-			break;
-		default:
-			playerGfx[id][player].body = teamColors[newteam];
-			playerGfx[id][player].handsFeet = teamColors[newteam];
-			break;
-		}
-		chg = XBTrue;
-	}
-	/* check requests */
-	for (i = 0; i < MAX_HOSTS; i++) {
-		if (req[i] != newreq[i]) {
-			req[i] = newreq[i];
-			chg = XBTrue;
-		}
-	}
-	return chg;
-}								/* TeamStateUpdate */
-
-/*
- * handle host state changes - local changes
- */
-static XBBool
-HostChangeLocal (unsigned id, XBHostState * cur)
-{
-	assert (id < MAX_HOSTS);
-	switch (Network_GetType ()) {
-	case XBNT_Server:
-		switch (*cur) {
-		case XBHS_None:
-			return XBFalse;
-		case XBHS_Wait:
-			*cur = XBHS_Out;
-			break;
-		case XBHS_Server:
-			*cur = XBHS_Ready;
-			break;
-		case XBHS_In:
-			*cur = (id == 0) ? XBHS_Server : XBHS_Out;
-			break;
-		case XBHS_Out:
-			*cur = (id == 0) ? XBHS_Server : XBHS_In;
-			break;
-		case XBHS_Ready:
-			*cur = (id == 0) ? XBHS_Server : XBHS_Out;
-			break;
-		default:
-			break;
-		}
-		Server_ReceiveHostStateReq (0, id, *cur);
-		return XBTrue;
-	case XBNT_Client:
-		switch (*cur) {
-		case XBHS_None:
-			return XBFalse;
-		case XBHS_Wait:
-			*cur = XBHS_Out;
-			break;
-		case XBHS_Server:
-			*cur = XBHS_Out;
-			break;
-		case XBHS_In:
-			*cur = (id == Network_LocalHostId ())? XBHS_Ready : XBHS_Out;
-			break;
-		case XBHS_Out:
-			*cur = XBHS_In;
-			break;
-		case XBHS_Ready:
-			*cur = (id == Network_LocalHostId ())? XBHS_In : XBHS_Out;
-			break;
-		default:
-			break;
-		}
-		Client_SendHostStateReq (id, *cur);
-		return XBTrue;
-	default:
-		Dbg_Out ("local host change failed, unsupported network type\n");
-		return XBFalse;
-	}
-}								/* HostChangeLocal */
-
-/*
- * handle host state update requests
- */
-static XBBool
-HostStateUpdate (unsigned id, XBHostState * cur, XBHostState * req, int *ping)
-{
-	XBHostState newstate;
-	XBHostState *newreq;
-	int newping = -1;
-	unsigned i;
-	XBBool chg = XBFalse;
-	assert (id < MAX_HOSTS);
-	newping = Network_GetPingTime (id);
-	newstate = Network_GetHostState (id);
-	newreq = Network_GetHostStateReq (id);
-	/* check state change */
-	if (*cur != newstate) {
-		*cur = newstate;
-		chg = XBTrue;
-	}
-	/* check ping change */
-	if (newping != *ping) {
-		*ping = newping;
-		chg = XBTrue;
-	}
-	/* check requests change */
-	for (i = 0; i < MAX_HOSTS; i++) {
-		if (req[i] != newreq[i]) {
-			req[i] = newreq[i];
-			chg = XBTrue;
-		}
-	}
-	return chg;
-}								/* HostStateUpdate  */
-
-#else
 /* classic display and request handling */
 
 /*
@@ -541,7 +358,6 @@ HostStateUpdate (unsigned id, XBHostState * cur, XBHostState * req, int *ping)
 	return chg;
 }								/* HostStateUpdate  */
 
-#endif
 
 /*
  * count valid players for a specific host
@@ -572,26 +388,6 @@ CountPlayers (void)
 	return cnt;
 }								/* CountPlayers */
 
-#ifdef UNNEEDED
-/*
- * count accepted teams by state only
- */
-static unsigned
-CountTeamsByState ()
-{
-	unsigned id, pl, p, t, mask;
-	mask = 0x00;
-	for (id = 0; id < MAX_HOSTS; id++) {
-		if (HostIsIn (id)) {
-			for (pl = 0; pl < NUM_LOCAL_PLAYER; pl++) {
-				TeamMaskUpdate (&mask, &p, &t, Network_GetTeamState (id, pl));
-			}
-		}
-	}
-	assert (t == 0 || p == 0);
-	return (t + p);
-}								/* CountTeamsByState */
-#endif
 
 /*
  * create player graphics in menu for client and server
@@ -732,7 +528,6 @@ if(GetMaxPlayers()!=6){
 	CreateTeamItems ();
 }
 }								/* CreateHostItems */
-
 
 
 /*
