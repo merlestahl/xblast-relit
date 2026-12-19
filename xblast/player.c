@@ -516,6 +516,8 @@ ConfigLevelPlayers (const DBSection * section)
 		ps->daleif = (LF_Daleif == iniplayerflags) ? XBTrue : XBFalse;	/* Daleif illness */
 		ps->farted = (LF_Fart == iniplayerflags) ? XBTrue : XBFalse;	/* Fart counter */
 		ps->bfarter = (LF_Bfart == iniplayerflags) ? XBTrue : XBFalse;	/* Fart counter */
+		ps->farter = 0;
+		ps->smelly = 0;
 		ps->num_snipe = (LF_Snipe == iniplayerflags) ? 1000 : 0;
 		ps->num_morph = (LF_Morph == iniplayerflags) ? 1000 : 0;
 		ps->daleifing = 0;
