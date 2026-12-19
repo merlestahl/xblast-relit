@@ -143,6 +143,40 @@ check the differences and copy `build/replay.txt` to `tests/expected.txt`.
 More rounds can be recorded with `build/xblast-replay record`, or in the game
 with the option "Record Demo".
 
+### Still to test by hand
+
+These things need real computers and real players:
+
+Installing
+
+- [ ] Install the package on Ubuntu and start the game from the application menu.
+      The icon is shown there and in the dock.
+- [ ] The same on Fedora.
+
+At one computer
+
+- [ ] Sound and music come out of the loudspeakers without crackling. If it is
+      silent, choose **Waveout** under **Options → Sound**.
+- [ ] Two players at one keyboard can move and drop bombs at the same time.
+- [ ] A gamepad works, also when it is plugged in while the game is running.
+- [ ] Alt+Return switches to fullscreen and back, and the picture stays sharp and
+      complete.
+
+With two computers in the same Wi-Fi
+
+- [ ] **Search LAN** shows the game of the other computer.
+- [ ] **Connect ...** with the IP address works as well.
+- [ ] A whole match up to the winner runs smoothly, and both screens always show the
+      same.
+- [ ] It also works the other way round, with the other computer as host.
+- [ ] Ubuntu and Fedora can play against each other.
+- [ ] Two players at one computer can play against the other computer.
+- [ ] Close the game of a guest during a match with three players: the others can
+      play on.
+- [ ] Close the game of the host during a match: the guest returns to the menu and
+      sees a message.
+- [ ] If a VPN is in use: searching and joining work while it is connected.
+
 ## Ideas for later
 
 - Some of the original levels have crude names or hints. They are kept as they
