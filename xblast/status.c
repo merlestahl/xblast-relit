@@ -653,7 +653,7 @@ SetChat (char *msg, int perm)
 			else {
 				m = (first_chat + num_chat) % MAX_MSG;
 			}
-			strncpy (chat_queue[m], msg, CHAT_LEN + 128);
+			CopyString (chat_queue[m], sizeof (chat_queue[m]), msg);
 			num_chat++;
 			/* check for queue overflow */
 			if (num_chat > MAX_MSG) {

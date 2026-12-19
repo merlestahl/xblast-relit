@@ -53,7 +53,7 @@ HandleReply (XBCommQuery * qComm, const XBBrowseTeleReply * tele, const char *ho
 	msec =
 		(tv.tv_sec - qComm->tvSend.tv_sec) * 1000L + (tv.tv_usec - qComm->tvSend.tv_usec) / 1000L;
 	/* create remote version string */
-	sprintf (version, "V%u.%u.%u", (unsigned)tele->version[0], (unsigned)tele->version[1],
+	snprintf (version, sizeof (version), "V%u.%u.%u", (unsigned)tele->version[0], (unsigned)tele->version[1],
 			 (unsigned)tele->version[2]);
 	/* check if it is response to latest query */
 	if (tele->any.serial != qComm->serial) {

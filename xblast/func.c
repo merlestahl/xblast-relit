@@ -104,8 +104,8 @@ SpecialExtraChoice (BMPlayer * ps)
 		for (i = ChoiceDefaultBomb; bomb_name_choice[i] == NULL; i = ((i + 1) % NUM_BMT)) ;
 		ps->choice_bomb_type = i;
 		if (ps->local) {
-			sprintf (tutu, "%s : ", p_string[ps->id].name);
-			strcat (tutu, bomb_name_choice[(ps->choice_bomb_type)]);
+			snprintf (tutu, sizeof (tutu), "%s : %s", p_string[ps->id].name,
+					  bomb_name_choice[ps->choice_bomb_type]);
 			SetMessage (tutu, XBTrue);
 		}
 	}
@@ -122,8 +122,8 @@ SpecialKeyChoice (BMPlayer * ps)
 		for (i = ((i + 1) % NUM_BMT); bomb_name_choice[i] == NULL; i = ((i + 1) % NUM_BMT)) ;
 		ps->choice_bomb_type = i;
 		if (ps->local) {
-			sprintf (tutu, "%s : ", p_string[ps->id].name);
-			strcat (tutu, bomb_name_choice[(ps->choice_bomb_type)]);
+			snprintf (tutu, sizeof (tutu), "%s : %s", p_string[ps->id].name,
+					  bomb_name_choice[ps->choice_bomb_type]);
 			SetMessage (tutu, XBTrue);
 
 		}

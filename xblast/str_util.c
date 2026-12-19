@@ -48,6 +48,18 @@ DupString (const char *ptr)
 }								/* DupString */
 
 /*
+ * copy text into a buffer of given size, cut off what does not fit
+ */
+void
+CopyString (char *dst, size_t size, const char *src)
+{
+	assert (dst != NULL);
+	assert (src != NULL);
+	assert (size > 0);
+	snprintf (dst, size, "%s", src);
+}								/* CopyString */
+
+/*
  * public function split_string
  */
 char **

@@ -987,7 +987,7 @@ Server_ClearLevelWinners (void)
 	for (i = 0; i < MAX_HOSTS; i++) {
 		levelWinner[i] = TEAM_UNDEF;
 		currentWinner = TEAM_UNDEF;
-		sprintf (levelWinnerStr + 3 * i, "-- ");
+		memcpy (levelWinnerStr + 3 * i, "-- ", 4);
 	}
 }								/* Server_ClearLevelWinners */
 

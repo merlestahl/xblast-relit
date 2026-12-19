@@ -215,7 +215,7 @@ MenuHostPoll (XBMenuItem * ptr)
 				host->tPing[0] = (char)0;	/* ping undefined, display nothing */
 			}
 			else {
-				sprintf (host->tPing, "%u ms", host->cPing);
+				snprintf (host->tPing, sizeof (host->tPing), "%u ms", host->cPing);
 			}
 		}
 		/* display requests, ping, current */

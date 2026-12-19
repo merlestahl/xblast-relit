@@ -251,6 +251,7 @@ StoreDemoFrame (int gameTime, int numPlayers, const unsigned char *buf)
 	int i;
 	size_t len = 0;
 	char tmp[3 * MAX_PLAYER + 1] = "";
+	assert (numPlayers <= MAX_PLAYER);
 	/* create frame section if needed */
 	if (NULL == frameSection) {
 		assert (NULL != dbDemo);
@@ -259,7 +260,7 @@ StoreDemoFrame (int gameTime, int numPlayers, const unsigned char *buf)
 	}
 	/* create the entry */
 	for (i = 0; i < numPlayers; i++) {
-		len += sprintf (tmp + len, "%02X ", (unsigned)buf[i]);
+		len += snprintf (tmp + len, sizeof (tmp) - len, "%02X ", (unsigned)buf[i]);
 	}
 	(void)DB_CreateEntryString (frameSection, GUI_IntToAtom (gameTime), tmp);
 }								/* StoreDemoFrame */

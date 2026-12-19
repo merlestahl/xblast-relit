@@ -127,7 +127,7 @@ CreateStatEntry (DBRoot * db, XBAtom sAtom, XBAtom eAtom, const StatEntry * stat
 	section = DB_CreateSection (db, sAtom);
 	assert (NULL != section);
 	/* create entry */
-	sprintf (tmp, "%d %d %f", stat->numWon, stat->numTotal, stat->numScore);
+	snprintf (tmp, sizeof (tmp), "%d %d %f", stat->numWon, stat->numTotal, stat->numScore);
 	DB_CreateEntryString (section, eAtom, tmp);
 }								/* CreateEntryString */
 

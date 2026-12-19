@@ -729,8 +729,8 @@ SendAnyPlayerConfig (const DBRoot * db, XBSndQueue * queue, XBTeleCOT cot, XBTel
 	int i, k, l;
 	size_t len;
 	XBTelegram *tele;
-	char tmp[256];
-	char pass[256];
+	char tmp[TELEGRAM_TEXT_SIZE];
+	const char *pass;
 
 	assert (db != NULL);
 	assert (queue != NULL);
@@ -741,8 +741,9 @@ SendAnyPlayerConfig (const DBRoot * db, XBSndQueue * queue, XBTeleCOT cot, XBTel
 	}
 	/* now print and send data */
 	i = 0;
-	l = sprintf (pass, "%s", GUI_AtomToString (atomPass));	// XBCC
-	while (0 < (len = DB_PrintEntry (tmp, section, i))) {
+	pass = GUI_AtomToString (atomPass);	// XBCC
+	l = strlen (pass);
+	while (0 < (len = DB_PrintEntry (tmp, sizeof (tmp), section, i))) {
 		k = strncmp (pass, tmp, l) == 0;
 		if ((k && toCentral) || !k) {	// XBCC only send password to central
 			tele = Net_CreateTelegram (cot, XBT_ID_PlayerConfig, iob, tmp, len + 1);

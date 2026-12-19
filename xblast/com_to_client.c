@@ -428,7 +428,7 @@ S2C_SendDgramPort (unsigned id, unsigned short port)
 	assert (commList[id] != NULL);
 	assert (commList[id]->stream.sndQueue != NULL);
 	/* send seed as ascii */
-	sprintf (tmp, "%hu", port);
+	snprintf (tmp, sizeof (tmp), "%hu", port);
 	/* send data */
 	Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
 	Net_SendTelegram (commList[id]->stream.sndQueue,
@@ -484,7 +484,7 @@ S2C_SendHostState (unsigned id, unsigned hostID, unsigned state)
 	assert (id > 0);
 	assert (id < MAX_HOSTS);
 	assert (commList[id] != NULL);
-	sprintf (tmp, "%hu", state);
+	snprintf (tmp, sizeof (tmp), "%hu", state);
 	Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
 	Net_SendTelegram (commList[id]->stream.sndQueue,
 					  Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChange, (XBTeleIOB) hostID,
@@ -507,7 +507,7 @@ S2C_SendTeamState (unsigned id, unsigned host, unsigned player, XBTeamState team
 	if (team == XBTS_Out && !Version_AtLeast (id, &Ver_2_10_2)) {
 		team = XBTS_Invalid;
 	}
-	sprintf (tmp, "%hu", team);
+	snprintf (tmp, sizeof (tmp), "%hu", team);
 	hpid = (host * NUM_LOCAL_PLAYER) + (player & 0xFF);
 	Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
 	Net_SendTelegram (commList[id]->stream.sndQueue,
@@ -672,7 +672,7 @@ S2C_SendRandomSeed (unsigned id, unsigned seed)
 	assert (commList[id] != NULL);
 	assert (commList[id]->stream.sndQueue != NULL);
 	/* send seed as ascii */
-	sprintf (tmp, "%u", seed);
+	snprintf (tmp, sizeof (tmp), "%u", seed);
 	/* send data */
 	Socket_RegisterWrite (CommSocket (&commList[id]->stream.comm));
 	Net_SendTelegram (commList[id]->stream.sndQueue,

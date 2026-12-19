@@ -115,7 +115,7 @@ extern DBConversionResult DB_ConvertEntryFlags (const DBSection * section, XBAto
 extern int DB_NumAllEntries (const DBRoot * db);
 extern int DB_NumEntries (const DBSection * section);
 extern XBAtom DB_IndexEntry (const DBSection * section, int index);
-extern size_t DB_PrintEntry (char *buffer, const DBSection * section, int index);
+extern size_t DB_PrintEntry (char *buffer, size_t size, const DBSection * section, int index);
 extern char *DB_SectionEntryString (const DBSection * section, XBAtom atom);
 extern void DB_DeleteEntry (DBSection * section, XBAtom atom);
 

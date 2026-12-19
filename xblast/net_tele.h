@@ -23,6 +23,9 @@
 #ifndef _NET_TELE_H
 #define _NET_TELE_H
 
+/* buffer size for text that is sent in one telegram, including the end */
+#define TELEGRAM_TEXT_SIZE 254
+
 /*
  * type declarations
  */

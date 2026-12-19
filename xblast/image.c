@@ -255,7 +255,8 @@ CreateShapeList (const XBDir *epmList)
       assert (item != NULL);
       item->valid = XBTrue;
       item->name  = calloc (len + 1, sizeof (char));
-      strncpy (item->name, ptr->name, len);
+      assert (item->name != NULL);
+      memcpy (item->name, ptr->name, len);
       /* add to list */
       item->next = list;
       list       = item;
@@ -278,7 +279,7 @@ CheckShapeList (ShapeList *list, const XBDir *epmList)
 
   for (item = list; item != NULL; item = item->next) {
     for (i = 0; i < MAX_ANIME_EPM; i ++) { 
-      sprintf (fileName, imgFileSpriteEpm[i], item->name);
+      snprintf (fileName, sizeof (fileName), imgFileSpriteEpm[i], item->name);
       valid    = XBFalse;
       for (ptr = epmList; ptr != NULL; ptr = ptr->next) {
 	if (0 == strcmp (fileName, ptr->name) ) {
@@ -417,7 +418,7 @@ ImgFileSpriteEpm (XBAtom shape, int anime)
   assert (shape != ATOM_INVALID);
   assert (anime >= 0);
   assert (anime < MAX_ANIME_EPM);
-  sprintf (tmp, imgFileSpriteEpm[anime], ShapeToName (shape));
+  snprintf (tmp, sizeof (tmp), imgFileSpriteEpm[anime], ShapeToName (shape));
   return tmp;
 } /* ImgFileSpriteEpm */
 

@@ -55,8 +55,7 @@ HandleQuery (XBCommReply * rComm, const XBBrowseTeleQuery * query, const char *h
 	tele.numLives = rComm->numLives;
 	tele.numWins = rComm->numWins;
 	tele.frameRate = rComm->frameRate;
-	strncpy (tele.game, rComm->game, sizeof (tele.game));
-	strncpy (tele.host, "", sizeof (tele.host));
+	CopyString (tele.game, sizeof (tele.game), rComm->game);
 	/* queue data */
 	Browse_Send (&rComm->browse, host, port, XBFalse, &tele.any);
 	/* --- */

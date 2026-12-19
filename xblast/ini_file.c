@@ -151,8 +151,8 @@ ParseSection (const char *line)
 	left++;
 	dst = result;
 	while (*left != ']') {
-		if ('\0' == *left) {
-			/* premature end of line */
+		if ('\0' == *left || dst >= result + sizeof (result) - 1) {
+			/* premature end of line or name too long */
 			return NULL;
 		}
 		*dst = *left;
@@ -176,8 +176,8 @@ ParseEntryName (const char *line)
 	src = line;
 	dst = result;
 	while (*src != '=') {
-		if ('\0' == *src) {
-			/* premature end of line */
+		if ('\0' == *src || dst >= result + sizeof (result) - 1) {
+			/* premature end of line or name too long */
 			return NULL;
 		}
 		*dst = *src;
@@ -265,7 +265,7 @@ OpenDBFile (const DBRoot * db, const char *mode)
 	assert (NULL != db);
 	assert (NULL != mode);
 	/* add index for demos */
-	sprintf (db_name, "%s", GUI_AtomToString (db->atom));
+	snprintf (db_name, sizeof (db_name), "%s", GUI_AtomToString (db->atom));
 	return FileOpen (db_path[db->type], db_name, db_ext[db->type], mode);
 }								/* OpenDBFile */
 
@@ -688,7 +688,7 @@ XBBool
 DB_CreateEntryInt (DBSection * section, XBAtom atom, int value)
 {
 	char tmp[32];
-	sprintf (tmp, "%d", value);
+	snprintf (tmp, sizeof (tmp), "%d", value);
 	return DB_CreateEntryString (section, atom, tmp);
 }								/* DB_CreateEntryInt */
 
@@ -708,7 +708,7 @@ XBBool
 DB_CreateEntryColor (DBSection * section, XBAtom atom, XBColor color)
 {
 	char tmp[32];
-	sprintf (tmp, "#%02x%02x%02x", GET_RED (color) << 3, GET_GREEN (color) << 3,
+	snprintf (tmp, sizeof (tmp), "#%02x%02x%02x", GET_RED (color) << 3, GET_GREEN (color) << 3,
 			 GET_BLUE (color) << 3);
 	return DB_CreateEntryString (section, atom, tmp);
 }								/* DB_CreateEntryColor */
@@ -721,7 +721,7 @@ DB_CreateEntryTime (DBSection * section, XBAtom atom, time_t value)
 {
 	char tmp[64];
 	size_t len;
-	len = sprintf (tmp, "%lu ; %s", value, ctime (&value));
+	len = snprintf (tmp, sizeof (tmp), "%lu ; %s", value, ctime (&value));
 	/* cut trailing newline */
 	tmp[len - 1] = 0;
 	return DB_CreateEntryString (section, atom, tmp);
@@ -738,7 +738,7 @@ DB_CreateEntryFloat (DBSection * section, XBAtom atom, double value)
 	/* Floating point variable are different under various locales (eg
 	 * 1,000 or 1.000). So we need to save the current locale and use
 	 * the generic one for compatibility between different hosts. */
-	sprintf (tmp, "%f", value);
+	snprintf (tmp, sizeof (tmp), "%f", value);
 	return DB_CreateEntryString (section, atom, tmp);
 }								/* DB_CreateEntryFloat */
 
@@ -749,7 +749,7 @@ XBBool
 DB_CreateEntryPos (DBSection * section, XBAtom atom, BMPosition * pValue)
 {
 	char tmp[64];
-	sprintf (tmp, "%d %d", pValue->x, pValue->y);
+	snprintf (tmp, sizeof (tmp), "%d %d", pValue->x, pValue->y);
 	return DB_CreateEntryString (section, atom, tmp);
 }								/* DB_CreateEntryPos */
 
@@ -1075,9 +1075,10 @@ DB_ConvertEntryFlags (const DBSection * section, XBAtom atom, unsigned *pValue,
 
 /*
  * create a string line for n-th entry in given section, return length
+ * the line is cut off if it does not fit into the buffer
  */
 size_t
-DB_PrintEntry (char *buffer, const DBSection * section, int index)
+DB_PrintEntry (char *buffer, size_t size, const DBSection * section, int index)
 {
 	const DBEntry *ptr;
 	int num = 0;
@@ -1086,7 +1087,8 @@ DB_PrintEntry (char *buffer, const DBSection * section, int index)
 	/* find entry */
 	for (ptr = section->entry; ptr != NULL; ptr = ptr->next) {
 		if (num == index) {
-			return sprintf (buffer, "%s=%s", GUI_AtomToString (ptr->atom), ptr->value);
+			snprintf (buffer, size, "%s=%s", GUI_AtomToString (ptr->atom), ptr->value);
+			return strlen (buffer);
 		}
 		num++;
 	}
