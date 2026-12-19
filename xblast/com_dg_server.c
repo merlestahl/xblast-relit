@@ -73,7 +73,7 @@ ReceiveInfo (XBCommDgram * dgram, XBDgramInfo info)
 		return (Client_DgramEvent (XBCC_ConnFailed));
 	case XBDI_CONSUCC:
 		Dbg_D2S ("udp connection established to server!\n");
-		return (Client_DgramEvent (XBCC_ConnFailed));
+		return XBFalse;
 	case XBDI_LOSS:
 		Dbg_D2S ("data loss from server!\n");
 		return (Client_DgramEvent (XBCC_Loss));

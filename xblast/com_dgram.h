@@ -62,7 +62,7 @@ struct _xb_comm_dgram
 {
 	XBComm comm;
 	unsigned port;				/* target port for connect */
-	const char *host;			/* expected host name for unconnected */
+	char host[32];			/* expected host name for unconnected */
 	XBBool connected;			/* connect called or not */
 	/* extra data for frames */
 	size_t maskbytes;			/* byte count for action mask */

@@ -228,7 +228,7 @@ ReadDgram (XBComm * comm)
 	XBCommDgram *dComm = (XBCommDgram *) comm;
 
 	assert (NULL != dComm);
-	if (NULL == dComm->host) {
+	if ('\0' == dComm->host[0]) {
 		/* get datagram for connected socket */
 		rcv = Net_ReceiveDatagram (comm->socket);
 		if (rcv == NULL) {
@@ -251,7 +251,7 @@ ReadDgram (XBComm * comm)
 			if (dComm->connected) {
 				Dbg_Dgram ("successfully connected!\n");
 				/* no further hostname checking */
-				dComm->host = NULL;
+				dComm->host[0] = '\0';
 				(void)(*dComm->infoFunc) (dComm, XBDI_CONSUCC);
 			}
 			else {
@@ -374,7 +374,7 @@ Dgram_CommInit (XBCommDgram * dComm, XBCommType commType, XBSocket * pSocket,
 	CommInit (&dComm->comm, commType, pSocket, ReadDgram, WriteDgram, DeleteDgram);
 	dComm->snd = NULL;
 	dComm->port = Net_LocalPort (pSocket);
-	dComm->host = NULL;
+	dComm->host[0] = '\0';
 	dComm->connected = XBFalse;
 	dComm->maskbytes = 1;
 	dComm->rcvfirst = 0;
