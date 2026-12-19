@@ -52,7 +52,8 @@
 #include <errno.h>
 #include <time.h>
 
-#ifdef HAVE_SYS_TIME_H
+/* for gettimeofday */
+#if !defined(WIN32) && !defined(WMS)
 #include <sys/time.h>
 #endif
 
