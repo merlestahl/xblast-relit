@@ -23,6 +23,7 @@
 
 #include "xblast.h"
 #include "x11_common.h"
+#include <X11/XKBlib.h>
 
 /*
  * local constants
@@ -235,6 +236,8 @@ GUI_UpdateKeyTables (void)
 XBBool
 InitEvent (void)
 {
+	/* a held key must not look like it is released over and over */
+	(void)XkbSetDetectableAutoRepeat (dpy, True, NULL);
 	/* setup keyboard */
 	GUI_UpdateKeyTables ();
 	/* register display for socket polling */
