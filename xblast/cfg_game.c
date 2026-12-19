@@ -699,6 +699,25 @@ RetrieveGame (CFGType cfgType, XBAtom atom, CFGGame * cfg)
 }								/* RetrieveGame */
 
 /*
+ * On a new installation two players can start right away. They sit next to each
+ * other at the same keyboard.
+ */
+static void
+StoreDefaultLocalGame (void)
+{
+	CFGGame game = defaultGame;
+
+	game.players.num = 2;
+	game.players.player[0] = GUI_StringToAtom ("Alex");
+	game.players.control[0] = XBPC_RightKeyboard;
+	game.players.player[1] = GUI_StringToAtom ("Olaf");
+	game.players.control[1] = XBPC_LeftKeyboard;
+	game.players.host[0] = game.players.host[1] = XBPH_Local;
+	game.players.team[0] = game.players.team[1] = XBPT_None;
+	StoreGame (CT_Local, atomLocal, &game);
+}								/* StoreDefaultLocalGame */
+
+/*
  * load game config from file
  */
 void
@@ -717,7 +736,7 @@ LoadGameConfig (void)
 	Dbg_Config ("failed to load local game config, setting defaults\n");
 	/* set default values */
 	DefaultPlayerData ();
-	StoreGame (CT_Local, atomLocal, &defaultGame);
+	StoreDefaultLocalGame ();
 	StoreGame (CT_Local, atomServer, &defaultGame);
 	StoreGame (CT_Local, atomClient, &defaultGame);
 	/* and save it */
