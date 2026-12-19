@@ -53,10 +53,10 @@ InitPaths (const char *datadir)
 			return;
 	}
 	else {
-		userPath = malloc(strlen(home) + 20);
+		userPath = malloc(strlen(home) + 1 + sizeof(XBLAST_USER_DIR));
 		if (!userPath)
 			return;
-		sprintf (userPath, "%s/.xblast_tnt", home);
+		sprintf (userPath, "%s/%s", home, XBLAST_USER_DIR);
 	}
 
 	tmp = malloc(strlen(userPath)+20);
