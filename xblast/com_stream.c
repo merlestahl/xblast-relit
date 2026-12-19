@@ -137,6 +137,11 @@ WriteStream (XBComm * comm)
 		return XCR_OK;
 	case XBT_R_IOError:		/* error while sending telegram */
 		Dbg_Stream ("i/o-error write to fd=%u, shutting down\n", fd);
+		if (stream->prepFinish) {
+			/* already disconnected, the place may belong to somebody else by now */
+			Stream_CommFinish (stream);
+			return XCR_OK;
+		}
 		/* state change to parent layer */
 		assert (stream->eventFunc != NULL);
 		(void)(*stream->eventFunc) (stream, XBST_IOWRITE);

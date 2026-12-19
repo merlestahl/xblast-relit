@@ -324,8 +324,7 @@ Server_StreamEvent (unsigned clientID, XBServerConstants code)
 		return XBFalse;
 	case XBSC_COTInvalid:
 		Dbg_Server ("invalid cot received from host #%u, sending disconnect\n", clientID);
-		Server_StreamDisconnect (clientID);
-		Server_SendDisconnectInfo (clientID);
+		Server_SendDisconnect (clientID);
 		return XBFalse;
 	case XBSC_MissingData:
 		Dbg_Server ("host #%u has not requested data\n", clientID);
