@@ -29,7 +29,6 @@
 void
 InitConfig (void)
 {
-	GUI_InitAtoms ();
 	InitDefaultAtoms ();
 	/* load databases */
 	LoadXBlastConfig ();

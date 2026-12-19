@@ -133,7 +133,6 @@ extern void GUI_LoadPlayerScoreTiles (int player, const CFGPlayerGraphics * conf
 extern void GUI_DrawScoreBlock (int x, int y, int block);
 extern void GUI_DrawTimeLed (int x, int block);
 /* atoms */
-extern XBBool GUI_InitAtoms (void);
 extern XBAtom GUI_StringToAtom (const char *);
 extern XBAtom GUI_FormatToAtom (const char *, ...)
 #ifdef __GNUC__
