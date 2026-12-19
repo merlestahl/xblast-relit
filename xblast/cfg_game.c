@@ -38,7 +38,7 @@ static CFGGame defaultGame = {
 	 XBTrue,					/* select all levels */
 	 XBTrue,					/* random level order */
 	 XBTrue,					/* random player positions */
-	 0,							/* level order */
+	 2,							/* level order: random */
 	 8,							/* info wait time */
 	 XBFalse,					/* record demo file */
 	 XBTM_None,					/* no team game */
