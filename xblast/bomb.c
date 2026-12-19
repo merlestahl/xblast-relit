@@ -2688,8 +2688,8 @@ SpecialBombMine (Explosion * ptr)
 
 	/* mine is inactive during first 2/3 of normal bomb time */
 	if (c >= (-curBombTime) * 1 / 3) {
-		/* if a player is near : go BOOM ! *//* should be < num_player, but I can't get it ?? */
-		for (player = 0; player < MAX_PLAYER; player++) {
+		/* if a player is near : go BOOM ! */
+		for (player = 0; player < GetNumOfPlayers (); player++) {
 			gridx = (player_stat[player].x + (GetBlockWidth () >> 1)) / GetBlockWidth ();
 			gridy = (player_stat[player].y + (GetBlockHeight () >> 1)) / GetBlockHeight () + 1;
 
