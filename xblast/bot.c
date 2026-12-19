@@ -276,6 +276,9 @@ developpe_bombe_tmp (int range, int mazex, int mazey, int type, int count)
 	// Explosion *p;
 	int i, j;
 
+	if (!InsideMaze (mazex, mazey))
+		return;
+
 	/* right */
 	for (i = 1; (i <= range) && CheckMazeOpen (mazex + i - 1, mazey); i++)
 		if (mazex + i < MAZE_W)
@@ -523,6 +526,8 @@ score_shrink (int x, int y, int temps)
 {
 	int score = 0;
 
+	if (!InsideMaze (x, y))
+		return MALUS_MORT;
 	temps += temps_jeu;
 	if (laby_shrink[x][y] - temps <= 16)
 		score = MALUS_MORT;
@@ -580,7 +585,8 @@ teste_case (coord * c, BMDirection dir_init, BMPlayer * ps)
 	for (dir = 1; dir < NB_DIR; dir++) {
 		conversion_direction (dir, &dx, &dy);
 		/* Si je ne suis pas déjà passé par là, s'il n'y a ni mur, ni bombe, je place la case dans la file */
-		if (!laby_visit[c->x + dx][c->y + dy] && !CheckMaze (c->x + dx, c->y + dy)
+		if (InsideMaze (c->x + dx, c->y + dy)
+			&& !laby_visit[c->x + dx][c->y + dy] && !CheckMaze (c->x + dx, c->y + dy)
 			) {
 			if (!ps->kick) {
 				if (!CheckBomb (c->x + dx, c->y + dy)) {
@@ -668,6 +674,14 @@ static BMDirection turn_opposite[MAX_DIR] = {
 	GoStop, GoDown, GoRight, GoUp, GoLeft, GoDefault
 };
 
+/* Keep a bomb inside the maze */
+static void
+clamp_bombe (Explosion *p)
+{
+	p->x = MAX (0, MIN (p->x, MAZE_W - 1));
+	p->y = MAX (0, MIN (p->y, MAZE_H - 1));
+}
+
 static void
 calc_laby_perf (void)
 {
@@ -677,6 +691,9 @@ calc_laby_perf (void)
 	int temps;
 	Explosion *p;
 	Explosion *p2;
+
+	for (i = 0; i < 100; i++)
+		clamp_bombe (&bombes_tmp[i]);
 
 	/* On traite d'abord les bombes en train d'exploser (count > 0) */
 	for (i = 0; i < 100; i++) {
@@ -886,10 +903,7 @@ calc_laby_perf (void)
  
 				p->y += dy;
 			}
-			if (p->x < 0)
-				p->x = 0;
-			if (p->y < 0)
-				p->y = 0;
+			clamp_bombe (p);
 
 			/* On aime pas tres bien etre sur la trajectoire d'une bombe */
 			laby_perf[p->x][p->y] = MIN (laby_perf[p->x][p->y], 50 * LONG_FUSE - 500 + temps * 4);
@@ -962,7 +976,7 @@ init_laby_perf (void)
 	for (i = 0; i < 100; i++)
 		bombes_tmp[i].range = -1;
 
-	for (p = exploList, i = 1; p != NULL; p = p->next, i++)
+	for (p = exploList, i = 1; p != NULL && i < 100; p = p->next, i++)
 		bombes_tmp[i] = *p;
 
 	calc_laby_perf ();
@@ -983,7 +997,7 @@ init_laby_perf_pose (int x, int y, int range, int count, int type)
 	for (i = 0; i < 100; i++)
 		bombes_tmp[i].range = -1;
 
-	for (p = exploList, i = 1; p != NULL; p = p->next, i++)
+	for (p = exploList, i = 1; p != NULL && i < 100; p = p->next, i++)
 		bombes_tmp[i] = *p;
 
 	bombes_tmp[i].x = x;
@@ -1011,7 +1025,7 @@ init_laby_perf_biscotte (void)
 	for (i = 0; i < 100; i++)
 		bombes_tmp[i].range = -1;
 
-	for (p = exploList, i = 1; p != NULL; p = p->next, i++) {
+	for (p = exploList, i = 1; p != NULL && i < 100; p = p->next, i++) {
 		bombes_tmp[i] = *p;
 		if (p->player)
 			if (p->player->id == num_bot)
@@ -1535,6 +1549,12 @@ gestionBot (BMPlayer * player_stat, PlayerAction * player_action, int numero_bot
 
 	if (pa->dir == GoStop && !(temps_jeu & 1))
 		return;
+
+	/* Outside the maze: walk back in */
+	if (!InsideMaze (mazex, mazey)) {
+		pa->dir = (mazex < 0) ? GoRight : (mazex >= MAZE_W) ? GoLeft : (mazey < 0) ? GoDown : GoUp;
+		return;
+	}
 
 	/* Initialisation */
 	for (i = 0; i < NB_DIR; i++)
