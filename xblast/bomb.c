@@ -306,7 +306,7 @@ static const  DBToInt hauntFactorTable[] = {
 };
 
 /* bomb extra info */
-static const char *bombName[] = {
+static const char *bombName[NUM_BMT] = {
 	NULL,
 	N_("Napalm bomb"),
 	N_("Instant bomb"),
@@ -340,6 +340,9 @@ static const char *bombName[] = {
 	N_("Row"),
 	N_("Column"),
 	N_("Psycho"),
+	N_("Searching bomb"),
+	NULL,
+	NULL,
 };
 
 /* bomb direction info */
