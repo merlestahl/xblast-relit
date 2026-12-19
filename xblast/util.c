@@ -154,6 +154,7 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	FILE *fp;
 	int i;
 	char *fullpath;
+	XBBool missing = XBFalse;
 
 	/* sanity checks */
 	assert (NULL != path);
@@ -164,12 +165,18 @@ FileOpen (const char *path, const char *name, const char *ext, const char *mode)
 	fullpath = GetFilePath(path, name, ext, mode);
 	if (fullpath) {
 		fp = fopen (fullpath, mode);
+		missing = (NULL == fp && ENOENT == errno);
 		free(fullpath);
 		
 		if (fp) {
 			/* file opened succesfully, use fclose to close it */
 			return fp;
 		}
+	}
+
+	/* there are no settings yet when the game is started for the first time */
+	if (missing && 'r' == mode[0] && 0 == strcmp (path, "config")) {
+		return NULL;
 	}
 
 	/* sorry file opening failed */
