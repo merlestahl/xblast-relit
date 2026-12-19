@@ -413,10 +413,7 @@ ClientRunLevel (int numActive, const DBRoot * level)
 	if (clientGame.setup.Music) {
 		SND_Stop (clientGame.setup.Music);
 	}
-	DeleteAllExplosions ();
-	FinishLevel ();
-	/* fade out image */
-	DoFade (XBFM_BLACK_OUT, GetPixH()+1);
+	LeaveLevel ();
 	/* that's all */
 	return lastTeam;
 }								/* ClientRunLevel */

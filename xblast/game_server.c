@@ -456,10 +456,7 @@ ServerRunLevel (int numActive, const DBRoot * level)
 	if (serverGame.setup.Music) {
 		SND_Stop (serverGame.setup.Music);
 	}
-	FinishLevel ();
-	DeleteAllExplosions ();
-	/* fade out image */
-	DoFade (XBFM_BLACK_OUT, GetPixH() + 1);
+	LeaveLevel ();
 	/* that's all */
 	return lastTeam;
 }								/* ServerRunLevel */
