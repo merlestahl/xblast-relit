@@ -114,7 +114,6 @@ typedef struct
 	int infoTime;				/* time for level info */
 	XBBool recordDemo;			/* should game be saved for demo view */
 	XBTeamMode teamMode;		/* initial team mode */
-	XBBool rated;				/* rated game or not */
 	int maxBots;                /* maximum number of bots to add */
 	XBBool beep;				/* beep for new connection, game start */
 	SND_Id Music;				/* background music */
@@ -130,7 +129,6 @@ typedef struct
 	XBBool fixedUdpPort;		/* use fixed udp ports in game */
 	XBBool browseLan;			/* open socket for la broadcasts */
 	XBBool allowNat;			/* allow clients behind NAT */
-	XBBool central;				/* register game at central */
 	XBBool beep;				/* beep for new clients */
 	SND_Id Music;				/* background music */
 	const char *game;			/* game name */

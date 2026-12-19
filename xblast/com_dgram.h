@@ -100,7 +100,6 @@ extern void Dgram_SendPing (XBCommDgram *);
 extern void Dgram_SendPingData (XBCommDgram *, const int pingData[]);
 extern void Dgram_SendPlayerAction (XBCommDgram *, int, const PlayerAction *);
 extern void Dgram_SendFinish (XBCommDgram *, int gameTime);
-extern void Dgram_SendChat (XBCommDgram *, unsigned, unsigned, const char *);
 extern XBBool Dgram_Flush (XBCommDgram * dgram);
 
 #endif

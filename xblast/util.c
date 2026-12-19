@@ -69,8 +69,6 @@ InitPaths (const char *datadir)
 	mkdir (tmp, 0700);
 	sprintf (tmp, "%s/demo", userPath);
 	mkdir (tmp, 0700);
-	sprintf (tmp, "%s/central", userPath);
-	mkdir (tmp, 0700);
 	sprintf (tmp, "%s/level", userPath);
 	mkdir (tmp, 0700);
 
@@ -384,60 +382,6 @@ PbmSwapBits (unsigned char *pbm, int width, int height)
 	}
 }								/* PbmSwapBits */
 
-void
-PbmShrink (unsigned char *pbm, int *width, int *height)
-{
-	static XBBool mergeTableInit = XBFalse;
-	static unsigned loMergeTable[256];
-	static unsigned hiMergeTable[256];
-	/* --- */
-	int x, y;
-	int hHeight;
-	int hWidth;
-	unsigned char *dst;
-	unsigned char *pFirst;
-	unsigned char *pSecond;
-	if (!mergeTableInit) {
-		unsigned i, j;
-		unsigned *hi;
-		unsigned *lo;
-		for (i = 0, hi = hiMergeTable, lo = loMergeTable; i < 256; i++, hi++, lo++) {
-			*hi = 0;
-			*lo = 0;
-			for (j = 0; j < 8; j++) {
-				if (i & (1 << j)) {
-					*lo |= (1 << (j / 2));
-				}
-			}
-			*hi = *lo << 4;
-		}
-		mergeTableInit = XBTrue;
-	}
-	/* do the conversion */
-	assert (0 == *width % 8);
-	hWidth = *width / 2;
-	hHeight = *height / 2;
-	dst = pbm;
-	for (y = 0; y < hHeight; y++) {
-		pFirst = pbm + 2 * y * (*width / 8);
-		pSecond = pFirst + (*width / 8);
-		for (x = 0; x < (hWidth / 8); x++) {
-			dst[0] = (loMergeTable[pFirst[0]] |
-					  loMergeTable[pSecond[0]] |
-					  hiMergeTable[pFirst[1]] | hiMergeTable[pSecond[1]]);
-			dst++;
-			pFirst += 2;
-			pSecond += 2;
-		}
-		if (0 != hWidth % 8) {
-			dst[0] = (loMergeTable[pFirst[0]] | loMergeTable[pSecond[0]]);
-			dst++;
-		}
-	}
-	*height = hHeight;
-	*width = hWidth;
-}
-
 /*
  * public function read pbm file
  * load portable bitmap into memory
@@ -487,50 +431,6 @@ ReadPbmFile (const char *path, const char *filename, int *width, int *height)
 }								/* ReadPbmFile */
 
 /*
- * shrink ppm data to half size
- */
-void
-ShrinkPpm (unsigned char *ppm, int *width, int *height)
-{
-	int x, y;
-	int hWidth;
-	int hHeight;
-	unsigned r, g, b;
-	unsigned char *pFirst;
-	unsigned char *pSecond;
-	unsigned char *dst;
-	assert (NULL != width);
-	assert (NULL != height);
-	hWidth = *width / 2;
-	hHeight = *height / 2;
-	dst = ppm;
-	for (y = 0; y < hHeight; y++) {
-		pFirst = ppm + 3 * 2 * y * (*width);
-		pSecond = pFirst + 3 * (*width);
-		for (x = 0; x < hWidth; x++) {
-			/* read data */
-			r = 3u + (unsigned)pFirst[0] + (unsigned)pFirst[3] + (unsigned)pSecond[0] +
-				(unsigned)pSecond[3];
-			g = 3u + (unsigned)pFirst[1] + (unsigned)pFirst[4] + (unsigned)pSecond[1] +
-				(unsigned)pSecond[4];
-			b = 3u + (unsigned)pFirst[2] + (unsigned)pFirst[5] + (unsigned)pSecond[2] +
-				(unsigned)pSecond[5];
-			/* store data */
-			dst[0] = (r >> 2);
-			dst[1] = (g >> 2);
-			dst[2] = (b >> 2);
-			/* next step */
-			pFirst += 6;
-			pSecond += 6;
-			dst += 3;
-		}
-	}
-	*width = hWidth;
-	*height = hHeight;
-}								/* ShrinkPpm */
-
-
-/*
  * public function read pbm file
  * load portable bitmap into memory
  */
@@ -575,44 +475,6 @@ ReadPpmFile (const char *path, const char *filename, int *width, int *height)
 	}
 	return NULL;
 }								/* ReadPpmFile */
-
-
-/*
- * shrink epm to half size
- */
-void
-ShrinkEpm (unsigned char *epm, int *width, int *height, int depth)
-{
-	int x, y;
-	int hWidth;
-	int hHeight;
-	unsigned v;
-	unsigned char *pFirst;
-	unsigned char *pSecond;
-	unsigned char *dst;
-	assert (NULL != width);
-	assert (NULL != height);
-	hWidth = *width / 2;
-	hHeight = *height / 2;
-	dst = epm;
-	for (y = 0; y < depth * hHeight; y++) {
-		pFirst = epm + 2 * y * (*width);
-		pSecond = pFirst + (*width);
-		for (x = 0; x < hWidth; x++) {
-			/* read data */
-			v = 3u + (unsigned)pFirst[0] + (unsigned)pFirst[1] + (unsigned)pSecond[0] +
-				(unsigned)pSecond[1];
-			/* store data */
-			dst[0] = (v >> 2);
-			/* next step */
-			pFirst += 2;
-			pSecond += 2;
-			dst += 1;
-		}
-	}
-	*width = hWidth;
-	*height = hHeight;
-}								/* ShrinkEpm */
 
 
 /*

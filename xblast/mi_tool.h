@@ -66,7 +66,6 @@ typedef XBBool (*XBTSUpdateFunc) (unsigned, unsigned, XBTeamState *, XBTeamState
  * global prototypes
  */
 extern void MenuClear (void);
-extern void MenuFocus (MENU_ID);
 extern void MenuSelect (MENU_ID);
 extern void MenuSetAbort (MENU_ID);
 extern void MenuSetDefault (MENU_ID);
@@ -75,7 +74,6 @@ extern void MenuSetActive (MENU_ID, XBBool active);
 void MenuDeleteItemById (MENU_ID id);
 extern void MenuSetLinks (void);
 extern void MenuUpdateWindow (void);
-extern MENU_ID MenuGetFocus (void);
 extern XBBool MenuEventLoop (void);
 
 extern MENU_ID MenuAddHButton (int x, int y, int w, const char *text, MIC_button func,
@@ -85,12 +83,9 @@ extern MENU_ID MenuAddVButton (int x, int y, int h, const char *text, MIC_button
 extern MENU_ID MenuAddToggle (int x, int y, int w, const char *text, XBBool * pState);
 extern MENU_ID MenuAddLabel (int x, int y, int w, const char *text);
 extern MENU_ID MenuAddLabel1 (int x, int y, int w, const char *text);
-extern MENU_ID MenuAddLabel2 (int x, int y, int w, const char *text);
 extern MENU_ID MenuAddComboInt (int x, int y, int w_text, const char *text, int w,
 								int *value, XBComboEntryList * table);
 extern MENU_ID MenuAddComboBool (int x, int y, int w_text, const char *text, int w, XBBool * value);
-extern MENU_ID MenuAddComboData (int x, int y, int w_text, const char *text, int w,
-								 void **value, XBComboEntryList * table);
 extern MENU_ID MenuAddComboAtom (int x, int y, int w_text, const char *text, int w,
 								 XBAtom * value, XBComboEntryList * table);
 extern MENU_ID MenuAddCombo (int x, int y, int w_text, const char *text, int w,
@@ -108,22 +103,14 @@ extern MENU_ID MenuAddCyclic (MIC_cyclic func, void *par);
 extern MENU_ID MenuAddInteger (int x, int y, int w_text, const char *text, int w, int *pValue,
 							   int min, int max);
 extern MENU_ID MenuAddTag (int x, int y, int w, const char **pText);
-extern MENU_ID MenuAddIntTag (int x, int y, int w, int *pNr);
 
 /* host items for server/client wait menus */
 extern MENU_ID MenuAddHost (int x, int y, int w, unsigned client, const char **pText,
 							XBHSFocusFunc focusFunc, XBHSChangeFunc chgFunc, XBHSUpdateFunc upFunc);
-extern MENU_ID MenuAddServer (int x, int y, int w, const char **pText);
-extern MENU_ID MenuAddClient (int x, int y, int w, const char **pText, XBHostState * pState,
-							  const int *pPing);
-extern MENU_ID MenuAddPeer (int x, int y, int w, const char **pText, XBHostState * pState,
-							const int *pPing);
 
 /* team items for server/client wait menus */
 extern MENU_ID MenuAddTeam (int x, int y, int w, unsigned id, unsigned player,
 							XBTSFocusFunc focusFunc, XBTSChangeFunc chgFunc, XBTSUpdateFunc upFunc);
-extern MENU_ID MenuAddServerTeam (int x, int y, int w, XBTeamState * pTeam);
-extern MENU_ID MenuAddPeerTeam (int x, int y, int w, XBTeamState * pTeam);
 
 extern MENU_ID MenuAddStatHeader (int x, int y, int w, const char *title);
 extern MENU_ID MenuAddStatEntry (int x, int y, int w, const XBStatData * pStat, MIC_button func,
@@ -134,18 +121,9 @@ extern MENU_ID MenuAddDemoHeader (int x, int y, int w);
 extern MENU_ID MenuAddGameEntry (int x, int y, int w, const XBNetworkGame **, MIC_button func);
 extern MENU_ID MenuAddGameHeader (int x, int y, int w);
 
-extern MENU_ID MenuAddCentralHeader (int x, int y, int w, const char *title);	// XBCC
-extern MENU_ID MenuAddCentralEntry (int x, int y, int w, const XBCentralData * stat, MIC_button func, void *funcData);	// XBCC
-
-extern MENU_ID MenuAddInfoHeader (int x, int y, int w, const char *title);	// XBCC
-extern MENU_ID MenuAddInfoEntry (int x, int y, int w, const XBCentralInfo * stat, MIC_button func, void *funcData);	// XBCC
 
 extern void SetPressed (XBBool mode);
-extern XBBool GetPressed (void);
 extern void SetXBEditMapMode (XBBool mode);
-extern XBBool GetXBEditMapMode (void);
-extern int GetChatMode (void);
-extern void SetChatMode (int mode);
 
 #endif
 /*

@@ -165,53 +165,6 @@ RandomUniform (void)
 	return (uni);
 }								/* RandomUniform */
 
-#ifdef unused
-/*
-  ALGORITHM 712, COLLECTED ALGORITHMS FROM ACM.
-  THIS WORK PUBLISHED IN TRANSACTIONS ON MATHEMATICAL SOFTWARE,
-  VOL. 18, NO. 4, DECEMBER, 1992, PP. 434-435.
-  The function returns a normally distributed pseudo-random number
-  with a given mean and standard devaiation.  Calls are made to a
-  function subprogram which must return independent random
-  numbers uniform in the interval (0,1).
-  The algorithm uses the ratio of uniforms method of A.J. Kinderman
-  and J.F. Monahan augmented with quadratic bounding curves.
-*/
-static double
-RandomGaussian (double mean, double stddev)
-{
-	double q, u, v, x, y;
-
-	/*
-	   Generate P = (u,v) uniform in rect. enclosing acceptance region
-	   Make sure that any random numbers <= 0 are rejected, since
-	   gaussian() requires uniforms > 0, but RandomUniform() delivers >= 0.
-	 */
-	do {
-		u = RandomUniform ();
-		v = RandomUniform ();
-		if (u <= 0.0 || v <= 0.0) {
-			u = 1.0;
-			v = 1.0;
-		}
-		v = 1.7156 * (v - 0.5);
-
-		/*  Evaluate the quadratic form */
-		x = u - 0.449871;
-		y = fabs (v) + 0.386595;
-		q = x * x + y * (0.19600 * y - 0.25472 * x);
-
-		/* Accept P if inside inner ellipse */
-		if (q < 0.27597)
-			break;
-
-		/*  Reject P if outside outer ellipse, or outside acceptance region */
-	} while ((q > 0.27846) || (v * v > -4.0 * log (u) * u * u));
-
-	/*  Return ratio of P's coordinates as the normal deviate */
-	return (mean + stddev * v / u);
-}								/* RandomGaussian */
-#endif
 
 /*
    Return random integer within a range, lower -> upper INCLUSIVE
@@ -222,16 +175,6 @@ RandomInt (int lower, int upper)
 	return ((int)(RandomUniform () * (upper - lower + 1)) + lower);
 }								/* RandomInt */
 
-#ifdef unused
-/*
-   Return random float within a range, lower -> upper
-*/
-static double
-RandomDouble (double lower, double upper)
-{
-	return ((upper - lower) * RandomUniform () + lower);
-}								/* RandomDouble */
-#endif
 
 /*
  * seeds both random number generators
@@ -259,16 +202,6 @@ GetRandomSeed (void)
 /*
  * creates a 32 Bit pseudo random number
  */
-static unsigned
-GameRandom (void)
-{
-	gRand = 1664525L * gRand + 1013904223L;
-	return gRand;
-}								/* GameRandom */
-
-/*
- * creates a 32 Bit pseudo random number
- */
 /*
 static unsigned
 OtherRandom (void)
@@ -289,18 +222,6 @@ GameRandomNumber1 (int maxVal)
 	/* return (int)(GameRandom () % maxVal); */
 	/* fprintf(stderr,"new gamerandom\n"); */
 	return RandomInt (0, maxVal - 1);
-}								/* RandomNumber */
-
-/*
- * creates an integer random number between 0 and maxVal-1;
- */
-int
-GameRandomNumber2 (int maxVal, const char *file, int line)
-{
-	int result = (int)(GameRandom () % maxVal);
-	fprintf (stderr, "%s:%d: GameRandomNumber() =  %d/%d (%u)\n", file, line, result, maxVal,
-			 gRand);
-	return result;
 }								/* RandomNumber */
 
 /*

@@ -48,25 +48,6 @@ DupString (const char *ptr)
 }								/* DupString */
 
 /*
- * duplicate string (some systems do not have strdup)
- */
-char *
-DupStringNum (const char *ptr, size_t length)
-{
-	char *result;
-
-	assert (ptr != NULL);
-	/* alloc data */
-	result = malloc (length + 1);
-	assert (result != NULL);
-	/* copy data */
-	memcpy (result, ptr, length);
-	result[length] = 0;
-	/* --- */
-	return result;
-}								/* DupString */
-
-/*
  * public function split_string
  */
 char **

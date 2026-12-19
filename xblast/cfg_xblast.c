@@ -55,10 +55,6 @@ static DBToInt convVideoModeTable[NUM_XBSM + 1] = {
 	{NULL, NUM_XBSM},
 };
 
-/* default central address */
-static const CFGCentralSetup defaultCentralSetup = {
-	"xblast.debian.net", 16160,
-};
 
 /*
  * load xblast config database
@@ -196,45 +192,6 @@ RetrieveVideoSetup (CFGVideoSetup * video)
 
 	return XBTrue;
 }
-
-/*
- * store central ceonnection parameters
- */
-void
-StoreCentralSetup (const CFGCentralSetup * central)
-{
-	DBSection *section;
-	assert (NULL != central);
-	assert (NULL != db);
-	/* create section for central */
-	section = DB_CreateSection (db, atomCentral);
-	assert (NULL != section);
-	/* store host and port */
-	DB_CreateEntryString (section, atomCentralJoinName, central->name);
-	DB_CreateEntryInt (section, atomCentralJoinPort, central->port);
-}								/* StoreCentralSetup */
-
-/*
- * retrieve central connection parameters
- */
-XBBool
-RetrieveCentralSetup (CFGCentralSetup * central)
-{
-	const DBSection *section;
-	assert (NULL != db);
-	assert (NULL != central);
-	/* set default value */
-	*central = defaultCentralSetup;
-	/* find section for central */
-	if (NULL == (section = DB_GetSection (db, atomCentral))) {
-		return XBFalse;
-	}
-	/* get central host name and port */
-	DB_GetEntryString (section, atomCentralJoinName, &central->name);
-	DB_GetEntryInt (section, atomCentralJoinPort, &central->port);
-	/* that's all */
-	return XBTrue;
-}								/* RetrieveCentralSetup */
 
 /*
  * end of file cfg_xblast.c

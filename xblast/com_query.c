@@ -171,7 +171,7 @@ DeleteQuery (XBComm * comm)
 }								/* DeleteQuery  */
 
 /*
- * create broadcast socket to query for network games/central games
+ * create broadcast socket to query for network games
  */
 XBComm *
 Query_CreateComm (unsigned id, const char *local, const char *remote, unsigned short port,
@@ -220,7 +220,7 @@ Query_isDeleted (XBComm * comm)
 }								/* Query_isDeleted */
 
 /*
- * query central/lan for games
+ * query LAN for games
  */
 void
 Query_Send (XBComm * comm, const struct timeval *tv)

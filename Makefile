@@ -25,10 +25,7 @@ XB_CFLAGS := -std=gnu11 -Wall -fno-strict-aliasing -fwrapv -ffp-contract=off \
              -DGAME_DATADIR='"$(GAMEDATA)"' -Ixblast $(shell pkg-config --cflags sdl2)
 XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
 
-# All files except some that no build ever used.
-# sound server, and files that no build ever used.
-EXCLUDE  := xblast/time.c xblast/randomlib.c xblast/try.c
-SRC      := $(filter-out $(EXCLUDE),$(wildcard xblast/*.c))
+SRC      := $(wildcard xblast/*.c)
 OBJ      := $(SRC:xblast/%.c=$(BUILD)/obj/%.o)
 
 .PHONY: all run install deb test data clean

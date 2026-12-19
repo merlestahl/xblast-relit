@@ -30,7 +30,7 @@
 /*
  * global prototypes
  */
-extern XBComm *CommCreateListen (const CFGGameHost *, XBBool central);
+extern XBComm *CommCreateListen (const CFGGameHost *);
 extern void CommFinishListen (XBComm *);
 
 #endif

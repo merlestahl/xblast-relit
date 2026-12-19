@@ -112,23 +112,6 @@ GetActivePlayers (int *pa, int *pl, int *tm)
 }								/* GetActivePlayers */
 
 /*
- * update the central game with current result
- */
-static void
-UpdateCentralGame (void)
-{
-	int i;
-	static char res[20];
-	memset (res, 0, sizeof (res));
-	for (i = 0; i < serverGame.players.num; i++) {
-		sprintf (&res[i], "%i", player_stat[i].victories);
-	}
-	res[i] = '-';
-	Dbg_Game ("updating central game entry, current result %s\n", res);
-	Server_RestartNewGame (0, res);
-}								/* UpdateCentralGame */
-
-/*
  * check connections
  */
 static void
@@ -151,21 +134,6 @@ CheckConnections (void)
 		}
 	}
 }								/* CheckConnections */
-
-/*
- * output flag array (obsolete)
- */
-static char *
-ShowPlayerFlags (XBBool * arr)
-{
-	static char tmp[MAX_PLAYER + 1];
-	int i;
-	memset (tmp, 0, sizeof (tmp));
-	for (i = 0; i < serverGame.players.num; i++) {
-		tmp[i] = arr[i] ? 'x' : '-';
-	}
-	return tmp;
-}								/* ShowPlayerFlags */
 
 /*
  * server waits until all clients sent given event
@@ -243,9 +211,6 @@ WaitForClientEvent (XBNetworkEvent waitEvent, XBBool needFlush)
 							}
 						}
 					}
-				}
-				else {
-					Dbg_Game ("network event %i on central connection \n", id);
 				}
 			}
 			break;
@@ -407,8 +372,6 @@ ServerRunLevel (int numActive, const DBRoot * level)
 		SND_Play (serverGame.setup.Music, SOUND_MIDDLE_POSITION);
 	}
 	Dbg_Game ("starting level!\n");
-	/* update central entry */
-	UpdateCentralGame ();
 
 	/* now start level */
 	do {
@@ -421,10 +384,6 @@ ServerRunLevel (int numActive, const DBRoot * level)
 		}
 		/* increment game clock */
 		gameTime++;
-		/* update game entry occasionally */
-		if (serverGame.host.central && (gameTime % 1024) == 0) {
-			UpdateCentralGame ();
-		}
 		/* server bot */
 		Player_BotAction (serverAction);
 		/* handle game turn */
@@ -548,7 +507,6 @@ RunServerGame (void)
 	const DBRoot *level;
 	int lastTeam, winner, maxNumWins;
 	int i;
-	CFGCentralSetup central;
 
 	/* get setup */
 	if (!RetrieveGame (CT_Remote, SERVERGAMECONFIG, &serverGame)) {
@@ -587,21 +545,6 @@ RunServerGame (void)
 	if (teamActive <= 1) {
 		GUI_ErrorMessage ("Only one team left after game init!");
 		goto Disconnect;
-	}
-	/* Connect to central */
-	if (serverGame.setup.rated) {
-		SetMessage ("Connecting to central...", XBTrue);
-		Dbg_Game ("rated game requested\n");
-		RetrieveCentralSetup (&central);
-		if (User_Connect (&central)) {
-			Dbg_Game ("Connection to central established\n");
-		}
-		else {
-			Dbg_Game ("failed to establish connection to central, unrated game\n");
-		}
-	}
-	else {
-		Dbg_Game ("unrated game requested\n");
 	}
 
 	/* play levels */
@@ -644,14 +587,6 @@ RunServerGame (void)
 			GUI_ErrorMessage ("Only one team left after level-end sync!");
 			goto Exit;
 		}
-		/* send level stats to central if rated game */
-		if (User_Connected ()) {
-			Dbg_Game ("sending level results to central\n");
-			User_SendGameStat (serverGame.players.num, player_stat, pa);
-		}
-		else {
-			Dbg_Game ("connection to central has broken down, no more ratings will be sent\n");
-		}
 		/* show scores */
 		if (!ShowScoreBoard
 			(lastTeam, maxNumWins, serverGame.players.num, player_stat, away ? -1 : 1)) {
@@ -669,19 +604,6 @@ RunServerGame (void)
 	/* and the winner is ... */
 	if (maxNumWins >= serverGame.setup.numWins) {
 		Dbg_Game ("team #%i won the game!\n", winner);
-		if (User_Connected ()) {
-			Dbg_Game ("Sending final game result to central\n");
-			for (i = 0; i < serverGame.players.num; i++) {
-				pa[i] = 1;
-				if (player_stat[i].victories == serverGame.setup.numWins) {
-					player_stat[i].lives = -player_stat[i].victories;
-				}
-				else {
-					player_stat[i].lives = player_stat[i].victories;
-				}
-			}
-			User_SendGameStat (-serverGame.players.num, player_stat, pa);
-		}
 		/* determine and show winner */
 		InitWinner (serverGame.players.num);
 		ShowWinner (lastTeam, serverGame.players.num, player_stat);
@@ -696,13 +618,6 @@ RunServerGame (void)
 	GUI_ShowCursor(XBTrue);
 	Dbg_Game ("disconnecting all clients\n");
 	Server_SendDisconnectAll ();
-	if (User_Connected ()) {
-		Dbg_Game ("disconnecting result link to central\n");
-		User_SendDisconnect ();
-		User_Disconnect ();
-	}
-	Dbg_Game ("closing game entry in central\n");
-	Server_CloseNewGame ();
 	return;
 }								/* StartServerGame */
 

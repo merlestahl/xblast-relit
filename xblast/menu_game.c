@@ -46,7 +46,6 @@ static CFGGameSetup gameSetup = {
 	15,							/* info wait time */
 	XBFalse,					/* demo on DEMOFIX */
 	XBTM_None,					/* team mode */
-	XBTrue,						/* XBCC not rated */
 	XBFalse,					/* bot */
 	2,							/* number of rec lives (valid if 1. XBTrue) */
 };
@@ -167,18 +166,9 @@ static XBComboEntryList numBotsList[] = {
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
-#ifdef DEBUG_TEAM
-static XBComboEntryList teamModeList[] = {
-	{N_("None"), XBTM_None, NULL},
-	{N_("Team"), XBTM_Team, NULL},
-	{NULL, 0, NULL},
-};
-#endif
 static BMSpriteAnimation playerAnime[ANIME_LENGTH] = {
 	SpriteStopDown, SpriteWinner3, SpriteWinner2, SpriteWinner,
 };
-
-XBBool autoCentral = XBFalse;
 
 /*
  * delete player confiug array for combo box
@@ -258,52 +248,6 @@ ButtonStartLocalGame (void *par)
 	return XBTrue;
 }								/* set game config */
 
-#ifdef DEBUG_TEAM
-
-/*
- *
- */
-static void
-AssignRandomTeams (XBTeamMode mode, int num, XBPlayerTeam * team)
-{
-	int i, j;
-	XBPlayerTeam swap;
-	assert (NULL != team);
-	GUI_ErrorMessage ("in assign 0");
-	switch (mode) {
-	case XBTM_RandomTwo:
-		GUI_ErrorMessage ("in assign 1");
-		for (i = 0; i < num; i++) {
-			team[i] = XBPT_None + 1 + (i % 2);
-		}
-		break;
-	case XBTM_RandomThree:
-		for (i = 0; i < num; i++) {
-			team[i] = XBPT_None + 1 + (i % 3);
-		}
-		break;
-	default:
-		return;
-	}
-	/* shuffle teams */
-	GUI_ErrorMessage ("in assign 3");
-	for (i = 0; i < num; i++) {
-		GUI_ErrorMessage ("in assign 3.5");
-		j = OtherRandomNumber (i + 1);
-		GUI_ErrorMessage ("in assign 4");
-		if (j >= i) {
-			j++;
-		}
-		GUI_ErrorMessage ("in assign 5");
-		swap = team[i];
-		team[i] = team[j];
-		team[j] = swap;
-	}
-	for (i = 0; i < num; i++) {
-		GUI_ErrorMessage ("Player %i is of team %i", i, team[i]);
-	}
-}								/* AssignRandomTeams */
-#endif
 
 /*
  * store game config
@@ -341,12 +285,7 @@ StoreGameConfig (XBAtom atom)
 
 	gamePlayers.num += num_bots;
 
-#ifdef DEBUG_TEAM
 	gameSetup.teamMode = XBTM_None;
-	AssignRandomTeams (gameSetup.teamMode, gamePlayers.num, gamePlayers.team);
-#else
-	gameSetup.teamMode = XBTM_None;
-#endif
 	/* set and store game config */
 	StoreGameSetup (CT_Local, atom, &gameSetup);
 	StoreGamePlayers (CT_Local, atom, &gamePlayers);
@@ -418,29 +357,6 @@ ButtonStartClient (void *par)
 	}
 	/* next menu screen */
 	return CreateClientMenu (par);
-}								/* ButtonSelectLevels */
-
-/*
- * join screen for central XBCC
- */
-static XBBool
-ButtonSearchCentral (void *par)
-{
-	XBAtom *atom = par;
-
-	/* level selection */
-	gameSetup.allLevels = XBTrue;
-	/* set and store game config */
-	assert (atom != NULL);
-	StoreGameConfig (*atom);
-	/* clear player list */
-	if (NULL != playerList) {
-		DeletePlayerConfigList (playerList);
-		playerList = NULL;
-	}
-	/* next menu screen */
-	//  return CreateCentralJoinMenu (par);
-	return CreateSearchCentralMenu (par);
 }								/* ButtonSelectLevels */
 
 /*
@@ -595,9 +511,6 @@ CreateSetupItems (int x, CFGGameSetup * gameSetup, XBBool networkGame)
 					  &gameSetup->ifRecLives);
 	MenuAddComboInt (x-6 * CELL_W, MENU_ROW (7), 5 * CELL_W, N_("Music:"), 2 * CELL_W,
 					 (int *)&gameSetup->Music, musicList);
-	if (networkGame && USE_CENTRAL) {
-		MenuAddComboBool (x, MENU_ROW (7), 5 * CELL_W, N_("Rated Game:"), 2 * CELL_W, &gameSetup->rated);	// XBCC
-	}
 }								/* CreateSetupItems */
 
 static void
@@ -745,10 +658,6 @@ CreateJoinNetGameMenu (void *par)
 	/* Buttons */
 	MenuSetAbort (MenuAddHButton
 				  (4 * CELL_W / 2, MENU_BOTTOM, 5 * CELL_W, N_("Back"), ButtonMainMenu, NULL));
-	if (USE_CENTRAL) {
-		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (6), 5 * CELL_W, N_("Search Central"),
-						ButtonSearchCentral, par);
-	}
 	idButtonStart =
 		MenuAddHButton (17 * CELL_W / 2, MENU_ROW (7), 5 * CELL_W, N_("Connect ..."), ButtonStartClient,
 						par);
@@ -763,22 +672,6 @@ CreateJoinNetGameMenu (void *par)
 	/* that's all */
 	return XBFalse;
 }								/* CreateJoinNetGameMenu */
-
-/*
- * create the central menu ( empty just redirect ) XBCC
- */
-void
-setAutoCentral (XBBool set)
-{
-	autoCentral = set;
-	setAutoCentral2 (autoCentral);
-}
-
-XBBool
-CreateCentralGameMenu (void *par)
-{
-	return CreateCentralMenu (par);
-}								/* ButtonSelectLevels */
 
 /*
  *

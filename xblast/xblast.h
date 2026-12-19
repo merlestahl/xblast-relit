@@ -132,12 +132,6 @@ extern void SetMaxPlayers(int x);
 #define FRAME_TIME    50
 
 /*
- * The central servers for internet games and player ratings are gone. This hides
- * the menu items that need them.
- */
-#define USE_CENTRAL   XBFalse
-
-/*
  * fundamental types
  */
 typedef enum
@@ -234,7 +228,6 @@ extern int xblast_debug;
 #include "cfg_xblast.h"
 #include "snd.h"
 
-#include "dat_rating.h"
 #include "net_tele.h"
 #include "action.h"
 #include "ini_file.h"
@@ -257,14 +250,9 @@ extern int xblast_debug;
 
 #include "network.h"
 #include "com.h"
-#include "com_central.h"
 #include "com_base.h"
-#include "com_central.h"
 #include "com_dgram.h"
-#include "com_from_central.h"
-#include "com_newgame.h"
 #include "com_reply.h"
-#include "com_to_central.h"
 #include "com_to_server.h"
 #include "com_browse.h"
 #include "com_dg_client.h"
@@ -277,8 +265,6 @@ extern int xblast_debug;
 #include "player.h"
 #include "client.h"
 #include "server.h"
-#include "central.h"
-#include "user.h"
 
 #include "mi_tool.h"
 #include "mi_base.h"
@@ -333,14 +319,6 @@ extern int xblast_debug;
 #include "info.h"
 
 /* i18n */
-#ifdef ENABLE_NLS
-#include <libintl.h>
-#include <locale.h>
-#define _(String) gettext (String)
-#define gettext_noop(String) String
-#define N_(String) gettext_noop (String)
-#else
 #define _(String) String
 #define N_(String) String
 #define gettext(String) String
-#endif

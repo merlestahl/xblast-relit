@@ -348,22 +348,6 @@ S2C_Connected (unsigned id)
 }								/* S2C_Connected */
 
 /*
- * output all connected clients
- */
-void
-S2C_ShowConnected (void)
-{
-	unsigned id;
-	Dbg_S2C ("Connected client id's: ");
-	for (id = 1; id < MAX_HOSTS; id++) {
-		if (S2C_Connected (id)) {
-			Dbg_Out ("%i ", id);
-		}
-	}
-	Dbg_Out ("\n");
-}								/* S2C_Connected */
-
-/*
  * hostname of client
  */
 const char *

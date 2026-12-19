@@ -36,11 +36,6 @@ XBAtom atomBody;
 XBAtom atomBombClick;
 XBAtom atomBombs;
 XBAtom atomBrowseLan;
-XBAtom atomCentral;				// XBCC
-XBAtom atomCentralJoinName;		// XBCC
-XBAtom atomCentralJoinPort;		// XBCC
-XBAtom atomCentralLocal;		// XBCC
-XBAtom atomCentralRemote;		// XBCC
 XBAtom atomClient;
 XBAtom atomColor;
 XBAtom atomControl;
@@ -60,7 +55,6 @@ XBAtom atomFunc;
 XBAtom atomFuseTime;
 XBAtom atomGame;
 XBAtom atomGameMode;
-XBAtom atomGeneral;
 XBAtom atomGraphics;
 XBAtom atomHandsFeet;
 XBAtom atomHaunt;
@@ -135,7 +129,6 @@ XBAtom atomPlayer;
 XBAtom atomPass;				// XBCC
 XBAtom atomPID;					// XBCC
 XBAtom atomPlayerClick;
-XBAtom atomPlayerRating;		// XBCC
 XBAtom atomPlayerStat;
 XBAtom atomPort;
 XBAtom atomProbBomb;
@@ -147,14 +140,12 @@ XBAtom atomRandomLevels;
 XBAtom atomRandomPlayers;
 XBAtom atomRandomSeed;
 XBAtom atomRange;
-XBAtom atomRatedGame;			// XBCC
 XBAtom atomRecLives;
 XBAtom atomRecordDemo;
 XBAtom atomRecorded;
 XBAtom atomRemote;
 XBAtom atomRemoteGame;
 XBAtom atomRemotePlayer;
-XBAtom atomResults;
 XBAtom atomReviveExtra;
 XBAtom atomReviveVirus;
 XBAtom atomRightKeyboard;
@@ -175,7 +166,6 @@ XBAtom atomStatusLed;
 XBAtom atomStereo;
 XBAtom atomTeamMode;
 XBAtom atomTime;
-XBAtom atomTimeRatings;
 XBAtom atomTitleBg;
 XBAtom atomTitleFg;
 XBAtom atomTotal;
@@ -191,12 +181,6 @@ XBAtom atomWallClick;
 XBAtom atomWinner;
 XBAtom atomWins;
 XBAtom atomGui;
-XBAtom atomXBCCRating;			// XBCC
-XBAtom atomXBCCGamesPlayed;		// XBCC
-XBAtom atomXBCCRealWins;		// XBCC
-XBAtom atomXBCCRelativeWins;	// XBCC
-XBAtom atomXBCCTimeUpdate;		// XBCC
-XBAtom atomXBCCTimeRegister;	// XBCC
 XBAtom atomXblast;
 
 XBAtom atomArrayBlock00[MAX_BLOCK];
@@ -231,11 +215,6 @@ InitDefaultAtoms (void)
 	atomBrowseLan = GUI_StringToAtom ("browseLan");
 	atomServer = GUI_StringToAtom ("server");
 	atomClient = GUI_StringToAtom ("client");
-	atomCentral = GUI_StringToAtom ("central");	// XBCC
-	atomCentralJoinName = GUI_StringToAtom ("centraljoinname");	// XBCC
-	atomCentralJoinPort = GUI_StringToAtom ("centraljoinport");	// XBCC
-	atomCentralLocal = GUI_StringToAtom ("localStat");	// XBCC
-	atomCentralRemote = GUI_StringToAtom ("remoteStat");	// XBCC
 	atomColor = GUI_StringToAtom ("color");
 	atomControl = GUI_StringToAtom ("control");
 	atomDarkText1 = GUI_StringToAtom ("darkText1");
@@ -254,7 +233,6 @@ InitDefaultAtoms (void)
 	atomFuseTime = GUI_StringToAtom ("fuseTime");
 	atomGame = GUI_StringToAtom ("game");
 	atomGameMode = GUI_StringToAtom ("gameMode");
-	atomGeneral = GUI_StringToAtom ("general");
 	atomGraphics = GUI_StringToAtom ("graphics");
 	atomHandsFeet = GUI_StringToAtom ("handsFeet");
 	atomHaunt = GUI_StringToAtom ("haunt");
@@ -329,7 +307,6 @@ InitDefaultAtoms (void)
 	atomPID = GUI_StringToAtom ("PID");	// XBCC
 	atomPlayer = GUI_StringToAtom ("player");
 	atomPlayerClick = GUI_StringToAtom ("playerClick");
-	atomPlayerRating = GUI_StringToAtom ("playerRating");	// XBCC
 	atomPlayerStat = GUI_StringToAtom ("playerStat");
 	atomPort = GUI_StringToAtom ("port");
 	atomProbBomb = GUI_StringToAtom ("probBomb");
@@ -340,7 +317,6 @@ InitDefaultAtoms (void)
 	atomRandomLevels = GUI_StringToAtom ("randomLevels");
 	atomRandomPlayers = GUI_StringToAtom ("randomPlayers");
 	atomRandomSeed = GUI_StringToAtom ("randomSeed");
-	atomRatedGame = GUI_StringToAtom ("ratedGame");	// XBCC
 	atomRange = GUI_StringToAtom ("range");
 	atomRecLives = GUI_StringToAtom ("reclives");
 	atomRecordDemo = GUI_StringToAtom ("recordDemo");
@@ -348,7 +324,6 @@ InitDefaultAtoms (void)
 	atomRemote = GUI_StringToAtom ("remote");
 	atomRemoteGame = GUI_StringToAtom ("remoteGame");
 	atomRemotePlayer = GUI_StringToAtom ("remotePlayer");
-	atomResults = GUI_StringToAtom ("results");
 	atomReviveExtra = GUI_StringToAtom ("reviveExtra");
 	atomReviveVirus = GUI_StringToAtom ("reviveVirus");
 	atomRightKeyboard = GUI_StringToAtom ("rightKeyboard");
@@ -369,7 +344,6 @@ InitDefaultAtoms (void)
 	atomStereo = GUI_StringToAtom ("stereo");
 	atomTeamMode = GUI_StringToAtom ("teamMode");
 	atomTime = GUI_StringToAtom ("time");
-	atomTimeRatings = GUI_StringToAtom ("ratings");
 	atomTitleBg = GUI_StringToAtom ("titleBg");
 	atomTitleFg = GUI_StringToAtom ("titleFg");
 	atomTurnStepKeyboard = GUI_StringToAtom ("turnStepKeyboard");
@@ -386,12 +360,6 @@ InitDefaultAtoms (void)
 	atomWins = GUI_StringToAtom ("wins");
 	atomGui = GUI_StringToAtom ("gui");
 	atomXblast = GUI_StringToAtom ("xblast");
-	atomXBCCRating = GUI_StringToAtom ("XBCCRating");	// XBCC
-	atomXBCCGamesPlayed = GUI_StringToAtom ("XBCCGamesPlayed");
-	atomXBCCRealWins = GUI_StringToAtom ("XBCCRealWins");
-	atomXBCCRelativeWins = GUI_StringToAtom ("XBCCRelativeWins");
-	atomXBCCTimeUpdate = GUI_StringToAtom ("XBCCTimeUpdate");
-	atomXBCCTimeRegister = GUI_StringToAtom ("XBCCTimeRegister");
 	/* arrays */
 	for (i = 0; i < MAX_BLOCK; i++) {
 		atomArrayBlock00[i] = GUI_FormatToAtom ("block%02d", i);

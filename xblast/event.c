@@ -180,21 +180,6 @@ QueueEventValue (XBEventCode code, int value)
  * Queue Event with integer argument
  */
 XBBool
-QueueEventPointer (XBEventCode code, void *ptr)
-{
-	XBEventData data;
-	data.ptr = ptr;
-#ifdef DEBUG_XBEVENT
-	if (code != XBE_NONE && code != XBE_TIMER)
-		Dbg_Out ("queue event pointer %s %c,\n", EventName (code), data.value);
-#endif
-	return QueueEvent (code, data);
-}								/* QueueEventPointer */
-
-/*
- * Queue Event with integer argument
- */
-XBBool
 QueueEventPos (XBEventCode code, short x, short y)
 {
 	XBEventData data;

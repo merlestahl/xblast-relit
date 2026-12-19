@@ -160,12 +160,6 @@ SetXBMapMode (XBBool mode)
 	mapMode = mode;
 }
 
-XBBool
-GetXBMapMode (void)
-{
-	return mapMode;
-}
-
 /*
  * parse level data for graphics
  */

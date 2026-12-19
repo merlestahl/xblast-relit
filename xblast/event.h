@@ -177,7 +177,6 @@ typedef union
 extern XBEventCode NextEvent (XBEventData * data);
 extern XBBool QueueEventVoid (XBEventCode code);
 extern XBBool QueueEventValue (XBEventCode code, int value);
-extern XBBool QueueEventPointer (XBEventCode code, void *ptr);
 extern XBBool QueueEventPos (XBEventCode code, short x, short y);
 extern XBBool QueueEventAtom (XBEventCode code, XBAtom atom);
 

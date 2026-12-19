@@ -30,15 +30,12 @@
 #define ANIME_HOLD   12
 #define ANIME_LENGTH (ANIME_WAVE+ANIME_HOLD)
 
-static CFGCentralSetup centralSetup;
 
 #define MSG_LENGTH        80
-static char centralname[MSG_LENGTH];
 
 /*
  * local variables
  */
-static int defaultCentral;
 static XBAtom gameType;
 static const CFGPlayerGraphics *audience_ptr[NUM_AUDIENCE];
 static BMSpriteAnimation player_anime[ANIME_WAVE + 2 * ANIME_HOLD] = {
@@ -70,17 +67,6 @@ static XBComboEntryList videoModeList[] = {
 	{NULL, 0, NULL, ATOM_INVALID,},
 };
 
-static XBComboEntryList centralList[] = {
-	{"xblast.debian.net (default)", 0, NULL, ATOM_INVALID,},
-	{"Koen's Central", 1, NULL, ATOM_INVALID,},
-	{NULL, 0, NULL, ATOM_INVALID,},
-};
-static XBComboEntryList centralList1[] = {
-	{"xblast.debian.net", 0, NULL, ATOM_INVALID,},
-	{"129.125.51.134", 1, NULL, ATOM_INVALID,},
-	{NULL, 0, NULL, ATOM_INVALID,},
-};
-static XBBool CreateDefaultCentralMenu (void *par);
 /*
  * start local game
  */
@@ -89,16 +75,6 @@ ButtonStartLocal (void *par)
 {
 	gameType = atomLocal;
 	return CreateLocalGameMenu (&gameType);
-}								/* ButtonStartLocal */
-
-/*
- * start central server XBCC
- */
-static XBBool
-ButtonStartCentral (void *par)
-{
-	gameType = atomCentral;
-	return CreateCentralGameMenu (&gameType);
 }								/* ButtonStartLocal */
 
 /*
@@ -155,10 +131,6 @@ CreateMainMenu (void *par)
 						  CreateOptionsMenu, NULL);
 	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 4 * CELL_H, MENU_WIDTH, N_("Extras"), CreateExtrasMenu,
 						  NULL);
-	if (USE_CENTRAL) {
-		(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 6 * CELL_H, MENU_WIDTH, N_("Start Central"),
-							  ButtonStartCentral, NULL);
-	}
 	/* exit game */
 
 	MenuAddLabel1 (10, 63, TITLE_WIDTH + 60, N_("visit http://xblast.sf.net/"));
@@ -189,36 +161,6 @@ ButtonSaveSound (void *par)
 	SND_Finish ();
 	RetrieveSoundSetup (par);
 	SND_Init (par);
-	/* back to options */
-	return CreateOptionsMenu (NULL);
-}								/* ButtonSaveSoundSetup */
-
-/*
- * save changed central setup
- */
-static XBBool
-ButtonSaveCentral (void *par)
-{
-	assert (NULL != par);
-	/* store setup */
-	centralSetup.name = (0 != centralname[0]) ? centralname : NULL;
-	StoreCentralSetup (par);
-	/* back to options */
-	return CreateOptionsMenu (NULL);
-}								/* ButtonSaveSoundSetup */
-
-/*
- * save changed central setup
- */
-static XBBool
-ButtonSaveDefaultCentral (void *par)
-{
-	assert (NULL != par);
-	/* store setup */
-	// centralSetup.name  = (0 != centralname[0])  ? centralname  : NULL;
-	centralSetup.name = centralList1[defaultCentral].text;
-	centralSetup.port = 16160;
-	StoreCentralSetup (&centralSetup);
 	/* back to options */
 	return CreateOptionsMenu (NULL);
 }								/* ButtonSaveSoundSetup */
@@ -295,76 +237,6 @@ CreateVideoMenu (void *par)
 }
 
 /*
- * menu for central setup XBCC 
- */
-static XBBool
-CreateCentralSetupMenu (void *par)
-{
-	RetrieveCentralSetup (&centralSetup);
-	/* --- */
-	MenuClear ();
-	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Central Setup"));
-	/* Buttons */
-	if (NULL != centralSetup.name) {
-		strncpy (centralname, centralSetup.name, MSG_LENGTH);
-	}
-	MenuAddString (DLG_LEFT, MSG_TOP, DLG_WIDTH, N_("Hostname:"), 4 * CELL_W, centralname, MSG_LENGTH);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("TCP-Port:"), 4 * CELL_W, &centralSetup.port,
-					4096, 65535);
-
-	/* leave menu */
-	/* ok and cancel */
-	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
-	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveCentral,
-					 &centralSetup));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Select Central"),
-					CreateDefaultCentralMenu, NULL);
-	/* escape */
-	MenuSetLinks ();
-	/* that's all */
-	return XBFalse;
-}								/* CreateSoundMenu */
-
-/*
- * menu for central setup XBCC 
- */
-static XBBool
-CreateDefaultCentralMenu (void *par)
-{
-	RetrieveCentralSetup (&centralSetup);
-	/* --- */
-	MenuClear ();
-	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Central Setup"));
-	/* Buttons */
-	if (NULL != centralSetup.name) {
-		strncpy (centralname, centralSetup.name, MSG_LENGTH);
-	}
-	MenuAddCombo (DLG_LEFT, MSG_TOP, DLG_WIDTH + CELL_W, N_("Hostname List:"), 5 * CELL_W,
-				  &defaultCentral, NULL, NULL, (void *)centralList);
-	MenuAddInteger (DLG_LEFT, MENU_ROW (1), DLG_WIDTH, N_("TCP-Port:"), 4 * CELL_W, &centralSetup.port,
-					4096, 65535);
-	// MenuAddString (DLG_LEFT, MSG_TOP,  DLG_WIDTH, N_("Hostname:"),    4*CELL_W, centralname,   MSG_LENGTH);
-
-	/* leave menu */
-	/* ok and cancel */
-	MenuSetAbort (MenuAddHButton
-				  (3 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Cancel"), CreateOptionsMenu, NULL));
-	MenuAddHButton (11 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Enter Manually"),
-					CreateCentralSetupMenu, NULL);
-	MenuSetDefault (MenuAddHButton
-					(19 * CELL_W / 2, MENU_BOTTOM, 4 * CELL_W, N_("Ok"), ButtonSaveDefaultCentral,
-					 &centralSetup));
-	/* escape */
-	MenuSetLinks ();
-	/* that's all */
-	return XBFalse;
-}								/* CreateSoundMenu */
-
-/*
  * create the options menu
  */
 XBBool
@@ -378,9 +250,6 @@ CreateOptionsMenu (void *par)
 	MenuAddHButton (MENU_LEFT, MENU_ROW (1), MENU_WIDTH, N_("Controls"), CreateConfigControlMenu, NULL);
 	MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, N_("Sound"), CreateSoundMenu, NULL);
 	MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, N_("Video"), CreateVideoMenu, NULL);
-	if (USE_CENTRAL) {
-		MenuAddHButton (MENU_LEFT, MENU_ROW (4), MENU_WIDTH, N_("Central"), CreateDefaultCentralMenu, NULL);	// XBCC
-	}
 	/* leave menu */
 	MenuSetAbort (MenuAddHButton
 				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), CreateMainMenu, NULL));
@@ -394,20 +263,13 @@ CreateOptionsMenu (void *par)
  *
  */
 XBPlayerHost
-//DoMenu (void)
-DoMenu (XBBool autoCentral)
+DoMenu (void)
 {
 	int result;
 
 	GUI_ClearPixmap ();
 	/* create main menu */
-	setAutoCentral (autoCentral);
-	if (autoCentral) {
-		(void)ButtonStartCentral (NULL);
-	}
-	else {
-		(void)CreateMainMenu (NULL);
-	}
+	(void)CreateMainMenu (NULL);
 	/* run menu */
 	result = MenuEventLoop ();
 	/* fade out */

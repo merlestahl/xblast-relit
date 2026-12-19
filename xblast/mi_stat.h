@@ -32,10 +32,6 @@ extern XBMenuItem *MenuCreateDemoHeader (int x, int y, int w);
 extern XBMenuItem *MenuCreateGameEntry (int x, int y, int w, const XBNetworkGame **,
 										MIC_button func);
 extern XBMenuItem *MenuCreateGameHeader (int x, int y, int w);
-extern XBMenuItem *MenuCreateCentralEntry (int x, int y, int w, const XBCentralData * data, MIC_button func, void *funcData);	// XBCC
-extern XBMenuItem *MenuCreateCentralHeader (int x, int y, int w, const char *title);	// XBCC
-extern XBMenuItem *MenuCreateInfoEntry (int x, int y, int w, const XBCentralInfo * data, MIC_button func, void *funcData);	// XBCC
-extern XBMenuItem *MenuCreateInfoHeader (int x, int y, int w, const char *title);	// XBCC
 
 extern void MenuDeleteTable (XBMenuItem * item);
 extern void MenuActivateTable (XBMenuItem * ptr, XBBool flag);

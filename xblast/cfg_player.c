@@ -67,12 +67,6 @@ static CFGPlayerGraphics defaultPlayerGraphics[NUM_DEFAULT_PLAYERS] = {
 	 },
 };
 
-static const char *administratorShape = "normal";
-static CFGPlayerGraphics administratorPlayerGraphics = {
-	ATOM_INVALID,
-	COLOR_TURQUOISE, COLOR_LIGHT_SALMON, COLOR_WHITE, COLOR_GRAY_75,
-	COLOR_GRAY_25, COLOR_ROYAL_BLUE, COLOR_WHITE,
-};
 
 /*
  * local variables
@@ -80,8 +74,6 @@ static CFGPlayerGraphics administratorPlayerGraphics = {
 static DBRoot *dbLocal = NULL;
 static DBRoot *dbRemote = NULL;
 
-static DBRoot *dbCentral = NULL;	// XBCC central database
-XBBool isCentral;
 
 /* default values for new or empty configs */
 static CFGPlayerGraphics newGfx = {
@@ -110,20 +102,6 @@ static const char *defaultName[NUM_DEFAULT_PLAYERS] = {
 	"StupidBot",
 };
 
-/* XBCC  values for administrator config */
-static CFGPlayerMessages administratorMsg = {
-	NULL, NULL, NULL, NULL, NULL, "Welcome",
-};
-static CFGPlayerMisc administratorMisc = {
-	XBTrue, 0, 4,
-};
-static CFGPlayerID administratorID = {
-	0, "adminpass",
-};
-static CFGPlayerRating newRating = {
-	0.0, 0, 0, 0, 0, 0,
-};
-static const char *administratorName = "Administrator";
 
 /*
  * convert type to database
@@ -138,8 +116,6 @@ GetDB (CFGType cfgType)
 		return dbRemote;
 	case CT_Demo:
 		return dbDemo;
-	case CT_Central:
-		return dbCentral;
 	default:
 		return NULL;
 	}
@@ -157,18 +133,6 @@ DefaultPlayerGraphics (size_t i)
 	}
 	return defaultPlayerGraphics + i;
 }								/* DefaultPlayerGraphics */
-
-/*
- * XBCC
- */
-static const CFGPlayerGraphics *
-AdministratorPlayerGraphics (void)
-{
-	if (ATOM_INVALID == administratorPlayerGraphics.shape) {
-		administratorPlayerGraphics.shape = GUI_StringToAtom (administratorShape);
-	}
-	return &administratorPlayerGraphics;
-}								/* AdministratorPlayerGraphics */
 
 /*
  *
@@ -468,51 +432,6 @@ RetrievePlayer (CFGType cfgType, XBAtom atom, XBColor color, CFGPlayer * cfg)
 }								/* RetrievePlayer */
 
 /*
- * load player config at once
- */
-XBBool
-RetrievePlayerEx (CFGType cfgType, XBAtom atom, CFGPlayerEx * cfg)
-{
-	XBBool result = XBTrue;
-
-	assert (NULL != cfg);
-
-	if (!RetrievePlayerGraphics (cfgType, atom, COLOR_INVALID, &cfg->graphics)) {
-		result = XBFalse;
-	}
-	if (!RetrievePlayerMessages (cfgType, atom, &cfg->messages)) {
-		result = XBFalse;
-	}
-	if (!RetrievePlayerMisc (cfgType, atom, &cfg->misc)) {
-		result = XBFalse;
-	}
-	if (!RetrievePlayerID (cfgType, atom, &cfg->id)) {
-		result = XBFalse;
-	}
-	if (!RetrievePlayerRating (cfgType, atom, &cfg->rating)) {
-		result = XBFalse;
-	}
-	cfg->name = GetPlayerName (cfgType, atom);
-	return result;
-}								/* RetrievePlayerEx */
-
-/*
- * XBCC save player EX config at once
- */
-void
-StorePlayerEx (CFGType cfgType, XBAtom atom, const CFGPlayerEx * cfg)
-{
-	assert (NULL != cfg);
-
-	StorePlayerGraphics (cfgType, atom, &cfg->graphics);
-	StorePlayerMessages (cfgType, atom, &cfg->messages);
-	StorePlayerMisc (cfgType, atom, &cfg->misc);
-	StorePlayerID (cfgType, atom, &cfg->id);
-	StorePlayerRating (cfgType, atom, &cfg->rating);
-	StorePlayerName (cfgType, atom, cfg->name);
-}								/* StorePlayerEx */
-
-/*
  * init and load player config
  */
 void
@@ -584,72 +503,6 @@ FinishPlayerConfig (void)
 }								/* FinishPlayerConfig */
 
 /*
- * XBCC init and load player central statistics
- */
-void
-LoadPlayerCentral (XBBool amCentral)
-{
-	XBAtom atom;
-	isCentral = amCentral;
-
-	/* set default values */
-	newGfx.shape = GUI_StringToAtom ("normal");
-	if (amCentral) {
-		/* initialiaze config database */
-		dbCentral = DB_Create (DT_Central, atomCentralLocal);
-	}
-	else {
-		/* initialize remote databse */
-		dbCentral = DB_Create (DT_Central, atomCentralRemote);
-	}
-	assert (dbCentral != NULL);
-	if (DB_Load (dbCentral)) {
-		return;
-	}
-	/* set administrator defaults */
-	if (amCentral) {
-		atom = GUI_IntToAtom (administratorID.PID);
-		StorePlayerName (CT_Central, atom, administratorName);
-		StorePlayerGraphics (CT_Central, atom, AdministratorPlayerGraphics ());
-		StorePlayerMisc (CT_Central, atom, &administratorMisc);
-		StorePlayerMessages (CT_Central, atom, &administratorMsg);
-		StorePlayerID (CT_Central, atom, &administratorID);
-		StorePlayerRating (CT_Central, atom, &newRating);
-	}
-	DB_Store (dbCentral);
-}								/* InitPlayerConfig */
-
-/*
- * finish player config
- */
-void
-SavePlayerCentral (void)
-{
-	assert (dbCentral != NULL);
-	if (DB_Changed (dbCentral)) {
-		DB_Store (dbCentral);
-	}
-}								/* SavePlayerConfig */
-
-/*
- *
- */
-void
-FinishPlayerCentral (void)
-{
-	if (NULL != dbCentral) {
-		DB_Delete (dbCentral);
-		dbCentral = NULL;
-	}
-}								/* FinishPlayerCentral */
-
-void
-RemoveAllPlayers (CFGType cfgType)
-{
-	DB_DeleteAll (GetDB (cfgType));
-}
-
-/*
  * get number of configs stored
  */
 int
@@ -697,27 +550,6 @@ GetPlayerName (CFGType cfgType, XBAtom atom)
 {
 	return GetAnyPlayerName (GetDB (cfgType), atom);
 }								/* GetLocalPlayerName */
-
-/*
- * search player names for newplayer name
- */
-int
-FindDoubleName (CFGType cfgType, XBAtom newplayer)
-{
-	XBAtom atom;
-	const char *cmp;
-	int j;
-	cmp = GetPlayerName (cfgType, newplayer);
-	for (j = 0; j < GetNumPlayerConfigs (cfgType); j++) {
-		atom = GetPlayerAtom (cfgType, j);
-		if (atom != newplayer) {
-			if (0 == strcmp (cmp, GetPlayerName (cfgType, atom))) {
-				return (j);
-			}
-		}
-	}
-	return (-1);
-}								/* FindDoubleName */
 
 /*
  * XBCC
@@ -780,74 +612,6 @@ RetrievePlayerID (CFGType cfgType, XBAtom atom, CFGPlayerID * id)
 {
 	return RetrieveAnyPlayerID (GetDB (cfgType), atom, id);
 }								/* RetrievePlayerMessages */
-
-/*
- * XBCC rating
- */
-static void
-StoreAnyPlayerRating (DBRoot * db, XBAtom atom, const CFGPlayerRating * rating)
-{
-	DBSection *section;
-
-	assert (db != NULL);
-	assert (rating != NULL);
-	assert (ATOM_INVALID != atom);
-
-	section = DB_CreateSection (db, atom);
-	assert (section != NULL);
-	/* graphics */
-	(void)DB_CreateEntryFloat (section, atomXBCCRating, rating->rating);
-	(void)DB_CreateEntryInt (section, atomXBCCGamesPlayed, rating->gamesPlayed);
-	(void)DB_CreateEntryInt (section, atomXBCCRealWins, rating->realWins);
-	(void)DB_CreateEntryInt (section, atomXBCCRelativeWins, rating->relativeWins);
-	(void)DB_CreateEntryTime (section, atomXBCCTimeUpdate, rating->timeUpdate);
-	(void)DB_CreateEntryTime (section, atomXBCCTimeRegister, rating->timeRegister);
-}								/* StorePlayerRating */
-
-/*
- *
- */
-void
-StorePlayerRating (CFGType cfgType, XBAtom atom, const CFGPlayerRating * rating)
-{
-	StoreAnyPlayerRating (GetDB (cfgType), atom, rating);
-}								/* StoreLocalPlayerRating */
-
-/*
- *
- */
-static XBBool
-RetrieveAnyPlayerRating (const DBRoot * db, XBAtom atom, CFGPlayerRating * rating)
-{
-	const DBSection *section;
-
-	assert (db != NULL);
-	assert (rating != NULL);
-	/* set to defaults */
-	*rating = newRating;
-	/* find section for player */
-	section = DB_GetSection (db, atom);
-	if (NULL == section) {
-		return XBFalse;
-	}
-	(void)DB_GetEntryFloat (section, atomXBCCRating, &rating->rating);
-	(void)DB_GetEntryInt (section, atomXBCCGamesPlayed, &rating->gamesPlayed);
-	(void)DB_GetEntryInt (section, atomXBCCRealWins, &rating->realWins);
-	(void)DB_GetEntryInt (section, atomXBCCRelativeWins, &rating->relativeWins);
-	(void)DB_GetEntryTime (section, atomXBCCTimeUpdate, &rating->timeUpdate);
-	(void)DB_GetEntryTime (section, atomXBCCTimeRegister, &rating->timeRegister);
-	/* that's all */
-	return XBTrue;
-}								/* RetrievePlayerRating */
-
-/*
- * retrieve messages for local players
- */
-XBBool
-RetrievePlayerRating (CFGType cfgType, XBAtom atom, CFGPlayerRating * rating)
-{
-	return RetrieveAnyPlayerRating (GetDB (cfgType), atom, rating);
-}								/* RetrievePlayerRating */
 
 /* XBCC */
 
@@ -1025,95 +789,6 @@ AddToPlayerConfig (CFGType cfgType, XBAtom atom, const char *line)
 	/* add line */
 	(void)DB_ParseEntry (section, line);
 }								/* AddToPlayerConfig */
-
-/*
- * XBST Store game results
- */
-static void
-StoreAnyGameResult (DBRoot * db, XBAtom atom, int k, int *regPl, int *PID, int *Score)	// XBST
-{
-	DBSection *section;
-	int i, j;
-
-	assert (db != NULL);
-	assert (PID != NULL);
-	assert (Score != NULL);
-	assert (ATOM_INVALID != atom);
-
-	section = DB_CreateSection (db, atom);
-	assert (section != NULL);
-	for (i = 0; i < k; i++) {
-		j = regPl[i];
-		(void)DB_CreateEntryGameResult (section, GUI_IntToAtom (PID[j]), abs (Score[j]));
-	}
-}								/* StorePlayerRating */
-
-/*
- * store game result in database
- */
-void
-StoreGameResult (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, int *Score)
-{								// XBST
-	StoreAnyGameResult (GetDB (cfgType), atom, k, regPl, PID, Score);
-}								/* StoreGameResult */
-
-/*
- * store game result, append to file and delete in database
- */
-void
-AppendGameResult (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl, int *PID,
-				  int *Score)
-{								/*  XBST */
-	DBRoot *res;
-	res = DB_Create (cfgType, fname);
-	assert (res != NULL);
-	StoreAnyGameResult (res, atom, k, regPl, PID, Score);
-	DB_Append (res);
-	DB_Delete (res);
-}								/* AppendGameResult */
-
-static void
-StoreAnyTimePlayerRating (DBRoot * db, XBAtom atom, int k, int *regPl, int *PID, float *rating)	// XBST
-{
-	DBSection *section;
-	int i, j;
-
-	assert (db != NULL);
-	assert (PID != NULL);
-	assert (rating != NULL);
-	assert (ATOM_INVALID != atom);
-
-	section = DB_CreateSection (db, atom);
-	assert (section != NULL);
-	for (i = 0; i < k; i++) {
-		j = regPl[i];
-		(void)DB_CreateEntryFloat (section, GUI_IntToAtom (PID[j]), rating[j]);
-	}
-}								/* StorePlayerRating */
-
-/*
- * store timed player rating to database
- */
-void
-StoreTimePlayerRating (CFGType cfgType, XBAtom atom, int k, int *regPl, int *PID, float *rating)
-{								// XBST
-	StoreAnyTimePlayerRating (GetDB (cfgType), atom, k, regPl, PID, rating);
-}								/* StoreGameResult */
-
-/*
- * store timed player rating, append to file and delete in database
- */
-void
-AppendTimePlayerRating (CFGType cfgType, XBAtom fname, XBAtom atom, int k, int *regPl, int *PID,
-						float *rating)
-{								/*  XBST */
-	DBRoot *res;
-	res = DB_Create (cfgType, fname);
-	assert (res != NULL);
-	StoreAnyTimePlayerRating (res, atom, k, regPl, PID, rating);
-	DB_Append (res);
-	DB_Delete (res);
-}								/* StoreGameResult */
 
 /*
  * end of file cfg_player.c

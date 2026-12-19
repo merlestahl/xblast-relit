@@ -30,16 +30,10 @@ extern XBMenuItem *MenuCreateHost (int x, int y, int w, unsigned client, const c
 								   XBHSFocusFunc focusFunc, XBHSChangeFunc chgFunc,
 								   XBHSUpdateFunc upFunc);
 extern XBMenuItem *MenuCreateServer (int x, int y, int w, const char **pText);
-extern XBMenuItem *MenuCreateClient (int x, int y, int w, const char **pText, XBHostState * pState,
-									 const int *pPing);
-extern XBMenuItem *MenuCreatePeer (int x, int y, int w, const char **pText, XBHostState * pState,
-								   const int *pPing);
 
 extern XBMenuItem *MenuCreateTeam (int x, int y, int w, unsigned id, unsigned player,
 								   XBTSFocusFunc focusFunc, XBTSChangeFunc chgFunc,
 								   XBTSUpdateFunc upFunc);
-extern XBMenuItem *MenuCreateServerTeam (int x, int y, int w, XBTeamState * pTeam);
-extern XBMenuItem *MenuCreatePeerTeam (int x, int y, int w, XBTeamState * pTeam);
 
 extern void MenuDeleteHost (XBMenuItem * item);
 extern void MenuDeleteTeam (XBMenuItem * item);

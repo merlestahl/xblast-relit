@@ -106,7 +106,6 @@ extern BMMapTile GetMazeBlock (int x, int y);
 extern void DeleteAllBombSprites (void);
 extern void DeleteAllMapBombSprites (void);
 extern void SetXBMapMode (XBBool mode);
-extern XBBool GetXBMapMode (void);
 extern void SetBaseX(int i);
 extern void SetBaseY(int i);
 extern int GetBaseX(void);
@@ -114,12 +113,10 @@ extern int GetBaseY(void);
 extern int GetBlockWidth(void);
 extern int GetBlockHeight(void);
 extern int GetStatWidth(void);
-extern int GetStatHeigh(void);
 extern int GetLedWidth(void);
 extern int GetLedHeight(void);
 extern int GetPixW(void);
 extern int GetPixH(void);
-extern int GetScoreW(void);
 extern int GetScoreH(void);
 #endif
 /*

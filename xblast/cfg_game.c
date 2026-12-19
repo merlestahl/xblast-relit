@@ -42,7 +42,6 @@ static CFGGame defaultGame = {
 	 8,							/* info wait time */
 	 XBFalse,					/* record demo file */
 	 XBTM_None,					/* no team game */
-	 USE_CENTRAL,				/* XBCC not rated */
 	 0,							/* maximum number of bots */
 	 XBFalse,					/* beep */
 	 XBFalse,					/* Music */
@@ -65,7 +64,6 @@ static CFGGame defaultGame = {
 	 XBFalse,					/* fixed udp-port */
 	 XBTrue,					/* browse LAN */
 	 XBTrue,					/* allow NAT for clients */
-	 USE_CENTRAL,				/* connect to central */
 	 XBFalse,					/* beep if new client */
 	 0,							/* Music */
 	 "unnamed",					/* name of the game */
@@ -181,7 +179,6 @@ StoreAnyGameSetup (DBRoot * db, XBAtom atom, const CFGGameSetup * game)
 	DB_CreateEntryBool (section, atomRandomLevels, game->randomLevels);
 	DB_CreateEntryBool (section, atomRandomPlayers, game->randomPlayers);
 	DB_CreateEntryBool (section, atomRecordDemo, game->recordDemo);
-	DB_CreateEntryBool (section, atomRatedGame, game->rated);
 	DB_CreateEntryInt (section, atomMaxBots, game->maxBots);
 	DB_CreateEntryBool (section, atomBeep, game->beep);
 	DB_CreateEntryInt (section, atomMusic, game->Music);
@@ -287,7 +284,6 @@ StoreAnyGameHost (DBRoot * db, XBAtom atom, const CFGGameHost * host)
 	DB_CreateEntryBool (section, atomFixedUdpPort, host->fixedUdpPort);
 	DB_CreateEntryBool (section, atomBrowseLan, host->browseLan);
 	DB_CreateEntryBool (section, atomAllowNat, host->allowNat);
-	DB_CreateEntryBool (section, atomCentral, host->central);
 	DB_CreateEntryBool (section, atomBeep, host->beep);
 	if (NULL != host->game) {
 		DB_CreateEntryString (section, atomGame, host->game);
@@ -422,9 +418,6 @@ RetrieveAnyGameSetup (const DBRoot * db, XBAtom atom, CFGGameSetup * game)
 	(void)DB_GetEntryBool (section, atomRandomLevels, &game->randomLevels);
 	(void)DB_GetEntryBool (section, atomRandomPlayers, &game->randomPlayers);
 	(void)DB_GetEntryBool (section, atomRecordDemo, &game->recordDemo);
-	if (USE_CENTRAL) {
-		(void)DB_GetEntryBool (section, atomRatedGame, &game->rated);
-	}
 	(void)DB_GetEntryInt (section, atomInfoTime, &game->infoTime);	// LRF
 	(void)DB_GetEntryInt (section, atomLevelOrder, &game->levelOrder);
 	(void)DB_GetEntryInt (section, atomMaxBots, &game->maxBots);
@@ -580,9 +573,6 @@ RetrieveAnyGameHost (const DBRoot * db, XBAtom atom, CFGGameHost * game)
 	(void)DB_GetEntryBool (section, atomFixedUdpPort, &game->fixedUdpPort);
 	(void)DB_GetEntryBool (section, atomBrowseLan, &game->browseLan);
 	(void)DB_GetEntryBool (section, atomAllowNat, &game->allowNat);
-	if (USE_CENTRAL) {
-		(void)DB_GetEntryBool (section, atomCentral, &game->central);
-	}
 	(void)DB_GetEntryString (section, atomGame, &game->game);
 	(void)DB_GetEntryBool (section, atomBeep, &game->beep);
 	return XBTrue;

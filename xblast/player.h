@@ -188,7 +188,6 @@ extern void Player_CheckLocalAway (void);
 extern XBBool Player_CheckLocalBot (void);
 extern void Player_BotAction (PlayerAction * pa);
 extern void Player_ActivateBot (BMPlayer * ps, XBBool activate);
-extern XBBool Player_isLocalBot (BMPlayer * ps);
 
 #endif
 /*

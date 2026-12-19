@@ -46,15 +46,6 @@ typedef enum
 } XBVideodMode;
 
 /*
- * default central XBCC
- */
-typedef struct
-{
-	const char *name;
-	int port;
-} CFGCentralSetup;
-
-/*
  * mode definitions
  */
 typedef struct
@@ -86,8 +77,6 @@ extern void StoreVideoSetup (const CFGVideoSetup * video);
 extern XBBool RetrieveVideoSetup (CFGVideoSetup * video);
 extern void SetupVideo (CFGVideoSetup * video);
 
-extern void StoreCentralSetup (const CFGCentralSetup *);	// XBCC
-extern XBBool RetrieveCentralSetup (CFGCentralSetup *);
 #endif
 /*
  * end of file cfg_xblast.h

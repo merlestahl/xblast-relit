@@ -31,7 +31,6 @@ typedef enum
 	CT_Local = 0,
 	CT_Remote,
 	CT_Demo,
-	CT_Central,
 	NUM_CT
 } CFGType;
 

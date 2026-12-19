@@ -2406,9 +2406,6 @@ DoJump (BMPlayer * ps)
 			ey = y - ps->y;
 			if ((ABS (ex) < GetBlockWidth () * 2) && (ABS (ey) < GetBlockHeight () * 2)
 				&& ((ex != 0) || (ey != 0))) {
-#ifdef SCORE
-				ptr->score_flag |= 1 << (ps->id);
-#endif
 				ptr->jump = (int)(7 * ps->jump_button);
 				if (ABS (ex) * GetBlockHeight () >= ABS (ey) * GetBlockWidth ()) {
 					if (ex < 0) {

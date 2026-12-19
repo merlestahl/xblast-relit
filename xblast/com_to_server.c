@@ -455,27 +455,6 @@ C2S_SendPlayerConfig (XBComm * comm, CFGType cfgType, XBAtom atom, unsigned play
 }								/* C2S_SendPlayerConfig */
 
 /*
- * queue host state to server
- * TODO: replace with requests below
- */
-void
-C2S_SendHostState (XBComm * comm, unsigned state)
-{
-	XBCommStream *stream = (XBCommStream *) comm;
-	char tmp[16];
-	/* sanity check */
-	assert (stream != NULL);
-	assert (stream->sndQueue != NULL);
-	/* send state as ascii */
-	sprintf (tmp, "%hu", state);
-	Socket_RegisterWrite (CommSocket (&stream->comm));
-	Net_SendTelegram (stream->sndQueue,
-					  Net_CreateTelegram (XBT_COT_Spontaneous, XBT_ID_HostChange, 0, tmp,
-										  strlen (tmp) + 1));
-	Dbg_C2S ("queued host state to server!\n");
-}								/* C2S_SendHostState */
-
-/*
  * queue host state request to server
  */
 void
@@ -493,27 +472,6 @@ C2S_SendHostStateReq (XBComm * comm, unsigned host, unsigned state)
 					  Net_CreateTelegram (XBT_COT_Activate, XBT_ID_HostChangeReq, 0, tmp,
 										  sizeof (tmp)));
 	Dbg_C2S ("queued host state request host #%u->%u to server!\n", host, state);
-}								/* C2S_SendHostStateReq */
-
-/*
- * queue team state request to server
- */
-void
-C2S_SendTeamStateReq (XBComm * comm, unsigned host, unsigned player, unsigned team)
-{
-	XBCommStream *stream = (XBCommStream *) comm;
-	char tmp[3];
-	/* sanity check */
-	assert (stream != NULL);
-	assert (stream->sndQueue != NULL);
-	tmp[0] = host & 0xff;
-	tmp[1] = player & 0xff;
-	tmp[2] = team & 0xff;
-	Socket_RegisterWrite (CommSocket (&stream->comm));
-	Net_SendTelegram (stream->sndQueue,
-					  Net_CreateTelegram (XBT_COT_Activate, XBT_ID_TeamChangeReq, 0, tmp,
-										  sizeof (tmp)));
-	Dbg_C2S ("queued team state request host #%u(%u)->%u to server!\n", host, player, team);
 }								/* C2S_SendHostStateReq */
 
 /*

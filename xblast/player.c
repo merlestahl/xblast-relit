@@ -159,9 +159,6 @@ static BMPosition pos[MAX_PLAYER];
 static unsigned iniplayerflags;
 static unsigned revplayerflags;
 
-#if 0
-static int game_mode;
-#endif
 
 /* conversion tables */
 static DBToInt healthTable[] = {
@@ -2009,69 +2006,6 @@ SwapColorOtherPlayers (int team)
 	}
 }
 
-#ifdef unused
- /**/
-/* public function Swap_color_other_players2 */
-	 /**/ void
-SwapColorOtherPlayers2 (int team)
-{
-	int count = 0;
-	int D[MAX_PLAYER];
-	int RR;
-	int player;
-	int swapper = 0;
-
-	fprintf (stderr, "count %i \n", count);
-	if (numPlayer == 2) {
-		RR = ((player_stat[0].sprite)->player).player;
-		((player_stat[0].sprite)->player).player = ((player_stat[1].sprite)->player).player;
-		((player_stat[1].sprite)->player).player = RR;
-		MarkMazeSprite (player_stat[0].sprite);
-		MarkMazeSprite (player_stat[1].sprite);
-	}
-	else {
-
-		for (player = 0; player < numPlayer; player++) {
-			if (player_stat[player].lives) {
-				if (((player_stat[player].team) != team)) {
-					D[count] = player;
-					count++;
-				}
-				else {
-					swapper = player;
-				}
-			}
-		}
-
-		if (count > 2) {
-			RR = ((player_stat[D[0]].sprite)->player).player;
-			for (player = 0; player < count - 1; player++) {
-				((player_stat[D[player]].sprite)->player).player =
-					((player_stat[D[player + 1]].sprite)->player).player;
-				MarkMazeSprite (player_stat[D[player]].sprite);
-			}
-			((player_stat[D[count - 1]].sprite)->player).player = RR;
-			MarkMazeSprite (player_stat[D[count - 1]].sprite);
-		}
-		/* 2 or 3 players, count 1 or 2 */
-		else {
-			if (count > 0) {
-				fprintf (stderr, "count %i numPlayer %i\n", count, numPlayer);
-				if (count == 1)
-					D[1] = swapper;
-
-				RR = ((player_stat[D[0]].sprite)->player).player;
-				((player_stat[D[0]].sprite)->player).player =
-					((player_stat[D[1]].sprite)->player).player;
-				((player_stat[D[1]].sprite)->player).player = RR;
-				MarkMazeSprite ((player_stat[D[0]].sprite));
-				MarkMazeSprite ((player_stat[D[1]].sprite));
-			}
-
-		}
-	}
-}
-#endif
 
 /*Skywalker */
 
@@ -2156,63 +2090,6 @@ SwapPositionOtherPlayers (int team)
 	}
 }
 
-#ifdef unused
- /**/
-/* public function Swap_position_other_players2 */
-	 /**/ void
-SwapPositionOtherPlayers2 (int team)
-{
-	int x = 0, y = 0;
-	int first = -1;
-	int player, swapper = 0;
-	int count = 0;
-
-	for (player = 0; player < numPlayer; player++) {
-		if (player_stat[player].lives) {
-			if ((player_stat[player].team) != team) {
-				count++;
-				if (first > -1) {
-					player_stat[first].x = (player_stat[player].x / GetBlockWidth()) * GetBlockWidth();
-					player_stat[first].y = (player_stat[player].y / GetBlockHeight()) * GetBlockHeight();
-					first = player;
-				}
-				else {
-					first = player;
-					x = (player_stat[player].x / GetBlockWidth()) * GetBlockWidth();;
-					y = (player_stat[player].y / GetBlockHeight()) * GetBlockHeight();;
-				}
-			}
-			else {
-				swapper = player;
-			}
-		}
-	}
-	if (count > 1) {
-		if (first > -1) {
-			player_stat[first].x = x;
-			player_stat[first].y = y;
-		}
-	}
-	/* count==1 */
-	else {
-		if (first > -1) {
-			player_stat[first].x = (player_stat[swapper].x / GetBlockWidth()) * GetBlockWidth();
-			player_stat[first].y = (player_stat[swapper].y / GetBlockHeight()) * GetBlockHeight();
-			player_stat[swapper].x = x;
-			player_stat[swapper].y = y;
-		}
-	}
-
-	if (numPlayer == 2) {
-		x = (player_stat[0].x / GetBlockWidth()) * GetBlockWidth();
-		y = (player_stat[0].y / GetBlockHeight()) * GetBlockHeight();
-		player_stat[0].x = (player_stat[1].x / GetBlockWidth()) * GetBlockWidth();
-		player_stat[0].y = (player_stat[1].y / GetBlockHeight()) * GetBlockHeight();
-		player_stat[1].x = x;
-		player_stat[1].y = y;
-	}
-}
-#endif
 
 void
 DoFrog (BMPlayer * ps)
@@ -2704,16 +2581,6 @@ Player_ActivateBot (BMPlayer * ps, XBBool activate)
 		SetMessage (N_("Bot Deactivated"), XBFalse);
 	}
 }								/* Player_ActivateBot */
-
-/*
- * return if player is local bot
- */
-XBBool
-Player_isLocalBot (BMPlayer * ps)
-{
-	assert (ps != NULL);
-	return (ps->bot && ps->localDisplay >= 0);
-}								/* Player_isLocalBot */
 
 /*
  * end of file player.c

@@ -27,7 +27,6 @@
  * local vriables
  */
 static XBStatData *datStat = NULL;
-static XBCentralData *datCentral = NULL;
 static size_t numStat = 0;
 static ssize_t firstStat = 0;
 static ssize_t lastStat = 0;
@@ -40,18 +39,6 @@ static MIC_button selectFunc = NULL;
 static CFGDemoEntry *demoList = NULL;
 static size_t numDemos = 0;
 
-static CFGPlayerGraphics gfxPlayer[4];	// XBCC
-static const CFGPlayerGraphics *pGfxPlayer[4] = {
-	NULL, NULL, NULL, NULL,
-};
-
-static BMSpriteAnimation allAnime[4] = {	// XBCC
-	SpriteStopLeft, SpriteStopUp, SpriteStopDown, SpriteStopRight
-};
-static BMSpriteAnimation bigAnime[1] = { SpriteWinner };	// XBCC
-static XBBool centralDat;
-
-static int received;
 
 /***************************
  * generic statistics menu *
@@ -230,160 +217,6 @@ CreateLevelStatMenu (void *par)
 	return CreateStatMenu (N_("Level"));
 }								/* CreateLevelStatMenu */
 
-/**********************
- * central statistics *
- **********************/
-
-/* needed prototypes */
-static XBBool CreateCentralMenu2 (void *par);
-
-/*
- * XBCC Forward in selection
- */
-static XBBool
-ButtonCentralForward (void *par)
-{
-	if (lastStat < numStat) {
-		firstStat = lastStat;
-	}
-	return CreateCentralMenu2 (par);
-}								/* ButtonForward */
-
-/*
- * Forward in selection
- */
-static XBBool
-ButtonCentralBackward (void *par)
-{
-	firstStat -= MAX_GSTAT_ROWS;
-	if (firstStat < 0) {
-		firstStat = 0;
-	}
-	return CreateCentralMenu2 (par);
-}								/* ButtonForward */
-
-/*
- * back to extras menu
- */
-static XBBool
-ButtonCentralBack (void *par)
-{
-	MIC_button func = (MIC_button) par;
-
-	assert (func != NULL);
-	assert (datCentral != NULL);
-	/* --- */
-	free (datCentral);
-	datCentral = NULL;
-	numStat = 0;
-	firstStat = 0;
-	lastStat = 0;
-	exitFunc = NULL;
-	selectFunc = NULL;
-	/* */
-	return (*func) (NULL);
-}								/* ButtonBack */
-
-/*
- * draw menu with player info from central
- */
-static XBBool
-CreatePlayerInfoMenu (void *par)
-{
-	XBCentralData *ptr = par;
-	XBAtom player = ptr->atom;
-	XBCentralInfo *infoCentral = NULL;
-	int i;
-
-	MenuClear ();
-	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Info"));
-	/* list buttons */
-	infoCentral = CreateCentralInfo (player, *ptr);
-	MenuSetActive (MenuAddInfoHeader (GSTAT_LEFT, GSTAT_TOP,GSTAT_WIDTH , NULL), XBFalse);
-	for (i = 0; i < MAX_MENU_INFO; i++) {
-		MenuSetActive (MenuAddInfoEntry
-					   (GSTAT_LEFT, GSTAT_ROW (i),GSTAT_WIDTH , infoCentral + i, NULL,
-						infoCentral + i), 0);
-	}
-	/* Buttons */
-	RetrievePlayerGraphics (CT_Central, player, COLOR_INVALID, gfxPlayer);
-	for (i = 0; i < 4; i++) {
-		pGfxPlayer[i] = gfxPlayer;
-		MenuAddPlayer (PLAYER_LEFT (i, 4), PLAYER_TOP, PLAYER_WIDTH, i, pGfxPlayer + i, 1,
-					   allAnime + i);
-	}
-
-	MenuSetAbort (MenuAddHButton
-				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, N_("Back"), CreateCentralStatMenu,
-				   NULL));
-	return XBFalse;
-}								/* CreatePlayerInfoMenu */
-
-/*
- * draw the central statistics menu
- */
-static XBBool
-CreateCentralMenu2 (void *par)
-{
-	size_t i, j;
-
-	MenuClear ();
-	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Player Statistics"));
-	/* list buttons */
-	MenuSetActive (MenuAddCentralHeader (GSTAT_LEFT, GSTAT_TOP, GSTAT_WIDTH, par), XBFalse);
-	for (i = 0, j = firstStat; j < numStat && i < MAX_GSTAT_ROWS; i++, j++) {
-		MenuSetActive (MenuAddCentralEntry
-					   (GSTAT_LEFT, GSTAT_ROW (i), GSTAT_WIDTH, datCentral + j, selectFunc,
-						datCentral + j), (selectFunc != NULL));
-	}
-	lastStat = j;
-	/* Buttons */
-	MenuSetActive (MenuAddHButton
-				   (GSTAT_BACK_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, "<<<", ButtonCentralBackward, par),
-				   (firstStat > 0));
-	MenuSetAbort (MenuAddHButton
-				  (GSTAT_ESCAPE_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, N_("Up"), ButtonCentralBack,
-				   (void *)exitFunc));
-	MenuSetActive (MenuAddHButton
-				   (GSTAT_FORW_LEFT, MENU_BOTTOM, GSTAT_B_WIDTH, ">>>", ButtonCentralForward, par),
-				   (lastStat < numStat));
-
-	if (RetrievePlayerGraphics (CT_Central, datCentral->atom, COLOR_INVALID, gfxPlayer)) {
-		pGfxPlayer[0] = gfxPlayer;
-	}
-	else {
-		pGfxPlayer[0] = NULL;
-	}
-
-	MenuAddPlayer (PLAYER_LEFT (0, 1), PLAYER_TOP, PLAYER_WIDTH, 0, &pGfxPlayer[0], 1, bigAnime);
-
-	MenuSetLinks ();
-	/* that's all */
-	return XBFalse;
-}								/* CreateStatList */
-
-/*
- * XBCC create central statistics menu
- */
-XBBool
-CreateCentralStatMenu (void *par)
-{
-	/* get play list */
-	if (!centralDat) {
-		datCentral = CreateCentralStat (&numStat);
-		firstStat = 0;
-	}
-	if (NULL == datCentral) {
-		return CreateExtrasMenu (NULL);
-	}
-	centralDat = XBTrue;
-	exitFunc = CreateExtrasMenu;
-	selectFunc = CreatePlayerInfoMenu;
-	return CreateCentralMenu2(N_("Players"));
-}								/* CreateLevelStatMenu */
-
 /*****************
  * demo playback *
  *****************/
@@ -481,126 +314,9 @@ CreateDemoMenu (void *par)
 	return XBFalse;
 }								/* CreateDemoMenu */
 
-/*****************************
- * update central statistics *
- *****************************/
-
-/*
- * back to extras
- */
-static XBBool
-ButtonAbortUpdate (void *par)
-{
-	if (User_Connected ()) {
-		User_Disconnect ();
-	}
-	return CreateExtrasMenu (NULL);
-}								/* ButtonAbortUpdate */
-
-/*
- * polling for network events
- */
-static void
-PollNetwork (void *par)
-{
-	XBNetworkEvent msg;
-	unsigned int id;
-	unsigned int cnt = 0;
-	static char buf[25];
-	/* check network events */
-	while (XBNW_None != (msg = Network_GetEvent (&id))) {
-		switch (msg) {
-		case XBNW_PlayerConfig0:
-		case XBNW_PlayerConfig1:
-		case XBNW_PlayerConfig2:
-		case XBNW_PlayerConfig3:
-		case XBNW_PlayerConfig4:
-		case XBNW_PlayerConfig5:
-		case XBNW_PlayerConfig6:
-		case XBNW_PlayerConfig7:
-		case XBNW_PlayerConfig8:
-		case XBNW_PlayerConfig9:
-		case XBNW_PlayerConfig10:
-		case XBNW_PlayerConfig11:
-		case XBNW_PlayerConfig12:
-		case XBNW_PlayerConfig13:
-		case XBNW_PlayerConfig14:
-		case XBNW_PlayerConfig15:
-			cnt++;
-			break;
-		case XBNW_Disconnected:
-			MenuAddLabel (5 * CELL_W / 2, MENU_ROW (5), 10 * CELL_W, N_("Update finished!"));
-			SavePlayerCentral ();
-			break;
-		case XBNW_Error:
-			sprintf (buf, "network error = %i", id);
-			MenuAddLabel (5 * CELL_W / 2, MENU_ROW (5), 10 * CELL_W, buf);
-			/* restoring old data */
-			LoadPlayerCentral (XBFalse);
-			break;
-		default:
-			/* anything else */
-			fprintf (stderr, "unexpected network event %u, %u\n", msg, id);
-			break;
-		}
-	}
-	/* update player config count */
-	if (cnt > 0) {
-		Dbg_Out ("%u player configs received\n", cnt);
-		received = User_Received ();
-	}
-}								/* PollNetwork */
-
-/*
- * create the update menu
- */
-static XBBool
-CreateCentralUpdateMenu (void *par)
-{
-	CFGCentralSetup central;
-	/* clear menu */
-	MenuClear ();
-	/* Title */
-	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Update statistics"));
-	/* connect to central */
-	RetrieveCentralSetup (&central);
-	if (User_Connect (&central)) {
-		/* request update from central */
-		User_RequestUpdate ();
-		/* build menu items */
-		received = 0;
-		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (2), 10 * CELL_W, N_("Connected..."));
-		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (3), 10 * CELL_W, N_("Receiving players..."));
-		MenuAddIntTag (12 * CELL_W / 2, MENU_ROW (4), 6 * CELL_W / 2, &received);
-		MenuSetAbort (MenuAddHButton
-					  (8 * CELL_W / 2, MENU_BOTTOM, 7 * CELL_W, N_("Back"), ButtonAbortUpdate, par));
-		/* poll function */
-		MenuAddCyclic (PollNetwork, par);
-	}
-	else {
-		MenuAddLabel (5 * CELL_W / 2, MENU_ROW (2), 10 * CELL_W, N_("Unable to connect to central."));
-		MenuSetAbort (MenuAddHButton
-					  (8 * CELL_W / 2, MENU_BOTTOM, 7 * CELL_W, N_("Damn"), CreateExtrasMenu, par));
-	}
-	/* */
-	MenuSetLinks ();
-	/* that's all */
-	return XBFalse;
-}								/* CreateCentralUpdateMenu */
-
 /***************
  * extras menu *
  ***************/
-
-/*
- * exit button
- */
-static XBBool
-ButtonExitExtras (void *par)
-{
-	FinishPlayerCentral ();
-	return CreateMainMenu (NULL);
-}								/* ButtonExitExtras */
 
 /*
  * create the extras menu
@@ -611,8 +327,6 @@ CreateExtrasMenu (void *par)
 	MenuClear ();
 
 	// LoadDemoConfig();
-	LoadPlayerCentral (XBFalse);
-	centralDat = XBFalse;
 	/* Title */
 	MenuAddLabel (TITLE_LEFT, TITLE_TOP, TITLE_WIDTH, N_("Extras Menu"));
 	/* Buttons */
@@ -623,13 +337,9 @@ CreateExtrasMenu (void *par)
 	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (2), MENU_WIDTH, N_("Demo Playback"), CreateDemoMenu,
 						  NULL);
 	(void)MenuAddHButton (MENU_LEFT, MENU_ROW (3), MENU_WIDTH, N_("Edit Levels"), CreateEditMenu, NULL);	// XBCC
-	if (USE_CENTRAL) {
-		(void)MenuAddHButton (MENU_LEFT, MENU_ROW (5), MENU_WIDTH, N_("Central Statistics"), CreateCentralStatMenu, NULL);	// XBCC
-		(void)MenuAddHButton (MENU_LEFT, MENU_ROW (6), MENU_WIDTH, N_("Update Central Statistics"), CreateCentralUpdateMenu, NULL);	// XBCC
-	}
 	/* leave menu */
-	// MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), CreateMainMenu, NULL) );
-	MenuSetAbort (MenuAddHButton (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), ButtonExitExtras, par));	// XBCC close central DB
+	MenuSetAbort (MenuAddHButton
+				  (MENU_LEFT, MENU_BOTTOM, MENU_WIDTH, N_("Main Menu"), CreateMainMenu, NULL));
 	/* escape */
 	MenuSetLinks ();
 	/* that's all */

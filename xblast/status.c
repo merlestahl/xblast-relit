@@ -381,9 +381,6 @@ if(GetMaxPlayers()!=6){
 	for (p = 0; p < numPlayer; p++) {
 		faceUsed[p] = SBPlayer + p;
 		numUsed[p] = 0;
-#if 0
-		SetScoreBlock (facePos[p], p);
-#endif
 if(GetMaxPlayers()!=6){
 		SetScoreBlock (facePos[p], (p < 6 ? 0 : 1), faceUsed[p]);	// SMPF - 2D shit here see above..
 		SetScoreBlock (facePos[p] + 1, (p < 6 ? 0 : 1), SBTextRight);

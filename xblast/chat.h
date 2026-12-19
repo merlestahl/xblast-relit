@@ -69,7 +69,6 @@ extern void Chat_SetText (XBChat * chat, const char *txt);
 
 /* get */
 extern void Chat_Receive (XBChat *);
-extern XBChat *Chat_Pop (void);
 
 /* packing/unpacking */
 extern size_t Chat_PackData (XBChat * chat, char **data, unsigned *iob);

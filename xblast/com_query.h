@@ -29,7 +29,6 @@
 extern XBComm *Query_CreateComm (unsigned id, const char *local, const char *remote,
 								 unsigned short port, XBBool broadcast);
 extern void Query_Send (XBComm * qComm, const struct timeval *tv);
-extern void Query_NewGame (XBComm * qComm, const struct timeval *tv);
 extern XBBool Query_isDeleted (XBComm * qComm);
 
 #endif

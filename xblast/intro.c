@@ -638,19 +638,6 @@ InitScoreBoard (int numPlayers, int numWins)
 			numAudience++;
 		}
 	}
-#if 0
-	/* SMPF circle test */
-	for (i = 0; i < 16; i++) {
-		audience[numAudience].xPos =
-			(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixW() / 2 -
-						GetBlockWidth() / 2);
-		audience[numAudience].yPos =
-			(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixH() / 2 -
-						GetBlockHeight() / 2);
-		audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
-		numAudience++;
-	}
-#endif
 }								/* InitScoreBoard */
 
 /*
@@ -727,17 +714,6 @@ InitWinner (int numPlayers)
 		}
 	}
 	/* SMPF circle test */
-#if 0
-	for (i = 0; i < 16; i++) {
-		audience[numAudience].xPos =
-			(int)floor (3 * GetPixW() * cos (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixW() / 2 -
-						GetBlockWidth() / 2);
-		audience[numAudience].yPos =
-			(int)floor (3 * GetPixH() * sin (M_PI + (2 * M_PI * i / 16)) / 12 + GetPixH() / 2 + GetBlockHeight());
-		audience[numAudience].team = OtherRandomNumber (MAX (NUM_AUDIENCE, numPlayers));
-		numAudience++;
-	}
-#endif
 }								/* InitScoreBoard */
 
 /*

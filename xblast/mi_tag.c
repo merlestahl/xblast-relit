@@ -36,8 +36,6 @@ typedef struct
 	Sprite *sprite;
 } XBMenuTagItem;
 
-/* temporary buffer */
-static char buf[10];
 
 /*
  * polling a tag item
@@ -56,25 +54,6 @@ MenuTagPoll (XBMenuItem * ptr)
 		SetSpriteText (tag->sprite, tag->cText);
 	}
 }								/* MenuTagPoll */
-
-/*
- * polling an int tag item
- */
-static void
-MenuIntTagPoll (XBMenuItem * ptr)
-{
-	XBMenuTagItem *tag = (XBMenuTagItem *) ptr;
-	/* sanity check */
-	assert (NULL != tag);
-	assert (NULL != tag->pNr);
-	assert (NULL != tag->sprite);
-	/* check for changed string */
-	if (*tag->pNr != tag->cNr) {
-		tag->cNr = *tag->pNr;
-		sprintf (buf, "%i", tag->cNr);
-		SetSpriteText (tag->sprite, buf);
-	}
-}								/* MenuIntTagPoll */
 
 /*
  * create standard tag, framed, small
@@ -98,29 +77,6 @@ MenuCreateTag (int x, int y, int w, const char **pText)
 	MenuAddSmallFrame (x / CELL_W, (x + w - 1) / CELL_W, y / CELL_H);
 	return &tag->item;
 }								/* MenuCreateTag */
-
-/*
- * create integer tag, boxed, large
- */
-XBMenuItem *
-MenuCreateIntTag (int x, int y, int w, int *pNr)
-{
-	/* create item */
-	XBMenuTagItem *tag = calloc (1, sizeof (XBMenuTagItem));
-	assert (tag != NULL);
-	MenuSetItem (&tag->item, MIT_Tag, x, y, w, CELL_H, NULL, NULL, NULL, MenuIntTagPoll);
-	/* set item specific values */
-	assert (pNr != NULL);
-	tag->pNr = pNr;
-	tag->cNr = *pNr;
-	/* sprite showing text */
-	sprintf (buf, "%i", *pNr);
-	tag->sprite =
-		CreateTextSprite (buf, (x + 1) * GetBaseX(), (y + 1) * GetBaseY(), (w - 2) * GetBaseX(),
-						  (CELL_H - 2) * GetBaseY(), FF_Large | FF_White | FF_Center | FF_Boxed,
-						  SPM_MAPPED);
-	return &tag->item;
-}								/* MenuCreateIntTag */
 
 /*
  * delete a "tag"
