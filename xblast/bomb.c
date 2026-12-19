@@ -768,6 +768,26 @@ OneExplAt (int x, int y, int ra, int ri, BMBurnOut * burnOut)
 }								/* OneExplAt */
 
 /*
+ * look up a bomb or explosion, there are none outside the maze
+ */
+static Explosion *
+GetBombAt (int x, int y)
+{
+	return InsideMaze (x, y) ? bombMaze[x][y] : NULL;
+}								/* GetBombAt */
+
+/*
+ * change lookup map
+ */
+static void
+SetBombAt (int x, int y, Explosion * ptr)
+{
+	if (InsideMaze (x, y)) {
+		bombMaze[x][y] = ptr;
+	}
+}								/* SetBombAt */
+
+/*
  *
  */
 static void
@@ -803,7 +823,7 @@ DelExplosion (Explosion * ptr)
 	r = ptr->range;
 
 	/* currect lookup map */
-	bombMaze[x][y] = NULL;
+	SetBombAt (x, y, NULL);
 
 	/* one less explosions to worry about */
 	numExpl--;
@@ -1112,11 +1132,11 @@ MoveBombUp (Explosion * ptr)
 		ptr->dy -= GetBombVy ();
 		if (ptr->dy <= -GetBlockHeight () / 2) {
 			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
-			bombMaze[ptr->x][ptr->y] = NULL;
+			SetBombAt (ptr->x, ptr->y, NULL);
 			ptr->dy += GetBlockHeight ();
 			ptr->y -= 1;
 			ptr->y = tt;
-			bombMaze[ptr->x][ptr->y] = ptr;
+			SetBombAt (ptr->x, ptr->y, ptr);
 		}
 	}
 }								/* MoveBombUp */
@@ -1141,11 +1161,11 @@ MoveBombDown (Explosion * ptr)
 		ptr->dy += GetBombVy ();
 		if (ptr->dy >= GetBlockHeight () / 2) {
 			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
-			bombMaze[ptr->x][ptr->y] = NULL;
+			SetBombAt (ptr->x, ptr->y, NULL);
 			ptr->dy -= GetBlockHeight ();
 			ptr->y += 1;
 			ptr->y = tt;
-			bombMaze[ptr->x][ptr->y] = ptr;
+			SetBombAt (ptr->x, ptr->y, ptr);
 		}
 	}
 }								/* MoveBombDown */
@@ -1171,11 +1191,11 @@ MoveBombRight (Explosion * ptr)
 		if (ptr->dx >= GetBlockWidth () / 2) {
 			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
 
-			bombMaze[ptr->x][ptr->y] = NULL;
+			SetBombAt (ptr->x, ptr->y, NULL);
 			ptr->dx -= GetBlockWidth ();
 			ptr->x += 1;
 			ptr->x = tt;
-			bombMaze[ptr->x][ptr->y] = ptr;
+			SetBombAt (ptr->x, ptr->y, ptr);
 		}
 	}
 }								/* MoveBombRight */
@@ -1200,11 +1220,11 @@ MoveBombLeft (Explosion * ptr)
 		ptr->dx -= GetBombVx ();
 		if (ptr->dx <= -GetBlockWidth () / 2) {
 			SND_Play (SND_SLIDE, (ptr->x * GetBlockWidth ()) / (GetPixW () / MAX_SOUND_POSITION));
-			bombMaze[ptr->x][ptr->y] = NULL;
+			SetBombAt (ptr->x, ptr->y, NULL);
 			ptr->dx += GetBlockWidth ();
 			ptr->x -= 1;
 			ptr->x = tt;
-			bombMaze[ptr->x][ptr->y] = ptr;
+			SetBombAt (ptr->x, ptr->y, ptr);
 		}
 	}
 }								/* MoveBombLeft */
@@ -1318,10 +1338,10 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 					if (ptr->jump > 0) {
 						ptr->type = BMTshort;
 						if (ptr->dy <= -GetBlockHeight () / 2) {
-							bombMaze[ptr->x][ptr->y] = NULL;
+							SetBombAt (ptr->x, ptr->y, NULL);
 							ptr->dy += GetBlockHeight ();
 							ptr->y -= 1;
-							bombMaze[ptr->x][ptr->y] = ptr;
+							SetBombAt (ptr->x, ptr->y, ptr);
 						}
 						ptr->dy -= GetBombVy ();
 						if (ptr->y <= 1) {
@@ -1338,10 +1358,10 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 					if (ptr->jump > 0) {
 						ptr->type = BMTshort;
 						if (ptr->dy >= GetBlockHeight () / 2) {
-							bombMaze[ptr->x][ptr->y] = NULL;
+							SetBombAt (ptr->x, ptr->y, NULL);
 							ptr->dy -= GetBlockHeight ();
 							ptr->y += 1;
-							bombMaze[ptr->x][ptr->y] = ptr;
+							SetBombAt (ptr->x, ptr->y, ptr);
 						}
 						ptr->dy += GetBombVy ();
 						if (ptr->y >= MAZE_H - 2) {
@@ -1356,10 +1376,10 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 					MoveBombRight (ptr);
 					if (ptr->jump > 0) {
 						if (ptr->dx >= GetBlockWidth () / 2) {
-							bombMaze[ptr->x][ptr->y] = NULL;
+							SetBombAt (ptr->x, ptr->y, NULL);
 							ptr->dx -= GetBlockWidth ();
 							ptr->x += 1;
-							bombMaze[ptr->x][ptr->y] = ptr;
+							SetBombAt (ptr->x, ptr->y, ptr);
 						}
 						ptr->dx += GetBombVx ();
 						if (ptr->x >= MAZE_W - 2) {
@@ -1374,10 +1394,10 @@ DoBombs (BMPlayer * ps, int numPlayer)	// void changed for search bombs
 					MoveBombLeft (ptr);
 					if (ptr->jump > 0) {
 						if (ptr->dx <= -GetBlockWidth () / 2) {
-							bombMaze[ptr->x][ptr->y] = NULL;
+							SetBombAt (ptr->x, ptr->y, NULL);
 							ptr->dx += GetBlockWidth ();
 							ptr->x -= 1;
-							bombMaze[ptr->x][ptr->y] = ptr;
+							SetBombAt (ptr->x, ptr->y, ptr);
 						}
 						ptr->dx -= GetBombVx ();
 						if (ptr->x <= 1) {
@@ -1889,7 +1909,7 @@ SpecialBombPyro (Explosion * ptr)
 		for (k = 0; k < 5; k++) {
 			x = ptr->x + GameRandomNumber (3) - 1;
 			y = ptr->y + GameRandomNumber (3) - 1;
-			if (!bombMaze[x][y] && CheckMazeFree (x, y)) {
+			if (!GetBombAt (x, y) && CheckMazeFree (x, y)) {
 				SpreadExplosion (x, y, 1, BMTpyro2, 0);
 				break;
 			}
@@ -1908,7 +1928,7 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 	Explosion *newExpl;
 
 	/* check if there is already a bomb in this tile */
-	if (NULL != bombMaze[x][y]) {
+	if (NULL != GetBombAt (x, y)) {
 		return XBFalse;
 	}
 
@@ -1922,7 +1942,7 @@ NewExplosion (BMPlayer * player, int x, int y, int range, XBBool remote_controll
 	/* alloc data */
 	newExpl = (Explosion *) calloc (1, sizeof (Explosion));
 	/* put in lookup map */
-	bombMaze[x][y] = newExpl;
+	SetBombAt (x, y, newExpl);
 	/* put in explosion list */
 	numExpl++;
 	if (exploList == NULL) {
@@ -2173,7 +2193,7 @@ StunPlayers (BMPlayer * ps, int numPlayer)
 XBBool
 CheckBomb (int x, int y)
 {
-	return (bombMaze[x][y] != NULL) && (bombMaze[x][y]->count < 0);
+	return (GetBombAt (x, y) != NULL) && (GetBombAt (x, y)->count < 0);
 }								/* CheckBomb */
 
 /* 
@@ -2191,8 +2211,8 @@ NumberOfExplosions (void)
 void
 DeleteBombAt (int x, int y)
 {
-	if (NULL != bombMaze[x][y]) {
-		DelExplosion (bombMaze[x][y]);
+	if (NULL != GetBombAt (x, y)) {
+		DelExplosion (GetBombAt (x, y));
 	}
 }								/* DeleteBombAt */
 
@@ -2204,7 +2224,7 @@ MoveBomb (int x, int y, int dir)
 {
 	Explosion *ptr;
 
-	if (NULL != (ptr = bombMaze[x][y])) {
+	if (NULL != (ptr = GetBombAt (x, y))) {
 		if (ptr->dir == GoStop) {
 			ptr->dir = dir;
 			switch (dir) {

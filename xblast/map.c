@@ -841,15 +841,33 @@ UpdateExpl (void)
 }								/* UpdateExpl */
 
 /*
+ * is this position inside the maze?
+ */
+XBBool
+InsideMaze (int x, int y)
+{
+	return (x >= 0 && x < MAZE_W && y >= 0 && y < MAZE_H);
+}								/* InsideMaze */
+
+/*
+ * get block, everything outside the maze is free
+ */
+static BMMapTile
+MazeTile (int x, int y)
+{
+	return InsideMaze (x, y) ? maze[x][y] : BTFree;
+}								/* MazeTile */
+
+/*
  *
  */
 XBBool
 CheckMaze (int x, int y)
 {
-	return (maze[x][y] == BTBlock ||
-			maze[x][y] == BTBlockRise ||
-			maze[x][y] == BTExtra ||
-			maze[x][y] == BTExtraOpen || maze[x][y] == BTVoid || maze[x][y] < 0);
+	return (MazeTile (x, y) == BTBlock ||
+			MazeTile (x, y) == BTBlockRise ||
+			MazeTile (x, y) == BTExtra ||
+			MazeTile (x, y) == BTExtraOpen || MazeTile (x, y) == BTVoid || MazeTile (x, y) < 0);
 
 }								/* CheckMaze */
 
@@ -859,7 +877,7 @@ CheckMaze (int x, int y)
 XBBool
 CheckMazeFree (int x, int y)
 {
-	return (maze[x][y] == BTFree || maze[x][y] == BTBurned);
+	return (MazeTile (x, y) == BTFree || MazeTile (x, y) == BTBurned);
 }								/* CheckMazeFree */
 
 /*
@@ -868,8 +886,8 @@ CheckMazeFree (int x, int y)
 XBBool
 CheckMazeFree2 (int x, int y)
 {
-	return (maze[x][y] == BTFree || maze[x][y] == BTVoid ||	// koen
-			maze[x][y] == BTBurned);
+	return (MazeTile (x, y) == BTFree || MazeTile (x, y) == BTVoid ||	// koen
+			MazeTile (x, y) == BTBurned);
 }								/* CheckMazeFree */
 
 /*
@@ -878,16 +896,16 @@ CheckMazeFree2 (int x, int y)
 XBBool
 CheckMazeWall (int x, int y)
 {
-	return (maze[x][y] == BTBlock || maze[x][y] == BTBlockRise);
+	return (MazeTile (x, y) == BTBlock || MazeTile (x, y) == BTBlockRise);
 }								/* CheckMazeWall */
 
 int
 CheckMazePhantomWall (int x,
 					  int y)
 {
-	return ((maze[x][y] == BTBlock) || 
-			(maze[x][y] == BTBlockRise)	||
-			(maze[x][y] == BTVoid));
+	return ((MazeTile (x, y) == BTBlock) || 
+			(MazeTile (x, y) == BTBlockRise)	||
+			(MazeTile (x, y) == BTVoid));
 }
 
 /* Skywalker go through walls*/
@@ -897,8 +915,8 @@ CheckMazeGhost (int ghost, int x, int y)
 	if (!ghost) {
 		return CheckMaze (x, y);
 	}
-	return ((maze[x][y] == BTVoid)
-			|| (maze[x][y] < 0)
+	return ((MazeTile (x, y) == BTVoid)
+			|| (MazeTile (x, y) < 0)
 			|| (x <= 0)
 			|| (y <= 0)
 			|| (x > MAZE_H)
@@ -909,8 +927,8 @@ CheckMazeGhost (int ghost, int x, int y)
 XBBool
 CheckMazeSolid (int x, int y)
 {
-	return (maze[x][y] == BTBlock ||
-			maze[x][y] == BTBlockRise || maze[x][y] == BTExtra || maze[x][y] == BTExtraOpen);
+	return (MazeTile (x, y) == BTBlock ||
+			MazeTile (x, y) == BTBlockRise || MazeTile (x, y) == BTExtra || MazeTile (x, y) == BTExtraOpen);
 }								/* CheckMazeSolid */
 
 /*
@@ -919,7 +937,7 @@ CheckMazeSolid (int x, int y)
 XBBool
 CheckMazeOpen (int x, int y)
 {
-	return (maze[x][y] == BTFree || maze[x][y] == BTBurned || maze[x][y] == BTVoid);
+	return (MazeTile (x, y) == BTFree || MazeTile (x, y) == BTBurned || MazeTile (x, y) == BTVoid);
 }								/* CheckMazeOpen */
 
 /*
@@ -928,7 +946,7 @@ CheckMazeOpen (int x, int y)
 XBBool
 CheckMazeExtra (int x, int y)
 {
-	return (maze[x][y] == BTExtra);
+	return (MazeTile (x, y) == BTExtra);
 }								/* CheckMazeExtra */
 
 /*
@@ -937,7 +955,7 @@ CheckMazeExtra (int x, int y)
 XBBool
 CheckExplosion (int x, int y)
 {
-	return (0 != explMaze[x][y]);
+	return (InsideMaze (x, y) && 0 != explMaze[x][y]);
 }								/* CheckExplosion */
 
 /*
@@ -946,7 +964,7 @@ CheckExplosion (int x, int y)
 void
 SetExplBlock (int x, int y, int value)
 {
-	if ((x >= 0) && (y >= 0) && (x < MAZE_W) && (y < MAZE_H)) {
+	if (InsideMaze (x, y)) {
 		explMaze[x][y] |= value;
 		explDirty |= (1 << y);
 	}
@@ -958,7 +976,9 @@ SetExplBlock (int x, int y, int value)
 void
 SetBlockExtra (int x, int y, BMMapTile value)
 {
-	extra[x][y] = value;
+	if (InsideMaze (x, y)) {
+		extra[x][y] = value;
+	}
 }								/* SetBlockExtra */
 
 /*
@@ -967,15 +987,15 @@ SetBlockExtra (int x, int y, BMMapTile value)
 BMMapTile
 GetBlockExtra (int x, int y)
 {
-	return extra[x][y];
+	return InsideMaze (x, y) ? extra[x][y] : BTFree;
 }								/* SetBlockExtra */
 
 BMMapTile
 CheckBonuses (int x, int y)
 {
-	return ((maze[x][y] == BTBomb)
-			|| (maze[x][y] == BTRange)
-			|| (maze[x][y] == BTSpecial)
+	return ((MazeTile (x, y) == BTBomb)
+			|| (MazeTile (x, y) == BTRange)
+			|| (MazeTile (x, y) == BTSpecial)
 			//  || (maze[x][y]==BTExtra)
 		);
 }
@@ -983,7 +1003,7 @@ CheckBonuses (int x, int y)
 BMMapTile
 CheckBonuses2 (int x, int y)
 {
-	return ((maze[x][y] == BTSpecial)
+	return ((MazeTile (x, y) == BTSpecial)
 			//  || (maze[x][y]==BTExtra)
 		);
 }
@@ -1015,6 +1035,9 @@ SetMazeBlock (int x, int y, BMMapTile block)
 	Dbg_Out ("SetMazeBlock (%2d,%2d,%2d)\n", x, y, block);
 #endif
 
+	if (!InsideMaze (x, y)) {
+		return;
+	}
 	MarkMazeTile (x, y);
 
 	switch (block) {
@@ -1101,7 +1124,7 @@ BMMapTile
 GetMazeBlock (int x, int y)
 {
 
-	return maze[x][y];
+	return MazeTile (x, y);
 
 }
 
@@ -1113,14 +1136,14 @@ GetExtra (int invincible, int x, int y)
 {
 	int extraBlock;
 
-	extraBlock = (maze[x][y] <= BTExtraOpen) ? 0 : maze[x][y];
+	extraBlock = (MazeTile (x, y) <= BTExtraOpen) ? 0 : MazeTile (x, y);
 	if ((invincible > 0) && (extraBlock == BTSick)) {
 		extraBlock = 0;
 	}
 
 	//  if((x==1) && (y==4)) { Dbg_Out(" +++++++++++ %i %i \n", maze[x][y], extraBlock);}
 	if (extraBlock != 0) {
-		if (maze[x][y] != BTVoid) {
+		if (MazeTile (x, y) != BTVoid) {
 			SetMazeBlock (x, y, BTFree);
 		}
 	}
@@ -1187,7 +1210,7 @@ DistributeExtras (int bombs, int range, int extras, int specials)
 	/* First check for free Blocks */
 	for (x = 0; x < MAZE_W; x++) {
 		for (y = 0; y < MAZE_H; y++) {
-			if (maze[x][y] == BTBurned || maze[x][y] == BTFree) {
+			if (MazeTile (x, y) == BTBurned || MazeTile (x, y) == BTFree) {
 				distExtra[y] |= (1 << x);
 				freeBlocks++;
 			}
@@ -1253,7 +1276,7 @@ DistributeExtras (int bombs, int range, int extras, int specials)
 void
 BlastExtraBlock (int x, int y)
 {
-	switch (maze[x][y]) {
+	switch (MazeTile (x, y)) {
 		/* open extra block */
 	case BTExtraOpen:
 		SetMazeBlock (x, y, extra[x][y]);

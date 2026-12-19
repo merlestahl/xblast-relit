@@ -80,6 +80,7 @@ extern XBBool SpriteMarked (const Sprite * spr);
 extern void ClearRedrawMap (void);
 extern void UpdateMaze (void);
 extern void UpdateExpl (void);
+extern XBBool InsideMaze (int x, int y);
 extern XBBool CheckMaze (int x, int y);
 extern XBBool CheckMazeFree (int x, int y);
 extern XBBool CheckMazeFree2 (int x, int y);
