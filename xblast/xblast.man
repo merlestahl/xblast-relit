@@ -1,17 +1,17 @@
-.TH xblast 6x "Release 2.10.0 (Februar 27th 2005)"
+.TH xblast-relit 6 "December 2026"
 .SH NAME
-XBlast (TNT) \- Multi-player "Blast the Others" game
+xblast-relit \- Multi-player "Blast the Others" game
 .PP
 
 
 .SH SYNOPSIS
-.B xblast \fI [options]
+.B xblast-relit \fI[options]
 .PP
 
 
 .SH DESCRIPTION
 .PP
-XBlast is a multi-player arcade game for X11R5/R6. The game can be played
+XBlast is a multi-player arcade game. The game can be played
 with at least two players and up to six players. It was inspired by
 the video/computer game Bomberman/Dynablaster which was to my
 knowledge first programmed for NEC's PC Engine/Turbo Grafx. Other
@@ -20,34 +20,23 @@ Amiga, NES, GameBoy and Super NES.
 .PP
 
 
-.SH
-Actualized information you can obtain on the web page:
-http://xblast.sourceforge.net/
-Follow the link Player-Tutorials
 
-
-.SH LAUNCHING XBLAST
-Just type xblast in an xconsole.
-.PP
-
-
-.SH SOUND OPTIONS
-This option is only valid when \fIXBlast\fP was compiled with the
-optional sound support. Freebsd, Linux and Sun should be supported.
+.SH OPTIONS
 .TP
-.B -ns
-This disables the sound support.
-.PP
-
-
-.SH OTHER OPTIONS
-The program \fIXBlast\fP supports the following command-line options:
+.B \-\-nosound
+Turn all sounds off.
 .TP
-.B -central
-This option starts the program as central server.
+.B \-\-mini
+Start with a small window.
 .TP
-.B -check
-This option verifies if all levels are loadable.
+.B \-\-check
+Check if all levels can be loaded.
+.TP
+.B \-\-datadir \fIfolder
+Look for levels, pictures and sounds in this folder first.
+.TP
+.B \-\-help\fR, \fB\-\-version
+Show a short help or the version.
 .PP
 
 
@@ -61,8 +50,8 @@ The program \fIXBlast\fP can be played locally or in network.
 After you started \fIXBlast\fP it will display an intro. The
 next step will show you the "Main Menu". In the "Main Menu"
 you can  decide if you want to start a local game, join a
-network game or host a network game. For detailed information
-please go to the web site.
+network game or host a network game. The window can have any size;
+Alt+Return switches to fullscreen and back.
 
 
 .SH CONTROLS
@@ -141,8 +130,8 @@ pause game, resume game after pause.
 .IR Escape
 Go to previous menu.
 .PP
-Please note that since \fIXBlast 2.7.x\fP the keybindings can be customised
-via Options Menu Controls (see also \fxhttp://blast.sf.net/ \fP).
+The keys can be changed in the menu under Options, Controls. Up to four
+gamepads can be used as well.
 .PP
 
 
@@ -151,7 +140,7 @@ There are many extras to be found in xblast. Most of the time
 they can be found under blastable blocks, sometimes they are
 just lying around. The following extras can be found in nearly
 any level. You will keep these extras until you have lost all
-your lives or the level ends. See the web site for actualized information.
+your lives or the level ends.
 .TP
 .B Bomb \fP(red frame)
 This extra increases the number of bombs you can drop by one.
@@ -275,37 +264,23 @@ to be kicked in the wall while the level shrinks.
 .PP
 
 
-.SH GAME RESOURCES
-These resources define the rest of the game setup of xblast. They will be
-taken from the following sources (in the given order):
-.TP
-.B 1.
-internal defaults
-.TP
-.B 2.
-the directory "~/.xblast_tnt"
+.SH NETWORK
+All computers have to be in the same local network. The host uses port 16168
+(TCP and UDP). With the option "Use fixed UDP-ports" it also uses the UDP ports
+16169 to 16173 and no others.
 .PP
 
 
-.SH DISPLAY RESOURCES
-These resources are read separately for each display used in xblast.
-They are read only from the following sources (in the given order):
+.SH FILES
 .TP
-.B 1.
-internal defaults
-.TP
-.B 2.
-the directory "~/.xblast_tnt"
-.TP
-.B 3.
-the server resources of the default display
-(can be set using \fIxrdb\fP).
+.I ~/.xblast-relit
+Settings, statistics, recorded demos and own levels.
 .PP
 
 
 .SH BUGS
 .PP
-If you found one go to the web site and tell us.
+Please report them at https://github.com/merlestahl/xblast-relit/issues
 
 
 .SH COPYRIGHT
