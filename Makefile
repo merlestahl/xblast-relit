@@ -2,6 +2,8 @@
 #
 #   make          build the game
 #   make run      build and start it
+#   make deb      build a package for Ubuntu and Debian
+#   make install  install without a package, to PREFIX (/usr/local)
 #   make test     check that the game rules are unchanged
 #   make clean    remove everything that was built
 #
@@ -10,14 +12,17 @@
 , := ,
 BUILD    := build
 DATA     := $(abspath $(BUILD))/data
+# where the finished game looks for its files
+GAMEDATA ?= $(DATA)
 BIN      := $(BUILD)/xblast
+VERSION  := 0.9.0
 
 CC       ?= gcc
 CFLAGS   ?= -O2 -g
 # The code predates strict aliasing and overflow optimisations. All computers in
 # a network game must calculate identical results, so keep the maths predictable.
 XB_CFLAGS := -std=gnu11 -Wall -fno-strict-aliasing -fwrapv -ffp-contract=off \
-             -DGAME_DATADIR='"$(DATA)"' -Ixblast $(shell pkg-config --cflags sdl2)
+             -DGAME_DATADIR='"$(GAMEDATA)"' -Ixblast $(shell pkg-config --cflags sdl2)
 XB_LIBS   := $(shell pkg-config --libs sdl2) -lm
 
 # All files except some that no build ever used.
@@ -26,7 +31,7 @@ EXCLUDE  := xblast/time.c xblast/randomlib.c xblast/try.c
 SRC      := $(filter-out $(EXCLUDE),$(wildcard xblast/*.c))
 OBJ      := $(SRC:xblast/%.c=$(BUILD)/obj/%.o)
 
-.PHONY: all run test data clean
+.PHONY: all run install deb test data clean
 all: $(BIN) data
 
 $(BIN): $(OBJ)
@@ -49,6 +54,30 @@ $(DATA)/.stamp: Makefile
 
 run: all
 	$(BIN)
+
+# The installed game has its data in a different place, so it is built separately.
+PREFIX   ?= /usr/local
+SHARE     = $(PREFIX)/share
+GAMES     = $(DESTDIR)$(SHARE)/games/xblast-relit
+INSTALL  := $(BUILD)/install
+
+install:
+	$(MAKE) BUILD=$(INSTALL) GAMEDATA=$(SHARE)/games/xblast-relit $(INSTALL)/xblast
+	install -D -m 755 $(INSTALL)/xblast $(DESTDIR)$(PREFIX)/games/xblast-relit
+	install -d $(GAMES)/image/sprite $(GAMES)/level $(GAMES)/sounds $(GAMES)/x11
+	cp -r levels/. $(GAMES)/level/
+	cp -r images/. $(GAMES)/image/
+	cp -r models/. $(GAMES)/image/sprite/
+	cp -r x11/. $(GAMES)/x11/
+	cp sounds/*.raw musics/*.raw $(GAMES)/sounds/
+	chmod -R u=rwX,go=rX $(GAMES)
+	install -D -m 644 packaging/xblast-relit.desktop $(DESTDIR)$(SHARE)/applications/xblast-relit.desktop
+	install -D -m 644 xblast/xblast.man $(DESTDIR)$(SHARE)/man/man6/xblast-relit.6
+	for s in 32 48 64 128 256; do install -D -m 644 packaging/icons/$$s.png \
+		$(DESTDIR)$(SHARE)/icons/hicolor/$${s}x$$s/apps/xblast-relit.png; done
+
+deb:
+	VERSION=$(VERSION) BUILD=$(abspath $(BUILD)) sh packaging/build-deb.sh
 
 # The tests run the real game without a window and replay recorded rounds.
 TEST_OBJ := $(filter-out $(BUILD)/obj/sdl2_% $(BUILD)/obj/xblast.o,$(OBJ)) \

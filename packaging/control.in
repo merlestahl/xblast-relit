@@ -1,0 +1,17 @@
+Package: xblast-relit
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Merle Stahl <77004130+merlestahl@users.noreply.github.com>
+Installed-Size: @SIZE@
+Depends: @DEPENDS@
+Section: games
+Priority: optional
+Homepage: https://github.com/merlestahl/xblast-relit
+Description: multiplayer bomb-laying game
+ XBlast is a classic game for two to six players, inspired by Bomberman
+ (Dynablaster). Blast the others away and be the last one standing, in more
+ than a thousand levels. Play at one computer, over the local network or
+ against bots.
+ .
+ XBlast Relit brings the original of 1993 to 2009 to current systems with the
+ same look, a resizable window, sound and gamepads.

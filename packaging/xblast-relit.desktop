@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=XBlast Relit
+GenericName=Bomb-laying game
+GenericName[de]=Bombenlegerspiel
+Comment=Blast the others, at one computer or over the network
+Comment[de]=Spreng die anderen weg, an einem Computer oder im Netzwerk
+Exec=xblast-relit
+Icon=xblast-relit
+Categories=Game;ArcadeGame;
+Keywords=bomb;bomberman;dynablaster;multiplayer;Bombe;
+StartupWMClass=xblast-relit
