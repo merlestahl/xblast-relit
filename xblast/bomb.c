@@ -588,7 +588,7 @@ ConfigLevelBombs (const DBSection * section)
 	}
 	/* direction */
 	if (NULL != (s = bombDirInfo[initialBombDir])) {
-		AddLevelInfo (s);
+		AddLevelInfo ("%s", s);
 	}
 	/* haunting */
 	switch (hauntFactor) {
