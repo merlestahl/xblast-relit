@@ -886,16 +886,23 @@ StoreIpHistory (CFGGameHost * host, XBAtom atom)
 {
 	DBSection *section;
 	CFGGameHost hist[10];
-	int i = 0;
+	int i, last;
 	/* sanity check */
 	assert (ATOM_INVALID != atom);
 	assert (NULL != host);
-	section = (DBSection *) DB_GetSection (GetDB (CT_Local), atom);
+	section = DB_CreateSection (GetDB (CT_Local), atom);
 	/* get old history data */
 	assert (NULL != section);
 	RetrieveIpHistory (hist, atom);
+	/* a host that is already known moves to the front */
+	for (last = 0; last < 9; last++) {
+		if (NULL == hist[last].name ||
+			(hist[last].port == host->port && 0 == strcmp (hist[last].name, host->name))) {
+			break;
+		}
+	}
 	/* push back server data */
-	for (i = 9; i > 0; i--) {
+	for (i = last; i > 0; i--) {
 		hist[i].name = hist[i - 1].name;
 		hist[i].port = hist[i - 1].port;
 	}
