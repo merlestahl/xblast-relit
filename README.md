@@ -7,15 +7,15 @@ on current Linux systems, and keeps the original look.
 
 ## Status
 
-Work in progress. Local matches work, with sound and gamepads, for up to six
-players and bots. The game is built, installed and tested automatically on Ubuntu
-22.04 and 24.04, Debian 12 and 13, and Fedora 43 and 44. Network matches work between several copies on
-one computer; a test with two computers is still to come.
+Local and network matches work, with sound and gamepads, for up to six players and
+bots. The game is built, installed and tested automatically on Ubuntu 22.04 and
+24.04, Debian 12 and 13, and Fedora 43 and 44. A few things are still to be
+[tested by hand](#tests-by-hand).
 
 - [x] Build with a current compiler
 - [x] Automatic tests that the game rules stay the same
 - [x] New SDL2 front end: resizable window, fullscreen, sound, Wayland
-- [ ] Easy play on the same Wi-Fi/LAN
+- [x] Easy play on the same Wi-Fi/LAN
 - [x] Packages for Ubuntu, Debian and Fedora
 
 ## Install
@@ -147,32 +147,32 @@ check the differences and copy `build/replay.txt` to `tests/expected.txt`.
 More rounds can be recorded with `build/xblast-replay record`, or in the game
 with the option "Record Demo".
 
-### Still to test by hand
+### Tests by hand
 
-These things need real computers and real players:
+These things need real computers and real players. The ticked ones have been tried:
 
 Installing
 
-- [ ] Install the package on Ubuntu and start the game from the application menu.
+- [x] Install the package on Ubuntu and start the game from the application menu.
       The icon is shown there and in the dock.
-- [ ] The same on Fedora.
+- [x] The same on Fedora.
 
 At one computer
 
-- [ ] Sound and music come out of the loudspeakers without crackling. If it is
+- [x] Sound and music come out of the loudspeakers without crackling. If it is
       silent, choose **Waveout** under **Options → Sound**.
-- [ ] Two players at one keyboard can move and drop bombs at the same time.
+- [x] Two players at one keyboard can move and drop bombs at the same time.
 - [ ] A gamepad works, also when it is plugged in while the game is running.
-- [ ] Alt+Return switches to fullscreen and back, and the picture stays sharp and
+- [x] Alt+Return switches to fullscreen and back, and the picture stays sharp and
       complete.
 
 With two computers in the same Wi-Fi
 
-- [ ] **Search LAN** shows the game of the other computer.
-- [ ] **Connect ...** with the IP address works as well.
-- [ ] A whole match up to the winner runs smoothly, and both screens always show the
+- [x] **Search LAN** shows the game of the other computer.
+- [x] **Connect ...** with the IP address works as well.
+- [x] A whole match up to the winner runs smoothly, and both screens always show the
       same.
-- [ ] It also works the other way round, with the other computer as host.
+- [x] It also works the other way round, with the other computer as host.
 - [ ] Ubuntu and Fedora can play against each other.
 - [ ] Two players at one computer can play against the other computer.
 - [ ] Close the game of a guest during a match with three players: the others can
