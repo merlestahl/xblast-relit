@@ -144,6 +144,7 @@ extern void Network_Clear (void);
 
 /* events */
 extern void Network_ClearEvents (void);
+extern XBBool Network_IsSyncEvent (XBNetworkEvent msg);
 extern XBNetworkEvent Network_GetEvent (unsigned *pId);
 extern void Network_QueueEvent (XBNetworkEvent msg, unsigned id);
 
