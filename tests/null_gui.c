@@ -102,6 +102,7 @@ GUI_ErrorMessage (const char *fmt, ...)
 	va_end (args);
 	fputc ('\n', stderr);
 }
+const char *GUI_NextErrorMessage (void) { return NULL; }
 
 /* sound */
 XBBool SND_Init (const CFGSoundSetup * setup) { return XBTrue; }

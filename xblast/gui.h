@@ -152,6 +152,7 @@ extern void GUI_ErrorMessage (const char *fmt, ...)
 __attribute__ ((format (printf, 1, 2)))
 #endif
 ;
+extern const char *GUI_NextErrorMessage (void);
 /* images */
 extern XBColor GUI_ParseColor (const char *name);
 

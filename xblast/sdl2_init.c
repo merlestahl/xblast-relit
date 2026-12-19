@@ -21,6 +21,7 @@
  */
 #define TITLE_BAR_HEIGHT 40		/* a guess, only to choose the size of the window */
 #define POINTER_H        16
+#define ERROR_MSEC       5000	/* do not show older messages in the menu */
 
 /*
  * local variables
@@ -31,6 +32,8 @@ static SDL_Texture *texture = NULL;	/* copy of the screen */
 static SDL_Texture *enlarged = NULL;	/* the same, every pixel is several pixels wide */
 static int enlargedBy = 0;
 static XBQuitFunction quitFunc = NULL;
+static char errorMessage[128];		/* not yet shown in a menu */
+static Uint32 errorTime = 0;
 
 /* mouse pointer, the small space ship of the X11 version (XC_trek) */
 static const char *pointerShape[POINTER_H] = {
@@ -344,7 +347,7 @@ QuitGame (void)
 }								/* QuitGame */
 
 /*
- * show error message
+ * show error message: in the terminal at once and in the menu, if there is one
  */
 void
 GUI_ErrorMessage (const char *fmt, ...)
@@ -352,12 +355,29 @@ GUI_ErrorMessage (const char *fmt, ...)
 	va_list argList;
 
 	GUI_Bell ();
-	fputs ("*** ", stderr);
 	va_start (argList, fmt);
-	vfprintf (stderr, fmt, argList);
+	vsnprintf (errorMessage, sizeof (errorMessage), fmt, argList);
 	va_end (argList);
-	fputs (" ***\n", stderr);
+	errorMessage[strcspn (errorMessage, "\n")] = '\0';
+	errorTime = SDL_GetTicks ();
+	fprintf (stderr, "*** %s ***\n", errorMessage);
 }								/* GUI_ErrorMessage */
+
+/*
+ * get the last error message once, or NULL if there is none or it is outdated
+ */
+const char *
+GUI_NextErrorMessage (void)
+{
+	static char result[sizeof (errorMessage)];
+
+	if ('\0' == errorMessage[0]) {
+		return NULL;
+	}
+	strcpy (result, errorMessage);
+	errorMessage[0] = '\0';
+	return (SDL_GetTicks () - errorTime < ERROR_MSEC) ? result : NULL;
+}								/* GUI_NextErrorMessage */
 
 /*
  * end of file sdl2_init.c

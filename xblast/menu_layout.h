@@ -62,6 +62,10 @@
 #define SEARCH_ROW(i)   (SEARCH_TOP+((i)+1)*CELL_H/2)
 #define NUM_SEARCH_ROWS  15
 
+#define MESSAGE_LEFT     (3*CELL_W/2)
+#define MESSAGE_WIDTH    (24*CELL_W/2)
+#define MESSAGE_TOP      (CELL_H+1)
+
 #define MSG_LEFT         (3*CELL_W)
 #define MSG_WIDTH        (9*CELL_W)
 #define MSG_EDIT         (6*CELL_W)
