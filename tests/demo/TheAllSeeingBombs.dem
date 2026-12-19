@@ -1,0 +1,79 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10063000020 ; Sun Nov 18 22:47:00 2288
+randomSeed=1473065427
+level=TheAllSeeingBombs
+numFrames=135
+numPlayers=3
+
+[frames]
+126=00 00 03 
+121=00 00 02 
+117=00 00 03 
+112=00 00 04 
+73=08 08 00 
+72=08 08 00 
+71=08 08 00 
+70=08 08 00 
+69=08 08 00 
+68=08 08 00 
+67=08 08 00 
+66=08 08 00 
+37=00 04 00 
+31=00 02 00 
+28=02 00 00 
+27=00 00 01 
+23=00 04 00 
+22=01 00 0A 
+18=0D 0D 0D 
+14=00 00 0D 
+13=0C 02 00 
+10=00 00 04 
+9=0D 0D 0C 
+4=0D 0D 0D 
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

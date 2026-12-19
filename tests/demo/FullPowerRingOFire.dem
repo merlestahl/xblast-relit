@@ -1,0 +1,62 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10099000024 ; Thu Jan  9 14:47:04 2290
+randomSeed=1509065431
+level=FullPowerRingOFire
+numFrames=88
+numPlayers=2
+
+[frames]
+76=01 00 
+72=00 08 
+71=00 08 
+70=00 08 
+69=00 08 
+68=00 08 
+67=0A 08 
+66=00 08 
+65=00 08 
+63=01 00 
+61=00 03 
+55=01 00 
+53=00 0B 
+47=04 00 
+45=00 04 
+39=03 00 
+37=03 03 
+29=05 03 
+21=0C 02 
+13=0C 0B 
+4=05 03 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

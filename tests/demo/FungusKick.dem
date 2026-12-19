@@ -1,0 +1,65 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10099000014 ; Thu Jan  9 14:46:54 2290
+randomSeed=1509065421
+level=FungusKick
+numFrames=86
+numPlayers=2
+
+[frames]
+85=00 03 
+84=00 03 
+83=00 02 
+82=00 02 
+81=00 02 
+80=08 03 
+79=08 0A 
+78=08 00 
+77=08 00 
+76=08 00 
+75=08 00 
+74=08 00 
+73=08 00 
+71=00 01 
+63=00 04 
+61=00 05 
+53=00 03 
+46=01 00 
+45=00 03 
+37=0A 03 
+29=05 0A 
+21=05 03 
+13=0C 0B 
+4=0C 0B 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

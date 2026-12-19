@@ -1,0 +1,79 @@
+[info]
+winner=1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10091500006 ; Mon Oct 14 20:26:46 2289
+randomSeed=1501565413
+level=Invisible
+numFrames=126
+numPlayers=2
+
+[frames]
+124=01 00 
+118=00 08 
+117=00 08 
+116=00 08 
+115=03 08 
+114=01 08 
+113=00 08 
+112=04 08 
+111=00 08 
+106=00 01 
+103=02 00 
+100=10 00 
+97=10 03 
+94=10 00 
+91=10 00 
+89=00 01 
+86=03 00 
+81=00 05 
+78=04 00 
+73=00 0D 
+70=0C 00 
+64=00 0D 
+61=0C 00 
+60=00 01 
+58=10 00 
+55=10 00 
+52=11 11 
+43=0A 0B 
+40=10 10 
+39=00 11 
+37=10 00 
+34=10 00 
+31=11 11 
+22=0B 0D 
+19=10 10 
+18=11 11 
+10=11 11 
+1=0A 0D 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -1,0 +1,68 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10054000006 ; Mon Aug  6 19:46:46 2288
+randomSeed=1464065413
+level=Zipper
+numFrames=97
+numPlayers=2
+
+[frames]
+93=08 08 
+92=08 08 
+91=08 08 
+90=08 08 
+89=08 00 
+88=08 05 
+87=08 00 
+86=08 00 
+81=01 00 
+73=03 00 
+71=00 02 
+69=00 02 
+67=00 0C 
+64=0B 00 
+59=00 0A 
+56=04 00 
+54=0C 00 
+50=00 0B 
+46=0A 00 
+42=00 01 
+38=05 00 
+36=05 00 
+34=0B 0A 
+26=05 0A 
+18=05 03 
+10=0A 0B 
+1=0D 03 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -1,0 +1,128 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10042000024 ; Tue Mar 20 21:27:04 2288
+randomSeed=1452065431
+level=donthide
+numFrames=162
+numPlayers=4
+
+[frames]
+158=08 00 08 00 
+157=08 00 08 00 
+156=08 00 08 00 
+155=08 00 08 00 
+154=08 00 04 00 
+153=08 00 00 00 
+152=08 00 00 00 
+151=08 00 00 00 
+149=05 00 00 00 
+146=00 00 05 00 
+141=02 00 00 00 
+138=00 00 0D 00 
+133=0A 00 00 00 
+130=00 00 0D 00 
+125=0A 00 00 00 
+122=00 00 05 00 
+117=0B 00 00 00 
+114=00 00 0C 00 
+109=0B 00 00 00 
+106=00 00 0C 00 
+100=0C 00 00 00 
+97=00 00 0B 00 
+83=00 00 00 08 
+82=00 00 00 08 
+81=00 00 00 08 
+80=00 00 00 08 
+79=00 08 00 08 
+78=00 08 00 08 
+77=00 08 00 08 
+76=00 08 00 08 
+75=00 08 00 00 
+74=00 08 00 0B 
+73=00 08 00 00 
+72=00 08 00 00 
+71=00 05 00 00 
+69=01 00 00 00 
+65=00 00 00 02 
+63=00 03 00 00 
+61=02 03 00 00 
+56=00 00 00 04 
+54=00 00 01 00 
+53=02 00 00 00 
+52=00 05 00 00 
+51=00 01 00 00 
+47=00 00 00 02 
+46=00 00 05 00 
+45=0A 00 05 00 
+41=00 01 00 00 
+38=00 00 00 04 
+37=0D 00 0A 00 
+35=00 03 00 00 
+31=00 01 00 00 
+30=00 00 00 0D 
+29=0D 00 0A 00 
+23=00 05 00 00 
+22=00 00 00 0D 
+21=04 0D 0D 00 
+13=0C 03 0A 0A 
+4=0C 0B 0A 0D 
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -1,0 +1,102 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10034500026 ; Sun Dec 25 02:07:06 2287
+randomSeed=1444565433
+level=gravitation_is_back
+numFrames=312
+numPlayers=4
+
+[frames]
+311=00 08 00 08 
+310=08 05 08 03 
+309=00 08 00 08 
+308=00 08 00 08 
+307=08 00 08 00 
+306=00 08 00 08 
+305=00 08 00 08 
+304=08 00 08 00 
+301=08 00 08 00 
+298=08 00 08 00 
+295=08 00 08 00 
+292=08 00 08 00 
+289=08 00 08 00 
+286=08 00 08 00 
+283=08 00 08 00 
+280=08 00 08 00 
+277=08 00 08 00 
+274=08 00 08 00 
+271=08 08 08 08 
+270=08 00 08 00 
+269=08 00 08 00 
+268=08 00 08 00 
+267=08 00 08 00 
+266=08 00 08 00 
+265=08 00 08 00 
+264=08 00 08 00 
+263=08 00 08 00 
+262=08 00 08 00 
+259=08 00 08 00 
+256=08 00 08 00 
+253=08 00 08 00 
+250=08 00 08 00 
+247=08 00 08 00 
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

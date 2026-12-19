@@ -1,0 +1,117 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10004500028 ; Tue Jan 11 20:47:08 2287
+randomSeed=1414565435
+level=theretourofsun
+numFrames=122
+numPlayers=4
+
+[frames]
+121=00 02 00 00 
+116=00 00 04 00 
+115=00 0A 00 00 
+111=00 00 04 00 
+106=00 00 04 00 
+104=00 01 00 00 
+101=00 00 04 00 
+96=00 00 04 00 
+95=00 03 00 00 
+91=00 00 04 08 
+90=00 00 08 08 
+89=00 00 08 08 
+88=00 00 08 08 
+87=00 0A 08 08 
+86=00 00 08 08 
+85=08 00 08 08 
+84=08 00 08 08 
+83=08 00 08 04 
+82=08 00 00 00 
+81=08 00 00 00 
+80=08 00 02 00 
+79=08 03 00 00 
+78=08 03 00 00 
+77=00 00 00 02 
+75=00 00 04 00 
+74=02 00 00 00 
+72=00 00 0B 00 
+71=00 00 00 03 
+70=00 0A 00 00 
+66=0A 00 00 00 
+64=00 00 02 00 
+63=00 00 00 0C 
+62=00 0B 00 00 
+58=02 00 00 00 
+57=0A 00 00 00 
+55=00 00 02 04 
+54=00 03 00 0C 
+49=03 00 00 00 
+47=00 00 0D 00 
+46=00 03 00 05 
+45=00 0B 05 0D 
+41=03 00 00 00 
+39=03 00 00 00 
+37=0D 02 03 04 
+29=03 0B 04 0D 
+21=03 03 0B 05 
+13=03 0B 0C 0D 
+4=0B 0B 0C 0D 
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

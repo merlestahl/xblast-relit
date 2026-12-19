@@ -1,0 +1,81 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10121500020 ; Sat Sep 27 01:47:00 2290
+randomSeed=1531565427
+level=turtle
+numFrames=84
+numPlayers=2
+
+[frames]
+83=0B 00 
+82=0B 03 
+81=0B 00 
+80=0B 00 
+79=03 03 
+78=03 08 
+77=03 08 
+76=03 03 
+75=03 00 
+74=03 00 
+73=0B 00 
+72=01 00 
+68=05 00 
+67=00 05 
+66=05 00 
+61=03 03 
+60=01 00 
+56=05 00 
+55=00 05 
+54=05 00 
+49=03 03 
+46=01 00 
+43=00 05 
+42=05 00 
+40=05 00 
+37=00 03 
+35=03 00 
+31=05 00 
+30=00 01 
+29=05 00 
+27=00 05 
+25=03 03 
+24=03 00 
+20=05 00 
+18=05 01 
+14=00 0A 
+13=03 00 
+10=00 05 
+9=05 0D 
+4=0D 03 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

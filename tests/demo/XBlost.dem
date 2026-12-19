@@ -1,0 +1,75 @@
+[info]
+winner=1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10054000030 ; Mon Aug  6 19:47:10 2288
+randomSeed=1464065437
+level=XBlost
+numFrames=94
+numPlayers=2
+
+[frames]
+93=01 00 
+91=00 10 
+88=02 10 
+85=00 10 
+84=00 08 
+83=00 08 
+82=10 10 
+81=00 08 
+80=00 08 
+79=10 10 
+78=00 08 
+77=00 08 
+76=10 10 
+75=00 11 
+73=10 00 
+71=11 11 
+67=01 02 
+63=05 02 
+58=0C 0B 
+55=10 10 
+52=10 10 
+49=11 11 
+45=11 11 
+40=0D 0A 
+37=10 10 
+34=10 10 
+31=11 11 
+27=11 11 
+22=0A 0B 
+19=10 10 
+16=10 10 
+13=11 11 
+9=11 11 
+4=0C 0A 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

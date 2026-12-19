@@ -1,0 +1,91 @@
+[info]
+winner=1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10084000018 ; Sat Jul 20 01:06:58 2289
+randomSeed=1494065425
+level=MazeRunner
+numFrames=149
+numPlayers=2
+
+[frames]
+146=02 00 
+142=01 00 
+137=03 00 
+133=01 00 
+128=05 00 
+124=01 00 
+119=04 00 
+115=01 00 
+110=04 00 
+106=01 00 
+102=03 00 
+97=03 00 
+96=01 00 
+91=02 00 
+87=01 00 
+82=02 00 
+79=00 08 
+78=00 08 
+77=00 08 
+76=01 08 
+75=00 08 
+74=00 08 
+73=00 08 
+72=01 08 
+67=03 00 
+65=01 00 
+61=05 00 
+57=05 00 
+53=02 00 
+51=03 00 
+47=05 00 
+43=02 00 
+42=02 00 
+38=03 00 
+34=03 00 
+29=0B 00 
+28=00 05 
+26=00 01 
+25=04 00 
+23=04 00 
+22=00 0B 
+21=02 00 
+19=04 00 
+18=0A 00 
+17=00 0B 
+14=03 00 
+13=00 05 
+10=03 00 
+9=03 05 
+4=0A 0D 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

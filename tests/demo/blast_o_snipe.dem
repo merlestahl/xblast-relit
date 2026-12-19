@@ -1,0 +1,102 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10051000006 ; Tue Jul  3 02:26:46 2288
+randomSeed=1461065413
+level=blast_o_snipe
+numFrames=78
+numPlayers=5
+
+[frames]
+77=08 08 08 08 08 
+76=08 08 08 08 08 
+75=08 08 08 08 08 
+74=08 08 08 08 08 
+73=08 08 08 08 08 
+72=08 08 08 08 08 
+71=08 08 08 08 08 
+70=00 00 04 00 00 
+68=01 01 04 01 04 
+59=03 03 02 05 04 
+51=05 05 04 03 02 
+49=05 05 04 03 02 
+40=03 03 02 05 04 
+32=05 05 04 03 02 
+30=05 05 04 03 02 
+22=03 03 02 05 04 
+21=03 03 02 05 04 
+13=05 05 04 03 02 
+4=0D 0D 0C 0B 0A 
+
+[player5]
+name=Rodi
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#88b888
+handsFeet=#208820
+armsLegs=#c85858
+body=#f80000
+face=#f8a078
+helmet=#f80000
+shape=normal
+
+[player4]
+name=Harald
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#4068e0
+handsFeet=#f84000
+armsLegs=#f8f8e0
+body=#00f878
+face=#f8a078
+helmet=#f8f800
+shape=fat
+
+[player3]
+name=Alex
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f81090
+handsFeet=#00f878
+armsLegs=#4068e0
+body=#d870d0
+face=#f8a078
+helmet=#f81090
+shape=girl
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

@@ -1,0 +1,62 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10069000022 ; Sun Jan 27 09:27:02 2289
+randomSeed=1479065429
+level=ShrinkingWorld
+numFrames=84
+numPlayers=2
+
+[frames]
+75=08 00 
+74=08 00 
+73=08 05 
+72=08 00 
+71=08 00 
+70=08 00 
+69=08 00 
+68=08 00 
+65=01 01 
+56=02 03 
+48=04 05 
+46=04 05 
+37=02 03 
+29=04 05 
+27=04 00 
+20=00 05 
+19=02 00 
+18=02 00 
+12=00 04 
+10=04 0C 
+1=0C 02 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+

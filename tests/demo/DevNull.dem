@@ -1,0 +1,77 @@
+[info]
+winner=-1
+randomPlayers=true
+frameRate=20
+lives=1
+recorded=10106500014 ; Sun Apr  6 11:06:54 2290
+randomSeed=1516565421
+level=DevNull
+numFrames=79
+numPlayers=2
+
+[frames]
+78=05 00 
+77=02 00 
+76=05 08 
+75=05 08 
+74=05 08 
+73=05 08 
+72=0D 08 
+71=00 08 
+70=00 08 
+69=00 08 
+68=04 00 
+66=00 01 
+64=04 00 
+62=00 02 
+60=03 00 
+58=00 05 
+56=02 04 
+54=02 00 
+52=00 02 
+50=04 00 
+48=00 02 
+46=04 00 
+44=00 02 
+42=05 00 
+40=00 03 
+38=02 00 
+36=00 04 
+34=02 03 
+30=03 05 
+26=02 04 
+22=03 05 
+18=03 05 
+14=02 05 
+10=02 04 
+6=02 04 
+1=0A 0B 
+
+[player2]
+name=Olaf
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f8a000
+handsFeet=#f8a000
+armsLegs=#000000
+body=#000000
+face=#d0b088
+helmet=#000000
+shape=tall
+
+[player1]
+name=StupidBot
+PID=-1
+turnStepJoystick=4
+turnStepKeyboard=0
+useStopKey=false
+backpack=#f80000
+handsFeet=#c0c0c0
+armsLegs=#4068e0
+body=#000000
+face=#f8a078
+helmet=#f81090
+shape=mecha
+
