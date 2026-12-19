@@ -93,7 +93,7 @@ static CFGPlayerMessages newMsg = {
 	NULL, NULL, NULL, NULL, NULL, NULL,
 };
 static CFGPlayerMisc newMisc = {
-	XBTrue, 0, 4,
+	XBFalse, 0, 4,
 };
 static CFGPlayerID newID = {
 	-1, NULL
