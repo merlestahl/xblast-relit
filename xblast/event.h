@@ -116,7 +116,7 @@ typedef enum
 	XBGK_STOP_LEFT,				/* stop moving left (when not using stop key) */
 	XBGK_STOP_DOWN,				/* stop moving downwards (when not using stop key) */
 	XBGK_STOP_RIGHT,			/* stop moving right (when not using stop key) */
-	XBGK_STOP_ALL,				/* stop moving (only when using sttop key) */
+	XBGK_STOP_ALL,				/* stop moving (stop key, centered gamepad) */
 	XBGK_BOMB,					/* drop a bomb */
 	XBGK_SPECIAL,				/* activate special extra */
 	XBGK_PAUSE,					/* activate game pause */

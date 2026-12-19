@@ -31,6 +31,8 @@
 static PlayerAction *actionTable[NUM_XBE];
 static XBBool useStopKey[NUM_XBE];
 static BMPlayer *localPlayer[NUM_XBE];
+/* held direction keys for each input, latest first, GoStop if unused */
+static BMDirection heldDir[NUM_XBE][4];
 
 static int turnX[MAX_PLAYER];
 static int turnY[MAX_PLAYER];
@@ -224,6 +226,48 @@ GameUpdateWindow (void)
 }								/* GameUpdateWindow */
 
 /*
+ * remove direction from list of held keys
+ */
+static void
+ReleaseDirection (XBEventCode code, BMDirection dir)
+{
+	int i, j;
+	for (i = j = 0; i < 4; i++) {
+		if (heldDir[code][i] != dir) {
+			heldDir[code][j++] = heldDir[code][i];
+		}
+	}
+	while (j < 4) {
+		heldDir[code][j++] = GoStop;
+	}
+}								/* ReleaseDirection */
+
+/*
+ * a direction key was pressed: go there
+ */
+static void
+GoDirection (XBEventCode code, BMDirection dir)
+{
+	ReleaseDirection (code, dir);
+	memmove (heldDir[code] + 1, heldDir[code], 3 * sizeof (heldDir[code][0]));
+	heldDir[code][0] = dir;
+	actionTable[code]->dir = dir;
+}								/* GoDirection */
+
+/*
+ * a direction key was released: stop, or go on with the latest key still held
+ */
+static void
+StopDirection (XBEventCode code, BMDirection dir)
+{
+	XBBool wasLatest = (heldDir[code][0] == dir);
+	ReleaseDirection (code, dir);
+	if (wasLatest && !useStopKey[code]) {
+		actionTable[code]->dir = heldDir[code][0];
+	}
+}								/* StopDirection */
+
+/*
  * evaluate events for game until wait event
  */
 static XBBool
@@ -248,19 +292,19 @@ GameEvent (XBEventCode waitCode, XBEventData * data)
 				switch (data->value) {
 				case XBGK_GO_UP:
 					Player_ActivateBot (ps, XBFalse);
-					actionTable[code]->dir = GoUp;
+					GoDirection (code, GoUp);
 					break;
 				case XBGK_GO_DOWN:
 					Player_ActivateBot (ps, XBFalse);
-					actionTable[code]->dir = GoDown;
+					GoDirection (code, GoDown);
 					break;
 				case XBGK_GO_LEFT:
 					Player_ActivateBot (ps, XBFalse);
-					actionTable[code]->dir = GoLeft;
+					GoDirection (code, GoLeft);
 					break;
 				case XBGK_GO_RIGHT:
 					Player_ActivateBot (ps, XBFalse);
-					actionTable[code]->dir = GoRight;
+					GoDirection (code, GoRight);
 					break;
 				case XBGK_BOMB:
 					Player_ActivateBot (ps, XBFalse);
@@ -297,18 +341,24 @@ GameEvent (XBEventCode waitCode, XBEventData * data)
 					break;
 				case XBGK_STOP_ALL:
 					Player_ActivateBot (ps, XBFalse);
-					if (useStopKey[code]) {
-						actionTable[code]->dir = GoStop;
-					}
+					memset (heldDir[code], 0, sizeof (heldDir[code]));
+					actionTable[code]->dir = GoStop;
 					break;
 				case XBGK_STOP_UP:
+					Player_ActivateBot (ps, XBFalse);
+					StopDirection (code, GoUp);
+					break;
 				case XBGK_STOP_DOWN:
+					Player_ActivateBot (ps, XBFalse);
+					StopDirection (code, GoDown);
+					break;
 				case XBGK_STOP_LEFT:
+					Player_ActivateBot (ps, XBFalse);
+					StopDirection (code, GoLeft);
+					break;
 				case XBGK_STOP_RIGHT:
 					Player_ActivateBot (ps, XBFalse);
-					if (!useStopKey[code]) {
-						actionTable[code]->dir = GoStop;
-					}
+					StopDirection (code, GoRight);
 					break;
 				}
 			}
@@ -519,6 +569,8 @@ GameEvalAction (int numPlayer, PlayerAction * playerAction)
 void
 LevelBegin (const char *name)
 {
+	/* forget keys held in the last level */
+	memset (heldDir, 0, sizeof (heldDir));
 	/* Set status bar to new level */
 	ResetStatusBar (player_stat, name, XBTrue);
 	/* Show welcome message */

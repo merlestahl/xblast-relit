@@ -76,15 +76,15 @@ SetDefaultLeftKeyboard (CFGControlKeyboard * cfg)
 {
 	assert (NULL != cfg);
 
-	cfg->keyUp = GUI_StringToAtom ("T");
-	cfg->keyLeft = GUI_StringToAtom ("F");
-	cfg->keyDown = GUI_StringToAtom ("B");
-	cfg->keyRight = GUI_StringToAtom ("H");
-	cfg->keyStop = GUI_StringToAtom ("G");
+	cfg->keyUp = GUI_StringToAtom ("W");
+	cfg->keyLeft = GUI_StringToAtom ("A");
+	cfg->keyDown = GUI_StringToAtom ("S");
+	cfg->keyRight = GUI_StringToAtom ("D");
+	cfg->keyStop = GUI_StringToAtom ("E");
 	cfg->keyBomb = GUI_StringToAtom ("space");
 	cfg->keySpecial = GUI_StringToAtom ("Tab");
 	cfg->keyPause = GUI_StringToAtom ("P");
-	cfg->keyAbort = GUI_StringToAtom ("A");
+	cfg->keyAbort = GUI_StringToAtom ("F10");
 	cfg->keyAbortCancel = GUI_StringToAtom ("Z");
 	/* Skywalker */
 	cfg->keyLaola = GUI_StringToAtom ("1");
@@ -105,16 +105,16 @@ SetDefaultRightKeyboard (CFGControlKeyboard * cfg)
 {
 	assert (NULL != cfg);
 
-	cfg->keyUp = GUI_StringToAtom ("KP_8");
-	cfg->keyLeft = GUI_StringToAtom ("KP_4");
-	cfg->keyDown = GUI_StringToAtom ("KP_2");
-	cfg->keyRight = GUI_StringToAtom ("KP_6");
-	cfg->keyStop = GUI_StringToAtom ("KP_5");
-	cfg->keyBomb = GUI_StringToAtom ("KP_0");
-	cfg->keySpecial = GUI_StringToAtom ("Return");
-	cfg->keyPause = GUI_StringToAtom ("KP_Subtract");
-	cfg->keyAbort = GUI_StringToAtom ("KP_Multiply");
-	cfg->keyAbortCancel = GUI_StringToAtom ("KP_Divide");
+	cfg->keyUp = GUI_StringToAtom ("Up");
+	cfg->keyLeft = GUI_StringToAtom ("Left");
+	cfg->keyDown = GUI_StringToAtom ("Down");
+	cfg->keyRight = GUI_StringToAtom ("Right");
+	cfg->keyStop = GUI_StringToAtom ("Control_R");
+	cfg->keyBomb = GUI_StringToAtom ("Return");
+	cfg->keySpecial = GUI_StringToAtom ("Shift_R");
+	cfg->keyPause = GUI_StringToAtom ("F12");
+	cfg->keyAbort = GUI_StringToAtom ("F11");
+	cfg->keyAbortCancel = GUI_StringToAtom ("BackSpace");
 	/* Skywalker */
 	cfg->keyLaola = GUI_StringToAtom ("F3");
 	cfg->keyLooser = GUI_StringToAtom ("F4");
