@@ -1,0 +1,60 @@
+# Build, test and install the game on the systems it is made for.
+name: Build
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "debian:13"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.system }}
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates git libsdl2-dev pkg-config
+      - uses: actions/checkout@v4
+      - run: make test
+      - name: Build and install the package
+        run: |
+          make deb
+          apt-get install -y ./build/*.deb
+      - name: Start the installed game
+        run: sh packaging/smoke-test.sh /usr/games/xblast-relit
+      # the package from the oldest system works on all newer ones
+      - if: matrix.system == 'ubuntu:22.04'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: build/*.deb
+
+  rpm:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["fedora:43", "fedora:44"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.system }}
+    steps:
+      - name: Install tools
+        run: dnf install -y --setopt=install_weak_deps=False diffutils gcc git make rpm-build SDL2-devel
+      - uses: actions/checkout@v4
+      - run: make test
+      - name: Build and install the package
+        run: |
+          make rpm
+          dnf install -y build/x86_64/*.rpm
+      - name: Start the installed game
+        run: sh packaging/smoke-test.sh /usr/bin/xblast-relit
+      - if: matrix.system == 'fedora:43'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: build/x86_64/*.rpm
