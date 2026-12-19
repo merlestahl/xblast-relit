@@ -736,6 +736,22 @@ StoreDefaultLocalGame (void)
 }								/* StoreDefaultLocalGame */
 
 /*
+ * the same for one player in a network game
+ */
+static void
+StoreDefaultNetworkGame (XBAtom atom, const char *player)
+{
+	CFGGame game = defaultGame;
+
+	game.players.num = 1;
+	game.players.player[0] = GUI_StringToAtom (player);
+	game.players.control[0] = XBPC_RightKeyboard;
+	game.players.host[0] = XBPH_Local;
+	game.players.team[0] = XBPT_None;
+	StoreGame (CT_Local, atom, &game);
+}								/* StoreDefaultNetworkGame */
+
+/*
  * load game config from file
  */
 void
@@ -755,8 +771,8 @@ LoadGameConfig (void)
 	/* set default values */
 	DefaultPlayerData ();
 	StoreDefaultLocalGame ();
-	StoreGame (CT_Local, atomServer, &defaultGame);
-	StoreGame (CT_Local, atomClient, &defaultGame);
+	StoreDefaultNetworkGame (atomServer, "Alex");
+	StoreDefaultNetworkGame (atomClient, "Olaf");
 	/* and save it */
 	DB_Store (dbLocal);
 }								/* LoadGameConfig */
