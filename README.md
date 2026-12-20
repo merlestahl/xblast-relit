@@ -20,6 +20,27 @@ bots. The game is built, installed and tested automatically on Ubuntu 22.04 and
 
 ## Install
 
+Download the package for your system from the
+[latest release](https://github.com/merlestahl/xblast-relit/releases/latest), open a
+terminal in the download folder and install it.
+
+On Ubuntu 22.04, Debian 12 or newer, with the `.deb` file:
+
+```bash
+sudo apt install ./xblast-relit_*.deb
+```
+
+On Fedora 43 or newer, with the `.rpm` file:
+
+```bash
+sudo dnf install ./xblast-relit-*.rpm
+```
+
+**XBlast Relit** is then in the menu with the other applications. The packages are
+for 64-bit Intel and AMD computers.
+
+### Build it yourself
+
 On Ubuntu and Debian:
 
 ```bash
@@ -40,9 +61,8 @@ make rpm
 sudo dnf install ./build/x86_64/xblast-relit-*.rpm
 ```
 
-**XBlast Relit** is then in the menu with the other applications. The package in
-`build/` can be copied to other computers with the same or a newer system; they
-do not need the tools in the first line.
+The package in `build/` can be copied to other computers with the same or a newer
+system; they do not need the tools in the first line.
 
 To try the game without installing it, use `make run`.
 
