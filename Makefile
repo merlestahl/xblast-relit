@@ -17,7 +17,7 @@ DATA     := $(abspath $(BUILD))/data
 # where the finished game looks for its files
 GAMEDATA ?= $(DATA)
 BIN      := $(BUILD)/xblast
-VERSION  := 0.9.0
+VERSION  := 0.9.1
 
 CC       ?= gcc
 CFLAGS   ?= -O2 -g
