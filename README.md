@@ -72,7 +72,8 @@ In the menus, move with the arrow keys and choose with Return or Space. Alex and
 Olaf are already set up to share one keyboard, so **Start Local Game** and
 **Start** are enough for a first match.
 
-The window can have any size. Alt+Return switches to fullscreen and back.
+The window can have any size. Alt+Return switches to fullscreen and back. The sound
+is off at first; to turn it on, choose **Waveout** under **Options → Sound**.
 Settings are stored in `~/.xblast-relit`.
 
 | Default keys | Left Keyboard | Right Keyboard |
