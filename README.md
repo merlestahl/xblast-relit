@@ -13,7 +13,7 @@ Download the package for your system from the
 [latest release](https://github.com/merlestahl/xblast-relit/releases/latest), open a
 terminal in the download folder and install it.
 
-On Ubuntu 22.04 to 26.04 or newer, or Debian 12 or newer, with the `.deb` file:
+On Ubuntu 22.04, Debian 12 or newer, with the `.deb` file:
 
 ```bash
 sudo apt install ./xblast-relit_*.deb
