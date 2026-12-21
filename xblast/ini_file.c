@@ -504,14 +504,15 @@ DBSection *
 DB_CreateSection (DBRoot * db, XBAtom atom)
 {
 	DBSection *section;
+	DBSection **end;
 
 	/* create new data structure */
 	assert (NULL != db);
 	assert (ATOM_INVALID != atom);
 	/* try to find section first */
-	for (section = db->section; section != NULL; section = section->next) {
-		if (section->atom == atom) {
-			return section;
+	for (end = &db->section; *end != NULL; end = &(*end)->next) {
+		if ((*end)->atom == atom) {
+			return *end;
 		}
 	}
 	/* create new section */
@@ -520,9 +521,8 @@ DB_CreateSection (DBRoot * db, XBAtom atom)
 	assert (NULL != section);
 	section->atom = atom;
 	section->changed = XBTrue;
-	/* store in database */
-	section->next = db->section;
-	db->section = section;
+	/* store at the end, so that sections keep the order of the file */
+	*end = section;
 	/* that´s all */
 	return section;
 }								/* DB_CreateSection */
