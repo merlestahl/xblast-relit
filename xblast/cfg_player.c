@@ -27,9 +27,40 @@
  * global variables
  */
 static const char *defaultShape[NUM_DEFAULT_PLAYERS] = {
+	"mecha", "wusel", "felix", "jedi", "kenny", "girl",
 	"normal", "normal", "normal", "fat", "girl", "tall", "mecha"
 };
 static CFGPlayerGraphics defaultPlayerGraphics[NUM_DEFAULT_PLAYERS] = {
+	{
+	 ATOM_INVALID,
+	 COLOR_ORANGE_RED, COLOR_LIGHT_SALMON, SET_COLOR (24, 8, 0), COLOR_BLACK,
+	 COLOR_ORANGE_RED, SET_COLOR (0, 6, 10), COLOR_WHITE,
+	 },
+	{
+	 ATOM_INVALID,
+	 SET_COLOR (0, 31, 31), COLOR_LIGHT_SALMON, SET_COLOR (0, 15, 15), SET_COLOR (15, 0, 15),
+	 SET_COLOR (15, 15, 0), SET_COLOR (0, 15, 31), COLOR_WHITE,
+	 },
+	{
+	 ATOM_INVALID,
+	 SET_COLOR (17, 0, 0), COLOR_LIGHT_SALMON, SET_COLOR (17, 0, 0), SET_COLOR (17, 0, 0),
+	 SET_COLOR (27, 2, 7), SET_COLOR (15, 15, 15), COLOR_WHITE,
+	 },
+	{
+	 ATOM_INVALID,
+	 SET_COLOR (6, 6, 6), COLOR_LIGHT_SALMON, COLOR_BLACK, COLOR_BLACK,
+	 SET_COLOR (7, 5, 3), SET_COLOR (14, 8, 3), COLOR_WHITE,
+	 },
+	{
+	 ATOM_INVALID,
+	 SET_COLOR (6, 25, 6), COLOR_LIGHT_SALMON, SET_COLOR (15, 0, 0), SET_COLOR (0, 0, 15),
+	 SET_COLOR (31, 15, 15), COLOR_RED, COLOR_WHITE,
+	 },
+	{
+	 ATOM_INVALID,
+	 SET_COLOR (31, 13, 22), COLOR_LIGHT_SALMON, SET_COLOR (31, 0, 16), COLOR_DEEP_PINK,
+	 SET_COLOR (27, 14, 18), SET_COLOR (31, 0, 16), COLOR_WHITE,
+	 },
 	{
 	 ATOM_INVALID,
 	 COLOR_TURQUOISE, COLOR_LIGHT_SALMON, COLOR_WHITE, COLOR_GRAY_75,
@@ -91,8 +122,53 @@ static CFGPlayerID newID = {
 	-1, NULL
 };
 
+/* messages for default players */
+static const CFGPlayerMessages defaultMessages[NUM_DEFAULT_PLAYERS] = {
+	{
+	 .msgWelcome = "Moin Moin",
+	 .msgWinLevel = "*leans forward in concentration*",
+	 .msgWinGame = "*takes picture*",
+	 .msgLoseLevel = "Hrmpf",
+	 },
+	{
+	 .msgWelcome = "HAAALLOO MUCKIS",
+	 .msgWinGame = "Huch, schon gewonnen",
+	 .msgLoseLife = "Och Schaaatz",
+	 .msgLoseLevel = "Papa ist am gewinnen",
+	 .msgLaola = "WUUUUUUUH",
+	 },
+	{
+	 .msgWelcome = "Naaa",
+	 .msgWinLevel = "wupp wupp",
+	 .msgWinGame = "wupp wupp wupp",
+	 .msgLoseLevel = "*raises eyebrow*",
+	 },
+	{
+	 .msgWelcome = "Moin",
+	 .msgWinLevel = "wichtig!",
+	 .msgWinGame = "never in doubt",
+	 .msgLoseLevel = "RNG carried",
+	 .msgLoser = "unverdient",
+	 },
+	{
+	 .msgWelcome = "Servus",
+	 .msgWinLevel = "Das ist doch top.",
+	 .msgWinGame = "GG EZ",
+	 .msgLoseLevel = "Och Mensch.",
+	 },
+	{
+	 .msgWelcome = "Halli Halloooo",
+	 },
+};
+
 /* names for default players */
 static const char *defaultName[NUM_DEFAULT_PLAYERS] = {
+	"Karsten",
+	"Tanja",
+	"Merle",
+	"Yannik",
+	"Konni",
+	"Rosalinda",
 	"Olli",
 	"Norbert",
 	"Rodi",
@@ -101,6 +177,9 @@ static const char *defaultName[NUM_DEFAULT_PLAYERS] = {
 	"Olaf",
 	"StupidBot",
 };
+
+/* the default player who plays all bots */
+#define DEFAULT_BOT 5
 
 
 /*
@@ -431,13 +510,36 @@ RetrievePlayer (CFGType cfgType, XBAtom atom, XBColor color, CFGPlayer * cfg)
 }								/* RetrievePlayer */
 
 /*
+ * store one of the default players
+ */
+static void
+StoreDefaultPlayer (int i)
+{
+	XBAtom atom = GUI_StringToAtom (defaultName[i]);
+
+	StorePlayerName (CT_Local, atom, defaultName[i]);
+	StorePlayerGraphics (CT_Local, atom, DefaultPlayerGraphics (i));
+	StorePlayerMisc (CT_Local, atom, &newMisc);
+	StorePlayerMessages (CT_Local, atom, defaultMessages + i);
+	StorePlayerID (CT_Local, atom, &newID);
+}								/* StoreDefaultPlayer */
+
+/*
+ * name of the player who plays all bots
+ */
+const char *
+GetBotName (void)
+{
+	return defaultName[DEFAULT_BOT];
+}								/* GetBotName */
+
+/*
  * init and load player config
  */
 void
 LoadPlayerConfig (void)
 {
 	int i;
-	XBAtom atom;
 
 	/* set default values */
 	newGfx.shape = GUI_StringToAtom ("normal");
@@ -449,17 +551,17 @@ LoadPlayerConfig (void)
 	assert (dbLocal != NULL);
 	Dbg_Config ("loading local player configs\n");
 	if (DB_Load (dbLocal)) {
+		/* games with bots need their player, also in older configs */
+		if (NULL == DB_GetSection (dbLocal, GUI_StringToAtom (GetBotName ()))) {
+			StoreDefaultPlayer (DEFAULT_BOT);
+			DB_Store (dbLocal);
+		}
 		return;
 	}
 	Dbg_Config ("failed to load player config, setting defaults\n");
 	/* set some useful default values */
 	for (i = 0; i < NUM_DEFAULT_PLAYERS; i++) {
-		atom = GUI_StringToAtom (defaultName[i]);
-		StorePlayerName (CT_Local, atom, defaultName[i]);
-		StorePlayerGraphics (CT_Local, atom, DefaultPlayerGraphics (i));
-		StorePlayerMisc (CT_Local, atom, &newMisc);
-		StorePlayerMessages (CT_Local, atom, &newMsg);
-		StorePlayerID (CT_Local, atom, &newID);
+		StoreDefaultPlayer (i);
 	}
 	DB_Store (dbLocal);
 }								/* InitPlayerConfig */

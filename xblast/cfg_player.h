@@ -27,7 +27,7 @@
  * macros
  */
 #define NUM_PLAYER_COLORS   7
-#define NUM_DEFAULT_PLAYERS 7
+#define NUM_DEFAULT_PLAYERS 13
 
 /*
  * type definitions
@@ -150,6 +150,7 @@ extern void StorePlayerID (CFGType cfgType, XBAtom atom, const CFGPlayerID *);
  * global variables
  */
 extern const CFGPlayerGraphics *DefaultPlayerGraphics (size_t);
+extern const char *GetBotName (void);
 #endif
 /*
  * end of file cfg_player.h
