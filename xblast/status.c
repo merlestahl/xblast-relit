@@ -69,8 +69,9 @@ static int chat_delay[MAX_MSG + 1] = {
 static int numMsg = 0;
 static int firstMsg;
 static const char *msgQueue[MAX_MSG];
+/* frames a message stays, by the number of messages waiting */
 static const int msgDelay[MAX_MSG + 1] = {
-	-1, 50, 40, 20, 12, 7, 7, 7, 7
+	-1, 75, 60, 40, 30, 20, 15, 12, 12
 };
 
 /* status board text box */
