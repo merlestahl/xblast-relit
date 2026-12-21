@@ -5,5 +5,6 @@
 #define XBLAST_GREETING_H
 
 extern const char *GetGreeting (void);
+extern XBBool IsChristmasTime (void);
 
 #endif

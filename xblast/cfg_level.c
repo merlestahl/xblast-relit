@@ -75,6 +75,7 @@ static unsigned gameMode = 0;
 static XBBool randomOrder = XBFalse;
 static int levelOrder = 0;
 static XBBool allLevels = XBTrue;
+static XBBool firstLevel = XBFalse;
 static int indexSorted = 0;
 static int indexShuffled = 0;
 static int indexTime = 0;
@@ -825,9 +826,67 @@ InitLevels (const CFGGame * cfgGame)
 	indexShuffled = GetLastIndexShuffled ();
 	indexTime = GetLastIndexTime ();
 	ReshuffleLevels ();
+	firstLevel = XBTrue;
 
 	return (numSelected != 0);
 }								/* InitLevels */
+
+/*
+ * around Christmas the Stahlis' level starts every game,
+ * and the other Christmas levels come up in about one of four levels
+ */
+#define CHRISTMAS_CHANCE 4
+static const char *christmasFirst = "stahlis";
+static const char *christmasLevel[] = {
+	"Xmas", "christmas1999", "voidnightmare",
+};
+
+/*
+ * whether a level can be played in this game
+ */
+static XBBool
+LevelFits (XBAtom atom)
+{
+	return NULL != DB_GetSection (dbLevel, atom)
+		&& gameMode == (gameMode & GetLevelGameMode (atom))
+		&& (allLevels || GetLevelSelected (atom));
+}								/* LevelFits */
+
+/*
+ * get a Christmas level, or ATOM_INVALID for the usual order
+ */
+static XBAtom
+GetChristmasLevel (void)
+{
+	XBAtom fits[sizeof (christmasLevel) / sizeof (christmasLevel[0])];
+	XBAtom atom;
+	size_t i;
+	int num = 0;
+
+	if (!IsChristmasTime ()) {
+		return ATOM_INVALID;
+	}
+	if (firstLevel) {
+		firstLevel = XBFalse;
+		atom = GUI_StringToAtom (christmasFirst);
+		if (LevelFits (atom)) {
+			return atom;
+		}
+	}
+	if (0 != OtherRandomNumber (CHRISTMAS_CHANCE)) {
+		return ATOM_INVALID;
+	}
+	for (i = 0; i < sizeof (christmasLevel) / sizeof (christmasLevel[0]); i++) {
+		atom = GUI_StringToAtom (christmasLevel[i]);
+		if (LevelFits (atom)) {
+			fits[num++] = atom;
+		}
+	}
+	if (0 == num) {
+		return ATOM_INVALID;
+	}
+	return fits[OtherRandomNumber (num)];
+}								/* GetChristmasLevel */
 
 /*
  * get next level to play
@@ -835,6 +894,12 @@ InitLevels (const CFGGame * cfgGame)
 XBAtom
 GetNextLevel (void)
 {
+	XBAtom atom = GetChristmasLevel ();
+
+	if (ATOM_INVALID != atom) {
+		Dbg_Level ("get next level: Christmas\n");
+		return atom;
+	}
 	if (levelOrder == 2) {		// LRF
 		Dbg_Level ("get next level: shuffled\n");
 		return GetNextLevelFromTable (shuffledTable, &indexShuffled, atomLevelShuffled,
