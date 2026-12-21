@@ -59,6 +59,8 @@ static BMSpriteAnimation playerAnime[ANIME_LENGTH] = {
 /* team data */
 static int teamMode = 0;
 static MENU_ID teamItem[MAX_HOSTS][NUM_LOCAL_PLAYER];
+/* whether the players of the match are shown, not a single one */
+static XBBool showLineup = XBTrue;
 /* network games */
 static const XBNetworkGame *networkGame[NUM_SEARCH_ROWS];
 static XBNetworkGame **networkGamehis = NULL;
@@ -378,6 +380,39 @@ CreatePlayerItems (void)
 }								/* CreatePlayerItems */
 
 /*
+ * show the players of the match: real players first, then bots for the free places
+ */
+static void
+ShowLineup (void)
+{
+	CFGGamePlayers cfg;
+	unsigned id, pl, num = 0;
+	int bots;
+
+	memset (pPlayerGfx, 0, sizeof (pPlayerGfx));
+	for (bots = 0; bots < 2; bots++) {
+		for (id = 0; id < MAX_HOSTS; id++) {
+			if (!RetrieveGamePlayers (CT_Remote, LOCALGAMECONFIG (id), &cfg)) {
+				continue;
+			}
+			for (pl = 0; pl < cfg.num && pl < NUM_LOCAL_PLAYER; pl++) {
+				switch (Network_GetTeamState (id, pl)) {
+				case XBTS_Invalid:
+				case XBTS_Out:
+					continue;
+				default:
+					break;
+				}
+				if (playerValid[id][pl] && bots == (XBPC_Bot == cfg.control[pl])
+					&& num < NUM_LOCAL_PLAYER && num < (unsigned)GetMaxPlayers ()) {
+					pPlayerGfx[num++] = &playerGfx[id][pl];
+				}
+			}
+		}
+	}
+}								/* ShowLineup */
+
+/*
  * team focus handler - focus changed to id(player)
  */
 static void
@@ -385,6 +420,7 @@ TeamFocus (unsigned id, unsigned player)
 {
 	assert (id < MAX_HOSTS);
 	assert (player < NUM_LOCAL_PLAYER);
+	showLineup = XBFalse;
 	memset (pPlayerGfx, 0, sizeof (pPlayerGfx));
 	UpdatePlayerDisplay (id, player);
 }								/* TeamFocus */
@@ -450,13 +486,9 @@ if(GetMaxPlayers()!=6){
 static void
 HostFocus (unsigned id)
 {
-	/* show players on host */
-	unsigned player;
 	assert (id < MAX_HOSTS);
-	memset (pPlayerGfx, 0, sizeof (pPlayerGfx));
-	for (player = 0; player < NUM_LOCAL_PLAYER; player++) {
-		UpdatePlayerDisplay (id, player);
-	}
+	showLineup = XBTrue;
+	ShowLineup ();
 }								/* HostFocus */
 
 
@@ -743,6 +775,10 @@ PollServerWaitMenu (void *par)
 			break;
 		}
 	}
+	/* players may have joined, left or changed */
+	if (showLineup) {
+		ShowLineup ();
+	}
 }								/* PollNetwork */
 
 /*
@@ -755,6 +791,7 @@ ServerInit (void)
 	CFGGamePlayers cfgGame;
 	CFGGameSetup cfgSetup;
 	/* clear all data */
+	showLineup = XBTrue;
 	memset (hostName, 0, sizeof (hostName));
 	memset (hostComplete, 0, sizeof (hostComplete));
 	memset (playerValid, 0, sizeof (playerValid));
@@ -1018,6 +1055,10 @@ PollClientWaitMenu (void *par)
 			break;
 		}
 	}
+	/* players may have joined, left or changed */
+	if (showLineup) {
+		ShowLineup ();
+	}
 }								/* PollNetwork */
 
 /*
@@ -1027,6 +1068,7 @@ static void
 ClientInit (void)
 {
 	/* clear all data */
+	showLineup = XBTrue;
 	memset (hostName, 0, sizeof (hostName));
 	memset (hostComplete, 0, sizeof (hostComplete));
 	memset (playerValid, 0, sizeof (playerValid));
