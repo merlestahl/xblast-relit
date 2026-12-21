@@ -202,6 +202,9 @@ DoIntro (void)
 	/* clear pixmap with default bitmap */
 	GUI_ClearPixmap ();
 	/* standard init text */
+	if (NULL != GetGreeting ()) {
+		introBox[0].text = GetGreeting ();
+	}
 	DrawIntroTextBoxes (introBox);
 	/* Flush graphics */
 	GUI_FlushPixmap (0);
