@@ -206,6 +206,8 @@ With two computers in the same Wi-Fi
 - Some of the original levels have crude names or hints. They are kept as they
   were; an option to hide them would be nice.
 - Rename levels and characters.
+- More victory messages. So far the game shows "CONGRATULATIONS!" after every match,
+  unless a player has set a message of their own under **Options → Players**.
 - Improve the icon. The first one is put together from pictures of the game.
 - Put the game in the App Center of Ubuntu.
 - Menus in German and French. Unfinished translations are in the history, in
