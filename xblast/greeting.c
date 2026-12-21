@@ -17,7 +17,7 @@ typedef struct
 static const Greeting greeting[] = {
 	{2, 6, 8, "Happy Birthday, Papa!"},
 	{9, 6, 8, "Happy Birthday, Mama!"},
-	{12, 24, 30, "Frohe Weihnachten, Mama und Papa!"},
+	{12, 20, 30, "Frohe Weihnachten, Mama und Papa!"},
 	{0, 0, 0, NULL},
 };
 
