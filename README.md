@@ -68,8 +68,8 @@ To try the game without installing it, use `make run`.
 
 ## Play
 
-In the menus, move with the arrow keys and choose with Return or Space. Alex and
-Olaf are already set up to share one keyboard, so **Start Local Game** and
+In the menus, move with the arrow keys and choose with Return or Space. Karsten
+and Tanja are already set up to share one keyboard, so **Start Local Game** and
 **Start** are enough for a first match.
 
 The window can have any size. Alt+Return switches to fullscreen and back. The sound

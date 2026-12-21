@@ -719,9 +719,9 @@ StoreDefaultLocalGame (void)
 	CFGGame game = defaultGame;
 
 	game.players.num = 2;
-	game.players.player[0] = GUI_StringToAtom ("Alex");
+	game.players.player[0] = GUI_StringToAtom ("Karsten");
 	game.players.control[0] = XBPC_RightKeyboard;
-	game.players.player[1] = GUI_StringToAtom ("Olaf");
+	game.players.player[1] = GUI_StringToAtom ("Tanja");
 	game.players.control[1] = XBPC_LeftKeyboard;
 	game.players.host[0] = game.players.host[1] = XBPH_Local;
 	game.players.team[0] = game.players.team[1] = XBPT_None;
@@ -764,8 +764,8 @@ LoadGameConfig (void)
 	/* set default values */
 	DefaultPlayerData ();
 	StoreDefaultLocalGame ();
-	StoreDefaultNetworkGame (atomServer, "Alex");
-	StoreDefaultNetworkGame (atomClient, "Olaf");
+	StoreDefaultNetworkGame (atomServer, "Karsten");
+	StoreDefaultNetworkGame (atomClient, "Tanja");
 	/* and save it */
 	DB_Store (dbLocal);
 }								/* LoadGameConfig */
