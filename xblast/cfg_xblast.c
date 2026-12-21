@@ -30,9 +30,9 @@
 /* config database */
 static DBRoot *db = NULL;
 
-/* default sound */
+/* default sound, off until it is chosen in the menu */
 static const CFGSoundSetup defaultSoundSetup = {
-	XBSM_Waveout, XBTrue,
+	XBSM_None, XBTrue,
 };
 
 /* conversion tables for sound mode (alphanumeric sort by key) */

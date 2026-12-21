@@ -9,6 +9,10 @@ SDL_VIDEODRIVER=dummy
 SDL_AUDIODRIVER=dummy
 export HOME SDL_VIDEODRIVER SDL_AUDIODRIVER
 
+# the sound is off by default, but its files should be checked as well
+mkdir -p "$HOME/.xblast-relit/config"
+printf '[sound]\nmode=Waveout\n' > "$HOME/.xblast-relit/config/xblast.cfg"
+
 cd /
 timeout 20 "$GAME" --check > "$HOME/output" 2>&1
 RESULT=$?
