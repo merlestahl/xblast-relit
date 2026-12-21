@@ -1,5 +1,7 @@
 # XBlast Relit
 
+![XBlast Relit: six players standing on a wall above the title](docs/banner.png)
+
 **The fuse is lit again.** XBlast is a classic multiplayer bomb-laying game for
 Linux, inspired by Bomberman (Dynablaster). It was created by Oliver Vogel in
 1993, and development stopped around 2009. This project brings it back to life
