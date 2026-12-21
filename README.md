@@ -1,22 +1,11 @@
 # XBlast Relit
 
+![XBlast Relit: six players standing on a wall above the title](docs/banner.png)
+
 **The fuse is lit again.** XBlast is a classic multiplayer bomb-laying game for
 Linux, inspired by Bomberman (Dynablaster). It was created by Oliver Vogel in
 1993, and development stopped around 2009. This project brings it back to life
 on current Linux systems, and keeps the original look.
-
-## Status
-
-Local and network matches work, with sound and gamepads, for up to six players and
-bots. The game is built, installed and tested automatically on Ubuntu 22.04 and
-24.04, Debian 12 and 13, and Fedora 43 and 44. A few things are still to be
-[tested by hand](#tests-by-hand).
-
-- [x] Build with a current compiler
-- [x] Automatic tests that the game rules stay the same
-- [x] New SDL2 front end: resizable window, fullscreen, sound, Wayland
-- [x] Easy play on the same Wi-Fi/LAN
-- [x] Packages for Ubuntu, Debian and Fedora
 
 ## Install
 
@@ -167,52 +156,6 @@ check the differences and copy `build/replay.txt` to `tests/expected.txt`.
 
 More rounds can be recorded with `build/xblast-replay record`, or in the game
 with the option "Record Demo".
-
-### Tests by hand
-
-These things need real computers and real players. The ticked ones have been tried:
-
-Installing
-
-- [x] Install the package on Ubuntu and start the game from the application menu.
-      The icon is shown there and in the dock.
-- [x] The same on Fedora.
-
-At one computer
-
-- [x] Sound and music come out of the loudspeakers without crackling. If it is
-      silent, choose **Waveout** under **Options → Sound**.
-- [x] Two players at one keyboard can move and drop bombs at the same time.
-- [ ] A gamepad works, also when it is plugged in while the game is running.
-- [x] Alt+Return switches to fullscreen and back, and the picture stays sharp and
-      complete.
-
-With two computers in the same Wi-Fi
-
-- [x] **Search LAN** shows the game of the other computer.
-- [x] **Connect ...** with the IP address works as well.
-- [x] A whole match up to the winner runs smoothly, and both screens always show the
-      same.
-- [x] It also works the other way round, with the other computer as host.
-- [ ] Ubuntu and Fedora can play against each other.
-- [ ] Two players at one computer can play against the other computer.
-- [ ] Close the game of a guest during a match with three players: the others can
-      play on.
-- [ ] Close the game of the host during a match: the guest returns to the menu and
-      sees a message.
-- [ ] If a VPN is in use: searching and joining work while it is connected.
-
-## Ideas for later
-
-- Some of the original levels have crude names or hints. They are kept as they
-  were; an option to hide them would be nice.
-- Rename levels and characters.
-- More victory messages. So far the game shows "CONGRATULATIONS!" after every match,
-  unless a player has set a message of their own under **Options → Players**.
-- Improve the icon. The first one is put together from pictures of the game.
-- Put the game in the App Center of Ubuntu.
-- Menus in German and French. Unfinished translations are in the history, in
-  `xblast/po` at the tag `original-2009`.
 
 ## Credits and license
 
