@@ -150,6 +150,7 @@ extern void StorePlayerID (CFGType cfgType, XBAtom atom, const CFGPlayerID *);
  * global variables
  */
 extern const CFGPlayerGraphics *DefaultPlayerGraphics (size_t);
+extern const char *GetBotName (void);
 #endif
 /*
  * end of file cfg_player.h

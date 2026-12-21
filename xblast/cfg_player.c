@@ -178,6 +178,9 @@ static const char *defaultName[NUM_DEFAULT_PLAYERS] = {
 	"StupidBot",
 };
 
+/* the default player who plays all bots */
+#define DEFAULT_BOT 5
+
 
 /*
  * convert type to database
@@ -507,13 +510,36 @@ RetrievePlayer (CFGType cfgType, XBAtom atom, XBColor color, CFGPlayer * cfg)
 }								/* RetrievePlayer */
 
 /*
+ * store one of the default players
+ */
+static void
+StoreDefaultPlayer (int i)
+{
+	XBAtom atom = GUI_StringToAtom (defaultName[i]);
+
+	StorePlayerName (CT_Local, atom, defaultName[i]);
+	StorePlayerGraphics (CT_Local, atom, DefaultPlayerGraphics (i));
+	StorePlayerMisc (CT_Local, atom, &newMisc);
+	StorePlayerMessages (CT_Local, atom, defaultMessages + i);
+	StorePlayerID (CT_Local, atom, &newID);
+}								/* StoreDefaultPlayer */
+
+/*
+ * name of the player who plays all bots
+ */
+const char *
+GetBotName (void)
+{
+	return defaultName[DEFAULT_BOT];
+}								/* GetBotName */
+
+/*
  * init and load player config
  */
 void
 LoadPlayerConfig (void)
 {
 	int i;
-	XBAtom atom;
 
 	/* set default values */
 	newGfx.shape = GUI_StringToAtom ("normal");
@@ -525,17 +551,17 @@ LoadPlayerConfig (void)
 	assert (dbLocal != NULL);
 	Dbg_Config ("loading local player configs\n");
 	if (DB_Load (dbLocal)) {
+		/* games with bots need their player, also in older configs */
+		if (NULL == DB_GetSection (dbLocal, GUI_StringToAtom (GetBotName ()))) {
+			StoreDefaultPlayer (DEFAULT_BOT);
+			DB_Store (dbLocal);
+		}
 		return;
 	}
 	Dbg_Config ("failed to load player config, setting defaults\n");
 	/* set some useful default values */
 	for (i = 0; i < NUM_DEFAULT_PLAYERS; i++) {
-		atom = GUI_StringToAtom (defaultName[i]);
-		StorePlayerName (CT_Local, atom, defaultName[i]);
-		StorePlayerGraphics (CT_Local, atom, DefaultPlayerGraphics (i));
-		StorePlayerMisc (CT_Local, atom, &newMisc);
-		StorePlayerMessages (CT_Local, atom, defaultMessages + i);
-		StorePlayerID (CT_Local, atom, &newID);
+		StoreDefaultPlayer (i);
 	}
 	DB_Store (dbLocal);
 }								/* InitPlayerConfig */

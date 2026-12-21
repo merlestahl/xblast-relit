@@ -277,7 +277,7 @@ StoreGameConfig (XBAtom atom)
 		num_bots = gameSetup.maxBots;
 
 	for (i=j; i < j+num_bots; i++) {
-		gamePlayers.player[i] = GUI_StringToAtom ("StupidBot");
+		gamePlayers.player[i] = GUI_StringToAtom (GetBotName ());
 		gamePlayers.control[i] = XBPC_Bot;
 		gamePlayers.host[i] = XBPH_Local;
 		gamePlayers.team[i] = XBPT_None;
