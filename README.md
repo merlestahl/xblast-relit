@@ -81,12 +81,6 @@ Players stop when you release the key. For the classic feel, where players keep
 walking until you press Stop, turn on **Use stop key** for a player under
 **Options → Players**. Keys can be changed under **Options → Controls**.
 
-Each player can have their own messages under **Options → Players**. They appear
-for a moment in the middle of the bar at the bottom: a welcome at the start of a
-level, a message when the player wins or loses a level or a life, and a gloat
-when someone else is hit. Cheer and Loser show the player's message for these
-keys. The message for winning the whole match is shown on the final screen.
-
 Up to four gamepads can be plugged in at any time. Move with the cross or the left
 stick, A drops a bomb, B, X or Y use the special, and Start pauses. Choose who
 plays with which gamepad in the menu before a match.
