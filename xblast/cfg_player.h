@@ -27,7 +27,7 @@
  * macros
  */
 #define NUM_PLAYER_COLORS   7
-#define NUM_DEFAULT_PLAYERS 7
+#define NUM_DEFAULT_PLAYERS 13
 
 /*
  * type definitions
