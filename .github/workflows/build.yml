@@ -47,6 +47,27 @@ jobs:
           name: deb
           path: build/*.deb
 
+  # the package for download comes from the oldest system: try it on the newer ones
+  deb-newer:
+    needs: deb
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["ubuntu:24.04", "ubuntu:26.04", "ubuntu:26.10", "debian:13"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: deb
+      - name: Install the package
+        run: |
+          apt-get update
+          apt-get install -y ./xblast-relit_*.deb
+      - name: Start the installed game
+        run: sh packaging/smoke-test.sh /usr/games/xblast-relit
+
   rpm:
     strategy:
       fail-fast: false
