@@ -131,6 +131,9 @@ CreateMainMenu (void *par)
 						  CreateOptionsMenu, NULL);
 	(void)MenuAddHButton (MENU_LEFT, MENU_TOP + 4 * CELL_H, MENU_WIDTH, N_("Extras"), CreateExtrasMenu,
 						  NULL);
+	if (NULL != GetGreeting ()) {
+		MenuAddLabel (3 * CELL_W, MENU_ROW (6) + CELL_H / 2, 9 * CELL_W, GetGreeting ());
+	}
 	/* exit game */
 
 	MenuAddLabel1 (10, 63, TITLE_WIDTH + 60, N_("visit http://xblast.sf.net/"));

@@ -315,6 +315,7 @@ extern int xblast_debug;
 
 #include "intro.h"
 #include "introdat.h"
+#include "greeting.h"
 
 #include "info.h"
 

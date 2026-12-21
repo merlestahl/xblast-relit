@@ -57,14 +57,14 @@ IntroTextBox creditsBox[] = {
 	{
 	 "",
 	 FF_Large | FF_Boxed | FF_Black,
-	 {35, 38, 50, 44,}
+	 {35, 38, 50, 50,}
 	 ,
 	 }
 	,
 	{
 	 "",
 	 FF_Large | FF_Boxed | FF_White,
-	 {36, 39, 48, 42,}
+	 {36, 39, 48, 48,}
 	 ,
 	 }
 	,
@@ -114,6 +114,13 @@ IntroTextBox creditsBox[] = {
 	 "(nicolay@ikp.uni-koeln.de)",
 	 FF_Small | FF_White,
 	 {36, 73, 48, 4,}
+	 ,
+	 }
+	,
+	{
+	 N_("Modernized by Stahlis"),
+	 FF_Medium | FF_White,
+	 {36, 79, 48, 6,}
 	 ,
 	 }
 	,
@@ -809,7 +816,7 @@ ChangeImagesOfIntro (void)
 {
 	int i;
 
-	for (i = 0; i < 9; i++) {
+	for (i = 0; NULL != creditsBox[i].text; i++) {
 		creditsBox[i].rect.x = creditsBox[i].rect.x * GetBaseX ();
 		creditsBox[i].rect.w = creditsBox[i].rect.w * GetBaseX ();
 		creditsBox[i].rect.y = creditsBox[i].rect.y * GetBaseY ();
